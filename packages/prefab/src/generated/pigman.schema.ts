@@ -3,148 +3,175 @@ import type { PrefabInstance } from '../prefabInstance';
 import type { EntityPersistData } from '../saveRecord';
 import type { EventData } from '../../../componets/src/entityEvents';
 
-/** GetPigToken from prefabs/pigman.lua:38. No recorded scenario runs it. */
+/** GetPigToken from prefabs/pigman.lua:47. No recorded scenario runs it. */
 export type GetPigToken = (inst: unknown) => unknown;
 
-/** ontalk from prefabs/pigman.lua:43. No recorded scenario runs it. */
+/** ontalk from prefabs/pigman.lua:52. No recorded scenario runs it. */
 export type ontalk = (inst: unknown, script: unknown) => void;
 
-/** CalcSanityAura from prefabs/pigman.lua:47. No recorded scenario runs it. */
+/** CalcSanityAura from prefabs/pigman.lua:56. No recorded scenario runs it. */
 export type CalcSanityAura = (inst: unknown, observer: unknown) => unknown;
 
-/** ShouldAcceptItem from prefabs/pigman.lua:54. No recorded scenario runs it. */
+/** ShouldAcceptItem from prefabs/pigman.lua:62. No recorded scenario runs it. */
 export type ShouldAcceptItem = (inst: unknown, item: unknown) => unknown;
 
-/** OnGetItemFromPlayer from prefabs/pigman.lua:72. No recorded scenario runs it. */
+/** OnGetItemFromPlayer from prefabs/pigman.lua:80. No recorded scenario runs it. */
 export type OnGetItemFromPlayer = (inst: unknown, giver: unknown, item: unknown) => void;
 
-/** OnRefuseItem from prefabs/pigman.lua:121. No recorded scenario runs it. */
+/** OnRefuseItem from prefabs/pigman.lua:129. No recorded scenario runs it. */
 export type OnRefuseItem = (inst: unknown, item: unknown) => void;
 
-/** OnEat from prefabs/pigman.lua:128. No recorded scenario runs it. */
+/** OnEat from prefabs/pigman.lua:136. No recorded scenario runs it. */
 export type OnEat = (inst: unknown, food: unknown) => void;
 
-/** OnAttackedByDecidRoot from prefabs/pigman.lua:144. No recorded scenario runs it. */
+/** OnAttackedByDecidRoot from prefabs/pigman.lua:152. No recorded scenario runs it. */
 export type OnAttackedByDecidRoot = (inst: unknown, attacker: unknown) => void;
 
-/** IsPig from prefabs/pigman.lua:159. No recorded scenario runs it. */
+/** IsPig from prefabs/pigman.lua:170. No recorded scenario runs it. */
 export type IsPig = (dude: unknown) => unknown;
 
-/** IsWerePig from prefabs/pigman.lua:163. No recorded scenario runs it. */
+/** IsWerePig from prefabs/pigman.lua:174. No recorded scenario runs it. */
 export type IsWerePig = (dude: unknown) => unknown;
 
-/** IsNonWerePig from prefabs/pigman.lua:167. No recorded scenario runs it. */
+/** IsNonWerePig from prefabs/pigman.lua:178. No recorded scenario runs it. */
 export type IsNonWerePig = (dude: unknown) => unknown;
 
-/** IsGuardPig from prefabs/pigman.lua:171. No recorded scenario runs it. */
+/** IsGuardPig from prefabs/pigman.lua:182. No recorded scenario runs it. */
 export type IsGuardPig = (dude: unknown) => unknown;
 
-/** IsHost from prefabs/pigman.lua:175. No recorded scenario runs it. */
+/** IsHost from prefabs/pigman.lua:186. No recorded scenario runs it. */
 export type IsHost = (dude: unknown) => unknown;
 
-/** OnAttacked from prefabs/pigman.lua:179. No recorded scenario runs it. */
+/** IsFranken from prefabs/pigman.lua:190. No recorded scenario runs it. */
+export type IsFranken = (dude: unknown, inst: unknown) => unknown;
+
+/** OnAttacked from prefabs/pigman.lua:194. No recorded scenario runs it. */
 export type OnAttacked = (inst: PrefabInstance, data: EventData<'attacked'>) => void;
 
-/** OnNewTarget from prefabs/pigman.lua:203. No recorded scenario runs it. */
+/** OnNewTarget from prefabs/pigman.lua:222. No recorded scenario runs it. */
 export type OnNewTarget = (inst: PrefabInstance, data: EventData<'newcombattarget'>) => void;
 
-/** NormalRetargetFn from prefabs/pigman.lua:217. No recorded scenario runs it. */
+/** NormalRetargetFn from prefabs/pigman.lua:236. No recorded scenario runs it. */
 export type NormalRetargetFn = (inst: unknown) => unknown;
 
-/** NormalKeepTargetFn from prefabs/pigman.lua:249. No recorded scenario runs it. */
+/** NormalKeepTargetFn from prefabs/pigman.lua:268. No recorded scenario runs it. */
 export type NormalKeepTargetFn = (inst: unknown, target: unknown) => unknown;
 
-/** NormalShouldSleep from prefabs/pigman.lua:256. No recorded scenario runs it. */
+/** NormalShouldSleep from prefabs/pigman.lua:275. No recorded scenario runs it. */
 export type NormalShouldSleep = (inst: unknown) => unknown;
 
-/** SuggestTreeTarget from prefabs/pigman.lua:264. No recorded scenario runs it. */
+/** SuggestTreeTarget from prefabs/pigman.lua:283. No recorded scenario runs it. */
 export type SuggestTreeTarget = (inst: PrefabInstance, data: EventData<'suggest_tree_target'>) => void;
 
-/** OnItemGet from prefabs/pigman.lua:271. No recorded scenario runs it. */
+/** OnItemGet from prefabs/pigman.lua:290. No recorded scenario runs it. */
 export type OnItemGet = (inst: PrefabInstance, data: EventData<'itemget'>) => void;
 
-/** OnItemLose from prefabs/pigman.lua:278. No recorded scenario runs it. */
+/** OnItemLose from prefabs/pigman.lua:297. No recorded scenario runs it. */
 export type OnItemLose = (inst: PrefabInstance, data: EventData<'itemlose'>) => void;
 
-/** SetupPigToken from prefabs/pigman.lua:285. No recorded scenario runs it. */
-export type SetupPigToken = (inst: PrefabInstance) => void;
+/** OnInit from prefabs/pigman.lua:304. No recorded scenario runs it. */
+export type OnInit = (inst: PrefabInstance) => void;
 
-/** ReplacePigToken from prefabs/pigman.lua:294. No recorded scenario runs it. */
+/** ReplacePigToken from prefabs/pigman.lua:325. No recorded scenario runs it. */
 export type ReplacePigToken = (inst: PrefabInstance) => void;
 
-/** SetNormalPig from prefabs/pigman.lua:307. */
+/** SetNormalPig from prefabs/pigman.lua:338. */
 export type SetNormalPig = (inst: unknown) => void;
 
-/** GuardRetargetFn from prefabs/pigman.lua:346. No recorded scenario runs it. */
+/** NotFranken from prefabs/pigman.lua:379. No recorded scenario runs it. */
+export type NotFranken = (guy: unknown) => unknown;
+
+/** GuardRetargetFn from prefabs/pigman.lua:383. No recorded scenario runs it. */
 export type GuardRetargetFn = (inst: unknown) => unknown;
 
-/** GuardKeepTargetFn from prefabs/pigman.lua:388. No recorded scenario runs it. */
+/** GuardKeepTargetFn from prefabs/pigman.lua:432. No recorded scenario runs it. */
 export type GuardKeepTargetFn = (inst: unknown, target: unknown) => unknown;
 
-/** GuardShouldSleep from prefabs/pigman.lua:408. No recorded scenario runs it. */
+/** GuardShouldSleep from prefabs/pigman.lua:452. No recorded scenario runs it. */
 export type GuardShouldSleep = (inst: unknown) => unknown;
 
-/** GuardShouldWake from prefabs/pigman.lua:412. No recorded scenario runs it. */
+/** GuardShouldWake from prefabs/pigman.lua:456. No recorded scenario runs it. */
 export type GuardShouldWake = (inst: unknown) => unknown;
 
-/** SetGuardPig from prefabs/pigman.lua:418. No recorded scenario runs it. */
+/** SetGuardPig from prefabs/pigman.lua:462. No recorded scenario runs it. */
 export type SetGuardPig = (inst: unknown) => void;
 
-/** WerepigRetargetFn from prefabs/pigman.lua:452. No recorded scenario runs it. */
+/** WerepigRetargetFn from prefabs/pigman.lua:498. No recorded scenario runs it. */
 export type WerepigRetargetFn = (inst: unknown) => unknown;
 
-/** WerepigKeepTargetFn from prefabs/pigman.lua:465. No recorded scenario runs it. */
+/** WerepigKeepTargetFn from prefabs/pigman.lua:512. No recorded scenario runs it. */
 export type WerepigKeepTargetFn = (inst: unknown, target: unknown) => unknown;
 
-/** IsNearMoonBase from prefabs/pigman.lua:472. No recorded scenario runs it. */
+/** IsNearMoonBase from prefabs/pigman.lua:518. No recorded scenario runs it. */
 export type IsNearMoonBase = (inst: unknown, dist: unknown) => unknown;
 
-/** MoonpigRetargetFn from prefabs/pigman.lua:478. No recorded scenario runs it. */
+/** MoonpigRetargetFn from prefabs/pigman.lua:524. No recorded scenario runs it. */
 export type MoonpigRetargetFn = (inst: unknown) => unknown;
 
-/** MoonpigKeepTargetFn from prefabs/pigman.lua:493. No recorded scenario runs it. */
+/** MoonpigKeepTargetFn from prefabs/pigman.lua:540. No recorded scenario runs it. */
 export type MoonpigKeepTargetFn = (inst: unknown, target: unknown) => unknown;
 
-/** WerepigSleepTest from prefabs/pigman.lua:499. No recorded scenario runs it. */
+/** WerepigSleepTest from prefabs/pigman.lua:546. No recorded scenario runs it. */
 export type WerepigSleepTest = (inst: unknown) => unknown;
 
-/** WerepigWakeTest from prefabs/pigman.lua:503. No recorded scenario runs it. */
+/** WerepigWakeTest from prefabs/pigman.lua:550. No recorded scenario runs it. */
 export type WerepigWakeTest = (inst: unknown) => unknown;
 
-/** SetWerePig from prefabs/pigman.lua:509. */
+/** SetWerePig from prefabs/pigman.lua:557. */
 export type SetWerePig = (inst: unknown) => void;
 
-/** GetStatus from prefabs/pigman.lua:540. No recorded scenario runs it. */
+/** FrankenRetargetFn from prefabs/pigman.lua:592. No recorded scenario runs it. */
+export type FrankenRetargetFn = (inst: unknown) => unknown;
+
+/** FrankenKeepTargetFn from prefabs/pigman.lua:597. No recorded scenario runs it. */
+export type FrankenKeepTargetFn = (inst: unknown, target: unknown) => unknown;
+
+/** FrankenOnSetHome from prefabs/pigman.lua:601. No recorded scenario runs it. */
+export type FrankenOnSetHome = (inst: unknown, home: unknown) => void;
+
+/** MakeFrankenPig from prefabs/pigman.lua:607. No recorded scenario runs it. */
+export type MakeFrankenPig = (inst: unknown) => void;
+
+/** GetStatus from prefabs/pigman.lua:690. No recorded scenario runs it. */
 export type GetStatus = (inst: unknown) => unknown;
 
-/** displaynamefn from prefabs/pigman.lua:547. No recorded scenario runs it. */
+/** displaynamefn from prefabs/pigman.lua:698. No recorded scenario runs it. */
 export type displaynamefn = (inst: unknown) => unknown;
 
-/** OnSave from prefabs/pigman.lua:551. */
+/** OnSave from prefabs/pigman.lua:702. */
 export type OnSave = (inst: PrefabInstance, data: EntityPersistData) => void;
 
-/** OnLoad from prefabs/pigman.lua:556. */
+/** OnPreLoad from prefabs/pigman.lua:709. No recorded scenario runs it. */
+export type OnPreLoad = (inst: unknown, data: unknown) => void;
+
+/** OnLoad from prefabs/pigman.lua:724. */
 export type OnLoad = (inst: PrefabInstance, data: EntityPersistData) => void;
 
-/** CustomOnHaunt from prefabs/pigman.lua:566. No recorded scenario runs it. */
+/** OnLoadPostPass from prefabs/pigman.lua:730. No recorded scenario runs it. */
+export type OnLoadPostPass = (inst: unknown) => void;
+
+/** CustomOnHaunt from prefabs/pigman.lua:736. No recorded scenario runs it. */
 export type CustomOnHaunt = (inst: unknown) => void;
 
-/** common from prefabs/pigman.lua:577. */
+/** common from prefabs/pigman.lua:748. */
 export type common = (moonbeast: unknown) => unknown;
 
-/** normal from prefabs/pigman.lua:742. */
+/** normal_OnEntityReplicated from prefabs/pigman.lua:916. No recorded scenario runs it. */
+export type normal_OnEntityReplicated = (inst: unknown) => void;
+
+/** normal from prefabs/pigman.lua:922. */
 export type normal = () => PrefabInstance;
 
-/** guard from prefabs/pigman.lua:765. No recorded scenario runs it. */
+/** guard from prefabs/pigman.lua:952. No recorded scenario runs it. */
 export type guard = () => PrefabInstance;
 
-/** OnMoonPetrify from prefabs/pigman.lua:800. No recorded scenario runs it. */
+/** OnMoonPetrify from prefabs/pigman.lua:986. No recorded scenario runs it. */
 export type OnMoonPetrify = (inst: unknown) => void;
 
-/** OnMoonTransformed from prefabs/pigman.lua:815. No recorded scenario runs it. */
+/** OnMoonTransformed from prefabs/pigman.lua:1001. No recorded scenario runs it. */
 export type OnMoonTransformed = (inst: unknown, data: unknown) => void;
 
-/** moon from prefabs/pigman.lua:821. No recorded scenario runs it. */
+/** moon from prefabs/pigman.lua:1007. No recorded scenario runs it. */
 export type moon = () => PrefabInstance;
 
 export const PIGMAN_CONFIG = {
@@ -156,12 +183,16 @@ export const PIGMAN_CONFIG = {
         name: 'OMNI',
         types: ['MEAT', 'VEGGIE', 'INSECT', 'SEEDS', 'GENERIC', 'GOODIES'],
       },
+      'HORRIBLE',
+      'RAW',
     ],
     [
       {
         name: 'OMNI',
         types: ['MEAT', 'VEGGIE', 'INSECT', 'SEEDS', 'GENERIC', 'GOODIES'],
       },
+      'HORRIBLE',
+      'RAW',
     ],
   ],
   token: 'pig_token',
@@ -377,7 +408,7 @@ export const PIGMAN_CONFIG = {
     'Smelly',
     'Salty',
   ],
-  hidden: ['hat', 'ARM_carry_up'],
+  hidden: ['hat', 'ARM_carry_up', 'ARM_carry'],
   shadow: [1.5, 0.75],
   trigger: 4,
   loot: [
@@ -386,7 +417,7 @@ export const PIGMAN_CONFIG = {
   ],
   wereLoot: ['meat', 'meat', 'pigskin'],
   propagator: 'small',
-  tags: ['character', 'pig', 'scarytoprey', '_named', 'trader'],
+  tags: ['character', 'pig', 'scarytoprey', 'canwearhat', '_named', 'trader'],
   bank: 'pigman',
   animations: [
     'ds_pig_basic.zip',
@@ -457,6 +488,7 @@ export const PIGMAN_CONFIG = {
     transform_were_pig: 1.5,
     were_atk_petrify: 0.5333333333333333,
     were_atk_reanimate: 0.5666666666666667,
+    knockback: 1.3,
     parasite_death_pst: 1.8,
     sit: 0.6333333333333333,
     sit_idle: 1.5,
@@ -581,6 +613,11 @@ export const PIGMAN_CONFIG = {
       name: 'idle_scared',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 41,
+    },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     parasite_death_pst: {
       name: 'parasite_death_pst',
@@ -778,59 +815,71 @@ export const PIGMAN_CONFIG = {
       frames: 71,
     },
   },
-  clipsNotInBank: {},
+  clipsNotInBank: {
+    halloween_atk_pst: ['stategraphs/SGpig.lua:550 hn_attack.onenter'],
+    halloween_idle_loop: [
+      'prefabs/pigman.lua:626 MakeFrankenPig',
+      'stategraphs/SGpig.lua:111 idle.onenter',
+      'stategraphs/SGpig.lua:114 idle.onenter',
+    ],
+    halloween_run_pre: ['stategraphs/SGpig.lua:485 hn_run_start.onenter'],
+    halloween_walk_loop: ['stategraphs/SGpig.lua:433 hn_walk.onenter'],
+    halloween_walk_pre: ['stategraphs/SGpig.lua:408 hn_walk_start.onenter'],
+    halloween_walk_pst: ['stategraphs/SGpig.lua:460 hn_walk_stop.onenter'],
+    smacked: ['stategraphs/SGpig.lua:651 main chunk', 'stategraphs/SGwerepig.lua:384 main chunk'],
+  },
   dynamicClips: [
     {
       expression: 'pushanim',
-      at: 'stategraphs/SGpig.lua:344 main chunk',
+      at: 'stategraphs/SGpig.lua:109 idle.onenter',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGpig.lua:351 main chunk',
+      at: 'stategraphs/SGpig.lua:646 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGpig.lua:351 main chunk',
+      at: 'stategraphs/SGpig.lua:646 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGpig.lua:352 main chunk',
+      at: 'stategraphs/SGpig.lua:647 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGpig.lua:352 main chunk',
+      at: 'stategraphs/SGpig.lua:647 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGpig.lua:358 main chunk',
+      at: 'stategraphs/SGpig.lua:665 main chunk',
     },
     {
       expression: 'pushanim',
-      at: 'stategraphs/SGwerepig.lua:72 howl.onenter',
+      at: 'stategraphs/SGwerepig.lua:73 howl.onenter',
     },
     {
       expression: 'pushanim',
-      at: 'stategraphs/SGwerepig.lua:133 idle.onenter',
+      at: 'stategraphs/SGwerepig.lua:134 idle.onenter',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGwerepig.lua:338 main chunk',
+      at: 'stategraphs/SGwerepig.lua:387 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGwerepig.lua:338 main chunk',
+      at: 'stategraphs/SGwerepig.lua:387 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGwerepig.lua:339 main chunk',
+      at: 'stategraphs/SGwerepig.lua:388 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGwerepig.lua:339 main chunk',
+      at: 'stategraphs/SGwerepig.lua:388 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGwerepig.lua:343 main chunk',
+      at: 'stategraphs/SGwerepig.lua:392 main chunk',
     },
   ],
 } as const;

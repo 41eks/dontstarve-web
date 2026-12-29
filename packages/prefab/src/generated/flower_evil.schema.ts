@@ -78,7 +78,7 @@ export const FLOWER_EVIL_CONFIG = {
     },
     {
       expression: 'inst.animname',
-      at: 'prefabs/flower_evil.lua:61 fn',
+      at: 'prefabs/flower_evil.lua:62 fn',
     },
   ],
   tags: ['flower'],

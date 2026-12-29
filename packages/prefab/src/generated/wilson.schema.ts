@@ -4,34 +4,34 @@ import type { PlayerInstance } from '../player_common';
 /** GetPointSpecialActions from prefabs/wilson.lua:29. No recorded scenario runs it. */
 export type GetPointSpecialActions = (inst: unknown, pos: unknown, useitem: unknown, right: unknown) => unknown;
 
-/** ReticuleTargetFn from prefabs/wilson.lua:48. No recorded scenario runs it. */
+/** ReticuleTargetFn from prefabs/wilson.lua:47. No recorded scenario runs it. */
 export type ReticuleTargetFn = () => unknown;
 
-/** OnSetOwner from prefabs/wilson.lua:63. No recorded scenario runs it. */
+/** OnSetOwner from prefabs/wilson.lua:62. No recorded scenario runs it. */
 export type OnSetOwner = (inst: PlayerInstance) => void;
 
-/** common_postinit from prefabs/wilson.lua:69. */
+/** common_postinit from prefabs/wilson.lua:68. */
 export type common_postinit = (inst: PlayerInstance) => void;
 
-/** OnResetBeard from prefabs/wilson.lua:91. No recorded scenario runs it. */
+/** OnResetBeard from prefabs/wilson.lua:90. No recorded scenario runs it. */
 export type OnResetBeard = (inst: unknown) => void;
 
-/** OnGrowShortBeard from prefabs/wilson.lua:104. No recorded scenario runs it. */
+/** OnGrowShortBeard from prefabs/wilson.lua:103. No recorded scenario runs it. */
 export type OnGrowShortBeard = (inst: unknown, skinname: unknown) => void;
 
-/** OnGrowMediumBeard from prefabs/wilson.lua:114. No recorded scenario runs it. */
+/** OnGrowMediumBeard from prefabs/wilson.lua:113. No recorded scenario runs it. */
 export type OnGrowMediumBeard = (inst: unknown, skinname: unknown) => void;
 
-/** OnGrowLongBeard from prefabs/wilson.lua:124. No recorded scenario runs it. */
+/** OnGrowLongBeard from prefabs/wilson.lua:123. No recorded scenario runs it. */
 export type OnGrowLongBeard = (inst: unknown, skinname: unknown) => void;
 
-/** EmptyBeard from prefabs/wilson.lua:134. No recorded scenario runs it. */
+/** EmptyBeard from prefabs/wilson.lua:133. No recorded scenario runs it. */
 export type EmptyBeard = (inst: PlayerInstance) => void;
 
-/** OnShaved from prefabs/wilson.lua:142. No recorded scenario runs it. */
+/** OnShaved from prefabs/wilson.lua:141. No recorded scenario runs it. */
 export type OnShaved = (inst: PlayerInstance) => void;
 
-/** master_postinit from prefabs/wilson.lua:146. */
+/** master_postinit from prefabs/wilson.lua:145. */
 export type master_postinit = (inst: PlayerInstance) => void;
 
 export const WILSON_CONFIG = {
@@ -281,23 +281,23 @@ export const WILSON_CONFIG = {
     dynamicClips: [
       {
         expression: '"sit"..math.random(2).."_loop"',
-        at: 'stategraphs/SGwilson.lua:23576 inst.sg.statemem.play_sit_loop',
+        at: 'stategraphs/SGwilson.lua:23933 inst.sg.statemem.play_sit_loop',
       },
       {
         expression: '"sit"..math.random(2).."_loop"',
-        at: 'stategraphs/SGwilson.lua:23579 inst.sg.statemem.push_sit_loop',
+        at: 'stategraphs/SGwilson.lua:23936 inst.sg.statemem.push_sit_loop',
       },
       {
         expression: 'anim',
-        at: 'stategraphs/SGwilson.lua:23698 function@23674',
+        at: 'stategraphs/SGwilson.lua:24055 function@24031',
       },
       {
         expression: 'anim[1]',
-        at: 'stategraphs/SGwilson.lua:23703 function@23674',
+        at: 'stategraphs/SGwilson.lua:24060 function@24031',
       },
       {
         expression: 'anim[i]',
-        at: 'stategraphs/SGwilson.lua:23705 function@23674',
+        at: 'stategraphs/SGwilson.lua:24062 function@24031',
       },
     ],
   },

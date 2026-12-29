@@ -76,6 +76,8 @@ export function houndScenarios(prefab, sourceComponents = []) {
   ) =>
     master(name, seed, {
       sourceComponents: ['entitytracker', ...sourceComponents],
+      // amphibiouscreature.lua only looks for water in a world with an ocean.
+      ...(sourceComponents.includes('amphibiouscreature') ? { hasOcean: true } : {}),
       players,
       ...(declarations ? { declarations } : {}),
       ...(setup ? { steps: setup } : {}),

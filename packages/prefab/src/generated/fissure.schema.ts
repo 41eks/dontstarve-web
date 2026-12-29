@@ -29,60 +29,61 @@ export type OnAnimOverControlled = (inst: FissureInstance) => void;
 /** DisableTempFissure from prefabs/nightmarefissure.lua:98. */
 export type DisableTempFissure = (inst: FissureInstance) => void;
 
-/** ShowPhaseState from prefabs/nightmarefissure.lua:263. */
+/** ShowPhaseState from prefabs/nightmarefissure.lua:265. */
 export type ShowPhaseState = (inst: FissureInstance, phase: FissurePhase, instant: boolean | undefined) => void;
 
-/** OnNightmarePhaseChanged from prefabs/nightmarefissure.lua:271. */
+/** OnNightmarePhaseChanged from prefabs/nightmarefissure.lua:273. */
 export type OnNightmarePhaseChanged = (
   inst: FissureInstance,
   phase: FissurePhase,
   instant: boolean | undefined,
+  instanttask: unknown,
 ) => void;
 
-/** OnEntitySleep from prefabs/nightmarefissure.lua:300. */
+/** OnEntitySleep from prefabs/nightmarefissure.lua:304. */
 export type OnEntitySleep = (inst: FissureInstance) => void;
 
-/** OnEntityWake from prefabs/nightmarefissure.lua:314. */
+/** OnEntityWake from prefabs/nightmarefissure.lua:318. */
 export type OnEntityWake = (inst: FissureInstance) => void;
 
-/** OnPreLoad from prefabs/nightmarefissure.lua:326. */
+/** OnPreLoad from prefabs/nightmarefissure.lua:330. */
 export type OnPreLoad = (inst: FissureInstance, data: EntityPersistData) => void;
 
-/** OnSave from prefabs/nightmarefissure.lua:333. */
+/** OnSave from prefabs/nightmarefissure.lua:337. */
 export type OnSave = (inst: FissureInstance, data: EntityPersistData) => void;
 
-/** OnFissureMinedFinished from prefabs/nightmarefissure.lua:337. */
+/** OnFissureMinedFinished from prefabs/nightmarefissure.lua:341. */
 export type OnFissureMinedFinished = (
   inst: FissureInstance,
   worker: Parameters<WorkableOnFinishFn<FissureInstance>>[1],
 ) => void;
 
-/** ShowStack from prefabs/nightmarefissure.lua:356. */
+/** ShowStack from prefabs/nightmarefissure.lua:360. */
 export type ShowStack = (inst: FissureInstance) => void;
 
-/** OnDreadstoneMineCooldown from prefabs/nightmarefissure.lua:366. */
+/** OnDreadstoneMineCooldown from prefabs/nightmarefissure.lua:370. */
 export type OnDreadstoneMineCooldown = (inst: FissureInstance, fromload: boolean | undefined) => void;
 
-/** OnReleasedFromControl_Animation from prefabs/nightmarefissure.lua:384. */
+/** OnReleasedFromControl_Animation from prefabs/nightmarefissure.lua:388. */
 export type OnReleasedFromControl_Animation = (inst: FissureInstance) => void;
 
-/** OnReleasedFromControl from prefabs/nightmarefissure.lua:406. */
+/** OnReleasedFromControl from prefabs/nightmarefissure.lua:411. */
 export type OnReleasedFromControl = (inst: FissureInstance) => void;
 
-/** MakeTempFissure from prefabs/nightmarefissure.lua:430. */
+/** MakeTempFissure from prefabs/nightmarefissure.lua:435. */
 export type MakeTempFissure = (inst: FissureInstance) => void;
 
-/** displaynamefn from prefabs/nightmarefissure.lua:435. */
+/** displaynamefn from prefabs/nightmarefissure.lua:440. */
 export type displaynamefn = (inst: FissureInstance) => string | undefined;
 
-/** GetRareChildFn from prefabs/nightmarefissure.lua:440. */
+/** GetRareChildFn from prefabs/nightmarefissure.lua:445. */
 export type GetRareChildFn = (
   inst: FissureInstance,
   isemergency: boolean,
   target: unknown,
 ) => 'ruinsnightmare' | 'nightmarebeak';
 
-/** Make from prefabs/nightmarefissure.lua:449. */
+/** Make from prefabs/nightmarefissure.lua:454. */
 export type Make = (
   name: unknown,
   build: unknown,
@@ -91,13 +92,13 @@ export type Make = (
   masterinit: unknown,
 ) => unknown;
 
-/** fn from prefabs/nightmarefissure.lua:471. */
+/** fn from prefabs/nightmarefissure.lua:476. */
 export type fn = () => FissureInstance;
 
-/** grottowar_onchildspawned from prefabs/nightmarefissure.lua:570. */
+/** grottowar_onchildspawned from prefabs/nightmarefissure.lua:576. */
 export type grottowar_onchildspawned = (inst: FissureInstance, child: PrefabInstance) => void;
 
-/** grottowar_masterinit from prefabs/nightmarefissure.lua:576. */
+/** grottowar_masterinit from prefabs/nightmarefissure.lua:582. */
 export type grottowar_masterinit = (inst: FissureInstance) => void;
 
 export const FISSURE_CONFIG = {
@@ -437,7 +438,7 @@ export const FISSURE_CONFIG = {
     radius: 1,
     height: 2,
   },
-  tags: ['blocker', 'okayforarena'],
+  tags: ['blocker', 'okayforarena', 'nightmarecorruptable'],
   finalOffset: 1,
   light: {
     intensity: 0.9,

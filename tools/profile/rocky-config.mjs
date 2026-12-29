@@ -17,7 +17,9 @@ import { byName, entered, player, plays, replayOps, returned } from './spider-pr
 
 const instance = 'RockyInstance';
 /** rocky.lua assets: the rocky bank and build, and the parasite death clip of the same bank. */
-const archives = ['rocky', 'rocky_parasite_death'];
+const archives = ['rocky'];
+/** The build OnAcidLevelDelta puts on while nitre grows on it; it has no clips. */
+const acidBuild = 'rocky_acid_build';
 const rockyClips = () => new Map(archives.flatMap(archive => [...bankClips(`anim/${archive}.zip`, 'rocky')]));
 
 const componentMethods = {
@@ -42,7 +44,8 @@ const master = (name, seed, options = {}) => ({
   // The sizeupdatetask handle the callbacks test and cancel.
   taskHandles: true,
   // scaler.lua runs from source: SetScale applies the scale and calls the prefab's OnApplyScale.
-  sourceComponents: ['scaler'],
+  // timer.lua runs from source too: the bouldercd timer decides when it turns into a boulder.
+  sourceComponents: ['scaler', 'timer'],
   uiStrings: true, // componentutil.lua reads UI labels
   state: { isacidraining: false },
   ...options,
@@ -74,6 +77,8 @@ const replay = (name, seed, { declarations, asleep = false, players = [], loyalt
       random: 0.5,
       startTick: 300,
       requires: ['componentutil', 'physics', 'components/combat_replica'],
+      // rockybrain.lua asks TheWorld.net for a quaker: there is no earthquake.
+      netComponents: true,
       entities: [],
       ...options,
     },
@@ -113,6 +118,9 @@ const profile = {
     'simutil',
     'behaviours/follow',
     'behaviours/faceentity',
+    // StandardSleepChecks and StandardWakeChecks, which ShouldSleep and ShouldWake call.
+    'components/sleeper',
+    'mathutil',
   ],
   brainConstants: {
     'brains/rockybrain.lua': [
@@ -220,6 +228,8 @@ const profile = {
       steps: [
         { field: ['trader', 'onrefuse', 'self', 'tagged:player'] },
         { run: ['sleeper', 'SetSleepTest', 'self'] },
+        // StandardWakeChecks: a target wakes it, once it has slept long enough.
+        { set: ['combat', 'target', 'player'] },
         { run: ['sleeper', 'SetWakeTest', 'self'] },
       ],
     }),
@@ -237,9 +247,9 @@ const profile = {
         { advance: 2 },
       ],
     }),
-    // An attacker in reach: ChaseAndAttack and the atk whose claws hit at frame 20.
+    // An attacker in reach (2 units at the least scale's 0.75): ChaseAndAttack and the atk whose claws hit.
     replay('replay-melee', 61, {
-      entities: [{ ...player, position: [2, 0, 0] }],
+      entities: [{ ...player, position: [1.4, 0, 0] }],
       steps: [
         { advance: 1 },
         attacked(10),
@@ -268,7 +278,9 @@ const profile = {
         attacked(20),
         { advance: 188 },
         done('animqueueover'),
-        { advance: 5 },
+        { advance: 33 },
+        done('animover'),
+        { advance: 2 },
       ],
     }),
     // A hostile projectile hides it (AVOID_PROJECTILE_ATTACKS).
@@ -302,7 +314,7 @@ const profile = {
       entities: [rock],
       steps: [{ advance: 57 }, done('animqueueover'), { advance: 3 }],
     }),
-    // EAT through the eat state at frame 8 (rockybrain sends it for a rock its inventory holds).
+    // EAT through the eat state at frame 1 of its eat_pst (rockybrain sends it for a rock its inventory holds).
     replay('replay-eat', 71, {
       stategraphOnly: true,
       actions: ['PICKUP', 'EAT'],
@@ -312,6 +324,8 @@ const profile = {
         { advance: 1 },
         { bufferedAction: { name: 'EAT', target: 'rocks' } },
         { advance: 56 },
+        done('animover'),
+        { advance: 43 },
         done('animover'),
         { advance: 2 },
       ],
@@ -424,7 +438,7 @@ function config(snapshot) {
   const scales = name => ops(recordings[name], 'components.scaler', 'scale', { kind: 'write' }).map(op => op.args[0]);
   const checks = {
     'rocky bank and build, four-faced, idle_loop': [
-      files.join() === archives.map(archive => `${archive}.zip`).join(),
+      files.join() === [...archives, acidBuild].map(archive => `${archive}.zip`).join(),
       bank === 'rocky' && build === 'rocky' && facings(client) === 4,
       initialClip === 'idle_loop' && initialLoop === true,
     ],
@@ -485,10 +499,10 @@ function config(snapshot) {
     shadow: args(client, 'DynamicShadow', 'SetSize'),
     colours,
     components: firstArgs(ops(master, 'inst', 'AddComponent')),
-    acidFxLevel: args(master, 'components.acidinfusible', 'SetFXLevel')[0],
+    acidFxLevel: first(master, 'components.acidinfusible', 'SetFXLevel')[0],
     combat: {
       attackPeriod: args(master, 'components.combat', 'SetAttackPeriod')[0],
-      range: args(master, 'components.combat', 'SetRange')[0],
+      range: first(master, 'components.combat', 'SetRange')[0],
       damage: first(master, 'components.combat', 'SetDefaultDamage')[0],
     },
     diet: args(master, 'components.eater', 'SetDiet'),
@@ -513,7 +527,6 @@ function signatures(snapshot) {
     localContracts: {
       ShouldSleep: { parameters: [inst], returnType: 'boolean' },
       ShouldWake: { parameters: [inst], returnType: 'boolean' },
-      IsHost: { parameters: ['CombatInst'], returnType: 'boolean' },
       OnAttacked: { parameters: [inst, '{ readonly attacker?: CombatInst }'], returnType: 'void' },
       grow: { parameters: [inst, 'number'], returnType: 'boolean' },
       on_size_update: { parameters: [inst, 'number'], returnType: 'void' },

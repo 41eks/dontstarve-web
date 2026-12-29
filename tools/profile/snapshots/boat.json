@@ -9,19 +9,19 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -37,15 +37,19 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/boat.lua",
-      "sha256": "4019e03dd2576267ff887ab9469783bd7c6da9c8d00670ea5e8e9077e4e52ff1"
+      "sha256": "965854ab2d3037563ffcbdc35890150a1315b4b751cbe5d1b3493ff95738cc34"
     },
     {
       "path": "prefabs/boatlip.lua",
@@ -53,11 +57,11 @@
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/walkingplank.lua",
@@ -69,19 +73,19 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "prefabutil.lua",
-      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+      "sha256": "cdd6eb310e26f4e2d12015fe089df751ca76705841745d4f13736e5e84249b56"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraphs/SGboat.lua",
@@ -97,15 +101,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -513,7 +517,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1639
+          "line": 1648
         }
       ]
     },
@@ -530,7 +534,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1655
+          "line": 1664
         }
       ]
     },
@@ -579,7 +583,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1645
+          "line": 1654
         }
       ]
     },
@@ -616,7 +620,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1647
+          "line": 1656
         }
       ]
     },
@@ -797,7 +801,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1651
+          "line": 1660
         }
       ]
     },
@@ -814,7 +818,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1663
+          "line": 1672
         }
       ]
     },
@@ -836,7 +840,7 @@
       "name": "ice_fn",
       "parameters": [],
       "startLine": 1306,
-      "endLine": 1406,
+      "endLine": 1415,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -844,7 +848,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1659
+          "line": 1668
         }
       ]
     },
@@ -852,8 +856,8 @@
       "file": "prefabs/boat.lua",
       "name": "ice_crabking_fn",
       "parameters": [],
-      "startLine": 1408,
-      "endLine": 1435,
+      "startLine": 1417,
+      "endLine": 1444,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -861,7 +865,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1660
+          "line": 1669
         }
       ]
     },
@@ -869,8 +873,8 @@
       "file": "prefabs/boat.lua",
       "name": "sinkloot",
       "parameters": [],
-      "startLine": 1415,
-      "endLine": 1429,
+      "startLine": 1424,
+      "endLine": 1438,
       "startColumn": 4,
       "endColumn": 7,
       "topLevel": false,
@@ -882,8 +886,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 1458,
-      "endLine": 1479,
+      "startLine": 1467,
+      "endLine": 1488,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -895,8 +899,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 1481,
-      "endLine": 1498,
+      "startLine": 1490,
+      "endLine": 1507,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -906,8 +910,8 @@
       "file": "prefabs/boat.lua",
       "name": "item_fn",
       "parameters": [],
-      "startLine": 1500,
-      "endLine": 1515,
+      "startLine": 1509,
+      "endLine": 1524,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -915,7 +919,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1642
+          "line": 1651
         }
       ]
     },
@@ -923,8 +927,8 @@
       "file": "prefabs/boat.lua",
       "name": "grass_item_fn",
       "parameters": [],
-      "startLine": 1517,
-      "endLine": 1537,
+      "startLine": 1526,
+      "endLine": 1546,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -932,7 +936,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 1665
+          "line": 1674
         }
       ]
     },
@@ -942,8 +946,8 @@
       "parameters": [
         "..."
       ],
-      "startLine": 1539,
-      "endLine": 1544,
+      "startLine": 1548,
+      "endLine": 1553,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -953,76 +957,8 @@
       "file": "prefabs/boat.lua",
       "name": "ancient_item_fn",
       "parameters": [],
-      "startLine": 1546,
-      "endLine": 1566,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1648
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
-      "name": "boat_player_collision_fn",
-      "parameters": [],
-      "startLine": 1569,
-      "endLine": 1571,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1640
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
-      "name": "boat_item_collision_fn",
-      "parameters": [],
-      "startLine": 1573,
+      "startLine": 1555,
       "endLine": 1575,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1641
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
-      "name": "boat_grass_player_collision_fn",
-      "parameters": [],
-      "startLine": 1578,
-      "endLine": 1580,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1656
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
-      "name": "boat_grass_item_collision_fn",
-      "parameters": [],
-      "startLine": 1582,
-      "endLine": 1584,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1036,10 +972,112 @@
     },
     {
       "file": "prefabs/boat.lua",
-      "name": "boat_ice_player_collision_fn",
+      "name": "boat_player_collision_fn",
+      "parameters": [],
+      "startLine": 1578,
+      "endLine": 1580,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1649
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_item_collision_fn",
+      "parameters": [],
+      "startLine": 1582,
+      "endLine": 1584,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1650
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_grass_player_collision_fn",
       "parameters": [],
       "startLine": 1587,
       "endLine": 1589,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1665
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_grass_item_collision_fn",
+      "parameters": [],
+      "startLine": 1591,
+      "endLine": 1593,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1666
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_ice_player_collision_fn",
+      "parameters": [],
+      "startLine": 1596,
+      "endLine": 1598,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1670
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_ice_item_collision_fn",
+      "parameters": [],
+      "startLine": 1600,
+      "endLine": 1602,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1671
+        }
+      ]
+    },
+    {
+      "file": "prefabs/boat.lua",
+      "name": "boat_otterden_player_collision_fn",
+      "parameters": [],
+      "startLine": 1604,
+      "endLine": 1606,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1053,10 +1091,10 @@
     },
     {
       "file": "prefabs/boat.lua",
-      "name": "boat_ice_item_collision_fn",
+      "name": "boat_otterden_item_collision_fn",
       "parameters": [],
-      "startLine": 1591,
-      "endLine": 1593,
+      "startLine": 1608,
+      "endLine": 1610,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1070,46 +1108,12 @@
     },
     {
       "file": "prefabs/boat.lua",
-      "name": "boat_otterden_player_collision_fn",
-      "parameters": [],
-      "startLine": 1595,
-      "endLine": 1597,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1652
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
-      "name": "boat_otterden_item_collision_fn",
-      "parameters": [],
-      "startLine": 1599,
-      "endLine": 1601,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 1653
-        }
-      ]
-    },
-    {
-      "file": "prefabs/boat.lua",
       "name": "_set_placer_layer",
       "parameters": [
         "inst"
       ],
-      "startLine": 1604,
-      "endLine": 1608,
+      "startLine": 1613,
+      "endLine": 1617,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1122,8 +1126,8 @@
         "inst",
         "boat_radius"
       ],
-      "startLine": 1610,
-      "endLine": 1617,
+      "startLine": 1619,
+      "endLine": 1626,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1135,8 +1139,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 1619,
-      "endLine": 1623,
+      "startLine": 1628,
+      "endLine": 1632,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1144,7 +1148,7 @@
       "staticUses": [
         {
           "kind": "MakePlacer",
-          "line": 1643
+          "line": 1652
         }
       ]
     },
@@ -1154,8 +1158,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 1625,
-      "endLine": 1630,
+      "startLine": 1634,
+      "endLine": 1639,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1163,7 +1167,7 @@
       "staticUses": [
         {
           "kind": "MakePlacer",
-          "line": 1649
+          "line": 1658
         }
       ]
     },
@@ -1173,8 +1177,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 1632,
-      "endLine": 1636,
+      "startLine": 1641,
+      "endLine": 1645,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -1182,7 +1186,7 @@
       "staticUses": [
         {
           "kind": "MakePlacer",
-          "line": 1666
+          "line": 1675
         }
       ]
     }
@@ -1533,134 +1537,134 @@
       "kind": "function",
       "name": "ice_fn",
       "startLine": 1306,
-      "endLine": 1406,
+      "endLine": 1415,
       "text": "local function ice_fn()"
     },
     {
       "kind": "function",
       "name": "ice_crabking_fn",
-      "startLine": 1408,
-      "endLine": 1435,
+      "startLine": 1417,
+      "endLine": 1444,
       "text": "local function ice_crabking_fn()"
     },
     {
       "kind": "function",
       "name": "CLIENT_CanDeployBoat",
-      "startLine": 1439,
-      "endLine": 1456,
+      "startLine": 1448,
+      "endLine": 1465,
       "text": "function CLIENT_CanDeployBoat(inst, pt, mouseover, deployer, rotation)"
     },
     {
       "kind": "function",
       "name": "common_item_fn_pre",
-      "startLine": 1458,
-      "endLine": 1479,
+      "startLine": 1467,
+      "endLine": 1488,
       "text": "local function common_item_fn_pre(inst)"
     },
     {
       "kind": "function",
       "name": "common_item_fn_pst",
-      "startLine": 1481,
-      "endLine": 1498,
+      "startLine": 1490,
+      "endLine": 1507,
       "text": "local function common_item_fn_pst(inst)"
     },
     {
       "kind": "function",
       "name": "item_fn",
-      "startLine": 1500,
-      "endLine": 1515,
+      "startLine": 1509,
+      "endLine": 1524,
       "text": "local function item_fn()"
     },
     {
       "kind": "function",
       "name": "grass_item_fn",
-      "startLine": 1517,
-      "endLine": 1537,
+      "startLine": 1526,
+      "endLine": 1546,
       "text": "local function grass_item_fn()"
     },
     {
       "kind": "function",
       "name": "ancient_ondeploy",
-      "startLine": 1539,
-      "endLine": 1544,
+      "startLine": 1548,
+      "endLine": 1553,
       "text": "local function ancient_ondeploy(...)"
     },
     {
       "kind": "function",
       "name": "ancient_item_fn",
-      "startLine": 1546,
-      "endLine": 1566,
+      "startLine": 1555,
+      "endLine": 1575,
       "text": "local function ancient_item_fn()"
     },
     {
       "kind": "function",
       "name": "boat_player_collision_fn",
-      "startLine": 1569,
-      "endLine": 1571,
+      "startLine": 1578,
+      "endLine": 1580,
       "text": "local function boat_player_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_grass_player_collision_fn",
-      "startLine": 1578,
-      "endLine": 1580,
+      "startLine": 1587,
+      "endLine": 1589,
       "text": "local function boat_grass_player_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_grass_item_collision_fn",
-      "startLine": 1582,
-      "endLine": 1584,
+      "startLine": 1591,
+      "endLine": 1593,
       "text": "local function boat_grass_item_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_ice_player_collision_fn",
-      "startLine": 1587,
-      "endLine": 1589,
+      "startLine": 1596,
+      "endLine": 1598,
       "text": "local function boat_ice_player_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_ice_item_collision_fn",
-      "startLine": 1591,
-      "endLine": 1593,
+      "startLine": 1600,
+      "endLine": 1602,
       "text": "local function boat_ice_item_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_otterden_player_collision_fn",
-      "startLine": 1595,
-      "endLine": 1597,
+      "startLine": 1604,
+      "endLine": 1606,
       "text": "local function boat_otterden_player_collision_fn()"
     },
     {
       "kind": "function",
       "name": "boat_otterden_item_collision_fn",
-      "startLine": 1599,
-      "endLine": 1601,
+      "startLine": 1608,
+      "endLine": 1610,
       "text": "local function boat_otterden_item_collision_fn()"
     },
     {
       "kind": "branch",
       "clause": "if",
       "within": "_check_placer_offset",
-      "startLine": 1612,
-      "endLine": 1615,
+      "startLine": 1621,
+      "endLine": 1624,
       "text": "if inventory and inventory:IsFloaterHeld() then"
     },
     {
       "kind": "function",
       "name": "ancient_placer_postinit",
-      "startLine": 1625,
-      "endLine": 1630,
+      "startLine": 1634,
+      "endLine": 1639,
       "text": "local function ancient_placer_postinit(inst)"
     },
     {
       "kind": "function",
       "name": "grass_placer_postinit",
-      "startLine": 1632,
-      "endLine": 1636,
+      "startLine": 1641,
+      "endLine": 1645,
       "text": "local function grass_placer_postinit(inst)"
     }
   ],
@@ -1711,7 +1715,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/boat.lua",
-      "line": 1474,
+      "line": 1483,
       "within": "common_item_fn_pre",
       "ran": false
     },
@@ -2608,7 +2612,7 @@
       "childSkins": {
         "walkingplank": [
           {
-            "entity": 50,
+            "entity": 59,
             "name": "walkingplank_nautical",
             "operations": [
               {
@@ -2616,12 +2620,12 @@
                   "boat_nautical",
                   "boat_plank_build"
                 ],
-                "entity": 50,
+                "entity": 59,
                 "kind": "call",
                 "name": "SetSkin",
                 "source": {
                   "file": "prefabskin.lua",
-                  "line": 2557
+                  "line": 2667
                 },
                 "target": "AnimState"
               }
@@ -2629,7 +2633,7 @@
             "spawned": []
           },
           {
-            "entity": 51,
+            "entity": 60,
             "name": "walkingplank_pirate_skin",
             "operations": [
               {
@@ -2637,12 +2641,12 @@
                   "boat_pirate_skin",
                   "boat_plank_build"
                 ],
-                "entity": 51,
+                "entity": 60,
                 "kind": "call",
                 "name": "SetSkin",
                 "source": {
                   "file": "prefabskin.lua",
-                  "line": 2557
+                  "line": 2667
                 },
                 "target": "AnimState"
               }
@@ -2650,7 +2654,28 @@
             "spawned": []
           },
           {
-            "entity": 52,
+            "entity": 61,
+            "name": "walkingplank_shadow",
+            "operations": [
+              {
+                "args": [
+                  "boat_shadow",
+                  "boat_plank_build"
+                ],
+                "entity": 61,
+                "kind": "call",
+                "name": "SetSkin",
+                "source": {
+                  "file": "prefabskin.lua",
+                  "line": 2667
+                },
+                "target": "AnimState"
+              }
+            ],
+            "spawned": []
+          },
+          {
+            "entity": 62,
             "name": "walkingplank_tesla",
             "operations": [
               {
@@ -2658,12 +2683,12 @@
                   "boat_tesla",
                   "boat_plank_build"
                 ],
-                "entity": 52,
+                "entity": 62,
                 "kind": "call",
                 "name": "SetSkin",
                 "source": {
                   "file": "prefabskin.lua",
-                  "line": 2557
+                  "line": 2667
                 },
                 "target": "AnimState"
               }
@@ -2671,7 +2696,7 @@
             "spawned": []
           },
           {
-            "entity": 53,
+            "entity": 63,
             "name": "walkingplank_wagstaff",
             "operations": [
               {
@@ -2679,12 +2704,12 @@
                   "boat_wagstaff",
                   "boat_plank_build"
                 ],
-                "entity": 53,
+                "entity": 63,
                 "kind": "call",
                 "name": "SetSkin",
                 "source": {
                   "file": "prefabskin.lua",
-                  "line": 2557
+                  "line": 2667
                 },
                 "target": "AnimState"
               }
@@ -5771,7 +5796,7 @@
               "name": "SetSkin",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 2543
+                "line": 2653
               },
               "target": "AnimState"
             }
@@ -5825,7 +5850,7 @@
               "name": "SetSkin",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 2543
+                "line": 2653
               },
               "target": "AnimState"
             }
@@ -5867,11 +5892,11 @@
         },
         {
           "entity": 32,
-          "name": "boat_tesla",
+          "name": "boat_shadow",
           "operations": [
             {
               "args": [
-                "boat_tesla",
+                "boat_shadow",
                 "boat_test"
               ],
               "entity": 32,
@@ -5879,7 +5904,7 @@
               "name": "SetSkin",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 2543
+                "line": 2653
               },
               "target": "AnimState"
             }
@@ -5921,11 +5946,11 @@
         },
         {
           "entity": 41,
-          "name": "boat_wagstaff",
+          "name": "boat_tesla",
           "operations": [
             {
               "args": [
-                "boat_wagstaff",
+                "boat_tesla",
                 "boat_test"
               ],
               "entity": 41,
@@ -5933,7 +5958,7 @@
               "name": "SetSkin",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 2543
+                "line": 2653
               },
               "target": "AnimState"
             }
@@ -5969,6 +5994,60 @@
             },
             {
               "entity": 49,
+              "prefab": "burnable_locator_medium"
+            }
+          ]
+        },
+        {
+          "entity": 50,
+          "name": "boat_wagstaff",
+          "operations": [
+            {
+              "args": [
+                "boat_wagstaff",
+                "boat_test"
+              ],
+              "entity": 50,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2653
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": [
+            {
+              "entity": 51,
+              "prefab": "boat_item_collision"
+            },
+            {
+              "entity": 52,
+              "prefab": "boatlip"
+            },
+            {
+              "entity": 53,
+              "prefab": "walkingplank"
+            },
+            {
+              "entity": 54,
+              "prefab": "burnable_locator_medium"
+            },
+            {
+              "entity": 55,
+              "prefab": "burnable_locator_medium"
+            },
+            {
+              "entity": 56,
+              "prefab": "burnable_locator_medium"
+            },
+            {
+              "entity": 57,
+              "prefab": "burnable_locator_medium"
+            },
+            {
+              "entity": 58,
               "prefab": "burnable_locator_medium"
             }
           ]
@@ -9276,7 +9355,7 @@
           "name": "SetLayer",
           "source": {
             "file": "prefabs/boat.lua",
-            "line": 1605
+            "line": 1614
           },
           "target": "AnimState"
         },
@@ -9289,7 +9368,7 @@
           "name": "SetSortOrder",
           "source": {
             "file": "prefabs/boat.lua",
-            "line": 1606
+            "line": 1615
           },
           "target": "AnimState"
         },
@@ -9302,7 +9381,7 @@
           "name": "SetFinalOffset",
           "source": {
             "file": "prefabs/boat.lua",
-            "line": 1607
+            "line": 1616
           },
           "target": "AnimState"
         },
@@ -9315,7 +9394,7 @@
           "name": "_min_boat_radius",
           "source": {
             "file": "util.lua",
-            "line": 1959
+            "line": 1961
           },
           "target": "components.placer"
         },
@@ -9323,7 +9402,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 1956,
+              "endLine": 1958,
               "file": "util.lua",
               "kind": "callback",
               "name": "ControllerPlacer_Boat_SpotFinder_Internal",
@@ -9335,7 +9414,7 @@
                 "oz"
               ],
               "startColumn": 0,
-              "startLine": 1897
+              "startLine": 1899
             }
           ],
           "entity": 1,
@@ -9343,7 +9422,7 @@
           "name": "controllergroundoverridefn",
           "source": {
             "file": "util.lua",
-            "line": 1960
+            "line": 1962
           },
           "target": "components.placer"
         }

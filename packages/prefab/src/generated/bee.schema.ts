@@ -34,19 +34,19 @@ export type KillerRetarget = (inst: BeeInstance) => PrefabInstance | undefined;
 /** SpringBeeRetarget from prefabs/bee.lua:126. No recorded scenario runs it. */
 export type SpringBeeRetarget = (inst: BeeInstance) => PrefabInstance | false | undefined;
 
-/** commonfn from prefabs/bee.lua:139. */
+/** commonfn from prefabs/bee.lua:140. */
 export type commonfn = (build: string, tags: string[]) => BeeInstance;
 
-/** worker_OnIsSpring from prefabs/bee.lua:250. */
+/** worker_OnIsSpring from prefabs/bee.lua:251. */
 export type worker_OnIsSpring = (inst: BeeInstance, isspring: boolean) => void;
 
-/** workerbee from prefabs/bee.lua:260. */
+/** workerbee from prefabs/bee.lua:261. */
 export type workerbee = () => BeeInstance;
 
-/** OnSpawnedFromHaunt from prefabs/bee.lua:290. */
+/** OnSpawnedFromHaunt from prefabs/bee.lua:291. */
 export type OnSpawnedFromHaunt = (inst: BeeInstance) => void;
 
-/** killerbee from prefabs/bee.lua:296. */
+/** killerbee from prefabs/bee.lua:297. */
 export type killerbee = () => BeeInstance;
 
 export const BEE_CONFIG = {
@@ -105,6 +105,11 @@ export const BEE_CONFIG = {
       name: 'idle_angry',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 4,
+    },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     land: {
       name: 'land',
@@ -170,7 +175,7 @@ export const BEE_CONFIG = {
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGbee.lua:377 main chunk',
+      at: 'stategraphs/SGbee.lua:378 main chunk',
     },
   ],
   clipSeconds: {
@@ -184,6 +189,7 @@ export const BEE_CONFIG = {
     hit: 0.8,
     idle: 0.1,
     idle_angry: 0.13333333333333333,
+    knockback: 1.3,
     land: 1.0333333333333334,
     land_idle: 0.7666666666666667,
     shock_loop: 0.2,

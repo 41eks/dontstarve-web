@@ -21,7 +21,7 @@ test(
       facings: 4,
       tint: [90 / 255, 66 / 255, 41 / 255],
     });
-    // An inline fn that only calls AnimState:SetFinalOffset(2), tintalpha and a uniform transform.
+    // fns.FinalOffset2, Tint.BLACK and UniformScale(1.5).
     assert.deepEqual(entries.shadow_puff_solid_large, {
       archive: 'sand_puff.zip',
       bank: 'sand_puff',

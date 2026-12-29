@@ -27,10 +27,10 @@ export type OnAttacked = (inst: LeifInstance, data: { readonly attacker?: Combat
 /** common_fn from prefabs/leif.lua:92. */
 export type common_fn = (build: string) => LeifInstance;
 
-/** normal_fn from prefabs/leif.lua:207. No recorded scenario runs it. */
+/** normal_fn from prefabs/leif.lua:208. No recorded scenario runs it. */
 export type normal_fn = () => LeifInstance;
 
-/** sparse_fn from prefabs/leif.lua:211. */
+/** sparse_fn from prefabs/leif.lua:212. */
 export type sparse_fn = () => LeifInstance;
 
 export const LEIF_SPARSE_CONFIG = {
@@ -189,7 +189,7 @@ export const LEIF_SPARSE_CONFIG = {
     wintertree_transform_ent: 1.4666666666666666,
   },
   facingDependent: ['walk_loop', 'walk_pst'],
-  tags: ['epic', 'smallepic', 'monster', 'hostile', 'leif', 'tree', 'evergreens', 'largecreature'],
+  tags: ['epic', 'smallepic', 'monster', 'hostile', 'leif', 'tree', 'evergreens', 'largecreature', 'plantcreature'],
   physics: {
     mass: 1000,
     radius: 0.5,

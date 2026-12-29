@@ -282,7 +282,8 @@ function config(snapshot) {
   const brain = snapshot.declarations.brains.modules.find(module => module.file === 'brains/shadow_leechbrain.lua');
   const root = brain.trees[0].root;
   const guarded = root.arguments[0].entries[0].value.arguments[2];
-  const leash = guarded.arguments[0].entries[1].value;
+  // The guarded children: RunAwayFromQueenTorch, the jump and the leash.
+  const leash = guarded.arguments[0].entries[2].value;
   const velocities = name =>
     replayOps(recordings[name], 'Physics', 'call', 'SetMotorVelOverride').map(op => Number(op.args[0].toFixed(4)));
   const flail = replayOps(recordings['replay-spawn'], 'sg', 'setTimeout')

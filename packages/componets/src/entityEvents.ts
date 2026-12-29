@@ -58,6 +58,8 @@ export interface EntityEventData {
     readonly redirected?: TaggedInst;
     /** combat.noimpactsound: the stategraph skips its own impact sound too. */
     readonly noimpactsound?: boolean;
+    /** combat.lua DoAttack only: a direct attack. Not pushed by the port's combat yet. */
+    readonly from_doattack?: boolean;
   };
   /** follower.lua SetLeader and StopFollowing. */
   startfollowing: { readonly leader?: PrefabInstance };

@@ -47,11 +47,11 @@ export type MakeBook = (def: unknown) => unknown;
 /** fn from prefabs/books.lua:992. */
 export type fn = () => unknown;
 
-/** MakeFX from prefabs/books.lua:1053. */
+/** MakeFX from prefabs/books.lua:1054. */
 export type MakeFX = (name: unknown, anim: unknown, ismount: unknown) => unknown;
 
-/** fn from prefabs/books.lua:1059. */
-export type fn_L1059C5 = () => unknown;
+/** fn from prefabs/books.lua:1060. */
+export type fn_L1060C5 = () => unknown;
 
 export const BOOK_HORTICULTURE_CONFIG = {
   prefab: 'book_horticulture',
@@ -75,7 +75,7 @@ export const BOOK_HORTICULTURE_CONFIG = {
     },
     {
       expression: 'anim',
-      at: 'prefabs/books.lua:1077 fn',
+      at: 'prefabs/books.lua:1078 fn',
     },
   ],
   tags: ['book', 'bookcabinet_item'],

@@ -393,7 +393,7 @@ function config(snapshot) {
     hitSymbol: written(master, 'components.combat', 'hiteffectsymbol'),
     shatterSymbol: args(master, 'components.freezable', 'AddShatterFX')[2],
     fireDamageScale: tuning.PLANTMOB_FIRE_DAMAGE_SCALE,
-    burnTime: args(master, 'components.burnable', 'SetBurnTime', { line: 90 })[0],
+    burnTime: args(master, 'components.burnable', 'SetBurnTime', { line: 91 })[0],
     sleepResistance: args(master, 'components.sleeper', 'SetResistance')[0],
     pathcaps: written(master, 'components.locomotor', 'pathcaps'),
     homeHeight: 20,

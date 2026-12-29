@@ -223,7 +223,7 @@ function config(snapshot) {
   const [bank] = args(c, 'AnimState', 'SetBank');
   const [initialClip, initialLoop] = args(c, 'AnimState', 'PlayAnimation');
   const builds = ['pig_build', 'pigspotted_build'];
-  const draws = snapshot.recordings.slice(1).map(r => args(r, 'AnimState', 'SetBuild', { line: 757 })[0]);
+  const draws = snapshot.recordings.slice(1).map(r => args(r, 'AnimState', 'SetBuild', { line: 343 })[0]);
   if (draws.some(b => !builds.includes(b)) || new Set(draws).size !== builds.length) {
     throw Error('Expected both pigman builds');
   }
@@ -251,13 +251,13 @@ function config(snapshot) {
     override: args(snapshot.recordings[7], 'AnimState', 'AddOverrideBuild')[0],
     brain: snapshot.declarations.brainConstants,
     buildArchives: builds.map(b => files.find(file => file === b + '.zip')),
-    wereArchive: files.find(file => file === args(were, 'AnimState', 'SetBuild', { line: 514 })[0] + '.zip'),
+    wereArchive: files.find(file => file === args(were, 'AnimState', 'SetBuild', { line: 562 })[0] + '.zip'),
     prefab: snapshot.prefab,
     tuning: m.tuning,
     builds,
     noAggro: ops(were, 'components.combat', 'SetNoAggroTags').at(-1).args[0],
     retarget: args(m, 'components.combat', 'SetRetargetFunction')[0],
-    wereBuild: args(were, 'AnimState', 'SetBuild', { line: 514 })[0],
+    wereBuild: args(were, 'AnimState', 'SetBuild', { line: 562 })[0],
     normal: stats(m),
     were: stats(were),
     names: written(m, 'components.named', 'possiblenames'),

@@ -160,67 +160,67 @@ export type ice_ondeath = (inst: unknown) => void;
 /** ice_fn from prefabs/boat.lua:1306. No recorded scenario runs it. */
 export type ice_fn = () => BoatInstance;
 
-/** ice_crabking_fn from prefabs/boat.lua:1408. No recorded scenario runs it. */
+/** ice_crabking_fn from prefabs/boat.lua:1417. No recorded scenario runs it. */
 export type ice_crabking_fn = () => BoatInstance;
 
-/** sinkloot from prefabs/boat.lua:1415. */
+/** sinkloot from prefabs/boat.lua:1424. */
 export type sinkloot = () => void;
 
-/** common_item_fn_pre from prefabs/boat.lua:1458. No recorded scenario runs it. */
+/** common_item_fn_pre from prefabs/boat.lua:1467. No recorded scenario runs it. */
 export type common_item_fn_pre = (inst: unknown) => unknown;
 
-/** common_item_fn_pst from prefabs/boat.lua:1481. No recorded scenario runs it. */
+/** common_item_fn_pst from prefabs/boat.lua:1490. No recorded scenario runs it. */
 export type common_item_fn_pst = (inst: unknown) => unknown;
 
-/** item_fn from prefabs/boat.lua:1500. No recorded scenario runs it. */
+/** item_fn from prefabs/boat.lua:1509. No recorded scenario runs it. */
 export type item_fn = () => BoatInstance;
 
-/** grass_item_fn from prefabs/boat.lua:1517. No recorded scenario runs it. */
+/** grass_item_fn from prefabs/boat.lua:1526. No recorded scenario runs it. */
 export type grass_item_fn = () => BoatInstance;
 
-/** ancient_ondeploy from prefabs/boat.lua:1539. No recorded scenario runs it. */
+/** ancient_ondeploy from prefabs/boat.lua:1548. No recorded scenario runs it. */
 export type ancient_ondeploy = (...args: unknown[]) => void;
 
-/** ancient_item_fn from prefabs/boat.lua:1546. No recorded scenario runs it. */
+/** ancient_item_fn from prefabs/boat.lua:1555. No recorded scenario runs it. */
 export type ancient_item_fn = () => BoatInstance;
 
-/** boat_player_collision_fn from prefabs/boat.lua:1569. No recorded scenario runs it. */
+/** boat_player_collision_fn from prefabs/boat.lua:1578. No recorded scenario runs it. */
 export type boat_player_collision_fn = () => BoatInstance;
 
-/** boat_item_collision_fn from prefabs/boat.lua:1573. */
+/** boat_item_collision_fn from prefabs/boat.lua:1582. */
 export type boat_item_collision_fn = () => BoatInstance;
 
-/** boat_grass_player_collision_fn from prefabs/boat.lua:1578. No recorded scenario runs it. */
+/** boat_grass_player_collision_fn from prefabs/boat.lua:1587. No recorded scenario runs it. */
 export type boat_grass_player_collision_fn = () => BoatInstance;
 
-/** boat_grass_item_collision_fn from prefabs/boat.lua:1582. No recorded scenario runs it. */
+/** boat_grass_item_collision_fn from prefabs/boat.lua:1591. No recorded scenario runs it. */
 export type boat_grass_item_collision_fn = () => BoatInstance;
 
-/** boat_ice_player_collision_fn from prefabs/boat.lua:1587. No recorded scenario runs it. */
+/** boat_ice_player_collision_fn from prefabs/boat.lua:1596. No recorded scenario runs it. */
 export type boat_ice_player_collision_fn = () => BoatInstance;
 
-/** boat_ice_item_collision_fn from prefabs/boat.lua:1591. No recorded scenario runs it. */
+/** boat_ice_item_collision_fn from prefabs/boat.lua:1600. No recorded scenario runs it. */
 export type boat_ice_item_collision_fn = () => BoatInstance;
 
-/** boat_otterden_player_collision_fn from prefabs/boat.lua:1595. No recorded scenario runs it. */
+/** boat_otterden_player_collision_fn from prefabs/boat.lua:1604. No recorded scenario runs it. */
 export type boat_otterden_player_collision_fn = () => BoatInstance;
 
-/** boat_otterden_item_collision_fn from prefabs/boat.lua:1599. No recorded scenario runs it. */
+/** boat_otterden_item_collision_fn from prefabs/boat.lua:1608. No recorded scenario runs it. */
 export type boat_otterden_item_collision_fn = () => BoatInstance;
 
-/** _set_placer_layer from prefabs/boat.lua:1604. */
+/** _set_placer_layer from prefabs/boat.lua:1613. */
 export type _set_placer_layer = (inst: PrefabInstance) => void;
 
-/** _check_placer_offset from prefabs/boat.lua:1610. */
+/** _check_placer_offset from prefabs/boat.lua:1619. */
 export type _check_placer_offset = (inst: PrefabInstance, boat_radius: number) => void;
 
-/** wood_placer_postinit from prefabs/boat.lua:1619. */
+/** wood_placer_postinit from prefabs/boat.lua:1628. */
 export type wood_placer_postinit = (inst: PrefabInstance) => void;
 
-/** ancient_placer_postinit from prefabs/boat.lua:1625. No recorded scenario runs it. */
+/** ancient_placer_postinit from prefabs/boat.lua:1634. No recorded scenario runs it. */
 export type ancient_placer_postinit = (inst: PrefabInstance) => void;
 
-/** grass_placer_postinit from prefabs/boat.lua:1632. No recorded scenario runs it. */
+/** grass_placer_postinit from prefabs/boat.lua:1641. No recorded scenario runs it. */
 export type grass_placer_postinit = (inst: PrefabInstance) => void;
 
 export const BOAT_CONFIG = {
@@ -284,6 +284,7 @@ export const BOAT_CONFIG = {
   skins: {
     boat_nautical: 'dynamic/boat_nautical.zip',
     boat_pirate_skin: 'dynamic/boat_pirate_skin.zip',
+    boat_shadow: 'dynamic/boat_shadow.zip',
     boat_tesla: 'dynamic/boat_tesla.zip',
     boat_wagstaff: 'dynamic/boat_wagstaff.zip',
   },
@@ -402,6 +403,7 @@ export const BOAT_CONFIG = {
     skins: {
       walkingplank_nautical: 'dynamic/boat_nautical.zip',
       walkingplank_pirate_skin: 'dynamic/boat_pirate_skin.zip',
+      walkingplank_shadow: 'dynamic/boat_shadow.zip',
       walkingplank_tesla: 'dynamic/boat_tesla.zip',
       walkingplank_wagstaff: 'dynamic/boat_wagstaff.zip',
     },

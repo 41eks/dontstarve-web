@@ -9,19 +9,19 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -37,19 +37,23 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/nightmaregrowth.lua",
-      "sha256": "1e5c7f5b07eae90ef0334c4ac44925d0c7dd8039ad3d74100ed21edbda88c744"
+      "sha256": "585d402059403743e661964c6a351c26360aceb58789f7d8433b18209ecfba76"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -57,87 +61,87 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "skin_strings.lua",
-      "sha256": "b7b878e02d6e76f3c09afeecef6426069cb4a02fc6cbb85665ecdf743d1c5df3"
+      "sha256": "30225cc5746739ad2e3e74db994c11cb7c32d438f544c570cb62a4f08193f5e4"
     },
     {
       "path": "speech_walter.lua",
-      "sha256": "72726366c99474f4dbc544775a8e1da2b331871120fd569bb54aad967ae3f319"
+      "sha256": "6563edb338fbc3858a37e09f546b970c6c70d57177c35d7308529508b374f9ef"
     },
     {
       "path": "speech_wanda.lua",
-      "sha256": "fcc2614c8382d88e58a052f8c25a1ffd44a2ce43ec60cffa3a19a925de620c21"
+      "sha256": "011064d37cec8c19fad1f0b96635e0d50c0653094f5d214d26a24677dac1ba46"
     },
     {
       "path": "speech_warly.lua",
-      "sha256": "70a25ba3ffa37dba2d7ac496a782f35e36a19227037b80874db86269a9e767be"
+      "sha256": "b1d0d12327bf4ebe79014093bed57f71c3d0d2de1e9cd45fc37cdf3fcc06b044"
     },
     {
       "path": "speech_wathgrithr.lua",
-      "sha256": "5de011ed8773754762097fff17bd5cf4d65e6b31a7c640fc204b73719618dce6"
+      "sha256": "da885301ad26c9278028db70ec9e0f81c83a53440b9886578fb25acdf70ecb2b"
     },
     {
       "path": "speech_waxwell.lua",
-      "sha256": "d5e18fc8d363c6c0d106bf015940264e7e973ed450717c2bc0f70b18fe979382"
+      "sha256": "32cc804a2a42fcd47e1e8eb09c3cb68b1265c9514eb90f7af745f126ba2ccd6e"
     },
     {
       "path": "speech_webber.lua",
-      "sha256": "a9924ac8812cd1fcbef5406cd1093e7c6f08d522a281c1075ce507d5b9553ab4"
+      "sha256": "7b84ee0a8ccb862f3bfb8ebe3214d554c13b5209278882172099e9e144de0ef4"
     },
     {
       "path": "speech_wendy.lua",
-      "sha256": "500ebf863d6604e7a1e4ae4872062c31e9020f22662d4feec1f6f3c687337ef5"
+      "sha256": "f389ded6d22c7883a6d8a21def0a35c395114d52d2206ba6d83111c57995a1f2"
     },
     {
       "path": "speech_wickerbottom.lua",
-      "sha256": "13a1ad2138d7c8322de81587d11ad561e257827255b0c0881ae1c895d42479ad"
+      "sha256": "dac71842fa60213aec0d3829bdd7e6011d69c24ab5a98d5f6243692726222b0d"
     },
     {
       "path": "speech_willow.lua",
-      "sha256": "aae1dc0257969c94815c035e5b3faca6b90b00c96890cd7ea4ba55b3ca7f2a82"
+      "sha256": "971188babfb0b159131bd0172c936753974da493c78c056d5290ffbc8ea21cb0"
     },
     {
       "path": "speech_wilson.lua",
-      "sha256": "2e559b75d33e49ad1a16c292dcb49947dbefc67be255472c1ee5930911388bdc"
+      "sha256": "7237f692fbd844b992c2cce3b112db3b3064956fb317ac6f5fe82f44441ae5ff"
     },
     {
       "path": "speech_winona.lua",
-      "sha256": "8b111bf7f8ad48338b64f8b7892fd0fc06146498a81db983310491d396554d66"
+      "sha256": "d544b10f9de62c5e9490e060908a7886c38ca913a2137d8c8642fa98a79a8759"
     },
     {
       "path": "speech_wolfgang.lua",
-      "sha256": "80553038344384b9898d32ef35f8609b514bb32db4c28cc5574123fe985f2fd6"
+      "sha256": "b42de5ad14cced75933cd2936770360977743c4716670ecbe5704411bb410833"
     },
     {
       "path": "speech_woodie.lua",
-      "sha256": "4fe9075a13d0fda64b7c74f16a76aff70c251d39f2f34c741aed1497f9eb8812"
+      "sha256": "fb73cd0d9076c5dd5f2bab7cede9e6bb2cb56b2e5b44b580e8356b4276404aba"
     },
     {
       "path": "speech_wormwood.lua",
-      "sha256": "889147fe2447a4581ad6658a6485c4126d5066e1669dce3443f5c37260a74edc"
+      "sha256": "7ad106af344b4758155df7122f275b7c95e4e13b7329a569f3ce3720a5036d1b"
     },
     {
       "path": "speech_wortox.lua",
-      "sha256": "e45b98f303f4106c67c476832f03125653047ef53dc994a33308f4aac28e7d8a"
+      "sha256": "71965bfee05a8be3aa4bd2f71b24daf3e536a00e12e1b442b45c82c5366fe052"
     },
     {
       "path": "speech_wurt.lua",
-      "sha256": "8ee08b373a3410b2708c68be6e3f25d9a50f183531378aed0b696e3d9a9b8c23"
+      "sha256": "ccf7fa1b53dcb23d051472a046a7d0390d8bf5965febe43b08ccb9a3d2fd865c"
     },
     {
       "path": "speech_wx78.lua",
-      "sha256": "c1995cd90c7784d71ad2ff83cd08c3dd175f3224f8b0b33a3563985688156b1c"
+      "sha256": "f7930d9b242b54a3cc32a38c2bdbf9aa878aadcb2769606a4b5c509ce5e8d19d"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "strings.lua",
-      "sha256": "858fc5e91ac9efb6eb4f4aa3ef45683ef8be7872ab2d62aa582007c072fe7d30"
+      "sha256": "ac54c4b1ced970119a33cf581c8b6d10be923bcd8afa72e1e4a0662b3e6d54c7"
     },
     {
       "path": "strings_stageactor.lua",
@@ -149,15 +153,27 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    },
+    {
+      "path": "versioning.lua",
+      "sha256": "7f62e0da63946b3f41821b467c1ddd57f04a0c7956371fa97f34ca8fba504f43"
+    },
+    {
+      "path": "versioning_prefabs.lua",
+      "sha256": "e4c2b467e53a9018151484f3f58d00a51d155e9efd4fa385417635176c0077c8"
+    },
+    {
+      "path": "versioning_skins.lua",
+      "sha256": "ebcbd8c57c9d2ae284a3bc477d7fb71595e1267d9218e5cd92246ccaa8add9b5"
     }
   ],
   "localFunctions": [
@@ -216,7 +232,7 @@
       "staticUses": [
         {
           "kind": "DoTaskInTime",
-          "line": 150
+          "line": 152
         }
       ]
     },
@@ -298,74 +314,7 @@
       "name": "fn",
       "parameters": [],
       "startLine": 113,
-      "endLine": 158,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 260
-        }
-      ]
-    },
-    {
-      "file": "prefabs/nightmaregrowth.lua",
-      "name": "crackfn",
-      "parameters": [],
-      "startLine": 160,
-      "endLine": 190,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 261
-        }
-      ]
-    },
-    {
-      "file": "prefabs/nightmaregrowth.lua",
-      "name": "spawnnightmaregrowth",
-      "parameters": [
-        "inst"
-      ],
-      "startLine": 192,
-      "endLine": 200,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": false,
-      "staticUses": [
-        {
-          "kind": "DoTaskInTime",
-          "line": 219
-        }
-      ]
-    },
-    {
-      "file": "prefabs/nightmaregrowth.lua",
-      "name": "SpawnerOnLoad",
-      "parameters": [
-        "inst",
-        "data"
-      ],
-      "startLine": 202,
-      "endLine": 205,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": false
-    },
-    {
-      "file": "prefabs/nightmaregrowth.lua",
-      "name": "spawner_fn",
-      "parameters": [],
-      "startLine": 207,
-      "endLine": 224,
+      "endLine": 160,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -379,10 +328,10 @@
     },
     {
       "file": "prefabs/nightmaregrowth.lua",
-      "name": "retrofit_spawner_fn",
+      "name": "crackfn",
       "parameters": [],
-      "startLine": 226,
-      "endLine": 241,
+      "startLine": 162,
+      "endLine": 192,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -396,10 +345,43 @@
     },
     {
       "file": "prefabs/nightmaregrowth.lua",
-      "name": "retrofit_home_fn",
+      "name": "spawnnightmaregrowth",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 194,
+      "endLine": 202,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 221
+        }
+      ]
+    },
+    {
+      "file": "prefabs/nightmaregrowth.lua",
+      "name": "SpawnerOnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 204,
+      "endLine": 207,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/nightmaregrowth.lua",
+      "name": "spawner_fn",
       "parameters": [],
-      "startLine": 243,
-      "endLine": 258,
+      "startLine": 209,
+      "endLine": 226,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -410,6 +392,40 @@
           "line": 264
         }
       ]
+    },
+    {
+      "file": "prefabs/nightmaregrowth.lua",
+      "name": "retrofit_spawner_fn",
+      "parameters": [],
+      "startLine": 228,
+      "endLine": 243,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "prefabs/nightmaregrowth.lua",
+      "name": "retrofit_home_fn",
+      "parameters": [],
+      "startLine": 245,
+      "endLine": 260,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 266
+        }
+      ]
     }
   ],
   "unexecuted": [
@@ -417,43 +433,43 @@
       "kind": "branch",
       "clause": "if",
       "within": "crackfn",
-      "startLine": 181,
-      "endLine": 182,
+      "startLine": 183,
+      "endLine": 184,
       "text": "if not TheWorld.ismastersim then"
     },
     {
       "kind": "function",
       "name": "spawnnightmaregrowth",
-      "startLine": 192,
-      "endLine": 200,
+      "startLine": 194,
+      "endLine": 202,
       "text": "local function spawnnightmaregrowth(inst)"
     },
     {
       "kind": "function",
       "name": "SpawnerOnLoad",
-      "startLine": 202,
-      "endLine": 205,
+      "startLine": 204,
+      "endLine": 207,
       "text": "local function SpawnerOnLoad(inst, data)"
     },
     {
       "kind": "function",
       "name": "spawner_fn",
-      "startLine": 207,
-      "endLine": 224,
+      "startLine": 209,
+      "endLine": 226,
       "text": "local function spawner_fn()"
     },
     {
       "kind": "function",
       "name": "retrofit_spawner_fn",
-      "startLine": 226,
-      "endLine": 241,
+      "startLine": 228,
+      "endLine": 243,
       "text": "local function retrofit_spawner_fn()"
     },
     {
       "kind": "function",
       "name": "retrofit_home_fn",
-      "startLine": 243,
-      "endLine": 258,
+      "startLine": 245,
+      "endLine": 260,
       "text": "local function retrofit_home_fn()"
     }
   ],
@@ -514,7 +530,7 @@
       "loop": false,
       "target": "inst",
       "file": "prefabs/nightmaregrowth.lua",
-      "line": 169,
+      "line": 171,
       "within": "crackfn",
       "ran": true
     }
@@ -663,7 +679,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -674,7 +690,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -687,7 +703,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -700,7 +716,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -715,7 +731,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -729,7 +745,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -940,7 +956,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -951,7 +967,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -964,7 +980,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -977,7 +993,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -992,7 +1008,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -1006,7 +1022,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -1111,6 +1127,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -1129,7 +1158,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -1154,7 +1183,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -1179,7 +1208,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -1204,7 +1233,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -1229,7 +1258,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -1280,7 +1309,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 163
+            "line": 165
           },
           "target": "entity"
         },
@@ -1291,7 +1320,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 164
+            "line": 166
           },
           "target": "entity"
         },
@@ -1302,7 +1331,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 165
+            "line": 167
           },
           "target": "entity"
         },
@@ -1315,7 +1344,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 167
+            "line": 169
           },
           "target": "AnimState"
         },
@@ -1328,7 +1357,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 168
+            "line": 170
           },
           "target": "AnimState"
         },
@@ -1342,7 +1371,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 169
+            "line": 171
           },
           "target": "AnimState"
         },
@@ -1355,7 +1384,7 @@
           "name": "SetSortOrder",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 171
+            "line": 173
           },
           "target": "AnimState"
         },
@@ -1368,7 +1397,7 @@
           "name": "SetOrientation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 172
+            "line": 174
           },
           "target": "AnimState"
         },
@@ -1381,7 +1410,7 @@
           "name": "SetLayer",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 173
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -1394,7 +1423,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 175
+            "line": 177
           },
           "target": "inst"
         },
@@ -1407,7 +1436,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 176
+            "line": 178
           },
           "target": "inst"
         },
@@ -1420,7 +1449,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 177
+            "line": 179
           },
           "target": "inst"
         },
@@ -1431,7 +1460,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 179
+            "line": 181
           },
           "target": "entity"
         },
@@ -1444,7 +1473,7 @@
           "name": "persists",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 185
+            "line": 187
           },
           "target": "inst"
         },
@@ -1457,7 +1486,7 @@
           "name": "SetRotation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 187
+            "line": 189
           },
           "target": "Transform"
         },
@@ -1781,7 +1810,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -1792,7 +1821,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -1805,7 +1834,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -1818,7 +1847,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -1833,7 +1862,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -1847,7 +1876,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -1952,6 +1981,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -1970,7 +2012,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -1995,7 +2037,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -2020,7 +2062,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -2045,7 +2087,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -2070,7 +2112,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -2196,7 +2238,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 163
+            "line": 165
           },
           "target": "entity"
         },
@@ -2207,7 +2249,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 164
+            "line": 166
           },
           "target": "entity"
         },
@@ -2218,7 +2260,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 165
+            "line": 167
           },
           "target": "entity"
         },
@@ -2231,7 +2273,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 167
+            "line": 169
           },
           "target": "AnimState"
         },
@@ -2244,7 +2286,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 168
+            "line": 170
           },
           "target": "AnimState"
         },
@@ -2258,7 +2300,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 169
+            "line": 171
           },
           "target": "AnimState"
         },
@@ -2271,7 +2313,7 @@
           "name": "SetSortOrder",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 171
+            "line": 173
           },
           "target": "AnimState"
         },
@@ -2284,7 +2326,7 @@
           "name": "SetOrientation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 172
+            "line": 174
           },
           "target": "AnimState"
         },
@@ -2297,7 +2339,7 @@
           "name": "SetLayer",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 173
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -2310,7 +2352,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 175
+            "line": 177
           },
           "target": "inst"
         },
@@ -2323,7 +2365,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 176
+            "line": 178
           },
           "target": "inst"
         },
@@ -2336,7 +2378,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 177
+            "line": 179
           },
           "target": "inst"
         },
@@ -2347,7 +2389,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 179
+            "line": 181
           },
           "target": "entity"
         },
@@ -2360,7 +2402,7 @@
           "name": "persists",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 185
+            "line": 187
           },
           "target": "inst"
         },
@@ -2373,7 +2415,7 @@
           "name": "SetRotation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 187
+            "line": 189
           },
           "target": "Transform"
         },
@@ -2686,7 +2728,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -2697,7 +2739,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -2710,7 +2752,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -2723,7 +2765,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -2738,7 +2780,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -2752,7 +2794,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -2857,6 +2899,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -2875,7 +2930,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -2900,7 +2955,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -2925,7 +2980,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -2950,7 +3005,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -2975,7 +3030,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -3039,7 +3094,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 163
+            "line": 165
           },
           "target": "entity"
         },
@@ -3050,7 +3105,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 164
+            "line": 166
           },
           "target": "entity"
         },
@@ -3061,7 +3116,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 165
+            "line": 167
           },
           "target": "entity"
         },
@@ -3074,7 +3129,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 167
+            "line": 169
           },
           "target": "AnimState"
         },
@@ -3087,7 +3142,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 168
+            "line": 170
           },
           "target": "AnimState"
         },
@@ -3101,7 +3156,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 169
+            "line": 171
           },
           "target": "AnimState"
         },
@@ -3114,7 +3169,7 @@
           "name": "SetSortOrder",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 171
+            "line": 173
           },
           "target": "AnimState"
         },
@@ -3127,7 +3182,7 @@
           "name": "SetOrientation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 172
+            "line": 174
           },
           "target": "AnimState"
         },
@@ -3140,7 +3195,7 @@
           "name": "SetLayer",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 173
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -3153,7 +3208,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 175
+            "line": 177
           },
           "target": "inst"
         },
@@ -3166,7 +3221,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 176
+            "line": 178
           },
           "target": "inst"
         },
@@ -3179,7 +3234,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 177
+            "line": 179
           },
           "target": "inst"
         },
@@ -3190,7 +3245,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 179
+            "line": 181
           },
           "target": "entity"
         },
@@ -3203,7 +3258,7 @@
           "name": "persists",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 185
+            "line": 187
           },
           "target": "inst"
         },
@@ -3216,7 +3271,7 @@
           "name": "SetRotation",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 187
+            "line": 189
           },
           "target": "Transform"
         },
@@ -3491,7 +3546,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -3502,7 +3557,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -3515,7 +3570,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -3528,7 +3583,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -3543,7 +3598,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -3557,7 +3612,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -3662,6 +3717,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -3680,7 +3748,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -3705,7 +3773,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -3730,7 +3798,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -3755,7 +3823,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -3780,7 +3848,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -3941,7 +4009,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -3952,7 +4020,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -3965,7 +4033,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -3978,7 +4046,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -3993,7 +4061,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -4007,7 +4075,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -4112,6 +4180,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -4130,7 +4211,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -4155,7 +4236,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -4180,7 +4261,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -4205,7 +4286,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -4230,7 +4311,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -4391,7 +4472,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -4402,7 +4483,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -4415,7 +4496,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -4428,7 +4509,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -4443,7 +4524,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -4457,7 +4538,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -4562,6 +4643,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -4580,7 +4674,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -4605,7 +4699,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -4630,7 +4724,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -4655,7 +4749,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -4680,7 +4774,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -4841,7 +4935,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -4852,7 +4946,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -4865,7 +4959,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -4878,7 +4972,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -4893,7 +4987,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -4907,7 +5001,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -5012,6 +5106,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -5030,7 +5137,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -5055,7 +5162,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -5080,7 +5187,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -5105,7 +5212,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -5130,7 +5237,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -5291,7 +5398,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -5302,7 +5409,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -5315,7 +5422,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -5328,7 +5435,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -5343,7 +5450,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -5357,7 +5464,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -5462,6 +5569,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -5480,7 +5600,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -5505,7 +5625,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -5530,7 +5650,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -5555,7 +5675,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -5580,7 +5700,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -5741,7 +5861,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -5752,7 +5872,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -5765,7 +5885,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -5778,7 +5898,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -5793,7 +5913,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -5807,7 +5927,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -5912,6 +6032,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 6,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -5930,7 +6063,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -5955,7 +6088,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -5980,7 +6113,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -6005,7 +6138,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -6030,7 +6163,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },
@@ -6191,7 +6324,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -6202,7 +6335,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -6215,7 +6348,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -6228,7 +6361,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -6243,7 +6376,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -6257,7 +6390,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -6362,6 +6495,19 @@
         },
         {
           "args": [
+            "stalkerinspectable"
+          ],
+          "entity": 7,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/nightmaregrowth.lua",
+            "line": 148
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "endColumn": 3,
               "endLine": 84,
@@ -6380,7 +6526,7 @@
           "name": "growfn",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 148
+            "line": 150
           },
           "target": "inst"
         },
@@ -6405,7 +6551,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 150
+            "line": 152
           },
           "target": "inst"
         },
@@ -6430,7 +6576,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 152
+            "line": 154
           },
           "target": "inst"
         },
@@ -6455,7 +6601,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 154
+            "line": 156
           },
           "target": "inst"
         },
@@ -6480,7 +6626,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/nightmaregrowth.lua",
-            "line": 155
+            "line": 157
           },
           "target": "inst"
         },

@@ -6436,7 +6436,10 @@ sections call the prefab's callbacks.
 | `master-hammered` | the finish callback | `ash`, `collapse_small`, `Remove` |
 | `master-load` | `OnLoad` with nothing, an empty table and `queued_charcoal`; `fueled:OnLoad` | the saved `queued_charcoal` leaves `charcoal` |
 
-- `burnFxChild: true` gives the recorded `burnable` one `fxchildren` entry, the fire `campfire_init_fn` moves.
+- `burnFxData: true` gives the recorded `burnable` one `fxdata` entry, whose `x`/`y`/`z` `campfire_init_fn` writes before
+  `FixFX`.
+- `noAcidRain: true` makes `Map:CanPointHaveAcidRain` answer false; `replay.netComponents: true` gives the replay an empty
+  `TheWorld.net.components`.
 - The recorded `burnable` only notes `Ignite`; the scenarios call `fueled:StartConsuming` as burnable.lua 380-382 does.
 
 `--unexecuted` lists `quagmire_fn`, another game mode's prefab. `clipsNotInBank` and `dynamicClips` are empty.
@@ -6589,8 +6592,7 @@ pnpm extract:lua --state-drafts --scaffold components/forcecompostable.lua
   prefab always has both. The `edible` component (86-92) is commented out in the Lua.
 - `perishable.lua`'s `Update` (the decay by owner, wetness and temperature) is not run; the scenarios set the freshness.
 - `clipsNotInBank` and `dynamicClips` are empty.
-- `stubs` gives the engine's `hash`, which `constants.lua` calls while it loads, a `Launch` that only pushes `launched`,
-  and an `EntityPool` whose `Get` always makes a ripple.
+- `stubs` gives a `Launch` that only pushes `launched`.
 - `OnHauntLaunch` in this Lua makes no roll and writes no `cooldown`, unlike the one the earlier item profiles recorded, so the
   schema's `haunt` has only `speed` and `value`.
 - The skins' `dynamic/hambat_*` archives, the icon and the `groundItems.json` row are not imported yet: `hambat` is not an

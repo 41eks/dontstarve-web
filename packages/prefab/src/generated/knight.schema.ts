@@ -18,94 +18,94 @@ export type MakeKnight = (
 /** fn from prefabs/knight.lua:87. */
 export type fn = () => KnightInstance;
 
-/** normal_common_postinit from prefabs/knight.lua:174. */
+/** normal_common_postinit from prefabs/knight.lua:177. */
 export type normal_common_postinit = (inst: KnightInstance) => void;
 
-/** normal_master_postinit from prefabs/knight.lua:178. */
+/** normal_master_postinit from prefabs/knight.lua:181. */
 export type normal_master_postinit = (inst: KnightInstance) => void;
 
-/** nightmare_common_postinit from prefabs/knight.lua:188. No recorded scenario runs it. */
+/** nightmare_common_postinit from prefabs/knight.lua:191. No recorded scenario runs it. */
 export type nightmare_common_postinit = (inst: KnightInstance) => void;
 
-/** nightmare_master_postinit from prefabs/knight.lua:195. No recorded scenario runs it. */
+/** nightmare_master_postinit from prefabs/knight.lua:198. No recorded scenario runs it. */
 export type nightmare_master_postinit = (inst: KnightInstance) => void;
 
-/** YOTH_SetHorsemanOfTheAporkalypse from prefabs/knight.lua:233. No recorded scenario runs it. */
+/** YOTH_SetHorsemanOfTheAporkalypse from prefabs/knight.lua:236. No recorded scenario runs it. */
 export type YOTH_SetHorsemanOfTheAporkalypse = (inst: unknown, typename: unknown) => void;
 
-/** YOTH_GetStatus from prefabs/knight.lua:252. No recorded scenario runs it. */
+/** YOTH_GetStatus from prefabs/knight.lua:255. No recorded scenario runs it. */
 export type YOTH_GetStatus = (inst: unknown, viewer: unknown) => unknown;
 
-/** YOTH_LootSetupFn from prefabs/knight.lua:259. No recorded scenario runs it. */
+/** YOTH_LootSetupFn from prefabs/knight.lua:262. No recorded scenario runs it. */
 export type YOTH_LootSetupFn = (lootdropper: unknown) => void;
 
-/** YOTH_OnLootPrefabSpawned from prefabs/knight.lua:287. No recorded scenario runs it. */
+/** YOTH_OnLootPrefabSpawned from prefabs/knight.lua:290. No recorded scenario runs it. */
 export type YOTH_OnLootPrefabSpawned = (inst: unknown, data: unknown) => void;
 
-/** NoHoles from prefabs/knight.lua:306. No recorded scenario runs it. */
+/** NoHoles from prefabs/knight.lua:309. No recorded scenario runs it. */
 export type NoHoles = (pt: unknown) => unknown;
 
-/** YOTH_OffsetFromFn from prefabs/knight.lua:309. No recorded scenario runs it. */
+/** YOTH_OffsetFromFn from prefabs/knight.lua:312. No recorded scenario runs it. */
 export type YOTH_OffsetFromFn = (inst: unknown, x: unknown, y: unknown, z: unknown) => unknown;
 
-/** YOTH_MakeFriendly from prefabs/knight.lua:322. No recorded scenario runs it. */
+/** YOTH_MakeFriendly from prefabs/knight.lua:325. No recorded scenario runs it. */
 export type YOTH_MakeFriendly = (inst: unknown) => void;
 
-/** YOTH_TryToRemoveGroup from prefabs/knight.lua:335. No recorded scenario runs it. */
+/** YOTH_TryToRemoveGroup from prefabs/knight.lua:338. No recorded scenario runs it. */
 export type YOTH_TryToRemoveGroup = (inst: unknown) => void;
 
-/** YOTH_MakeEntityRemoveOnSleep from prefabs/knight.lua:360. No recorded scenario runs it. */
+/** YOTH_MakeEntityRemoveOnSleep from prefabs/knight.lua:363. No recorded scenario runs it. */
 export type YOTH_MakeEntityRemoveOnSleep = (inst: unknown) => void;
 
-/** YOTH_MakeHostile from prefabs/knight.lua:372. No recorded scenario runs it. */
+/** YOTH_MakeHostile from prefabs/knight.lua:375. No recorded scenario runs it. */
 export type YOTH_MakeHostile = (inst: unknown, fromload: unknown) => void;
 
-/** YOTH_GetGroupTarget from prefabs/knight.lua:388. No recorded scenario runs it. */
+/** YOTH_GetGroupTarget from prefabs/knight.lua:391. No recorded scenario runs it. */
 export type YOTH_GetGroupTarget = (inst: unknown) => unknown;
 
-/** YOTH_TryToEngageCombatWithGroup from prefabs/knight.lua:409. No recorded scenario runs it. */
+/** YOTH_TryToEngageCombatWithGroup from prefabs/knight.lua:412. No recorded scenario runs it. */
 export type YOTH_TryToEngageCombatWithGroup = (inst: unknown) => unknown;
 
-/** YOTH_ExtraFilterFn from prefabs/knight.lua:420. No recorded scenario runs it. */
+/** YOTH_ExtraFilterFn from prefabs/knight.lua:423. No recorded scenario runs it. */
 export type YOTH_ExtraFilterFn = (inst: unknown, guy: unknown) => unknown;
 
-/** YOTH_Retarget from prefabs/knight.lua:427. No recorded scenario runs it. */
+/** YOTH_Retarget from prefabs/knight.lua:430. No recorded scenario runs it. */
 export type YOTH_Retarget = (inst: unknown) => unknown;
 
-/** YOTH_KeepTarget from prefabs/knight.lua:436. No recorded scenario runs it. */
+/** YOTH_KeepTarget from prefabs/knight.lua:439. No recorded scenario runs it. */
 export type YOTH_KeepTarget = (inst: unknown, target: unknown) => unknown;
 
-/** YOTH_GetDamageTakenMultiplier from prefabs/knight.lua:446. No recorded scenario runs it. */
+/** YOTH_GetDamageTakenMultiplier from prefabs/knight.lua:449. No recorded scenario runs it. */
 export type YOTH_GetDamageTakenMultiplier = (inst: unknown, attacker: unknown, weapon: unknown) => unknown;
 
-/** YOTH_OnSave from prefabs/knight.lua:451. No recorded scenario runs it. */
+/** YOTH_OnSave from prefabs/knight.lua:454. No recorded scenario runs it. */
 export type YOTH_OnSave = (inst: unknown, data: unknown) => void;
 
-/** YOTH_OnLoad from prefabs/knight.lua:456. No recorded scenario runs it. */
+/** YOTH_OnLoad from prefabs/knight.lua:459. No recorded scenario runs it. */
 export type YOTH_OnLoad = (inst: unknown, data: unknown) => void;
 
-/** YOTH_PostUpdateFacing from prefabs/knight.lua:472. No recorded scenario runs it. */
+/** YOTH_PostUpdateFacing from prefabs/knight.lua:475. No recorded scenario runs it. */
 export type YOTH_PostUpdateFacing = (inst: unknown) => void;
 
-/** YOTH_StartTrackingFacing from prefabs/knight.lua:495. No recorded scenario runs it. */
+/** YOTH_StartTrackingFacing from prefabs/knight.lua:498. No recorded scenario runs it. */
 export type YOTH_StartTrackingFacing = (inst: unknown) => void;
 
-/** YOTH_StopTrackingFacing from prefabs/knight.lua:502. No recorded scenario runs it. */
+/** YOTH_StopTrackingFacing from prefabs/knight.lua:505. No recorded scenario runs it. */
 export type YOTH_StopTrackingFacing = (inst: unknown) => void;
 
-/** YOTH_OnAttacked from prefabs/knight.lua:509. No recorded scenario runs it. */
+/** YOTH_OnAttacked from prefabs/knight.lua:512. No recorded scenario runs it. */
 export type YOTH_OnAttacked = (inst: unknown, data: unknown) => void;
 
-/** YOTH_PushMusic from prefabs/knight.lua:523. No recorded scenario runs it. */
+/** YOTH_PushMusic from prefabs/knight.lua:526. No recorded scenario runs it. */
 export type YOTH_PushMusic = (inst: unknown) => void;
 
-/** YOTH_common_postinit from prefabs/knight.lua:536. No recorded scenario runs it. */
+/** YOTH_common_postinit from prefabs/knight.lua:539. No recorded scenario runs it. */
 export type YOTH_common_postinit = (inst: unknown) => void;
 
-/** YOTH_master_postinit from prefabs/knight.lua:557. No recorded scenario runs it. */
+/** YOTH_master_postinit from prefabs/knight.lua:560. No recorded scenario runs it. */
 export type YOTH_master_postinit = (inst: unknown) => void;
 
-/** onruinsrespawn from prefabs/knight.lua:623. No recorded scenario runs it. */
+/** onruinsrespawn from prefabs/knight.lua:626. No recorded scenario runs it. */
 export type onruinsrespawn = (inst: KnightInstance, respawner: PrefabInstance) => void;
 
 export const KNIGHT_CONFIG = {
@@ -280,19 +280,11 @@ export const KNIGHT_CONFIG = {
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGknight.lua:912 main chunk',
+      at: 'stategraphs/SGknight.lua:913 main chunk',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGknight.lua:912 main chunk',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGknight.lua:976 main chunk',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGknight.lua:976 main chunk',
+      at: 'stategraphs/SGknight.lua:913 main chunk',
     },
     {
       expression: 'v',
@@ -301,6 +293,14 @@ export const KNIGHT_CONFIG = {
     {
       expression: 'v',
       at: 'stategraphs/SGknight.lua:977 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGknight.lua:978 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGknight.lua:978 main chunk',
     },
   ],
   clipSeconds: {
@@ -336,7 +336,7 @@ export const KNIGHT_CONFIG = {
     walk_pre: 0.13333333333333333,
     walk_pst: 0.3,
   },
-  tags: ['chess', 'hostile', 'knight', 'monster'],
+  tags: ['chess', 'hostile', 'knight', 'monster', 'nightmarecorruptable'],
   physics: {
     mass: 50,
     radius: 0.5,

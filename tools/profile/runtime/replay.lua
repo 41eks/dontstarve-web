@@ -79,7 +79,7 @@ local function world_query(env, entities, emit, make_target, sort_one_of, self_i
             components = {},
             GetPosition = function() return env.Vector3(position:Get()) end, -- EntityScript:GetPosition: a new Point each call (shadowthrall_horns_brain.lua GetFormationPos moves it).
             Transform = { GetWorldPosition = function() return position:Get() end },
-            HasTag = function(_, tag) return tags[tag] == true end,
+            HasTag = function(_, tag) return tags[tag] == true end, HasAllTags = function(self, wanted) for _, tag in ipairs(wanted) do if not self:HasTag(tag) then return false end end return true end, HasAnyTag = function(self, wanted) for _, tag in ipairs(wanted) do if self:HasTag(tag) then return true end end return false end,
             IsValid = function() return true end,
             Light = config.lightRadius and { GetCalculatedRadius = function() return config.lightRadius end },
         }

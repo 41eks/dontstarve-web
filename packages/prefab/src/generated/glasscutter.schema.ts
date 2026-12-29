@@ -190,7 +190,15 @@ export const GLASSCUTTER_CONFIG = {
     uses: 75,
     shadowWear: 0.5,
     normalWear: 1,
-    shadowTags: ['shadow', 'shadowminion', 'shadowchesspiece', 'stalker', 'stalkerminion', 'shadowthrall'],
+    shadowTags: [
+      'shadow',
+      'shadowminion',
+      'shadowchesspiece',
+      'stalker',
+      'stalkerminion',
+      'shadowthrall',
+      'shadowboss',
+    ],
   },
   haunt: {
     cooldown: 3,

@@ -87,6 +87,10 @@ export const CAMPFIRE_CONFIG = {
   clipsNotInBank: {},
   dynamicClips: [],
   skins: {
+    campfire_advent: {
+      archive: 'dynamic/campfire_advent.zip',
+      fxOffset: [0, -10, 0],
+    },
     campfire_cabin: {
       archive: 'dynamic/campfire_cabin.zip',
       fxOffset: [0, 0.25, 0],

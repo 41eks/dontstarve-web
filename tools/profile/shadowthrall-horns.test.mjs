@@ -26,7 +26,7 @@ test(
     const operations = await replayOf('replay-devour');
     const attack = operations.find(o => o.kind === 'functionCall' && o.function?.name === 'DoAOEAttack');
     assert.deepEqual(attack.returns, [{ kind: 'entity', id: 'player' }]);
-    assert.equal(named(operations, 'target.player.combat', 'GetAttacked').length, 5);
+    assert.equal(named(operations, 'target.player.combat', 'GetAttacked').length, 4);
     assert.deepEqual(
       named(operations, 'target.player.sg.currentstate', 'HandleEvent').map(({ args }) => args[0]),
       ['spitout'],

@@ -48,6 +48,10 @@
       "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
     },
     {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
       "path": "mathutil.lua",
       "sha256": "2b49f39aa117f4554d1816eb175500e998d02eb1cf109c47de2261d2e6b285ab"
     },
@@ -509,10 +513,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "skins": true,
         "equip": {},
@@ -1327,7 +1328,7 @@
           "name": "PushEvent",
           "source": {
             "file": "stub:hambat/engine",
-            "line": 2
+            "line": 1
           },
           "target": "inst"
         },
@@ -1369,7 +1370,7 @@
           "name": "PushEvent",
           "source": {
             "file": "stub:hambat/engine",
-            "line": 2
+            "line": 1
           },
           "target": "inst"
         },
@@ -1606,10 +1607,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "equip": {
           "skin": "hambat_spiralcut"
@@ -3031,10 +3029,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "floating": true
       },
@@ -4279,10 +4274,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "steps": [
           {
@@ -5520,10 +5512,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "equip": {
           "deferUnequip": true
@@ -6424,10 +6413,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "steps": [
           {
@@ -7497,10 +7483,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "spawnStubs": [
           "spoiled_food"
@@ -8244,10 +8227,7 @@
         ],
         "taskHandles": true,
         "componentMethods": {
-          "forcecompostable": [],
-          "inventoryitem": [
-            "SetLanded"
-          ]
+          "forcecompostable": []
         },
         "spawnStubs": [
           "spoiled_food"

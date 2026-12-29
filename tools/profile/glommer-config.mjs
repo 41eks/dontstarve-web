@@ -372,7 +372,7 @@ function config(snapshot) {
     periods[0] === periods[1] ||
     lootTable !== snapshot.prefab ||
     flapTask?.fn?.file !== 'stategraphs/SGglommer.lua' ||
-    removeAfter.callback.startLine !== 211 ||
+    removeAfter.callback.startLine !== 208 ||
     // ShouldSleep: night, near the leader and no full moon; ShouldWakeUp: day or away from the leader.
     JSON.stringify(sleeps) !==
       '{"master-night-near":true,"master-night-fullmoon":false,"master-night-far":false,"master-day":false}' ||

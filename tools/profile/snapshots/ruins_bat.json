@@ -9,11 +9,11 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "components/raindome.lua",
@@ -25,15 +25,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -49,31 +49,31 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/ruins_bat.lua",
-      "sha256": "9cd8aa72c5e5427874fe919117c0b08b84e2b0b583606b43e269579f9d89ad02"
+      "sha256": "f5f809368370e5d76dec4c7e51432a2e23045efea8eeb0ec37e9ff79cc8753de"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/trap_fumarole_util.lua",
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
-    },
-    {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -81,95 +81,95 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "skin_strings.lua",
-      "sha256": "b7b878e02d6e76f3c09afeecef6426069cb4a02fc6cbb85665ecdf743d1c5df3"
+      "sha256": "30225cc5746739ad2e3e74db994c11cb7c32d438f544c570cb62a4f08193f5e4"
     },
     {
       "path": "speech_walter.lua",
-      "sha256": "72726366c99474f4dbc544775a8e1da2b331871120fd569bb54aad967ae3f319"
+      "sha256": "6563edb338fbc3858a37e09f546b970c6c70d57177c35d7308529508b374f9ef"
     },
     {
       "path": "speech_wanda.lua",
-      "sha256": "fcc2614c8382d88e58a052f8c25a1ffd44a2ce43ec60cffa3a19a925de620c21"
+      "sha256": "011064d37cec8c19fad1f0b96635e0d50c0653094f5d214d26a24677dac1ba46"
     },
     {
       "path": "speech_warly.lua",
-      "sha256": "70a25ba3ffa37dba2d7ac496a782f35e36a19227037b80874db86269a9e767be"
+      "sha256": "b1d0d12327bf4ebe79014093bed57f71c3d0d2de1e9cd45fc37cdf3fcc06b044"
     },
     {
       "path": "speech_wathgrithr.lua",
-      "sha256": "5de011ed8773754762097fff17bd5cf4d65e6b31a7c640fc204b73719618dce6"
+      "sha256": "da885301ad26c9278028db70ec9e0f81c83a53440b9886578fb25acdf70ecb2b"
     },
     {
       "path": "speech_waxwell.lua",
-      "sha256": "d5e18fc8d363c6c0d106bf015940264e7e973ed450717c2bc0f70b18fe979382"
+      "sha256": "32cc804a2a42fcd47e1e8eb09c3cb68b1265c9514eb90f7af745f126ba2ccd6e"
     },
     {
       "path": "speech_webber.lua",
-      "sha256": "a9924ac8812cd1fcbef5406cd1093e7c6f08d522a281c1075ce507d5b9553ab4"
+      "sha256": "7b84ee0a8ccb862f3bfb8ebe3214d554c13b5209278882172099e9e144de0ef4"
     },
     {
       "path": "speech_wendy.lua",
-      "sha256": "500ebf863d6604e7a1e4ae4872062c31e9020f22662d4feec1f6f3c687337ef5"
+      "sha256": "f389ded6d22c7883a6d8a21def0a35c395114d52d2206ba6d83111c57995a1f2"
     },
     {
       "path": "speech_wickerbottom.lua",
-      "sha256": "13a1ad2138d7c8322de81587d11ad561e257827255b0c0881ae1c895d42479ad"
+      "sha256": "dac71842fa60213aec0d3829bdd7e6011d69c24ab5a98d5f6243692726222b0d"
     },
     {
       "path": "speech_willow.lua",
-      "sha256": "aae1dc0257969c94815c035e5b3faca6b90b00c96890cd7ea4ba55b3ca7f2a82"
+      "sha256": "971188babfb0b159131bd0172c936753974da493c78c056d5290ffbc8ea21cb0"
     },
     {
       "path": "speech_wilson.lua",
-      "sha256": "2e559b75d33e49ad1a16c292dcb49947dbefc67be255472c1ee5930911388bdc"
+      "sha256": "7237f692fbd844b992c2cce3b112db3b3064956fb317ac6f5fe82f44441ae5ff"
     },
     {
       "path": "speech_winona.lua",
-      "sha256": "8b111bf7f8ad48338b64f8b7892fd0fc06146498a81db983310491d396554d66"
+      "sha256": "d544b10f9de62c5e9490e060908a7886c38ca913a2137d8c8642fa98a79a8759"
     },
     {
       "path": "speech_wolfgang.lua",
-      "sha256": "80553038344384b9898d32ef35f8609b514bb32db4c28cc5574123fe985f2fd6"
+      "sha256": "b42de5ad14cced75933cd2936770360977743c4716670ecbe5704411bb410833"
     },
     {
       "path": "speech_woodie.lua",
-      "sha256": "4fe9075a13d0fda64b7c74f16a76aff70c251d39f2f34c741aed1497f9eb8812"
+      "sha256": "fb73cd0d9076c5dd5f2bab7cede9e6bb2cb56b2e5b44b580e8356b4276404aba"
     },
     {
       "path": "speech_wormwood.lua",
-      "sha256": "889147fe2447a4581ad6658a6485c4126d5066e1669dce3443f5c37260a74edc"
+      "sha256": "7ad106af344b4758155df7122f275b7c95e4e13b7329a569f3ce3720a5036d1b"
     },
     {
       "path": "speech_wortox.lua",
-      "sha256": "e45b98f303f4106c67c476832f03125653047ef53dc994a33308f4aac28e7d8a"
+      "sha256": "71965bfee05a8be3aa4bd2f71b24daf3e536a00e12e1b442b45c82c5366fe052"
     },
     {
       "path": "speech_wurt.lua",
-      "sha256": "8ee08b373a3410b2708c68be6e3f25d9a50f183531378aed0b696e3d9a9b8c23"
+      "sha256": "ccf7fa1b53dcb23d051472a046a7d0390d8bf5965febe43b08ccb9a3d2fd865c"
     },
     {
       "path": "speech_wx78.lua",
-      "sha256": "c1995cd90c7784d71ad2ff83cd08c3dd175f3224f8b0b33a3563985688156b1c"
+      "sha256": "f7930d9b242b54a3cc32a38c2bdbf9aa878aadcb2769606a4b5c509ce5e8d19d"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "strings.lua",
-      "sha256": "858fc5e91ac9efb6eb4f4aa3ef45683ef8be7872ab2d62aa582007c072fe7d30"
+      "sha256": "ac54c4b1ced970119a33cf581c8b6d10be923bcd8afa72e1e4a0662b3e6d54c7"
     },
     {
       "path": "strings_stageactor.lua",
@@ -181,19 +181,31 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    },
+    {
+      "path": "versioning.lua",
+      "sha256": "7f62e0da63946b3f41821b467c1ddd57f04a0c7956371fa97f34ca8fba504f43"
+    },
+    {
+      "path": "versioning_prefabs.lua",
+      "sha256": "e4c2b467e53a9018151484f3f58d00a51d155e9efd4fa385417635176c0077c8"
+    },
+    {
+      "path": "versioning_skins.lua",
+      "sha256": "ebcbd8c57c9d2ae284a3bc477d7fb71595e1267d9218e5cd92246ccaa8add9b5"
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -354,7 +366,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -367,7 +379,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -380,7 +392,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -393,7 +405,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -406,7 +418,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -419,7 +431,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -434,7 +446,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -447,7 +459,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -626,7 +638,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -639,7 +651,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -652,7 +664,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -665,7 +677,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -678,7 +690,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -691,7 +703,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -706,7 +718,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -719,7 +731,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1069,7 +1081,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -1082,23 +1094,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -1106,7 +1119,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -1274,11 +1287,11 @@
         },
         {
           "entity": 5,
-          "name": "ruins_bat_heavy",
+          "name": "ruins_bat_chess",
           "operations": [
             {
               "args": [
-                "ruins_bat_heavy",
+                "ruins_bat_chess",
                 "swap_ruins_bat"
               ],
               "entity": 5,
@@ -1292,9 +1305,43 @@
             },
             {
               "args": [
-                "ruins_bat_heavy"
+                "ruins_bat_chess"
               ],
               "entity": 5,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 6,
+          "name": "ruins_bat_heavy",
+          "operations": [
+            {
+              "args": [
+                "ruins_bat_heavy",
+                "swap_ruins_bat"
+              ],
+              "entity": 6,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "ruins_bat_heavy"
+              ],
+              "entity": 6,
               "kind": "call",
               "name": "ChangeImageName",
               "source": {
@@ -1390,7 +1437,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -1403,7 +1450,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -1416,7 +1463,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -1429,7 +1476,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -1442,7 +1489,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -1455,7 +1502,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -1470,7 +1517,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -1483,7 +1530,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1833,7 +1880,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -1846,23 +1893,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -1870,7 +1918,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -2123,7 +2171,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2136,7 +2184,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2149,7 +2197,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2162,7 +2210,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2175,7 +2223,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2188,7 +2236,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2203,7 +2251,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2216,7 +2264,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2566,7 +2614,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -2579,23 +2627,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -2603,7 +2652,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -2847,7 +2896,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2860,7 +2909,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2873,7 +2922,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2886,7 +2935,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2899,7 +2948,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2912,7 +2961,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2927,7 +2976,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2940,7 +2989,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -3290,7 +3339,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -3303,23 +3352,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -3327,7 +3377,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         }
@@ -3434,7 +3484,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -3447,7 +3497,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -3460,7 +3510,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -3473,7 +3523,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -3486,7 +3536,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -3499,7 +3549,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -3514,7 +3564,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -3527,7 +3577,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -3877,7 +3927,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -3890,23 +3940,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -3914,7 +3965,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -4135,7 +4186,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -4148,7 +4199,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -4161,7 +4212,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -4174,7 +4225,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -4187,7 +4238,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -4200,7 +4251,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -4215,7 +4266,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -4228,7 +4279,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -4578,7 +4629,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -4591,23 +4642,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -4615,7 +4667,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -4840,7 +4892,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -4853,7 +4905,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -4866,7 +4918,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -4879,7 +4931,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -4892,7 +4944,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -4905,7 +4957,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -4920,7 +4972,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -4933,7 +4985,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -5283,7 +5335,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -5296,23 +5348,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -5320,7 +5373,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -5603,7 +5656,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -5616,7 +5669,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -5629,7 +5682,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -5642,7 +5695,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -5655,7 +5708,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -5668,7 +5721,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -5683,7 +5736,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -5696,7 +5749,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -6046,7 +6099,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -6059,23 +6112,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -6083,7 +6137,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -6241,7 +6295,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -6254,7 +6308,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -6267,7 +6321,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -6280,7 +6334,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -6293,7 +6347,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -6306,7 +6360,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -6321,7 +6375,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -6334,7 +6388,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -6684,7 +6738,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -6697,23 +6751,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -6721,7 +6776,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         }

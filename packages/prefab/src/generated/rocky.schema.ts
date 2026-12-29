@@ -4,55 +4,110 @@ import type { RockySaveData } from './saveData';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { PrefabInstance } from '../prefabInstance';
 import type { CombatInst } from '../../../componets/src/combat';
+import type { EventData } from '../../../componets/src/entityEvents';
 
-/** ShouldSleep from prefabs/rocky.lua:26. */
+/** ShouldSleep from prefabs/rocky.lua:36. */
 export type ShouldSleep = (inst: RockyInstance) => boolean;
 
-/** ShouldWake from prefabs/rocky.lua:30. */
+/** ShouldWake from prefabs/rocky.lua:40. */
 export type ShouldWake = (inst: RockyInstance) => boolean;
 
-/** IsHost from prefabs/rocky.lua:34. No recorded scenario runs it. */
-export type IsHost = (dude: CombatInst) => boolean;
-
-/** OnAttacked from prefabs/rocky.lua:38. */
+/** OnAttacked from prefabs/rocky.lua:46. */
 export type OnAttacked = (inst: RockyInstance, data: { readonly attacker?: CombatInst }) => void;
 
-/** grow from prefabs/rocky.lua:51. */
+/** grow from prefabs/rocky.lua:56. */
 export type grow = (inst: RockyInstance, dt: number) => boolean;
 
-/** on_size_update from prefabs/rocky.lua:65. */
+/** UpdateAcidComponents from prefabs/rocky.lua:70. */
+export type UpdateAcidComponents = (inst: unknown) => unknown;
+
+/** on_size_update from prefabs/rocky.lua:85. */
 export type on_size_update = (inst: RockyInstance, dt: number) => void;
 
-/** applyscale from prefabs/rocky.lua:86. */
+/** applyscale from prefabs/rocky.lua:130. */
 export type applyscale = (inst: RockyInstance, scale: number) => void;
 
-/** OnGrowthStateDirty from prefabs/rocky.lua:96. */
+/** OnGrowthStateDirty from prefabs/rocky.lua:143. */
 export type OnGrowthStateDirty = (inst: RockyInstance) => void;
 
-/** ShouldAcceptItem from prefabs/rocky.lua:105. */
+/** OnInfuse from prefabs/rocky.lua:153. No recorded scenario runs it. */
+export type OnInfuse = (inst: unknown) => void;
+
+/** OnUninfuse from prefabs/rocky.lua:158. No recorded scenario runs it. */
+export type OnUninfuse = (inst: unknown) => void;
+
+/** SetNitre from prefabs/rocky.lua:163. No recorded scenario runs it. */
+export type SetNitre = (inst: unknown) => void;
+
+/** ClearNitre from prefabs/rocky.lua:168. No recorded scenario runs it. */
+export type ClearNitre = (inst: unknown) => void;
+
+/** OnAcidLevelDelta from prefabs/rocky.lua:173. No recorded scenario runs it. */
+export type OnAcidLevelDelta = (inst: RockyInstance, data: EventData<'acidleveldelta'>) => void;
+
+/** OnStopIsAcidRaining from prefabs/rocky.lua:204. No recorded scenario runs it. */
+export type OnStopIsAcidRaining = (inst: RockyInstance) => void;
+
+/** OnOverrideAcidRainTick from prefabs/rocky.lua:210. No recorded scenario runs it. */
+export type OnOverrideAcidRainTick = (inst: unknown) => unknown;
+
+/** ShouldAcceptItem from prefabs/rocky.lua:214. */
 export type ShouldAcceptItem = (inst: RockyInstance, item: ItemEntity) => boolean;
 
-/** OnGetItemFromPlayer from prefabs/rocky.lua:109. */
+/** OnGetItemFromPlayer from prefabs/rocky.lua:218. */
 export type OnGetItemFromPlayer = (inst: RockyInstance, giver: PrefabInstance, item: ItemEntity) => void;
 
-/** OnRefuseItem from prefabs/rocky.lua:144. */
+/** OnRefuseItem from prefabs/rocky.lua:253. */
 export type OnRefuseItem = (inst: RockyInstance, item: PrefabInstance) => void;
 
-/** onsave from prefabs/rocky.lua:153. */
+/** onsave from prefabs/rocky.lua:260. */
 export type onsave = (inst: RockyInstance, data: RockySaveData) => void;
 
-/** onload from prefabs/rocky.lua:157. */
+/** onload from prefabs/rocky.lua:264. */
 export type onload = (inst: RockyInstance, data: Partial<RockySaveData> | undefined) => void;
 
-/** CustomOnHaunt from prefabs/rocky.lua:169. */
+/** CustomOnHaunt from prefabs/rocky.lua:276. */
 export type CustomOnHaunt = (inst: RockyInstance, haunter: PrefabInstance | undefined) => boolean;
 
-/** fn from prefabs/rocky.lua:186. */
+/** OnWork from prefabs/rocky.lua:291. No recorded scenario runs it. */
+export type OnWork = (inst: unknown, worker: unknown, workleft: unknown, numworks: unknown) => void;
+
+/** OnWorkFinished from prefabs/rocky.lua:327. No recorded scenario runs it. */
+export type OnWorkFinished = (inst: unknown, worker: unknown) => void;
+
+/** SetBoulderState from prefabs/rocky.lua:336. No recorded scenario runs it. */
+export type SetBoulderState = (inst: unknown, enable: unknown) => void;
+
+/** IsTargetFightingBoss from prefabs/rocky.lua:380. No recorded scenario runs it. */
+export type IsTargetFightingBoss = (inst: unknown) => unknown;
+
+/** IsMaxSize from prefabs/rocky.lua:403. No recorded scenario runs it. */
+export type IsMaxSize = (inst: unknown) => unknown;
+
+/** GetStatus from prefabs/rocky.lua:407. No recorded scenario runs it. */
+export type GetStatus = (inst: unknown) => unknown;
+
+/** OnNewCombatTarget from prefabs/rocky.lua:413. No recorded scenario runs it. */
+export type OnNewCombatTarget = (inst: RockyInstance, data: EventData<'newcombattarget'>) => void;
+
+/** OnDroppedTarget from prefabs/rocky.lua:417. No recorded scenario runs it. */
+export type OnDroppedTarget = (inst: RockyInstance) => void;
+
+/** OnEntityWake from prefabs/rocky.lua:424. No recorded scenario runs it. */
+export type OnEntityWake = (inst: unknown) => void;
+
+/** OnEntitySleep from prefabs/rocky.lua:428. No recorded scenario runs it. */
+export type OnEntitySleep = (inst: unknown) => void;
+
+/** DisplayNameFn from prefabs/rocky.lua:432. No recorded scenario runs it. */
+export type DisplayNameFn = (inst: unknown) => unknown;
+
+/** fn from prefabs/rocky.lua:439. */
 export type fn = () => RockyInstance;
 
 export const ROCKY_CONFIG = {
   prefab: 'rocky',
-  animationArchives: ['rocky.zip', 'rocky_parasite_death.zip'],
+  animationArchives: ['rocky.zip'],
   buildArchive: 'rocky.zip',
   bank: 'rocky',
   build: 'rocky',
@@ -85,6 +140,31 @@ export const ROCKY_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 41,
     },
+    eat_rock_2_pre: {
+      name: 'eat_rock_2_pre',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 18,
+    },
+    eat_rock_loop: {
+      name: 'eat_rock_loop',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 27,
+    },
+    eat_rock_pre: {
+      name: 'eat_rock_pre',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 7,
+    },
+    eat_rock_pst: {
+      name: 'eat_rock_pst',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 15,
+    },
+    flame_fx: {
+      name: 'flame_fx',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 30,
+    },
     frozen: {
       name: 'frozen',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -107,8 +187,8 @@ export const ROCKY_CONFIG = {
     },
     hit: {
       name: 'hit',
-      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
-      frames: 15,
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 14,
     },
     hit_shield: {
       name: 'hit_shield',
@@ -120,9 +200,19 @@ export const ROCKY_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 60,
     },
+    idle_loop_nofaced: {
+      name: 'idle_loop_nofaced',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 60,
+    },
     idle_tendrils: {
       name: 'idle_tendrils',
       facings: ['right', 'up', 'left', 'down'],
+      frames: 56,
+    },
+    idle_tendrils_nofaced: {
+      name: 'idle_tendrils_nofaced',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 56,
     },
     misc: {
@@ -150,6 +240,16 @@ export const ROCKY_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 16,
     },
+    scrapbook_shadow: {
+      name: 'scrapbook_shadow',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 1,
+    },
+    shadow_death: {
+      name: 'shadow_death',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 14,
+    },
     shock_loop: {
       name: 'shock_loop',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -174,6 +274,36 @@ export const ROCKY_CONFIG = {
       name: 'sleep_pst',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 43,
+    },
+    stalker_corrupt_pre: {
+      name: 'stalker_corrupt_pre',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 62,
+    },
+    stalker_corrupt_pst: {
+      name: 'stalker_corrupt_pst',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 45,
+    },
+    stun_hit: {
+      name: 'stun_hit',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 14,
+    },
+    stun_loop: {
+      name: 'stun_loop',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 42,
+    },
+    stun_pre: {
+      name: 'stun_pre',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 15,
+    },
+    stun_pst: {
+      name: 'stun_pst',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 11,
     },
     taunt: {
       name: 'taunt',
@@ -202,20 +332,17 @@ export const ROCKY_CONFIG = {
     },
   },
   clipsNotInBank: {
-    hide_hit: ['stategraphs/SGrocky.lua:266 hit.onenter'],
+    atk_dash: ['stategraphs/SGrocky.lua:1113 dash_attack.onenter'],
+    atk_snip: ['stategraphs/SGrocky.lua:993 snip_attack.onenter'],
   },
   dynamicClips: [
     {
-      expression: 'playanim',
-      at: 'stategraphs/SGrocky.lua:46 idle_tendril.onenter',
-    },
-    {
       expression: 'pushanim',
-      at: 'stategraphs/SGrocky.lua:356 main chunk',
+      at: 'stategraphs/SGrocky.lua:280 idle.onenter',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGrocky.lua:362 main chunk',
+      at: 'stategraphs/SGrocky.lua:1512 main chunk',
     },
   ],
   clipSeconds: {
@@ -224,36 +351,51 @@ export const ROCKY_CONFIG = {
     corpse_hit: 0.36666666666666664,
     curious: 2.033333333333333,
     death: 1.3666666666666667,
+    eat_rock_2_pre: 0.6,
+    eat_rock_loop: 0.9,
+    eat_rock_pre: 0.23333333333333334,
+    eat_rock_pst: 0.5,
+    flame_fx: 1,
     frozen: 0.13333333333333333,
     frozen_loop_pst: 0.2,
     hide: 0.8,
     hide_loop: 0.06666666666666667,
-    hit: 0.5,
+    hit: 0.4666666666666667,
     hit_shield: 0.3,
     idle_loop: 2,
+    idle_loop_nofaced: 2,
     idle_tendrils: 1.8666666666666667,
+    idle_tendrils_nofaced: 1.8666666666666667,
     misc: 0.23333333333333334,
     parasite_death_pst: 1.3666666666666667,
     rocklick_loop: 0.9333333333333333,
     rocklick_pre: 0.4,
     rocklick_pst: 0.5333333333333333,
+    scrapbook_shadow: 0.03333333333333333,
+    shadow_death: 0.4666666666666667,
     shock_loop: 0.2,
     shock_pst: 0.3,
     sleep_loop: 1.7333333333333334,
     sleep_pre: 0.6333333333333333,
     sleep_pst: 1.4333333333333333,
+    stalker_corrupt_pre: 2.066666666666667,
+    stalker_corrupt_pst: 1.5,
+    stun_hit: 0.4666666666666667,
+    stun_loop: 1.4,
+    stun_pre: 0.5,
+    stun_pst: 0.36666666666666664,
     taunt: 2.066666666666667,
     unhide: 1.0666666666666667,
     walk_loop: 1.5,
     walk_pre: 0.13333333333333333,
     walk_pst: 0.3333333333333333,
   },
-  tags: ['rocky', 'character', 'animal', 'electricdamageimmune', 'trader', 'herdmember'],
+  tags: ['cavedweller', 'rocky', 'character', 'animal', 'electricdamageimmune', 'trader', 'herdmember'],
   physics: {
     mass: 200,
-    radius: 1,
+    radius: 0.65,
   },
-  shadow: [1.75, 1.75],
+  shadow: [2, 1.5],
   colours: [
     [1, 1, 1, 1],
     [0.6549019607843137, 0.7058823529411765, 0.7058823529411765, 1],
@@ -275,20 +417,22 @@ export const ROCKY_CONFIG = {
     'scaler',
     'sleeper',
     'trader',
+    'timer',
+    'acidlevel',
     'hauntable',
   ],
   acidFxLevel: 3,
   combat: {
     attackPeriod: 3,
-    range: 4,
-    damage: 100,
+    range: 2,
+    damage: 75,
   },
   diet: [['ELEMENTAL'], ['ELEMENTAL']],
   maxfollowtime: 1200,
   health: 3000,
   herdprefab: 'rockyherd',
   slowMultiplier: 1,
-  walkspeed: 2,
+  walkspeed: 2.7,
   loot: ['rocks', 'rocks', 'meat', 'flint', 'flint'],
   sleeperResistance: 3,
   tuning: {
@@ -302,7 +446,7 @@ export const ROCKY_CONFIG = {
     ROCKY_ABSORB: 0.95,
     ROCKY_ACIDRAIN_SHRINK_RATE: 0.0009374999999999999,
     ROCKY_DAMAGE: 75,
-    ROCKY_GROW_RATE: 0.000023437499999999997,
+    ROCKY_GROW_RATE: 0.00019531249999999998,
     ROCKY_HEALTH: 3000,
     ROCKY_LOYALTY: 180,
     ROCKY_MAX_SCALE: 1.2,
@@ -312,7 +456,7 @@ export const ROCKY_CONFIG = {
     ROCKY_REGEN_PERIOD: 1,
     ROCKY_SPAWN_DELAY: 1920,
     ROCKY_SPAWN_VAR: 0,
-    ROCKY_WALK_SPEED: 2,
+    ROCKY_WALK_SPEED: 2.7,
     TOTAL_DAY_TIME: 480,
   },
   brain: {

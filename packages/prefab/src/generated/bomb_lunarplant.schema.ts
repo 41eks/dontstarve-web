@@ -4,41 +4,47 @@ import type { EquipmentArtOwner } from '../equipmentVisual';
 import type { EquipmentVisualItem } from '../equipmentVisual';
 import type { PrefabInstance } from '../prefabInstance';
 
-/** OnHit from prefabs/bomb_lunarplant.lua:15. */
+/** ConfigureExplosive from prefabs/bomb_lunarplant.lua:15. */
+export type ConfigureExplosive = (inst: unknown, attacker: unknown, explodetarget: unknown) => void;
+
+/** ExplodeOnChew from prefabs/bomb_lunarplant.lua:37. No recorded scenario runs it. */
+export type ExplodeOnChew = (inst: unknown, explodetarget: unknown) => void;
+
+/** OnHit from prefabs/bomb_lunarplant.lua:41. */
 export type OnHit = (
   inst: ItemEntity,
   attacker: PrefabInstance | undefined,
   target: PrefabInstance | undefined,
 ) => void;
 
-/** onequip from prefabs/bomb_lunarplant.lua:40. */
+/** onequip from prefabs/bomb_lunarplant.lua:52. */
 export type onequip = (inst: EquipmentVisualItem, owner: EquipmentArtOwner) => void;
 
-/** onunequip from prefabs/bomb_lunarplant.lua:52. */
+/** onunequip from prefabs/bomb_lunarplant.lua:64. */
 export type onunequip = (inst: EquipmentVisualItem, owner: EquipmentArtOwner) => void;
 
-/** UpdateSpin from prefabs/bomb_lunarplant.lua:64. */
+/** UpdateSpin from prefabs/bomb_lunarplant.lua:76. */
 export type UpdateSpin = (inst: ItemEntity, ticks: number) => void;
 
-/** CreateSpinCore from prefabs/bomb_lunarplant.lua:89. */
+/** CreateSpinCore from prefabs/bomb_lunarplant.lua:101. */
 export type CreateSpinCore = () => PrefabInstance;
 
-/** OnSpinTicksDirty from prefabs/bomb_lunarplant.lua:111. */
+/** OnSpinTicksDirty from prefabs/bomb_lunarplant.lua:123. */
 export type OnSpinTicksDirty = (inst: ItemEntity) => void;
 
-/** onthrown from prefabs/bomb_lunarplant.lua:126. */
+/** onthrown from prefabs/bomb_lunarplant.lua:138. */
 export type onthrown = (inst: ItemEntity, attacker: PrefabInstance | undefined) => void;
 
-/** ReticuleTargetFn from prefabs/bomb_lunarplant.lua:153. No recorded scenario runs it. */
+/** ReticuleTargetFn from prefabs/bomb_lunarplant.lua:165. No recorded scenario runs it. */
 export type ReticuleTargetFn = () => unknown;
 
-/** fn from prefabs/bomb_lunarplant.lua:168. */
+/** fn from prefabs/bomb_lunarplant.lua:180. */
 export type fn = () => ItemEntity;
 
-/** PlayExplodeSound from prefabs/bomb_lunarplant.lua:242. */
+/** PlayExplodeSound from prefabs/bomb_lunarplant.lua:256. */
 export type PlayExplodeSound = (inst: PrefabInstance) => void;
 
-/** fxfn from prefabs/bomb_lunarplant.lua:246. */
+/** fxfn from prefabs/bomb_lunarplant.lua:260. */
 export type fxfn = () => PrefabInstance;
 
 export const BOMB_LUNARPLANT_CONFIG = {

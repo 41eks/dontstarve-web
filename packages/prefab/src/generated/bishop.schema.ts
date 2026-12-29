@@ -42,34 +42,34 @@ export type MakeBishop = (
 /** fn from prefabs/bishop.lua:191. */
 export type fn = () => BishopInstance;
 
-/** normal_common_postinit from prefabs/bishop.lua:300. */
+/** normal_common_postinit from prefabs/bishop.lua:303. */
 export type normal_common_postinit = (inst: BishopInstance) => void;
 
-/** normal_master_postinit from prefabs/bishop.lua:304. */
+/** normal_master_postinit from prefabs/bishop.lua:307. */
 export type normal_master_postinit = (inst: BishopInstance) => void;
 
-/** nightmare_common_postinit from prefabs/bishop.lua:312. No recorded scenario runs it. */
+/** nightmare_common_postinit from prefabs/bishop.lua:315. No recorded scenario runs it. */
 export type nightmare_common_postinit = (inst: BishopInstance) => void;
 
-/** nightmare_master_postinit from prefabs/bishop.lua:319. No recorded scenario runs it. */
+/** nightmare_master_postinit from prefabs/bishop.lua:322. No recorded scenario runs it. */
 export type nightmare_master_postinit = (inst: BishopInstance) => void;
 
-/** onruinsrespawn from prefabs/bishop.lua:333. No recorded scenario runs it. */
+/** onruinsrespawn from prefabs/bishop.lua:336. No recorded scenario runs it. */
 export type onruinsrespawn = (inst: BishopInstance, respawner: PrefabInstance) => void;
 
-/** CreateLightTail from prefabs/bishop.lua:341. */
+/** CreateLightTail from prefabs/bishop.lua:344. */
 export type CreateLightTail = () => PrefabInstance;
 
-/** OnDistFromBishopDirty from prefabs/bishop.lua:361. */
+/** OnDistFromBishopDirty from prefabs/bishop.lua:364. */
 export type OnDistFromBishopDirty = (inst: BishopTargetingFx) => void;
 
-/** SetDistFromBishop from prefabs/bishop.lua:378. */
+/** SetDistFromBishop from prefabs/bishop.lua:381. */
 export type SetDistFromBishop = (inst: BishopTargetingFx, dist: number) => void;
 
-/** KillFx from prefabs/bishop.lua:387. */
+/** KillFx from prefabs/bishop.lua:390. */
 export type KillFx = (inst: BishopTargetingFx) => void;
 
-/** reticulefn from prefabs/bishop.lua:394. */
+/** reticulefn from prefabs/bishop.lua:397. */
 export type reticulefn = () => BishopTargetingFx;
 
 export const BISHOP_CONFIG = {
@@ -315,7 +315,7 @@ export const BISHOP_CONFIG = {
     walk_pre: 0.13333333333333333,
     walk_pst: 0.3,
   },
-  tags: ['bishop', 'chess', 'hostile', 'monster'],
+  tags: ['bishop', 'chess', 'hostile', 'monster', 'nightmarecorruptable'],
   symbolBloom: 'fx_elec_eye',
   symbolLightOverride: {
     fx_glow: 1,

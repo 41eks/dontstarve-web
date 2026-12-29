@@ -9,19 +9,19 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -37,23 +37,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "mathutil.lua",
-      "sha256": "7e2555d46df9f643167848edb2662d95e9e28ed2c6a038b9ca89ebe303314b92"
+      "sha256": "2b49f39aa117f4554d1816eb175500e998d02eb1cf109c47de2261d2e6b285ab"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/fossil_mound.lua",
-      "sha256": "b8897d329241e746b260f3f1bab0a82c293c4e86520af529417b10661dd90c4e"
+      "sha256": "61a8ec8f8dd3161b5b3a6a4cd4a43b0c16ee4dda3d417e34e108fb6644192b69"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -61,11 +65,11 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "techtree.lua",
@@ -73,15 +77,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -106,7 +110,7 @@
         "item",
         "giver"
       ],
-      "startLine": 28,
+      "startLine": 27,
       "endLine": 43,
       "startColumn": 0,
       "endColumn": 3,
@@ -122,7 +126,7 @@
         "item"
       ],
       "startLine": 45,
-      "endLine": 75,
+      "endLine": 82,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -136,8 +140,8 @@
         "range",
         "tags"
       ],
-      "startLine": 77,
-      "endLine": 84,
+      "startLine": 84,
+      "endLine": 91,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -151,8 +155,8 @@
         "size",
         "checkforwrong"
       ],
-      "startLine": 86,
-      "endLine": 111,
+      "startLine": 93,
+      "endLine": 118,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -164,8 +168,8 @@
       "parameters": [
         "lootdropper"
       ],
-      "startLine": 113,
-      "endLine": 119,
+      "startLine": 120,
+      "endLine": 126,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -177,8 +181,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 121,
-      "endLine": 129,
+      "startLine": 128,
+      "endLine": 136,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -190,8 +194,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 131,
-      "endLine": 134,
+      "startLine": 138,
+      "endLine": 141,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -203,8 +207,8 @@
       "parameters": [
         "inst"
       ],
-      "startLine": 136,
-      "endLine": 140,
+      "startLine": 143,
+      "endLine": 147,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -217,8 +221,8 @@
         "inst",
         "data"
       ],
-      "startLine": 142,
-      "endLine": 145,
+      "startLine": 149,
+      "endLine": 152,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -231,8 +235,8 @@
         "inst",
         "data"
       ],
-      "startLine": 147,
-      "endLine": 153,
+      "startLine": 154,
+      "endLine": 160,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -244,8 +248,8 @@
       "parameters": [
         "name"
       ],
-      "startLine": 155,
-      "endLine": 221,
+      "startLine": 162,
+      "endLine": 228,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -255,8 +259,8 @@
       "file": "prefabs/fossil_mound.lua",
       "name": "fn",
       "parameters": [],
-      "startLine": 156,
-      "endLine": 218,
+      "startLine": 163,
+      "endLine": 225,
       "startColumn": 4,
       "endColumn": 7,
       "topLevel": false,
@@ -264,7 +268,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 220
+          "line": 227
         }
       ]
     }
@@ -280,7 +284,7 @@
     {
       "kind": "function",
       "name": "ItemTradeTest",
-      "startLine": 28,
+      "startLine": 27,
       "endLine": 43,
       "text": "local function ItemTradeTest(inst, item, giver)"
     },
@@ -288,15 +292,15 @@
       "kind": "function",
       "name": "OnAccept",
       "startLine": 45,
-      "endLine": 75,
+      "endLine": 82,
       "text": "local function OnAccept(inst, giver, item)"
     },
     {
       "kind": "branch",
       "clause": "if",
       "within": "UpdateFossileMound",
-      "startLine": 92,
-      "endLine": 93,
+      "startLine": 99,
+      "endLine": 100,
       "text": "if CountAllEntities(inst, ATRIUM_RANGE, SHADOWHEART_TAGS) > 0 then"
     }
   ],
@@ -307,7 +311,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -317,7 +321,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -327,7 +331,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -337,7 +341,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -347,7 +351,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -357,7 +361,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -367,7 +371,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -377,7 +381,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -387,7 +391,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -397,7 +401,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -407,7 +411,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -417,7 +421,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -427,7 +431,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -437,7 +441,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -447,7 +451,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -457,7 +461,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 104,
+      "line": 111,
       "within": "UpdateFossileMound",
       "ran": true
     },
@@ -467,7 +471,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/fossil_mound.lua",
-      "line": 170,
+      "line": 177,
       "within": "fn",
       "ran": true
     }
@@ -494,7 +498,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -505,7 +509,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -516,7 +520,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -527,7 +531,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -540,7 +544,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -553,7 +557,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -566,7 +570,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -577,7 +581,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -590,7 +594,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -603,7 +607,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -618,7 +622,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -632,7 +636,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -645,7 +649,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -658,7 +662,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -671,7 +675,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -684,7 +688,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -697,7 +701,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -710,7 +714,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -721,7 +725,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         }
@@ -822,7 +826,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -833,7 +837,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -844,7 +848,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -855,7 +859,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -868,7 +872,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -881,7 +885,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -894,7 +898,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -905,7 +909,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -918,7 +922,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -931,7 +935,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -946,7 +950,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -960,7 +964,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -973,7 +977,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -986,7 +990,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -999,7 +1003,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -1012,7 +1016,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -1025,7 +1029,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -1038,7 +1042,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -1049,7 +1053,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         },
@@ -1062,7 +1066,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 187
+            "line": 194
           },
           "target": "inst"
         },
@@ -1070,7 +1074,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 140,
+              "endLine": 147,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "getstatus",
@@ -1078,7 +1082,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 136
+              "startLine": 143
             }
           ],
           "entity": 1,
@@ -1086,7 +1090,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 188
+            "line": 195
           },
           "target": "components.inspectable"
         },
@@ -1099,7 +1103,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 190
+            "line": 197
           },
           "target": "inst"
         },
@@ -1107,7 +1111,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 119,
+              "endLine": 126,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "lootsetfn",
@@ -1115,7 +1119,7 @@
                 "lootdropper"
               ],
               "startColumn": 0,
-              "startLine": 113
+              "startLine": 120
             }
           ],
           "entity": 1,
@@ -1123,7 +1127,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 191
+            "line": 198
           },
           "target": "components.lootdropper"
         },
@@ -1136,7 +1140,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 193
+            "line": 200
           },
           "target": "inst"
         },
@@ -1152,7 +1156,7 @@
           "name": "SetWorkAction",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 194
+            "line": 201
           },
           "target": "components.workable"
         },
@@ -1165,7 +1169,7 @@
           "name": "SetMaxWork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 195
+            "line": 202
           },
           "target": "components.workable"
         },
@@ -1179,7 +1183,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 196
+            "line": 203
           },
           "target": "components.workable"
         },
@@ -1187,7 +1191,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 129,
+              "endLine": 136,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onworked",
@@ -1195,7 +1199,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 121
+              "startLine": 128
             }
           ],
           "entity": 1,
@@ -1203,7 +1207,7 @@
           "name": "SetOnWorkCallback",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 197
+            "line": 204
           },
           "target": "components.workable"
         },
@@ -1216,7 +1220,7 @@
           "name": "savestate",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 198
+            "line": 205
           },
           "target": "components.workable"
         },
@@ -1229,7 +1233,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 200
+            "line": 207
           },
           "target": "inst"
         },
@@ -1242,7 +1246,7 @@
           "name": "repairmaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 201
+            "line": 208
           },
           "target": "components.repairable"
         },
@@ -1250,7 +1254,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 134,
+              "endLine": 141,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onrepaired",
@@ -1258,7 +1262,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 131
+              "startLine": 138
             }
           ],
           "entity": 1,
@@ -1266,7 +1270,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 202
+            "line": 209
           },
           "target": "components.repairable"
         },
@@ -1279,7 +1283,7 @@
           "name": "noannounce",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 203
+            "line": 210
           },
           "target": "components.repairable"
         },
@@ -1292,7 +1296,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 205
+            "line": 212
           },
           "target": "inst"
         },
@@ -1310,7 +1314,7 @@
                 "giver"
               ],
               "startColumn": 0,
-              "startLine": 28
+              "startLine": 27
             }
           ],
           "entity": 1,
@@ -1318,7 +1322,7 @@
           "name": "SetAbleToAcceptTest",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 206
+            "line": 213
           },
           "target": "components.trader"
         },
@@ -1326,7 +1330,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 75,
+              "endLine": 82,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "OnAccept",
@@ -1344,7 +1348,7 @@
           "name": "onaccept",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 207
+            "line": 214
           },
           "target": "components.trader"
         },
@@ -1357,7 +1361,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -1370,23 +1374,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -1394,7 +1396,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -1407,7 +1409,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 211
+            "line": 218
           },
           "target": "inst"
         },
@@ -1420,7 +1422,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -1433,7 +1435,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1446,7 +1448,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1459,7 +1461,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1470,7 +1472,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1478,7 +1480,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 145,
+              "endLine": 152,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onsave",
@@ -1487,7 +1489,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 142
+              "startLine": 149
             }
           ],
           "entity": 1,
@@ -1495,7 +1497,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 214
+            "line": 221
           },
           "target": "inst"
         },
@@ -1503,7 +1505,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 153,
+              "endLine": 160,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onload",
@@ -1512,7 +1514,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 147
+              "startLine": 154
             }
           ],
           "entity": 1,
@@ -1520,7 +1522,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 215
+            "line": 222
           },
           "target": "inst"
         },
@@ -1535,7 +1537,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -1548,7 +1550,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -1561,7 +1563,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1574,7 +1576,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1587,7 +1589,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1598,7 +1600,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1611,7 +1613,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -1626,7 +1628,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -1639,7 +1641,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -1652,7 +1654,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1665,7 +1667,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1678,7 +1680,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1689,7 +1691,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1702,7 +1704,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -1717,7 +1719,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -1730,7 +1732,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -1743,7 +1745,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1756,7 +1758,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1769,7 +1771,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1780,7 +1782,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1793,7 +1795,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -1808,7 +1810,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -1821,7 +1823,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 98
+            "line": 105
           },
           "target": "inst"
         },
@@ -1834,7 +1836,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1847,7 +1849,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1860,7 +1862,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1871,7 +1873,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1884,7 +1886,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -1899,7 +1901,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -1912,7 +1914,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -1925,7 +1927,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -1938,7 +1940,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -1949,7 +1951,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -1962,7 +1964,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -1977,7 +1979,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -1990,7 +1992,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -2003,7 +2005,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -2016,7 +2018,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -2027,7 +2029,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -2040,7 +2042,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -2055,7 +2057,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -2068,7 +2070,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -2081,7 +2083,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -2094,7 +2096,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -2105,7 +2107,7 @@
           "name": "Enable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 107
+            "line": 114
           },
           "target": "components.trader"
         },
@@ -2118,7 +2120,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -2133,7 +2135,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -2146,7 +2148,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -2161,7 +2163,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 142
+            "line": 149
           },
           "target": "inst"
         }
@@ -2262,7 +2264,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -2273,7 +2275,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -2284,7 +2286,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -2295,7 +2297,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -2308,7 +2310,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -2321,7 +2323,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -2334,7 +2336,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -2345,7 +2347,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -2358,7 +2360,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -2371,7 +2373,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -2386,7 +2388,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -2400,7 +2402,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -2413,7 +2415,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -2426,7 +2428,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -2439,7 +2441,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -2452,7 +2454,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -2465,7 +2467,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -2478,7 +2480,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -2489,7 +2491,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         },
@@ -2502,7 +2504,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 187
+            "line": 194
           },
           "target": "inst"
         },
@@ -2510,7 +2512,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 140,
+              "endLine": 147,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "getstatus",
@@ -2518,7 +2520,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 136
+              "startLine": 143
             }
           ],
           "entity": 1,
@@ -2526,7 +2528,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 188
+            "line": 195
           },
           "target": "components.inspectable"
         },
@@ -2539,7 +2541,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 190
+            "line": 197
           },
           "target": "inst"
         },
@@ -2547,7 +2549,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 119,
+              "endLine": 126,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "lootsetfn",
@@ -2555,7 +2557,7 @@
                 "lootdropper"
               ],
               "startColumn": 0,
-              "startLine": 113
+              "startLine": 120
             }
           ],
           "entity": 1,
@@ -2563,7 +2565,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 191
+            "line": 198
           },
           "target": "components.lootdropper"
         },
@@ -2576,7 +2578,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 193
+            "line": 200
           },
           "target": "inst"
         },
@@ -2592,7 +2594,7 @@
           "name": "SetWorkAction",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 194
+            "line": 201
           },
           "target": "components.workable"
         },
@@ -2605,7 +2607,7 @@
           "name": "SetMaxWork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 195
+            "line": 202
           },
           "target": "components.workable"
         },
@@ -2619,7 +2621,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 196
+            "line": 203
           },
           "target": "components.workable"
         },
@@ -2627,7 +2629,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 129,
+              "endLine": 136,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onworked",
@@ -2635,7 +2637,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 121
+              "startLine": 128
             }
           ],
           "entity": 1,
@@ -2643,7 +2645,7 @@
           "name": "SetOnWorkCallback",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 197
+            "line": 204
           },
           "target": "components.workable"
         },
@@ -2656,7 +2658,7 @@
           "name": "savestate",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 198
+            "line": 205
           },
           "target": "components.workable"
         },
@@ -2669,7 +2671,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 200
+            "line": 207
           },
           "target": "inst"
         },
@@ -2682,7 +2684,7 @@
           "name": "repairmaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 201
+            "line": 208
           },
           "target": "components.repairable"
         },
@@ -2690,7 +2692,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 134,
+              "endLine": 141,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onrepaired",
@@ -2698,7 +2700,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 131
+              "startLine": 138
             }
           ],
           "entity": 1,
@@ -2706,7 +2708,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 202
+            "line": 209
           },
           "target": "components.repairable"
         },
@@ -2719,7 +2721,7 @@
           "name": "noannounce",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 203
+            "line": 210
           },
           "target": "components.repairable"
         },
@@ -2732,7 +2734,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 205
+            "line": 212
           },
           "target": "inst"
         },
@@ -2750,7 +2752,7 @@
                 "giver"
               ],
               "startColumn": 0,
-              "startLine": 28
+              "startLine": 27
             }
           ],
           "entity": 1,
@@ -2758,7 +2760,7 @@
           "name": "SetAbleToAcceptTest",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 206
+            "line": 213
           },
           "target": "components.trader"
         },
@@ -2766,7 +2768,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 75,
+              "endLine": 82,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "OnAccept",
@@ -2784,7 +2786,7 @@
           "name": "onaccept",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 207
+            "line": 214
           },
           "target": "components.trader"
         },
@@ -2797,7 +2799,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -2810,23 +2812,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -2834,7 +2834,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -2847,7 +2847,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 211
+            "line": 218
           },
           "target": "inst"
         },
@@ -2860,7 +2860,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -2873,7 +2873,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -2886,7 +2886,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -2899,7 +2899,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -2910,7 +2910,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -2918,7 +2918,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 145,
+              "endLine": 152,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onsave",
@@ -2927,7 +2927,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 142
+              "startLine": 149
             }
           ],
           "entity": 1,
@@ -2935,7 +2935,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 214
+            "line": 221
           },
           "target": "inst"
         },
@@ -2943,7 +2943,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 153,
+              "endLine": 160,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onload",
@@ -2952,7 +2952,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 147
+              "startLine": 154
             }
           ],
           "entity": 1,
@@ -2960,7 +2960,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 215
+            "line": 222
           },
           "target": "inst"
         },
@@ -2975,7 +2975,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -2988,7 +2988,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -3001,7 +3001,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3014,7 +3014,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3027,7 +3027,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3038,7 +3038,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3051,7 +3051,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3066,7 +3066,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3079,7 +3079,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -3092,7 +3092,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3105,7 +3105,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3118,7 +3118,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3129,7 +3129,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3142,7 +3142,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3157,7 +3157,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3170,7 +3170,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -3183,7 +3183,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3196,7 +3196,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3209,7 +3209,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3220,7 +3220,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3233,7 +3233,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3248,7 +3248,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3261,7 +3261,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 98
+            "line": 105
           },
           "target": "inst"
         },
@@ -3274,7 +3274,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3287,7 +3287,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3300,7 +3300,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3311,7 +3311,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3324,7 +3324,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3339,7 +3339,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3352,7 +3352,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3365,7 +3365,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3378,7 +3378,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3389,7 +3389,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3402,7 +3402,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3417,7 +3417,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3430,7 +3430,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3443,7 +3443,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3456,7 +3456,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3467,7 +3467,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -3480,7 +3480,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3495,7 +3495,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3508,7 +3508,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -3521,7 +3521,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -3534,7 +3534,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -3545,7 +3545,7 @@
           "name": "Enable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 107
+            "line": 114
           },
           "target": "components.trader"
         },
@@ -3558,7 +3558,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -3573,7 +3573,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -3586,7 +3586,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -3601,7 +3601,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 142
+            "line": 149
           },
           "target": "inst"
         }
@@ -3702,7 +3702,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -3713,7 +3713,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -3724,7 +3724,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -3735,7 +3735,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -3748,7 +3748,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -3761,7 +3761,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -3774,7 +3774,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -3785,7 +3785,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -3798,7 +3798,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -3811,7 +3811,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -3826,7 +3826,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -3840,7 +3840,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -3853,7 +3853,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -3866,7 +3866,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -3879,7 +3879,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -3892,7 +3892,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -3905,7 +3905,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -3918,7 +3918,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -3929,7 +3929,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         },
@@ -3942,7 +3942,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 187
+            "line": 194
           },
           "target": "inst"
         },
@@ -3950,7 +3950,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 140,
+              "endLine": 147,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "getstatus",
@@ -3958,7 +3958,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 136
+              "startLine": 143
             }
           ],
           "entity": 1,
@@ -3966,7 +3966,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 188
+            "line": 195
           },
           "target": "components.inspectable"
         },
@@ -3979,7 +3979,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 190
+            "line": 197
           },
           "target": "inst"
         },
@@ -3987,7 +3987,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 119,
+              "endLine": 126,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "lootsetfn",
@@ -3995,7 +3995,7 @@
                 "lootdropper"
               ],
               "startColumn": 0,
-              "startLine": 113
+              "startLine": 120
             }
           ],
           "entity": 1,
@@ -4003,7 +4003,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 191
+            "line": 198
           },
           "target": "components.lootdropper"
         },
@@ -4016,7 +4016,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 193
+            "line": 200
           },
           "target": "inst"
         },
@@ -4032,7 +4032,7 @@
           "name": "SetWorkAction",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 194
+            "line": 201
           },
           "target": "components.workable"
         },
@@ -4045,7 +4045,7 @@
           "name": "SetMaxWork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 195
+            "line": 202
           },
           "target": "components.workable"
         },
@@ -4059,7 +4059,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 196
+            "line": 203
           },
           "target": "components.workable"
         },
@@ -4067,7 +4067,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 129,
+              "endLine": 136,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onworked",
@@ -4075,7 +4075,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 121
+              "startLine": 128
             }
           ],
           "entity": 1,
@@ -4083,7 +4083,7 @@
           "name": "SetOnWorkCallback",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 197
+            "line": 204
           },
           "target": "components.workable"
         },
@@ -4096,7 +4096,7 @@
           "name": "savestate",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 198
+            "line": 205
           },
           "target": "components.workable"
         },
@@ -4109,7 +4109,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 200
+            "line": 207
           },
           "target": "inst"
         },
@@ -4122,7 +4122,7 @@
           "name": "repairmaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 201
+            "line": 208
           },
           "target": "components.repairable"
         },
@@ -4130,7 +4130,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 134,
+              "endLine": 141,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onrepaired",
@@ -4138,7 +4138,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 131
+              "startLine": 138
             }
           ],
           "entity": 1,
@@ -4146,7 +4146,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 202
+            "line": 209
           },
           "target": "components.repairable"
         },
@@ -4159,7 +4159,7 @@
           "name": "noannounce",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 203
+            "line": 210
           },
           "target": "components.repairable"
         },
@@ -4172,7 +4172,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 205
+            "line": 212
           },
           "target": "inst"
         },
@@ -4190,7 +4190,7 @@
                 "giver"
               ],
               "startColumn": 0,
-              "startLine": 28
+              "startLine": 27
             }
           ],
           "entity": 1,
@@ -4198,7 +4198,7 @@
           "name": "SetAbleToAcceptTest",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 206
+            "line": 213
           },
           "target": "components.trader"
         },
@@ -4206,7 +4206,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 75,
+              "endLine": 82,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "OnAccept",
@@ -4224,7 +4224,7 @@
           "name": "onaccept",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 207
+            "line": 214
           },
           "target": "components.trader"
         },
@@ -4237,7 +4237,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -4250,23 +4250,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -4274,7 +4272,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -4287,7 +4285,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 211
+            "line": 218
           },
           "target": "inst"
         },
@@ -4300,7 +4298,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -4313,7 +4311,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4326,7 +4324,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4339,7 +4337,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4350,7 +4348,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4358,7 +4356,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 145,
+              "endLine": 152,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onsave",
@@ -4367,7 +4365,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 142
+              "startLine": 149
             }
           ],
           "entity": 1,
@@ -4375,7 +4373,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 214
+            "line": 221
           },
           "target": "inst"
         },
@@ -4383,7 +4381,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 153,
+              "endLine": 160,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onload",
@@ -4392,7 +4390,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 147
+              "startLine": 154
             }
           ],
           "entity": 1,
@@ -4400,7 +4398,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 215
+            "line": 222
           },
           "target": "inst"
         },
@@ -4415,7 +4413,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -4428,7 +4426,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -4441,7 +4439,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4454,7 +4452,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4467,7 +4465,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4478,7 +4476,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4491,7 +4489,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4506,7 +4504,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4519,7 +4517,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -4532,7 +4530,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4545,7 +4543,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4558,7 +4556,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4569,7 +4567,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4582,7 +4580,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4597,7 +4595,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4610,7 +4608,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -4623,7 +4621,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4636,7 +4634,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4649,7 +4647,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4660,7 +4658,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4673,7 +4671,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4688,7 +4686,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4701,7 +4699,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 98
+            "line": 105
           },
           "target": "inst"
         },
@@ -4714,7 +4712,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4727,7 +4725,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4740,7 +4738,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4751,7 +4749,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4764,7 +4762,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4779,7 +4777,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4792,7 +4790,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4805,7 +4803,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4818,7 +4816,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4829,7 +4827,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4842,7 +4840,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4857,7 +4855,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4870,7 +4868,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4883,7 +4881,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4896,7 +4894,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4907,7 +4905,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -4920,7 +4918,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -4935,7 +4933,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -4948,7 +4946,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -4961,7 +4959,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -4974,7 +4972,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -4985,7 +4983,7 @@
           "name": "Enable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 107
+            "line": 114
           },
           "target": "components.trader"
         },
@@ -4998,7 +4996,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -5013,7 +5011,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -5026,7 +5024,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -5042,7 +5040,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 142
+            "line": 149
           },
           "target": "inst"
         }
@@ -5143,7 +5141,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -5154,7 +5152,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -5165,7 +5163,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -5176,7 +5174,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -5189,7 +5187,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -5202,7 +5200,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -5215,7 +5213,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -5226,7 +5224,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -5239,7 +5237,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -5252,7 +5250,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -5267,7 +5265,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -5281,7 +5279,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -5294,7 +5292,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -5307,7 +5305,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -5320,7 +5318,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -5333,7 +5331,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -5346,7 +5344,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -5359,7 +5357,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -5370,7 +5368,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         },
@@ -5383,7 +5381,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 187
+            "line": 194
           },
           "target": "inst"
         },
@@ -5391,7 +5389,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 140,
+              "endLine": 147,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "getstatus",
@@ -5399,7 +5397,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 136
+              "startLine": 143
             }
           ],
           "entity": 1,
@@ -5407,7 +5405,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 188
+            "line": 195
           },
           "target": "components.inspectable"
         },
@@ -5420,7 +5418,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 190
+            "line": 197
           },
           "target": "inst"
         },
@@ -5428,7 +5426,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 119,
+              "endLine": 126,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "lootsetfn",
@@ -5436,7 +5434,7 @@
                 "lootdropper"
               ],
               "startColumn": 0,
-              "startLine": 113
+              "startLine": 120
             }
           ],
           "entity": 1,
@@ -5444,7 +5442,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 191
+            "line": 198
           },
           "target": "components.lootdropper"
         },
@@ -5457,7 +5455,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 193
+            "line": 200
           },
           "target": "inst"
         },
@@ -5473,7 +5471,7 @@
           "name": "SetWorkAction",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 194
+            "line": 201
           },
           "target": "components.workable"
         },
@@ -5486,7 +5484,7 @@
           "name": "SetMaxWork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 195
+            "line": 202
           },
           "target": "components.workable"
         },
@@ -5500,7 +5498,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 196
+            "line": 203
           },
           "target": "components.workable"
         },
@@ -5508,7 +5506,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 129,
+              "endLine": 136,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onworked",
@@ -5516,7 +5514,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 121
+              "startLine": 128
             }
           ],
           "entity": 1,
@@ -5524,7 +5522,7 @@
           "name": "SetOnWorkCallback",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 197
+            "line": 204
           },
           "target": "components.workable"
         },
@@ -5537,7 +5535,7 @@
           "name": "savestate",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 198
+            "line": 205
           },
           "target": "components.workable"
         },
@@ -5550,7 +5548,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 200
+            "line": 207
           },
           "target": "inst"
         },
@@ -5563,7 +5561,7 @@
           "name": "repairmaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 201
+            "line": 208
           },
           "target": "components.repairable"
         },
@@ -5571,7 +5569,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 134,
+              "endLine": 141,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onrepaired",
@@ -5579,7 +5577,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 131
+              "startLine": 138
             }
           ],
           "entity": 1,
@@ -5587,7 +5585,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 202
+            "line": 209
           },
           "target": "components.repairable"
         },
@@ -5600,7 +5598,7 @@
           "name": "noannounce",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 203
+            "line": 210
           },
           "target": "components.repairable"
         },
@@ -5613,7 +5611,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 205
+            "line": 212
           },
           "target": "inst"
         },
@@ -5631,7 +5629,7 @@
                 "giver"
               ],
               "startColumn": 0,
-              "startLine": 28
+              "startLine": 27
             }
           ],
           "entity": 1,
@@ -5639,7 +5637,7 @@
           "name": "SetAbleToAcceptTest",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 206
+            "line": 213
           },
           "target": "components.trader"
         },
@@ -5647,7 +5645,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 75,
+              "endLine": 82,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "OnAccept",
@@ -5665,7 +5663,7 @@
           "name": "onaccept",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 207
+            "line": 214
           },
           "target": "components.trader"
         },
@@ -5678,7 +5676,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -5691,23 +5689,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -5715,7 +5711,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -5728,7 +5724,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 211
+            "line": 218
           },
           "target": "inst"
         },
@@ -5741,7 +5737,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -5754,7 +5750,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -5767,7 +5763,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -5780,7 +5776,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -5791,7 +5787,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -5799,7 +5795,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 145,
+              "endLine": 152,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onsave",
@@ -5808,7 +5804,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 142
+              "startLine": 149
             }
           ],
           "entity": 1,
@@ -5816,7 +5812,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 214
+            "line": 221
           },
           "target": "inst"
         },
@@ -5824,7 +5820,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 153,
+              "endLine": 160,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onload",
@@ -5833,7 +5829,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 147
+              "startLine": 154
             }
           ],
           "entity": 1,
@@ -5841,7 +5837,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 215
+            "line": 222
           },
           "target": "inst"
         },
@@ -5856,7 +5852,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -5869,7 +5865,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -5882,7 +5878,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -5895,7 +5891,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -5908,7 +5904,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -5919,7 +5915,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -5932,7 +5928,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -5947,7 +5943,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -5960,7 +5956,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -5973,7 +5969,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -5986,7 +5982,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -5999,7 +5995,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6010,7 +6006,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -6023,7 +6019,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6038,7 +6034,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6051,7 +6047,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -6064,7 +6060,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -6077,7 +6073,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -6090,7 +6086,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6101,7 +6097,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -6114,7 +6110,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6129,7 +6125,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6142,7 +6138,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 98
+            "line": 105
           },
           "target": "inst"
         },
@@ -6155,7 +6151,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -6168,7 +6164,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -6181,7 +6177,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6192,7 +6188,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -6205,7 +6201,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6220,7 +6216,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6233,7 +6229,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -6246,7 +6242,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -6259,7 +6255,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6270,7 +6266,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -6283,7 +6279,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6298,7 +6294,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6311,7 +6307,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -6324,7 +6320,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -6337,7 +6333,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6348,7 +6344,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -6361,7 +6357,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6376,7 +6372,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6389,7 +6385,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -6402,7 +6398,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -6415,7 +6411,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -6426,7 +6422,7 @@
           "name": "Enable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 107
+            "line": 114
           },
           "target": "components.trader"
         },
@@ -6439,7 +6435,7 @@
           "name": "PlaySound",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 133
+            "line": 140
           },
           "target": "SoundEmitter"
         },
@@ -6454,7 +6450,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 131
+            "line": 138
           },
           "target": "components.repairable"
         },
@@ -6467,7 +6463,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -6483,7 +6479,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 142
+            "line": 149
           },
           "target": "inst"
         }
@@ -6564,7 +6560,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 159
+            "line": 166
           },
           "target": "entity"
         },
@@ -6575,7 +6571,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 160
+            "line": 167
           },
           "target": "entity"
         },
@@ -6586,7 +6582,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 161
+            "line": 168
           },
           "target": "entity"
         },
@@ -6597,7 +6593,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 162
+            "line": 169
           },
           "target": "entity"
         },
@@ -6610,7 +6606,7 @@
           "name": "SetDeploySmartRadius",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 164
+            "line": 171
           },
           "target": "inst"
         },
@@ -6623,7 +6619,7 @@
           "name": "SetPhysicsRadiusOverride",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 165
+            "line": 172
           },
           "target": "inst"
         },
@@ -6636,7 +6632,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -6647,7 +6643,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -6660,7 +6656,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -6673,7 +6669,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -6688,7 +6684,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -6702,7 +6698,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -6715,7 +6711,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 168
+            "line": 175
           },
           "target": "AnimState"
         },
@@ -6728,7 +6724,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 169
+            "line": 176
           },
           "target": "AnimState"
         },
@@ -6741,7 +6737,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 170
+            "line": 177
           },
           "target": "AnimState"
         },
@@ -6754,7 +6750,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 171
+            "line": 178
           },
           "target": "inst"
         },
@@ -6767,7 +6763,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 173
+            "line": 180
           },
           "target": "inst"
         },
@@ -6780,7 +6776,7 @@
           "name": "scrapbook_specialinfo",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 179
+            "line": 186
           },
           "target": "inst"
         },
@@ -6791,7 +6787,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 181
+            "line": 188
           },
           "target": "entity"
         },
@@ -6804,7 +6800,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 187
+            "line": 194
           },
           "target": "inst"
         },
@@ -6812,7 +6808,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 140,
+              "endLine": 147,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "getstatus",
@@ -6820,7 +6816,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 136
+              "startLine": 143
             }
           ],
           "entity": 1,
@@ -6828,7 +6824,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 188
+            "line": 195
           },
           "target": "components.inspectable"
         },
@@ -6841,7 +6837,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 190
+            "line": 197
           },
           "target": "inst"
         },
@@ -6849,7 +6845,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 119,
+              "endLine": 126,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "lootsetfn",
@@ -6857,7 +6853,7 @@
                 "lootdropper"
               ],
               "startColumn": 0,
-              "startLine": 113
+              "startLine": 120
             }
           ],
           "entity": 1,
@@ -6865,7 +6861,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 191
+            "line": 198
           },
           "target": "components.lootdropper"
         },
@@ -6878,7 +6874,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 193
+            "line": 200
           },
           "target": "inst"
         },
@@ -6894,7 +6890,7 @@
           "name": "SetWorkAction",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 194
+            "line": 201
           },
           "target": "components.workable"
         },
@@ -6907,7 +6903,7 @@
           "name": "SetMaxWork",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 195
+            "line": 202
           },
           "target": "components.workable"
         },
@@ -6921,7 +6917,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 196
+            "line": 203
           },
           "target": "components.workable"
         },
@@ -6929,7 +6925,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 129,
+              "endLine": 136,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onworked",
@@ -6937,7 +6933,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 121
+              "startLine": 128
             }
           ],
           "entity": 1,
@@ -6945,7 +6941,7 @@
           "name": "SetOnWorkCallback",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 197
+            "line": 204
           },
           "target": "components.workable"
         },
@@ -6958,7 +6954,7 @@
           "name": "savestate",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 198
+            "line": 205
           },
           "target": "components.workable"
         },
@@ -6971,7 +6967,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 200
+            "line": 207
           },
           "target": "inst"
         },
@@ -6984,7 +6980,7 @@
           "name": "repairmaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 201
+            "line": 208
           },
           "target": "components.repairable"
         },
@@ -6992,7 +6988,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 134,
+              "endLine": 141,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onrepaired",
@@ -7000,7 +6996,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 131
+              "startLine": 138
             }
           ],
           "entity": 1,
@@ -7008,7 +7004,7 @@
           "name": "onrepaired",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 202
+            "line": 209
           },
           "target": "components.repairable"
         },
@@ -7021,7 +7017,7 @@
           "name": "noannounce",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 203
+            "line": 210
           },
           "target": "components.repairable"
         },
@@ -7034,7 +7030,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 205
+            "line": 212
           },
           "target": "inst"
         },
@@ -7052,7 +7048,7 @@
                 "giver"
               ],
               "startColumn": 0,
-              "startLine": 28
+              "startLine": 27
             }
           ],
           "entity": 1,
@@ -7060,7 +7056,7 @@
           "name": "SetAbleToAcceptTest",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 206
+            "line": 213
           },
           "target": "components.trader"
         },
@@ -7068,7 +7064,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 75,
+              "endLine": 82,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "OnAccept",
@@ -7086,7 +7082,7 @@
           "name": "onaccept",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 207
+            "line": 214
           },
           "target": "components.trader"
         },
@@ -7099,7 +7095,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -7112,23 +7108,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -7136,7 +7130,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -7149,7 +7143,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 211
+            "line": 218
           },
           "target": "inst"
         },
@@ -7162,7 +7156,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 89
+            "line": 96
           },
           "target": "inst"
         },
@@ -7175,7 +7169,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -7188,7 +7182,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -7201,7 +7195,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -7212,7 +7206,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -7220,7 +7214,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 145,
+              "endLine": 152,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onsave",
@@ -7229,7 +7223,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 142
+              "startLine": 149
             }
           ],
           "entity": 1,
@@ -7237,7 +7231,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 214
+            "line": 221
           },
           "target": "inst"
         },
@@ -7245,7 +7239,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 153,
+              "endLine": 160,
               "file": "prefabs/fossil_mound.lua",
               "kind": "callback",
               "name": "onload",
@@ -7254,7 +7248,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 147
+              "startLine": 154
             }
           ],
           "entity": 1,
@@ -7262,7 +7256,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 215
+            "line": 222
           },
           "target": "inst"
         },
@@ -7275,7 +7269,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 150
+            "line": 157
           },
           "target": "inst"
         },
@@ -7288,7 +7282,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -7301,7 +7295,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -7314,7 +7308,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -7325,7 +7319,7 @@
           "name": "Enable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 107
+            "line": 114
           },
           "target": "components.trader"
         },
@@ -7338,7 +7332,7 @@
           "name": "getstatus",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 136
+            "line": 143
           },
           "target": "components.inspectable"
         },
@@ -7351,7 +7345,7 @@
           "name": "form",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 150
+            "line": 157
           },
           "target": "inst"
         },
@@ -7364,7 +7358,7 @@
           "name": "moundsize",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 102
+            "line": 109
           },
           "target": "inst"
         },
@@ -7377,7 +7371,7 @@
           "name": "SetWorkLeft",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 103
+            "line": 110
           },
           "target": "components.workable"
         },
@@ -7390,7 +7384,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 104
+            "line": 111
           },
           "target": "AnimState"
         },
@@ -7401,7 +7395,7 @@
           "name": "Disable",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 109
+            "line": 116
           },
           "target": "components.trader"
         },
@@ -7417,7 +7411,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 142
+            "line": 149
           },
           "target": "inst"
         },
@@ -7437,7 +7431,7 @@
           "name": "SetLoot",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 118
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -7452,7 +7446,7 @@
           "name": "SetLootSetupFn",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 113
+            "line": 120
           },
           "target": "components.lootdropper"
         },
@@ -7481,7 +7475,7 @@
           "name": "SpawnPrefab",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 123
+            "line": 130
           },
           "target": "global"
         },
@@ -7496,7 +7490,7 @@
           "name": "SetPosition",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 124
+            "line": 131
           },
           "target": "Transform"
         },
@@ -7509,7 +7503,7 @@
           "name": "SetMaterial",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 125
+            "line": 132
           },
           "target": "inst"
         },
@@ -7526,7 +7520,7 @@
           "name": "DropLoot",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 127
+            "line": 134
           },
           "target": "components.lootdropper"
         },
@@ -7537,7 +7531,7 @@
           "name": "Remove",
           "source": {
             "file": "prefabs/fossil_mound.lua",
-            "line": 128
+            "line": 135
           },
           "target": "inst"
         }

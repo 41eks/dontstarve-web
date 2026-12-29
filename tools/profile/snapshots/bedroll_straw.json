@@ -9,23 +9,23 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "components/floater.lua",
-      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+      "sha256": "8261aaf625715dfdae78cb8fd9a34fbddd1d270a7bed34303250c94bbb49391c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -41,23 +41,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/bedroll.lua",
-      "sha256": "d74a4980d2cd7554e37deeca1c8157b09ced51490de120e76cdbd69b9999cbf4"
+      "sha256": "88548ef8d708c4bfb5dcfbab19e37c9acc222a50795c2388d8716e4d77332139"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/float_fx.lua",
-      "sha256": "c4c700cca4331d72322f03889a1ed3b3fe021021b3874f12d5b6ec496547da3d"
+      "sha256": "bac25308fe78547f84d0a8146ac6e44e0ad24e372039e6833525a09bbb0b8dee"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -65,11 +69,11 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "techtree.lua",
@@ -77,15 +81,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -293,7 +297,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -306,7 +310,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -319,7 +323,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -332,7 +336,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -345,7 +349,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -358,7 +362,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -373,7 +377,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -386,7 +390,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -438,7 +442,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -451,7 +455,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -464,7 +468,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -477,7 +481,7 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
           },
           "target": "components.floater"
         },
@@ -493,7 +497,7 @@
           "name": "SetSwapData",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1787
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -602,7 +606,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -615,7 +619,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -628,7 +632,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -641,7 +645,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -654,7 +658,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -667,7 +671,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -682,7 +686,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -695,7 +699,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -747,7 +751,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -760,7 +764,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -773,7 +777,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -786,7 +790,7 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
           },
           "target": "components.floater"
         },
@@ -802,7 +806,7 @@
           "name": "SetSwapData",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1787
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -878,7 +882,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 165
+            "line": 167
           },
           "target": "inst"
         },
@@ -891,7 +895,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 166
+            "line": 168
           },
           "target": "components.burnable"
         },
@@ -904,7 +908,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 167
+            "line": 169
           },
           "target": "components.burnable"
         },
@@ -925,7 +929,7 @@
           "name": "AddBurnFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 168
+            "line": 170
           },
           "target": "components.burnable"
         },
@@ -949,7 +953,7 @@
           "name": "SetOnIgniteFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 169
+            "line": 171
           },
           "target": "components.burnable"
         },
@@ -973,7 +977,7 @@
           "name": "SetOnExtinguishFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 170
+            "line": 172
           },
           "target": "components.burnable"
         },
@@ -997,7 +1001,7 @@
           "name": "SetOnBurntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 171
+            "line": 173
           },
           "target": "components.burnable"
         },
@@ -1010,7 +1014,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -1023,7 +1027,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -1047,7 +1051,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -1060,7 +1064,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -1073,7 +1077,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -1086,7 +1090,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -1099,7 +1103,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -1112,7 +1116,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -1125,7 +1129,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -1177,7 +1181,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1192
+            "line": 1128
           },
           "target": "inst"
         },
@@ -1190,23 +1194,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1193
+            "line": 1129
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1216,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1194
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -1214,7 +1219,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1194
+            "line": 1130
           },
           "target": "components.hauntable"
         },
@@ -1425,7 +1430,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -1438,7 +1443,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -1451,7 +1456,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -1464,7 +1469,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -1477,7 +1482,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -1490,7 +1495,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -1505,7 +1510,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -1518,7 +1523,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1570,7 +1575,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -1583,7 +1588,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -1596,7 +1601,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -1609,7 +1614,7 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
           },
           "target": "components.floater"
         },
@@ -1625,7 +1630,7 @@
           "name": "SetSwapData",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1787
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -1701,7 +1706,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 165
+            "line": 167
           },
           "target": "inst"
         },
@@ -1714,7 +1719,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 166
+            "line": 168
           },
           "target": "components.burnable"
         },
@@ -1727,7 +1732,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 167
+            "line": 169
           },
           "target": "components.burnable"
         },
@@ -1748,7 +1753,7 @@
           "name": "AddBurnFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 168
+            "line": 170
           },
           "target": "components.burnable"
         },
@@ -1772,7 +1777,7 @@
           "name": "SetOnIgniteFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 169
+            "line": 171
           },
           "target": "components.burnable"
         },
@@ -1796,7 +1801,7 @@
           "name": "SetOnExtinguishFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 170
+            "line": 172
           },
           "target": "components.burnable"
         },
@@ -1820,7 +1825,7 @@
           "name": "SetOnBurntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 171
+            "line": 173
           },
           "target": "components.burnable"
         },
@@ -1833,7 +1838,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -1846,7 +1851,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -1870,7 +1875,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -1883,7 +1888,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -1896,7 +1901,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -1909,7 +1914,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -1922,7 +1927,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -1935,7 +1940,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -1948,7 +1953,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -2000,7 +2005,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1192
+            "line": 1128
           },
           "target": "inst"
         },
@@ -2013,23 +2018,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1193
+            "line": 1129
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1216,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1194
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -2037,7 +2043,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1194
+            "line": 1130
           },
           "target": "components.hauntable"
         },
@@ -2188,7 +2194,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2201,7 +2207,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2214,7 +2220,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2227,7 +2233,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2240,7 +2246,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2253,7 +2259,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2268,7 +2274,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2281,7 +2287,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2333,7 +2339,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -2346,7 +2352,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -2359,7 +2365,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -2372,7 +2378,7 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
           },
           "target": "components.floater"
         },
@@ -2388,7 +2394,7 @@
           "name": "SetSwapData",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1787
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -2464,7 +2470,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 165
+            "line": 167
           },
           "target": "inst"
         },
@@ -2477,7 +2483,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 166
+            "line": 168
           },
           "target": "components.burnable"
         },
@@ -2490,7 +2496,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 167
+            "line": 169
           },
           "target": "components.burnable"
         },
@@ -2511,7 +2517,7 @@
           "name": "AddBurnFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 168
+            "line": 170
           },
           "target": "components.burnable"
         },
@@ -2535,7 +2541,7 @@
           "name": "SetOnIgniteFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 169
+            "line": 171
           },
           "target": "components.burnable"
         },
@@ -2559,7 +2565,7 @@
           "name": "SetOnExtinguishFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 170
+            "line": 172
           },
           "target": "components.burnable"
         },
@@ -2583,7 +2589,7 @@
           "name": "SetOnBurntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 171
+            "line": 173
           },
           "target": "components.burnable"
         },
@@ -2596,7 +2602,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -2609,7 +2615,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -2633,7 +2639,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -2646,7 +2652,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -2659,7 +2665,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -2672,7 +2678,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -2685,7 +2691,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -2698,7 +2704,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -2711,7 +2717,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -2763,7 +2769,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1192
+            "line": 1128
           },
           "target": "inst"
         },
@@ -2776,23 +2782,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1193
+            "line": 1129
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1216,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1194
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -2800,7 +2807,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1194
+            "line": 1130
           },
           "target": "components.hauntable"
         },
@@ -2898,13 +2905,16 @@
           "args": [
             "on_landed",
             {
-              "endColumn": 82,
-              "endLine": 6,
+              "endColumn": 3,
+              "endLine": 5,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 46,
-              "startLine": 6
+              "name": "OnLandedServer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 3
             }
           ],
           "entity": 1,
@@ -2912,7 +2922,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 6
+            "line": 37
           },
           "target": "inst"
         },
@@ -2920,12 +2930,15 @@
           "args": [
             "on_no_longer_landed",
             {
-              "endColumn": 100,
-              "endLine": 7,
+              "endColumn": 3,
+              "endLine": 9,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 56,
+              "name": "OnNoLongerLandedServer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
               "startLine": 7
             }
           ],
@@ -2934,29 +2947,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 7
-          },
-          "target": "inst"
-        },
-        {
-          "args": [
-            "onremove",
-            {
-              "endColumn": 89,
-              "endLine": 8,
-              "file": "components/floater.lua",
-              "kind": "callback",
-              "parameters": [],
-              "startColumn": 45,
-              "startLine": 8
-            }
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "ListenForEvent",
-          "source": {
-            "file": "components/floater.lua",
-            "line": 8
+            "line": 38
           },
           "target": "inst"
         },
@@ -2964,13 +2955,16 @@
           "args": [
             "landeddirty",
             {
-              "endColumn": 11,
+              "endColumn": 3,
               "endLine": 18,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 48,
-              "startLine": 12
+              "name": "OnLandedDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 11
             }
           ],
           "entity": 1,
@@ -2978,7 +2972,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 12
+            "line": 42
           },
           "target": "inst"
         },
@@ -2986,13 +2980,16 @@
           "args": [
             "erodetimedirty",
             {
-              "endColumn": 11,
-              "endLine": 27,
+              "endColumn": 3,
+              "endLine": 30,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 51,
-              "startLine": 19
+              "name": "OnErodeTimeDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 20
             }
           ],
           "entity": 1,
@@ -3000,7 +2997,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 19
+            "line": 43
           },
           "target": "inst"
         },
@@ -3011,7 +3008,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 14
+            "line": 9
           },
           "target": "entity"
         },
@@ -3022,18 +3019,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 15
-          },
-          "target": "entity"
-        },
-        {
-          "args": [],
-          "entity": 2,
-          "kind": "call",
-          "name": "AddSoundEmitter",
-          "source": {
-            "file": "prefabs/float_fx.lua",
-            "line": 16
+            "line": 10
           },
           "target": "entity"
         },
@@ -3046,7 +3032,7 @@
           "name": "persists",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 18
+            "line": 12
           },
           "target": "inst"
         },
@@ -3059,7 +3045,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 20
+            "line": 14
           },
           "target": "inst"
         },
@@ -3072,7 +3058,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 21
+            "line": 15
           },
           "target": "inst"
         },
@@ -3085,7 +3071,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 22
+            "line": 16
           },
           "target": "inst"
         },
@@ -3098,7 +3084,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 23
+            "line": 19
           },
           "target": "AnimState"
         },
@@ -3111,7 +3097,7 @@
           "name": "SetOceanBlendParams",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 24
+            "line": 20
           },
           "target": "AnimState"
         },
@@ -3124,7 +3110,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 27
+            "line": 23
           },
           "target": "AnimState"
         },
@@ -3138,20 +3124,9 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 28
+            "line": 24
           },
           "target": "AnimState"
-        },
-        {
-          "args": [],
-          "entity": 2,
-          "kind": "call",
-          "name": "SetPristine",
-          "source": {
-            "file": "prefabs/float_fx.lua",
-            "line": 35
-          },
-          "target": "entity"
         },
         {
           "args": [
@@ -3167,7 +3142,7 @@
           "name": "SpawnPrefab",
           "source": {
             "file": "components/floater.lua",
-            "line": 181
+            "line": 292
           },
           "target": "global"
         },
@@ -3184,7 +3159,7 @@
           "name": "SetParent",
           "source": {
             "file": "components/floater.lua",
-            "line": 109
+            "line": 135
           },
           "target": "entity"
         },
@@ -3199,7 +3174,7 @@
           "name": "SetPosition",
           "source": {
             "file": "components/floater.lua",
-            "line": 110
+            "line": 136
           },
           "target": "Transform"
         },
@@ -3214,7 +3189,7 @@
           "name": "SetScale",
           "source": {
             "file": "components/floater.lua",
-            "line": 116
+            "line": 137
           },
           "target": "Transform"
         },
@@ -3228,7 +3203,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "components/floater.lua",
-            "line": 183
+            "line": 206
           },
           "target": "AnimState"
         },
@@ -3239,7 +3214,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 14
+            "line": 9
           },
           "target": "entity"
         },
@@ -3250,18 +3225,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 15
-          },
-          "target": "entity"
-        },
-        {
-          "args": [],
-          "entity": 3,
-          "kind": "call",
-          "name": "AddSoundEmitter",
-          "source": {
-            "file": "prefabs/float_fx.lua",
-            "line": 16
+            "line": 10
           },
           "target": "entity"
         },
@@ -3274,7 +3238,7 @@
           "name": "persists",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 18
+            "line": 12
           },
           "target": "inst"
         },
@@ -3287,7 +3251,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 20
+            "line": 14
           },
           "target": "inst"
         },
@@ -3300,7 +3264,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 21
+            "line": 15
           },
           "target": "inst"
         },
@@ -3313,7 +3277,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 22
+            "line": 16
           },
           "target": "inst"
         },
@@ -3326,7 +3290,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 23
+            "line": 19
           },
           "target": "AnimState"
         },
@@ -3339,7 +3303,7 @@
           "name": "SetOceanBlendParams",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 24
+            "line": 20
           },
           "target": "AnimState"
         },
@@ -3352,7 +3316,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 30
+            "line": 26
           },
           "target": "AnimState"
         },
@@ -3365,7 +3329,7 @@
           "name": "SetLayer",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 31
+            "line": 27
           },
           "target": "AnimState"
         },
@@ -3379,20 +3343,9 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/float_fx.lua",
-            "line": 32
+            "line": 28
           },
           "target": "AnimState"
-        },
-        {
-          "args": [],
-          "entity": 3,
-          "kind": "call",
-          "name": "SetPristine",
-          "source": {
-            "file": "prefabs/float_fx.lua",
-            "line": 35
-          },
-          "target": "entity"
         },
         {
           "args": [
@@ -3408,7 +3361,7 @@
           "name": "SpawnPrefab",
           "source": {
             "file": "components/floater.lua",
-            "line": 187
+            "line": 300
           },
           "target": "global"
         },
@@ -3425,7 +3378,7 @@
           "name": "SetParent",
           "source": {
             "file": "components/floater.lua",
-            "line": 109
+            "line": 135
           },
           "target": "entity"
         },
@@ -3440,7 +3393,7 @@
           "name": "SetPosition",
           "source": {
             "file": "components/floater.lua",
-            "line": 110
+            "line": 136
           },
           "target": "Transform"
         },
@@ -3455,7 +3408,7 @@
           "name": "SetScale",
           "source": {
             "file": "components/floater.lua",
-            "line": 116
+            "line": 137
           },
           "target": "Transform"
         },
@@ -3469,7 +3422,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "components/floater.lua",
-            "line": 189
+            "line": 212
           },
           "target": "AnimState"
         },
@@ -3484,7 +3437,7 @@
           "name": "SetFloatParams",
           "source": {
             "file": "components/floater.lua",
-            "line": 192
+            "line": 215
           },
           "target": "AnimState"
         }

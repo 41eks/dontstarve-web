@@ -9,27 +9,27 @@
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/raindome.lua",
@@ -41,15 +41,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -61,11 +61,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -77,27 +77,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/shadowtentacle.lua",
-      "sha256": "366935c16e7cff900d43354b2bf95b0d728c201a483676d4c3df8fa68caf2dad"
+      "sha256": "81bd0ecafbf8c79c533c30301599d86a14e9e0b834803e0adc5c4ef3d43a47ac"
     },
     {
       "path": "prefabs/trap_fumarole_util.lua",
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
-    },
-    {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -105,31 +105,31 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "scheduler.lua",
-      "sha256": "09d88669c3454ad2e711afe116fc1fa744fd045322c0e07fc3feccbd2abac723"
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGshadowtentacle.lua",
-      "sha256": "b2225de396a7072bf21afe2d3e45b926f94f2efa3c2850a1fb9d231247caf429"
+      "sha256": "7bfc7b41d5d6736b243b4b39adf26c4c924f4eb45437229423ce404dc930d8b1"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -137,15 +137,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -153,7 +153,7 @@
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -276,7 +276,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1280",
+      "source": "stategraphs/commonstates.lua:1284",
       "file": "stategraphs/SGshadowtentacle.lua",
       "line": 121,
       "within": "main chunk"
@@ -287,7 +287,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1314",
+      "source": "stategraphs/commonstates.lua:1318",
       "file": "stategraphs/SGshadowtentacle.lua",
       "line": 121,
       "within": "main chunk"
@@ -516,12 +516,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1340",
+                "declaration": "stategraphs/commonstates.lua:1344",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1274,
+                      "endLine": 1278,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onthaw",
@@ -529,15 +529,15 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1271
+                      "startLine": 1275
                     },
-                    "declaration": "stategraphs/commonstates.lua:1353",
+                    "declaration": "stategraphs/commonstates.lua:1357",
                     "name": "onthaw"
                   },
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -545,16 +545,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1352",
+                    "declaration": "stategraphs/commonstates.lua:1356",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "frozen",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1302,
+                  "endLine": 1306,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterfrozen",
@@ -562,11 +562,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1299
+                  "startLine": 1303
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1308,
+                  "endLine": 1312,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitfrozen",
@@ -574,7 +574,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1304
+                  "startLine": 1308
                 },
                 "tags": [
                   "busy",
@@ -651,12 +651,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1362",
+                "declaration": "stategraphs/commonstates.lua:1366",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -664,16 +664,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1374",
+                    "declaration": "stategraphs/commonstates.lua:1378",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "thaw",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1332,
+                  "endLine": 1336,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterthaw",
@@ -681,11 +681,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1329
+                  "startLine": 1333
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1337,
+                  "endLine": 1341,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitthaw",
@@ -693,7 +693,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1334
+                  "startLine": 1338
                 },
                 "tags": [
                   "busy",
@@ -714,9 +714,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onunfreeze",
-        "startLine": 1267,
+        "startLine": 1271,
         "startColumn": 0,
-        "endLine": 1269,
+        "endLine": 1273,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -727,8 +727,8 @@
           "shadowtentacle thaw event unfreeze"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst",
-          "stategraphs/commonstates.lua:1319 onenterthawpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst",
+          "stategraphs/commonstates.lua:1323 onenterthawpst"
         ],
         "calls": {
           "functions": [],
@@ -742,9 +742,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onthaw",
-        "startLine": 1271,
+        "startLine": 1275,
         "startColumn": 0,
-        "endLine": 1274,
+        "endLine": 1278,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -754,7 +754,7 @@
           "shadowtentacle frozen event onthaw"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst"
         ],
         "calls": {
           "functions": [],
@@ -768,9 +768,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
+        "startLine": 1280,
         "startColumn": 0,
-        "endLine": 1283,
+        "endLine": 1287,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -778,7 +778,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [],
@@ -794,9 +794,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
+        "startLine": 1289,
         "startColumn": 0,
-        "endLine": 1297,
+        "endLine": 1301,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -804,7 +804,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [
@@ -824,9 +824,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozen",
-        "startLine": 1299,
+        "startLine": 1303,
         "startColumn": 0,
-        "endLine": 1302,
+        "endLine": 1306,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -851,9 +851,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitfrozen",
-        "startLine": 1304,
+        "startLine": 1308,
         "startColumn": 0,
-        "endLine": 1308,
+        "endLine": 1312,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -875,9 +875,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpre",
-        "startLine": 1310,
+        "startLine": 1314,
         "startColumn": 0,
-        "endLine": 1317,
+        "endLine": 1321,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -885,7 +885,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [],
@@ -901,9 +901,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpst",
-        "startLine": 1319,
+        "startLine": 1323,
         "startColumn": 0,
-        "endLine": 1327,
+        "endLine": 1331,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -911,7 +911,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [
@@ -929,9 +929,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthaw",
-        "startLine": 1329,
+        "startLine": 1333,
         "startColumn": 0,
-        "endLine": 1332,
+        "endLine": 1336,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -956,9 +956,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitthaw",
-        "startLine": 1334,
+        "startLine": 1338,
         "startColumn": 0,
-        "endLine": 1337,
+        "endLine": 1341,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1359,8 +1359,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterfrozenpre",
-        "startLine": 1277,
-        "endLine": 1278,
+        "startLine": 1281,
+        "endLine": 1282,
         "text": "if inst.components.locomotor ~= nil then"
       },
       {
@@ -1368,8 +1368,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterfrozenpst",
-        "startLine": 1290,
-        "endLine": 1291,
+        "startLine": 1294,
+        "endLine": 1295,
         "text": "if inst.components.freezable == nil then"
       },
       {
@@ -1377,8 +1377,8 @@
         "kind": "branch",
         "clause": "elseif",
         "within": "onenterfrozenpst",
-        "startLine": 1292,
-        "endLine": 1293,
+        "startLine": 1296,
+        "endLine": 1297,
         "text": "elseif inst.components.freezable:IsThawing() then"
       },
       {
@@ -1386,8 +1386,8 @@
         "kind": "branch",
         "clause": "elseif",
         "within": "onenterfrozenpst",
-        "startLine": 1294,
-        "endLine": 1295,
+        "startLine": 1298,
+        "endLine": 1299,
         "text": "elseif not inst.components.freezable:IsFrozen() then"
       },
       {
@@ -1395,8 +1395,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onexitfrozen",
-        "startLine": 1305,
-        "endLine": 1306,
+        "startLine": 1309,
+        "endLine": 1310,
         "text": "if not inst.sg.statemem.thawing then"
       },
       {
@@ -1404,8 +1404,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterthawpre",
-        "startLine": 1311,
-        "endLine": 1312,
+        "startLine": 1315,
+        "endLine": 1316,
         "text": "if inst.components.locomotor ~= nil then"
       },
       {
@@ -1413,8 +1413,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterthawpst",
-        "startLine": 1324,
-        "endLine": 1325,
+        "startLine": 1328,
+        "endLine": 1329,
         "text": "if inst.components.freezable == nil or not inst.components.freezable:IsFrozen() then"
       }
     ]
@@ -2031,7 +2031,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -2044,7 +2044,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -2057,7 +2057,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -2078,7 +2078,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -2630,7 +2630,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -2643,7 +2643,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -2656,7 +2656,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -2677,7 +2677,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -2804,8 +2804,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -2816,24 +2816,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -2857,8 +2857,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -3003,36 +3003,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -3106,7 +3106,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -3170,6 +3170,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -3368,8 +3380,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3388,7 +3400,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -3403,8 +3415,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3423,7 +3435,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -3438,8 +3450,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3458,7 +3470,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -3473,8 +3485,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3493,7 +3505,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -3508,8 +3520,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3528,7 +3540,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -3543,8 +3555,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3563,7 +3575,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -3578,8 +3590,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3598,7 +3610,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -3613,8 +3625,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3633,7 +3645,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -3648,8 +3660,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3668,7 +3680,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -3683,8 +3695,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3703,7 +3715,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -3718,8 +3730,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3738,7 +3750,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -3753,8 +3765,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3773,7 +3785,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -3788,8 +3800,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3808,7 +3820,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -3823,8 +3835,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3843,7 +3855,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -3858,8 +3870,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3878,7 +3890,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -3893,8 +3905,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3913,7 +3925,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -3928,8 +3940,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3948,7 +3960,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -3963,8 +3975,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -3983,7 +3995,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -3998,8 +4010,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -4018,7 +4030,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -4033,8 +4045,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -4053,7 +4065,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -4068,8 +4080,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -4088,7 +4100,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -4103,8 +4115,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -4123,7 +4135,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -4138,8 +4150,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -4158,7 +4170,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -4411,6 +4423,18 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasTag": {
                   "kind": "engineFunction",
                   "file": "replay.lua",
@@ -4537,6 +4561,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -4785,11 +4821,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -5240,7 +5276,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -5253,7 +5289,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -5266,7 +5302,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -5287,7 +5323,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -5414,8 +5450,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -5426,24 +5462,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -5467,8 +5503,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -5613,36 +5649,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -5705,7 +5741,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -5769,6 +5805,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -5967,8 +6015,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -5987,7 +6035,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -6002,8 +6050,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6022,7 +6070,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -6037,8 +6085,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6057,7 +6105,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -6072,8 +6120,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6092,7 +6140,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -6107,8 +6155,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6127,7 +6175,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -6142,8 +6190,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6162,7 +6210,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -6177,8 +6225,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6197,7 +6245,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -6212,8 +6260,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6232,7 +6280,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -6247,8 +6295,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6267,7 +6315,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -6282,8 +6330,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6302,7 +6350,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -6317,8 +6365,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6337,7 +6385,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -6352,8 +6400,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6372,7 +6420,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -6387,8 +6435,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6407,7 +6455,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -6422,8 +6470,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6442,7 +6490,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -6457,8 +6505,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6477,7 +6525,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -6492,8 +6540,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6512,7 +6560,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -6527,8 +6575,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6547,7 +6595,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -6562,8 +6610,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6582,7 +6630,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -6597,8 +6645,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6617,7 +6665,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -6632,8 +6680,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6652,7 +6700,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -6667,8 +6715,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6687,7 +6735,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -6702,8 +6750,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6722,7 +6770,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -6737,8 +6785,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -6757,7 +6805,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -7073,11 +7121,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -7529,7 +7577,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -7542,7 +7590,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -7555,7 +7603,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -7576,7 +7624,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -7703,8 +7751,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -7715,24 +7763,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -7756,8 +7804,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -7902,36 +7950,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -7996,7 +8044,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -8060,6 +8108,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -8258,8 +8318,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8278,7 +8338,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -8293,8 +8353,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8313,7 +8373,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -8328,8 +8388,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8348,7 +8408,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -8363,8 +8423,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8383,7 +8443,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -8398,8 +8458,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8418,7 +8478,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -8433,8 +8493,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8453,7 +8513,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -8468,8 +8528,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8488,7 +8548,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -8503,8 +8563,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8523,7 +8583,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -8538,8 +8598,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8558,7 +8618,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -8573,8 +8633,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8593,7 +8653,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -8608,8 +8668,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8628,7 +8688,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -8643,8 +8703,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8663,7 +8723,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -8678,8 +8738,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8698,7 +8758,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -8713,8 +8773,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8733,7 +8793,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -8748,8 +8808,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8768,7 +8828,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -8783,8 +8843,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8803,7 +8863,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -8818,8 +8878,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8838,7 +8898,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -8853,8 +8913,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8873,7 +8933,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -8888,8 +8948,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8908,7 +8968,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -8923,8 +8983,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8943,7 +9003,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -8958,8 +9018,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8978,7 +9038,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -8993,8 +9053,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -9013,7 +9073,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -9028,8 +9088,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -9048,7 +9108,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -9364,11 +9424,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -9816,7 +9876,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -9829,7 +9889,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -9842,7 +9902,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -9863,7 +9923,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -9990,8 +10050,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -10002,24 +10062,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -10043,8 +10103,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -10189,36 +10249,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -10280,7 +10340,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -10344,6 +10404,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -10542,8 +10614,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10562,7 +10634,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -10577,8 +10649,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10597,7 +10669,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -10612,8 +10684,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10632,7 +10704,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -10647,8 +10719,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10667,7 +10739,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -10682,8 +10754,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10702,7 +10774,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -10717,8 +10789,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10737,7 +10809,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -10752,8 +10824,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10772,7 +10844,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -10787,8 +10859,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10807,7 +10879,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -10822,8 +10894,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10842,7 +10914,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -10857,8 +10929,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10877,7 +10949,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -10892,8 +10964,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10912,7 +10984,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -10927,8 +10999,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10947,7 +11019,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -10962,8 +11034,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -10982,7 +11054,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -10997,8 +11069,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11017,7 +11089,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -11032,8 +11104,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11052,7 +11124,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -11067,8 +11139,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11087,7 +11159,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -11102,8 +11174,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11122,7 +11194,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -11137,8 +11209,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11157,7 +11229,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -11172,8 +11244,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11192,7 +11264,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -11207,8 +11279,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11227,7 +11299,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -11242,8 +11314,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11262,7 +11334,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -11277,8 +11349,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11297,7 +11369,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -11312,8 +11384,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11332,7 +11404,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -11648,11 +11720,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -12083,7 +12155,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -12096,7 +12168,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -12109,7 +12181,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -12130,7 +12202,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -12257,8 +12329,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -12269,24 +12341,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -12310,8 +12382,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -12456,36 +12528,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -12545,7 +12617,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -12711,8 +12783,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12731,7 +12803,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -12746,8 +12818,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12766,7 +12838,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -12781,8 +12853,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12801,7 +12873,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -12816,8 +12888,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12836,7 +12908,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -12851,8 +12923,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12871,7 +12943,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -12886,8 +12958,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12906,7 +12978,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -12921,8 +12993,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12941,7 +13013,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -12956,8 +13028,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -12976,7 +13048,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -12991,8 +13063,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13011,7 +13083,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -13026,8 +13098,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13046,7 +13118,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -13061,8 +13133,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13081,7 +13153,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -13096,8 +13168,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13116,7 +13188,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -13131,8 +13203,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13151,7 +13223,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -13166,8 +13238,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13186,7 +13258,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -13201,8 +13273,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13221,7 +13293,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -13236,8 +13308,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13256,7 +13328,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -13271,8 +13343,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13291,7 +13363,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -13306,8 +13378,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13326,7 +13398,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -13341,8 +13413,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13361,7 +13433,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -13376,8 +13448,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13396,7 +13468,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -13411,8 +13483,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13431,7 +13503,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -13446,8 +13518,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13466,7 +13538,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -13481,8 +13553,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -13501,7 +13573,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -13817,11 +13889,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -14290,7 +14362,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -14303,7 +14375,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -14316,7 +14388,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -14337,7 +14409,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -14464,8 +14536,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -14476,24 +14548,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -14517,8 +14589,8 @@
               529,
               609,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -14663,36 +14735,36 @@
               612,
               614,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -14766,7 +14838,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -14830,6 +14902,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -15028,8 +15112,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15048,7 +15132,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -15063,8 +15147,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15083,7 +15167,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -15098,8 +15182,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15118,7 +15202,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -15133,8 +15217,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15153,7 +15237,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -15168,8 +15252,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15188,7 +15272,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -15203,8 +15287,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15223,7 +15307,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -15238,8 +15322,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15258,7 +15342,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -15273,8 +15357,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15293,7 +15377,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -15308,8 +15392,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15328,7 +15412,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -15343,8 +15427,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15363,7 +15447,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -15378,8 +15462,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15398,7 +15482,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -15413,8 +15497,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15433,7 +15517,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -15448,8 +15532,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15468,7 +15552,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -15483,8 +15567,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15503,7 +15587,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -15518,8 +15602,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15538,7 +15622,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -15553,8 +15637,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15573,7 +15657,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -15588,8 +15672,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15608,7 +15692,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -15623,8 +15707,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15643,7 +15727,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -15658,8 +15742,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15678,7 +15762,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -15693,8 +15777,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15713,7 +15797,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -15728,8 +15812,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15748,7 +15832,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -15763,8 +15847,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15783,7 +15867,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -15798,8 +15882,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -15818,7 +15902,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -16070,6 +16154,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -16367,11 +16463,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -16834,7 +16930,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -16847,7 +16943,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -16860,7 +16956,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -16881,7 +16977,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -17008,8 +17104,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -17020,24 +17116,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -17059,8 +17155,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -17186,26 +17282,26 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              703,
+              705,
+              734,
+              735,
+              736,
               738,
-              739,
-              742
+              740,
+              742,
+              743,
+              748,
+              752,
+              753,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -17256,7 +17352,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -17320,6 +17416,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -17518,8 +17626,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17538,7 +17646,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 2
@@ -17553,8 +17661,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17573,7 +17681,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -17588,8 +17696,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17608,7 +17716,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -17623,8 +17731,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17643,7 +17751,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -17658,8 +17766,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17678,7 +17786,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -17693,8 +17801,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17713,7 +17821,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -17728,8 +17836,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17748,7 +17856,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -17763,8 +17871,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17783,7 +17891,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -17798,8 +17906,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17818,7 +17926,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -17833,8 +17941,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17853,7 +17961,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -17868,8 +17976,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17888,7 +17996,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -17903,8 +18011,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17923,7 +18031,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -17938,8 +18046,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17958,7 +18066,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -17973,8 +18081,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -17993,7 +18101,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -18008,8 +18116,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18028,7 +18136,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -18043,8 +18151,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18063,7 +18171,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -18078,8 +18186,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18098,7 +18206,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -18113,8 +18221,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18133,7 +18241,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -18148,8 +18256,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18168,7 +18276,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -18183,8 +18291,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18203,7 +18311,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -18218,8 +18326,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18238,7 +18346,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -18253,8 +18361,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18273,7 +18381,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -18288,8 +18396,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18308,7 +18416,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -18340,8 +18448,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18360,7 +18468,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 25
@@ -18392,8 +18500,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18412,7 +18520,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 26
@@ -18444,8 +18552,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18464,7 +18572,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 27
@@ -18496,8 +18604,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18516,7 +18624,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 28
@@ -18548,8 +18656,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18568,7 +18676,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 29
@@ -18600,8 +18708,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18620,7 +18728,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 30
@@ -18652,8 +18760,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18672,7 +18780,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 31
@@ -18704,8 +18812,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18724,7 +18832,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 32
@@ -18756,8 +18864,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18776,7 +18884,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 33
@@ -18808,8 +18916,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18828,7 +18936,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 34
@@ -18860,8 +18968,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18880,7 +18988,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 35
@@ -18912,8 +19020,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18932,7 +19040,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 36
@@ -18964,8 +19072,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -18984,7 +19092,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 37
@@ -19016,8 +19124,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19036,7 +19144,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 38
@@ -19068,8 +19176,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19088,7 +19196,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 39
@@ -19120,8 +19228,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19140,7 +19248,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 40
@@ -19184,8 +19292,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19204,7 +19312,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 41
@@ -19250,8 +19358,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19270,7 +19378,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 42
@@ -19330,8 +19438,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -19350,7 +19458,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 43
@@ -19503,11 +19611,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -19926,7 +20034,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -19939,7 +20047,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -19952,7 +20060,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -19973,7 +20081,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -20100,8 +20208,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -20112,23 +20220,23 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -20144,8 +20252,8 @@
               401,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -20236,24 +20344,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -20284,7 +20392,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -20350,11 +20458,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -20749,7 +20857,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -20762,7 +20870,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -20775,7 +20883,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -20796,7 +20904,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -21313,7 +21421,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -21326,7 +21434,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -21339,7 +21447,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -21360,7 +21468,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -21487,8 +21595,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -21499,24 +21607,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -21538,8 +21646,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -21660,24 +21768,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -21714,7 +21822,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -21836,7 +21944,7 @@
             "name": "ClearCollisionMask",
             "source": {
               "file": "standardcomponents.lua",
-              "line": 818
+              "line": 826
             },
             "target": "Physics",
             "tick": 2
@@ -21875,11 +21983,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -22310,7 +22418,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -22323,7 +22431,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -22336,7 +22444,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -22357,7 +22465,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -22484,8 +22592,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -22496,24 +22604,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -22533,10 +22641,11 @@
               463,
               473,
               490,
+              525,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -22623,6 +22732,7 @@
               491,
               492,
               494,
+              526,
               530,
               532,
               538,
@@ -22657,24 +22767,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -22690,50 +22800,50 @@
           },
           {
             "enteredFunctions": [
-              1267,
               1271,
-              1276,
-              1285,
-              1299,
-              1304,
-              1310,
-              1319,
-              1329,
-              1334
+              1275,
+              1280,
+              1289,
+              1303,
+              1308,
+              1314,
+              1323,
+              1333,
+              1338
             ],
             "executedLines": [
-              1268,
-              1269,
               1272,
               1273,
-              1274,
+              1276,
               1277,
-              1280,
+              1278,
               1281,
-              1282,
-              1283,
-              1290,
-              1292,
+              1284,
+              1285,
+              1286,
+              1287,
               1294,
-              1297,
-              1300,
+              1296,
+              1298,
               1301,
-              1302,
+              1304,
               1305,
-              1308,
-              1311,
-              1314,
+              1306,
+              1309,
+              1312,
               1315,
-              1316,
-              1317,
-              1324,
-              1327,
-              1330,
+              1318,
+              1319,
+              1320,
+              1321,
+              1328,
               1331,
-              1332,
+              1334,
               1335,
               1336,
-              1337
+              1339,
+              1340,
+              1341
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -22754,7 +22864,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -22837,7 +22947,7 @@
             "name": "frozen",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1299
+              "line": 1303
             },
             "target": "sg",
             "tick": 1
@@ -22852,13 +22962,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1299,
-              "line": 1300
+              "function": 1303,
+              "line": 1304
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1283,
+              "endLine": 1287,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterfrozenpre",
@@ -22866,14 +22976,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1276
+              "startLine": 1280
             },
             "kind": "functionCall",
             "name": "onenterfrozenpre",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1300
+              "line": 1304
             },
             "target": "function",
             "tick": 1
@@ -22888,7 +22998,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1280
+              "line": 1284
             },
             "target": "AnimState",
             "tick": 1
@@ -22902,7 +23012,7 @@
             "name": "PlaySound",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1281
+              "line": 1285
             },
             "target": "SoundEmitter",
             "tick": 1
@@ -22918,7 +23028,7 @@
             "name": "OverrideSymbol",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1282
+              "line": 1286
             },
             "target": "AnimState",
             "tick": 1
@@ -22933,13 +23043,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1299,
-              "line": 1301
+              "function": 1303,
+              "line": 1305
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1297,
+              "endLine": 1301,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterfrozenpst",
@@ -22947,14 +23057,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1285
+              "startLine": 1289
             },
             "kind": "functionCall",
             "name": "onenterfrozenpst",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1301
+              "line": 1305
             },
             "target": "function",
             "tick": 1
@@ -22992,7 +23102,7 @@
             "name": "onthaw",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1271
+              "line": 1275
             },
             "target": "sg",
             "tick": 4
@@ -23012,7 +23122,7 @@
             "name": "thaw",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1273
+              "line": 1277
             },
             "target": "sg",
             "tick": 4
@@ -23024,7 +23134,7 @@
             "name": "frozen",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1304
+              "line": 1308
             },
             "target": "sg",
             "tick": 4
@@ -23036,7 +23146,7 @@
             "name": "thaw",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1329
+              "line": 1333
             },
             "target": "sg",
             "tick": 4
@@ -23051,13 +23161,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1329,
-              "line": 1330
+              "function": 1333,
+              "line": 1334
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1317,
+              "endLine": 1321,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterthawpre",
@@ -23065,14 +23175,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1310
+              "startLine": 1314
             },
             "kind": "functionCall",
             "name": "onenterthawpre",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1330
+              "line": 1334
             },
             "target": "function",
             "tick": 4
@@ -23087,7 +23197,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1314
+              "line": 1318
             },
             "target": "AnimState",
             "tick": 4
@@ -23102,7 +23212,7 @@
             "name": "PlaySound",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1315
+              "line": 1319
             },
             "target": "SoundEmitter",
             "tick": 4
@@ -23118,7 +23228,7 @@
             "name": "OverrideSymbol",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1316
+              "line": 1320
             },
             "target": "AnimState",
             "tick": 4
@@ -23133,13 +23243,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1329,
-              "line": 1331
+              "function": 1333,
+              "line": 1335
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1327,
+              "endLine": 1331,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterthawpst",
@@ -23147,14 +23257,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1319
+              "startLine": 1323
             },
             "kind": "functionCall",
             "name": "onenterthawpst",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1331
+              "line": 1335
             },
             "target": "function",
             "tick": 4
@@ -23192,7 +23302,7 @@
             "name": "unfreeze",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1267
+              "line": 1271
             },
             "target": "sg",
             "tick": 6
@@ -23212,7 +23322,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1268
+              "line": 1272
             },
             "target": "sg",
             "tick": 6
@@ -23224,7 +23334,7 @@
             "name": "thaw",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1334
+              "line": 1338
             },
             "target": "sg",
             "tick": 6
@@ -23238,7 +23348,7 @@
             "name": "KillSound",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1335
+              "line": 1339
             },
             "target": "SoundEmitter",
             "tick": 6
@@ -23252,7 +23362,7 @@
             "name": "ClearOverrideSymbol",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1336
+              "line": 1340
             },
             "target": "AnimState",
             "tick": 6
@@ -23318,11 +23428,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/shadowtentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",

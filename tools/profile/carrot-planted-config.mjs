@@ -19,6 +19,8 @@ const instance = 'CarrotPlantedInstance';
  */
 const profile = {
   file: 'prefabs/carrot.lua',
+  // scrapbook_anim is only written while the scrapbook's data is being made.
+  stubs: { 'carrot_planted/scrapbook': 'CREATING_SCRAPBOOK_DATA = true' },
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning: ['HAUNT_TINY'] },

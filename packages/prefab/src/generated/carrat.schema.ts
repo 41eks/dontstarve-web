@@ -102,19 +102,19 @@ export type setbeefalocarratrat = (inst: CarratInstance) => void;
 /** fn from prefabs/carrat.lua:663. */
 export type fn = () => CarratInstance;
 
-/** spawn_carrat_from_planted from prefabs/carrat.lua:824. No recorded scenario runs it. */
+/** spawn_carrat_from_planted from prefabs/carrat.lua:825. No recorded scenario runs it. */
 export type spawn_carrat_from_planted = () => unknown;
 
-/** on_planted_prefab_picked from prefabs/carrat.lua:848. No recorded scenario runs it. */
+/** on_planted_prefab_picked from prefabs/carrat.lua:849. No recorded scenario runs it. */
 export type on_planted_prefab_picked = (inst: unknown) => void;
 
-/** on_planted_prefab_ignite from prefabs/carrat.lua:857. No recorded scenario runs it. */
+/** on_planted_prefab_ignite from prefabs/carrat.lua:858. No recorded scenario runs it. */
 export type on_planted_prefab_ignite = (inst: unknown, source: unknown, doer: unknown) => void;
 
-/** on_planted_prefab_dug_up from prefabs/carrat.lua:871. No recorded scenario runs it. */
+/** on_planted_prefab_dug_up from prefabs/carrat.lua:872. No recorded scenario runs it. */
 export type on_planted_prefab_dug_up = (inst: unknown, digger: unknown) => void;
 
-/** planted_fn from prefabs/carrat.lua:883. No recorded scenario runs it. */
+/** planted_fn from prefabs/carrat.lua:884. No recorded scenario runs it. */
 export type planted_fn = () => CarratInstance;
 
 export const CARRAT_CONFIG = {
@@ -225,6 +225,11 @@ export const CARRAT_CONFIG = {
       name: 'idle2',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 22,
+    },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     lose_big_loop: {
       name: 'lose_big_loop',
@@ -386,23 +391,23 @@ export const CARRAT_CONFIG = {
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGcarrat.lua:101 idle.onenter',
+      at: 'stategraphs/SGcarrat.lua:102 idle.onenter',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGcarrat.lua:937 main chunk',
+      at: 'stategraphs/SGcarrat.lua:939 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGcarrat.lua:937 main chunk',
+      at: 'stategraphs/SGcarrat.lua:939 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGcarrat.lua:938 main chunk',
+      at: 'stategraphs/SGcarrat.lua:940 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGcarrat.lua:938 main chunk',
+      at: 'stategraphs/SGcarrat.lua:940 main chunk',
     },
   ],
   clipSeconds: {
@@ -436,6 +441,7 @@ export const CARRAT_CONFIG = {
     hit_stun_trans: 0.3,
     shock_loop: 0.2,
     shock_pst: 0.3,
+    knockback: 1.3,
     victory_pre: 0.9333333333333333,
     victory_loop: 0.7,
     victory_post: 0.43333333333333335,
@@ -467,6 +473,7 @@ export const CARRAT_CONFIG = {
     'smallcreature',
     'stunnedbybomb',
     'lunar_aligned',
+    'plantcreature',
     'cookable',
     'show_spoilage',
     'small_livestock',

@@ -34,6 +34,7 @@ export const RUINS_BAT_CONFIG = {
   skins: {
     ruins_bat_an: 'dynamic/ruins_bat_an.zip',
     ruins_bat_arcane: 'dynamic/ruins_bat_arcane.zip',
+    ruins_bat_chess: 'dynamic/ruins_bat_chess.zip',
     ruins_bat_heavy: 'dynamic/ruins_bat_heavy.zip',
   },
   equip: {

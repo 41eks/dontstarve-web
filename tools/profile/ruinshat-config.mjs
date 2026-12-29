@@ -61,7 +61,8 @@ const profile = {
       tuningOverrides: { ARMOR_RUINSHAT_PROC_CHANCE: 1 },
       equip: {
         hat: 'ruinshat',
-        ownerEvents: [['attacked', {}]],
+        // componentutil.lua ShouldProcOnAttackedOrBlocked: only another attacker's hit rolls the proc.
+        ownerEvents: [['attacked', { attacker: { components: {} } }]],
         // Run the steps while the hat is still on: the proc, its damage, its duration and the cooldown.
         deferUnequip: true,
       },
@@ -122,7 +123,7 @@ function config(snapshot) {
     throw new Error('The shadow level does not match tuning');
   }
 
-  // skinprefabs.lua: both skins re-skin the hat build, and hats.json owns the table the equipped hat reads.
+  // skinprefabs.lua: the skins re-skin the hat build, and hats.json owns the table the equipped hat reads.
   const skins = master.skins.map(skin => {
     const [skinName, skinBuild] = args(skin, 'AnimState', 'SetSkin');
     if (skin.spawned.length || skinName !== skin.name || skinBuild !== build) {
@@ -130,7 +131,7 @@ function config(snapshot) {
     }
     return skin.name;
   });
-  if (!isDeepStrictEqual(skins, ['ruinshat_an', 'ruinshat_arcane'])) {
+  if (!isDeepStrictEqual(skins, ['ruinshat_an', 'ruinshat_arcane', 'ruinshat_chess'])) {
     throw new Error(`Unexpected ruinshat skins: ${skins.join()}`);
   }
   const skinnedEquip = ops(skinned, 'inst', 'PushEvent', { entity: null })

@@ -139,8 +139,8 @@ const clearedHead = [
 // The lines of hats.lua this hat runs: MakeHat's shared callbacks and simple(), then the eyebrella section. The rest of
 // the file is other hats.
 const FILE = 'prefabs/hats.lua';
-const EYEBRELLA_FIRST_LINE = 1291;
-const EYEBRELLA_LAST_LINE = 1364;
+const EYEBRELLA_FIRST_LINE = 1290;
+const EYEBRELLA_LAST_LINE = 1363;
 const SHARED_LAST_LINE = 234;
 const reachable = line => line <= SHARED_LAST_LINE || (line >= EYEBRELLA_FIRST_LINE && line <= EYEBRELLA_LAST_LINE);
 

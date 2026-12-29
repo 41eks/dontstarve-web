@@ -56,7 +56,7 @@ export type OnStopFollowing = (inst: WargletInstance) => void;
 /** NumHoundsToSpawn from prefabs/warglet.lua:209. No recorded scenario runs it. */
 export type NumHoundsToSpawn = (inst: WargletInstance) => number;
 
-/** fncommon from prefabs/warglet.lua:235. */
+/** fncommon from prefabs/warglet.lua:236. */
 export type fncommon = () => WargletInstance;
 
 export const WARGLET_CONFIG = {
@@ -152,6 +152,11 @@ export const WARGLET_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 11,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -214,49 +219,49 @@ export const WARGLET_CONFIG = {
     },
   },
   clipsNotInBank: {
-    corpse: ['stategraphs/SGhound.lua:1078 main chunk'],
-    corpse_hit: ['stategraphs/SGhound.lua:1078 main chunk'],
-    death_idle: ['stategraphs/SGhound.lua:696 death.onenter'],
-    death_shatter: ['stategraphs/SGhound.lua:692 death.onenter'],
-    idle_statue: ['stategraphs/SGhound.lua:839 statue.onenter'],
-    jump_antic: ['stategraphs/SGhound.lua:1008 main chunk'],
-    mutated_hound_reviving: ['stategraphs/SGhound.lua:1088 main chunk'],
+    corpse: ['stategraphs/SGhound.lua:1080 main chunk'],
+    corpse_hit: ['stategraphs/SGhound.lua:1080 main chunk'],
+    death_idle: ['stategraphs/SGhound.lua:697 death.onenter'],
+    death_shatter: ['stategraphs/SGhound.lua:693 death.onenter'],
+    idle_statue: ['stategraphs/SGhound.lua:840 statue.onenter'],
+    jump_antic: ['stategraphs/SGhound.lua:1009 main chunk'],
+    mutated_hound_reviving: ['stategraphs/SGhound.lua:1090 main chunk'],
     mutated_hound_spawn: [
-      'stategraphs/SGhound.lua:965 mutated_spawn.onenter',
-      'stategraphs/SGhound.lua:1088 main chunk',
+      'stategraphs/SGhound.lua:966 mutated_spawn.onenter',
+      'stategraphs/SGhound.lua:1090 main chunk',
     ],
-    statue_pre: ['stategraphs/SGhound.lua:914 transformstatue.onenter'],
-    statue_pst: ['stategraphs/SGhound.lua:869 reanimatestatue.onenter'],
-    surprise_hound_spawn: ['stategraphs/SGhound.lua:989 surprise_spawn.onenter'],
+    statue_pre: ['stategraphs/SGhound.lua:915 transformstatue.onenter'],
+    statue_pst: ['stategraphs/SGhound.lua:870 reanimatestatue.onenter'],
+    surprise_hound_spawn: ['stategraphs/SGhound.lua:990 surprise_spawn.onenter'],
   },
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGhound.lua:211 idle.onenter',
+      at: 'stategraphs/SGhound.lua:212 idle.onenter',
     },
     {
       expression: 'data.anim',
-      at: 'stategraphs/SGhound.lua:796 reanimate.onenter',
+      at: 'stategraphs/SGhound.lua:797 reanimate.onenter',
     },
     {
       expression: 'anim or "corpse"',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim or "corpse_hit"',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
   ],
   clipSeconds: {
@@ -277,6 +282,7 @@ export const WARGLET_CONFIG = {
     jump: 0.3,
     jump_loop: 0.03333333333333333,
     jump_pst: 0.36666666666666664,
+    knockback: 1.3,
     run_loop: 0.26666666666666666,
     run_pre: 0.1,
     run_pst: 0.26666666666666666,
@@ -524,8 +530,8 @@ export const WARGLET_CONFIG = {
     ['houndstooth', 0.33],
   ],
   eater: {
-    diet: ['MEAT'],
-    preferredDiet: ['MEAT'],
+    diet: ['MEAT', 'HORRIBLE'],
+    preferredDiet: ['MEAT', 'HORRIBLE'],
     strongStomach: true,
   },
   burnable: {

@@ -162,6 +162,11 @@ export const BEEGUARD_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 3,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     land: {
       name: 'land',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -242,7 +247,7 @@ export const BEEGUARD_CONFIG = {
   dynamicClips: [
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGbeeguard.lua:358 main chunk',
+      at: 'stategraphs/SGbeeguard.lua:376 main chunk',
     },
   ],
   initialClip: 'idle',
@@ -256,6 +261,7 @@ export const BEEGUARD_CONFIG = {
     frozen_loop_pst: 0.2,
     hit: 0.5,
     idle: 0.1,
+    knockback: 1.3,
     land: 1.0333333333333334,
     land_idle: 0.7666666666666667,
     run_loop: 0.5333333333333333,

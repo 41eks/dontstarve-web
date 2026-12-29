@@ -47,7 +47,7 @@ const profile = {
   requires: ['class', 'util', 'prefabutil'],
   scenarios: [
     { name: 'client', master: false, seed: 42 },
-    master('master', 42, { skins: true, burnFxChild: true, tuning }),
+    master('master', 42, { skins: true, burnFxData: true, tuning }),
     // The fire burns down through its sections from full, which queues the charcoal, to nothing: the charcoal it leaves.
     master('master-burn-out', 43, {
       steps: [
@@ -136,11 +136,19 @@ function config(snapshot) {
   }
   const skins = Object.fromEntries(
     built.skins.map(({ name, operations }) => {
-      const [setSkin, move, ...rest] = operations.filter(op => op.name !== 'HasTag');
-      if (setSkin?.name !== 'SetSkin' || setSkin.args[1] !== build || move?.name !== 'SetPosition' || rest.length) {
+      // campfire_init_fn: the skin, then the registered fire's x, y and z, which FixFX applies.
+      const [setSkin, ...moves] = operations.filter(op => op.name !== 'HasTag');
+      const fixFx = moves.pop();
+      if (
+        setSkin?.name !== 'SetSkin' ||
+        setSkin.args[1] !== build ||
+        fixFx?.name !== 'FixFX' ||
+        moves.map(op => `${op.target}.${op.name}`).join() !==
+          ['x', 'y', 'z'].map(axis => `components.burnable.fxdata1.${axis}`).join()
+      ) {
         throw new Error(`Unsupported ${name} init_fn`);
       }
-      return [name, { archive: `dynamic/${setSkin.args[0]}.zip`, fxOffset: move.args }];
+      return [name, { archive: `dynamic/${setSkin.args[0]}.zip`, fxOffset: moves.map(op => op.args[0]) }];
     }),
   );
   const [prefab, offset, followSymbol, followAsChild] = args(built, 'components.burnable', 'AddBurnFX');

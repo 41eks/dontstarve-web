@@ -42,19 +42,19 @@ export type MakeRook = (
 /** fn from prefabs/rook.lua:144. */
 export type fn = () => RookInstance;
 
-/** normal_common_postinit from prefabs/rook.lua:248. */
+/** normal_common_postinit from prefabs/rook.lua:251. */
 export type normal_common_postinit = (inst: RookInstance) => void;
 
-/** normal_master_postinit from prefabs/rook.lua:254. */
+/** normal_master_postinit from prefabs/rook.lua:257. */
 export type normal_master_postinit = (inst: RookInstance) => void;
 
-/** nightmare_common_postinit from prefabs/rook.lua:262. No recorded scenario runs it. */
+/** nightmare_common_postinit from prefabs/rook.lua:265. No recorded scenario runs it. */
 export type nightmare_common_postinit = (inst: RookInstance) => void;
 
-/** nightmare_master_postinit from prefabs/rook.lua:269. No recorded scenario runs it. */
+/** nightmare_master_postinit from prefabs/rook.lua:272. No recorded scenario runs it. */
 export type nightmare_master_postinit = (inst: RookInstance) => void;
 
-/** onruinsrespawn from prefabs/rook.lua:283. No recorded scenario runs it. */
+/** onruinsrespawn from prefabs/rook.lua:286. No recorded scenario runs it. */
 export type onruinsrespawn = (inst: RookInstance, respawner: PrefabInstance) => void;
 
 export const ROOK_CONFIG = {
@@ -334,7 +334,7 @@ export const ROOK_CONFIG = {
     walk_pre: 0.13333333333333333,
     walk_pst: 0.3,
   },
-  tags: ['monster', 'hostile', 'chess', 'rook', 'largecreature'],
+  tags: ['monster', 'hostile', 'chess', 'rook', 'nightmarecorruptable', 'largecreature'],
   physics: {
     mass: 50,
     radius: 1.5,

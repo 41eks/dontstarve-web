@@ -149,6 +149,7 @@
       "skinArchives": {
         "ruins_bat_an": "dynamic/ruins_bat_an.zip",
         "ruins_bat_arcane": "dynamic/ruins_bat_arcane.zip",
+        "ruins_bat_chess": "dynamic/ruins_bat_chess.zip",
         "ruins_bat_heavy": "dynamic/ruins_bat_heavy.zip"
       },
       "maxUses": 200,
@@ -423,12 +424,14 @@
       "skinArchives": {
         "boat_nautical": "dynamic/boat_nautical.zip",
         "boat_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "boat_shadow": "dynamic/boat_shadow.zip",
         "boat_tesla": "dynamic/boat_tesla.zip",
         "boat_wagstaff": "dynamic/boat_wagstaff.zip"
       },
       "plankSkinArchives": {
         "walkingplank_nautical": "dynamic/boat_nautical.zip",
         "walkingplank_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "walkingplank_shadow": "dynamic/boat_shadow.zip",
         "walkingplank_tesla": "dynamic/boat_tesla.zip",
         "walkingplank_wagstaff": "dynamic/boat_wagstaff.zip"
       }
@@ -437,9 +440,11 @@
       "archive": "stagehand.zip",
       "idleAnimation": "idle",
       "skinArchives": {
+        "stagehand_advent": "dynamic/endtable_advent.zip",
         "stagehand_carpet": "dynamic/endtable_carpet.zip",
         "stagehand_cawnival": "dynamic/endtable_cawnival.zip",
         "stagehand_cawnival_alt": "dynamic/endtable_cawnival.zip",
+        "stagehand_chess": "dynamic/endtable_chess.zip",
         "stagehand_dragonfly": "dynamic/endtable_dragonfly.zip",
         "stagehand_vintage": "dynamic/endtable_vintage.zip"
       },
@@ -778,6 +783,7 @@
       "idleAnimation": "idle",
       "name": "Campfire",
       "skinArchives": {
+        "campfire_advent": "dynamic/campfire_advent.zip",
         "campfire_cabin": "dynamic/campfire_cabin.zip"
       },
       "previewAnimation": "preview"
@@ -1049,7 +1055,8 @@
       "name": "WallHay",
       "maxhealth": 100,
       "skinArchives": {
-        "wall_hay_corn": "dynamic/wall_hay_corn.zip"
+        "wall_hay_corn": "dynamic/wall_hay_corn.zip",
+        "wall_hay_hallowed": "dynamic/wall_hay_hallowed.zip"
       }
     },
     "wall_ruins": {

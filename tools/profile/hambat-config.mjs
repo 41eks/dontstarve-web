@@ -31,7 +31,7 @@ const master = (name, options = {}) => ({
   seed: 42,
   sourceComponents: ['perishable'],
   taskHandles: true,
-  componentMethods: { forcecompostable: [], inventoryitem: ['SetLanded'] },
+  componentMethods: { forcecompostable: [] },
   ...options,
 });
 
@@ -44,12 +44,8 @@ const profile = {
   // perishable.lua declares its property setters with class.lua's Class.
   requires: ['class', 'mathutil'],
   stubs: {
-    // constants.lua keys VIRTUALROOMSETHASHTONAME by the engine's string hash; any distinct key does. physics.lua's
-    // Launch throws the haunted item; only that it was thrown, and how fast, is of interest here.
-    'hambat/engine': `hash = function(name) return name end
-      Launch = function(_, launcher, speed) launcher:PushEvent("launched", { speed = speed }) end`,
-    // floater.lua takes its ripples from util/pool.lua's EntityPool, whose Get makes one while the pool is empty.
-    'util/pool': 'EntityPool = function(create) return { Get = function() return create() end } end return true',
+    // physics.lua's Launch throws the haunted item; only that it was thrown, and how fast, is of interest here.
+    'hambat/engine': 'Launch = function(_, launcher, speed) launcher:PushEvent("launched", { speed = speed }) end',
   },
   scenarios: [
     { name: 'client', master: false, seed: 42 },

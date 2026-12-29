@@ -85,28 +85,28 @@ export type CreateFlame = () => PrefabInstance;
 /** fn from prefabs/lunarthrall_plant.lua:415. */
 export type fn = () => LunarThrallPlantInstance;
 
-/** OnWeakVineAttacked from prefabs/lunarthrall_plant.lua:524. No recorded scenario runs it. */
+/** OnWeakVineAttacked from prefabs/lunarthrall_plant.lua:526. No recorded scenario runs it. */
 export type OnWeakVineAttacked = (inst: unknown) => void;
 
-/** makeweak from prefabs/lunarthrall_plant.lua:533. No recorded scenario runs it. */
+/** makeweak from prefabs/lunarthrall_plant.lua:535. No recorded scenario runs it. */
 export type makeweak = (inst: unknown, headplant: unknown) => void;
 
-/** vine_onremoveentity from prefabs/lunarthrall_plant.lua:575. No recorded scenario runs it. */
+/** vine_onremoveentity from prefabs/lunarthrall_plant.lua:577. No recorded scenario runs it. */
 export type vine_onremoveentity = (inst: unknown) => void;
 
-/** vinefn from prefabs/lunarthrall_plant.lua:581. No recorded scenario runs it. */
+/** vinefn from prefabs/lunarthrall_plant.lua:583. No recorded scenario runs it. */
 export type vinefn = () => LunarThrallPlantInstance;
 
-/** ChooseAction from prefabs/lunarthrall_plant.lua:630. No recorded scenario runs it. */
+/** ChooseAction from prefabs/lunarthrall_plant.lua:633. No recorded scenario runs it. */
 export type ChooseAction = (inst: unknown) => void;
 
-/** removetail from prefabs/lunarthrall_plant.lua:736. No recorded scenario runs it. */
+/** removetail from prefabs/lunarthrall_plant.lua:739. No recorded scenario runs it. */
 export type removetail = (inst: unknown) => void;
 
-/** setweakstate from prefabs/lunarthrall_plant.lua:756. No recorded scenario runs it. */
+/** setweakstate from prefabs/lunarthrall_plant.lua:759. No recorded scenario runs it. */
 export type setweakstate = (inst: unknown, weak: unknown) => void;
 
-/** vineendfn from prefabs/lunarthrall_plant.lua:768. No recorded scenario runs it. */
+/** vineendfn from prefabs/lunarthrall_plant.lua:771. No recorded scenario runs it. */
 export type vineendfn = () => LunarThrallPlantInstance;
 
 export const LUNARTHRALL_PLANT_CONFIG = {
@@ -505,6 +505,8 @@ export const LUNARTHRALL_PLANT_CONFIG = {
     'retaliates',
     'NPCcanaggro',
     'gestaltmutant',
+    'plantcreature',
+    'soulless',
   ],
   sizes: ['short', 'med', 'tall'],
   targetsize: 'med',

@@ -6,44 +6,44 @@ import type { FossilStalkerInstance } from '../fossil_stalker';
 /** ActiveStargate from prefabs/fossil_mound.lua:21. No recorded scenario runs it. */
 export type ActiveStargate = (gate: unknown) => unknown;
 
-/** ItemTradeTest from prefabs/fossil_mound.lua:28. No recorded scenario runs it. */
+/** ItemTradeTest from prefabs/fossil_mound.lua:27. No recorded scenario runs it. */
 export type ItemTradeTest = (inst: unknown, item: unknown, giver: unknown) => unknown;
 
 /** OnAccept from prefabs/fossil_mound.lua:45. No recorded scenario runs it. */
 export type OnAccept = (inst: unknown, giver: unknown, item: unknown) => void;
 
-/** CountAllEntities from prefabs/fossil_mound.lua:77. */
+/** CountAllEntities from prefabs/fossil_mound.lua:84. */
 export type CountAllEntities = (inst: unknown, range: unknown, tags: unknown) => unknown;
 
-/** UpdateFossileMound from prefabs/fossil_mound.lua:86. */
+/** UpdateFossileMound from prefabs/fossil_mound.lua:93. */
 export type UpdateFossileMound = (
   inst: FossilStalkerInstance,
   size: number,
   checkforwrong: boolean | undefined,
 ) => void;
 
-/** lootsetfn from prefabs/fossil_mound.lua:113. */
+/** lootsetfn from prefabs/fossil_mound.lua:120. */
 export type lootsetfn = (lootdropper: LootDropper) => void;
 
-/** onworked from prefabs/fossil_mound.lua:121. */
+/** onworked from prefabs/fossil_mound.lua:128. */
 export type onworked = (inst: FossilStalkerInstance) => void;
 
-/** onrepaired from prefabs/fossil_mound.lua:131. */
+/** onrepaired from prefabs/fossil_mound.lua:138. */
 export type onrepaired = (inst: FossilStalkerInstance) => void;
 
-/** getstatus from prefabs/fossil_mound.lua:136. */
+/** getstatus from prefabs/fossil_mound.lua:143. */
 export type getstatus = (inst: FossilStalkerInstance) => string | undefined;
 
-/** onsave from prefabs/fossil_mound.lua:142. */
+/** onsave from prefabs/fossil_mound.lua:149. */
 export type onsave = (inst: FossilStalkerInstance, data: EntityPersistData) => void;
 
-/** onload from prefabs/fossil_mound.lua:147. */
+/** onload from prefabs/fossil_mound.lua:154. */
 export type onload = (inst: FossilStalkerInstance, data: EntityPersistData) => void;
 
-/** makemound from prefabs/fossil_mound.lua:155. */
+/** makemound from prefabs/fossil_mound.lua:162. */
 export type makemound = (name: unknown) => unknown;
 
-/** fn from prefabs/fossil_mound.lua:156. */
+/** fn from prefabs/fossil_mound.lua:163. */
 export type fn = () => FossilStalkerInstance;
 
 export const FOSSIL_STALKER_CONFIG = {

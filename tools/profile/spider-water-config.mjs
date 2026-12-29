@@ -34,6 +34,8 @@ const instance = 'SpiderInstance';
 const archives = ['spider_water', 'spider_water_water'];
 const bank = 'spider_water';
 const oceanBank = 'spider_water_water';
+/** The dash's wake: a client entity of spider.lua's own pool, on the boat_water_fx bank. */
+const wakeArchive = 'boat_water_fx2';
 const methods = {
   ...componentMethods,
   amphibiouscreature: ['SetBanks', 'SetEnterWaterFn', 'SetExitWaterFn'],
@@ -47,7 +49,13 @@ const { master, replay } = spiderScenarios('spider_water', ['spider_water'], ban
  * amphibiouscreature.lua and embarker.lua run from source in the replays: the ocean switch and the hop states. The
  * amphibiouscreature constructor calls componentutil.lua IsEntityDead, which reads UI labels.
  */
-const amphibious = { sourceComponents: ['amphibiouscreature', 'embarker'], uiStrings: true, entityIds: true };
+const amphibious = {
+  sourceComponents: ['amphibiouscreature', 'embarker'],
+  // amphibiouscreature.lua only updates in a world with an ocean.
+  hasOcean: true,
+  uiStrings: true,
+  entityIds: true,
+};
 
 const tuning = [
   ...commonTuning,
@@ -129,12 +137,11 @@ const profile = {
     // In the ocean: amphibiouscreature:OnUpdate finds no passable ground and enters the ocean (the spider_water_water
     // bank, swimming, OnEnterWater's build and hop distance). Wander's locomote enters premoving (Physics:Stop, no walk
     // sound in water); moving floats (SPIDER_WATER_OCEANFLOATSPEED, RunForward, walk_water), plays walk_water at frame 7
-    // and dashes at 16 (SPIDER_WATER_OCEANDASHSPEED, a boat_water_fx wake behind it), the motor easing back toward the
+    // and dashes at 16 (SPIDER_WATER_OCEANDASHSPEED, a boat_water_fx wake from PushWaterFx behind it), the motor easing back toward the
     // float speed (onupdate, easing.inQuad over 30 frames); walk_loop's animover re-enters moving, and moving.onexit in
     // the water restores SPIDER_WATER_RUNSPEED.
     replay('replay-swim', 61, {
       ...amphibious,
-      spawn: ['boat_water_fx'],
       motorVel: true,
       spawnAnimState: true,
       steps: [
@@ -383,11 +390,11 @@ function config(snapshot) {
       .filter(op => op.entity === 1 && op.kind === 'write' && op.target === target && op.name === field)
       .map(op => op.args[0]);
   const overrides = recording => ops(recording, 'AnimState', 'OverrideSymbol').map(op => op.args.join());
-  // The clips SGspider_water plays on land that the ocean bank lacks: the corpse hit and the lunar mutation.
+  // The clips SGspider_water plays on land that the ocean bank lacks: the corpse hit, the knockback and the lunar mutation.
   const landOnly = Object.keys(catalog.clips).filter(clip => !ocean.has(clip));
   const checks = {
-    'spider_water bank and build, four-faced, two archives': [
-      JSON.stringify(files) === JSON.stringify(archives.map(archive => `${archive}.zip`)),
+    'spider_water bank and build, four-faced, two archives and the wake': [
+      JSON.stringify(files) === JSON.stringify([...archives, wakeArchive].map(archive => `${archive}.zip`)),
       animBank === bank && build === bank,
       facings(client) === 4,
       tags(client).includes('spider_water'),
@@ -437,7 +444,8 @@ function config(snapshot) {
       written('swim', 'components.locomotor', 'runspeed')[1] === values.SPIDER_WATER_OCEANDASHSPEED,
       sounds(replay('swim')).filter(sound => sound === `${path}walk_water`).length === 3,
       !sounds(replay('swim')).includes(`${path}walk_spider`),
-      spawned('swim').join() === 'boat_water_fx',
+      spawned('swim').length === 0,
+      all('swim').some(op => op.target === 'AnimState' && op.name === 'SetBank' && op.args[0] === 'boat_water_fx'),
       own('swim', 'Physics', 'SetMotorVel').length > 0 &&
         own('swim', 'Physics', 'SetMotorVel').every(op => op.args[0] < values.SPIDER_WATER_OCEANDASHSPEED),
       JSON.stringify([...frames('moving')].sort((a, b) => a - b)) === '[0,3,7,7,12,16]',
@@ -507,8 +515,9 @@ function config(snapshot) {
         op => op.name === 'OverrideSymbol' && op.args.join() === 'waterforest_eyes,spider_water,happy_face',
       ),
     ],
-    'the ocean bank has every played land clip but the corpse hit and the lunar mutation': [
-      landOnly.sort().join() === 'corpse_hit,mutated_spider_reviving',
+    // commonstates.lua try_knockback_onevent sends a swimming creature to no knockback state.
+    'the ocean bank has every played land clip but the corpse hit, the knockback and the lunar mutation': [
+      landOnly.sort().join() === 'corpse_hit,knockback,mutated_spider_reviving',
     ],
   };
   const failed = Object.keys(checks)

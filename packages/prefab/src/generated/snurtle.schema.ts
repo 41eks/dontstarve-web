@@ -40,13 +40,13 @@ export type CustomOnHaunt = (inst: SlurtleInstance) => boolean;
 /** commonfn from prefabs/slurtle.lua:109. */
 export type commonfn = (bank: unknown, build: unknown, tag: unknown, common_postinit: unknown) => unknown;
 
-/** makeslurtle from prefabs/slurtle.lua:193. No recorded scenario runs it. */
+/** makeslurtle from prefabs/slurtle.lua:194. No recorded scenario runs it. */
 export type makeslurtle = () => SlurtleInstance;
 
-/** snurtle_common_postinit from prefabs/slurtle.lua:228. */
+/** snurtle_common_postinit from prefabs/slurtle.lua:230. */
 export type snurtle_common_postinit = (inst: SlurtleInstance) => void;
 
-/** makesnurtle from prefabs/slurtle.lua:232. */
+/** makesnurtle from prefabs/slurtle.lua:234. */
 export type makesnurtle = () => SlurtleInstance;
 
 export const SNURTLE_CONFIG = {
@@ -150,6 +150,11 @@ export const SNURTLE_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 59,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     salt_death_loop: {
       name: 'salt_death_loop',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -212,26 +217,42 @@ export const SNURTLE_CONFIG = {
     },
   },
   clipsNotInBank: {
-    hit: ['stategraphs/SGslurtle.lua:347 main chunk'],
+    hit: ['stategraphs/SGslurtle.lua:353 main chunk'],
   },
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGslurtle.lua:60 idle.onenter',
+      at: 'stategraphs/SGslurtle.lua:64 idle.onenter',
     },
     {
       expression:
-        '((anims == nil or anims.hit == nil) and "hit") or\r\n                (type(anims.hit) ~= "function" and anims.hit) or\r\n                anims.hit(inst)',
-      at: 'stategraphs/SGslurtle.lua:347 main chunk',
+        '((anims == nil or anims.hit == nil) and "hit") or\n                (type(anims.hit) ~= "function" and anims.hit) or\n                anims.hit(inst)',
+      at: 'stategraphs/SGslurtle.lua:353 main chunk',
     },
     {
       expression:
         'anims ~= nil and anims.death or (fns and fns.deathanimfn and fns.deathanimfn(inst, data)) or "death"',
-      at: 'stategraphs/SGslurtle.lua:347 main chunk',
+      at: 'stategraphs/SGslurtle.lua:353 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGslurtle.lua:426 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGslurtle.lua:426 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGslurtle.lua:427 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGslurtle.lua:427 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGslurtle.lua:392 main chunk',
+      at: 'stategraphs/SGslurtle.lua:430 main chunk',
     },
   ],
   clipSeconds: {
@@ -252,6 +273,7 @@ export const SNURTLE_CONFIG = {
     hit_out: 0.4,
     hit_shield: 0.3333333333333333,
     idle: 1.9666666666666666,
+    knockback: 1.3,
     salt_death_loop: 0.6666666666666666,
     salt_death_pre: 0.36666666666666664,
     salt_death_pst: 1.4,
@@ -273,6 +295,7 @@ export const SNURTLE_CONFIG = {
   shadow: [2, 1.5],
   components: [
     'locomotor',
+    'drownable',
     'eater',
     'lootdropper',
     'inspectable',

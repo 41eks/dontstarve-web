@@ -63,13 +63,13 @@ export type ShadowBell_OnCharged = (inst: unknown) => void;
 /** CommonFn from prefabs/beef_bell.lua:307. */
 export type CommonFn = (data: unknown) => unknown;
 
-/** RegularFn from prefabs/beef_bell.lua:372. */
+/** RegularFn from prefabs/beef_bell.lua:373. */
 export type RegularFn = () => BeefBellInstance;
 
-/** ShadowCommonPostInit from prefabs/beef_bell.lua:380. No recorded scenario runs it. */
+/** ShadowCommonPostInit from prefabs/beef_bell.lua:381. No recorded scenario runs it. */
 export type ShadowCommonPostInit = (inst: unknown, data: unknown) => void;
 
-/** ShadowFn from prefabs/beef_bell.lua:399. No recorded scenario runs it. */
+/** ShadowFn from prefabs/beef_bell.lua:400. No recorded scenario runs it. */
 export type ShadowFn = () => BeefBellInstance;
 
 export const BEEF_BELL_CONFIG = {

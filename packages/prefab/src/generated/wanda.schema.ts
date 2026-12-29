@@ -155,7 +155,7 @@ export const WANDA_CONFIG = {
       hammerEffectiveness: 1,
       regularDamage: 1,
       shadowDamage: 1.2,
-      shadowDapperness: 0.33,
+      shadowDapperness: 1,
       attackFx: ['wanda_attack_shadowweapon_normal_fx', 'wanda_attack_pocketwatch_normal_fx'],
     },
     old: {
@@ -168,7 +168,7 @@ export const WANDA_CONFIG = {
       talkSound: 'wanda2/characters/wanda/talk_old_LP',
       regularDamage: 0.5,
       shadowDamage: 1.75,
-      shadowDapperness: 0,
+      shadowDapperness: 1,
       attackFx: ['wanda_attack_shadowweapon_old_fx', 'wanda_attack_pocketwatch_old_fx'],
     },
   },
@@ -273,6 +273,15 @@ export const WANDA_CONFIG = {
       },
       rarity: 'Character',
     },
+    wanda_pirate: {
+      builds: {
+        ghost_skin: 'ghost_wanda_build',
+        normal_skin: 'wanda_pirate',
+        old_skin: 'wanda_pirate_old',
+        young_skin: 'wanda_pirate_young',
+      },
+      rarity: 'Elegant',
+    },
     wanda_rose: {
       builds: {
         ghost_skin: 'ghost_wanda_build',
@@ -300,12 +309,39 @@ export const WANDA_CONFIG = {
       },
       rarity: 'Elegant',
     },
+    wanda_survivor: {
+      builds: {
+        ghost_skin: 'ghost_wanda_build',
+        normal_skin: 'wanda_survivor',
+        old_skin: 'wanda_survivor_old',
+        young_skin: 'wanda_survivor_young',
+      },
+      rarity: 'Elegant',
+    },
+    wanda_victorian: {
+      builds: {
+        ghost_skin: 'ghost_wanda_build',
+        normal_skin: 'wanda_victorian',
+        old_skin: 'wanda_victorian_old',
+        young_skin: 'wanda_victorian_young',
+      },
+      rarity: 'Elegant',
+    },
     wanda_western: {
       builds: {
         ghost_skin: 'ghost_wanda_build',
         normal_skin: 'wanda_western',
         old_skin: 'wanda_western_old',
         young_skin: 'wanda_western_young',
+      },
+      rarity: 'Elegant',
+    },
+    wanda_whiterabbit: {
+      builds: {
+        ghost_skin: 'ghost_wanda_build',
+        normal_skin: 'wanda_whiterabbit',
+        old_skin: 'wanda_whiterabbit_old',
+        young_skin: 'wanda_whiterabbit_young',
       },
       rarity: 'Elegant',
     },
@@ -565,23 +601,23 @@ export const WANDA_CONFIG = {
   dynamicClips: [
     {
       expression: 'inst.deathanimoverride or "death"',
-      at: 'stategraphs/SGwilson.lua:3639 death.onenter',
+      at: 'stategraphs/SGwilson.lua:3754 death.onenter',
     },
     {
       expression: 'inst.deathanimoverride or "death"',
-      at: 'stategraphs/SGwilson.lua:3658 death.onenter',
+      at: 'stategraphs/SGwilson.lua:3773 death.onenter',
     },
     {
       expression: 'inst.deathanimoverride or "death"',
-      at: 'stategraphs/SGwilson.lua:3779 function@3744',
+      at: 'stategraphs/SGwilson.lua:3894 function@3859',
     },
     {
       expression: 'inst.deathanimoverride or "death"',
-      at: 'stategraphs/SGwilson.lua:3796 function@3744',
+      at: 'stategraphs/SGwilson.lua:3911 function@3859',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGwilson.lua:4357 funnyidle.onenter',
+      at: 'stategraphs/SGwilson.lua:4470 funnyidle.onenter',
     },
   ],
 } as const;

@@ -9,55 +9,55 @@
     },
     {
       "path": "behaviours/attackwall.lua",
-      "sha256": "298d57b587effab59202add419d40e5b82a80f0fcd3000cb788a1a23e5d39020"
+      "sha256": "11117c991f1fafc6dde589e9cb0aba0a78998e7608139bf1a746ac36280f34bc"
     },
     {
       "path": "behaviours/chaseandattack.lua",
-      "sha256": "98ff238d4b07189e096c4cd7b7ae49db1d3ca7596a2bef930e3172d07d958c04"
+      "sha256": "81849924a97a3673f3d1146ba42e06738c987b11232fc9a2ea60600211c0ec81"
     },
     {
       "path": "behaviours/doaction.lua",
-      "sha256": "195db0b14b71502b130ade074bd995dc70bd9e4445099282b0e0a2ee7d43c5f7"
+      "sha256": "b602435be771bb72e22e01c8d03328655b5c04271e433dd96efb1b97be70750f"
     },
     {
       "path": "behaviours/runaway.lua",
-      "sha256": "ababf676d05c7ae1dad66b67651d2cbfc8274b1fb31e7a86b6bd5d39f5d26adc"
+      "sha256": "3051e0602c8bd2c3f3ba3a2ebbe053e47ccac8d7ca2b5085e6aed23327d6d4ee"
     },
     {
       "path": "behaviours/wander.lua",
-      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "brains/leifbrain.lua",
-      "sha256": "71137c27c0b3aff0ff3aff328d25898df7d43d81dfccc7834db8396e77e2f5d8"
+      "sha256": "0f95bd2bb03de1653e7a6c9b5c2cf45e1310dcfdb70478249d637aa17b542db5"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/combat_replica.lua",
-      "sha256": "ed5b4971454f6e7002cfdb234380bd19f8c954ed42243cc332362f00848f168f"
+      "sha256": "c73a867402892cf085e73e1b30534f5741e2992537fef7ea42f01f8086b63dc6"
     },
     {
       "path": "components/raindome.lua",
@@ -69,15 +69,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -89,11 +89,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -105,31 +105,31 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "physics.lua",
-      "sha256": "29bf59bb9aa6afe1a2da8599bc813fb28cd4964ad6505e77cdc4f875c478fca1"
+      "sha256": "839a0a41171ccdf05ffc582f66e3da8bfbdba225a91fd6048347bcad84ff7c9f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/leif.lua",
-      "sha256": "0f4841449b500516d353be57e18d62326de85ad35c80861eb9874888d375b0d4"
+      "sha256": "8e893a75192934208cfa024dc57b68059174aa89e3f496a8348e2c05d01a4869"
     },
     {
       "path": "prefabs/trap_fumarole_util.lua",
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
-    },
-    {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -137,31 +137,31 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "scheduler.lua",
-      "sha256": "09d88669c3454ad2e711afe116fc1fa744fd045322c0e07fc3feccbd2abac723"
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGLeif.lua",
-      "sha256": "d99f0a4837d0fd98aa1ef498dab3cb5bc44a9386d43a6e8bd44b23444e25c15d"
+      "sha256": "c4f4359c4a624a6f0e1602c7bfacb47769a64b21bd7091b28209aa2f9e6311c3"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -169,15 +169,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -185,7 +185,7 @@
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -292,7 +292,7 @@
         "build"
       ],
       "startLine": 92,
-      "endLine": 205,
+      "endLine": 206,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -302,25 +302,8 @@
       "file": "prefabs/leif.lua",
       "name": "normal_fn",
       "parameters": [],
-      "startLine": 207,
-      "endLine": 209,
-      "startColumn": 0,
-      "endColumn": 3,
-      "topLevel": true,
-      "returnsValue": true,
-      "staticUses": [
-        {
-          "kind": "Prefab",
-          "line": 215
-        }
-      ]
-    },
-    {
-      "file": "prefabs/leif.lua",
-      "name": "sparse_fn",
-      "parameters": [],
-      "startLine": 211,
-      "endLine": 213,
+      "startLine": 208,
+      "endLine": 210,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -329,6 +312,23 @@
         {
           "kind": "Prefab",
           "line": 216
+        }
+      ]
+    },
+    {
+      "file": "prefabs/leif.lua",
+      "name": "sparse_fn",
+      "parameters": [],
+      "startLine": 212,
+      "endLine": 214,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 217
         }
       ]
     }
@@ -386,8 +386,8 @@
     {
       "kind": "function",
       "name": "normal_fn",
-      "startLine": 207,
-      "endLine": 209,
+      "startLine": 208,
+      "endLine": 210,
       "text": "local function normal_fn()"
     }
   ],
@@ -398,7 +398,7 @@
       "loop": true,
       "target": "inst",
       "file": "prefabs/leif.lua",
-      "line": 117,
+      "line": 118,
       "within": "common_fn",
       "ran": true
     },
@@ -507,7 +507,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:691",
+      "source": "stategraphs/commonstates.lua:692",
       "file": "stategraphs/SGLeif.lua",
       "line": 270,
       "within": "main chunk"
@@ -518,7 +518,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:719",
+      "source": "stategraphs/commonstates.lua:720",
       "file": "stategraphs/SGLeif.lua",
       "line": 270,
       "within": "main chunk"
@@ -529,7 +529,7 @@
       "loop": false,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:742",
+      "source": "stategraphs/commonstates.lua:743",
       "file": "stategraphs/SGLeif.lua",
       "line": 270,
       "within": "main chunk"
@@ -540,7 +540,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:744",
+      "source": "stategraphs/commonstates.lua:745",
       "file": "stategraphs/SGLeif.lua",
       "line": 270,
       "within": "main chunk"
@@ -551,7 +551,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddIdle",
-      "source": "stategraphs/commonstates.lua:426",
+      "source": "stategraphs/commonstates.lua:428",
       "file": "stategraphs/SGLeif.lua",
       "line": 294,
       "within": "main chunk"
@@ -562,7 +562,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddIdle",
-      "source": "stategraphs/commonstates.lua:428",
+      "source": "stategraphs/commonstates.lua:430",
       "file": "stategraphs/SGLeif.lua",
       "line": 294,
       "within": "main chunk"
@@ -573,7 +573,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddIdle",
-      "source": "stategraphs/commonstates.lua:430",
+      "source": "stategraphs/commonstates.lua:433",
       "file": "stategraphs/SGLeif.lua",
       "line": 294,
       "within": "main chunk"
@@ -584,7 +584,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1280",
+      "source": "stategraphs/commonstates.lua:1284",
       "file": "stategraphs/SGLeif.lua",
       "line": 295,
       "within": "main chunk"
@@ -595,7 +595,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1314",
+      "source": "stategraphs/commonstates.lua:1318",
       "file": "stategraphs/SGLeif.lua",
       "line": 295,
       "within": "main chunk"
@@ -606,7 +606,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1522",
+      "source": "stategraphs/commonstates.lua:1526",
       "file": "stategraphs/SGLeif.lua",
       "line": 296,
       "within": "main chunk"
@@ -617,7 +617,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1522",
+      "source": "stategraphs/commonstates.lua:1526",
       "file": "stategraphs/SGLeif.lua",
       "line": 296,
       "within": "main chunk"
@@ -628,7 +628,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1576",
+      "source": "stategraphs/commonstates.lua:1580",
       "file": "stategraphs/SGLeif.lua",
       "line": 296,
       "within": "main chunk"
@@ -639,7 +639,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1576",
+      "source": "stategraphs/commonstates.lua:1580",
       "file": "stategraphs/SGLeif.lua",
       "line": 296,
       "within": "main chunk"
@@ -650,7 +650,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddSinkAndWashAshoreStates",
-      "source": "stategraphs/commonstates.lua:2229",
+      "source": "stategraphs/commonstates.lua:2236",
       "file": "stategraphs/SGLeif.lua",
       "line": 297,
       "within": "main chunk"
@@ -661,7 +661,7 @@
       "loop": false,
       "target": "inst",
       "via": "CommonStates.AddSinkAndWashAshoreStates",
-      "source": "stategraphs/commonstates.lua:2231",
+      "source": "stategraphs/commonstates.lua:2238",
       "file": "stategraphs/SGLeif.lua",
       "line": 297,
       "within": "main chunk"
@@ -672,7 +672,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddSinkAndWashAshoreStates",
-      "source": "stategraphs/commonstates.lua:2235",
+      "source": "stategraphs/commonstates.lua:2242",
       "file": "stategraphs/SGLeif.lua",
       "line": 297,
       "within": "main chunk"
@@ -683,7 +683,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddSinkAndWashAshoreStates",
-      "source": "stategraphs/commonstates.lua:2237",
+      "source": "stategraphs/commonstates.lua:2244",
       "file": "stategraphs/SGLeif.lua",
       "line": 297,
       "within": "main chunk"
@@ -694,7 +694,7 @@
       "loop": false,
       "target": "inst",
       "via": "CommonStates.AddSinkAndWashAshoreStates",
-      "source": "stategraphs/commonstates.lua:2238",
+      "source": "stategraphs/commonstates.lua:2245",
       "file": "stategraphs/SGLeif.lua",
       "line": 297,
       "within": "main chunk"
@@ -759,7 +759,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 340,
+                  "endLine": 342,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onelectrocute",
@@ -768,7 +768,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 336
+                  "startLine": 338
                 },
                 "declaration": "stategraphs/SGLeif.lua:8",
                 "name": "electrocute"
@@ -776,7 +776,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 53,
+                  "endLine": 55,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onfreeze",
@@ -784,7 +784,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 49
+                  "startLine": 51
                 },
                 "declaration": "stategraphs/SGLeif.lua:7",
                 "name": "freeze"
@@ -807,14 +807,14 @@
               {
                 "callback": {
                   "endColumn": 7,
-                  "endLine": 404,
+                  "endLine": 406,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 36,
-                  "startLine": 387
+                  "startLine": 389
                 },
                 "declaration": "stategraphs/SGLeif.lua:6",
                 "name": "locomote"
@@ -822,7 +822,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 2278,
+                  "endLine": 2293,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onfallinvoid",
@@ -831,7 +831,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 2274
+                  "startLine": 2289
                 },
                 "declaration": "stategraphs/SGLeif.lua:10",
                 "name": "onfallinvoid"
@@ -839,7 +839,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 2106,
+                  "endLine": 2113,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onsink",
@@ -848,7 +848,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 2102
+                  "startLine": 2109
                 },
                 "declaration": "stategraphs/SGLeif.lua:9",
                 "name": "onsink"
@@ -1045,12 +1045,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1506",
+                "declaration": "stategraphs/commonstates.lua:1510",
                 "events": [],
                 "name": "electrocute",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 1540,
+                  "endLine": 1544,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -1058,29 +1058,29 @@
                     "data"
                   ],
                   "startColumn": 12,
-                  "startLine": 1510
+                  "startLine": 1514
                 },
                 "onexit": {
                   "endColumn": 5,
-                  "endLine": 1563,
+                  "endLine": 1567,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 11,
-                  "startLine": 1552
+                  "startLine": 1556
                 },
                 "ontimeout": {
                   "endColumn": 5,
-                  "endLine": 1550,
+                  "endLine": 1554,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 14,
-                  "startLine": 1544
+                  "startLine": 1548
                 },
                 "tags": [
                   "busy",
@@ -1092,12 +1092,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1566",
+                "declaration": "stategraphs/commonstates.lua:1570",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 557,
+                      "endLine": 558,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "idleonanimover",
@@ -1105,23 +1105,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 553
+                      "startLine": 554
                     },
-                    "declaration": "stategraphs/commonstates.lua:1587",
+                    "declaration": "stategraphs/commonstates.lua:1591",
                     "name": "animover"
                   }
                 ],
                 "name": "electrocute_pst",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 1581,
+                  "endLine": 1585,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 12,
-                  "startLine": 1570
+                  "startLine": 1574
                 },
                 "tags": [
                   "busy",
@@ -1132,12 +1132,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1340",
+                "declaration": "stategraphs/commonstates.lua:1344",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1274,
+                      "endLine": 1278,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onthaw",
@@ -1145,15 +1145,15 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1271
+                      "startLine": 1275
                     },
-                    "declaration": "stategraphs/commonstates.lua:1353",
+                    "declaration": "stategraphs/commonstates.lua:1357",
                     "name": "onthaw"
                   },
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -1161,16 +1161,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1352",
+                    "declaration": "stategraphs/commonstates.lua:1356",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "frozen",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1302,
+                  "endLine": 1306,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterfrozen",
@@ -1178,11 +1178,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1299
+                  "startLine": 1303
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1308,
+                  "endLine": 1312,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitfrozen",
@@ -1190,7 +1190,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1304
+                  "startLine": 1308
                 },
                 "tags": [
                   "busy",
@@ -1254,28 +1254,28 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:409",
+                "declaration": "stategraphs/commonstates.lua:411",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 15,
-                      "endLine": 450,
+                      "endLine": 451,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
-                      "startColumn": 37,
-                      "startLine": 446
+                      "startColumn": 33,
+                      "startLine": 447
                     },
-                    "declaration": "stategraphs/commonstates.lua:446",
-                    "name": "animover"
+                    "declaration": "stategraphs/commonstates.lua:447",
+                    "name": "animqueueover"
                   }
                 ],
                 "name": "idle",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 436,
+                  "endLine": 437,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -1283,18 +1283,18 @@
                     "pushanim"
                   ],
                   "startColumn": 18,
-                  "startLine": 413
+                  "startLine": 415
                 },
                 "ontimeout": {
                   "endColumn": 5,
-                  "endLine": 442,
+                  "endLine": 443,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 14,
-                  "startLine": 440
+                  "startLine": 441
                 },
                 "tags": [
                   "canrotate",
@@ -1377,43 +1377,43 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2131",
+                "declaration": "stategraphs/commonstates.lua:2138",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 15,
-                      "endLine": 2177,
+                      "endLine": 2184,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
                       "startColumn": 37,
-                      "startLine": 2173
+                      "startLine": 2180
                     },
-                    "declaration": "stategraphs/commonstates.lua:2173",
+                    "declaration": "stategraphs/commonstates.lua:2180",
                     "name": "animover"
                   },
                   {
                     "callback": {
                       "endColumn": 6,
-                      "endLine": 2185,
+                      "endLine": 2192,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
                       "startColumn": 45,
-                      "startLine": 2179
+                      "startLine": 2186
                     },
-                    "declaration": "stategraphs/commonstates.lua:2179",
+                    "declaration": "stategraphs/commonstates.lua:2186",
                     "name": "on_washed_ashore"
                   }
                 ],
                 "name": "sink",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 2167,
+                  "endLine": 2174,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -1421,18 +1421,18 @@
                     "data"
                   ],
                   "startColumn": 18,
-                  "startLine": 2135
+                  "startLine": 2142
                 },
                 "onexit": {
                   "endColumn": 11,
-                  "endLine": 2217,
+                  "endLine": 2224,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 17,
-                  "startLine": 2188
+                  "startLine": 2195
                 },
                 "tags": [
                   "busy",
@@ -1725,12 +1725,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1362",
+                "declaration": "stategraphs/commonstates.lua:1366",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -1738,16 +1738,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1374",
+                    "declaration": "stategraphs/commonstates.lua:1378",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "thaw",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1332,
+                  "endLine": 1336,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterthaw",
@@ -1755,11 +1755,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1329
+                  "startLine": 1333
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1337,
+                  "endLine": 1341,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitthaw",
@@ -1767,7 +1767,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1334
+                  "startLine": 1338
                 },
                 "tags": [
                   "busy",
@@ -1880,23 +1880,23 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:706",
+                "declaration": "stategraphs/commonstates.lua:707",
                 "events": [],
                 "name": "walk",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 721,
+                  "endLine": 722,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 710
+                  "startLine": 711
                 },
                 "ontimeout": {
                   "endColumn": 3,
-                  "endLine": 675,
+                  "endLine": 676,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "walkontimeout",
@@ -1904,7 +1904,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 673
+                  "startLine": 674
                 },
                 "tags": [
                   "canrotate",
@@ -1994,12 +1994,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:678",
+                "declaration": "stategraphs/commonstates.lua:679",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 671,
+                      "endLine": 672,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "walkonanimover",
@@ -2007,23 +2007,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 667
+                      "startLine": 668
                     },
-                    "declaration": "stategraphs/commonstates.lua:702",
+                    "declaration": "stategraphs/commonstates.lua:703",
                     "name": "animover"
                   }
                 ],
                 "name": "walk_start",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 692,
+                  "endLine": 693,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 682
+                  "startLine": 683
                 },
                 "tags": [
                   "canrotate",
@@ -2097,12 +2097,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:732",
+                "declaration": "stategraphs/commonstates.lua:733",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 557,
+                      "endLine": 558,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "idleonanimover",
@@ -2110,23 +2110,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 553
+                      "startLine": 554
                     },
-                    "declaration": "stategraphs/commonstates.lua:756",
+                    "declaration": "stategraphs/commonstates.lua:757",
                     "name": "animqueueover"
                   }
                 ],
                 "name": "walk_stop",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 746,
+                  "endLine": 747,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 736
+                  "startLine": 737
                 },
                 "tags": [
                   "canrotate"
@@ -2151,46 +2151,46 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2220",
+                "declaration": "stategraphs/commonstates.lua:2227",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 15,
-                      "endLine": 2260,
+                      "endLine": 2271,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
                       "startColumn": 42,
-                      "startLine": 2256
+                      "startLine": 2267
                     },
-                    "declaration": "stategraphs/commonstates.lua:2256",
+                    "declaration": "stategraphs/commonstates.lua:2267",
                     "name": "animqueueover"
                   }
                 ],
                 "name": "washed_ashore",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 2250,
+                  "endLine": 2261,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 2224
+                  "startLine": 2231
                 },
                 "onexit": {
                   "endColumn": 11,
-                  "endLine": 2265,
+                  "endLine": 2280,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 17,
-                  "startLine": 2263
+                  "startLine": 2274
                 },
                 "tags": [
                   "busy",
@@ -3209,9 +3209,9 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:2179 function@2179",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:2186 function@2186",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -3254,9 +3254,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onfreeze",
-        "startLine": 49,
+        "startLine": 51,
         "startColumn": 0,
-        "endLine": 53,
+        "endLine": 55,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3280,9 +3280,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute_recovery_delay",
-        "startLine": 143,
+        "startLine": 145,
         "startColumn": 0,
-        "endLine": 153,
+        "endLine": 155,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3290,7 +3290,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:325 try_electrocute_onevent"
+          "stategraphs/commonstates.lua:327 try_electrocute_onevent"
         ],
         "calls": {
           "functions": [],
@@ -3308,9 +3308,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "update_hit_recovery_delay",
-        "startLine": 158,
+        "startLine": 160,
         "startColumn": 0,
-        "endLine": 160,
+        "endLine": 162,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3318,7 +3318,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter"
         ],
         "calls": {
           "functions": [],
@@ -3334,9 +3334,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "update_electrocute_recovery_delay",
-        "startLine": 162,
+        "startLine": 164,
         "startColumn": 0,
-        "endLine": 178,
+        "endLine": 180,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3344,8 +3344,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -3364,9 +3364,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "spawn_electrocute_fx",
-        "startLine": 213,
+        "startLine": 215,
         "startColumn": 0,
-        "endLine": 232,
+        "endLine": 234,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3376,8 +3376,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -3395,9 +3395,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "try_goto_electrocute_state",
-        "startLine": 236,
+        "startLine": 238,
         "startColumn": 0,
-        "endLine": 276,
+        "endLine": 278,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3409,7 +3409,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:325 try_electrocute_onevent"
+          "stategraphs/commonstates.lua:327 try_electrocute_onevent"
         ],
         "calls": {
           "functions": [
@@ -3435,9 +3435,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "try_electrocute_onevent",
-        "startLine": 325,
+        "startLine": 327,
         "startColumn": 0,
-        "endLine": 334,
+        "endLine": 336,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3449,7 +3449,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:336 onelectrocute"
+          "stategraphs/commonstates.lua:338 onelectrocute"
         ],
         "calls": {
           "functions": [
@@ -3468,9 +3468,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onelectrocute",
-        "startLine": 336,
+        "startLine": 338,
         "startColumn": 0,
-        "endLine": 340,
+        "endLine": 342,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3496,10 +3496,10 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@387",
-        "startLine": 387,
+        "name": "function@389",
+        "startLine": 389,
         "startColumn": 36,
-        "endLine": 404,
+        "endLine": 406,
         "endColumn": 7,
         "parameters": [
           "inst"
@@ -3518,15 +3518,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@387:37",
+        "scaffold": "stategraphs/commonstates.lua#@389:37",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "idle.onenter",
-        "startLine": 413,
+        "startLine": 415,
         "startColumn": 18,
-        "endLine": 436,
+        "endLine": 437,
         "endColumn": 11,
         "parameters": [
           "inst",
@@ -3554,9 +3554,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "idle.ontimeout",
-        "startLine": 440,
+        "startLine": 441,
         "startColumn": 14,
-        "endLine": 442,
+        "endLine": 443,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -3579,17 +3579,17 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@446",
-        "startLine": 446,
-        "startColumn": 37,
-        "endLine": 450,
+        "name": "function@447",
+        "startLine": 447,
+        "startColumn": 33,
+        "endLine": 451,
         "endColumn": 15,
         "parameters": [
           "inst"
         ],
         "method": false,
         "referencedBy": [
-          "leif idle event animover"
+          "leif idle event animqueueover"
         ],
         "calledBy": [],
         "calls": {
@@ -3600,15 +3600,15 @@
             "math.random"
           ]
         },
-        "scaffold": "stategraphs/commonstates.lua#@446:38",
+        "scaffold": "stategraphs/commonstates.lua#@447:34",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "idleonanimover",
-        "startLine": 553,
+        "startLine": 554,
         "startColumn": 0,
-        "endLine": 557,
+        "endLine": 558,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3631,9 +3631,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "get_loco_anim",
-        "startLine": 560,
+        "startLine": 561,
         "startColumn": 0,
-        "endLine": 564,
+        "endLine": 565,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3643,9 +3643,9 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:710 walk.onenter",
-          "stategraphs/commonstates.lua:682 walk_start.onenter",
-          "stategraphs/commonstates.lua:736 walk_stop.onenter"
+          "stategraphs/commonstates.lua:711 walk.onenter",
+          "stategraphs/commonstates.lua:683 walk_start.onenter",
+          "stategraphs/commonstates.lua:737 walk_stop.onenter"
         ],
         "calls": {
           "functions": [],
@@ -3662,9 +3662,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkonanimover",
-        "startLine": 667,
+        "startLine": 668,
         "startColumn": 0,
-        "endLine": 671,
+        "endLine": 672,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3686,9 +3686,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkontimeout",
-        "startLine": 673,
+        "startLine": 674,
         "startColumn": 0,
-        "endLine": 675,
+        "endLine": 676,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3710,9 +3710,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_start.onenter",
-        "startLine": 682,
+        "startLine": 683,
         "startColumn": 18,
-        "endLine": 692,
+        "endLine": 693,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -3741,9 +3741,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk.onenter",
-        "startLine": 710,
+        "startLine": 711,
         "startColumn": 18,
-        "endLine": 721,
+        "endLine": 722,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -3771,9 +3771,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_stop.onenter",
-        "startLine": 736,
+        "startLine": 737,
         "startColumn": 18,
-        "endLine": 746,
+        "endLine": 747,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -3803,9 +3803,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onunfreeze",
-        "startLine": 1267,
+        "startLine": 1271,
         "startColumn": 0,
-        "endLine": 1269,
+        "endLine": 1273,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3816,8 +3816,8 @@
           "leif thaw event unfreeze"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst",
-          "stategraphs/commonstates.lua:1319 onenterthawpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst",
+          "stategraphs/commonstates.lua:1323 onenterthawpst"
         ],
         "calls": {
           "functions": [],
@@ -3831,9 +3831,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onthaw",
-        "startLine": 1271,
+        "startLine": 1275,
         "startColumn": 0,
-        "endLine": 1274,
+        "endLine": 1278,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3843,7 +3843,7 @@
           "leif frozen event onthaw"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst"
         ],
         "calls": {
           "functions": [],
@@ -3857,9 +3857,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
+        "startLine": 1280,
         "startColumn": 0,
-        "endLine": 1283,
+        "endLine": 1287,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3867,7 +3867,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [],
@@ -3883,9 +3883,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
+        "startLine": 1289,
         "startColumn": 0,
-        "endLine": 1297,
+        "endLine": 1301,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3893,7 +3893,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [
@@ -3913,9 +3913,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozen",
-        "startLine": 1299,
+        "startLine": 1303,
         "startColumn": 0,
-        "endLine": 1302,
+        "endLine": 1306,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3940,9 +3940,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitfrozen",
-        "startLine": 1304,
+        "startLine": 1308,
         "startColumn": 0,
-        "endLine": 1308,
+        "endLine": 1312,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3964,9 +3964,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpre",
-        "startLine": 1310,
+        "startLine": 1314,
         "startColumn": 0,
-        "endLine": 1317,
+        "endLine": 1321,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3974,7 +3974,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [],
@@ -3990,9 +3990,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpst",
-        "startLine": 1319,
+        "startLine": 1323,
         "startColumn": 0,
-        "endLine": 1327,
+        "endLine": 1331,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -4000,7 +4000,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [
@@ -4018,9 +4018,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthaw",
-        "startLine": 1329,
+        "startLine": 1333,
         "startColumn": 0,
-        "endLine": 1332,
+        "endLine": 1336,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -4045,9 +4045,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitthaw",
-        "startLine": 1334,
+        "startLine": 1338,
         "startColumn": 0,
-        "endLine": 1337,
+        "endLine": 1341,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -4069,9 +4069,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.onenter",
-        "startLine": 1510,
+        "startLine": 1514,
         "startColumn": 12,
-        "endLine": 1540,
+        "endLine": 1544,
         "endColumn": 5,
         "parameters": [
           "inst",
@@ -4108,9 +4108,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.ontimeout",
-        "startLine": 1544,
+        "startLine": 1548,
         "startColumn": 14,
-        "endLine": 1550,
+        "endLine": 1554,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -4134,9 +4134,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.onexit",
-        "startLine": 1552,
+        "startLine": 1556,
         "startColumn": 11,
-        "endLine": 1563,
+        "endLine": 1567,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -4163,9 +4163,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute_pst.onenter",
-        "startLine": 1570,
+        "startLine": 1574,
         "startColumn": 12,
-        "endLine": 1581,
+        "endLine": 1585,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -4192,9 +4192,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onsink",
-        "startLine": 2102,
+        "startLine": 2109,
         "startColumn": 0,
-        "endLine": 2106,
+        "endLine": 2113,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -4220,9 +4220,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "DoWashAshore",
-        "startLine": 2112,
+        "startLine": 2119,
         "startColumn": 0,
-        "endLine": 2123,
+        "endLine": 2130,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -4231,8 +4231,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:2135 sink.onenter",
-          "stategraphs/commonstates.lua:2173 function@2173"
+          "stategraphs/commonstates.lua:2142 sink.onenter",
+          "stategraphs/commonstates.lua:2180 function@2180"
         ],
         "calls": {
           "functions": [],
@@ -4254,9 +4254,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "sink.onenter",
-        "startLine": 2135,
+        "startLine": 2142,
         "startColumn": 18,
-        "endLine": 2167,
+        "endLine": 2174,
         "endColumn": 11,
         "parameters": [
           "inst",
@@ -4290,10 +4290,10 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@2173",
-        "startLine": 2173,
+        "name": "function@2180",
+        "startLine": 2180,
         "startColumn": 37,
-        "endLine": 2177,
+        "endLine": 2184,
         "endColumn": 15,
         "parameters": [
           "inst"
@@ -4311,15 +4311,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@2173:38",
+        "scaffold": "stategraphs/commonstates.lua#@2180:38",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@2179",
-        "startLine": 2179,
+        "name": "function@2186",
+        "startLine": 2186,
         "startColumn": 45,
-        "endLine": 2185,
+        "endLine": 2192,
         "endColumn": 6,
         "parameters": [
           "inst"
@@ -4340,15 +4340,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@2179:46",
+        "scaffold": "stategraphs/commonstates.lua#@2186:46",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "sink.onexit",
-        "startLine": 2188,
+        "startLine": 2195,
         "startColumn": 17,
-        "endLine": 2217,
+        "endLine": 2224,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -4379,9 +4379,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "washed_ashore.onenter",
-        "startLine": 2224,
+        "startLine": 2231,
         "startColumn": 18,
-        "endLine": 2250,
+        "endLine": 2261,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -4405,7 +4405,8 @@
             "ipairs",
             "SpawnPrefab(\"washashore_puddle_fx\").Transform:SetPosition",
             "SpawnPrefab",
-            "SpawnPrefab(\"splash_green\").Transform:SetPosition"
+            "SpawnPrefab(\"splash_green\").Transform:SetPosition",
+            "fns.washashore_onenter"
           ]
         },
         "scaffold": "stategraphs/commonstates.lua#washed_ashore.onenter",
@@ -4413,10 +4414,10 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@2256",
-        "startLine": 2256,
+        "name": "function@2267",
+        "startLine": 2267,
         "startColumn": 42,
-        "endLine": 2260,
+        "endLine": 2271,
         "endColumn": 15,
         "parameters": [
           "inst"
@@ -4432,15 +4433,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@2256:43",
+        "scaffold": "stategraphs/commonstates.lua#@2267:43",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "washed_ashore.onexit",
-        "startLine": 2263,
+        "startLine": 2274,
         "startColumn": 17,
-        "endLine": 2265,
+        "endLine": 2280,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -4456,7 +4457,9 @@
           "entity": [
             "inst:RestartBrain"
           ],
-          "other": []
+          "other": [
+            "fns.washashore_onexit"
+          ]
         },
         "scaffold": "stategraphs/commonstates.lua#washed_ashore.onexit",
         "signature": "type LuaSignature = (inst: unknown) => void;"
@@ -4464,9 +4467,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onfallinvoid",
-        "startLine": 2274,
+        "startLine": 2289,
         "startColumn": 0,
-        "endLine": 2278,
+        "endLine": 2293,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -6438,74 +6441,74 @@
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onfreeze",
-        "startLine": 49,
-        "endLine": 53,
+        "startLine": 51,
+        "endLine": 55,
         "text": "local function onfreeze(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute_recovery_delay",
-        "startLine": 143,
-        "endLine": 153,
+        "startLine": 145,
+        "endLine": 155,
         "text": "local function electrocute_recovery_delay(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "update_electrocute_recovery_delay",
-        "startLine": 162,
-        "endLine": 178,
+        "startLine": 164,
+        "endLine": 180,
         "text": "local function update_electrocute_recovery_delay(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "spawn_electrocute_fx",
-        "startLine": 213,
-        "endLine": 232,
+        "startLine": 215,
+        "endLine": 234,
         "text": "local function spawn_electrocute_fx(inst, data, duration)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "try_goto_electrocute_state",
-        "startLine": 236,
-        "endLine": 276,
+        "startLine": 238,
+        "endLine": 278,
         "text": "local function try_goto_electrocute_state(inst, data, state, statedata, ongotostatefn)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "try_electrocute_onevent",
-        "startLine": 325,
-        "endLine": 334,
+        "startLine": 327,
+        "endLine": 336,
         "text": "local function try_electrocute_onevent(inst, data, state, statedata, ongotostatefn)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onelectrocute",
-        "startLine": 336,
-        "endLine": 340,
+        "startLine": 338,
+        "endLine": 342,
         "text": "local function onelectrocute(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "branch",
         "clause": "if",
-        "within": "function@387",
-        "startLine": 395,
-        "endLine": 396,
+        "within": "function@389",
+        "startLine": 397,
+        "endLine": 398,
         "text": "if is_moving and not should_move then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "branch",
         "clause": "elseif",
-        "within": "function@387",
-        "startLine": 397,
-        "endLine": 402,
+        "within": "function@389",
+        "startLine": 399,
+        "endLine": 404,
         "text": "elseif (is_idling and should_move) or (is_moving and should_move and is_running ~= should_run and can_run and can_walk) then"
       },
       {
@@ -6513,272 +6516,272 @@
         "kind": "branch",
         "clause": "if",
         "within": "idle.onenter",
-        "startLine": 424,
-        "endLine": 428,
+        "startLine": 426,
+        "endLine": 430,
         "text": "if pushanim then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "idle.ontimeout",
-        "startLine": 440,
-        "endLine": 442,
+        "startLine": 441,
+        "endLine": 443,
         "text": "ontimeout = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@446",
-        "startLine": 446,
-        "endLine": 450,
-        "text": "EventHandler(\"animover\", function(inst)"
+        "name": "function@447",
+        "startLine": 447,
+        "endLine": 451,
+        "text": "EventHandler(\"animqueueover\", function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "idleonanimover",
-        "startLine": 553,
-        "endLine": 557,
+        "startLine": 554,
+        "endLine": 558,
         "text": "local function idleonanimover(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "get_loco_anim",
-        "startLine": 560,
-        "endLine": 564,
+        "startLine": 561,
+        "endLine": 565,
         "text": "local function get_loco_anim(inst, override, default)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walkonanimover",
-        "startLine": 667,
-        "endLine": 671,
+        "startLine": 668,
+        "endLine": 672,
         "text": "local function walkonanimover(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walkontimeout",
-        "startLine": 673,
-        "endLine": 675,
+        "startLine": 674,
+        "endLine": 676,
         "text": "local function walkontimeout(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walk_start.onenter",
-        "startLine": 682,
-        "endLine": 692,
+        "startLine": 683,
+        "endLine": 693,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walk.onenter",
-        "startLine": 710,
-        "endLine": 721,
+        "startLine": 711,
+        "endLine": 722,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walk_stop.onenter",
-        "startLine": 736,
-        "endLine": 746,
+        "startLine": 737,
+        "endLine": 747,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onunfreeze",
-        "startLine": 1267,
-        "endLine": 1269,
+        "startLine": 1271,
+        "endLine": 1273,
         "text": "local function onunfreeze(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onthaw",
-        "startLine": 1271,
-        "endLine": 1274,
+        "startLine": 1275,
+        "endLine": 1278,
         "text": "local function onthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
-        "endLine": 1283,
+        "startLine": 1280,
+        "endLine": 1287,
         "text": "local function onenterfrozenpre(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
-        "endLine": 1297,
+        "startLine": 1289,
+        "endLine": 1301,
         "text": "local function onenterfrozenpst(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozen",
-        "startLine": 1299,
-        "endLine": 1302,
+        "startLine": 1303,
+        "endLine": 1306,
         "text": "local function onenterfrozen(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitfrozen",
-        "startLine": 1304,
-        "endLine": 1308,
+        "startLine": 1308,
+        "endLine": 1312,
         "text": "local function onexitfrozen(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpre",
-        "startLine": 1310,
-        "endLine": 1317,
+        "startLine": 1314,
+        "endLine": 1321,
         "text": "local function onenterthawpre(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpst",
-        "startLine": 1319,
-        "endLine": 1327,
+        "startLine": 1323,
+        "endLine": 1331,
         "text": "local function onenterthawpst(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthaw",
-        "startLine": 1329,
-        "endLine": 1332,
+        "startLine": 1333,
+        "endLine": 1336,
         "text": "local function onenterthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitthaw",
-        "startLine": 1334,
-        "endLine": 1337,
+        "startLine": 1338,
+        "endLine": 1341,
         "text": "local function onexitthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.onenter",
-        "startLine": 1510,
-        "endLine": 1540,
+        "startLine": 1514,
+        "endLine": 1544,
         "text": "onenter = function(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.ontimeout",
-        "startLine": 1544,
-        "endLine": 1550,
+        "startLine": 1548,
+        "endLine": 1554,
         "text": "ontimeout = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.onexit",
-        "startLine": 1552,
-        "endLine": 1563,
+        "startLine": 1556,
+        "endLine": 1567,
         "text": "onexit = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute_pst.onenter",
-        "startLine": 1570,
-        "endLine": 1581,
+        "startLine": 1574,
+        "endLine": 1585,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onsink",
-        "startLine": 2102,
-        "endLine": 2106,
+        "startLine": 2109,
+        "endLine": 2113,
         "text": "local function onsink(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "DoWashAshore",
-        "startLine": 2112,
-        "endLine": 2123,
+        "startLine": 2119,
+        "endLine": 2130,
         "text": "local function DoWashAshore(inst, skip_splash)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "sink.onenter",
-        "startLine": 2135,
-        "endLine": 2167,
+        "startLine": 2142,
+        "endLine": 2174,
         "text": "onenter = function(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@2173",
-        "startLine": 2173,
-        "endLine": 2177,
+        "name": "function@2180",
+        "startLine": 2180,
+        "endLine": 2184,
         "text": "EventHandler(\"animover\", function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@2179",
-        "startLine": 2179,
-        "endLine": 2185,
+        "name": "function@2186",
+        "startLine": 2186,
+        "endLine": 2192,
         "text": "EventHandler(\"on_washed_ashore\", function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "sink.onexit",
-        "startLine": 2188,
-        "endLine": 2217,
+        "startLine": 2195,
+        "endLine": 2224,
         "text": "onexit = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "washed_ashore.onenter",
-        "startLine": 2224,
-        "endLine": 2250,
+        "startLine": 2231,
+        "endLine": 2261,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@2256",
-        "startLine": 2256,
-        "endLine": 2260,
+        "name": "function@2267",
+        "startLine": 2267,
+        "endLine": 2271,
         "text": "EventHandler(\"animqueueover\", function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "washed_ashore.onexit",
-        "startLine": 2263,
-        "endLine": 2265,
+        "startLine": 2274,
+        "endLine": 2280,
         "text": "onexit = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onfallinvoid",
-        "startLine": 2274,
-        "endLine": 2278,
+        "startLine": 2289,
+        "endLine": 2293,
         "text": "local function onfallinvoid(inst, data)"
       }
     ]
@@ -6886,7 +6889,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -6899,7 +6902,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -6912,7 +6915,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -6925,7 +6928,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -6938,7 +6941,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -6955,7 +6958,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -6969,7 +6972,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -7104,6 +7107,19 @@
         },
         {
           "args": [
+            "plantcreature"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/leif.lua",
+            "line": 114
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             "leif"
           ],
           "entity": 1,
@@ -7111,7 +7127,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 115
+            "line": 116
           },
           "target": "AnimState"
         },
@@ -7124,7 +7140,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 116
+            "line": 117
           },
           "target": "AnimState"
         },
@@ -7138,7 +7154,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 117
+            "line": 118
           },
           "target": "AnimState"
         },
@@ -7151,7 +7167,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 118
+            "line": 119
           },
           "target": "inst"
         },
@@ -7162,7 +7178,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 120
+            "line": 121
           },
           "target": "entity"
         }
@@ -7334,7 +7350,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -7347,7 +7363,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -7360,7 +7376,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -7373,7 +7389,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -7386,7 +7402,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -7403,7 +7419,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -7417,7 +7433,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -7552,6 +7568,19 @@
         },
         {
           "args": [
+            "plantcreature"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/leif.lua",
+            "line": 114
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             "leif"
           ],
           "entity": 1,
@@ -7559,7 +7588,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 115
+            "line": 116
           },
           "target": "AnimState"
         },
@@ -7572,7 +7601,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 116
+            "line": 117
           },
           "target": "AnimState"
         },
@@ -7586,7 +7615,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 117
+            "line": 118
           },
           "target": "AnimState"
         },
@@ -7599,7 +7628,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 118
+            "line": 119
           },
           "target": "inst"
         },
@@ -7610,7 +7639,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 120
+            "line": 121
           },
           "target": "entity"
         },
@@ -7623,7 +7652,7 @@
           "name": "override_combat_fx_size",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 126
+            "line": 127
           },
           "target": "inst"
         },
@@ -7636,7 +7665,7 @@
           "name": "override_combat_fx_height",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 127
+            "line": 128
           },
           "target": "inst"
         },
@@ -7652,7 +7681,7 @@
           "name": "SetMultColour",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 130
+            "line": 131
           },
           "target": "AnimState"
         },
@@ -7677,7 +7706,7 @@
           "name": "OnPreLoad",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 134
+            "line": 135
           },
           "target": "inst"
         },
@@ -7702,7 +7731,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 135
+            "line": 136
           },
           "target": "inst"
         },
@@ -7727,7 +7756,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 136
+            "line": 137
           },
           "target": "inst"
         },
@@ -7740,7 +7769,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 140
+            "line": 141
           },
           "target": "inst"
         },
@@ -7753,7 +7782,7 @@
           "name": "walkspeed",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 141
+            "line": 142
           },
           "target": "components.locomotor"
         },
@@ -7766,7 +7795,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 144
+            "line": 145
           },
           "target": "inst"
         },
@@ -7779,7 +7808,7 @@
           "name": "burn_on_electrocute",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 145
+            "line": 146
           },
           "target": "sg.mem"
         },
@@ -7792,7 +7821,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 149
+            "line": 150
           },
           "target": "inst"
         },
@@ -7816,7 +7845,7 @@
           "name": "aurafn",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 150
+            "line": 151
           },
           "target": "components.sanityaura"
         },
@@ -7829,7 +7858,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 272
+            "line": 278
           },
           "target": "inst"
         },
@@ -7842,7 +7871,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 273
+            "line": 279
           },
           "target": "components.burnable"
         },
@@ -7855,7 +7884,7 @@
           "name": "canlight",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 274
+            "line": 280
           },
           "target": "components.burnable"
         },
@@ -7868,7 +7897,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 275
+            "line": 281
           },
           "target": "components.burnable"
         },
@@ -7893,7 +7922,7 @@
           "name": "AddBurnFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 276
+            "line": 282
           },
           "target": "components.burnable"
         },
@@ -7906,7 +7935,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 231
+            "line": 233
           },
           "target": "inst"
         },
@@ -7919,7 +7948,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 232
+            "line": 234
           },
           "target": "components.propagator"
         },
@@ -7943,7 +7972,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 233
+            "line": 235
           },
           "target": "components.propagator"
         },
@@ -7956,7 +7985,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 234
+            "line": 236
           },
           "target": "components.propagator"
         },
@@ -7969,7 +7998,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 235
+            "line": 237
           },
           "target": "components.propagator"
         },
@@ -7982,7 +8011,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 236
+            "line": 238
           },
           "target": "components.propagator"
         },
@@ -7995,7 +8024,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 237
+            "line": 239
           },
           "target": "components.propagator"
         },
@@ -8008,7 +8037,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 239
+            "line": 241
           },
           "target": "components.propagator"
         },
@@ -8021,7 +8050,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 240
+            "line": 242
           },
           "target": "components.propagator"
         },
@@ -8034,7 +8063,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 279
+            "line": 285
           },
           "target": "components.propagator"
         },
@@ -8047,7 +8076,7 @@
           "name": "flammability",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 153
+            "line": 154
           },
           "target": "components.burnable"
         },
@@ -8071,7 +8100,7 @@
           "name": "SetOnBurntFn",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 154
+            "line": 155
           },
           "target": "components.burnable"
         },
@@ -8084,7 +8113,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 155
+            "line": 156
           },
           "target": "components.propagator"
         },
@@ -8097,7 +8126,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 363
+            "line": 371
           },
           "target": "inst"
         },
@@ -8110,7 +8139,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 364
+            "line": 372
           },
           "target": "components.freezable"
         },
@@ -8123,7 +8152,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 365
+            "line": 373
           },
           "target": "components.freezable"
         },
@@ -8142,7 +8171,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 366
+            "line": 374
           },
           "target": "components.freezable"
         },
@@ -8155,7 +8184,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 159
+            "line": 160
           },
           "target": "inst"
         },
@@ -8168,7 +8197,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 160
+            "line": 161
           },
           "target": "components.health"
         },
@@ -8181,7 +8210,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 162
+            "line": 163
           },
           "target": "components.burnable"
         },
@@ -8194,7 +8223,7 @@
           "name": "fire_damage_scale",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 163
+            "line": 164
           },
           "target": "components.health"
         },
@@ -8207,7 +8236,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 166
+            "line": 167
           },
           "target": "inst"
         },
@@ -8220,7 +8249,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 167
+            "line": 168
           },
           "target": "components.combat"
         },
@@ -8233,7 +8262,7 @@
           "name": "playerdamagepercent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 168
+            "line": 169
           },
           "target": "components.combat"
         },
@@ -8246,7 +8275,7 @@
           "name": "hiteffectsymbol",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 169
+            "line": 170
           },
           "target": "components.combat"
         },
@@ -8262,7 +8291,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 170
+            "line": 171
           },
           "target": "components.combat"
         },
@@ -8275,7 +8304,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 171
+            "line": 172
           },
           "target": "components.combat"
         },
@@ -8288,7 +8317,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1174
+            "line": 1122
           },
           "target": "inst"
         },
@@ -8301,23 +8330,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1175
+            "line": 1123
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1188,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1176
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -8325,7 +8352,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1176
+            "line": 1124
           },
           "target": "components.hauntable"
         },
@@ -8338,7 +8365,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 177
+            "line": 178
           },
           "target": "inst"
         },
@@ -8351,7 +8378,7 @@
           "name": "SetResistance",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 178
+            "line": 179
           },
           "target": "components.sleeper"
         },
@@ -8364,7 +8391,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 182
+            "line": 183
           },
           "target": "inst"
         },
@@ -8385,7 +8412,7 @@
           "name": "SetLoot",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 183
+            "line": 184
           },
           "target": "components.lootdropper"
         },
@@ -8398,7 +8425,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 187
+            "line": 188
           },
           "target": "inst"
         },
@@ -8409,7 +8436,7 @@
           "name": "RecordViews",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 188
+            "line": 189
           },
           "target": "components.inspectable"
         },
@@ -8422,7 +8449,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 191
+            "line": 192
           },
           "target": "inst"
         },
@@ -8435,7 +8462,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 194
+            "line": 195
           },
           "target": "inst"
         },
@@ -8448,7 +8475,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 195
+            "line": 196
           },
           "target": "components.acidinfusible"
         },
@@ -8465,7 +8492,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 196
+            "line": 197
           },
           "target": "components.acidinfusible"
         },
@@ -8478,7 +8505,7 @@
           "name": "SetBrain",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 198
+            "line": 199
           },
           "target": "inst"
         },
@@ -8504,7 +8531,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 200
+            "line": 201
           },
           "target": "inst"
         },
@@ -8529,7 +8556,7 @@
           "name": "SetLeifScale",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 202
+            "line": 203
           },
           "target": "inst"
         }
@@ -8797,7 +8824,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -8810,7 +8837,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -8823,7 +8850,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -8836,7 +8863,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -8849,7 +8876,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -8866,7 +8893,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -8880,7 +8907,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -9015,6 +9042,19 @@
         },
         {
           "args": [
+            "plantcreature"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/leif.lua",
+            "line": 114
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             "leif"
           ],
           "entity": 1,
@@ -9022,7 +9062,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 115
+            "line": 116
           },
           "target": "AnimState"
         },
@@ -9035,7 +9075,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 116
+            "line": 117
           },
           "target": "AnimState"
         },
@@ -9049,7 +9089,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 117
+            "line": 118
           },
           "target": "AnimState"
         },
@@ -9062,7 +9102,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 118
+            "line": 119
           },
           "target": "inst"
         },
@@ -9073,7 +9113,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 120
+            "line": 121
           },
           "target": "entity"
         },
@@ -9086,7 +9126,7 @@
           "name": "override_combat_fx_size",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 126
+            "line": 127
           },
           "target": "inst"
         },
@@ -9099,7 +9139,7 @@
           "name": "override_combat_fx_height",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 127
+            "line": 128
           },
           "target": "inst"
         },
@@ -9115,7 +9155,7 @@
           "name": "SetMultColour",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 130
+            "line": 131
           },
           "target": "AnimState"
         },
@@ -9140,7 +9180,7 @@
           "name": "OnPreLoad",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 134
+            "line": 135
           },
           "target": "inst"
         },
@@ -9165,7 +9205,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 135
+            "line": 136
           },
           "target": "inst"
         },
@@ -9190,7 +9230,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 136
+            "line": 137
           },
           "target": "inst"
         },
@@ -9203,7 +9243,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 140
+            "line": 141
           },
           "target": "inst"
         },
@@ -9216,7 +9256,7 @@
           "name": "walkspeed",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 141
+            "line": 142
           },
           "target": "components.locomotor"
         },
@@ -9229,7 +9269,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 144
+            "line": 145
           },
           "target": "inst"
         },
@@ -9242,7 +9282,7 @@
           "name": "burn_on_electrocute",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 145
+            "line": 146
           },
           "target": "sg.mem"
         },
@@ -9255,7 +9295,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 149
+            "line": 150
           },
           "target": "inst"
         },
@@ -9279,7 +9319,7 @@
           "name": "aurafn",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 150
+            "line": 151
           },
           "target": "components.sanityaura"
         },
@@ -9292,7 +9332,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 272
+            "line": 278
           },
           "target": "inst"
         },
@@ -9305,7 +9345,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 273
+            "line": 279
           },
           "target": "components.burnable"
         },
@@ -9318,7 +9358,7 @@
           "name": "canlight",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 274
+            "line": 280
           },
           "target": "components.burnable"
         },
@@ -9331,7 +9371,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 275
+            "line": 281
           },
           "target": "components.burnable"
         },
@@ -9356,7 +9396,7 @@
           "name": "AddBurnFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 276
+            "line": 282
           },
           "target": "components.burnable"
         },
@@ -9369,7 +9409,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 231
+            "line": 233
           },
           "target": "inst"
         },
@@ -9382,7 +9422,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 232
+            "line": 234
           },
           "target": "components.propagator"
         },
@@ -9406,7 +9446,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 233
+            "line": 235
           },
           "target": "components.propagator"
         },
@@ -9419,7 +9459,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 234
+            "line": 236
           },
           "target": "components.propagator"
         },
@@ -9432,7 +9472,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 235
+            "line": 237
           },
           "target": "components.propagator"
         },
@@ -9445,7 +9485,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 236
+            "line": 238
           },
           "target": "components.propagator"
         },
@@ -9458,7 +9498,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 237
+            "line": 239
           },
           "target": "components.propagator"
         },
@@ -9471,7 +9511,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 239
+            "line": 241
           },
           "target": "components.propagator"
         },
@@ -9484,7 +9524,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 240
+            "line": 242
           },
           "target": "components.propagator"
         },
@@ -9497,7 +9537,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 279
+            "line": 285
           },
           "target": "components.propagator"
         },
@@ -9510,7 +9550,7 @@
           "name": "flammability",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 153
+            "line": 154
           },
           "target": "components.burnable"
         },
@@ -9534,7 +9574,7 @@
           "name": "SetOnBurntFn",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 154
+            "line": 155
           },
           "target": "components.burnable"
         },
@@ -9547,7 +9587,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 155
+            "line": 156
           },
           "target": "components.propagator"
         },
@@ -9560,7 +9600,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 363
+            "line": 371
           },
           "target": "inst"
         },
@@ -9573,7 +9613,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 364
+            "line": 372
           },
           "target": "components.freezable"
         },
@@ -9586,7 +9626,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 365
+            "line": 373
           },
           "target": "components.freezable"
         },
@@ -9605,7 +9645,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 366
+            "line": 374
           },
           "target": "components.freezable"
         },
@@ -9618,7 +9658,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 159
+            "line": 160
           },
           "target": "inst"
         },
@@ -9631,7 +9671,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 160
+            "line": 161
           },
           "target": "components.health"
         },
@@ -9644,7 +9684,7 @@
           "name": "SetBurnTime",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 162
+            "line": 163
           },
           "target": "components.burnable"
         },
@@ -9657,7 +9697,7 @@
           "name": "fire_damage_scale",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 163
+            "line": 164
           },
           "target": "components.health"
         },
@@ -9670,7 +9710,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 166
+            "line": 167
           },
           "target": "inst"
         },
@@ -9683,7 +9723,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 167
+            "line": 168
           },
           "target": "components.combat"
         },
@@ -9696,7 +9736,7 @@
           "name": "playerdamagepercent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 168
+            "line": 169
           },
           "target": "components.combat"
         },
@@ -9709,7 +9749,7 @@
           "name": "hiteffectsymbol",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 169
+            "line": 170
           },
           "target": "components.combat"
         },
@@ -9725,7 +9765,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 170
+            "line": 171
           },
           "target": "components.combat"
         },
@@ -9738,7 +9778,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 171
+            "line": 172
           },
           "target": "components.combat"
         },
@@ -9751,7 +9791,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1174
+            "line": 1122
           },
           "target": "inst"
         },
@@ -9764,23 +9804,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1175
+            "line": 1123
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1188,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1176
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -9788,7 +9826,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1176
+            "line": 1124
           },
           "target": "components.hauntable"
         },
@@ -9801,7 +9839,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 177
+            "line": 178
           },
           "target": "inst"
         },
@@ -9814,7 +9852,7 @@
           "name": "SetResistance",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 178
+            "line": 179
           },
           "target": "components.sleeper"
         },
@@ -9827,7 +9865,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 182
+            "line": 183
           },
           "target": "inst"
         },
@@ -9848,7 +9886,7 @@
           "name": "SetLoot",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 183
+            "line": 184
           },
           "target": "components.lootdropper"
         },
@@ -9861,7 +9899,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 187
+            "line": 188
           },
           "target": "inst"
         },
@@ -9872,7 +9910,7 @@
           "name": "RecordViews",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 188
+            "line": 189
           },
           "target": "components.inspectable"
         },
@@ -9885,7 +9923,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 191
+            "line": 192
           },
           "target": "inst"
         },
@@ -9898,7 +9936,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 194
+            "line": 195
           },
           "target": "inst"
         },
@@ -9911,7 +9949,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 195
+            "line": 196
           },
           "target": "components.acidinfusible"
         },
@@ -9928,7 +9966,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 196
+            "line": 197
           },
           "target": "components.acidinfusible"
         },
@@ -9941,7 +9979,7 @@
           "name": "SetBrain",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 198
+            "line": 199
           },
           "target": "inst"
         },
@@ -9967,7 +10005,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 200
+            "line": 201
           },
           "target": "inst"
         },
@@ -9992,7 +10030,7 @@
           "name": "SetLeifScale",
           "source": {
             "file": "prefabs/leif.lua",
-            "line": 202
+            "line": 203
           },
           "target": "inst"
         }
@@ -10362,11 +10400,11 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1172,
-              1188,
-              1286
+              1129,
+              1174,
+              1198,
+              1214,
+              1312
             ],
             "executedLines": [
               63,
@@ -10377,60 +10415,60 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1173,
-              1174,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
               1175,
-              1176,
+              1178,
               1179,
               1180,
               1181,
               1182,
-              1185,
-              1186,
-              1190,
-              1192,
-              1196,
-              1198,
+              1183,
+              1184,
+              1187,
               1199,
+              1200,
+              1201,
               1202,
-              1203,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1205,
+              1206,
+              1207,
+              1208,
+              1211,
+              1212,
+              1216,
+              1218,
+              1222,
+              1224,
+              1225,
+              1228,
+              1229,
               1313,
-              1315
+              1314,
+              1315,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -10481,9 +10519,9 @@
               609,
               616,
               620,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -10636,40 +10674,40 @@
               632,
               633,
               638,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
+              658,
+              659,
+              662,
+              666,
+              667,
               670,
               671,
               672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
               734,
-              737,
-              739,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              749,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -10724,50 +10762,49 @@
           },
           {
             "enteredFunctions": [
-              91,
-              158,
-              193,
-              280,
-              387,
-              413
+              93,
+              160,
+              195,
+              282,
+              389,
+              415
             ],
             "executedLines": [
-              92,
-              93,
               94,
               95,
               96,
               97,
-              100,
-              101,
-              109,
-              137,
-              140,
-              159,
-              160,
-              194,
-              210,
-              281,
-              282,
+              98,
+              99,
+              102,
+              103,
+              111,
+              139,
+              142,
+              161,
+              162,
+              196,
+              212,
               283,
-              289,
-              388,
-              389,
+              284,
+              285,
+              291,
               390,
+              391,
               392,
-              393,
+              394,
               395,
               397,
-              404,
-              414,
-              415,
-              419,
-              424,
-              429,
-              430,
+              399,
+              406,
+              416,
+              417,
+              421,
+              426,
+              432,
               433,
-              434,
-              436
+              435,
+              437
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -10788,7 +10825,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -10800,7 +10837,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 413
+              "line": 415
             },
             "target": "sg",
             "tick": 0
@@ -10812,7 +10849,7 @@
             "name": "StopMoving",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 415
+              "line": 417
             },
             "target": "components.locomotor",
             "tick": 0
@@ -10826,7 +10863,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 434
+              "line": 435
             },
             "target": "sg",
             "tick": 0
@@ -10854,7 +10891,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -11262,7 +11299,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 2
@@ -11296,8 +11333,8 @@
             ],
             "caller": {
               "file": "entityscript.lua",
-              "function": 1286,
-              "line": 1299
+              "function": 1312,
+              "line": 1325
             },
             "entity": 1,
             "function": {
@@ -11318,7 +11355,7 @@
             "returns": [],
             "source": {
               "file": "entityscript.lua",
-              "line": 1299
+              "line": 1325
             },
             "target": "function",
             "tick": 2
@@ -11396,7 +11433,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 290,
+              "endLine": 292,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "try_electrocute_onattacked",
@@ -11408,7 +11445,7 @@
                 "ongotostatefn"
               ],
               "startColumn": 0,
-              "startLine": 280
+              "startLine": 282
             },
             "kind": "functionCall",
             "name": "TryElectrocuteOnAttacked",
@@ -11440,13 +11477,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 280,
-              "line": 282
+              "function": 282,
+              "line": 284
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 211,
+              "endLine": 213,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "attack_can_electrocute",
@@ -11455,7 +11492,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 193
+              "startLine": 195
             },
             "kind": "functionCall",
             "name": "attack_can_electrocute",
@@ -11464,7 +11501,7 @@
             ],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 282
+              "line": 284
             },
             "target": "function",
             "tick": 3
@@ -11492,7 +11529,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 141,
+              "endLine": 143,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "hit_recovery_delay",
@@ -11503,7 +11540,7 @@
                 "skip_cooldown_fn"
               ],
               "startColumn": 0,
-              "startLine": 91
+              "startLine": 93
             },
             "kind": "functionCall",
             "name": "HitRecoveryDelay",
@@ -11605,7 +11642,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 160,
+              "endLine": 162,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "update_hit_recovery_delay",
@@ -11613,7 +11650,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 158
+              "startLine": 160
             },
             "kind": "functionCall",
             "name": "UpdateHitRecoveryDelay",
@@ -11634,7 +11671,7 @@
             "name": "_last_hitreact_time",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 159
+              "line": 161
             },
             "target": "inst",
             "tick": 3
@@ -11963,7 +12000,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 33
@@ -12181,7 +12218,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 36
@@ -12303,7 +12340,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 39
@@ -12394,7 +12431,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 42
@@ -12516,7 +12553,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 45
@@ -12607,7 +12644,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 48
@@ -12698,7 +12735,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 51
@@ -12789,7 +12826,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 54
@@ -12911,7 +12948,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 57
@@ -13064,7 +13101,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 60
@@ -13155,7 +13192,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 63
@@ -13284,7 +13321,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 64
@@ -13375,7 +13412,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 67
@@ -13466,7 +13503,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 70
@@ -13557,7 +13594,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 73
@@ -13648,7 +13685,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 76
@@ -13739,7 +13776,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 79
@@ -13830,7 +13867,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 82
@@ -13888,7 +13925,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 413
+              "line": 415
             },
             "target": "sg",
             "tick": 83
@@ -13900,7 +13937,7 @@
             "name": "StopMoving",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 415
+              "line": 417
             },
             "target": "components.locomotor",
             "tick": 83
@@ -13915,7 +13952,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 430
+              "line": 433
             },
             "target": "AnimState",
             "tick": 83
@@ -13929,7 +13966,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 434
+              "line": 435
             },
             "target": "sg",
             "tick": 83
@@ -14050,7 +14087,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 85
@@ -14159,7 +14196,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 88
@@ -14268,7 +14305,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 91
@@ -14377,7 +14414,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 94
@@ -14524,7 +14561,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 95
@@ -14633,7 +14670,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 98
@@ -14742,7 +14779,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 101
@@ -14851,7 +14888,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 104
@@ -14960,7 +14997,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 107
@@ -15069,7 +15106,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 110
@@ -15178,7 +15215,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 113
@@ -15287,7 +15324,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 116
@@ -15396,7 +15433,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 119
@@ -15505,7 +15542,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 122
@@ -15626,7 +15663,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 125
@@ -15882,7 +15919,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 126
@@ -15973,7 +16010,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 129
@@ -16095,7 +16132,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 132
@@ -16186,7 +16223,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 135
@@ -16308,7 +16345,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 138
@@ -16399,7 +16436,7 @@
             "name": "locomote",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 387
+              "line": 389
             },
             "target": "sg",
             "tick": 141
@@ -16433,12 +16470,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "physics.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/leif.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",

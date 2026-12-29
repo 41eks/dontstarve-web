@@ -90,7 +90,7 @@ export type OnChangedLeader = (
 /** SaveCorpseData from prefabs/hound.lua:447. No recorded scenario runs it. */
 export type SaveCorpseData = (inst: HoundInstance, corpse: PrefabInstance) => void;
 
-/** fncommon from prefabs/hound.lua:459. */
+/** fncommon from prefabs/hound.lua:460. */
 export type fncommon = (
   bank: unknown,
   build: unknown,
@@ -100,55 +100,55 @@ export type fncommon = (
   data: unknown,
 ) => unknown;
 
-/** fndefault from prefabs/hound.lua:610. */
+/** fndefault from prefabs/hound.lua:614. */
 export type fndefault = () => HoundInstance;
 
-/** DoFireExplosion from prefabs/hound.lua:631. No recorded scenario runs it. */
+/** DoFireExplosion from prefabs/hound.lua:635. No recorded scenario runs it. */
 export type DoFireExplosion = (inst: HoundInstance, data: { readonly cause?: string } | undefined) => void;
 
-/** fnfire from prefabs/hound.lua:643. No recorded scenario runs it. */
+/** fnfire from prefabs/hound.lua:648. No recorded scenario runs it. */
 export type fnfire = () => HoundInstance;
 
-/** DoIceExplosion from prefabs/hound.lua:666. No recorded scenario runs it. */
+/** DoIceExplosion from prefabs/hound.lua:671. No recorded scenario runs it. */
 export type DoIceExplosion = (inst: HoundInstance, data: { readonly cause?: string } | undefined) => void;
 
-/** fncold from prefabs/hound.lua:688. No recorded scenario runs it. */
+/** fncold from prefabs/hound.lua:694. No recorded scenario runs it. */
 export type fncold = () => HoundInstance;
 
-/** OnMoonPetrify from prefabs/hound.lua:710. No recorded scenario runs it. */
+/** OnMoonPetrify from prefabs/hound.lua:716. No recorded scenario runs it. */
 export type OnMoonPetrify = (inst: HoundInstance) => void;
 
-/** OnMoonTransformed from prefabs/hound.lua:722. No recorded scenario runs it. */
+/** OnMoonTransformed from prefabs/hound.lua:728. No recorded scenario runs it. */
 export type OnMoonTransformed = (inst: HoundInstance, data: { readonly old: PrefabInstance }) => void;
 
-/** fnmoon from prefabs/hound.lua:729. No recorded scenario runs it. */
+/** fnmoon from prefabs/hound.lua:735. No recorded scenario runs it. */
 export type fnmoon = () => HoundInstance;
 
-/** OnClaySave from prefabs/hound.lua:756. No recorded scenario runs it. */
+/** OnClaySave from prefabs/hound.lua:762. No recorded scenario runs it. */
 export type OnClaySave = (inst: unknown, data: unknown) => void;
 
-/** OnClayPreLoad from prefabs/hound.lua:760. No recorded scenario runs it. */
+/** OnClayPreLoad from prefabs/hound.lua:766. No recorded scenario runs it. */
 export type OnClayPreLoad = (inst: unknown, data: unknown) => void;
 
-/** OnClayUpdateOffset from prefabs/hound.lua:766. No recorded scenario runs it. */
+/** OnClayUpdateOffset from prefabs/hound.lua:772. No recorded scenario runs it. */
 export type OnClayUpdateOffset = (inst: unknown, offset: unknown) => void;
 
-/** fnclay from prefabs/hound.lua:770. No recorded scenario runs it. */
+/** fnclay from prefabs/hound.lua:776. No recorded scenario runs it. */
 export type fnclay = () => HoundInstance;
 
-/** LoadCorpseData from prefabs/hound.lua:791. No recorded scenario runs it. */
+/** LoadCorpseData from prefabs/hound.lua:797. No recorded scenario runs it. */
 export type LoadCorpseData = (inst: unknown, corpse: unknown) => void;
 
-/** fnmutated from prefabs/hound.lua:806. No recorded scenario runs it. */
+/** fnmutated from prefabs/hound.lua:812. No recorded scenario runs it. */
 export type fnmutated = () => HoundInstance;
 
-/** fnfiredrop from prefabs/hound.lua:832. No recorded scenario runs it. */
+/** fnfiredrop from prefabs/hound.lua:838. No recorded scenario runs it. */
 export type fnfiredrop = () => HoundInstance;
 
-/** OnHedgeKilled from prefabs/hound.lua:857. No recorded scenario runs it. */
+/** OnHedgeKilled from prefabs/hound.lua:863. No recorded scenario runs it. */
 export type OnHedgeKilled = (inst: unknown) => void;
 
-/** fnhedge from prefabs/hound.lua:886. No recorded scenario runs it. */
+/** fnhedge from prefabs/hound.lua:892. No recorded scenario runs it. */
 export type fnhedge = () => HoundInstance;
 
 export const HOUND_CONFIG = {
@@ -244,6 +244,11 @@ export const HOUND_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 11,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -306,49 +311,49 @@ export const HOUND_CONFIG = {
     },
   },
   clipsNotInBank: {
-    corpse: ['stategraphs/SGhound.lua:1078 main chunk'],
-    corpse_hit: ['stategraphs/SGhound.lua:1078 main chunk'],
-    death_idle: ['stategraphs/SGhound.lua:696 death.onenter'],
-    death_shatter: ['stategraphs/SGhound.lua:692 death.onenter'],
-    idle_statue: ['stategraphs/SGhound.lua:839 statue.onenter'],
-    jump_antic: ['stategraphs/SGhound.lua:1008 main chunk'],
-    mutated_hound_reviving: ['stategraphs/SGhound.lua:1088 main chunk'],
+    corpse: ['stategraphs/SGhound.lua:1080 main chunk'],
+    corpse_hit: ['stategraphs/SGhound.lua:1080 main chunk'],
+    death_idle: ['stategraphs/SGhound.lua:697 death.onenter'],
+    death_shatter: ['stategraphs/SGhound.lua:693 death.onenter'],
+    idle_statue: ['stategraphs/SGhound.lua:840 statue.onenter'],
+    jump_antic: ['stategraphs/SGhound.lua:1009 main chunk'],
+    mutated_hound_reviving: ['stategraphs/SGhound.lua:1090 main chunk'],
     mutated_hound_spawn: [
-      'stategraphs/SGhound.lua:965 mutated_spawn.onenter',
-      'stategraphs/SGhound.lua:1088 main chunk',
+      'stategraphs/SGhound.lua:966 mutated_spawn.onenter',
+      'stategraphs/SGhound.lua:1090 main chunk',
     ],
-    statue_pre: ['stategraphs/SGhound.lua:914 transformstatue.onenter'],
-    statue_pst: ['stategraphs/SGhound.lua:869 reanimatestatue.onenter'],
-    surprise_hound_spawn: ['stategraphs/SGhound.lua:989 surprise_spawn.onenter'],
+    statue_pre: ['stategraphs/SGhound.lua:915 transformstatue.onenter'],
+    statue_pst: ['stategraphs/SGhound.lua:870 reanimatestatue.onenter'],
+    surprise_hound_spawn: ['stategraphs/SGhound.lua:990 surprise_spawn.onenter'],
   },
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGhound.lua:211 idle.onenter',
+      at: 'stategraphs/SGhound.lua:212 idle.onenter',
     },
     {
       expression: 'data.anim',
-      at: 'stategraphs/SGhound.lua:796 reanimate.onenter',
+      at: 'stategraphs/SGhound.lua:797 reanimate.onenter',
     },
     {
       expression: 'anim or "corpse"',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
     {
       expression: 'anim or "corpse_hit"',
-      at: 'stategraphs/SGhound.lua:1078 main chunk',
+      at: 'stategraphs/SGhound.lua:1080 main chunk',
     },
   ],
   clipSeconds: {
@@ -369,6 +374,7 @@ export const HOUND_CONFIG = {
     jump: 0.3,
     jump_loop: 0.03333333333333333,
     jump_pst: 0.36666666666666664,
+    knockback: 1.3,
     run_loop: 0.26666666666666666,
     run_pre: 0.1,
     run_pst: 0.26666666666666666,
@@ -612,8 +618,8 @@ export const HOUND_CONFIG = {
     ['houndstooth', 0.125],
   ],
   eater: {
-    diet: ['MEAT'],
-    preferredDiet: ['MEAT'],
+    diet: ['MEAT', 'HORRIBLE'],
+    preferredDiet: ['MEAT', 'HORRIBLE'],
     strongStomach: true,
   },
   burnable: {

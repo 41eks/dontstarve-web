@@ -7,8 +7,8 @@ local slot_storage, catchable, mutable_storage, add_sittable, track_teleport, tr
     end
     env.math.atan2 = env.math.atan
     env.IsTeleportingPermittedFromPointToPoint = function() return true end if replay.actionIds then for id, action in pairs(env.ACTIONS or {}) do if type(action) == "table" and action.id == nil then action.id = id end end end env.bit = env.bit or { bor = function(a, ...) for i = 1, select("#", ...) do a = a | select(i, ...) end return a end, band = function(a, b) return a & b end, bnot = function(a) return ~a end, bxor = function(a, b) return a ~ b end } -- The engine's LuaBitOp, as physics.lua's CollisionMaskBatcher uses it. replay.actionIds: each symbolic ACTIONS.X gets the engine id X (actions.lua Action.id; SGshadowthrall_horns.lua DoAOEWork COLLAPSIBLE_WORK_ACTIONS[work_action.id]). workable: "none" is a workable without an action, a campfire's NPC_workable (SGshadowthrall_horns.lua DoAOEWork).
-    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetPlatformAtPoint = function() return nil end, IsPointInAnyVault = function() return false end, IsVisualGroundAtPoint = function() return true end, IsPointNearHole = function() return false end, IsOceanAtPoint = function(map, x, y, z) return not map:IsPassableAtPoint(x, y, z) end, CalcPercentOceanTilesAtPoint = function() return replay.percentOcean end }
-    env.TheWorld.Pathfinder.IsClear = function() return true end; if replay.trap then trap_lifetime(recorder, inst); recorder.extend(inst.entity, nil, { IsAwake = function() local call = recorder.replaySink(inst, "entity", "IsAwake") call(inst.entity) return not inst:IsAsleep() end }); env.ProfileStatsAdd = recorder.replaySink(inst, "global", "ProfileStatsAdd") end
+    env.TheWorld.Map = { IsAboveGroundAtPoint = function() return true end, IsPassableAtPoint = function() return true end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetPlatformAtPoint = function() return nil end, IsPointInAnyVault = function() return false end, IsPointInVaultRoom = function() return false end, IsPointInVirtualRoomSet = function() return false end, IsPointInCharlieBossArena = function() return false end, IsVisualGroundAtPoint = function() return true end, IsPointNearHole = function() return false end, IsOceanAtPoint = function(map, x, y, z) return not map:IsPassableAtPoint(x, y, z) end, CalcPercentOceanTilesAtPoint = function() return replay.percentOcean end }
+    if replay.netComponents then env.TheWorld.net = { components = {} } end env.TheWorld.Pathfinder.IsClear = function() return true end; if replay.trap then trap_lifetime(recorder, inst); recorder.extend(inst.entity, nil, { IsAwake = function() local call = recorder.replaySink(inst, "entity", "IsAwake") call(inst.entity) return not inst:IsAsleep() end }); env.ProfileStatsAdd = recorder.replaySink(inst, "global", "ProfileStatsAdd") end
     if replay.random ~= nil then
         local seeded_random = env.math.random
         env.math.random = function(...)
@@ -729,7 +729,7 @@ vine_tails = function(env, recorder, inst, replay, emit, make_target)
         return {
             replayId = id, components = {}, IsValid = is_valid,
             GetPosition = function() return env.Vector3(object.Transform:GetWorldPosition()) end,
-            HasTag = function(_, tag) return object:HasTag(tag) end,
+            HasTag = function(_, tag) return object:HasTag(tag) end, HasAllTags = function(_, tags) for _, tag in ipairs(tags) do if not object:HasTag(tag) then return false end end return true end, HasAnyTag = function(_, tags) for _, tag in ipairs(tags) do if object:HasTag(tag) then return true end end return false end,
         }
     end
     local itself = candidate("self", inst, function() return true end)

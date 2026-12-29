@@ -78,6 +78,7 @@ export function spiderScenarios(prefab, archives, bank = 'spider', methods = com
       queries,
       sourceComponents,
       uiStrings,
+      hasOcean,
       ...options
     },
   ) =>
@@ -86,6 +87,7 @@ export function spiderScenarios(prefab, archives, bank = 'spider', methods = com
       // componentutil.lua reads.
       ...(sourceComponents ? { sourceComponents } : {}),
       ...(uiStrings ? { uiStrings } : {}),
+      ...(hasOcean ? { hasOcean } : {}),
       // simutil.lua FindPlayersInRangeSq walks AllPlayers (spiderbrain GetTraderFn).
       players,
       ...(declarations ? { declarations } : {}),

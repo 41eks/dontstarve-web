@@ -92,11 +92,11 @@ test(
     const sleep = replayOps('replay-sleep');
     const [periodic] = calls(sleep, 'inst', 'DoPeriodicTask');
     assert.equal(periodic.args[0], 4 / 30);
-    assert.deepEqual(periodic.source, { file: 'stategraphs/SGglommer.lua', line: 24 });
+    assert.deepEqual(periodic.source, { file: 'stategraphs/SGglommer.lua', line: 25 });
     const flaps = sleep.filter(op => op.name === 'PlaySound' && op.args[0].endsWith('/flap')).map(op => op.tick);
     assert.deepEqual(flaps.slice(0, 4), [4, 8, 12, 16]);
     const [cancel] = calls(sleep, 'task', 'Cancel');
-    assert.deepEqual([cancel.tick, cancel.source.line], [18, 29]);
+    assert.deepEqual([cancel.tick, cancel.source.line], [18, 30]);
     assert.ok(!flaps.some(tick => tick > 18 && tick < 53));
 
     // replay.sources: ocean_util.lua's LandFlyingCreature is covered and its calls from the graph are recorded; its
@@ -335,7 +335,7 @@ test('replays Hutch storage decisions and records resolved battery references', 
   assert.ok(frame >= 0 && frame < build && build < damage);
   const findSpear = fugu.find(op => op.name === 'FindBattery' && op.args[1].name === 'DamageReflectBattery');
   assert.deepEqual(findSpear.returns, [{ kind: 'entity', id: 'spear' }]);
-  assert.equal(findSpear.caller.line, 191);
+  assert.equal(findSpear.caller.line, 195);
   assert.equal(findSpear.tick, fugu[frame].tick);
   assert.deepEqual(fugu[damage].returns, []);
   assert.deepEqual(fugu.find(op => op.name === 'Use').args, [1]);
@@ -417,7 +417,7 @@ test(
     const run = action(operations);
     assert.deepEqual(
       [intent.args, commit.args, run.function.startLine, run.returns],
-      [[{ target: 'chair' }], ['chair'], 5990, [true]],
+      [[{ target: 'chair' }], ['chair'], 6017, [true]],
     );
     const occupy = named(operations, 'functionCall', 'SetOccupier');
     assert.equal(occupy.source.file, 'actions.lua');
@@ -430,7 +430,7 @@ test(
       [1, 'becomeunsittable', 'chair'],
       [50, 'becomesittable', 'chair'],
     ]);
-    assert.deepEqual(queue(operations), [['sit2_loop'], ['idle_loop', true]]);
+    assert.deepEqual(queue(operations), [['sit2_loop'], ['idle_loop']]);
     assert.deepEqual(
       operations.filter(op => op.name === 'SetBankAndPlayAnimation').map(op => op.args),
       [
@@ -488,7 +488,7 @@ test(
 
     const { operations: rocking } = replay('replay-rocking-chair');
     assert.deepEqual(named(rocking, 'functionCall', 'GetRockingChairStateAnim').returns, ['rocking']);
-    assert.deepEqual(queue(rocking), [['rocking_pre'], ['rocking_loop'], ['idle_loop', true]]);
+    assert.deepEqual(queue(rocking), [['rocking_pre'], ['rocking_loop'], ['idle_loop']]);
     assert.equal(named(rocking, 'event', 'ms_sync_chair_rocking').tick, 25);
     assert.ok(rocking.some(op => op.name === 'PlayAnimation' && op.args[0] === 'sit_pre_nofaced'));
     assert.deepEqual(named(rocking, 'call', 'SetBankAndPlayAnimation').args, ['wilson_sit_nofaced', 'sit_jump']);

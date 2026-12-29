@@ -19,46 +19,46 @@ export type OnOpen = (inst: HutchInstance) => void;
 /** OnClose from prefabs/hutch.lua:73. No recorded scenario runs it. */
 export type OnClose = (inst: HutchInstance) => void;
 
-/** OnStopFollowing from prefabs/hutch.lua:80. No recorded scenario runs it. */
+/** OnStopFollowing from prefabs/hutch.lua:84. No recorded scenario runs it. */
 export type OnStopFollowing = (inst: HutchInstance) => void;
 
-/** OnStartFollowing from prefabs/hutch.lua:84. No recorded scenario runs it. */
+/** OnStartFollowing from prefabs/hutch.lua:88. No recorded scenario runs it. */
 export type OnStartFollowing = (inst: HutchInstance) => void;
 
-/** SetNormalLight from prefabs/hutch.lua:107. */
+/** SetNormalLight from prefabs/hutch.lua:111. */
 export type SetNormalLight = (inst: HutchInstance) => void;
 
-/** SetDimLight from prefabs/hutch.lua:114. */
+/** SetDimLight from prefabs/hutch.lua:118. */
 export type SetDimLight = (inst: HutchInstance) => void;
 
-/** SetMusicLight from prefabs/hutch.lua:121. */
+/** SetMusicLight from prefabs/hutch.lua:125. */
 export type SetMusicLight = (inst: HutchInstance) => void;
 
-/** LightBattery from prefabs/hutch.lua:130. No recorded scenario runs it. */
+/** LightBattery from prefabs/hutch.lua:134. No recorded scenario runs it. */
 export type LightBattery = (item: ItemEntity) => boolean;
 
-/** DamageReflectBattery from prefabs/hutch.lua:134. No recorded scenario runs it. */
+/** DamageReflectBattery from prefabs/hutch.lua:138. No recorded scenario runs it. */
 export type DamageReflectBattery = (item: ItemEntity) => boolean;
 
-/** MusicBattery from prefabs/hutch.lua:138. No recorded scenario runs it. */
+/** MusicBattery from prefabs/hutch.lua:142. No recorded scenario runs it. */
 export type MusicBattery = (item: ItemEntity) => boolean;
 
-/** FindBattery from prefabs/hutch.lua:142. */
+/** FindBattery from prefabs/hutch.lua:146. */
 export type FindBattery = (inst: HutchInstance, fn: (item: ItemEntity) => boolean) => ItemEntity | undefined;
 
-/** OnReflectDamage from prefabs/hutch.lua:146. No recorded scenario runs it. */
+/** OnReflectDamage from prefabs/hutch.lua:150. No recorded scenario runs it. */
 export type OnReflectDamage = (inst: unknown, data: unknown) => void;
 
-/** CreateGroundGlow from prefabs/hutch.lua:169. No recorded scenario runs it. */
+/** CreateGroundGlow from prefabs/hutch.lua:173. No recorded scenario runs it. */
 export type CreateGroundGlow = (inst: HutchInstance, rotrate: number) => HutchGlow;
 
-/** CheckBattery from prefabs/hutch.lua:187. */
+/** CheckBattery from prefabs/hutch.lua:191. */
 export type CheckBattery = (inst: HutchInstance) => void;
 
-/** SetBuild from prefabs/hutch.lua:257. */
+/** SetBuild from prefabs/hutch.lua:261. */
 export type SetBuild = (inst: HutchInstance) => void;
 
-/** CreateForm from prefabs/hutch.lua:282. */
+/** CreateForm from prefabs/hutch.lua:286. */
 export type CreateForm = (
   name: unknown,
   itemtags: unknown,
@@ -68,43 +68,43 @@ export type CreateForm = (
   onexit: unknown,
 ) => unknown;
 
-/** enterfn from prefabs/hutch.lua:283. */
+/** enterfn from prefabs/hutch.lua:287. */
 export type enterfn = (inst: unknown) => void;
 
-/** OnHaunt from prefabs/hutch.lua:323. No recorded scenario runs it. */
+/** OnHaunt from prefabs/hutch.lua:327. No recorded scenario runs it. */
 export type OnHaunt = (inst: unknown) => unknown;
 
-/** OnLoadPostPass from prefabs/hutch.lua:334. */
+/** OnLoadPostPass from prefabs/hutch.lua:338. */
 export type OnLoadPostPass = (inst: HutchInstance) => void;
 
-/** create_hutch from prefabs/hutch.lua:342. */
+/** create_hutch from prefabs/hutch.lua:346. */
 export type create_hutch = () => HutchInstance;
 
-/** SerializeFX from prefabs/hutch.lua:490. No recorded scenario runs it. */
+/** SerializeFX from prefabs/hutch.lua:494. No recorded scenario runs it. */
 export type SerializeFX = (inst: unknown, data: unknown, islocal: unknown) => void;
 
-/** DeserializeFX from prefabs/hutch.lua:521. */
+/** DeserializeFX from prefabs/hutch.lua:525. */
 export type DeserializeFX = (inst: unknown, data: unknown) => void;
 
-/** SpawnFX from prefabs/hutch.lua:529. */
+/** SpawnFX from prefabs/hutch.lua:533. */
 export type SpawnFX = () => unknown;
 
-/** PushFXParams from prefabs/hutch.lua:550. */
+/** PushFXParams from prefabs/hutch.lua:554. */
 export type PushFXParams = (inst: unknown, data: unknown) => void;
 
-/** OnUpdateFX from prefabs/hutch.lua:558. */
+/** OnUpdateFX from prefabs/hutch.lua:562. */
 export type OnUpdateFX = (inst: PrefabInstance, data: unknown) => void;
 
-/** OnAnimDirty from prefabs/hutch.lua:592. */
+/** OnAnimDirty from prefabs/hutch.lua:596. */
 export type OnAnimDirty = (inst: PrefabInstance) => void;
 
-/** OnFXDirty from prefabs/hutch.lua:599. */
+/** OnFXDirty from prefabs/hutch.lua:603. */
 export type OnFXDirty = (inst: PrefabInstance) => void;
 
-/** InitFX from prefabs/hutch.lua:615. No recorded scenario runs it. */
+/** InitFX from prefabs/hutch.lua:619. No recorded scenario runs it. */
 export type InitFX = (inst: unknown, hutch: unknown, data: unknown) => void;
 
-/** hutch_music_light_fx from prefabs/hutch.lua:629. */
+/** hutch_music_light_fx from prefabs/hutch.lua:633. */
 export type hutch_music_light_fx = () => PrefabInstance;
 
 export const HUTCH_CONFIG = {
@@ -157,6 +157,11 @@ export const HUTCH_CONFIG = {
       name: 'idle_loop_open',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 9,
+    },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     lick: {
       name: 'lick',
@@ -215,31 +220,31 @@ export const HUTCH_CONFIG = {
     },
   },
   clipsNotInBank: {
-    empty: ['stategraphs/SGchester.lua:525 devoured.onenter'],
-    jump_loop: ['stategraphs/SGchester.lua:696 main chunk'],
-    jump_pre: ['stategraphs/SGchester.lua:696 main chunk'],
-    jump_pst: ['stategraphs/SGchester.lua:696 main chunk'],
+    empty: ['stategraphs/SGchester.lua:407 devoured.onenter'],
+    jump_loop: ['stategraphs/SGchester.lua:578 main chunk'],
+    jump_pre: ['stategraphs/SGchester.lua:578 main chunk'],
+    jump_pst: ['stategraphs/SGchester.lua:578 main chunk'],
   },
   dynamicClips: [
     {
       expression: 'v',
-      at: 'stategraphs/SGchester.lua:730 main chunk',
+      at: 'stategraphs/SGchester.lua:612 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGchester.lua:730 main chunk',
+      at: 'stategraphs/SGchester.lua:612 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGchester.lua:731 main chunk',
+      at: 'stategraphs/SGchester.lua:613 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGchester.lua:731 main chunk',
+      at: 'stategraphs/SGchester.lua:613 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGchester.lua:748 main chunk',
+      at: 'stategraphs/SGchester.lua:649 main chunk',
     },
   ],
   clipSeconds: {
@@ -263,6 +268,7 @@ export const HUTCH_CONFIG = {
     shock_pst: 0.2,
     corpse: 0.06666666666666667,
     corpse_hit: 0.36666666666666664,
+    knockback: 1.3,
   },
   initialState: 'init',
   initialClip: 'idle_loop',
@@ -270,11 +276,21 @@ export const HUTCH_CONFIG = {
     abyss_drop: ['busy', 'doing', 'nopredict', 'silentmorph'],
     abyss_fall: ['busy', 'falling', 'nointerrupt', 'nomorph', 'nopredict', 'nosleep'],
     close: [],
-    corpse: ['busy', 'dead', 'noattack'],
-    corpse_hit: ['corpse', 'hit'],
-    corpse_idle: ['corpse'],
+    corpse: ['busy', 'dead', 'noattack', 'noknockback'],
+    corpse_hit: ['corpse', 'hit', 'noknockback'],
+    corpse_idle: ['corpse', 'noknockback'],
     death: ['busy'],
-    devoured: ['busy', 'devoured', 'invisible', 'noattack', 'noelectrocute', 'nointerrupt', 'notalking', 'silentmorph'],
+    devoured: [
+      'busy',
+      'devoured',
+      'invisible',
+      'noattack',
+      'noelectrocute',
+      'nointerrupt',
+      'noknockback',
+      'notalking',
+      'silentmorph',
+    ],
     electrocute: ['busy', 'electrocute', 'hit', 'noelectrocute', 'nosleep'],
     electrocute_pst: ['busy', 'electrocute', 'hit', 'noelectrocute'],
     hit: ['busy'],
@@ -285,14 +301,15 @@ export const HUTCH_CONFIG = {
     hop_pst_complete: ['autopredict', 'nomorph', 'nosleep'],
     idle: ['canrotate', 'idle'],
     init: [],
-    knockbacklanded: ['busy', 'jumping', 'knockback', 'noelectrocute', 'nointerrupt', 'nomorph', 'nopredict'],
-    morph: ['busy', 'noelectrocute'],
+    knockback: ['busy', 'jumping', 'knockback', 'noelectrocute', 'nofreeze', 'nosleep'],
+    knockbacklanded: ['busy', 'jumping', 'knockback', 'noelectrocute', 'nofreeze', 'nosleep'],
+    morph: ['busy', 'noelectrocute', 'noknockback'],
     open: ['busy', 'open'],
     open_idle: ['busy', 'open'],
     sink: ['busy', 'drowning', 'nointerrupt', 'nomorph', 'nopredict', 'nosleep'],
     sleep: ['busy', 'sleeping'],
     sleeping: ['busy', 'sleeping'],
-    transition: ['busy', 'noelectrocute'],
+    transition: ['busy', 'noelectrocute', 'noknockback'],
     wake: ['busy', 'waking'],
     walk: ['canrotate', 'moving'],
     walk_start: ['canrotate', 'moving'],
@@ -306,7 +323,8 @@ export const HUTCH_CONFIG = {
     hop_pre: [0],
     hop_pst: [0],
     idle: [7],
-    knockbacklanded: [9, 10],
+    knockback: [12, 14, 32, 35],
+    knockbacklanded: [6],
     morph: [1, 22, 27, 32, 36, 37, 40],
     open: [0],
     open_idle: [3],
@@ -317,7 +335,17 @@ export const HUTCH_CONFIG = {
     walk: [1, 2, 4, 7, 10, 12, 13, 14],
     walk_stop: [1],
   },
-  tags: ['companion', 'character', 'scarytoprey', 'hutch', 'notraptrigger', 'noauradamage', 'devourable', 'NOBLOCK'],
+  tags: [
+    'companion',
+    'character',
+    'scarytoprey',
+    'hutch',
+    'notraptrigger',
+    'noauradamage',
+    'devourable',
+    'NOBLOCK',
+    'nolifedrainable',
+  ],
   shadow: [2, 1.5],
   physics: {
     mass: 75,
@@ -521,7 +549,7 @@ export const HUTCH_CONFIG = {
     dynamicClips: [
       {
         expression: 'anim',
-        at: 'prefabs/hutch.lua:595 OnAnimDirty',
+        at: 'prefabs/hutch.lua:599 OnAnimDirty',
       },
     ],
     stateClips: {

@@ -22,21 +22,27 @@ export type OnLoadPostPass = (inst: ShadowThrallHornsInstance) => void;
 /** DisplayNameFn from prefabs/shadowthrall_horns.lua:115. */
 export type DisplayNameFn = (inst: ShadowThrallHornsInstance) => string | undefined;
 
-/** GetWintersFeastOrnaments from prefabs/shadowthrall_horns.lua:121. No recorded scenario runs it. */
+/** ShouldAvoidAggroFn from prefabs/shadowthrall_horns.lua:121. No recorded scenario runs it. */
+export type ShouldAvoidAggroFn = (target: unknown, inst: unknown) => unknown;
+
+/** OnShroudenSummon from prefabs/shadowthrall_horns.lua:125. No recorded scenario runs it. */
+export type OnShroudenSummon = (inst: unknown, shrouden: unknown, target: unknown) => void;
+
+/** GetWintersFeastOrnaments from prefabs/shadowthrall_horns.lua:151. No recorded scenario runs it. */
 export type GetWintersFeastOrnaments = (
   inst: ShadowThrallHornsInstance,
 ) => { readonly basic: number; readonly special: string } | undefined;
 
-/** CreateFlameFx from prefabs/shadowthrall_horns.lua:130. */
+/** CreateFlameFx from prefabs/shadowthrall_horns.lua:160. */
 export type CreateFlameFx = () => PrefabInstance;
 
-/** CreateFabricFx from prefabs/shadowthrall_horns.lua:154. */
+/** CreateFabricFx from prefabs/shadowthrall_horns.lua:184. */
 export type CreateFabricFx = () => PrefabInstance;
 
-/** OnColourChanged from prefabs/shadowthrall_horns.lua:176. */
+/** OnColourChanged from prefabs/shadowthrall_horns.lua:206. */
 export type OnColourChanged = (inst: ShadowThrallHornsInstance, r: number, g: number, b: number, a: number) => void;
 
-/** fn from prefabs/shadowthrall_horns.lua:184. */
+/** fn from prefabs/shadowthrall_horns.lua:214. */
 export type fn = () => ShadowThrallHornsInstance;
 
 export const SHADOWTHRALL_HORNS_CONFIG = {
@@ -76,10 +82,30 @@ export const SHADOWTHRALL_HORNS_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 20,
     },
+    portal_appear: {
+      name: 'portal_appear',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 15,
+    },
     scrapbook: {
       name: 'scrapbook',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 41,
+    },
+    shrouden_disappear: {
+      name: 'shrouden_disappear',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 24,
+    },
+    shrouden_jump: {
+      name: 'shrouden_jump',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 15,
+    },
+    shrouden_jump_pst: {
+      name: 'shrouden_jump_pst',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 18,
     },
     slap: {
       name: 'slap',
@@ -108,17 +134,17 @@ export const SHADOWTHRALL_HORNS_CONFIG = {
     },
   },
   clipsNotInBank: {
-    sleep_loop: ['stategraphs/SGshadowthrall_horns.lua:808 main chunk'],
-    sleep_pst: ['stategraphs/SGshadowthrall_horns.lua:808 main chunk'],
+    sleep_loop: ['stategraphs/SGshadowthrall_horns.lua:1040 main chunk'],
+    sleep_pst: ['stategraphs/SGshadowthrall_horns.lua:1040 main chunk'],
   },
   dynamicClips: [
     {
       expression: 'v',
-      at: 'stategraphs/SGshadowthrall_horns.lua:808 main chunk',
+      at: 'stategraphs/SGshadowthrall_horns.lua:1040 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGshadowthrall_horns.lua:808 main chunk',
+      at: 'stategraphs/SGshadowthrall_horns.lua:1040 main chunk',
     },
   ],
   clipSeconds: {
@@ -128,7 +154,11 @@ export const SHADOWTHRALL_HORNS_CONFIG = {
     idle: 1.3666666666666667,
     jump: 1.3,
     jump_pst: 0.6666666666666666,
+    portal_appear: 0.5,
     scrapbook: 1.3666666666666667,
+    shrouden_disappear: 0.8,
+    shrouden_jump: 0.5,
+    shrouden_jump_pst: 0.6,
     slap: 2,
     spit: 2.466666666666667,
     ta: 0.1,

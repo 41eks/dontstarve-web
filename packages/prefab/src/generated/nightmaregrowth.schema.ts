@@ -34,22 +34,22 @@ export type OnLoad = (inst: NightmareGrowthInstance, data: EntityPersistData) =>
 /** fn from prefabs/nightmaregrowth.lua:113. */
 export type fn = () => NightmareGrowthInstance;
 
-/** crackfn from prefabs/nightmaregrowth.lua:160. */
+/** crackfn from prefabs/nightmaregrowth.lua:162. */
 export type crackfn = () => NightmareGrowthCrackInstance;
 
-/** spawnnightmaregrowth from prefabs/nightmaregrowth.lua:192. No recorded scenario runs it. */
+/** spawnnightmaregrowth from prefabs/nightmaregrowth.lua:194. No recorded scenario runs it. */
 export type spawnnightmaregrowth = (inst: unknown) => void;
 
-/** SpawnerOnLoad from prefabs/nightmaregrowth.lua:202. No recorded scenario runs it. */
+/** SpawnerOnLoad from prefabs/nightmaregrowth.lua:204. No recorded scenario runs it. */
 export type SpawnerOnLoad = (inst: unknown, data: unknown) => void;
 
-/** spawner_fn from prefabs/nightmaregrowth.lua:207. No recorded scenario runs it. */
+/** spawner_fn from prefabs/nightmaregrowth.lua:209. No recorded scenario runs it. */
 export type spawner_fn = () => NightmareGrowthInstance;
 
-/** retrofit_spawner_fn from prefabs/nightmaregrowth.lua:226. No recorded scenario runs it. */
+/** retrofit_spawner_fn from prefabs/nightmaregrowth.lua:228. No recorded scenario runs it. */
 export type retrofit_spawner_fn = () => NightmareGrowthInstance;
 
-/** retrofit_home_fn from prefabs/nightmaregrowth.lua:243. No recorded scenario runs it. */
+/** retrofit_home_fn from prefabs/nightmaregrowth.lua:245. No recorded scenario runs it. */
 export type retrofit_home_fn = () => NightmareGrowthInstance;
 
 export const NIGHTMAREGROWTH_CONFIG = {

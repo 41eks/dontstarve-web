@@ -349,6 +349,7 @@ export const WALLS_CONFIG = {
       buildSound: 'dontstarve/common/place_structure_straw',
       skins: {
         wall_hay_corn: 'dynamic/wall_hay_corn.zip',
+        wall_hay_hallowed: 'dynamic/wall_hay_hallowed.zip',
       },
     },
     wall_ruins: {
@@ -642,9 +643,11 @@ export const WALLS_CONFIG = {
       buildSound: 'dontstarve/common/place_structure_straw',
       skins: {
         wall_hay_cornitem: 'dynamic/wall_hay_corn.zip',
+        wall_hay_halloweditem: 'dynamic/wall_hay_hallowed.zip',
       },
       linkedSkins: {
         wall_hay_cornitem: 'wall_hay_corn',
+        wall_hay_halloweditem: 'wall_hay_hallowed',
       },
     },
     wall_ruins_item: {

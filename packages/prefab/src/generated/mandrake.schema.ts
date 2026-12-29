@@ -148,6 +148,11 @@ export const MANDRAKE_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 26,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     object: {
       name: 'object',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],

@@ -113,7 +113,7 @@ local component_methods = {
     savedrotation = {}, furnituredecor = {}, -- furniture_decor_items.lua: onputonfurniture is a field write.
     health = { "SetMaxHealth", "SetInvincible", "Kill", "StartRegen", "SetPercent", "SetCurrentHealth", "SetAbsorptionAmountFromPlayer", "SetMinHealth", "StopRegen" }, damagetyperesist = { "AddResist" }, planarentity = {}, gestaltcapturable = { "SetLevel", "SetIsPlanar", "SetOnCapturedFn", "SetEnabled" }, -- lunar_grazer.lua.
     playerprox = { "SetDist", "SetOnPlayerNear", "SetOnPlayerFar", "SetPlayerAliveMode" },
-    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound", "SetRange", "SetAttackPeriod", "StartAttack", "TryAttack", "DoAttack" },
+    combat = { "SetOnHit", "SetDefaultDamage", "SetRetargetFunction", "SetKeepTargetFunction", "SetTarget", "ShareTarget", "SetHurtSound", "SetRange", "SetAttackPeriod", "StartAttack", "TryAttack", "DoAttack", "SetHitArc" },
     teleporter = { "SetEnabled" },
     pickable = { "SetUp", "Pick", "Regen", "Pause", "Resume", "WatchWorldState", "StopWatchingWorldState" },
     witherable = {},
@@ -121,7 +121,7 @@ local component_methods = {
     simplemagicgrower = { "SetLastStage" },
     waxable = { "SetWaxfn", "SetNeedsSpray" },
     -- sewing_mannequin.lua: configured by field writes, except trader's accept test.
-    talker = {},
+    talker = {}, wintertreegiftable = {}, stalkerinspectable = { "SetNameOverride" }, -- player_common.lua; nightmarelight.lua.
     stageactor = {},
     inventory = { "DropEverything" },
     trader = { "SetAbleToAcceptTest", "SetAcceptTest", "Enable", "Disable" },
@@ -132,13 +132,13 @@ local component_methods = {
     finiteuses = { "SetMaxUses", "SetUses", "SetOnFinished", "SetConsumption", "SetModifyUseConsumption", "Use" },
     tool = { "SetAction", "EnableToughWork" },
     shadowlevel = { "SetDefaultLevel" },
-    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink", "IsHeld", "RemoveFromOwner" },
+    inventoryitem = { "ChangeImageName", "SetSinks", "InheritMoisture", "SetOnPutInInventoryFn", "SetOnDroppedFn", "TryToSink", "IsHeld", "RemoveFromOwner", "SetLanded" },
     equippable = { "SetOnEquip", "SetOnUnequip" },
-    floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat", "SetSwapData" },
+    floater = { "SetSize", "SetVerticalOffset", "SetScale", "SetBankSwapOnFloat", "SetSwapData", "SetIsObstacle", "OnLandedServer", "OnNoLongerLandedServer" }, acidlevel = { "SetIgnoreAcidRainTicks", "SetPercent", "SetOnStopIsAcidRainingFn", "SetOnStopIsRainingFn", "SetOverrideAcidRainTickFn" },
     bloomer = {},
     -- rabbithouse.lua: Configure and CancelSpawning, then worldsettingsutil.lua's external timer fields and
     -- worldsettingstimer:AddTimer.
-    spawner = { "Configure", "CancelSpawning" },
+    spawner = { "Configure", "CancelSpawning", "SetOnKilledFn" },
     worldsettingstimer = { "AddTimer", "StartTimer" },
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen", "SetSpawnedFn" },
@@ -176,7 +176,7 @@ local component_methods = {
     herdmember = { "Enable", "SetHerdPrefab" },
     uniqueid = {},
     beefalometrics = {},
-    drownable = {}, homeseeker = {}, explosiveresist = {}, moisture = { "DoDelta" }, damagetracker = {}, groundpounder = { "UseRingMode" }, grouptargeter = {}, healthtrigger = { "AddTrigger" }, rampingspawner = {}, stuckdetection = { "SetTimeToStuck" }, stunnable = {}, commander = { "SetTrackingDistance" }, epicscare = { "SetRange" }, entitytracker = { "TrackEntity", "ForgetEntity" },
+    drownable = { "CheckDrownable" }, homeseeker = {}, explosiveresist = {}, moisture = { "DoDelta" }, damagetracker = {}, groundpounder = { "UseRingMode" }, grouptargeter = {}, healthtrigger = { "AddTrigger" }, rampingspawner = {}, stuckdetection = { "SetTimeToStuck" }, stunnable = {}, commander = { "SetTrackingDistance" }, epicscare = { "SetRange" }, entitytracker = { "TrackEntity", "ForgetEntity" },
     skinner_beefalo = { "ClearAllClothing" },
     named = { "SetName" },
     writeable = { "SetDefaultWriteable", "SetAutomaticDescriptionEnabled", "SetWriteableDistance", "SetOnWrittenFn", "SetOnWritingEndedFn" },
@@ -362,7 +362,7 @@ create_entity = function()
     methods.HasTag = function(_, tag)
         record(entity, "inst", "call", "HasTag", tag)
         return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
-    end methods.HasOneOfTags = methods.HasAnyTag -- entityscript.lua:594.
+    end methods.HasOneOfTags = methods.HasAnyTag methods.HasAllTags = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if not tags[tag] then return false end end return true end -- entityscript.lua:594.
     methods.AddComponent = function(self, name)
         for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) if scenario.componentUpdates then api_component_updates(self, entity, components, name) elseif name == "amphibiouscreature" or name == "embarker" or name == "updatelooper" or name == "complexprojectile" then local fields = entity_fields[self] fields.replica = fields.replica or {} fields.StartUpdatingComponent = function(_, component) record(entity, "inst", "call", "StartUpdatingComponent", name) if name == "updatelooper" or name == "complexprojectile" then updating[#updating + 1] = component end end fields.StopUpdatingComponent = function(_, component) record(entity, "inst", "call", "StopUpdatingComponent", name) for i = #updating, 1, -1 do if updating[i] == component then table.remove(updating, i) end end end end local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = component_methods[name] if scenario.componentMethods and scenario.componentMethods[name] then names = { table.unpack(names or {}) } for _, method in ipairs(scenario.componentMethods[name]) do names[#names + 1] = method end end assert(names or api_on_missing, "unsupported component: " .. name) names = names or {} -- componentMethods: a profile's further components and recorded component methods.
         record(entity, "inst", "call", "AddComponent", name)
@@ -586,7 +586,7 @@ create_entity = function()
                 record(entity, target, "call", "Ignite")
                 burning = true
             end
-            component_calls.IsBurning = function() return burning end if scenario.burnFxChild then component_calls.fxchildren = { { Transform = { SetPosition = function(_, ...) record(entity, target .. ".fxchildren", "call", "SetPosition", ...) end } } } end -- burnFxChild: the fire SpawnFX made, which prefabskin.lua campfire_init_fn moves.
+            component_calls.IsBurning = function() return burning end if scenario.burnFxData then local fxdata = {} component_calls.fxdata = fxdata component_calls.AddBurnFX = function(_, prefab, offset, ...) record(entity, target, "call", "AddBurnFX", prefab, offset, ...) local index = #fxdata + 1 fxdata[index] = proxy(entity, target .. ".fxdata" .. index, { prefab = prefab, x = offset.x, y = offset.y, z = offset.z }, {}) end end -- burnFxData: burnable.lua's list of registered fires, whose offsets prefabskin.lua campfire_init_fn rewrites before FixFX.
             component_calls.GetLargestLightRadius = function() return light_radius end
         elseif name == "fueled" then
             -- components/fueled.lua: the section queries follow the recorded fuel level; no callback runs by itself.
@@ -751,7 +751,7 @@ create_entity = function()
     end
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
-        sg_methods.HasStateTag = function() return false end
+        sg_methods.HasStateTag = function() return false end sg_methods.HasAnyStateTag = sg_methods.HasStateTag
         fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
@@ -837,7 +837,7 @@ local api = {
                     entity = {
                         IsVisible = function() return not state.hidden end,
                         GetParent = function() return state.parented and {} or nil end,
-                    },
+                    }, isplayer = table.concat(state.tags or {}, " "):find("%f[%w_]player%f[^%w_]") ~= nil,
                 }, { Remove = function() record(id, "inst", "call", "Remove") end, GetPhysicsRadius = function(_, default) return state.physicsRadius or default end, DoTaskInTime = function(_, time, callback) record(id, "inst", "call", "DoTaskInTime", time, callback) end, IsValid = function() return true end, IsInLimbo = function() return state.inlimbo == true end, GetWetMultiplier = function() return 1 end, GetDistanceSqToPoint = function(_, x, _, z) local px, _, pz = table.unpack(state.position or { 0, 0, 0 }) return (px - x) * (px - x) + (pz - z) * (pz - z) end, HasTag = function(_, tag) if tag == "INLIMBO" then return state.inlimbo == true end for _, own in ipairs(state.tags or {}) do if own == tag then return true end end return false end, PushEvent = function(_, name, data) record(id, "inst", "call", "PushEvent", name, data) end }) for name, component in pairs(declared) do entities[i].components[name] = component end
                 end
             end
@@ -915,8 +915,8 @@ local api = {
     end,
     -- TheWorld.Map: the scenario's answers about the ground under a point.
     worldComponents = function(components) for name, value in pairs(components or {}) do if type(value) == "table" and type(value[1]) == "string" then components[name] = recorded_methods(0, "TheWorld.components." .. name, value) for method, answer in pairs(scenario.worldReturns or {}) do local call = components[name][method] if call ~= nil then components[name][method] = function(...) call(...) if world_answers[method] ~= nil then return world_answers[method] end if answer == "self" then return recorded_inst end return answer end end end end end return components end, map = {
-        IsAboveGroundAtPoint = function() return scenario.ground == "above" end, GetEntitiesOnTileAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "GetEntitiesOnTileAtPoint", x, y, z) local entities = {} for i = 1, scenario.tilePlants or 0 do entities[i] = { HasTag = function(_, tag) return tag == "farm_plant" end } end return entities end, -- tilePlants: how many farm_plant entities share the tile (farm_plants.lua OvercrowdingStressTest).
-        IsVisualGroundAtPoint = function() return scenario.ground ~= nil end, IsPassableAtPoint = function() return scenario.ground ~= nil end, IsPointNearHole = function(_, pt) if scenario.holes == nil then return false end record(0, "TheWorld.Map", "call", "IsPointNearHole", pt) return table.remove(scenario.holes, 1) == true end, GetPlatformAtPoint = function() return nil end, IsWagPunkArenaBarrierUp = function() return false end, IsPointInVaultRoom = function() return false end, GetTileAtPoint = function() if scenario.tile then environment.WORLD_TILES[scenario.tile] = environment.GROUND[scenario.tile] end return environment.WORLD_TILES[scenario.tile or "INVALID"] end, CanTillSoilAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "CanTillSoilAtPoint", x, y, z) return scenario.canTill == true end, CollapseSoilAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "CollapseSoilAtPoint", x, y, z) end, -- FindValidPositionByFan tests (spiderden.lua SpawnQueen). holes: IsPointNearHole's answers, in order, then false.
+        IsPointInVirtualRoomSet = function() return false end, IsPointInAnyVault = function() return false end, CanPointHaveAcidRain = function() return scenario.noAcidRain ~= true end, IsAboveGroundAtPoint = function() return scenario.ground == "above" end, GetEntitiesOnTileAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "GetEntitiesOnTileAtPoint", x, y, z) local entities = {} for i = 1, scenario.tilePlants or 0 do entities[i] = { HasTag = function(_, tag) return tag == "farm_plant" end } end return entities end, -- tilePlants: how many farm_plant entities share the tile (farm_plants.lua OvercrowdingStressTest).
+        IsVisualGroundAtPoint = function() return scenario.ground ~= nil end, IsPassableAtPoint = function() return scenario.ground ~= nil end, IsPointNearHole = function(_, pt) if scenario.holes == nil then return false end record(0, "TheWorld.Map", "call", "IsPointNearHole", pt) return table.remove(scenario.holes, 1) == true end, GetPlatformAtPoint = function() return nil end, IsWagPunkArenaBarrierUp = function() return false end, GetVirtualRoomSetHashes = function() return {} end, IsPointInVaultRoom = function() return false end, GetTileAtPoint = function() if scenario.tile then environment.WORLD_TILES[scenario.tile] = environment.GROUND[scenario.tile] end return environment.WORLD_TILES[scenario.tile or "INVALID"] end, CanTillSoilAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "CanTillSoilAtPoint", x, y, z) return scenario.canTill == true end, CollapseSoilAtPoint = function(_, x, y, z) record(0, "TheWorld.Map", "call", "CollapseSoilAtPoint", x, y, z) end, -- FindValidPositionByFan tests (spiderden.lua SpawnQueen). holes: IsPointNearHole's answers, in order, then false.
     },
     wall = function(name)
         return function(_, x, y, z) record(0, "Pathfinder", "call", name, x, y, z) end

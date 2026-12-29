@@ -74,7 +74,7 @@ export const SEWING_MANNEQUIN_CONFIG = {
   idleAnimation: 'idle',
   facings: 4,
   hiddenLayers: ['ARM_carry', 'LANTERN_OVERLAY'],
-  tags: ['structure', 'equipmentmodel', 'rotatableobject', 'stageactor'],
+  tags: ['structure', 'equipmentmodel', 'canwearhat', 'rotatableobject', 'stageactor'],
   deployRadius: 0.75,
   dynamicShadow: {
     width: 1.3,

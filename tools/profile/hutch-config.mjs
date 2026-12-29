@@ -200,7 +200,7 @@ const profile = {
       advance(2),
     ]),
     replay('replay-electrocute', 94, [event('electrocute', {}), advance(25), advance(7), done(), advance(2)]),
-    replay('replay-knockback', 95, [event('knockback'), advance(13)]),
+    replay('replay-knockback', 95, [event('knockback'), advance(40), done(), advance(2)]),
     replay('replay-death', 96, [event('death', { cause: 'unknown' }), advance(22), done(), advance(2)], batteries),
   ],
   replayAnimationSeconds: () => clipSeconds(bankClips(archive, 'hutch'), 'hutch'),

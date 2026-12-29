@@ -75,7 +75,14 @@ const signatures = snapshot =>
     staticContracts: prefabContract(instance),
     registrations: [],
     localContracts: {
-      OnUpdate: { parameters: [instance, 'number', 'number', 'number', 'number'], returnType: 'void' },
+      OnUpdateServer: {
+        parameters: [instance, 'number', 'number', 'number', 'number', 'readonly string[]'],
+        returnType: 'void',
+      },
+      OnUpdateClient: {
+        parameters: [instance, 'number', 'number', 'number', 'number', 'readonly string[]'],
+        returnType: 'void',
+      },
       OnStartFade: { parameters: [instance], returnType: 'void' },
       OnAnimOver: { parameters: [instance], returnType: 'void' },
       OnInit: { parameters: [instance, 'number'], returnType: 'void' },

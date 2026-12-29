@@ -98,6 +98,11 @@ export const GLOMMER_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 72,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     place: {
       name: 'place',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -145,18 +150,18 @@ export const GLOMMER_CONFIG = {
     },
   },
   clipsNotInBank: {
-    atk: ['stategraphs/SGglommer.lua:217 main chunk'],
-    idle: ['stategraphs/SGglommer.lua:216 main chunk'],
+    atk: ['stategraphs/SGglommer.lua:214 main chunk'],
+    idle: ['stategraphs/SGglommer.lua:213 main chunk'],
   },
   dynamicClips: [
     {
       expression:
         'anims ~= nil and anims.death or (fns and fns.deathanimfn and fns.deathanimfn(inst, data)) or "death"',
-      at: 'stategraphs/SGglommer.lua:217 main chunk',
+      at: 'stategraphs/SGglommer.lua:214 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGglommer.lua:266 main chunk',
+      at: 'stategraphs/SGglommer.lua:264 main chunk',
     },
   ],
   clipSeconds: {
@@ -172,6 +177,7 @@ export const GLOMMER_CONFIG = {
     idle_loop: 1.6,
     interact_active: 2.4,
     interact_passive: 2.4,
+    knockback: 1.3,
     place: 1.1666666666666667,
     shock_loop: 0.2,
     shock_pst: 0.3,

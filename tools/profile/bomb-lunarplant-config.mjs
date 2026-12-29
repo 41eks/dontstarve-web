@@ -27,7 +27,7 @@ const thrown = {
   seed: 42,
   engineObjects,
   componentMethods,
-  sourceComponents: ['complexprojectile', 'explosive', 'planardamage'],
+  sourceComponents: ['complexprojectile', 'damagetypebonus', 'explosive', 'planardamage'],
   instanceMethods: ['ForceFacePoint'],
   taskHandles: true,
   removeInvalidates: true,
@@ -45,7 +45,11 @@ const victim = target => ({
 const profile = {
   file: 'prefabs/bomb_lunarplant.lua',
   // explosive.lua's camera flash walks AllPlayers; no player is near enough to see it.
-  stubs: { 'bomb_lunarplant/engine': 'AllPlayers = {}' },
+  // sourcemodifierlist.lua asks whether a bonus's source is an entity: here it is always the bomb itself.
+  stubs: {
+    'bomb_lunarplant/engine':
+      'AllPlayers = {} EntityScript = { is_instance = function(source) return source.entity ~= nil end }',
+  },
   scenarios: [
     { name: 'client', master: false, seed: 42, engineObjects, componentMethods },
     { name: 'master', master: true, seed: 42, skins: true, equip: {}, tuning, engineObjects, componentMethods },

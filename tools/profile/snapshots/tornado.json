@@ -9,43 +9,43 @@
     },
     {
       "path": "behaviours/leash.lua",
-      "sha256": "44feb2ac2850e9ada7b064961a63737ab1fa9f114250e800e4ebc36cb8958b36"
+      "sha256": "b3cb724835954e30ca8df4fca011bd267481a7bfaffe8afbd3ce1627848cc614"
     },
     {
       "path": "behaviours/wander.lua",
-      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "brains/tornadobrain.lua",
-      "sha256": "7586339536ad445b2a3de91323a86c1342ff906d197d1af8748c6b5630ca56db"
+      "sha256": "ad37baebc7db73ad120574f390fa1f6f7b78c4f0d01a4723c83c77849d44db99"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/knownlocations.lua",
-      "sha256": "65f32079ec7795253ae55f89780999de087ba48b8fd105fa53865d822b0aa407"
+      "sha256": "c961fe110f9d3375428225f7f2b907ce3f469ddcfdbae887846775b53282f1dc"
     },
     {
       "path": "components/raindome.lua",
@@ -57,15 +57,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -77,11 +77,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -93,35 +93,35 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "mathutil.lua",
-      "sha256": "7e2555d46df9f643167848edb2662d95e9e28ed2c6a038b9ca89ebe303314b92"
+      "sha256": "2b49f39aa117f4554d1816eb175500e998d02eb1cf109c47de2261d2e6b285ab"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/staff_tornado.lua",
-      "sha256": "7bd1d83691f921877acb93a44ddf09e7d6fdfc8ce7294e1cc66d0d14172c69d9"
+      "sha256": "da8333ed7de66fa10f5bec6ddf04c55389907dbe3f94f1fba252da93c9761a7e"
     },
     {
       "path": "prefabs/trap_fumarole_util.lua",
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
-    },
-    {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -129,35 +129,35 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "scheduler.lua",
-      "sha256": "09d88669c3454ad2e711afe116fc1fa744fd045322c0e07fc3feccbd2abac723"
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGtornado.lua",
-      "sha256": "9dccf89813e2f422b6a9fc5724a8acb5daaf2f540f61e77d24d7036e2ae56b1d"
+      "sha256": "42a1c49c83c19340633f783b9a760b3e585e6c162a761c7187acf37ad1f8f670"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -165,15 +165,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -181,7 +181,7 @@
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -2631,7 +2631,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2644,7 +2644,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2657,7 +2657,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2670,7 +2670,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2683,7 +2683,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2696,7 +2696,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2711,7 +2711,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2724,7 +2724,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2737,7 +2737,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -2916,7 +2916,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2929,7 +2929,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2942,7 +2942,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2955,7 +2955,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2968,7 +2968,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2981,7 +2981,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2996,7 +2996,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -3009,7 +3009,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -3022,7 +3022,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -3413,7 +3413,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -3426,7 +3426,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -3439,7 +3439,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -3452,7 +3452,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -3465,7 +3465,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -3478,7 +3478,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -3493,7 +3493,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -3506,7 +3506,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -3519,7 +3519,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -4033,7 +4033,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -4046,7 +4046,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -4059,7 +4059,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -4072,7 +4072,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -4085,7 +4085,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -4098,7 +4098,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -4113,7 +4113,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -4126,7 +4126,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -4139,7 +4139,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -4715,9 +4715,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -4728,34 +4728,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -4821,8 +4821,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -4960,34 +4960,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -5085,7 +5085,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -5151,7 +5151,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -29828,12 +29828,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -30038,7 +30038,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -30051,7 +30051,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -30064,7 +30064,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -30077,7 +30077,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -30090,7 +30090,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -30103,7 +30103,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -30118,7 +30118,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -30131,7 +30131,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -30144,7 +30144,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -30682,9 +30682,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -30695,34 +30695,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -30788,8 +30788,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -30926,34 +30926,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -31021,7 +31021,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -31087,7 +31087,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -41003,12 +41003,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -41227,7 +41227,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -41240,7 +41240,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -41253,7 +41253,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -41266,7 +41266,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -41279,7 +41279,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -41292,7 +41292,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -41307,7 +41307,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -41320,7 +41320,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -41333,7 +41333,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -41862,9 +41862,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -41875,34 +41875,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -41925,8 +41925,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -42063,34 +42063,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -42158,7 +42158,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -42224,7 +42224,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -48547,12 +48547,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -48793,7 +48793,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -48806,7 +48806,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -48819,7 +48819,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -48832,7 +48832,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -48845,7 +48845,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -48858,7 +48858,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -48873,7 +48873,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -48886,7 +48886,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -48899,7 +48899,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -49115,8 +49115,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -49127,24 +49127,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -49167,8 +49167,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -49306,34 +49306,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -49409,7 +49409,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -50421,12 +50421,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -50653,7 +50653,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -50666,7 +50666,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -50679,7 +50679,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -50692,7 +50692,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -50705,7 +50705,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -50718,7 +50718,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -50733,7 +50733,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -50746,7 +50746,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -50759,7 +50759,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -50975,10 +50975,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1522
+              1174,
+              1312,
+              1511,
+              1555
             ],
             "executedLines": [
               63,
@@ -50989,32 +50989,32 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
-              1524,
-              1526,
-              1527,
-              1528,
-              1529
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
+              1514,
+              1518,
+              1557,
+              1559,
+              1560,
+              1561,
+              1562
             ],
             "file": "entityscript.lua"
           },
@@ -51052,8 +51052,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -51173,24 +51173,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -51229,7 +51229,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -51390,7 +51390,7 @@
                 "nexttick": 150,
                 "onfinish": {
                   "endColumn": 3,
-                  "endLine": 1485,
+                  "endLine": 1518,
                   "file": "entityscript.lua",
                   "kind": "callback",
                   "name": "task_finish",
@@ -51400,7 +51400,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1478
+                  "startLine": 1511
                 },
                 "period": 2
               }
@@ -51521,7 +51521,7 @@
                 "nexttick": 130,
                 "onfinish": {
                   "endColumn": 3,
-                  "endLine": 1485,
+                  "endLine": 1518,
                   "file": "entityscript.lua",
                   "kind": "callback",
                   "name": "task_finish",
@@ -51531,7 +51531,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1478
+                  "startLine": 1511
                 },
                 "period": 1
               }
@@ -51731,12 +51731,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -52304,7 +52304,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -52317,7 +52317,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -52330,7 +52330,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -52343,7 +52343,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -52356,7 +52356,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -52369,7 +52369,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -52384,7 +52384,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -52397,7 +52397,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -52410,7 +52410,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -52626,8 +52626,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -52638,24 +52638,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -52678,8 +52678,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -52816,34 +52816,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -52925,7 +52925,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -53000,6 +53000,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -53388,6 +53394,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -53601,6 +53613,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -54138,6 +54156,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -54305,6 +54329,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -54652,12 +54682,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -55223,7 +55253,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -55236,7 +55266,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -55249,7 +55279,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -55262,7 +55292,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -55275,7 +55305,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -55288,7 +55318,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -55303,7 +55333,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -55316,7 +55346,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -55329,7 +55359,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -55545,8 +55575,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -55557,23 +55587,23 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -55589,8 +55619,8 @@
               401,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -55681,24 +55711,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -55767,7 +55797,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -55842,6 +55872,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -56141,6 +56177,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -56286,6 +56328,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -56430,6 +56478,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -56644,6 +56698,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -57076,12 +57136,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -57646,7 +57706,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -57659,7 +57719,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -57672,7 +57732,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -57685,7 +57745,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -57698,7 +57758,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -57711,7 +57771,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -57726,7 +57786,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -57739,7 +57799,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -57752,7 +57812,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -57968,8 +58028,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -57980,23 +58040,23 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -58012,8 +58072,8 @@
               401,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -58104,24 +58164,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -58188,7 +58248,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -58263,6 +58323,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -58562,6 +58628,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -58707,6 +58779,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -58851,6 +58929,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -59043,6 +59127,12 @@
                   "startLine": 80,
                   "endLine": 80
                 },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
                 "HasAnyTag": {
                   "kind": "engineFunction",
                   "file": "replay-world.lua",
@@ -59187,6 +59277,12 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasAnyTag": {
                   "kind": "engineFunction",
@@ -59619,12 +59715,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -60177,7 +60273,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -60190,7 +60286,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -60203,7 +60299,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -60216,7 +60312,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -60229,7 +60325,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -60242,7 +60338,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -60257,7 +60353,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -60270,7 +60366,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -60283,7 +60379,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -60499,8 +60595,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -60511,23 +60607,23 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -60543,8 +60639,8 @@
               401,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -60635,24 +60731,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -60712,7 +60808,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -61420,12 +61516,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",
@@ -61675,7 +61771,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -61688,7 +61784,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -61701,7 +61797,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -61714,7 +61810,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -61727,7 +61823,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -61740,7 +61836,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -61755,7 +61851,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -61768,7 +61864,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -61781,7 +61877,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -61997,8 +62093,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -62009,24 +62105,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -62049,8 +62145,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -62188,34 +62284,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -62304,7 +62400,7 @@
             "name": "empty",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -63420,12 +63516,12 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "mathutil.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/staff_tornado.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "scheduler.lua",

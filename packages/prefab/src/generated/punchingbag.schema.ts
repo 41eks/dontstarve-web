@@ -58,13 +58,13 @@ export type on_load = (inst: PunchingBagInstance, data: EntityPersistData) => vo
 /** basefn from prefabs/punchingbag.lua:160. */
 export type basefn = (build: string | undefined, tags: string[] | undefined) => PunchingBagInstance;
 
-/** defaultfn from prefabs/punchingbag.lua:269. */
+/** defaultfn from prefabs/punchingbag.lua:270. */
 export type defaultfn = () => PunchingBagInstance;
 
-/** lunarfn from prefabs/punchingbag.lua:275. No recorded scenario runs it. */
+/** lunarfn from prefabs/punchingbag.lua:276. No recorded scenario runs it. */
 export type lunarfn = () => PunchingBagInstance;
 
-/** shadowfn from prefabs/punchingbag.lua:291. No recorded scenario runs it. */
+/** shadowfn from prefabs/punchingbag.lua:292. No recorded scenario runs it. */
 export type shadowfn = () => PunchingBagInstance;
 
 export const PUNCHINGBAG_CONFIG = {
@@ -115,7 +115,7 @@ export const PUNCHINGBAG_CONFIG = {
     clip: 'placer',
     loop: true,
   },
-  tags: ['blocker', 'structure', 'equipmentmodel', 'wooden'],
+  tags: ['blocker', 'structure', 'equipmentmodel', 'canwearhat', 'wooden'],
   deployRadius: 1,
   physics: {
     mass: 0,

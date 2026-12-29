@@ -92,7 +92,7 @@ export const BEEHIVE_CONFIG = {
     height: 2,
   },
   minimapIcon: 'beehive.png',
-  tags: ['blocker', 'structure', 'lifedrainable', 'beaverchewable', 'hive', 'beehive', 'SnowCovered'],
+  tags: ['blocker', 'structure', 'beaverchewable', 'hive', 'beehive', 'SnowCovered'],
   components: [
     'health',
     'childspawner',

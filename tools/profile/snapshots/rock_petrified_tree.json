@@ -9,19 +9,19 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -37,19 +37,23 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/rocks.lua",
-      "sha256": "d5bb56015b249398dc60d242bfe3d935312118810e8d705526405e81c84ad868"
+      "sha256": "44e0cb5a1f8feb84c47c0d5e57560d92ec6cba4cab4e5b5956d741d64ac44ed1"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -57,11 +61,11 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "techtree.lua",
@@ -69,15 +73,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -1231,7 +1235,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -1242,7 +1246,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -1255,7 +1259,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -1268,7 +1272,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -1283,7 +1287,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -1297,7 +1301,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -1391,7 +1395,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -1404,7 +1408,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -1417,7 +1421,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -2041,7 +2045,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -2052,7 +2056,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -2065,7 +2069,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -2078,7 +2082,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -2093,7 +2097,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -2107,7 +2111,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -2201,7 +2205,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -2214,7 +2218,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -2227,7 +2231,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -2413,7 +2417,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -2426,7 +2430,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -2439,7 +2443,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -2448,7 +2452,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -2457,7 +2461,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -2465,7 +2469,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -2474,7 +2478,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -2482,7 +2486,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -2490,7 +2494,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -2505,7 +2509,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -2518,7 +2522,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -2531,7 +2535,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -2544,7 +2548,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -2557,23 +2561,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -2581,7 +2583,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -3368,7 +3370,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -3379,7 +3381,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -3392,7 +3394,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -3405,7 +3407,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -3420,7 +3422,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -3434,7 +3436,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -3528,7 +3530,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -3541,7 +3543,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -3554,7 +3556,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -3740,7 +3742,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -3753,7 +3755,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -3766,7 +3768,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -3775,7 +3777,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -3784,7 +3786,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -3792,7 +3794,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -3801,7 +3803,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -3809,7 +3811,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -3817,7 +3819,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -3832,7 +3834,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -3845,7 +3847,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -3858,7 +3860,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -3871,7 +3873,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -3884,23 +3886,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -3908,7 +3908,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -4989,7 +4989,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -5000,7 +5000,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -5013,7 +5013,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -5026,7 +5026,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -5041,7 +5041,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -5055,7 +5055,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -5149,7 +5149,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -5162,7 +5162,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -5175,7 +5175,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -5361,7 +5361,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -5374,7 +5374,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -5387,7 +5387,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -5396,7 +5396,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -5405,7 +5405,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -5413,7 +5413,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -5422,7 +5422,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -5430,7 +5430,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -5438,7 +5438,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -5453,7 +5453,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -5466,7 +5466,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -5479,7 +5479,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -5492,7 +5492,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -5505,23 +5505,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -5529,7 +5527,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -6403,7 +6401,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 651
+            "line": 659
           },
           "target": "inst"
         },
@@ -6414,7 +6412,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 652
+            "line": 660
           },
           "target": "entity"
         },
@@ -6427,7 +6425,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 653
+            "line": 661
           },
           "target": "Physics"
         },
@@ -6440,7 +6438,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 654
+            "line": 662
           },
           "target": "Physics"
         },
@@ -6455,7 +6453,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 655
+            "line": 663
           },
           "target": "Physics"
         },
@@ -6469,7 +6467,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 660
+            "line": 668
           },
           "target": "Physics"
         },
@@ -6563,7 +6561,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -6576,7 +6574,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -6589,7 +6587,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -6775,7 +6773,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -6788,7 +6786,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -6801,7 +6799,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -6810,7 +6808,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -6819,7 +6817,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -6827,7 +6825,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -6836,7 +6834,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -6844,7 +6842,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -6852,7 +6850,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -6867,7 +6865,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -6880,7 +6878,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -6893,7 +6891,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -6906,7 +6904,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -6919,23 +6917,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -6943,7 +6939,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },

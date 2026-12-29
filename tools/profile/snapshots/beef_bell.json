@@ -9,19 +9,19 @@
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "components/floater.lua",
-      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+      "sha256": "8261aaf625715dfdae78cb8fd9a34fbddd1d270a7bed34303250c94bbb49391c"
     },
     {
       "path": "components/leader.lua",
-      "sha256": "6698db56b5019a5b0bf078f279a6f58e48f29606d29440c2a29871b555f684ad"
+      "sha256": "761f7c36465824a99f2e7bee2135f833db7fb0b82f7390a5b30686b5c713797a"
     },
     {
       "path": "components/migrationpetowner.lua",
@@ -33,11 +33,11 @@
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -53,23 +53,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/beef_bell.lua",
-      "sha256": "dc290ffb84b7cbf1bf89da5497b2a855e975a82c0f96cca2b55bd8932c678269"
+      "sha256": "53687acd7606660bcd469417ce35eaf8a37fca82083689beaa2b89f91a310814"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -77,15 +81,15 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "techtree.lua",
@@ -93,11 +97,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
+    },
+    {
+      "path": "util/pool.lua",
+      "sha256": "72c5b632890acef45189433bf9fb5e972351946326b86523b17a59f5c9657639"
     },
     {
       "path": "util/sourcemodifierlist.lua",
@@ -105,7 +113,7 @@
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -377,7 +385,7 @@
         "data"
       ],
       "startLine": 307,
-      "endLine": 368,
+      "endLine": 369,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -387,8 +395,8 @@
       "file": "prefabs/beef_bell.lua",
       "name": "RegularFn",
       "parameters": [],
-      "startLine": 372,
-      "endLine": 378,
+      "startLine": 373,
+      "endLine": 379,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -396,7 +404,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 428
+          "line": 429
         }
       ]
     },
@@ -407,8 +415,8 @@
         "inst",
         "data"
       ],
-      "startLine": 380,
-      "endLine": 397,
+      "startLine": 381,
+      "endLine": 398,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -418,8 +426,8 @@
       "file": "prefabs/beef_bell.lua",
       "name": "ShadowFn",
       "parameters": [],
-      "startLine": 399,
-      "endLine": 423,
+      "startLine": 400,
+      "endLine": 424,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -427,7 +435,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 429
+          "line": 430
         }
       ]
     }
@@ -512,22 +520,22 @@
       "kind": "branch",
       "clause": "if",
       "within": "CommonFn",
-      "startLine": 327,
-      "endLine": 328,
+      "startLine": 328,
+      "endLine": 329,
       "text": "if data.common_postinit ~= nil then"
     },
     {
       "kind": "function",
       "name": "ShadowCommonPostInit",
-      "startLine": 380,
-      "endLine": 397,
+      "startLine": 381,
+      "endLine": 398,
       "text": "local function ShadowCommonPostInit(inst, data)"
     },
     {
       "kind": "function",
       "name": "ShadowFn",
-      "startLine": 399,
-      "endLine": 423,
+      "startLine": 400,
+      "endLine": 424,
       "text": "local function ShadowFn()"
     }
   ],
@@ -623,7 +631,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -636,7 +644,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -649,7 +657,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -662,7 +670,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -675,7 +683,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -688,7 +696,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -703,7 +711,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -716,7 +724,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -769,7 +777,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -782,7 +790,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -795,7 +803,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -812,7 +820,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -825,7 +849,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -838,7 +862,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -851,7 +875,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -862,7 +886,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         }
@@ -945,7 +969,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -958,7 +982,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -971,7 +995,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -984,7 +1008,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -997,7 +1021,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -1010,7 +1034,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -1025,7 +1049,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -1038,7 +1062,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1091,7 +1115,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -1104,7 +1128,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -1117,7 +1141,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -1134,7 +1158,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -1147,7 +1187,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -1160,7 +1200,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -1173,7 +1213,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -1184,7 +1224,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -1192,14 +1232,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -1207,7 +1247,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -1232,7 +1272,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -1256,7 +1296,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -1280,7 +1320,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -1304,7 +1344,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -1328,7 +1368,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -1353,7 +1393,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -1366,7 +1406,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -1379,7 +1419,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -1404,7 +1444,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -1417,7 +1457,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -1496,7 +1536,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -1586,7 +1626,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -1611,7 +1651,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -1636,7 +1676,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -1661,7 +1701,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         }
@@ -1805,7 +1845,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -1818,7 +1858,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -1831,7 +1871,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -1844,7 +1884,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -1857,7 +1897,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -1870,7 +1910,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -1885,7 +1925,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -1898,7 +1938,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1951,7 +1991,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -1959,13 +1999,16 @@
           "args": [
             "on_landed",
             {
-              "endColumn": 82,
-              "endLine": 6,
+              "endColumn": 3,
+              "endLine": 5,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 46,
-              "startLine": 6
+              "name": "OnLandedServer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 3
             }
           ],
           "entity": 1,
@@ -1973,7 +2016,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 6
+            "line": 37
           },
           "target": "inst"
         },
@@ -1981,12 +2024,15 @@
           "args": [
             "on_no_longer_landed",
             {
-              "endColumn": 100,
-              "endLine": 7,
+              "endColumn": 3,
+              "endLine": 9,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 56,
+              "name": "OnNoLongerLandedServer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
               "startLine": 7
             }
           ],
@@ -1995,29 +2041,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 7
-          },
-          "target": "inst"
-        },
-        {
-          "args": [
-            "onremove",
-            {
-              "endColumn": 89,
-              "endLine": 8,
-              "file": "components/floater.lua",
-              "kind": "callback",
-              "parameters": [],
-              "startColumn": 45,
-              "startLine": 8
-            }
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "ListenForEvent",
-          "source": {
-            "file": "components/floater.lua",
-            "line": 8
+            "line": 38
           },
           "target": "inst"
         },
@@ -2025,13 +2049,16 @@
           "args": [
             "landeddirty",
             {
-              "endColumn": 11,
+              "endColumn": 3,
               "endLine": 18,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 48,
-              "startLine": 12
+              "name": "OnLandedDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 11
             }
           ],
           "entity": 1,
@@ -2039,7 +2066,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 12
+            "line": 42
           },
           "target": "inst"
         },
@@ -2047,13 +2074,16 @@
           "args": [
             "erodetimedirty",
             {
-              "endColumn": 11,
-              "endLine": 27,
+              "endColumn": 3,
+              "endLine": 30,
               "file": "components/floater.lua",
               "kind": "callback",
-              "parameters": [],
-              "startColumn": 51,
-              "startLine": 19
+              "name": "OnErodeTimeDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 20
             }
           ],
           "entity": 1,
@@ -2061,7 +2091,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "components/floater.lua",
-            "line": 19
+            "line": 43
           },
           "target": "inst"
         },
@@ -2074,7 +2104,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -2087,7 +2117,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -2100,7 +2130,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -2111,7 +2141,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -2119,14 +2149,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -2134,7 +2164,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -2159,7 +2189,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -2183,7 +2213,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -2207,7 +2237,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -2231,7 +2261,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -2255,7 +2285,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -2280,7 +2310,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -2293,7 +2323,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -2306,7 +2336,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -2331,7 +2361,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -2344,7 +2374,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -2423,7 +2453,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -2513,7 +2543,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -2538,7 +2568,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -2563,7 +2593,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -2588,7 +2618,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         }
@@ -2710,7 +2740,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2723,7 +2753,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2736,7 +2766,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2749,7 +2779,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2762,7 +2792,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2775,7 +2805,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2790,7 +2820,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2803,7 +2833,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2856,7 +2886,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -2869,7 +2899,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -2882,7 +2912,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -2899,7 +2929,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -2912,7 +2958,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -2925,7 +2971,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -2938,7 +2984,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -2949,7 +2995,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -2957,14 +3003,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -2972,7 +3018,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -2997,7 +3043,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -3021,7 +3067,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -3045,7 +3091,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -3069,7 +3115,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -3093,7 +3139,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -3118,7 +3164,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -3131,7 +3177,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -3144,7 +3190,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -3169,7 +3215,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -3182,7 +3228,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -3261,7 +3307,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -3351,7 +3397,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -3376,7 +3422,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -3401,7 +3447,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -3426,7 +3472,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -4217,7 +4263,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -4230,7 +4276,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -4243,7 +4289,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -4256,7 +4302,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -4269,7 +4315,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -4282,7 +4328,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -4297,7 +4343,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -4310,7 +4356,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -4363,7 +4409,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -4376,7 +4422,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -4389,7 +4435,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -4406,7 +4452,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -4419,7 +4481,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -4432,7 +4494,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -4445,7 +4507,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -4456,7 +4518,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -4464,14 +4526,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -4479,7 +4541,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -4504,7 +4566,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -4528,7 +4590,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -4552,7 +4614,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -4576,7 +4638,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -4600,7 +4662,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -4625,7 +4687,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -4638,7 +4700,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -4651,7 +4713,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -4676,7 +4738,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -4689,7 +4751,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -4768,7 +4830,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -4858,7 +4920,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -4883,7 +4945,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -4908,7 +4970,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -4933,7 +4995,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -5304,7 +5366,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -5317,7 +5379,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -5330,7 +5392,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -5343,7 +5405,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -5356,7 +5418,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -5369,7 +5431,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -5384,7 +5446,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -5397,7 +5459,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -5450,7 +5512,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -5463,7 +5525,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -5476,7 +5538,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -5493,7 +5555,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -5506,7 +5584,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -5519,7 +5597,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -5532,7 +5610,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -5543,7 +5621,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -5551,14 +5629,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -5566,7 +5644,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -5591,7 +5669,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -5615,7 +5693,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -5639,7 +5717,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -5663,7 +5741,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -5687,7 +5765,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -5712,7 +5790,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -5725,7 +5803,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -5738,7 +5816,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -5763,7 +5841,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -5776,7 +5854,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -5855,7 +5933,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -5945,7 +6023,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -5970,7 +6048,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -5995,7 +6073,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -6020,7 +6098,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -6212,7 +6290,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -6225,7 +6303,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -6238,7 +6316,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -6251,7 +6329,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -6264,7 +6342,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -6277,7 +6355,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -6292,7 +6370,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -6305,7 +6383,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -6358,7 +6436,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -6371,7 +6449,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -6384,7 +6462,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -6401,7 +6479,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -6414,7 +6508,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -6427,7 +6521,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -6440,7 +6534,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -6451,7 +6545,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -6459,14 +6553,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -6474,7 +6568,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -6499,7 +6593,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -6523,7 +6617,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -6547,7 +6641,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -6571,7 +6665,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -6595,7 +6689,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -6620,7 +6714,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -6633,7 +6727,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -6646,7 +6740,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -6671,7 +6765,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -6684,7 +6778,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -6763,7 +6857,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -6853,7 +6947,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -6878,7 +6972,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -6903,7 +6997,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -6928,7 +7022,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -7110,7 +7204,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -7123,7 +7217,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -7136,7 +7230,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -7149,7 +7243,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -7162,7 +7256,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -7175,7 +7269,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -7190,7 +7284,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -7203,7 +7297,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -7256,7 +7350,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -7269,7 +7363,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -7282,7 +7376,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -7299,7 +7393,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -7312,7 +7422,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -7325,7 +7435,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -7338,7 +7448,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -7349,7 +7459,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -7357,14 +7467,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -7372,7 +7482,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -7397,7 +7507,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -7421,7 +7531,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -7445,7 +7555,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -7469,7 +7579,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -7493,7 +7603,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -7518,7 +7628,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -7531,7 +7641,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -7544,7 +7654,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -7569,7 +7679,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -7582,7 +7692,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -7661,7 +7771,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -7751,7 +7861,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -7776,7 +7886,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -7801,7 +7911,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -7826,7 +7936,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -8026,7 +8136,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -8039,7 +8149,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -8052,7 +8162,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -8065,7 +8175,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -8078,7 +8188,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -8091,7 +8201,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -8106,7 +8216,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -8119,7 +8229,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -8172,7 +8282,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -8185,7 +8295,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -8198,7 +8308,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -8215,7 +8325,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -8228,7 +8354,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -8241,7 +8367,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -8254,7 +8380,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -8265,7 +8391,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -8273,14 +8399,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -8288,7 +8414,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -8313,7 +8439,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -8337,7 +8463,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -8361,7 +8487,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -8385,7 +8511,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -8409,7 +8535,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -8434,7 +8560,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -8447,7 +8573,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -8460,7 +8586,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -8485,7 +8611,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -8498,7 +8624,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -8577,7 +8703,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -8667,7 +8793,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -8692,7 +8818,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -8717,7 +8843,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -8742,7 +8868,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -8966,7 +9092,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -8979,7 +9105,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -8992,7 +9118,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -9005,7 +9131,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -9018,7 +9144,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -9031,7 +9157,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -9046,7 +9172,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -9059,7 +9185,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -9112,7 +9238,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -9125,7 +9251,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -9138,7 +9264,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -9155,7 +9281,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -9168,7 +9310,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -9181,7 +9323,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -9194,7 +9336,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -9205,7 +9347,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -9213,14 +9355,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -9228,7 +9370,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -9253,7 +9395,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -9277,7 +9419,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -9301,7 +9443,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -9325,7 +9467,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -9349,7 +9491,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -9374,7 +9516,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -9387,7 +9529,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -9400,7 +9542,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -9425,7 +9567,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -9438,7 +9580,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -9517,7 +9659,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -9607,7 +9749,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -9632,7 +9774,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -9657,7 +9799,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -9682,7 +9824,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -10077,7 +10219,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -10090,7 +10232,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -10103,7 +10245,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -10116,7 +10258,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -10129,7 +10271,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -10142,7 +10284,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -10157,7 +10299,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -10170,7 +10312,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -10223,7 +10365,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -10236,7 +10378,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -10249,7 +10391,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -10266,7 +10408,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -10279,7 +10437,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -10292,7 +10450,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -10305,7 +10463,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -10316,7 +10474,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -10324,14 +10482,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -10339,7 +10497,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -10364,7 +10522,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -10388,7 +10546,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -10412,7 +10570,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -10436,7 +10594,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -10460,7 +10618,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -10485,7 +10643,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -10498,7 +10656,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -10511,7 +10669,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -10536,7 +10694,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -10549,7 +10707,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -10628,7 +10786,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -10718,7 +10876,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -10743,7 +10901,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -10768,7 +10926,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -10793,7 +10951,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -11235,7 +11393,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -11248,7 +11406,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -11261,7 +11419,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -11274,7 +11432,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -11287,7 +11445,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -11300,7 +11458,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -11315,7 +11473,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -11328,7 +11486,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -11381,7 +11539,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -11394,7 +11552,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -11407,7 +11565,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -11424,7 +11582,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -11437,7 +11611,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -11450,7 +11624,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -11463,7 +11637,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -11474,7 +11648,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -11482,14 +11656,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -11497,7 +11671,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -11522,7 +11696,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -11546,7 +11720,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -11570,7 +11744,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -11594,7 +11768,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -11618,7 +11792,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -11643,7 +11817,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -11656,7 +11830,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -11669,7 +11843,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -11694,7 +11868,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -11707,7 +11881,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -11786,7 +11960,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -11876,7 +12050,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -11901,7 +12075,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -11926,7 +12100,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -11951,7 +12125,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -12361,7 +12535,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -12374,7 +12548,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -12387,7 +12561,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -12400,7 +12574,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -12413,7 +12587,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -12426,7 +12600,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -12441,7 +12615,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -12454,7 +12628,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -12507,7 +12681,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -12520,7 +12694,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -12533,7 +12707,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -12550,7 +12724,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -12563,7 +12753,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -12576,7 +12766,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -12589,7 +12779,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -12600,7 +12790,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -12608,14 +12798,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -12623,7 +12813,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -12648,7 +12838,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -12672,7 +12862,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -12696,7 +12886,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -12720,7 +12910,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -12744,7 +12934,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -12769,7 +12959,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -12782,7 +12972,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -12795,7 +12985,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -12820,7 +13010,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -12833,7 +13023,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -12912,7 +13102,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -13002,7 +13192,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -13027,7 +13217,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -13052,7 +13242,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -13077,7 +13267,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -13551,7 +13741,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -13564,7 +13754,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -13577,7 +13767,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -13590,7 +13780,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -13603,7 +13793,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -13616,7 +13806,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -13631,7 +13821,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -13644,7 +13834,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -13697,7 +13887,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -13710,7 +13900,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -13723,7 +13913,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -13740,7 +13930,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -13753,7 +13959,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -13766,7 +13972,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -13779,7 +13985,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -13790,7 +13996,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -13798,14 +14004,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -13813,7 +14019,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -13838,7 +14044,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -13862,7 +14068,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -13886,7 +14092,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -13910,7 +14116,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -13934,7 +14140,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -13959,7 +14165,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -13972,7 +14178,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -13985,7 +14191,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -14010,7 +14216,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -14023,7 +14229,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -14102,7 +14308,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -14192,7 +14398,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -14217,7 +14423,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -14242,7 +14448,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -14267,7 +14473,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -15125,7 +15331,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -15138,7 +15344,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -15151,7 +15357,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -15164,7 +15370,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -15177,7 +15383,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -15190,7 +15396,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -15205,7 +15411,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -15218,7 +15424,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -15271,7 +15477,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -15284,7 +15490,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -15297,7 +15503,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -15314,7 +15520,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -15327,7 +15549,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -15340,7 +15562,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -15353,7 +15575,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -15364,7 +15586,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -15372,14 +15594,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -15387,7 +15609,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -15412,7 +15634,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -15436,7 +15658,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -15460,7 +15682,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -15484,7 +15706,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -15508,7 +15730,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -15533,7 +15755,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -15546,7 +15768,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -15559,7 +15781,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -15584,7 +15806,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -15597,7 +15819,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -15676,7 +15898,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -15766,7 +15988,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -15791,7 +16013,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -15816,7 +16038,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -15841,7 +16063,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -16239,7 +16461,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -16252,7 +16474,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -16265,7 +16487,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -16278,7 +16500,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -16291,7 +16513,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -16304,7 +16526,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -16319,7 +16541,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -16332,7 +16554,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -16385,7 +16607,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -16398,7 +16620,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -16411,7 +16633,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -16428,7 +16650,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -16441,7 +16679,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -16454,7 +16692,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -16467,7 +16705,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -16478,7 +16716,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -16486,14 +16724,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -16501,7 +16739,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -16526,7 +16764,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -16550,7 +16788,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -16574,7 +16812,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -16598,7 +16836,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -16622,7 +16860,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -16647,7 +16885,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -16660,7 +16898,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -16673,7 +16911,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -16698,7 +16936,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -16711,7 +16949,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -16790,7 +17028,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -16880,7 +17118,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -16905,7 +17143,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -16930,7 +17168,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -16955,7 +17193,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -17307,7 +17545,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -17320,7 +17558,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -17333,7 +17571,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -17346,7 +17584,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -17359,7 +17597,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -17372,7 +17610,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -17387,7 +17625,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -17400,7 +17638,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -17453,7 +17691,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -17466,7 +17704,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -17479,7 +17717,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -17496,7 +17734,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -17509,7 +17763,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -17522,7 +17776,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -17535,7 +17789,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -17546,7 +17800,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -17554,14 +17808,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -17569,7 +17823,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -17594,7 +17848,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -17618,7 +17872,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -17642,7 +17896,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -17666,7 +17920,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -17690,7 +17944,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -17715,7 +17969,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -17728,7 +17982,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -17741,7 +17995,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -17766,7 +18020,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -17779,7 +18033,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -17858,7 +18112,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -17948,7 +18202,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -17973,7 +18227,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -17998,7 +18252,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -18023,7 +18277,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         }
@@ -18127,7 +18381,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -18140,7 +18394,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -18153,7 +18407,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -18166,7 +18420,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -18179,7 +18433,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -18192,7 +18446,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -18207,7 +18461,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -18220,7 +18474,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -18273,7 +18527,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -18286,7 +18540,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -18299,7 +18553,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -18316,7 +18570,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -18329,7 +18599,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -18342,7 +18612,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -18355,7 +18625,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -18366,7 +18636,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -18374,14 +18644,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -18389,7 +18659,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -18414,7 +18684,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -18438,7 +18708,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -18462,7 +18732,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -18486,7 +18756,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -18510,7 +18780,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -18535,7 +18805,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -18548,7 +18818,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -18561,7 +18831,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -18586,7 +18856,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -18599,7 +18869,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -18678,7 +18948,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -18768,7 +19038,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -18793,7 +19063,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -18818,7 +19088,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -18843,7 +19113,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -19254,7 +19524,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -19267,7 +19537,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -19280,7 +19550,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -19293,7 +19563,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -19306,7 +19576,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -19319,7 +19589,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -19334,7 +19604,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -19347,7 +19617,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -19400,7 +19670,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -19413,7 +19683,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -19426,7 +19696,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -19443,7 +19713,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -19456,7 +19742,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -19469,7 +19755,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -19482,7 +19768,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -19493,7 +19779,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -19501,14 +19787,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -19516,7 +19802,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -19541,7 +19827,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -19565,7 +19851,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -19589,7 +19875,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -19613,7 +19899,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -19637,7 +19923,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -19662,7 +19948,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -19675,7 +19961,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -19688,7 +19974,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -19713,7 +19999,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -19726,7 +20012,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -19805,7 +20091,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -19895,7 +20181,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -19920,7 +20206,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -19945,7 +20231,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -19970,7 +20256,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },
@@ -20423,7 +20709,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -20436,7 +20722,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -20449,7 +20735,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -20462,7 +20748,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -20475,7 +20761,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -20488,7 +20774,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -20503,7 +20789,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -20516,7 +20802,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -20569,7 +20855,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -20582,7 +20868,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -20595,7 +20881,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -20612,7 +20898,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "idle1",
+              "bank": "cowbell"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -20625,7 +20927,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 322
+            "line": 323
           },
           "target": "inst"
         },
@@ -20638,7 +20940,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 323
+            "line": 324
           },
           "target": "inst"
         },
@@ -20651,7 +20953,7 @@
           "name": "_sound",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 325
+            "line": 326
           },
           "target": "inst"
         },
@@ -20662,7 +20964,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 331
+            "line": 332
           },
           "target": "entity"
         },
@@ -20670,14 +20972,14 @@
           "args": [
             {
               "endColumn": 75,
-              "endLine": 337,
+              "endLine": 338,
               "file": "prefabs/beef_bell.lua",
               "kind": "callback",
               "parameters": [
                 "item"
               ],
               "startColumn": 25,
-              "startLine": 337
+              "startLine": 338
             }
           ],
           "entity": 1,
@@ -20685,7 +20987,7 @@
           "name": "_IsLinkedBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 337
+            "line": 338
           },
           "target": "inst"
         },
@@ -20710,7 +21012,7 @@
           "name": "_OnPlayerDesmounted",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 338
+            "line": 339
           },
           "target": "inst"
         },
@@ -20734,7 +21036,7 @@
           "name": "OnPlayerDespawned",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 339
+            "line": 340
           },
           "target": "inst"
         },
@@ -20758,7 +21060,7 @@
           "name": "CleanUpBell",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 340
+            "line": 341
           },
           "target": "inst"
         },
@@ -20782,7 +21084,7 @@
           "name": "HasBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 341
+            "line": 342
           },
           "target": "inst"
         },
@@ -20806,7 +21108,7 @@
           "name": "GetBeefalo",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 342
+            "line": 343
           },
           "target": "inst"
         },
@@ -20831,7 +21133,7 @@
           "name": "OnStopUsing",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 343
+            "line": 344
           },
           "target": "inst"
         },
@@ -20844,7 +21146,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 345
+            "line": 346
           },
           "target": "inst"
         },
@@ -20857,7 +21159,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 347
+            "line": 348
           },
           "target": "inst"
         },
@@ -20882,7 +21184,7 @@
           "name": "SetOnPutInInventoryFn",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 348
+            "line": 349
           },
           "target": "components.inventoryitem"
         },
@@ -20895,7 +21197,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 350
+            "line": 351
           },
           "target": "inst"
         },
@@ -20974,7 +21276,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 356
+            "line": 357
           },
           "target": "inst"
         },
@@ -21064,7 +21366,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 359
+            "line": 360
           },
           "target": "inst"
         },
@@ -21089,7 +21391,7 @@
           "name": "OnSave",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 362
+            "line": 363
           },
           "target": "inst"
         },
@@ -21114,7 +21416,7 @@
           "name": "OnLoad",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 363
+            "line": 364
           },
           "target": "inst"
         },
@@ -21139,7 +21441,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/beef_bell.lua",
-            "line": 365
+            "line": 366
           },
           "target": "inst"
         },

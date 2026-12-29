@@ -614,7 +614,7 @@ function config(snapshot) {
     stategraph: args(master, 'inst', 'SetStateGraph')[0],
     components: firstArgs(ops(master, 'inst', 'AddComponent')),
     loot: { random: loot, count: written(master, 'components.lootdropper', 'numrandomloot') },
-    workable: { action: 'NET', workLeft: args(master, 'components.workable', 'SetWorkLeft', { line: 202 })[0] },
+    workable: { action: 'NET', workLeft: args(master, 'components.workable', 'SetWorkLeft', { line: 203 })[0] },
     combat: {
       range,
       hitSymbol: written(master, 'components.combat', 'hiteffectsymbol'),

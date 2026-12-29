@@ -18,7 +18,7 @@ import luaparse from 'luaparse';
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 export const OUTPUT = 'packages/prefab/src/generated/fxDefinitions.ts';
 
-/** prefabs/fx.lua's named fn hooks that an FxDefinition field states. UsePointFiltering is not rendered. */
+/** The hooks of fx.lua's `fns` table that an FxDefinition field states. UsePointFiltering is not rendered. */
 const NAMED_FNS = new Map([
   ['FinalOffset1', { finalOffset: 1 }],
   ['FinalOffset2', { finalOffset: 2 }],
@@ -30,7 +30,8 @@ const NAMED_FNS = new Map([
 /**
  * Keys of fx.lua entries that MakeFx reads and that FxDefinition expresses. `bloom` (SetBloomEffectHandle) has no
  * renderer here, as fire.ts notes, and is listed instead; `autorotate` copies the parent's rotation, and fx.spawn gives
- * an effect no parent; `nofaced` leaves the billboard as it is.
+ * an effect no parent; `nofaced` leaves the billboard as it is; `onrecyclefn` undoes `fn` before MakeFx's pool reuses the
+ * entity, and an effect here is not reused.
  */
 const MAPPED = new Set([
   'name',
@@ -45,6 +46,7 @@ const MAPPED = new Set([
   'tintalpha',
   'transform',
   'fn',
+  'onrecyclefn',
   'bloom',
   'autorotate',
   'nofaced',
@@ -78,8 +80,21 @@ function number(node) {
   return undefined;
 }
 
-/** `[x, y, z]` of `Vector3(x, y, z)` with number expressions. */
+/** The name `X` of a member `table.X` of one of fx.lua's file-local helper tables, `fns` and `Tint`. */
+const helper = (node, table) =>
+  node?.type === 'MemberExpression' && node.base.type === 'Identifier' && node.base.name === table
+    ? node.identifier.name
+    : undefined;
+
+/** `[x, y, z]` of `Vector3(x, y, z)` with number expressions, `Tint.BLACK` or `UniformScale(n)`. */
 function vector(node) {
+  if (helper(node, 'Tint') === 'BLACK') {
+    return [0, 0, 0];
+  }
+  if (node?.type === 'CallExpression' && node.base.type === 'Identifier' && node.base.name === 'UniformScale') {
+    const scale = number(node.arguments[0]);
+    return scale === undefined ? undefined : [scale, scale, scale];
+  }
   if (node?.type !== 'CallExpression' || node.base.type !== 'Identifier' || node.base.name !== 'Vector3') {
     return undefined;
   }
@@ -91,8 +106,8 @@ const text = node => (node?.type === 'StringLiteral' ? JSON.parse(node.raw.repla
 
 /** The FxDefinition fields of an fn hook, or undefined for one that does more than they state. */
 function hookFields(node) {
-  if (node.type === 'Identifier') {
-    return NAMED_FNS.get(node.name);
+  if (helper(node, 'fns')) {
+    return NAMED_FNS.get(helper(node, 'fns'));
   }
   // `function(inst) inst.AnimState:SetFinalOffset(n) end` with n above 0: drawn after what shares its foot point.
   if (node.type === 'FunctionDeclaration' && node.body.length === 1) {

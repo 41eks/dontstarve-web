@@ -78,6 +78,11 @@ export const MANDRAKE_ACTIVE_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 26,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     object: {
       name: 'object',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -129,6 +134,7 @@ export const MANDRAKE_ACTIVE_CONFIG = {
     ground: 2.2666666666666666,
     hit: 0.7,
     idle_loop: 0.8666666666666667,
+    knockback: 1.3,
     object: 0.06666666666666667,
     picked: 0.9,
     plant: 1.3666666666666667,
@@ -138,7 +144,7 @@ export const MANDRAKE_ACTIVE_CONFIG = {
     walk_pre: 0.1,
     walk_pst: 0.06666666666666667,
   },
-  tags: ['character', 'small', 'smallcreature'],
+  tags: ['character', 'small', 'smallcreature', 'plantcreature'],
   physics: {
     mass: 10,
     radius: 0.25,

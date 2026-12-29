@@ -391,7 +391,6 @@ export const SPIDERDEN_CONFIG = {
     'blocker',
     'cavedweller',
     'structure',
-    'lifedrainable',
     'beaverchewable',
     'hostile',
     'spiderden',

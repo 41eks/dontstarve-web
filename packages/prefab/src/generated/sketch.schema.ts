@@ -2,28 +2,28 @@
 import type { SketchInstance } from '../sketch';
 import type { EntityPersistData } from '../saveRecord';
 
-/** GetSketchID from prefabs/sketch.lua:54. */
+/** GetSketchID from prefabs/sketch.lua:60. */
 export type GetSketchID = (item: string) => number | undefined;
 
-/** GetSketchIDFromName from prefabs/sketch.lua:62. */
+/** GetSketchIDFromName from prefabs/sketch.lua:68. */
 export type GetSketchIDFromName = (name: string | undefined) => number | undefined;
 
-/** onload from prefabs/sketch.lua:70. */
+/** onload from prefabs/sketch.lua:76. */
 export type onload = (inst: SketchInstance, data: EntityPersistData) => void;
 
-/** onsave from prefabs/sketch.lua:87. */
+/** onsave from prefabs/sketch.lua:93. */
 export type onsave = (inst: SketchInstance, data: EntityPersistData) => void;
 
-/** GetRecipeName from prefabs/sketch.lua:91. */
+/** GetRecipeName from prefabs/sketch.lua:97. */
 export type GetRecipeName = (inst: SketchInstance) => string;
 
-/** GetSpecificSketchPrefab from prefabs/sketch.lua:95. */
+/** GetSpecificSketchPrefab from prefabs/sketch.lua:101. */
 export type GetSpecificSketchPrefab = (inst: SketchInstance) => string;
 
-/** fn from prefabs/sketch.lua:99. */
+/** fn from prefabs/sketch.lua:105. */
 export type fn = () => SketchInstance;
 
-/** MakeSketchPrefab from prefabs/sketch.lua:153. */
+/** MakeSketchPrefab from prefabs/sketch.lua:159. */
 export type MakeSketchPrefab = (sketchid: number) => () => SketchInstance;
 
 export const SKETCH_CONFIG = {
@@ -38,42 +38,52 @@ export const SKETCH_CONFIG = {
     {
       item: 'chesspiece_pawn',
       recipe: 'chesspiece_pawn_builder',
+      image: 'chesspiece_pawn_sketch',
     },
     {
       item: 'chesspiece_rook',
       recipe: 'chesspiece_rook_builder',
+      image: 'chesspiece_rook_sketch',
     },
     {
       item: 'chesspiece_knight',
       recipe: 'chesspiece_knight_builder',
+      image: 'chesspiece_daywalker2_sketch',
     },
     {
       item: 'chesspiece_bishop',
       recipe: 'chesspiece_bishop_builder',
+      image: 'chesspiece_bishop_sketch',
     },
     {
       item: 'chesspiece_muse',
       recipe: 'chesspiece_muse_builder',
+      image: 'chesspiece_muse_sketch',
     },
     {
       item: 'chesspiece_formal',
       recipe: 'chesspiece_formal_builder',
+      image: 'chesspiece_formal_sketch',
     },
     {
       item: 'chesspiece_deerclops',
       recipe: 'chesspiece_deerclops_builder',
+      image: 'chesspiece_deerclops_sketch',
     },
     {
       item: 'chesspiece_bearger',
       recipe: 'chesspiece_bearger_builder',
+      image: 'chesspiece_bearger_sketch',
     },
     {
       item: 'chesspiece_moosegoose',
       recipe: 'chesspiece_moosegoose_builder',
+      image: 'chesspiece_moosegoose_sketch',
     },
     {
       item: 'chesspiece_dragonfly',
       recipe: 'chesspiece_dragonfly_builder',
+      image: 'chesspiece_dragonfly_sketch',
     },
     {
       item: 'chesspiece_clayhound',
@@ -118,26 +128,32 @@ export const SKETCH_CONFIG = {
     {
       item: 'chesspiece_toadstool',
       recipe: 'chesspiece_toadstool_builder',
+      image: 'chesspiece_toadstool_sketch',
     },
     {
       item: 'chesspiece_stalker',
       recipe: 'chesspiece_stalker_builder',
+      image: 'chesspiece_stalker_sketch',
     },
     {
       item: 'chesspiece_klaus',
       recipe: 'chesspiece_klaus_builder',
+      image: 'chesspiece_klaus_sketch',
     },
     {
       item: 'chesspiece_beequeen',
       recipe: 'chesspiece_beequeen_builder',
+      image: 'chesspiece_beequeen_sketch',
     },
     {
       item: 'chesspiece_antlion',
       recipe: 'chesspiece_antlion_builder',
+      image: 'chesspiece_antlion_sketch',
     },
     {
       item: 'chesspiece_minotaur',
       recipe: 'chesspiece_minotaur_builder',
+      image: 'chesspiece_minotaur_sketch',
     },
     {
       item: 'chesspiece_beefalo',
@@ -152,10 +168,12 @@ export const SKETCH_CONFIG = {
     {
       item: 'chesspiece_eyeofterror',
       recipe: 'chesspiece_eyeofterror_builder',
+      image: 'chesspiece_eyeofterror_sketch',
     },
     {
       item: 'chesspiece_twinsofterror',
       recipe: 'chesspiece_twinsofterror_builder',
+      image: 'chesspiece_twinsofterror_sketch',
     },
     {
       item: 'chesspiece_kitcoon',
@@ -180,14 +198,17 @@ export const SKETCH_CONFIG = {
     {
       item: 'chesspiece_deerclops_mutated',
       recipe: 'chesspiece_deerclops_mutated_builder',
+      image: 'chesspiece_deerclops_mutated_sketch',
     },
     {
       item: 'chesspiece_warg_mutated',
       recipe: 'chesspiece_warg_mutated_builder',
+      image: 'chesspiece_warg_mutated_sketch',
     },
     {
       item: 'chesspiece_bearger_mutated',
       recipe: 'chesspiece_bearger_mutated_builder',
+      image: 'chesspiece_bearger_mutated_sketch',
     },
     {
       item: 'chesspiece_yotd',
@@ -207,6 +228,7 @@ export const SKETCH_CONFIG = {
     {
       item: 'chesspiece_daywalker2',
       recipe: 'chesspiece_daywalker2_builder',
+      image: 'chesspiece_daywalker2_sketch',
     },
     {
       item: 'chesspiece_yots',

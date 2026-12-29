@@ -125,6 +125,11 @@ export const FROG_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 6,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     shock_loop: {
       name: 'shock_loop',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -163,35 +168,35 @@ export const FROG_CONFIG = {
   },
   clipsNotInBank: {
     idle2: [
-      'stategraphs/SGfrog.lua:70 idle.onenter',
-      'stategraphs/SGfrog.lua:73 idle.onenter',
-      'stategraphs/SGfrog.lua:75 idle.onenter',
+      'stategraphs/SGfrog.lua:71 idle.onenter',
+      'stategraphs/SGfrog.lua:74 idle.onenter',
+      'stategraphs/SGfrog.lua:76 idle.onenter',
     ],
   },
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGfrog.lua:69 idle.onenter',
+      at: 'stategraphs/SGfrog.lua:70 idle.onenter',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfrog.lua:283 main chunk',
+      at: 'stategraphs/SGfrog.lua:285 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfrog.lua:283 main chunk',
+      at: 'stategraphs/SGfrog.lua:285 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfrog.lua:284 main chunk',
+      at: 'stategraphs/SGfrog.lua:286 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfrog.lua:284 main chunk',
+      at: 'stategraphs/SGfrog.lua:286 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGfrog.lua:287 main chunk',
+      at: 'stategraphs/SGfrog.lua:289 main chunk',
     },
   ],
   clipSeconds: {
@@ -211,6 +216,7 @@ export const FROG_CONFIG = {
     jump: 0.5666666666666667,
     jump_pre: 0.13333333333333333,
     jump_pst: 0.2,
+    knockback: 1.3,
     shock_loop: 0.2,
     shock_pst: 0.3,
     sleep_loop: 1,

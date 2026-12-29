@@ -35,7 +35,11 @@ const master = (name, seed, options = {}) => ({ name, master: true, seed, stateg
  * A MasterSim replay on open ground at tick 90, with math.random() fixed at .5 and no entities unless given. The
  * gekko is awake, unfrozen and not thawing unless `freezable` answers otherwise.
  */
-const replay = (name, seed, { declarations, freezable = { IsFrozen: false, IsThawing: false }, ...options }) =>
+const replay = (
+  name,
+  seed,
+  { declarations, players = [], freezable = { IsFrozen: false, IsThawing: false }, ...options },
+) =>
   master(name, seed, {
     ...(declarations ? { declarations } : {}),
     state: { isday: true },
@@ -44,6 +48,8 @@ const replay = (name, seed, { declarations, freezable = { IsFrozen: false, IsTha
       sleeper: { IsAsleep: false },
       drownable: { GetFallingReason: 'nil' },
     },
+    // AllPlayers, which grassgekkobrain.lua's second RunAway searches with FindClosestPlayer.
+    players,
     // commonstates.lua spawn_electrocute_fx: the FX prefab is a bare entity.
     spawnStubs: ['electrocute_fx'],
     // componentutil.lua: CanEntityBeElectrocuted (CommonHandlers.OnAttacked, OnElectrocute) and EntityHasCorpse.
@@ -193,6 +199,7 @@ const profile = {
     // drops noelectrocute, an animover before the clip ends is ignored, and the one at its end enters idle.
     replay('replay-emerge-player', 53, {
       nearestPlayer: 'player',
+      players: [{ position: [5, 0, 0] }],
       entities: [{ id: 'player', position: [5, 0, 0], tags: ['player'] }],
       steps: [
         { goToState: 'emerge' },

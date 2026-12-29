@@ -330,7 +330,7 @@ function config(snapshot) {
     brainModule: args(master, 'inst', 'SetBrain')[0],
     components: firstArgs(ops(master, 'inst', 'AddComponent')),
     fireDamageScale: tuning.PLANTMOB_FIRE_DAMAGE_SCALE,
-    burnTime: args(master, 'components.burnable', 'SetBurnTime', { line: 90 })[0],
+    burnTime: args(master, 'components.burnable', 'SetBurnTime', { line: 91 })[0],
     hitSymbol: written(master, 'components.combat', 'hiteffectsymbol'),
     sleeper: {
       resistance: args(master, 'components.sleeper', 'SetResistance')[0],

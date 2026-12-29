@@ -13,43 +13,47 @@
     },
     {
       "path": "behaviours/chaseandattack.lua",
-      "sha256": "98ff238d4b07189e096c4cd7b7ae49db1d3ca7596a2bef930e3172d07d958c04"
+      "sha256": "81849924a97a3673f3d1146ba42e06738c987b11232fc9a2ea60600211c0ec81"
     },
     {
       "path": "behaviours/follow.lua",
-      "sha256": "6daf797c3b2575ba0ec29752cae4154a79a83627f99a4f2892dafa331a3ded99"
+      "sha256": "06b32da51e0e2bbdefb82bb42a54052026087b00b52609bd87b54dfddcb152c8"
     },
     {
       "path": "behaviours/panic.lua",
-      "sha256": "0b643db1a260b712b5c209201cef0a36c4cc3108186cd055d38e56ea4d56d167"
+      "sha256": "56884d4d3f3014d08a2f6483e216a2d7f7eb44df8fe4578571a8452985a68696"
+    },
+    {
+      "path": "behaviours/runaway.lua",
+      "sha256": "3051e0602c8bd2c3f3ba3a2ebbe053e47ccac8d7ca2b5085e6aed23327d6d4ee"
     },
     {
       "path": "behaviours/wander.lua",
-      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
     },
     {
       "path": "brains/braincommon.lua",
-      "sha256": "8bc3f8f7b8432fa4bb3f6068364358d4257512812c1d9461fd7e12acecbf3e5f"
+      "sha256": "c80926f86291013ceb81ad946dd784f09e99dcc836bca612a5bdbd5a558312cd"
     },
     {
       "path": "brains/nightmarecreaturebrain.lua",
-      "sha256": "6d1ce787eb78a14184e46d04ad5796f815be8b1d8574bcda0dfbe4568eb11826"
+      "sha256": "ec6b5224e33c89d659b660ba738dde1b4b4cf11346657f10d1b65928a76233d8"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -65,19 +69,23 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/nightmarecreature.lua",
-      "sha256": "3192cab54be9be99f270c5840e7bac78cfbdbe68f576fb7cd7018d582f4b39eb"
+      "sha256": "9085cc6364e9f9c47c18bffc32e739b847091617a050e88e4221da416203b2c5"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -85,23 +93,23 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGshadowcreature.lua",
-      "sha256": "89cfd2c0e5d0974c1dd9d3db4442061e20e8150a5c07351f0c30d546488d4f39"
+      "sha256": "17c23c8321061c33e092e174018b95c0fe307a457f6e459f11a74fff1e429762"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -109,15 +117,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     }
   ],
   "localFunctions": [
@@ -461,7 +469,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:691",
+      "source": "stategraphs/commonstates.lua:692",
       "file": "stategraphs/SGshadowcreature.lua",
       "line": 313,
       "within": "main chunk"
@@ -472,7 +480,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:719",
+      "source": "stategraphs/commonstates.lua:720",
       "file": "stategraphs/SGshadowcreature.lua",
       "line": 313,
       "within": "main chunk"
@@ -483,7 +491,7 @@
       "loop": false,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:742",
+      "source": "stategraphs/commonstates.lua:743",
       "file": "stategraphs/SGshadowcreature.lua",
       "line": 313,
       "within": "main chunk"
@@ -494,7 +502,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:744",
+      "source": "stategraphs/commonstates.lua:745",
       "file": "stategraphs/SGshadowcreature.lua",
       "line": 313,
       "within": "main chunk"
@@ -579,14 +587,14 @@
               {
                 "callback": {
                   "endColumn": 7,
-                  "endLine": 404,
+                  "endLine": 406,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 36,
-                  "startLine": 387
+                  "startLine": 389
                 },
                 "declaration": "stategraphs/SGshadowcreature.lua:36",
                 "name": "locomote"
@@ -1028,23 +1036,23 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:706",
+                "declaration": "stategraphs/commonstates.lua:707",
                 "events": [],
                 "name": "walk",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 721,
+                  "endLine": 722,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 710
+                  "startLine": 711
                 },
                 "ontimeout": {
                   "endColumn": 3,
-                  "endLine": 675,
+                  "endLine": 676,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "walkontimeout",
@@ -1052,7 +1060,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 673
+                  "startLine": 674
                 },
                 "tags": [
                   "canrotate",
@@ -1078,12 +1086,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:678",
+                "declaration": "stategraphs/commonstates.lua:679",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 671,
+                      "endLine": 672,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "walkonanimover",
@@ -1091,23 +1099,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 667
+                      "startLine": 668
                     },
-                    "declaration": "stategraphs/commonstates.lua:702",
+                    "declaration": "stategraphs/commonstates.lua:703",
                     "name": "animover"
                   }
                 ],
                 "name": "walk_start",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 692,
+                  "endLine": 693,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 682
+                  "startLine": 683
                 },
                 "tags": [
                   "canrotate",
@@ -1116,12 +1124,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:732",
+                "declaration": "stategraphs/commonstates.lua:733",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 557,
+                      "endLine": 558,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "idleonanimover",
@@ -1129,23 +1137,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 553
+                      "startLine": 554
                     },
-                    "declaration": "stategraphs/commonstates.lua:756",
+                    "declaration": "stategraphs/commonstates.lua:757",
                     "name": "animqueueover"
                   }
                 ],
                 "name": "walk_stop",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 746,
+                  "endLine": 747,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 736
+                  "startLine": 737
                 },
                 "tags": [
                   "canrotate"
@@ -1221,7 +1229,7 @@
               "file": "brains/nightmarecreaturebrain.lua",
               "startLine": 42,
               "startColumn": 0,
-              "endLine": 64,
+              "endLine": 65,
               "endColumn": 3
             }
           ],
@@ -1233,7 +1241,7 @@
                 "file": "brains/nightmarecreaturebrain.lua",
                 "startLine": 42,
                 "startColumn": 0,
-                "endLine": 64,
+                "endLine": 65,
                 "endColumn": 3
               },
               "root": {
@@ -1241,7 +1249,7 @@
                 "file": "brains/nightmarecreaturebrain.lua",
                 "startLine": 43,
                 "startColumn": 17,
-                "endLine": 61,
+                "endLine": 62,
                 "endColumn": 11,
                 "arguments": [
                   {
@@ -1263,21 +1271,36 @@
                       },
                       {
                         "value": {
-                          "call": "WhileNode",
+                          "call": "BrainCommon.RunAwayFromQueenTorch",
                           "file": "brains/nightmarecreaturebrain.lua",
                           "startLine": 46,
                           "startColumn": 8,
                           "endLine": 46,
+                          "endColumn": 52,
+                          "arguments": [
+                            {
+                              "expression": "self.inst"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "value": {
+                          "call": "WhileNode",
+                          "file": "brains/nightmarecreaturebrain.lua",
+                          "startLine": 47,
+                          "startColumn": 8,
+                          "endLine": 47,
                           "endColumn": 100,
                           "arguments": [
                             {
                               "callback": {
-                                "name": "function@46",
+                                "name": "function@47",
                                 "parameters": [],
                                 "file": "brains/nightmarecreaturebrain.lua",
-                                "startLine": 46,
+                                "startLine": 47,
                                 "startColumn": 18,
-                                "endLine": 46,
+                                "endLine": 47,
                                 "endColumn": 58
                               }
                             },
@@ -1287,9 +1310,9 @@
                             {
                               "call": "ChaseAndAttack",
                               "file": "brains/nightmarecreaturebrain.lua",
-                              "startLine": 46,
+                              "startLine": 47,
                               "startColumn": 70,
-                              "endLine": 46,
+                              "endLine": 47,
                               "endColumn": 99,
                               "arguments": [
                                 {
@@ -1307,19 +1330,19 @@
                         "value": {
                           "call": "WhileNode",
                           "file": "brains/nightmarecreaturebrain.lua",
-                          "startLine": 47,
+                          "startLine": 48,
                           "startColumn": 8,
-                          "endLine": 57,
+                          "endLine": 58,
                           "endColumn": 20,
                           "arguments": [
                             {
                               "callback": {
-                                "name": "function@47",
+                                "name": "function@48",
                                 "parameters": [],
                                 "file": "brains/nightmarecreaturebrain.lua",
-                                "startLine": 47,
+                                "startLine": 48,
                                 "startColumn": 18,
-                                "endLine": 47,
+                                "endLine": 48,
                                 "endColumn": 58
                               }
                             },
@@ -1329,9 +1352,9 @@
                             {
                               "call": "PriorityNode",
                               "file": "brains/nightmarecreaturebrain.lua",
-                              "startLine": 48,
+                              "startLine": 49,
                               "startColumn": 12,
-                              "endLine": 57,
+                              "endLine": 58,
                               "endColumn": 19,
                               "arguments": [
                                 {
@@ -1340,19 +1363,19 @@
                                       "value": {
                                         "call": "WhileNode",
                                         "file": "brains/nightmarecreaturebrain.lua",
-                                        "startLine": 49,
+                                        "startLine": 50,
                                         "startColumn": 16,
-                                        "endLine": 50,
+                                        "endLine": 51,
                                         "endColumn": 116,
                                         "arguments": [
                                           {
                                             "callback": {
-                                              "name": "function@49",
+                                              "name": "function@50",
                                               "parameters": [],
                                               "file": "brains/nightmarecreaturebrain.lua",
-                                              "startLine": 49,
+                                              "startLine": 50,
                                               "startColumn": 26,
-                                              "endLine": 49,
+                                              "endLine": 50,
                                               "endColumn": 74
                                             }
                                           },
@@ -1362,9 +1385,9 @@
                                           {
                                             "call": "Follow",
                                             "file": "brains/nightmarecreaturebrain.lua",
-                                            "startLine": 50,
+                                            "startLine": 51,
                                             "startColumn": 20,
-                                            "endLine": 50,
+                                            "endLine": 51,
                                             "endColumn": 115,
                                             "arguments": [
                                               {
@@ -1372,12 +1395,12 @@
                                               },
                                               {
                                                 "callback": {
-                                                  "name": "function@50",
+                                                  "name": "function@51",
                                                   "parameters": [],
                                                   "file": "brains/nightmarecreaturebrain.lua",
-                                                  "startLine": 50,
+                                                  "startLine": 51,
                                                   "startColumn": 38,
-                                                  "endLine": 50,
+                                                  "endLine": 51,
                                                   "endColumn": 78
                                                 }
                                               },
@@ -1399,19 +1422,19 @@
                                       "value": {
                                         "call": "ActionNode",
                                         "file": "brains/nightmarecreaturebrain.lua",
-                                        "startLine": 51,
+                                        "startLine": 52,
                                         "startColumn": 16,
-                                        "endLine": 56,
+                                        "endLine": 57,
                                         "endColumn": 20,
                                         "arguments": [
                                           {
                                             "callback": {
-                                              "name": "function@51",
+                                              "name": "function@52",
                                               "parameters": [],
                                               "file": "brains/nightmarecreaturebrain.lua",
-                                              "startLine": 51,
+                                              "startLine": 52,
                                               "startColumn": 27,
-                                              "endLine": 56,
+                                              "endLine": 57,
                                               "endColumn": 19
                                             }
                                           }
@@ -1432,19 +1455,19 @@
                         "value": {
                           "call": "WhileNode",
                           "file": "brains/nightmarecreaturebrain.lua",
-                          "startLine": 58,
+                          "startLine": 59,
                           "startColumn": 8,
-                          "endLine": 59,
+                          "endLine": 60,
                           "endColumn": 178,
                           "arguments": [
                             {
                               "callback": {
-                                "name": "function@58",
+                                "name": "function@59",
                                 "parameters": [],
                                 "file": "brains/nightmarecreaturebrain.lua",
-                                "startLine": 58,
+                                "startLine": 59,
                                 "startColumn": 18,
-                                "endLine": 58,
+                                "endLine": 59,
                                 "endColumn": 65
                               }
                             },
@@ -1454,9 +1477,9 @@
                             {
                               "call": "Wander",
                               "file": "brains/nightmarecreaturebrain.lua",
-                              "startLine": 59,
+                              "startLine": 60,
                               "startColumn": 12,
-                              "endLine": 59,
+                              "endLine": 60,
                               "endColumn": 177,
                               "arguments": [
                                 {
@@ -1464,12 +1487,12 @@
                                 },
                                 {
                                   "callback": {
-                                    "name": "function@59",
+                                    "name": "function@60",
                                     "parameters": [],
                                     "file": "brains/nightmarecreaturebrain.lua",
-                                    "startLine": 59,
+                                    "startLine": 60,
                                     "startColumn": 30,
-                                    "endLine": 59,
+                                    "endLine": 60,
                                     "endColumn": 84
                                   }
                                 },
@@ -1494,12 +1517,12 @@
                                 },
                                 {
                                   "callback": {
-                                    "name": "function@59",
+                                    "name": "function@60",
                                     "parameters": [],
                                     "file": "brains/nightmarecreaturebrain.lua",
-                                    "startLine": 59,
+                                    "startLine": 60,
                                     "startColumn": 130,
-                                    "endLine": 59,
+                                    "endLine": 60,
                                     "endColumn": 176
                                   }
                                 }
@@ -1512,9 +1535,9 @@
                         "value": {
                           "call": "Wander",
                           "file": "brains/nightmarecreaturebrain.lua",
-                          "startLine": 60,
+                          "startLine": 61,
                           "startColumn": 8,
-                          "endLine": 60,
+                          "endLine": 61,
                           "endColumn": 171,
                           "arguments": [
                             {
@@ -1522,12 +1545,12 @@
                             },
                             {
                               "callback": {
-                                "name": "function@60",
+                                "name": "function@61",
                                 "parameters": [],
                                 "file": "brains/nightmarecreaturebrain.lua",
-                                "startLine": 60,
+                                "startLine": 61,
                                 "startColumn": 26,
-                                "endLine": 60,
+                                "endLine": 61,
                                 "endColumn": 166
                               }
                             },
@@ -1697,27 +1720,27 @@
               "name": "Follow:GetTarget",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 34,
+              "startLine": 40,
               "startColumn": 0,
-              "endLine": 37,
+              "endLine": 43,
               "endColumn": 3
             },
             {
               "name": "Follow:EvaluateDistances",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 39,
+              "startLine": 45,
               "startColumn": 0,
-              "endLine": 49,
+              "endLine": 55,
               "endColumn": 3
             },
             {
               "name": "Follow:DBString",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 51,
+              "startLine": 57,
               "startColumn": 0,
-              "endLine": 57,
+              "endLine": 63,
               "endColumn": 3
             },
             {
@@ -1727,9 +1750,9 @@
                 "targ"
               ],
               "file": "behaviours/follow.lua",
-              "startLine": 59,
+              "startLine": 65,
               "startColumn": 0,
-              "endLine": 67,
+              "endLine": 73,
               "endColumn": 3
             },
             {
@@ -1739,18 +1762,18 @@
                 "target"
               ],
               "file": "behaviours/follow.lua",
-              "startLine": 69,
+              "startLine": 75,
               "startColumn": 0,
-              "endLine": 74,
+              "endLine": 80,
               "endColumn": 3
             },
             {
               "name": "Follow:Visit",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 76,
+              "startLine": 82,
               "startColumn": 0,
-              "endLine": 165,
+              "endLine": 179,
               "endColumn": 3
             }
           ]
@@ -1760,6 +1783,7 @@
           "dependencies": [
             "behaviours/wander.lua",
             "behaviours/panic.lua",
+            "behaviours/runaway.lua",
             "behaviours/avoidelectricfence.lua"
           ],
           "callbacks": [
@@ -1769,9 +1793,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 9,
+              "startLine": 10,
               "startColumn": 0,
-              "endLine": 12,
+              "endLine": 13,
               "endColumn": 3
             },
             {
@@ -1780,9 +1804,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 17,
+              "startLine": 18,
               "startColumn": 0,
-              "endLine": 35,
+              "endLine": 36,
               "endColumn": 3
             },
             {
@@ -1791,9 +1815,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 37,
+              "startLine": 38,
               "startColumn": 0,
-              "endLine": 43,
+              "endLine": 44,
               "endColumn": 3
             },
             {
@@ -1802,9 +1826,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 45,
+              "startLine": 46,
               "startColumn": 0,
-              "endLine": 49,
+              "endLine": 50,
               "endColumn": 3
             },
             {
@@ -1813,9 +1837,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 51,
+              "startLine": 52,
               "startColumn": 0,
-              "endLine": 79,
+              "endLine": 80,
               "endColumn": 3
             },
             {
@@ -1824,9 +1848,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 86,
+              "startLine": 87,
               "startColumn": 0,
-              "endLine": 89,
+              "endLine": 90,
               "endColumn": 3
             },
             {
@@ -1835,9 +1859,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 99,
+              "startLine": 100,
               "startColumn": 0,
-              "endLine": 101,
+              "endLine": 102,
               "endColumn": 3
             },
             {
@@ -1846,9 +1870,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 114,
+              "startLine": 115,
               "startColumn": 0,
-              "endLine": 116,
+              "endLine": 117,
               "endColumn": 3
             },
             {
@@ -1859,9 +1883,9 @@
                 "chatty"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 125,
+              "startLine": 126,
               "startColumn": 0,
-              "endLine": 179,
+              "endLine": 180,
               "endColumn": 3
             },
             {
@@ -1870,9 +1894,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 185,
+              "startLine": 186,
               "startColumn": 0,
-              "endLine": 187,
+              "endLine": 188,
               "endColumn": 3
             },
             {
@@ -1881,9 +1905,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 208,
+              "startLine": 209,
               "startColumn": 0,
-              "endLine": 210,
+              "endLine": 211,
               "endColumn": 3
             },
             {
@@ -1892,9 +1916,9 @@
                 "guy"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 214,
+              "startLine": 215,
               "startColumn": 0,
-              "endLine": 216,
+              "endLine": 217,
               "endColumn": 3
             },
             {
@@ -1904,9 +1928,9 @@
                 "finddist"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 218,
+              "startLine": 219,
               "startColumn": 0,
-              "endLine": 220,
+              "endLine": 221,
               "endColumn": 3
             },
             {
@@ -1916,9 +1940,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 224,
+              "startLine": 225,
               "startColumn": 0,
-              "endLine": 226,
+              "endLine": 227,
               "endColumn": 3
             },
             {
@@ -1929,9 +1953,9 @@
                 "tile"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 228,
+              "startLine": 229,
               "startColumn": 0,
-              "endLine": 246,
+              "endLine": 247,
               "endColumn": 3
             },
             {
@@ -1940,9 +1964,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 248,
+              "startLine": 249,
               "startColumn": 0,
-              "endLine": 283,
+              "endLine": 284,
               "endColumn": 3
             },
             {
@@ -1952,9 +1976,9 @@
                 "parameters"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 413,
+              "startLine": 414,
               "startColumn": 0,
-              "endLine": 441,
+              "endLine": 442,
               "endColumn": 3
             },
             {
@@ -1965,9 +1989,9 @@
                 "ignorethese"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 449,
+              "startLine": 450,
               "startColumn": 0,
-              "endLine": 451,
+              "endLine": 452,
               "endColumn": 3
             },
             {
@@ -1979,9 +2003,9 @@
                 "worker"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 452,
+              "startLine": 453,
               "startColumn": 0,
-              "endLine": 460,
+              "endLine": 461,
               "endColumn": 3
             },
             {
@@ -1999,9 +2023,9 @@
                 "itemoverridefn"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 462,
+              "startLine": 463,
               "startColumn": 0,
-              "endLine": 518,
+              "endLine": 519,
               "endColumn": 3
             },
             {
@@ -2010,9 +2034,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 520,
+              "startLine": 521,
               "startColumn": 0,
-              "endLine": 550,
+              "endLine": 551,
               "endColumn": 3
             },
             {
@@ -2021,18 +2045,18 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 552,
+              "startLine": 553,
               "startColumn": 0,
-              "endLine": 562,
+              "endLine": 563,
               "endColumn": 3
             },
             {
               "name": "AlwaysTrue",
               "parameters": [],
               "file": "brains/braincommon.lua",
-              "startLine": 564,
+              "startLine": 565,
               "startColumn": 0,
-              "endLine": 564,
+              "endLine": 565,
               "endColumn": 43
             },
             {
@@ -2042,9 +2066,9 @@
                 "parameters"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 565,
+              "startLine": 566,
               "startColumn": 0,
-              "endLine": 614,
+              "endLine": 615,
               "endColumn": 3
             },
             {
@@ -2054,9 +2078,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 623,
+              "startLine": 624,
               "startColumn": 0,
-              "endLine": 625,
+              "endLine": 626,
               "endColumn": 3
             },
             {
@@ -2065,9 +2089,9 @@
                 "self"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 627,
+              "startLine": 628,
               "startColumn": 0,
-              "endLine": 630,
+              "endLine": 631,
               "endColumn": 3
             },
             {
@@ -2076,9 +2100,9 @@
                 "self"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 632,
+              "startLine": 633,
               "startColumn": 0,
-              "endLine": 634,
+              "endLine": 635,
               "endColumn": 3
             },
             {
@@ -2087,9 +2111,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 636,
+              "startLine": 637,
               "startColumn": 0,
-              "endLine": 642,
+              "endLine": 643,
               "endColumn": 3
             },
             {
@@ -2099,9 +2123,31 @@
                 "update_rate"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 646,
+              "startLine": 647,
               "startColumn": 0,
-              "endLine": 656,
+              "endLine": 657,
+              "endColumn": 3
+            },
+            {
+              "name": "GetRunAwayTarget",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 663,
+              "startColumn": 0,
+              "endLine": 665,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAwayFromQueenTorch",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 670,
+              "startColumn": 0,
+              "endLine": 672,
               "endColumn": 3
             }
           ]
@@ -2126,6 +2172,54 @@
               "startLine": 19,
               "startColumn": 0,
               "endLine": 22,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/runaway.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "RunAway:__tostring",
+              "parameters": [],
+              "file": "behaviours/runaway.lua",
+              "startLine": 29,
+              "startColumn": 0,
+              "endLine": 31,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAway:GetRunAngle",
+              "parameters": [
+                "pt",
+                "hp",
+                "sp"
+              ],
+              "file": "behaviours/runaway.lua",
+              "startLine": 33,
+              "startColumn": 0,
+              "endLine": 94,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldGoHome",
+              "parameters": [
+                "inst"
+              ],
+              "file": "behaviours/runaway.lua",
+              "startLine": 96,
+              "startColumn": 0,
+              "endLine": 116,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAway:Visit",
+              "parameters": [],
+              "file": "behaviours/runaway.lua",
+              "startLine": 118,
+              "startColumn": 0,
+              "endLine": 185,
               "endColumn": 3
             }
           ]
@@ -2218,7 +2312,7 @@
         ],
         "method": false,
         "referencedBy": [
-          "brain tree 1.2.3 ChaseAndAttack",
+          "brain tree 1.3.3 ChaseAndAttack",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2247,7 +2341,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.2.3 ChaseAndAttack",
+          "brain tree 1.3.3 ChaseAndAttack",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2273,7 +2367,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.2.3 ChaseAndAttack",
+          "brain tree 1.3.3 ChaseAndAttack",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2298,7 +2392,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.2.3 ChaseAndAttack",
+          "brain tree 1.3.3 ChaseAndAttack",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2323,7 +2417,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.2.3 ChaseAndAttack",
+          "brain tree 1.3.3 ChaseAndAttack",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2368,7 +2462,7 @@
         "name": "Follow._ctor",
         "startLine": 1,
         "startColumn": 30,
-        "endLine": 32,
+        "endLine": 38,
         "endColumn": 3,
         "parameters": [
           "self",
@@ -2383,7 +2477,7 @@
         ],
         "method": false,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2402,18 +2496,18 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:GetTarget",
-        "startLine": 34,
+        "startLine": 40,
         "startColumn": 0,
-        "endLine": 37,
+        "endLine": 43,
         "endColumn": 3,
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -2430,18 +2524,18 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:EvaluateDistances",
-        "startLine": 39,
+        "startLine": 45,
         "startColumn": 0,
-        "endLine": 49,
+        "endLine": 55,
         "endColumn": 3,
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -2459,14 +2553,14 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:DBString",
-        "startLine": 51,
+        "startLine": 57,
         "startColumn": 0,
-        "endLine": 57,
+        "endLine": 63,
         "endColumn": 3,
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2488,9 +2582,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "_distsq",
-        "startLine": 59,
+        "startLine": 65,
         "startColumn": 0,
-        "endLine": 67,
+        "endLine": 73,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -2499,7 +2593,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -2516,9 +2610,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:AreDifferentPlatforms",
-        "startLine": 69,
+        "startLine": 75,
         "startColumn": 0,
-        "endLine": 74,
+        "endLine": 80,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -2526,11 +2620,11 @@
         ],
         "method": true,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -2548,14 +2642,14 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:Visit",
-        "startLine": 76,
+        "startLine": 82,
         "startColumn": 0,
-        "endLine": 165,
+        "endLine": 179,
         "endColumn": 3,
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow",
+          "brain tree 1.4.3.1.3 Follow",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2579,6 +2673,7 @@
           "other": [
             "self.currenttarget:IsValid",
             "self.currenttarget:IsInLimbo",
+            "self.canrunfn",
             "self:Sleep"
           ]
         },
@@ -2598,7 +2693,7 @@
         ],
         "method": false,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:119 BrainCommon.PanicTriggerShadowCreature"
+          "constructed by brains/braincommon.lua:120 BrainCommon.PanicTriggerShadowCreature"
         ],
         "calledBy": [],
         "calls": {
@@ -2622,7 +2717,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:119 BrainCommon.PanicTriggerShadowCreature"
+          "constructed by brains/braincommon.lua:120 BrainCommon.PanicTriggerShadowCreature"
         ],
         "calledBy": [],
         "calls": {
@@ -2649,7 +2744,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:119 BrainCommon.PanicTriggerShadowCreature"
+          "constructed by brains/braincommon.lua:120 BrainCommon.PanicTriggerShadowCreature"
         ],
         "calledBy": [
           "behaviours/panic.lua:7 Panic:Visit"
@@ -2666,6 +2761,190 @@
           ]
         },
         "scaffold": "behaviours/panic.lua#Panic:PickNewDirection",
+        "signature": "type LuaSignature = (self: unknown) => void;"
+      },
+      {
+        "file": "behaviours/runaway.lua",
+        "name": "RunAway._ctor",
+        "startLine": 4,
+        "startColumn": 31,
+        "endLine": 27,
+        "endColumn": 3,
+        "parameters": [
+          "self",
+          "inst",
+          "hunterparams",
+          "see_dist",
+          "safe_dist",
+          "shouldrunfn",
+          "runhome",
+          "fix_overhang",
+          "walk_instead",
+          "safe_point_fn"
+        ],
+        "method": false,
+        "referencedBy": [
+          "constructed by brains/braincommon.lua:670 RunAwayFromQueenTorch"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "BehaviourNode._ctor",
+            "type"
+          ]
+        },
+        "scaffold": "behaviours/runaway.lua#@4:32",
+        "signature": "type LuaSignature = (self: unknown, inst: unknown, hunterparams: unknown, see_dist: unknown, safe_dist: unknown, shouldrunfn: unknown, runhome: unknown, fix_overhang: unknown, walk_instead: unknown, safe_point_fn: unknown) => void;"
+      },
+      {
+        "file": "behaviours/runaway.lua",
+        "name": "RunAway:__tostring",
+        "startLine": 29,
+        "startColumn": 0,
+        "endLine": 31,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "constructed by brains/braincommon.lua:670 RunAwayFromQueenTorch"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [],
+          "components": [],
+          "entity": [],
+          "other": [
+            "string.format",
+            "tostring"
+          ]
+        },
+        "scaffold": "behaviours/runaway.lua#RunAway:__tostring",
+        "signature": "type LuaSignature = (self: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/runaway.lua",
+        "name": "RunAway:GetRunAngle",
+        "startLine": 33,
+        "startColumn": 0,
+        "endLine": 94,
+        "endColumn": 3,
+        "parameters": [
+          "pt",
+          "hp",
+          "sp"
+        ],
+        "method": true,
+        "referencedBy": [
+          "constructed by brains/braincommon.lua:670 RunAwayFromQueenTorch"
+        ],
+        "calledBy": [
+          "behaviours/runaway.lua:118 RunAway:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "locomotor:IsAquatic",
+            "locomotor:CanPathfindOnWater"
+          ],
+          "entity": [
+            "self.inst:GetAngleToPoint"
+          ],
+          "other": [
+            "GetTime",
+            "VecUtil_Slerp",
+            "Vector3",
+            "find_offset_fn",
+            "TheWorld.Map:IsAboveGroundAtPoint",
+            "pt:Get",
+            "FindNearbyOcean",
+            "FindSwimmableOffset",
+            "math.random",
+            "FindNearbyLand",
+            "FindWalkableOffset"
+          ]
+        },
+        "scaffold": "behaviours/runaway.lua#RunAway:GetRunAngle",
+        "signature": "type LuaSignature = (self: unknown, pt: unknown, hp: unknown, sp: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/runaway.lua",
+        "name": "ShouldGoHome",
+        "startLine": 96,
+        "startColumn": 0,
+        "endLine": 116,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [],
+        "calledBy": [
+          "behaviours/runaway.lua:118 RunAway:Visit"
+        ],
+        "calls": {
+          "functions": [],
+          "components": [
+            "burnable:IsBurning"
+          ],
+          "entity": [],
+          "other": [
+            "home:HasTag"
+          ]
+        },
+        "scaffold": "behaviours/runaway.lua#ShouldGoHome",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
+        "file": "behaviours/runaway.lua",
+        "name": "RunAway:Visit",
+        "startLine": 118,
+        "startColumn": 0,
+        "endLine": 185,
+        "endColumn": 3,
+        "parameters": [],
+        "method": true,
+        "referencedBy": [
+          "constructed by brains/braincommon.lua:670 RunAwayFromQueenTorch"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "ShouldGoHome",
+            "RunAway:GetRunAngle"
+          ],
+          "components": [
+            "equippable:IsEquipped",
+            "inventoryitem:GetGrandOwner",
+            "follower:GetLeader",
+            "locomotor:Stop",
+            "homeseeker:GoHome",
+            "locomotor:WalkInDirection",
+            "locomotor:RunInDirection"
+          ],
+          "entity": [
+            "self.inst:IsNear",
+            "self.inst:GetPosition"
+          ],
+          "other": [
+            "self.gethunterfn",
+            "self.hunter:IsValid",
+            "TheSim:FindEntities",
+            "ipairs",
+            "self.hunterfn",
+            "ent.entity:IsVisible",
+            "FindEntity",
+            "self.shouldrunfn",
+            "self.hunter.entity:IsValid",
+            "self.hunter:GetPosition",
+            "self.safe_point_fn",
+            "distsq",
+            "self:Sleep"
+          ]
+        },
+        "scaffold": "behaviours/runaway.lua#RunAway:Visit",
         "signature": "type LuaSignature = (self: unknown) => void;"
       },
       {
@@ -2688,8 +2967,8 @@
         ],
         "method": false,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2714,8 +2993,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2777,8 +3056,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [],
@@ -2810,8 +3089,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2840,8 +3119,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2873,8 +3152,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2903,8 +3182,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2933,8 +3212,8 @@
         ],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -2964,8 +3243,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -3011,8 +3290,8 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "brain tree 1.4.3 Wander",
-          "brain tree 1.5 Wander",
+          "brain tree 1.5.3 Wander",
+          "brain tree 1.6 Wander",
           "constructed by brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart"
         ],
         "calledBy": [
@@ -3036,9 +3315,9 @@
       {
         "file": "brains/braincommon.lua",
         "name": "ShouldTriggerPanicShadowCreature",
-        "startLine": 114,
+        "startLine": 115,
         "startColumn": 0,
-        "endLine": 116,
+        "endLine": 117,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3046,7 +3325,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "brains/braincommon.lua:119 BrainCommon.PanicTriggerShadowCreature"
+          "brains/braincommon.lua:120 BrainCommon.PanicTriggerShadowCreature"
         ],
         "calls": {
           "functions": [],
@@ -3060,9 +3339,9 @@
       {
         "file": "brains/braincommon.lua",
         "name": "BrainCommon.PanicTriggerShadowCreature",
-        "startLine": 119,
+        "startLine": 120,
         "startColumn": 41,
-        "endLine": 121,
+        "endLine": 122,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3087,6 +3366,32 @@
         "signature": "type LuaSignature = (inst: unknown) => unknown;"
       },
       {
+        "file": "brains/braincommon.lua",
+        "name": "RunAwayFromQueenTorch",
+        "startLine": 670,
+        "startColumn": 0,
+        "endLine": 672,
+        "endColumn": 3,
+        "parameters": [
+          "inst"
+        ],
+        "method": false,
+        "referencedBy": [
+          "brain tree 1.2 BrainCommon.RunAwayFromQueenTorch"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "RunAway"
+          ],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "brains/braincommon.lua#RunAwayFromQueenTorch",
+        "signature": "type LuaSignature = (inst: unknown) => unknown;"
+      },
+      {
         "file": "brains/nightmarecreaturebrain.lua",
         "name": "ShouldAttack",
         "startLine": 14,
@@ -3102,7 +3407,7 @@
         ],
         "calledBy": [
           "brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart",
-          "brains/nightmarecreaturebrain.lua:46 function@46"
+          "brains/nightmarecreaturebrain.lua:47 function@47"
         ],
         "calls": {
           "functions": [],
@@ -3131,7 +3436,7 @@
         ],
         "calledBy": [
           "brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart",
-          "brains/nightmarecreaturebrain.lua:47 function@47"
+          "brains/nightmarecreaturebrain.lua:48 function@48"
         ],
         "calls": {
           "functions": [],
@@ -3160,7 +3465,7 @@
         ],
         "calledBy": [
           "brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart",
-          "brains/nightmarecreaturebrain.lua:49 function@49"
+          "brains/nightmarecreaturebrain.lua:50 function@50"
         ],
         "calls": {
           "functions": [],
@@ -3191,7 +3496,7 @@
         ],
         "calledBy": [
           "brains/nightmarecreaturebrain.lua:42 NightmareCreatureBrain:OnStart",
-          "brains/nightmarecreaturebrain.lua:59 function@59"
+          "brains/nightmarecreaturebrain.lua:60 function@60"
         ],
         "calls": {
           "functions": [],
@@ -3210,7 +3515,7 @@
         "name": "NightmareCreatureBrain:OnStart",
         "startLine": 42,
         "startColumn": 0,
-        "endLine": 64,
+        "endLine": 65,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -3238,6 +3543,7 @@
           "other": [
             "PriorityNode",
             "BrainCommon.PanicTriggerShadowCreature",
+            "BrainCommon.RunAwayFromQueenTorch",
             "WhileNode",
             "ActionNode",
             "self._harasstarget.Transform:GetWorldPosition",
@@ -3247,30 +3553,6 @@
         },
         "scaffold": "brains/nightmarecreaturebrain.lua#NightmareCreatureBrain:OnStart",
         "signature": "type LuaSignature = (self: unknown) => void;"
-      },
-      {
-        "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@46",
-        "startLine": 46,
-        "startColumn": 18,
-        "endLine": 46,
-        "endColumn": 58,
-        "parameters": [],
-        "method": false,
-        "referencedBy": [
-          "brain tree 1.2 WhileNode argument 1"
-        ],
-        "calledBy": [],
-        "calls": {
-          "functions": [
-            "ShouldAttack"
-          ],
-          "components": [],
-          "entity": [],
-          "other": []
-        },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@46:19",
-        "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
@@ -3287,7 +3569,7 @@
         "calledBy": [],
         "calls": {
           "functions": [
-            "ShouldHarass"
+            "ShouldAttack"
           ],
           "components": [],
           "entity": [],
@@ -3298,15 +3580,39 @@
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@49",
-        "startLine": 49,
+        "name": "function@48",
+        "startLine": 48,
+        "startColumn": 18,
+        "endLine": 48,
+        "endColumn": 58,
+        "parameters": [],
+        "method": false,
+        "referencedBy": [
+          "brain tree 1.4 WhileNode argument 1"
+        ],
+        "calledBy": [],
+        "calls": {
+          "functions": [
+            "ShouldHarass"
+          ],
+          "components": [],
+          "entity": [],
+          "other": []
+        },
+        "scaffold": "brains/nightmarecreaturebrain.lua#@48:19",
+        "signature": "type LuaSignature = () => unknown;"
+      },
+      {
+        "file": "brains/nightmarecreaturebrain.lua",
+        "name": "function@50",
+        "startLine": 50,
         "startColumn": 26,
-        "endLine": 49,
+        "endLine": 50,
         "endColumn": 74,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.3.3.1 WhileNode argument 1"
+          "brain tree 1.4.3.1 WhileNode argument 1"
         ],
         "calledBy": [],
         "calls": {
@@ -3317,20 +3623,20 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@49:27",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@50:27",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@50",
-        "startLine": 50,
+        "name": "function@51",
+        "startLine": 51,
         "startColumn": 38,
-        "endLine": 50,
+        "endLine": 51,
         "endColumn": 78,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.3.3.1.3 Follow argument 2"
+          "brain tree 1.4.3.1.3 Follow argument 2"
         ],
         "calledBy": [],
         "calls": {
@@ -3339,20 +3645,20 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@50:39",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@51:39",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@51",
-        "startLine": 51,
+        "name": "function@52",
+        "startLine": 52,
         "startColumn": 27,
-        "endLine": 56,
+        "endLine": 57,
         "endColumn": 19,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.3.3.2 ActionNode argument 1"
+          "brain tree 1.4.3.2 ActionNode argument 1"
         ],
         "calledBy": [],
         "calls": {
@@ -3367,20 +3673,20 @@
             "self._harasstarget.Transform:GetWorldPosition"
           ]
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@51:28",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@52:28",
         "signature": "type LuaSignature = () => void;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@58",
-        "startLine": 58,
+        "name": "function@59",
+        "startLine": 59,
         "startColumn": 18,
-        "endLine": 58,
+        "endLine": 59,
         "endColumn": 65,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.4 WhileNode argument 1"
+          "brain tree 1.5 WhileNode argument 1"
         ],
         "calledBy": [],
         "calls": {
@@ -3389,20 +3695,20 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@58:19",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@59:19",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@59",
-        "startLine": 59,
+        "name": "function@60",
+        "startLine": 60,
         "startColumn": 30,
-        "endLine": 59,
+        "endLine": 60,
         "endColumn": 84,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.4.3 Wander argument 2"
+          "brain tree 1.5.3 Wander argument 2"
         ],
         "calledBy": [],
         "calls": {
@@ -3413,20 +3719,20 @@
             "self._harasstarget:GetPosition"
           ]
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@59:31",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@60:31",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@59",
-        "startLine": 59,
+        "name": "function@60",
+        "startLine": 60,
         "startColumn": 130,
-        "endLine": 59,
+        "endLine": 60,
         "endColumn": 176,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.4.3 Wander argument 5"
+          "brain tree 1.5.3 Wander argument 5"
         ],
         "calledBy": [],
         "calls": {
@@ -3437,20 +3743,20 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@59:131",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@60:131",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "brains/nightmarecreaturebrain.lua",
-        "name": "function@60",
-        "startLine": 60,
+        "name": "function@61",
+        "startLine": 61,
         "startColumn": 26,
-        "endLine": 60,
+        "endLine": 61,
         "endColumn": 166,
         "parameters": [],
         "method": false,
         "referencedBy": [
-          "brain tree 1.5 Wander argument 2"
+          "brain tree 1.6 Wander argument 2"
         ],
         "calledBy": [],
         "calls": {
@@ -3461,15 +3767,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "brains/nightmarecreaturebrain.lua#@60:27",
+        "scaffold": "brains/nightmarecreaturebrain.lua#@61:27",
         "signature": "type LuaSignature = () => unknown;"
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@387",
-        "startLine": 387,
+        "name": "function@389",
+        "startLine": 389,
         "startColumn": 36,
-        "endLine": 404,
+        "endLine": 406,
         "endColumn": 7,
         "parameters": [
           "inst"
@@ -3488,15 +3794,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@387:37",
+        "scaffold": "stategraphs/commonstates.lua#@389:37",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "idleonanimover",
-        "startLine": 553,
+        "startLine": 554,
         "startColumn": 0,
-        "endLine": 557,
+        "endLine": 558,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3518,9 +3824,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "get_loco_anim",
-        "startLine": 560,
+        "startLine": 561,
         "startColumn": 0,
-        "endLine": 564,
+        "endLine": 565,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -3530,9 +3836,9 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:710 walk.onenter",
-          "stategraphs/commonstates.lua:682 walk_start.onenter",
-          "stategraphs/commonstates.lua:736 walk_stop.onenter"
+          "stategraphs/commonstates.lua:711 walk.onenter",
+          "stategraphs/commonstates.lua:683 walk_start.onenter",
+          "stategraphs/commonstates.lua:737 walk_stop.onenter"
         ],
         "calls": {
           "functions": [],
@@ -3549,9 +3855,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkonanimover",
-        "startLine": 667,
+        "startLine": 668,
         "startColumn": 0,
-        "endLine": 671,
+        "endLine": 672,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3573,9 +3879,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkontimeout",
-        "startLine": 673,
+        "startLine": 674,
         "startColumn": 0,
-        "endLine": 675,
+        "endLine": 676,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -3597,9 +3903,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_start.onenter",
-        "startLine": 682,
+        "startLine": 683,
         "startColumn": 18,
-        "endLine": 692,
+        "endLine": 693,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -3628,9 +3934,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk.onenter",
-        "startLine": 710,
+        "startLine": 711,
         "startColumn": 18,
-        "endLine": 721,
+        "endLine": 722,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -3658,9 +3964,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_stop.onenter",
-        "startLine": 736,
+        "startLine": 737,
         "startColumn": 18,
-        "endLine": 746,
+        "endLine": 747,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -4806,7 +5112,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -4819,7 +5125,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -4832,7 +5138,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -4845,7 +5151,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -4858,7 +5164,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -4875,7 +5181,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -4889,7 +5195,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -4902,7 +5208,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -5326,7 +5632,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -5339,7 +5645,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -5352,7 +5658,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -5365,7 +5671,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -5378,7 +5684,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -5395,7 +5701,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -5409,7 +5715,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -5422,7 +5728,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -6197,7 +6503,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -6210,7 +6516,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -6223,7 +6529,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -6236,7 +6542,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -6249,7 +6555,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -6266,7 +6572,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -6280,7 +6586,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -6293,7 +6599,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },
@@ -6717,7 +7023,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 404
+            "line": 412
           },
           "target": "entity"
         },
@@ -6730,7 +7036,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 405
+            "line": 413
           },
           "target": "Physics"
         },
@@ -6743,7 +7049,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 406
+            "line": 414
           },
           "target": "Physics"
         },
@@ -6756,7 +7062,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 407
+            "line": 415
           },
           "target": "Physics"
         },
@@ -6769,7 +7075,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 408
+            "line": 416
           },
           "target": "Physics"
         },
@@ -6786,7 +7092,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 409
+            "line": 417
           },
           "target": "Physics"
         },
@@ -6800,7 +7106,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 416
+            "line": 424
           },
           "target": "Physics"
         },
@@ -6813,7 +7119,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 816
+            "line": 824
           },
           "target": "Physics"
         },

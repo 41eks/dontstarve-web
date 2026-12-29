@@ -320,11 +320,11 @@ function config(snapshot) {
   }
   // Every phase delay is math.random() * 2; the dreadstone tasks are 7 frames.
   const delays = snapshot.recordings.flatMap(recording => ops(recording, 'inst', 'DoTaskInTime'));
-  const phaseDelays = delays.filter(op => op.args[1].name !== 'ShowStack' && op.source.line === 291);
+  const phaseDelays = delays.filter(op => op.args[1].name !== 'ShowStack' && op.source.line === 295);
   if (!phaseDelays.length || phaseDelays.some(({ args: [seconds] }) => !(seconds >= 0 && seconds < 2))) {
     throw new Error('Unexpected fissure phase delays');
   }
-  const [dreadstoneDelay] = ops(controlled, 'inst', 'DoTaskInTime', { line: 378 })[0].args;
+  const [dreadstoneDelay] = ops(controlled, 'inst', 'DoTaskInTime', { line: 382 })[0].args;
   const loot = ops(controlled, 'components.lootdropper', 'SpawnLootPrefab');
   const timers = Object.fromEntries(
     ops(main, 'components.worldsettingstimer', 'AddTimer').map(({ args: [name, duration, enabled] }) => [
@@ -370,14 +370,14 @@ function config(snapshot) {
       lightColour: ops(controlled, 'Light', 'SetColour', { line: 222 })[0].args,
       fxColour: controlled.operations.find(op => op.name === 'SetMultColour' && op.source.line === 224).args,
       hiddenSymbols: hidden,
-      symbolLight: Object.fromEntries([254, 255, 256, 257].map(overrides)),
+      symbolLight: Object.fromEntries([256, 257, 258, 259].map(overrides)),
     },
     dreadstone: {
       delay: dreadstoneDelay,
-      fx: controlled.operations.find(op => op.name === 'SpawnPrefab' && op.source.line === 376).args[0],
+      fx: controlled.operations.find(op => op.name === 'SpawnPrefab' && op.source.line === 380).args[0],
       loot: loot[0].args[0],
       lootCount: loot.length,
-      nameOverride: ops(controlled, 'inst', 'SetPrefabNameOverride', { line: 360 })[0].args[0],
+      nameOverride: ops(controlled, 'inst', 'SetPrefabNameOverride', { line: 364 })[0].args[0],
     },
     tuning: main.tuning,
   };

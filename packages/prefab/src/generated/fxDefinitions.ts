@@ -116,24 +116,6 @@ export const FX_LUA_PREFABS = {
   beefalo_transform_fx: { archive: 'beefalo_fx.zip', bank: 'beefalo_fx', anim: 'transform', sound: 'dontstarve/ghost/ghost_haunt', facings: 4, finalOffset: 1 },
   ghostflower_spirit1_fx: { archive: 'ghostflower.zip', bank: 'ghostflower', anim: 'fx1', sound: 'dontstarve/characters/wendy/small_ghost/wisp', facings: 4 },
   ghostflower_spirit2_fx: { archive: 'ghostflower.zip', bank: 'ghostflower', anim: 'fx1', sound: 'dontstarve/characters/wendy/small_ghost/wisp', facings: 4 },
-  ghostlyelixir_slowregen_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_regen', sound: 'dontstarve/characters/wendy/abigail/buff/gen', facings: 4, finalOffset: 3 },
-  ghostlyelixir_fastregen_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_heal', sound: 'dontstarve/characters/wendy/abigail/buff/gen', facings: 4, finalOffset: 3 },
-  ghostlyelixir_shield_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_shield', sound: 'dontstarve/characters/wendy/abigail/buff/shield', facings: 4, finalOffset: 3 },
-  ghostlyelixir_attack_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_attack', sound: 'dontstarve/characters/wendy/abigail/buff/attack', facings: 4, finalOffset: 3 },
-  ghostlyelixir_speed_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_speed', sound: 'dontstarve/characters/wendy/abigail/buff/speed', facings: 4, finalOffset: 3 },
-  ghostlyelixir_retaliation_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_retaliation', sound: 'dontstarve/characters/wendy/abigail/buff/retaliation', facings: 4, finalOffset: 3 },
-  ghostlyelixir_revive_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_revive', sound: 'dontstarve/characters/wendy/abigail/buff/retaliation', facings: 4, finalOffset: 3 },
-  ghostlyelixir_shadow_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_shadow', sound: 'meta5/abigail/abigail_shadow_buff', facings: 4, finalOffset: 3 },
-  ghostlyelixir_lunar_fx: { archive: 'abigail_vial_fx.zip', bank: 'abigail_vial_fx', anim: 'buff_lunar', sound: 'meta5/abigail/abigail_lunar_buff', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_slowregen_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_regen', sound: 'dontstarve/characters/wendy/abigail/buff/gen', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_fastregen_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_heal', sound: 'dontstarve/characters/wendy/abigail/buff/gen', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_shield_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_shield', sound: 'dontstarve/characters/wendy/abigail/buff/shield', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_attack_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_attack', sound: 'dontstarve/characters/wendy/abigail/buff/attack', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_speed_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_speed', sound: 'dontstarve/characters/wendy/abigail/buff/speed', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_retaliation_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_retaliation', sound: 'dontstarve/characters/wendy/abigail/buff/retaliation', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_revive_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_revive', sound: 'dontstarve/characters/wendy/abigail/buff/retaliation', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_shadow_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_shadow', facings: 4, finalOffset: 3 },
-  ghostlyelixir_player_lunar_fx: { archive: 'player_vial_fx.zip', bank: 'player_vial_fx', anim: 'buff_lunar', facings: 4, finalOffset: 3 },
   disease_puff: { archive: 'flies.zip', bank: 'flies', anim: 'flies_puff', sound: 'dontstarve/common/flies_appear', facings: 4 },
   bee_poof_small: { archive: 'bee_poof.zip', bank: 'bee_poof', anim: 'anim', sound: 'dontstarve/common/deathpoof', facings: 4, scale: 1.4, finalOffset: 1 },
   honey_splash: { archive: 'honey_splash.zip', bank: 'honey_splash', anim: 'anim', scale: 1.4, finalOffset: 1 },
@@ -184,6 +166,8 @@ export const FX_LUA_PREFABS = {
   wood_splinter_jump: { archive: 'cookiecutter_fx.zip', bank: 'cookiecutter_fx', anim: 'wood_splinter_jump', facings: 4 },
   wood_splinter_drill: { archive: 'cookiecutter_fx.zip', bank: 'cookiecutter_fx', anim: 'wood_splinter_drill', facings: 4 },
   splash_green_small: { archive: 'pond_splash_fx.zip', bank: 'pond_splash_fx', anim: 'pond_splash', sound: 'turnoftides/common/together/water/splash/small', facings: 4, finalOffset: 1 },
+  splash_green: { archive: 'pond_splash_fx.zip', bank: 'pond_splash_fx', anim: 'pond_splash', sound: 'turnoftides/common/together/water/splash/medium', facings: 4, scale: 2, finalOffset: 1 },
+  splash_green_large: { archive: 'pond_splash_fx.zip', bank: 'pond_splash_fx', anim: 'pond_splash', sound: 'turnoftides/common/together/water/splash/large', facings: 4, scale: 4, finalOffset: 1 },
   merm_king_splash: { archive: 'merm_king_splash.zip', bank: 'merm_king_splash', anim: 'merm_king_splash', facings: 4, finalOffset: 1 },
   merm_splash: { archive: 'merm_splash.zip', bank: 'merm_splash', anim: 'merm_splash', facings: 4, finalOffset: 1 },
   merm_spawn_fx: { archive: 'merm_spawn_fx.zip', bank: 'merm_spawn_fx', anim: 'splash', facings: 4, finalOffset: 1 },
@@ -192,10 +176,13 @@ export const FX_LUA_PREFABS = {
   bile_puddle_land: { archive: 'bird_puddle.zip', bank: 'squid_puddle', anim: 'puddle_dry', facings: 4, ground: true },
   bile_puddle_water: { archive: 'bird_puddle.zip', bank: 'squid_puddle', anim: 'puddle_wet', facings: 4, ground: true },
   flotsam_break: { archive: 'flotsam.zip', bank: 'flotsam', anim: 'break', facings: 4 },
+  miniboatlantern_loseballoon: { archive: 'yotc_lantern_boat.zip', bank: 'lantern_boat', anim: 'balloon_fly', facings: 6 },
   crab_king_bubble1: { archive: 'crab_king_bubble_fx.zip', bank: 'Bubble_fx', anim: 'bubbles_1', facings: 4, finalOffset: 1 },
   crab_king_bubble2: { archive: 'crab_king_bubble_fx.zip', bank: 'Bubble_fx', anim: 'bubbles_2', facings: 4, finalOffset: 1 },
   crab_king_bubble3: { archive: 'crab_king_bubble_fx.zip', bank: 'Bubble_fx', anim: 'bubbles_3', facings: 4, finalOffset: 1 },
   crab_king_waterspout: { archive: 'crab_king_bubble_fx.zip', bank: 'Bubble_fx', anim: 'waterspout', sound: 'hookline_2/creatures/boss/crabking/waterspout', facings: 4, finalOffset: 1 },
+  crab_king_shine: { archive: 'crab_king_shine.zip', bank: 'crab_king_shine', anim: 'shine', facings: 4, finalOffset: 1 },
+  crab_king_icefx: { archive: 'deer_ice_flakes.zip', bank: 'deer_ice_flakes', anim: 'idle', facings: 4, finalOffset: 1 },
   crabking_ring_fx: { archive: 'crabking_ring_fx.zip', bank: 'crabking_ring_fx', anim: 'idle', facings: 4, ground: true },
   messagebottle_break_fx: { archive: 'bottle.zip', bank: 'bottle', anim: 'break', sound: 'dontstarve/creatures/monkey/poopsplat', facings: 4, finalOffset: 2 },
   messagebottle_bob_fx: { archive: 'bottle.zip', bank: 'bottle', anim: 'bob', facings: 4 },
@@ -220,12 +207,15 @@ export const FX_LUA_PREFABS = {
   carnival_unwrap_fx_s3: { archive: 'carnival_unwrap.zip', bank: 'carnival_unwrap', anim: 'unwrap_red', facings: 4, finalOffset: 1 },
   carnivalgame_shooting_projectile_fx: { archive: 'carnivalgame_shooting_projectile.zip', bank: 'carnivalgame_shooting_projectile', anim: 'fx1', sound: 'summerevent/cannon/fire3', facings: 4 },
   alterguardian_spike_breakfx: { archive: 'alterguardian_spike.zip', bank: 'alterguardian_spike', anim: 'spike_pst', facings: 4 },
+  moon_device_break_stage2: { archive: 'moon_device_break.zip', bank: 'moon_device_break', anim: 'stage2_break', facings: 8 },
   moon_device_break_stage3: { archive: 'moon_device_break.zip', bank: 'moon_device_break', anim: 'stage3_break', facings: 4 },
   moonstorm_glass_ground_fx: { archive: 'moonglass_charged_tile.zip', bank: 'moonglass_charged', anim: 'explosion', facings: 4, ground: true },
   moonstorm_glass_fx: { archive: 'moonglass_charged_tile.zip', bank: 'moonglass_charged', anim: 'crack_fx', facings: 4 },
   moonstorm_spark_shock_fx: { archive: 'shock_fx.zip', bank: 'shock_fx', anim: 'weremoose_shock', sound: 'moonstorm/common/moonstorm/spark_attack', facings: 8, finalOffset: 1 },
   alterguardian_phase1fallfx: { archive: 'alterguardian_spawn_death.zip', bank: 'alterguardian_spawn_death', anim: 'fall_pre', facings: 4 },
   moon_geyser_explode: { archive: 'moon_geyser.zip', bank: 'moon_altar_geyser', anim: 'explode', facings: 4 },
+  moonpulse_fx: { archive: 'moon_geyser.zip', bank: 'moon_altar_geyser', anim: 'moonpulse', facings: 4 },
+  moonpulse2_fx: { archive: 'moon_geyser.zip', bank: 'moon_altar_geyser', anim: 'moonpulse2', facings: 4 },
   alterguardian_phase3trappst: { archive: 'alterguardian_meteor.zip', bank: 'alterguardian_meteor', anim: 'meteor_pst', sound: 'turnoftides/common/together/moon_glass/mine', facings: 4 },
   oldager_become_younger_front_fx: { archive: 'wanda_time_fx.zip', bank: 'wanda_time_fx', anim: 'younger_top', finalOffset: 1 },
   oldager_become_older_fx: { archive: 'wanda_time_fx.zip', bank: 'wanda_time_fx', anim: 'older', finalOffset: 1 },
@@ -281,12 +271,20 @@ export const FX_LUA_PREFABS = {
   pull_smoke_fx: { archive: 'pull_smoke_fx.zip', bank: 'pull_smoke_fx', anim: 'fx', sound: 'lunarhail_event/gestalt/moonshard_smoke_pull', facings: 4, ground: true },
   mining_crystal_fx: { archive: 'mining_crystal_fx.zip', bank: 'mining_crystal_fx', anim: 'anim', facings: 4 },
   fused_shadeling_spawn_fx: { archive: 'fused_shadeling.zip', bank: 'fused_shadeling', anim: 'spawn_fx', facings: 4 },
+  dreadstone_spawn_fx: { archive: 'mutate_fx.zip', bank: 'mutate_fx', anim: 'mutate', tint: [0, 0, 0], finalOffset: 1 },
   wormwood_lunar_transformation_finish: { archive: 'moon_tea_fx.zip', bank: 'fx_moon_tea', anim: 'puff', sound: 'meta2/wormwood/animation_dropdown', facings: 4, finalOffset: 1 },
+  wagpunksteam_hat_up: { archive: 'wagpunk_fx.zip', bank: 'wagpunk_fx', anim: 'hat_powerup', sound: 'rifts3/wagpunk_armor/upgrade', facings: 4, finalOffset: 3 },
+  wagpunksteam_hat_down: { archive: 'wagpunk_fx.zip', bank: 'wagpunk_fx', anim: 'hat_powerdown', sound: 'rifts3/wagpunk_armor/downgrade', facings: 4, finalOffset: 3 },
+  wagpunksteam_armor_up: { archive: 'wagpunk_fx.zip', bank: 'wagpunk_fx', anim: 'armor_powerup', sound: 'rifts3/wagpunk_armor/upgrade', facings: 4, finalOffset: 3 },
+  wagpunksteam_armor_down: { archive: 'wagpunk_fx.zip', bank: 'wagpunk_fx', anim: 'armor_powerdown', sound: 'rifts3/wagpunk_armor/downgrade', facings: 4, finalOffset: 3 },
   spell_fire_throw: { archive: 'fire_geyser_fx.zip', bank: 'fire_geyser', anim: 'pre', facings: 4 },
+  willow_shadow_fire_explode: { archive: 'deer_fire_charge.zip', bank: 'deer_fire_charge', anim: 'blast', sound: 'dontstarve/common/deathpoof', facings: 4, tint: [0, 0, 0], opacity: 0.6, scale: 1.5 },
   fx_ice_pop: { archive: 'fx_dock_crackleandpop.zip', bank: 'fx_dock_crackleandpop', anim: 'pop', sound: 'dontstarve_DLC001/common/iceboulder_smash', facings: 4 },
   boat_bumper_hit_yotd: { archive: 'boat_bumper_yotd.zip', animArchive: 'boat_bumper.zip', bank: 'boat_bumper', anim: 'fx_kelp', sound: 'dontstarve/characters/woodie/moose/hit', facings: 4 },
+  beeswax_spray_fx: { archive: 'fx_plant_spray.zip', bank: 'fx_plant_spray', anim: 'play_fx', sound: 'qol1/wax_spray/effect', facings: 4, scale: 1.3, finalOffset: 3 },
   repaired_kelp_timeout_fx: { archive: 'boat_repair_kelp_fx.zip', bank: 'boat_repair_kelp_fx', anim: 'break', facings: 4, finalOffset: 1 },
   wurt_swamp_terraform_fx: { archive: 'pond_splash_fx.zip', bank: 'pond_splash_fx', anim: 'swamp_splash', facings: 4 },
+  shadow_merm_spawn_poof_fx: { archive: 'merm_shadow_fx.zip', bank: 'merm_shadow_fx', anim: 'spawn_poof', sound: 'meta4/shadow_merm/spawn_poof', facings: 4, opacity: 0.5, finalOffset: 1 },
   wurt_water_splash_1: { archive: 'wurt_splash_fx.zip', bank: 'splash_water_rot', anim: 'watershield_small', sound: 'meta4/wurt/water_shield', facings: 4, finalOffset: 1 },
   wurt_water_splash_2: { archive: 'wurt_splash_fx.zip', bank: 'splash_water_rot', anim: 'watershield_medium', sound: 'meta4/wurt/water_shield', facings: 4, finalOffset: 1 },
   wurt_water_splash_3: { archive: 'wurt_splash_fx.zip', bank: 'splash_water_rot', anim: 'watershield_large', sound: 'meta4/wurt/water_shield', facings: 4, finalOffset: 1 },
@@ -295,8 +293,13 @@ export const FX_LUA_PREFABS = {
   fallingswish_clouds_fast: { archive: 'falling_swish.zip', bank: 'fallingswish', anim: 'clouds_fast', facings: 4, finalOffset: 1 },
   wortox_teleport_reviver_top: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'reviver_teleport', sound: 'meta5/wortox/ttheart_in_f31', facings: 4, finalOffset: 1 },
   wortox_teleport_reviver_bottom: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'reviver_jumpout', facings: 4, finalOffset: 1 },
+  wortox_soul_spawn_fx: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'soul_spawn_poof', sound: 'dontstarve/characters/wortox/soul/hop_out', facings: 4 },
+  wortox_decoy_explode_fx: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'decoy_laughsplode', sound: 'dontstarve/characters/wortox/soul/hop_out', finalOffset: 1 },
+  wortox_decoy_fizzle_fx: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'decoy_deathfade', sound: 'dontstarve/characters/wortox/soul/hop_out', finalOffset: 1 },
+  wortox_decoy_expire_fx: { archive: 'wortox_teleport_reviver_fx.zip', bank: 'wortox_teleport_reviver_fx', anim: 'decoy_expirefade', sound: 'dontstarve/characters/wortox/soul/hop_out', finalOffset: 1 },
   voidcloth_boomerang_impact_fx: { archive: 'boomerang_voidcloth.zip', bank: 'boomerang_voidcloth', anim: 'impact_fx', facings: 4, opacity: 0.85, scale: 1.3, finalOffset: 1 },
   itemmimic_puff: { archive: 'sand_puff.zip', bank: 'sand_puff', anim: 'forage_out', sound: 'rifts4/mimic/item_become_poof', facings: 4, tint: [0, 0, 0], opacity: 0.5, finalOffset: 2 },
+  pumpkincarving_shatter_fx: { archive: 'farm_plant_pumpkin.zip', bank: 'farm_plant_pumpkin', anim: 'fx_cut', facings: 4, scale: 0.5, finalOffset: 2 },
   snowball_shatter_fx: { archive: 'snowball.zip', bank: 'snowball', anim: 'fx_place', facings: 4, finalOffset: 2 },
   wendy_sanityaura_buff_on_fx: { archive: 'wendy_sanityaura_buff_fx.zip', bank: 'wendy_sanityaura_buff_fx', anim: 'on', facings: 4 },
   wendy_sanityaura_buff_off_fx: { archive: 'wendy_sanityaura_buff_fx.zip', bank: 'wendy_sanityaura_buff_fx', anim: 'off', facings: 4 },
@@ -313,33 +316,31 @@ export const FX_LUA_PREFABS = {
   vault_portal_fx: { archive: 'vault_portal_fx.zip', bank: 'vault_portal_fx', anim: 'activate', facings: 4 },
 } as const;
 
-// Generated without what has no renderer here, SetBloomEffectHandle (17):
-//   lavaarena_portal_player_fx lavaarena_player_revive_from_corpse_fx firesplash_fx tauntfire_fx attackfire_fx halloween_firepuff_1 halloween_firepuff_2 halloween_firepuff_3 halloween_firepuff_cold_1 halloween_firepuff_cold_2 halloween_firepuff_cold_3 halloween_moonpuff pocketwatch_heal_fx pocketwatch_heal_fx_mount pocketwatch_ground_fx wormwood_lunar_transformation_finish abigail_gestalt_hit_fx
-// Not generated (93), its fn does more than FinalOffset or GroundOrientation:
-//   sand_puff_large_front sand_puff_large_back charlie_snap charlie_snap_solid shadow_puff_large_front shadow_puff_large_back weregoose_feathers1 weregoose_feathers2 weregoose_feathers3 weregoose_splash weregoose_splash_med1 weregoose_splash_med2 weregoose_splash_less1 weregoose_splash_less2 weregoose_ripple1 weregoose_ripple2 weregoose_transform_fx bee_poof_big sinkhole_warn_fx_1 sinkhole_warn_fx_2 sinkhole_warn_fx_3 cavein_debris mining_charged_moonglass_fx splash_sink ocean_splash_med1 ocean_splash_med2 ocean_splash_small1 ocean_splash_small2 ocean_splash_ripple1 ocean_splash_ripple2 ocean_splash_swim1 ocean_splash_swim2 washashore_puddle_fx splash_green splash_green_large oceanwhirlportal_splash flotsam_puddle winters_feast_depletefood winters_feast_food_depleted miniboatlantern_loseballoon crab_king_shine crab_king_icefx moon_altar_link_fx moon_device_break_stage2 moonpulse_fx moonpulse2_fx oldager_become_younger_back_fx oldager_become_younger_back_fx_mount oceantree_leaf_fx_fall boss_ripple_fx wolfgang_mighty_fx minotaur_blood1 minotaur_blood2 minotaur_blood3 wx78_musicbox_fx boat_grass_erode boat_grass_erode_water fx_dock_crackle fx_book_fish pillowfight_confetti_fx planar_resist_fx planar_hit_fx fire_fail_fx dreadstone_spawn_fx wagpunksteam_hat_up wagpunksteam_hat_down wagpunksteam_armor_up wagpunksteam_armor_down beeswax_spray_fx junk_break_fx chestupgrade_stacksize_fx chestupgrade_stacksize_taller_fx boat_otterden_erode boat_otterden_erode_water fx_kelp_boat_fluff shadow_merm_spawn_poof_fx shadow_merm_smacked_poof_fx wurt_terraformer_fx_shadow wurt_terraformer_fx_lunar fx_ice_crackle fallingswish_lines wortox_soul_spawn_fx wortox_decoy_explode_fx wortox_decoy_fizzle_fx wortox_decoy_expire_fx wortox_resist_fx voidcloth_boomerang_launch_fx beefalo_reviving_lightning_fx pumpkincarving_shatter_fx shadowthrall_parasite_attach_poof_fx purebrilliance_mark_hit_fx wagdrone_rolling_collide_small_fx wagdrone_rolling_collide_med_fx
-// Not generated (9), neither abigail_vial_fx.zip nor a mirrored abigail_buff_drip.zip has the clip:
-//   ghostlyelixir_slowregen_dripfx ghostlyelixir_fastregen_dripfx ghostlyelixir_shield_dripfx ghostlyelixir_attack_dripfx ghostlyelixir_speed_dripfx ghostlyelixir_retaliation_dripfx ghostlyelixir_revive_dripfx ghostlyelixir_shadow_dripfx ghostlyelixir_lunar_dripfx
-// Not generated (9), neither player_vial_fx.zip nor a mirrored player_elixir_buff_drip.zip has the clip:
-//   ghostlyelixir_player_slowregen_dripfx ghostlyelixir_player_fastregen_dripfx ghostlyelixir_player_shield_dripfx ghostlyelixir_player_attack_dripfx ghostlyelixir_player_speed_dripfx ghostlyelixir_player_retaliation_dripfx ghostlyelixir_player_revive_dripfx ghostlyelixir_player_shadow_dripfx ghostlyelixir_player_lunar_dripfx
+// Generated without what has no renderer here, SetBloomEffectHandle (21):
+//   lavaarena_portal_player_fx lavaarena_player_revive_from_corpse_fx firesplash_fx tauntfire_fx attackfire_fx halloween_firepuff_1 halloween_firepuff_2 halloween_firepuff_3 halloween_firepuff_cold_1 halloween_firepuff_cold_2 halloween_firepuff_cold_3 halloween_moonpuff crab_king_shine crab_king_icefx moonpulse_fx moonpulse2_fx pocketwatch_heal_fx pocketwatch_heal_fx_mount pocketwatch_ground_fx wormwood_lunar_transformation_finish abigail_gestalt_hit_fx
+// Not generated (60), its fn does more than FinalOffset or GroundOrientation:
+//   sand_puff_large_front sand_puff_large_back shadow_puff_large_front shadow_puff_large_back weregoose_feathers1 weregoose_feathers2 weregoose_feathers3 weregoose_splash weregoose_splash_med1 weregoose_splash_med2 weregoose_splash_less1 weregoose_splash_less2 weregoose_ripple1 weregoose_ripple2 weregoose_transform_fx bee_poof_big sinkhole_warn_fx_1 sinkhole_warn_fx_2 sinkhole_warn_fx_3 cavein_debris mining_charged_moonglass_fx splash_sink ocean_splash_med1 ocean_splash_med2 ocean_splash_small1 ocean_splash_small2 ocean_splash_ripple1 ocean_splash_ripple2 ocean_splash_swim1 ocean_splash_swim2 washashore_puddle_fx oceanwhirlportal_splash flotsam_puddle winters_feast_food_depleted oldager_become_younger_back_fx oldager_become_younger_back_fx_mount oceantree_leaf_fx_fall boss_ripple_fx wolfgang_mighty_fx boat_grass_erode boat_grass_erode_water fx_dock_crackle fx_book_fish pillowfight_confetti_fx planar_resist_fx planar_hit_fx fire_fail_fx boat_otterden_erode boat_otterden_erode_water fx_kelp_boat_fluff shadow_merm_smacked_poof_fx fx_ice_crackle fallingswish_lines wortox_resist_fx voidcloth_boomerang_launch_fx beefalo_reviving_lightning_fx shadowthrall_parasite_attach_poof_fx purebrilliance_mark_hit_fx wagdrone_rolling_collide_small_fx wagdrone_rolling_collide_med_fx
+// Not generated (11), bank, build or anim is not a string:
+//   winters_feast_depletefood moon_altar_link_fx wanda_attack_pocketwatch_old_fx wanda_attack_pocketwatch_normal_fx wanda_attack_shadowweapon_old_fx wanda_attack_shadowweapon_normal_fx wx78_musicbox_fx junk_break_fx wurt_terraformer_fx_shadow wurt_terraformer_fx_lunar fumarole_cook_fx
+// Not generated (10), its sound is not in sound.ts:
+//   charlie_snap charlie_snap_solid chestupgrade_stacksize_fx chestupgrade_stacksize_taller_fx leafpile_spawn_fx leafpile_shatter_fx leafpile_red_spawn_fx leafpile_red_shatter_fx leafpile_yellow_spawn_fx leafpile_yellow_shatter_fx
 // Not generated (6), sets animqueue:
 //   ember_short_fx alterguardian_spintrail_fx degrade_fx_grass degrade_fx_ice abigail_attack_shadow_fx fumarole_ember
-// Not generated (5), bank, build or anim is not a string:
-//   wanda_attack_pocketwatch_old_fx wanda_attack_pocketwatch_normal_fx wanda_attack_shadowweapon_old_fx wanda_attack_shadowweapon_normal_fx fumarole_cook_fx
+// Not generated (5), its archive is not mirrored under public/dst/data/anim:
+//   charlie_circle_spawn_fx charlie_circle_spawn_ground_fx atrium_portal_fx goo_vines_break_fx armor_wintersfeastbug_hit
+// Not generated (4), sets twofaced:
+//   vomitfire_fx minotaur_blood1 minotaur_blood2 minotaur_blood3
 // Not generated (4), neither slingshotammo.zip nor a mirrored slingshotammo.zip has the clip:
 //   slingshot_ice_aoe_fx slingshot_slow_aoe_fx slingshot_shadow_aoe_fx slingshot_lunar_aoe_fx
 // Not generated (2), sets update_while_paused:
 //   spawn_fx_medium_static spawn_fx_ocean_static
 // Not generated (1), sets description, nameoverride:
 //   mole_move_fx
-// Not generated (1), sets twofaced:
-//   vomitfire_fx
 // Not generated (1), neither fx_wathgrithr_buff.zip nor a mirrored fx_wathgrithr_buff.zip has the clip:
 //   battlesong_instant_electric_fx
 // Not generated (1), neither boat_mast_malbatross_build.zip nor a mirrored mast_malbatross.zip has the clip:
 //   boat_malbatross_mast_sink_fx
 // Not generated (1), neither mushroom_spore_moon.zip nor a mirrored spore_moon.zip has the clip:
 //   spore_moon_coughout
-// Not generated (1), tint or tintalpha is not a number expression:
-//   willow_shadow_fire_explode
 // Not generated (1), neither yotd_boat_mast.zip nor a mirrored mast_01.zip has the clip:
 //   mast_yotd_sink_fx

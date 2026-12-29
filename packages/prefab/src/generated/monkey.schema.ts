@@ -35,67 +35,70 @@ export type IsBanana = (item: unknown) => unknown;
 /** FindTargetOfInterest from prefabs/monkey.lua:142. No recorded scenario runs it. */
 export type FindTargetOfInterest = (inst: MonkeyInstance) => void;
 
-/** retargetfn from prefabs/monkey.lua:171. No recorded scenario runs it. */
+/** IsValidTarget from prefabs/monkey.lua:171. No recorded scenario runs it. */
+export type IsValidTarget = (guy: unknown, inst: unknown) => unknown;
+
+/** retargetfn from prefabs/monkey.lua:175. No recorded scenario runs it. */
 export type retargetfn = (inst: unknown) => unknown;
 
-/** shouldKeepTarget from prefabs/monkey.lua:186. No recorded scenario runs it. */
+/** shouldKeepTarget from prefabs/monkey.lua:181. No recorded scenario runs it. */
 export type shouldKeepTarget = (inst: unknown) => unknown;
 
-/** _DropAndGoHome from prefabs/monkey.lua:190. No recorded scenario runs it. */
+/** _DropAndGoHome from prefabs/monkey.lua:185. No recorded scenario runs it. */
 export type _DropAndGoHome = (inst: unknown) => void;
 
-/** OnMonkeyDeath from prefabs/monkey.lua:199. No recorded scenario runs it. */
+/** OnMonkeyDeath from prefabs/monkey.lua:194. No recorded scenario runs it. */
 export type OnMonkeyDeath = (inst: unknown, data: unknown) => void;
 
-/** onpickup_delayed from prefabs/monkey.lua:207. No recorded scenario runs it. */
+/** onpickup_delayed from prefabs/monkey.lua:202. No recorded scenario runs it. */
 export type onpickup_delayed = (inst: unknown, item: unknown) => void;
 
-/** OnPickup from prefabs/monkey.lua:214. No recorded scenario runs it. */
+/** OnPickup from prefabs/monkey.lua:209. No recorded scenario runs it. */
 export type OnPickup = (inst: MonkeyInstance, data: EventData<'onpickupitem'>) => void;
 
-/** DoFx from prefabs/monkey.lua:226. No recorded scenario runs it. */
+/** DoFx from prefabs/monkey.lua:221. No recorded scenario runs it. */
 export type DoFx = (inst: unknown) => void;
 
-/** DoForceNightmareFx from prefabs/monkey.lua:242. No recorded scenario runs it. */
+/** DoForceNightmareFx from prefabs/monkey.lua:237. No recorded scenario runs it. */
 export type DoForceNightmareFx = (inst: unknown, isnightmare: unknown) => void;
 
-/** SetNormalMonkey from prefabs/monkey.lua:269. No recorded scenario runs it. */
+/** SetNormalMonkey from prefabs/monkey.lua:264. No recorded scenario runs it. */
 export type SetNormalMonkey = (inst: unknown) => void;
 
-/** SetNightmareMonkey from prefabs/monkey.lua:288. */
+/** SetNightmareMonkey from prefabs/monkey.lua:283. */
 export type SetNightmareMonkey = (inst: unknown) => void;
 
-/** SetNightmareMonkeyLoot from prefabs/monkey.lua:310. */
+/** SetNightmareMonkeyLoot from prefabs/monkey.lua:305. */
 export type SetNightmareMonkeyLoot = (inst: unknown, forced: unknown) => void;
 
-/** IsForcedNightmare from prefabs/monkey.lua:319. */
+/** IsForcedNightmare from prefabs/monkey.lua:314. */
 export type IsForcedNightmare = (inst: unknown) => unknown;
 
-/** IsWorldNightmare from prefabs/monkey.lua:323. No recorded scenario runs it. */
+/** IsWorldNightmare from prefabs/monkey.lua:318. No recorded scenario runs it. */
 export type IsWorldNightmare = (inst: PrefabInstance, phase: WorldNightmarePhase) => boolean;
 
-/** OnTimerDone from prefabs/monkey.lua:327. No recorded scenario runs it. */
+/** OnTimerDone from prefabs/monkey.lua:322. No recorded scenario runs it. */
 export type OnTimerDone = (inst: MonkeyInstance, data: EventData<'timerdone'>) => void;
 
-/** OnForceNightmareState from prefabs/monkey.lua:349. No recorded scenario runs it. */
+/** OnForceNightmareState from prefabs/monkey.lua:344. No recorded scenario runs it. */
 export type OnForceNightmareState = (inst: MonkeyInstance, data: EventData<'ms_forcenightmarestate'>) => void;
 
-/** TestNightmarePhase from prefabs/monkey.lua:371. No recorded scenario runs it. */
+/** TestNightmarePhase from prefabs/monkey.lua:366. No recorded scenario runs it. */
 export type TestNightmarePhase = (inst: MonkeyInstance, phase: WorldNightmarePhase) => void;
 
-/** TestNightmareArea from prefabs/monkey.lua:386. No recorded scenario runs it. */
+/** TestNightmareArea from prefabs/monkey.lua:381. No recorded scenario runs it. */
 export type TestNightmareArea = (inst: MonkeyInstance) => void;
 
-/** OnCustomHaunt from prefabs/monkey.lua:390. No recorded scenario runs it. */
+/** OnCustomHaunt from prefabs/monkey.lua:385. No recorded scenario runs it. */
 export type OnCustomHaunt = (inst: unknown) => unknown;
 
-/** OnSave from prefabs/monkey.lua:395. */
+/** OnSave from prefabs/monkey.lua:390. */
 export type OnSave = (inst: MonkeyInstance, data: EntityPersistData) => void;
 
-/** OnLoad from prefabs/monkey.lua:399. */
+/** OnLoad from prefabs/monkey.lua:394. */
 export type OnLoad = (inst: MonkeyInstance, data: EntityPersistData) => void;
 
-/** fn from prefabs/monkey.lua:410. */
+/** fn from prefabs/monkey.lua:405. */
 export type fn = () => MonkeyInstance;
 
 export const MONKEY_CONFIG = {
@@ -222,6 +225,11 @@ export const MONKEY_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 32,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     shock_loop: {
       name: 'shock_loop',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -277,11 +285,27 @@ export const MONKEY_CONFIG = {
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGmonkey.lua:61 idle.onenter',
+      at: 'stategraphs/SGmonkey.lua:64 idle.onenter',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGmonkey.lua:250 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGmonkey.lua:250 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGmonkey.lua:251 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGmonkey.lua:251 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGmonkey.lua:248 main chunk',
+      at: 'stategraphs/SGmonkey.lua:254 main chunk',
     },
   ],
   clipSeconds: {
@@ -305,8 +329,9 @@ export const MONKEY_CONFIG = {
     shock_pst: 0.3,
     corpse: 0.06666666666666667,
     corpse_hit: 0.36666666666666664,
+    knockback: 1.3,
   },
-  tags: ['cavedweller', 'monkey', 'animal'],
+  tags: ['cavedweller', 'monkey', 'animal', 'canwearhat', 'nightmarecorruptable'],
   nightmareTags: ['nightmare', 'shadow_aligned'],
   mass: 10,
   capsule: [0.25, 1],
@@ -328,6 +353,7 @@ export const MONKEY_CONFIG = {
     'sleeper',
     'areaaware',
     'acidinfusible',
+    'drownable',
     'knownlocations',
     'timer',
     'hauntable',

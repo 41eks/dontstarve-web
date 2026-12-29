@@ -319,7 +319,7 @@ export const DEER_CONFIG = {
   dynamicClips: [
     {
       expression:
-        '((anims == nil or anims.hit == nil) and "hit") or\r\n                (type(anims.hit) ~= "function" and anims.hit) or\r\n                anims.hit(inst)',
+        '((anims == nil or anims.hit == nil) and "hit") or\n                (type(anims.hit) ~= "function" and anims.hit) or\n                anims.hit(inst)',
       at: 'stategraphs/SGdeer.lua:565 main chunk',
     },
     {

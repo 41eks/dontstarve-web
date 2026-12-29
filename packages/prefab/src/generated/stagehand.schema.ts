@@ -127,9 +127,11 @@ export const STAGEHAND_CONFIG = {
     walk_pst: 0.3333333333333333,
   },
   skins: {
+    stagehand_advent: 'dynamic/endtable_advent.zip',
     stagehand_carpet: 'dynamic/endtable_carpet.zip',
     stagehand_cawnival: 'dynamic/endtable_cawnival.zip',
     stagehand_cawnival_alt: 'dynamic/endtable_cawnival.zip',
+    stagehand_chess: 'dynamic/endtable_chess.zip',
     stagehand_dragonfly: 'dynamic/endtable_dragonfly.zip',
     stagehand_vintage: 'dynamic/endtable_vintage.zip',
   },

@@ -114,7 +114,7 @@ const profile = {
       spawnStubs: ['electrocute_fx'],
     },
     replay('replay-death', 56, [event('death', { cause: 'unknown' }), advance(22), done(), advance(1)]),
-    replay('replay-knockback', 48, [event('knockback'), advance(13)]),
+    replay('replay-knockback', 48, [event('knockback'), advance(40), done(), advance(2)]),
     replay(
       'replay-snow-morph',
       51,
@@ -289,7 +289,7 @@ function config(snapshot) {
       archive: 'die.zip',
       bank: 'die_fx',
       ...clipCatalog({
-        plays: [{ clip: 'small', file: 'fx.lua', line: 561, within: 'chester_transform_fx' }],
+        plays: [{ clip: 'small', file: 'fx.lua', line: 577, within: 'chester_transform_fx' }],
         bankClips: bankClips('anim/die.zip', 'die_fx'),
         facings: 1,
       }),

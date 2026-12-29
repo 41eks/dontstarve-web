@@ -143,6 +143,11 @@ export const RABBIT_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 30,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     lookdown_loop: {
       name: 'lookdown_loop',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -263,27 +268,27 @@ export const RABBIT_CONFIG = {
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGrabbit.lua:93 idle.onenter',
+      at: 'stategraphs/SGrabbit.lua:94 idle.onenter',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGrabbit.lua:314 main chunk',
+      at: 'stategraphs/SGrabbit.lua:316 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGrabbit.lua:314 main chunk',
+      at: 'stategraphs/SGrabbit.lua:316 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGrabbit.lua:315 main chunk',
+      at: 'stategraphs/SGrabbit.lua:317 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGrabbit.lua:315 main chunk',
+      at: 'stategraphs/SGrabbit.lua:317 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGrabbit.lua:318 main chunk',
+      at: 'stategraphs/SGrabbit.lua:320 main chunk',
     },
   ],
   clipSeconds: {
@@ -294,6 +299,7 @@ export const RABBIT_CONFIG = {
     frozen_loop_pst: 0.2,
     hit: 0.3333333333333333,
     idle: 1,
+    knockback: 1.3,
     lookdown_loop: 1.1666666666666667,
     lookdown_pre: 0.43333333333333335,
     lookdown_pst: 0.8666666666666667,
@@ -327,6 +333,7 @@ export const RABBIT_CONFIG = {
     'cattoy',
     'catfood',
     'stunnedbybomb',
+    'nightmarecorruptable',
     'cookable',
     'show_spoilage',
     'small_livestock',

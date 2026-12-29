@@ -8,132 +8,132 @@ import type { CombatActor } from '../../../componets/src/combat';
 import type { SpiderExtraData } from '../spider';
 import type { EventData } from '../../../componets/src/entityEvents';
 
-/** ShouldAcceptItem from prefabs/spider.lua:88. No recorded scenario runs it. */
+/** ShouldAcceptItem from prefabs/spider.lua:90. No recorded scenario runs it. */
 export type ShouldAcceptItem = (inst: SpiderInstance, item: ItemEntity, giver: PrefabInstance) => TradeAcceptance;
 
-/** GetOtherSpiders from prefabs/spider.lua:104. No recorded scenario runs it. */
+/** GetOtherSpiders from prefabs/spider.lua:106. No recorded scenario runs it. */
 export type GetOtherSpiders = (
   inst: SpiderInstance,
   radius: number,
   tags: readonly string[] | undefined,
 ) => PrefabInstance[];
 
-/** OnGetItemFromPlayer from prefabs/spider.lua:120. No recorded scenario runs it. */
+/** OnGetItemFromPlayer from prefabs/spider.lua:122. No recorded scenario runs it. */
 export type OnGetItemFromPlayer = (inst: SpiderInstance, giver: PrefabInstance, item: ItemEntity) => void;
 
-/** OnRefuseItem from prefabs/spider.lua:191. No recorded scenario runs it. */
+/** OnRefuseItem from prefabs/spider.lua:193. No recorded scenario runs it. */
 export type OnRefuseItem = (inst: SpiderInstance, item: PrefabInstance) => void;
 
-/** IsSpiderAlly from prefabs/spider.lua:198. No recorded scenario runs it. */
+/** IsSpiderAlly from prefabs/spider.lua:200. No recorded scenario runs it. */
 export type IsSpiderAlly = (inst: SpiderInstance, target: PrefabInstance) => boolean;
 
-/** FindTarget from prefabs/spider.lua:210. No recorded scenario runs it. */
+/** FindTarget from prefabs/spider.lua:212. No recorded scenario runs it. */
 export type FindTarget = (inst: SpiderInstance, radius: number) => PrefabInstance | undefined;
 
-/** NormalRetarget from prefabs/spider.lua:226. No recorded scenario runs it. */
+/** NormalRetarget from prefabs/spider.lua:228. No recorded scenario runs it. */
 export type NormalRetarget = (inst: SpiderInstance) => PrefabInstance | undefined;
 
-/** WarriorRetarget from prefabs/spider.lua:230. No recorded scenario runs it. */
+/** WarriorRetarget from prefabs/spider.lua:232. No recorded scenario runs it. */
 export type WarriorRetarget = (inst: SpiderInstance) => PrefabInstance | undefined;
 
-/** keeptargetfn from prefabs/spider.lua:234. No recorded scenario runs it. */
+/** keeptargetfn from prefabs/spider.lua:236. No recorded scenario runs it. */
 export type keeptargetfn = (inst: SpiderInstance, target: CombatInst | undefined) => boolean;
 
-/** BasicWakeCheck from prefabs/spider.lua:243. No recorded scenario runs it. */
+/** BasicWakeCheck from prefabs/spider.lua:245. No recorded scenario runs it. */
 export type BasicWakeCheck = (inst: SpiderInstance) => boolean;
 
-/** ShouldSleep from prefabs/spider.lua:253. No recorded scenario runs it. */
+/** ShouldSleep from prefabs/spider.lua:255. No recorded scenario runs it. */
 export type ShouldSleep = (inst: SpiderInstance) => boolean;
 
-/** ShouldWake from prefabs/spider.lua:257. No recorded scenario runs it. */
+/** ShouldWake from prefabs/spider.lua:259. No recorded scenario runs it. */
 export type ShouldWake = (inst: SpiderInstance) => boolean;
 
-/** DoReturn from prefabs/spider.lua:264. No recorded scenario runs it. */
+/** DoReturn from prefabs/spider.lua:266. No recorded scenario runs it. */
 export type DoReturn = (inst: SpiderInstance) => void;
 
-/** OnIsCaveDay from prefabs/spider.lua:274. */
+/** OnIsCaveDay from prefabs/spider.lua:276. */
 export type OnIsCaveDay = (inst: SpiderInstance, iscaveday: boolean) => void;
 
-/** OnEntitySleep from prefabs/spider.lua:282. No recorded scenario runs it. */
+/** OnEntitySleep from prefabs/spider.lua:284. No recorded scenario runs it. */
 export type OnEntitySleep = (inst: SpiderInstance) => void;
 
-/** SummonFriends from prefabs/spider.lua:290. No recorded scenario runs it. */
+/** SummonFriends from prefabs/spider.lua:292. No recorded scenario runs it. */
 export type SummonFriends = (inst: SpiderInstance, attacker: CombatActor) => void;
 
-/** IsHost from prefabs/spider.lua:302. No recorded scenario runs it. */
+/** IsHost from prefabs/spider.lua:304. No recorded scenario runs it. */
 export type IsHost = (dude: PrefabInstance) => boolean;
 
-/** OnAttacked from prefabs/spider.lua:306. */
+/** OnAttacked from prefabs/spider.lua:308. */
 export type OnAttacked = (inst: SpiderInstance, data: EventData<'attacked'>) => void;
 
-/** SetHappyFace from prefabs/spider.lua:332. No recorded scenario runs it. */
+/** SetHappyFace from prefabs/spider.lua:334. No recorded scenario runs it. */
 export type SetHappyFace = (inst: SpiderInstance, is_happy: boolean) => void;
 
-/** OnStartLeashing from prefabs/spider.lua:340. No recorded scenario runs it. */
+/** OnStartLeashing from prefabs/spider.lua:342. No recorded scenario runs it. */
 export type OnStartLeashing = (inst: SpiderInstance, data: EventData<'startleashing'>) => void;
 
-/** OnStopLeashing from prefabs/spider.lua:352. No recorded scenario runs it. */
+/** OnStopLeashing from prefabs/spider.lua:354. No recorded scenario runs it. */
 export type OnStopLeashing = (inst: SpiderInstance, data: EventData<'stopleashing'>) => void;
 
-/** OnTrapped from prefabs/spider.lua:362. No recorded scenario runs it. */
+/** OnTrapped from prefabs/spider.lua:364. No recorded scenario runs it. */
 export type OnTrapped = (inst: SpiderInstance, data: EventData<'ontrapped'>) => void;
 
-/** OnEat from prefabs/spider.lua:366. No recorded scenario runs it. */
+/** OnEat from prefabs/spider.lua:368. No recorded scenario runs it. */
 export type OnEat = (inst: SpiderInstance, data: EventData<'oneat'>) => void;
 
-/** OnDropped from prefabs/spider.lua:372. No recorded scenario runs it. */
+/** OnDropped from prefabs/spider.lua:374. No recorded scenario runs it. */
 export type OnDropped = (inst: SpiderInstance, data: EventData<'ondropped'>) => void;
 
-/** OnGoToSleep from prefabs/spider.lua:380. No recorded scenario runs it. */
+/** OnGoToSleep from prefabs/spider.lua:382. No recorded scenario runs it. */
 export type OnGoToSleep = (inst: SpiderInstance) => void;
 
-/** OnWakeUp from prefabs/spider.lua:384. No recorded scenario runs it. */
+/** OnWakeUp from prefabs/spider.lua:386. No recorded scenario runs it. */
 export type OnWakeUp = (inst: SpiderInstance) => void;
 
-/** CalcSanityAura from prefabs/spider.lua:390. */
+/** CalcSanityAura from prefabs/spider.lua:392. */
 export type CalcSanityAura = (inst: SpiderInstance, observer: PrefabInstance) => number;
 
-/** HalloweenMoonMutate from prefabs/spider.lua:399. */
+/** HalloweenMoonMutate from prefabs/spider.lua:401. */
 export type HalloweenMoonMutate = (inst: SpiderInstance | undefined, new_inst: SpiderInstance | undefined) => void;
 
-/** MakeWeapon from prefabs/spider.lua:411. */
+/** MakeWeapon from prefabs/spider.lua:413. */
 export type MakeWeapon = (inst: SpiderInstance) => void;
 
-/** DoSpikeAttack from prefabs/spider.lua:439. No recorded scenario runs it. */
+/** DoSpikeAttack from prefabs/spider.lua:441. No recorded scenario runs it. */
 export type DoSpikeAttack = (inst: unknown, pt: unknown) => void;
 
-/** SpawnHealFx from prefabs/spider.lua:468. No recorded scenario runs it. */
+/** SpawnHealFx from prefabs/spider.lua:470. No recorded scenario runs it. */
 export type SpawnHealFx = (inst: unknown, fx_prefab: unknown, scale: unknown) => void;
 
-/** DoHeal from prefabs/spider.lua:478. No recorded scenario runs it. */
+/** DoHeal from prefabs/spider.lua:480. No recorded scenario runs it. */
 export type DoHeal = (inst: unknown) => void;
 
-/** OnPickup from prefabs/spider.lua:510. No recorded scenario runs it. */
+/** OnPickup from prefabs/spider.lua:512. No recorded scenario runs it. */
 export type OnPickup = (inst: SpiderInstance) => void;
 
-/** Spitter_OnAcidInfuse from prefabs/spider.lua:518. */
+/** Spitter_OnAcidInfuse from prefabs/spider.lua:520. */
 export type Spitter_OnAcidInfuse = (inst: SpiderInstance) => void;
 
-/** Spitter_OnAcidUninfuse from prefabs/spider.lua:526. */
+/** Spitter_OnAcidUninfuse from prefabs/spider.lua:528. */
 export type Spitter_OnAcidUninfuse = (inst: SpiderInstance) => void;
 
-/** SoundPath from prefabs/spider.lua:534. */
+/** SoundPath from prefabs/spider.lua:536. */
 export type SoundPath = (inst: SpiderInstance, event: string) => string;
 
-/** OnChangedLeader from prefabs/spider.lua:550. No recorded scenario runs it. */
+/** OnChangedLeader from prefabs/spider.lua:552. No recorded scenario runs it. */
 export type OnChangedLeader = (
   inst: SpiderInstance,
   new_leader: PrefabInstance | undefined,
   prev_leader: PrefabInstance | undefined,
 ) => void;
 
-/** SaveCorpseData from prefabs/spider.lua:554. No recorded scenario runs it. */
+/** SaveCorpseData from prefabs/spider.lua:556. No recorded scenario runs it. */
 export type SaveCorpseData = (
   inst: SpiderInstance,
   corpse: PrefabInstance,
 ) => { isemergencychild: boolean } | undefined;
 
-/** create_common from prefabs/spider.lua:572. */
+/** create_common from prefabs/spider.lua:574. */
 export type create_common = (
   bank: string,
   build: string,
@@ -142,46 +142,70 @@ export type create_common = (
   extra_data: SpiderExtraData | undefined,
 ) => SpiderInstance;
 
-/** create_spider from prefabs/spider.lua:756. No recorded scenario runs it. */
+/** create_spider from prefabs/spider.lua:758. No recorded scenario runs it. */
 export type create_spider = () => SpiderInstance;
 
-/** create_warrior from prefabs/spider.lua:783. No recorded scenario runs it. */
+/** create_warrior from prefabs/spider.lua:785. No recorded scenario runs it. */
 export type create_warrior = () => SpiderInstance;
 
-/** create_hider from prefabs/spider.lua:813. No recorded scenario runs it. */
+/** create_hider from prefabs/spider.lua:815. No recorded scenario runs it. */
 export type create_hider = () => SpiderInstance;
 
-/** create_spitter from prefabs/spider.lua:842. */
+/** create_spitter from prefabs/spider.lua:844. */
 export type create_spitter = () => SpiderInstance;
 
-/** create_dropper from prefabs/spider.lua:878. No recorded scenario runs it. */
+/** create_dropper from prefabs/spider.lua:880. No recorded scenario runs it. */
 export type create_dropper = () => SpiderInstance;
 
-/** spider_moon_common_init from prefabs/spider.lua:908. No recorded scenario runs it. */
+/** spider_moon_common_init from prefabs/spider.lua:910. No recorded scenario runs it. */
 export type spider_moon_common_init = (inst: unknown) => void;
 
-/** LoadCorpseData from prefabs/spider.lua:915. No recorded scenario runs it. */
+/** LoadCorpseData from prefabs/spider.lua:917. No recorded scenario runs it. */
 export type LoadCorpseData = (inst: unknown, corpse: unknown) => void;
 
-/** create_moon from prefabs/spider.lua:935. No recorded scenario runs it. */
+/** create_moon from prefabs/spider.lua:937. No recorded scenario runs it. */
 export type create_moon = () => SpiderInstance;
 
-/** create_healer from prefabs/spider.lua:966. No recorded scenario runs it. */
+/** create_healer from prefabs/spider.lua:968. No recorded scenario runs it. */
 export type create_healer = () => SpiderInstance;
 
-/** WaterSpider_SetHappyFace from prefabs/spider.lua:998. No recorded scenario runs it. */
+/** _waterfxpool_createfn from prefabs/spider.lua:1004. No recorded scenario runs it. */
+export type _waterfxpool_createfn = () => unknown;
+
+/** _waterfxpool_restartfn from prefabs/spider.lua:1030. No recorded scenario runs it. */
+export type _waterfxpool_restartfn = (fx: unknown) => void;
+
+/** _waterfxpool_clear from prefabs/spider.lua:1034. No recorded scenario runs it. */
+export type _waterfxpool_clear = () => void;
+
+/** spider_water_UnregisterInstance from prefabs/spider.lua:1039. No recorded scenario runs it. */
+export type spider_water_UnregisterInstance = (inst: unknown) => void;
+
+/** spider_water_RegisterInstance from prefabs/spider.lua:1046. No recorded scenario runs it. */
+export type spider_water_RegisterInstance = (inst: unknown) => void;
+
+/** spider_water_DoWaterFx from prefabs/spider.lua:1057. No recorded scenario runs it. */
+export type spider_water_DoWaterFx = (inst: unknown) => void;
+
+/** spdier_water_PushWaterFx from prefabs/spider.lua:1079. No recorded scenario runs it. */
+export type spdier_water_PushWaterFx = (inst: unknown) => void;
+
+/** WaterSpider_SetHappyFace from prefabs/spider.lua:1086. No recorded scenario runs it. */
 export type WaterSpider_SetHappyFace = (inst: unknown, is_happy: unknown) => void;
 
-/** OnEnterWater from prefabs/spider.lua:1017. No recorded scenario runs it. */
+/** OnEnterWater from prefabs/spider.lua:1105. No recorded scenario runs it. */
 export type OnEnterWater = (inst: unknown) => void;
 
-/** OnExitWater from prefabs/spider.lua:1024. No recorded scenario runs it. */
+/** OnExitWater from prefabs/spider.lua:1112. No recorded scenario runs it. */
 export type OnExitWater = (inst: unknown) => void;
 
-/** WaterRetarget from prefabs/spider.lua:1032. No recorded scenario runs it. */
+/** WaterRetarget from prefabs/spider.lua:1120. No recorded scenario runs it. */
 export type WaterRetarget = (inst: unknown) => unknown;
 
-/** create_water from prefabs/spider.lua:1041. No recorded scenario runs it. */
+/** spider_water_common_init from prefabs/spider.lua:1129. No recorded scenario runs it. */
+export type spider_water_common_init = (inst: unknown) => void;
+
+/** create_water from prefabs/spider.lua:1137. No recorded scenario runs it. */
 export type create_water = () => SpiderInstance;
 
 export const SPIDER_SPITTER_CONFIG = {
@@ -298,6 +322,11 @@ export const SPIDER_SPITTER_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 2,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     land: {
       name: 'land',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -316,7 +345,7 @@ export const SPIDER_SPITTER_CONFIG = {
     mutated_spider_reviving: {
       name: 'mutated_spider_reviving',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
-      frames: 184,
+      frames: 185,
     },
     shock_loop: {
       name: 'shock_loop',
@@ -370,43 +399,47 @@ export const SPIDER_SPITTER_CONFIG = {
     },
   },
   clipsNotInBank: {
-    enter: ['stategraphs/SGspider.lua:565 dropper_enter.onenter'],
-    heal: ['stategraphs/SGspider.lua:483 heal.onenter'],
-    hide: ['stategraphs/SGspider.lua:439 spike_attack.onenter', 'stategraphs/SGspider.lua:536 shield.onenter'],
-    hide_loop: ['stategraphs/SGspider.lua:537 shield.onenter'],
-    hit_shield: ['stategraphs/SGspider.lua:463 spike_attack_pst.onenter'],
-    mutated_spider_spawn: ['stategraphs/SGspider.lua:722 main chunk'],
-    parasite_death_pst: ['stategraphs/SGspider.lua:671 parasite_revive.onenter'],
+    enter: ['stategraphs/SGspider.lua:566 dropper_enter.onenter'],
+    heal: ['stategraphs/SGspider.lua:484 heal.onenter'],
+    hide: ['stategraphs/SGspider.lua:440 spike_attack.onenter', 'stategraphs/SGspider.lua:537 shield.onenter'],
+    hide_loop: ['stategraphs/SGspider.lua:538 shield.onenter'],
+    hit_shield: ['stategraphs/SGspider.lua:464 spike_attack_pst.onenter'],
+    mutated_spider_spawn: ['stategraphs/SGspider.lua:724 main chunk'],
+    parasite_death_pst: ['stategraphs/SGspider.lua:672 parasite_revive.onenter'],
     unhide: [
-      'stategraphs/SGspider.lua:464 spike_attack_pst.onenter',
-      'stategraphs/SGspider.lua:550 shield_end.onenter',
+      'stategraphs/SGspider.lua:465 spike_attack_pst.onenter',
+      'stategraphs/SGspider.lua:551 shield_end.onenter',
     ],
-    warrior_atk: ['stategraphs/SGspider.lua:343 warrior_attack.onenter'],
+    warrior_atk: ['stategraphs/SGspider.lua:344 warrior_attack.onenter'],
   },
   dynamicClips: [
     {
-      expression: 'start_anim',
-      at: 'stategraphs/SGspider.lua:213 idle.onenter',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGspider.lua:705 main chunk',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGspider.lua:705 main chunk',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGspider.lua:706 main chunk',
-    },
-    {
-      expression: 'v',
-      at: 'stategraphs/SGspider.lua:706 main chunk',
+      expression: '"idle_loop_"..tostring(math.random(3))',
+      at: 'prefabs/spider.lua:1031 _waterfxpool_restartfn',
     },
     {
       expression: 'start_anim',
+      at: 'stategraphs/SGspider.lua:214 idle.onenter',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGspider.lua:707 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGspider.lua:707 main chunk',
+    },
+    {
+      expression: 'v',
       at: 'stategraphs/SGspider.lua:708 main chunk',
+    },
+    {
+      expression: 'v',
+      at: 'stategraphs/SGspider.lua:708 main chunk',
+    },
+    {
+      expression: 'start_anim',
+      at: 'stategraphs/SGspider.lua:710 main chunk',
     },
   ],
   clipSeconds: {
@@ -430,10 +463,11 @@ export const SPIDER_SPITTER_CONFIG = {
     frozen_loop_pst: 0.2,
     hit: 0.5333333333333333,
     idle: 0.06666666666666667,
+    knockback: 1.3,
     land: 0.5,
     mutate_pre: 0.6,
     mutate_pst: 0.8333333333333334,
-    mutated_spider_reviving: 6.133333333333334,
+    mutated_spider_reviving: 6.166666666666667,
     shock_loop: 0.2,
     shock_pst: 0.3,
     sleep_loop: 1.9,
@@ -455,6 +489,7 @@ export const SPIDER_SPITTER_CONFIG = {
     'spider',
     'drop_inventory_onpickup',
     'drop_inventory_onmurder',
+    'canwearhat',
     'eatsrawmeat',
     'strongstomach',
     'spider_spitter',

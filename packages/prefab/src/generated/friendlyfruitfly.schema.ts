@@ -7,103 +7,103 @@ export type pickseed = () => unknown;
 /** common from prefabs/fruitfly.lua:56. */
 export type common = () => FriendlyFruitFlyInstance;
 
-/** common_server from prefabs/fruitfly.lua:78. */
+/** common_server from prefabs/fruitfly.lua:79. */
 export type common_server = (inst: FriendlyFruitFlyInstance) => FriendlyFruitFlyInstance;
 
-/** OnLoad from prefabs/fruitfly.lua:97. No recorded scenario runs it. */
+/** OnLoad from prefabs/fruitfly.lua:98. No recorded scenario runs it. */
 export type OnLoad = (inst: unknown, data: unknown) => void;
 
-/** OnSave from prefabs/fruitfly.lua:103. No recorded scenario runs it. */
+/** OnSave from prefabs/fruitfly.lua:104. No recorded scenario runs it. */
 export type OnSave = (inst: unknown) => unknown;
 
-/** LordLootSetupFunction from prefabs/fruitfly.lua:109. No recorded scenario runs it. */
+/** LordLootSetupFunction from prefabs/fruitfly.lua:110. No recorded scenario runs it. */
 export type LordLootSetupFunction = (lootdropper: unknown) => void;
 
-/** KeepTargetFn from prefabs/fruitfly.lua:121. No recorded scenario runs it. */
+/** KeepTargetFn from prefabs/fruitfly.lua:122. No recorded scenario runs it. */
 export type KeepTargetFn = (inst: unknown, target: unknown) => unknown;
 
-/** RetargetFn from prefabs/fruitfly.lua:130. No recorded scenario runs it. */
+/** RetargetFn from prefabs/fruitfly.lua:131. No recorded scenario runs it. */
 export type RetargetFn = (inst: unknown) => unknown;
 
-/** OnAttacked from prefabs/fruitfly.lua:135. No recorded scenario runs it. */
+/** OnAttacked from prefabs/fruitfly.lua:136. No recorded scenario runs it. */
 export type OnAttacked = (inst: unknown, data: unknown) => void;
 
-/** OnDead from prefabs/fruitfly.lua:145. No recorded scenario runs it. */
+/** OnDead from prefabs/fruitfly.lua:146. No recorded scenario runs it. */
 export type OnDead = () => void;
 
-/** RememberKnownLocation from prefabs/fruitfly.lua:149. No recorded scenario runs it. */
+/** RememberKnownLocation from prefabs/fruitfly.lua:150. No recorded scenario runs it. */
 export type RememberKnownLocation = (inst: unknown) => void;
 
-/** ShouldSleep from prefabs/fruitfly.lua:154. No recorded scenario runs it. */
+/** ShouldSleep from prefabs/fruitfly.lua:155. No recorded scenario runs it. */
 export type ShouldSleep = (inst: unknown) => unknown;
 
-/** ShouldWake from prefabs/fruitfly.lua:158. No recorded scenario runs it. */
+/** ShouldWake from prefabs/fruitfly.lua:159. No recorded scenario runs it. */
 export type ShouldWake = (inst: unknown) => unknown;
 
-/** NumFruitFliesToSpawn from prefabs/fruitfly.lua:162. No recorded scenario runs it. */
+/** NumFruitFliesToSpawn from prefabs/fruitfly.lua:163. No recorded scenario runs it. */
 export type NumFruitFliesToSpawn = (inst: unknown) => unknown;
 
-/** IsTargetedByOther from prefabs/fruitfly.lua:173. No recorded scenario runs it. */
+/** IsTargetedByOther from prefabs/fruitfly.lua:174. No recorded scenario runs it. */
 export type IsTargetedByOther = (inst: unknown, self: unknown, target: unknown) => unknown;
 
-/** fn from prefabs/fruitfly.lua:197. No recorded scenario runs it. */
+/** fn from prefabs/fruitfly.lua:198. No recorded scenario runs it. */
 export type fn = () => FriendlyFruitFlyInstance;
 
-/** CanTargetAndAttack from prefabs/fruitfly.lua:272. No recorded scenario runs it. */
+/** CanTargetAndAttack from prefabs/fruitfly.lua:274. No recorded scenario runs it. */
 export type CanTargetAndAttack = (inst: unknown) => unknown;
 
-/** ShouldKeepTarget from prefabs/fruitfly.lua:276. No recorded scenario runs it. */
+/** ShouldKeepTarget from prefabs/fruitfly.lua:278. No recorded scenario runs it. */
 export type ShouldKeepTarget = (inst: unknown, target: unknown) => unknown;
 
-/** MiniRetargetFn from prefabs/fruitfly.lua:280. No recorded scenario runs it. */
+/** MiniRetargetFn from prefabs/fruitfly.lua:282. No recorded scenario runs it. */
 export type MiniRetargetFn = (inst: unknown) => unknown;
 
-/** MiniOnAttacked from prefabs/fruitfly.lua:284. No recorded scenario runs it. */
+/** MiniOnAttacked from prefabs/fruitfly.lua:286. No recorded scenario runs it. */
 export type MiniOnAttacked = (inst: unknown, data: unknown) => void;
 
-/** LootSetupFunction from prefabs/fruitfly.lua:290. No recorded scenario runs it. */
+/** LootSetupFunction from prefabs/fruitfly.lua:292. No recorded scenario runs it. */
 export type LootSetupFunction = (lootdropper: unknown) => void;
 
-/** minifn from prefabs/fruitfly.lua:301. No recorded scenario runs it. */
+/** minifn from prefabs/fruitfly.lua:303. No recorded scenario runs it. */
 export type minifn = () => FriendlyFruitFlyInstance;
 
-/** FriendlyShouldWakeUp from prefabs/fruitfly.lua:372. */
+/** FriendlyShouldWakeUp from prefabs/fruitfly.lua:374. */
 export type FriendlyShouldWakeUp = (inst: FriendlyFruitFlyInstance) => boolean;
 
-/** FriendlyShouldSleep from prefabs/fruitfly.lua:377. */
+/** FriendlyShouldSleep from prefabs/fruitfly.lua:379. */
 export type FriendlyShouldSleep = (inst: FriendlyFruitFlyInstance) => boolean;
 
-/** FriendlyShouldKeepTarget from prefabs/fruitfly.lua:382. */
+/** FriendlyShouldKeepTarget from prefabs/fruitfly.lua:384. */
 export type FriendlyShouldKeepTarget = () => boolean;
 
-/** OnStopFollowing from prefabs/fruitfly.lua:386. */
+/** OnStopFollowing from prefabs/fruitfly.lua:388. */
 export type OnStopFollowing = (inst: FriendlyFruitFlyInstance) => void;
 
-/** OnStartFollowing from prefabs/fruitfly.lua:390. */
+/** OnStartFollowing from prefabs/fruitfly.lua:392. */
 export type OnStartFollowing = (inst: FriendlyFruitFlyInstance) => void;
 
-/** friendlyfn from prefabs/fruitfly.lua:402. */
+/** friendlyfn from prefabs/fruitfly.lua:404. */
 export type friendlyfn = () => FriendlyFruitFlyInstance;
 
-/** OnLoseChild from prefabs/fruitfly.lua:471. No recorded scenario runs it. */
+/** OnLoseChild from prefabs/fruitfly.lua:473. No recorded scenario runs it. */
 export type OnLoseChild = (inst: unknown, child: unknown) => void;
 
-/** getstatus from prefabs/fruitfly.lua:506. No recorded scenario runs it. */
+/** getstatus from prefabs/fruitfly.lua:508. No recorded scenario runs it. */
 export type getstatus = (inst: unknown) => unknown;
 
-/** OnPreLoad from prefabs/fruitfly.lua:510. No recorded scenario runs it. */
+/** OnPreLoad from prefabs/fruitfly.lua:512. No recorded scenario runs it. */
 export type OnPreLoad = (inst: unknown, data: unknown) => void;
 
-/** OnSave from prefabs/fruitfly.lua:516. No recorded scenario runs it. */
-export type OnSave_L516C1 = (inst: unknown, data: unknown) => void;
+/** OnSave from prefabs/fruitfly.lua:518. No recorded scenario runs it. */
+export type OnSave_L518C1 = (inst: unknown, data: unknown) => void;
 
-/** SpawnFriendlyFruitFly from prefabs/fruitfly.lua:520. No recorded scenario runs it. */
+/** SpawnFriendlyFruitFly from prefabs/fruitfly.lua:522. No recorded scenario runs it. */
 export type SpawnFriendlyFruitFly = (inst: unknown) => unknown;
 
-/** OnInit from prefabs/fruitfly.lua:531. No recorded scenario runs it. */
+/** OnInit from prefabs/fruitfly.lua:533. No recorded scenario runs it. */
 export type OnInit = (inst: unknown) => void;
 
-/** fruitfn from prefabs/fruitfly.lua:544. No recorded scenario runs it. */
+/** fruitfn from prefabs/fruitfly.lua:546. No recorded scenario runs it. */
 export type fruitfn = () => FriendlyFruitFlyInstance;
 
 export const FRIENDLYFRUITFLY_CONFIG = {
@@ -157,6 +157,11 @@ export const FRIENDLYFRUITFLY_CONFIG = {
       name: 'idle',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 37,
+    },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     land: {
       name: 'land',
@@ -255,7 +260,7 @@ export const FRIENDLYFRUITFLY_CONFIG = {
     },
   },
   clipsNotInBank: {
-    idle_dead: ['prefabs/fruitfly.lua:480 OnLoseChild'],
+    idle_dead: ['prefabs/fruitfly.lua:482 OnLoseChild'],
   },
   dynamicClips: [],
   clipSeconds: {
@@ -268,6 +273,7 @@ export const FRIENDLYFRUITFLY_CONFIG = {
     frozen_loop_pst: 0.2,
     hit: 0.5333333333333333,
     idle: 1.2333333333333334,
+    knockback: 1.3,
     land: 1,
     land_idle: 1.2666666666666666,
     plant_attack_loop: 0.9,
@@ -290,7 +296,15 @@ export const FRIENDLYFRUITFLY_CONFIG = {
   },
   initialClip: 'idle',
   scale: 0.75,
-  tags: ['flying', 'ignorewalkableplatformdrowning', 'insect', 'small', 'friendlyfruitfly', 'cattoyairborne'],
+  tags: [
+    'flying',
+    'ignorewalkableplatformdrowning',
+    'insect',
+    'small',
+    'plantcreature',
+    'friendlyfruitfly',
+    'cattoyairborne',
+  ],
   physics: {
     mass: 1,
     radius: 0.5,

@@ -22,21 +22,43 @@ export type OnLoadPostPass = (inst: ShadowThrallHandsInstance) => void;
 /** DisplayNameFn from prefabs/shadowthrall_hands.lua:121. */
 export type DisplayNameFn = (inst: ShadowThrallHandsInstance) => string | undefined;
 
-/** GetWintersFeastOrnaments from prefabs/shadowthrall_hands.lua:127. No recorded scenario runs it. */
+/** OnCollide from prefabs/shadowthrall_hands.lua:127. No recorded scenario runs it. */
+export type OnCollide = (
+  inst: unknown,
+  other: unknown,
+  world_position_on_a_x: unknown,
+  world_position_on_a_y: unknown,
+  world_position_on_a_z: unknown,
+  world_position_on_b_x: unknown,
+  world_position_on_b_y: unknown,
+  world_position_on_b_z: unknown,
+  world_normal_on_b_x: unknown,
+  world_normal_on_b_y: unknown,
+  world_normal_on_b_z: unknown,
+  lifetime_in_frames: unknown,
+) => void;
+
+/** ShouldAvoidAggroFn from prefabs/shadowthrall_hands.lua:141. No recorded scenario runs it. */
+export type ShouldAvoidAggroFn = (target: unknown, inst: unknown) => unknown;
+
+/** OnShroudenSummon from prefabs/shadowthrall_hands.lua:145. No recorded scenario runs it. */
+export type OnShroudenSummon = (inst: unknown, shrouden: unknown, target: unknown) => void;
+
+/** GetWintersFeastOrnaments from prefabs/shadowthrall_hands.lua:173. No recorded scenario runs it. */
 export type GetWintersFeastOrnaments = (
   inst: ShadowThrallHandsInstance,
 ) => { readonly basic: number; readonly special: string } | undefined;
 
-/** CreateFlameFx from prefabs/shadowthrall_hands.lua:137. */
+/** CreateFlameFx from prefabs/shadowthrall_hands.lua:183. */
 export type CreateFlameFx = () => PrefabInstance;
 
-/** CreateFabricFx from prefabs/shadowthrall_hands.lua:161. */
+/** CreateFabricFx from prefabs/shadowthrall_hands.lua:207. */
 export type CreateFabricFx = () => PrefabInstance;
 
-/** OnColourChanged from prefabs/shadowthrall_hands.lua:183. */
+/** OnColourChanged from prefabs/shadowthrall_hands.lua:229. */
 export type OnColourChanged = (inst: ShadowThrallHandsInstance, r: number, g: number, b: number, a: number) => void;
 
-/** fn from prefabs/shadowthrall_hands.lua:191. */
+/** fn from prefabs/shadowthrall_hands.lua:237. */
 export type fn = () => ShadowThrallHandsInstance;
 
 export const SHADOWTHRALL_HANDS_CONFIG = {
@@ -86,6 +108,11 @@ export const SHADOWTHRALL_HANDS_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 28,
     },
+    portal_appear: {
+      name: 'portal_appear',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 14,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -106,6 +133,11 @@ export const SHADOWTHRALL_HANDS_CONFIG = {
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 29,
     },
+    shrouden_disappear: {
+      name: 'shrouden_disappear',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 13,
+    },
     walk_loop: {
       name: 'walk_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -123,17 +155,17 @@ export const SHADOWTHRALL_HANDS_CONFIG = {
     },
   },
   clipsNotInBank: {
-    sleep_loop: ['stategraphs/SGshadowthrall_hands.lua:553 main chunk'],
-    sleep_pst: ['stategraphs/SGshadowthrall_hands.lua:553 main chunk'],
+    sleep_loop: ['stategraphs/SGshadowthrall_hands.lua:660 main chunk'],
+    sleep_pst: ['stategraphs/SGshadowthrall_hands.lua:660 main chunk'],
   },
   dynamicClips: [
     {
       expression: 'v',
-      at: 'stategraphs/SGshadowthrall_hands.lua:553 main chunk',
+      at: 'stategraphs/SGshadowthrall_hands.lua:660 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGshadowthrall_hands.lua:553 main chunk',
+      at: 'stategraphs/SGshadowthrall_hands.lua:660 main chunk',
     },
   ],
   clipSeconds: {
@@ -145,10 +177,12 @@ export const SHADOWTHRALL_HANDS_CONFIG = {
     death: 2.2333333333333334,
     hit: 0.5333333333333333,
     idle: 0.9333333333333333,
+    portal_appear: 0.4666666666666667,
     run_loop: 0.4666666666666667,
     run_pre: 0.13333333333333333,
     run_pst: 0.3333333333333333,
     scrapbook: 0.9666666666666667,
+    shrouden_disappear: 0.43333333333333335,
     walk_loop: 0.6,
     walk_pre: 0.26666666666666666,
     walk_pst: 0.4,

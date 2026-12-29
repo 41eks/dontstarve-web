@@ -121,7 +121,7 @@ test(
           .find(field => field.name === 'attacker')
           .nil.some(nil => nil.at === 'prefabs/shadow_trap.lua:166'),
       );
-      assert.ok(attacked.excluded.some(push => push.at === 'prefabs/worm_boss.lua:1139'));
+      assert.ok(attacked.excluded.some(push => push.at === 'prefabs/worm_boss.lua:1253'));
       assert.ok(attacked.excluded.some(push => push.at === 'prefabs/player_classified.lua:328'));
       for (const event of ['attacked', 'newcombattarget', 'droppedtarget', 'onattackother', 'healthdelta', 'death']) {
         const report = event === 'attacked' ? attacked : eventReport(all, event, { setup, sourceRoot });

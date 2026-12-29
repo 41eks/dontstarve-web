@@ -9,47 +9,47 @@
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/finiteuses.lua",
-      "sha256": "8be2ad3daf869fb8c8aba2a461fc9ee6ecc44e15cfbab7632855aa03bcb20ab7"
+      "sha256": "db589f3ccc740d002c6106be914a1cde6375056262720359b2becdba25cec4b4"
     },
     {
       "path": "components/timer.lua",
-      "sha256": "4870c86a4146a8621a9e583a696de8c150c7c1a0689ec0353b3cba7d697a343c"
+      "sha256": "ecd8efa36015ea6282534ab31880e2fbb6d0ab7aab8e0b09e2e23ef15def125b"
     },
     {
       "path": "components/trap.lua",
-      "sha256": "f06a870162599b11f39dabfdaef681fbbbef5ef683473bcdf1d8a1b3fe0b84d5"
+      "sha256": "8bd660e63d2c27a255d9a8da56ff2e34a419286cd48b5098492350b7283f8f0a"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -61,11 +61,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -77,23 +77,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/trap.lua",
-      "sha256": "72b449b23f1b84a2ffdb9dce00d472869dfed1663435930e3b669754febbf070"
+      "sha256": "45f604c57b22ce457c6876c3bdf1a9d1de449fc8734e850d0775651b87f62292"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -105,31 +109,31 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "scheduler.lua",
-      "sha256": "09d88669c3454ad2e711afe116fc1fa744fd045322c0e07fc3feccbd2abac723"
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGtrap.lua",
-      "sha256": "1c6412f4de46119839d2b778bbcb6f64a2f463630a8e00021fea4c4ac535f7c3"
+      "sha256": "04a2abbe9b8489a770ace438c2ef5a5e66cb2a0e9dcd8d1585b8f11d1f73fcb7"
     },
     {
       "path": "techtree.lua",
@@ -137,15 +141,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -210,7 +214,7 @@
       "name": "fn",
       "parameters": [],
       "startLine": 37,
-      "endLine": 90,
+      "endLine": 91,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -218,7 +222,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 92
+          "line": 93
         }
       ]
     }
@@ -870,7 +874,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -883,7 +887,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -896,7 +900,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -909,7 +913,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -922,7 +926,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -935,7 +939,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -950,7 +954,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -963,7 +967,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1041,7 +1045,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -1054,7 +1058,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -1067,7 +1071,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -1084,7 +1088,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -1095,7 +1115,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         }
@@ -1223,7 +1243,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -1236,7 +1256,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -1249,7 +1269,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -1262,7 +1282,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -1275,7 +1295,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -1288,7 +1308,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -1303,7 +1323,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -1316,7 +1336,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -1394,7 +1414,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -1407,7 +1427,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -1420,7 +1440,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -1437,7 +1457,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -1448,7 +1484,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -1464,7 +1500,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -1477,7 +1513,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -1490,7 +1526,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -1503,7 +1539,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -1516,7 +1552,7 @@
           "name": "SetMaxUses",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 72
+            "line": 73
           },
           "target": "components.finiteuses"
         },
@@ -1529,7 +1565,7 @@
           "name": "SetUses",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 73
+            "line": 74
           },
           "target": "components.finiteuses"
         },
@@ -1553,7 +1589,7 @@
           "name": "SetOnFinished",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 74
+            "line": 75
           },
           "target": "components.finiteuses"
         },
@@ -1566,7 +1602,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -1579,7 +1615,7 @@
           "name": "targettag",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 78
+            "line": 79
           },
           "target": "components.trap"
         },
@@ -1603,7 +1639,7 @@
           "name": "SetOnHarvestFn",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 79
+            "line": 80
           },
           "target": "components.trap"
         },
@@ -1616,7 +1652,7 @@
           "name": "baitsortorder",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 80
+            "line": 81
           },
           "target": "components.trap"
         },
@@ -1641,7 +1677,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -1666,7 +1702,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -1679,7 +1715,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -1692,23 +1728,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -1716,7 +1753,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -1729,7 +1766,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         },
@@ -1947,7 +1984,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -1960,7 +1997,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -1973,7 +2010,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -1986,7 +2023,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -1999,7 +2036,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2012,7 +2049,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2027,7 +2064,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2040,7 +2077,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2118,7 +2155,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -2131,7 +2168,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -2144,7 +2181,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -2161,7 +2198,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -2172,7 +2225,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -2188,7 +2241,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -2201,7 +2254,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -2214,7 +2267,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -2227,7 +2280,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -2240,7 +2293,7 @@
           "name": "SetMaxUses",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 72
+            "line": 73
           },
           "target": "components.finiteuses"
         },
@@ -2253,7 +2306,7 @@
           "name": "SetUses",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 73
+            "line": 74
           },
           "target": "components.finiteuses"
         },
@@ -2277,7 +2330,7 @@
           "name": "SetOnFinished",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 74
+            "line": 75
           },
           "target": "components.finiteuses"
         },
@@ -2290,7 +2343,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -2303,7 +2356,7 @@
           "name": "targettag",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 78
+            "line": 79
           },
           "target": "components.trap"
         },
@@ -2327,7 +2380,7 @@
           "name": "SetOnHarvestFn",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 79
+            "line": 80
           },
           "target": "components.trap"
         },
@@ -2340,7 +2393,7 @@
           "name": "baitsortorder",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 80
+            "line": 81
           },
           "target": "components.trap"
         },
@@ -2365,7 +2418,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -2390,7 +2443,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -2403,7 +2456,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -2416,23 +2469,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -2440,7 +2494,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -2453,7 +2507,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         },
@@ -2605,7 +2659,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -2618,7 +2672,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -2631,7 +2685,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -2644,7 +2698,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -2657,7 +2711,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -2670,7 +2724,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -2685,7 +2739,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -2698,7 +2752,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -2776,7 +2830,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -2789,7 +2843,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -2802,7 +2856,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -2819,7 +2873,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -2830,7 +2900,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -2846,7 +2916,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -2859,7 +2929,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -2872,7 +2942,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -2885,7 +2955,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -2898,7 +2968,7 @@
           "name": "targettag",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 78
+            "line": 79
           },
           "target": "components.trap"
         },
@@ -2922,7 +2992,7 @@
           "name": "SetOnHarvestFn",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 79
+            "line": 80
           },
           "target": "components.trap"
         },
@@ -2935,7 +3005,7 @@
           "name": "baitsortorder",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 80
+            "line": 81
           },
           "target": "components.trap"
         },
@@ -2960,7 +3030,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -2985,7 +3055,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -2998,7 +3068,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -3011,23 +3081,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -3035,7 +3106,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -3048,7 +3119,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         },
@@ -3240,7 +3311,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -3253,7 +3324,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -3266,7 +3337,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -3279,7 +3350,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -3292,7 +3363,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -3305,7 +3376,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -3320,7 +3391,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -3333,7 +3404,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -3411,7 +3482,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -3424,7 +3495,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -3437,7 +3508,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -3454,7 +3525,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -3465,7 +3552,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -3481,7 +3568,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -3494,7 +3581,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -3507,7 +3594,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -3520,7 +3607,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -3549,7 +3636,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -3702,7 +3789,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -3727,7 +3814,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -3740,7 +3827,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -3753,23 +3840,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -3777,7 +3865,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -3790,7 +3878,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -4016,11 +4104,11 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1512,
-              1522
+              1174,
+              1312,
+              1511,
+              1545,
+              1555
             ],
             "executedLines": [
               63,
@@ -4031,46 +4119,46 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519,
-              1524,
-              1526,
-              1527,
-              1528,
-              1529
+              1547,
+              1549,
+              1550,
+              1551,
+              1552,
+              1557,
+              1559,
+              1560,
+              1561,
+              1562
             ],
             "file": "entityscript.lua"
           },
@@ -4128,8 +4216,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -4251,24 +4339,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -4326,7 +4414,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -6760,6 +6848,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -6957,7 +7046,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -6970,7 +7059,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -6983,7 +7072,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -6996,7 +7085,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -7009,7 +7098,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -7022,7 +7111,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -7037,7 +7126,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -7050,7 +7139,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -7128,7 +7217,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -7141,7 +7230,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -7154,7 +7243,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -7171,7 +7260,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -7182,7 +7287,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -7198,7 +7303,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -7211,7 +7316,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -7224,7 +7329,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -7237,7 +7342,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -7266,7 +7371,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -7419,7 +7524,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -7444,7 +7549,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -7457,7 +7562,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -7470,23 +7575,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -7494,7 +7600,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -7507,7 +7613,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -7680,10 +7786,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1512
+              1174,
+              1312,
+              1511,
+              1545
             ],
             "executedLines": [
               63,
@@ -7694,41 +7800,41 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519
+              1547,
+              1549,
+              1550,
+              1551,
+              1552
             ],
             "file": "entityscript.lua"
           },
@@ -7775,8 +7881,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -7898,24 +8004,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -7970,7 +8076,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -9808,6 +9914,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -9972,7 +10079,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -9985,7 +10092,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -9998,7 +10105,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -10011,7 +10118,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -10024,7 +10131,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -10037,7 +10144,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -10052,7 +10159,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -10065,7 +10172,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -10143,7 +10250,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -10156,7 +10263,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -10169,7 +10276,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -10186,7 +10293,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -10197,7 +10320,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -10213,7 +10336,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -10226,7 +10349,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -10239,7 +10362,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -10252,7 +10375,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -10281,7 +10404,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -10434,7 +10557,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -10459,7 +10582,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -10472,7 +10595,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -10485,23 +10608,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -10509,7 +10633,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -10522,7 +10646,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -10684,11 +10808,11 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1512,
-              1522
+              1174,
+              1312,
+              1511,
+              1545,
+              1555
             ],
             "executedLines": [
               63,
@@ -10699,46 +10823,46 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519,
-              1524,
-              1526,
-              1527,
-              1528,
-              1529
+              1547,
+              1549,
+              1550,
+              1551,
+              1552,
+              1557,
+              1559,
+              1560,
+              1561,
+              1562
             ],
             "file": "entityscript.lua"
           },
@@ -10785,8 +10909,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -10906,24 +11030,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -10964,7 +11088,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -12210,6 +12334,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -12410,7 +12535,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -12423,7 +12548,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -12436,7 +12561,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -12449,7 +12574,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -12462,7 +12587,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -12475,7 +12600,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -12490,7 +12615,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -12503,7 +12628,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -12581,7 +12706,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -12594,7 +12719,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -12607,7 +12732,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -12624,7 +12749,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -12635,7 +12776,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -12651,7 +12792,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -12664,7 +12805,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -12677,7 +12818,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -12690,7 +12831,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -12719,7 +12860,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -12872,7 +13013,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -12897,7 +13038,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -12910,7 +13051,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -12923,23 +13064,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -12947,7 +13089,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -12960,7 +13102,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -13114,9 +13256,9 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1512
+              1174,
+              1312,
+              1545
             ],
             "executedLines": [
               63,
@@ -13127,29 +13269,29 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1514,
-              1516,
-              1517,
-              1518,
-              1519
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1547,
+              1549,
+              1550,
+              1551,
+              1552
             ],
             "file": "entityscript.lua"
           },
@@ -13182,8 +13324,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -13302,24 +13444,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -13362,7 +13504,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -14558,6 +14700,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -14733,7 +14876,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -14746,7 +14889,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -14759,7 +14902,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -14772,7 +14915,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -14785,7 +14928,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -14798,7 +14941,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -14813,7 +14956,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -14826,7 +14969,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -14904,7 +15047,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -14917,7 +15060,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -14930,7 +15073,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -14947,7 +15090,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -14958,7 +15117,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -14974,7 +15133,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -14987,7 +15146,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -15000,7 +15159,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -15013,7 +15172,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -15042,7 +15201,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -15195,7 +15354,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -15220,7 +15379,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -15233,7 +15392,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -15246,23 +15405,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -15270,7 +15430,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -15283,7 +15443,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -15400,10 +15560,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1512
+              1174,
+              1312,
+              1511,
+              1545
             ],
             "executedLines": [
               63,
@@ -15414,41 +15574,41 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519
+              1547,
+              1549,
+              1550,
+              1551,
+              1552
             ],
             "file": "entityscript.lua"
           },
@@ -15484,8 +15644,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -15606,24 +15766,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -15676,7 +15836,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -16724,6 +16884,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -16912,7 +17073,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -16925,7 +17086,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -16938,7 +17099,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -16951,7 +17112,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -16964,7 +17125,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -16977,7 +17138,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -16992,7 +17153,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -17005,7 +17166,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -17083,7 +17244,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -17096,7 +17257,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -17109,7 +17270,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -17126,7 +17287,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -17137,7 +17314,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -17153,7 +17330,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -17166,7 +17343,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -17179,7 +17356,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -17192,7 +17369,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -17221,7 +17398,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -17374,7 +17551,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -17399,7 +17576,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -17412,7 +17589,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -17425,23 +17602,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -17449,7 +17627,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -17462,7 +17640,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -17685,12 +17863,12 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1469,
-              1478,
-              1512,
-              1522
+              1174,
+              1312,
+              1502,
+              1511,
+              1545,
+              1555
             ],
             "executedLines": [
               63,
@@ -17701,52 +17879,52 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1470,
-              1471,
-              1472,
-              1473,
-              1474,
-              1476,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1503,
+              1504,
+              1505,
+              1506,
+              1507,
+              1509,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519,
-              1524,
-              1526,
-              1527,
-              1528,
-              1529
+              1547,
+              1549,
+              1550,
+              1551,
+              1552,
+              1557,
+              1559,
+              1560,
+              1561,
+              1562
             ],
             "file": "entityscript.lua"
           },
@@ -17809,8 +17987,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -17932,24 +18110,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -18003,7 +18181,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -19865,7 +20043,7 @@
             "name": "Cancel",
             "source": {
               "file": "entityscript.lua",
-              "line": 1472
+              "line": 1505
             },
             "target": "task",
             "tick": 38
@@ -19953,6 +20131,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",
@@ -20128,7 +20307,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 374
+            "line": 382
           },
           "target": "entity"
         },
@@ -20141,7 +20320,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 375
+            "line": 383
           },
           "target": "Physics"
         },
@@ -20154,7 +20333,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 376
+            "line": 384
           },
           "target": "Physics"
         },
@@ -20167,7 +20346,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 377
+            "line": 385
           },
           "target": "Physics"
         },
@@ -20180,7 +20359,7 @@
           "name": "SetRestitution",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 378
+            "line": 386
           },
           "target": "Physics"
         },
@@ -20193,7 +20372,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 379
+            "line": 387
           },
           "target": "Physics"
         },
@@ -20208,7 +20387,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 380
+            "line": 388
           },
           "target": "Physics"
         },
@@ -20221,7 +20400,7 @@
           "name": "SetSphere",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 385
+            "line": 393
           },
           "target": "Physics"
         },
@@ -20299,7 +20478,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1773
+            "line": 1566
           },
           "target": "inst"
         },
@@ -20312,7 +20491,7 @@
           "name": "SetSize",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1774
+            "line": 1567
           },
           "target": "components.floater"
         },
@@ -20325,7 +20504,7 @@
           "name": "SetVerticalOffset",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1777
+            "line": 1570
           },
           "target": "components.floater"
         },
@@ -20342,7 +20521,23 @@
           "name": "SetScale",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1781
+            "line": 1574
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            {
+              "anim": "side",
+              "bank": "trap"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSwapData",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1580
           },
           "target": "components.floater"
         },
@@ -20353,7 +20548,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 58
+            "line": 59
           },
           "target": "entity"
         },
@@ -20369,7 +20564,7 @@
           "name": "sounds",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 64
+            "line": 65
           },
           "target": "inst"
         },
@@ -20382,7 +20577,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 66
+            "line": 67
           },
           "target": "inst"
         },
@@ -20395,7 +20590,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 68
+            "line": 69
           },
           "target": "inst"
         },
@@ -20408,7 +20603,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 71
+            "line": 72
           },
           "target": "inst"
         },
@@ -20437,7 +20632,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 77
+            "line": 78
           },
           "target": "inst"
         },
@@ -20590,7 +20785,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 82
+            "line": 83
           },
           "target": "inst"
         },
@@ -20615,7 +20810,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 83
+            "line": 84
           },
           "target": "inst"
         },
@@ -20628,7 +20823,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1054
+            "line": 1093
           },
           "target": "inst"
         },
@@ -20641,23 +20836,24 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1055
+            "line": 1094
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1068,
+              "endColumn": 3,
+              "endLine": 1072,
               "file": "standardcomponents.lua",
               "kind": "callback",
+              "name": "OnHauntLaunch",
               "parameters": [
                 "inst",
                 "haunter"
               ],
-              "startColumn": 43,
-              "startLine": 1056
+              "startColumn": 0,
+              "startLine": 1064
             }
           ],
           "entity": 1,
@@ -20665,7 +20861,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1056
+            "line": 1095
           },
           "target": "components.hauntable"
         },
@@ -20678,7 +20874,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/trap.lua",
-            "line": 87
+            "line": 88
           },
           "target": "inst"
         }
@@ -20900,11 +21096,11 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286,
-              1478,
-              1512,
-              1522
+              1174,
+              1312,
+              1511,
+              1545,
+              1555
             ],
             "executedLines": [
               63,
@@ -20915,46 +21111,46 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
               1315,
-              1480,
-              1481,
-              1485,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341,
+              1513,
               1514,
-              1516,
-              1517,
               1518,
-              1519,
-              1524,
-              1526,
-              1527,
-              1528,
-              1529
+              1547,
+              1549,
+              1550,
+              1551,
+              1552,
+              1557,
+              1559,
+              1560,
+              1561,
+              1562
             ],
             "file": "entityscript.lua"
           },
@@ -21012,8 +21208,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -21135,24 +21331,24 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
-              737,
-              739,
-              742
+              662,
+              666,
+              667,
+              670,
+              683,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              752,
+              754,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -21209,7 +21405,7 @@
             "name": "idle",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -23291,6 +23487,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/trap.lua",

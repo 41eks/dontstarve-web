@@ -39,19 +39,19 @@ export type OnNewCombatTarget = (inst: ShadowCreatureInstance, data: EventData<'
 /** OnDeath from prefabs/shadowcreature.lua:176. No recorded scenario runs it. */
 export type OnDeath = (inst: ShadowCreatureInstance, data: EventData<'death'> | undefined) => void;
 
-/** ExchangeWithOceanTerror from prefabs/shadowcreature.lua:195. No recorded scenario runs it. */
+/** ExchangeWithOceanTerror from prefabs/shadowcreature.lua:193. No recorded scenario runs it. */
 export type ExchangeWithOceanTerror = (inst: ShadowCreatureInstance) => void;
 
-/** CLIENT_ShadowSubmissive_HostileToPlayerTest from prefabs/shadowcreature.lua:227. No recorded scenario runs it. */
+/** CLIENT_ShadowSubmissive_HostileToPlayerTest from prefabs/shadowcreature.lua:225. No recorded scenario runs it. */
 export type CLIENT_ShadowSubmissive_HostileToPlayerTest = (
   inst: ShadowCreatureInstance,
   player: ShadowCreaturePlayer,
 ) => boolean;
 
-/** MakeShadowCreature from prefabs/shadowcreature.lua:242. */
+/** MakeShadowCreature from prefabs/shadowcreature.lua:240. */
 export type MakeShadowCreature = (data: unknown) => unknown;
 
-/** fn from prefabs/shadowcreature.lua:259. */
+/** fn from prefabs/shadowcreature.lua:257. */
 export type fn = () => ShadowCreatureInstance;
 
 export const CRAWLINGHORROR_CONFIG = {

@@ -13,31 +13,35 @@
     },
     {
       "path": "behaviours/findclosest.lua",
-      "sha256": "cc351d7a8bb03b92f55e8bbb968fb0b9e909cd4ecf596784b5ec1fc4a51e61ea"
+      "sha256": "1427cfb2477ea6bffabe4f7eda67b76b3eb401832cb55a9d64336b3fe2c29b51"
     },
     {
       "path": "behaviours/panic.lua",
-      "sha256": "0b643db1a260b712b5c209201cef0a36c4cc3108186cd055d38e56ea4d56d167"
+      "sha256": "56884d4d3f3014d08a2f6483e216a2d7f7eb44df8fe4578571a8452985a68696"
+    },
+    {
+      "path": "behaviours/runaway.lua",
+      "sha256": "3051e0602c8bd2c3f3ba3a2ebbe053e47ccac8d7ca2b5085e6aed23327d6d4ee"
     },
     {
       "path": "behaviours/standstill.lua",
-      "sha256": "90a85b74a89700e46197ef8f9d791d51827460a878d6c8ac6c54bf70e115e2d7"
+      "sha256": "a6f81340fa31baa69b158d6ca514fca492e5ce6dbde7688a6fa7d51b5919f4d5"
     },
     {
       "path": "behaviours/wander.lua",
-      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "brains/braincommon.lua",
-      "sha256": "8bc3f8f7b8432fa4bb3f6068364358d4257512812c1d9461fd7e12acecbf3e5f"
+      "sha256": "c80926f86291013ceb81ad946dd784f09e99dcc836bca612a5bdbd5a558312cd"
     },
     {
       "path": "brains/stagehandbrain.lua",
@@ -45,27 +49,27 @@
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -77,11 +81,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -93,19 +97,23 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/skinprefabs.lua",
-      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
     },
     {
       "path": "prefabs/stagehand.lua",
@@ -117,19 +125,19 @@
     },
     {
       "path": "prefabskin.lua",
-      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGstagehand.lua",
@@ -137,7 +145,7 @@
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -145,15 +153,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -417,7 +425,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:691",
+      "source": "stategraphs/commonstates.lua:692",
       "file": "stategraphs/SGstagehand.lua",
       "line": 321,
       "within": "main chunk"
@@ -428,7 +436,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:719",
+      "source": "stategraphs/commonstates.lua:720",
       "file": "stategraphs/SGstagehand.lua",
       "line": 321,
       "within": "main chunk"
@@ -439,7 +447,7 @@
       "loop": false,
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:742",
+      "source": "stategraphs/commonstates.lua:743",
       "file": "stategraphs/SGstagehand.lua",
       "line": 321,
       "within": "main chunk"
@@ -450,7 +458,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddWalkStates",
-      "source": "stategraphs/commonstates.lua:744",
+      "source": "stategraphs/commonstates.lua:745",
       "file": "stategraphs/SGstagehand.lua",
       "line": 321,
       "within": "main chunk"
@@ -1129,23 +1137,23 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:706",
+                "declaration": "stategraphs/commonstates.lua:707",
                 "events": [],
                 "name": "walk",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 721,
+                  "endLine": 722,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 710
+                  "startLine": 711
                 },
                 "ontimeout": {
                   "endColumn": 3,
-                  "endLine": 675,
+                  "endLine": 676,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "walkontimeout",
@@ -1153,7 +1161,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 673
+                  "startLine": 674
                 },
                 "tags": [
                   "canrotate",
@@ -1227,12 +1235,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:678",
+                "declaration": "stategraphs/commonstates.lua:679",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 671,
+                      "endLine": 672,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "walkonanimover",
@@ -1240,23 +1248,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 667
+                      "startLine": 668
                     },
-                    "declaration": "stategraphs/commonstates.lua:702",
+                    "declaration": "stategraphs/commonstates.lua:703",
                     "name": "animover"
                   }
                 ],
                 "name": "walk_start",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 692,
+                  "endLine": 693,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 682
+                  "startLine": 683
                 },
                 "tags": [
                   "canrotate",
@@ -1282,12 +1290,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:732",
+                "declaration": "stategraphs/commonstates.lua:733",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 557,
+                      "endLine": 558,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "idleonanimover",
@@ -1295,23 +1303,23 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 553
+                      "startLine": 554
                     },
-                    "declaration": "stategraphs/commonstates.lua:756",
+                    "declaration": "stategraphs/commonstates.lua:757",
                     "name": "animqueueover"
                   }
                 ],
                 "name": "walk_stop",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 746,
+                  "endLine": 747,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 18,
-                  "startLine": 736
+                  "startLine": 737
                 },
                 "tags": [
                   "canrotate"
@@ -1553,16 +1561,16 @@
               "file": "behaviours/findclosest.lua",
               "startLine": 19,
               "startColumn": 0,
-              "endLine": 79,
+              "endLine": 63,
               "endColumn": 3
             },
             {
               "name": "FindClosest:PickTarget",
               "parameters": [],
               "file": "behaviours/findclosest.lua",
-              "startLine": 81,
+              "startLine": 65,
               "startColumn": 0,
-              "endLine": 87,
+              "endLine": 71,
               "endColumn": 3
             }
           ]
@@ -1587,6 +1595,7 @@
           "dependencies": [
             "behaviours/wander.lua",
             "behaviours/panic.lua",
+            "behaviours/runaway.lua",
             "behaviours/avoidelectricfence.lua"
           ],
           "callbacks": [
@@ -1596,9 +1605,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 9,
+              "startLine": 10,
               "startColumn": 0,
-              "endLine": 12,
+              "endLine": 13,
               "endColumn": 3
             },
             {
@@ -1607,9 +1616,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 17,
+              "startLine": 18,
               "startColumn": 0,
-              "endLine": 35,
+              "endLine": 36,
               "endColumn": 3
             },
             {
@@ -1618,9 +1627,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 37,
+              "startLine": 38,
               "startColumn": 0,
-              "endLine": 43,
+              "endLine": 44,
               "endColumn": 3
             },
             {
@@ -1629,9 +1638,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 45,
+              "startLine": 46,
               "startColumn": 0,
-              "endLine": 49,
+              "endLine": 50,
               "endColumn": 3
             },
             {
@@ -1640,9 +1649,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 51,
+              "startLine": 52,
               "startColumn": 0,
-              "endLine": 79,
+              "endLine": 80,
               "endColumn": 3
             },
             {
@@ -1651,9 +1660,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 86,
+              "startLine": 87,
               "startColumn": 0,
-              "endLine": 89,
+              "endLine": 90,
               "endColumn": 3
             },
             {
@@ -1662,9 +1671,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 99,
+              "startLine": 100,
               "startColumn": 0,
-              "endLine": 101,
+              "endLine": 102,
               "endColumn": 3
             },
             {
@@ -1673,9 +1682,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 114,
+              "startLine": 115,
               "startColumn": 0,
-              "endLine": 116,
+              "endLine": 117,
               "endColumn": 3
             },
             {
@@ -1686,9 +1695,9 @@
                 "chatty"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 125,
+              "startLine": 126,
               "startColumn": 0,
-              "endLine": 179,
+              "endLine": 180,
               "endColumn": 3
             },
             {
@@ -1697,9 +1706,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 185,
+              "startLine": 186,
               "startColumn": 0,
-              "endLine": 187,
+              "endLine": 188,
               "endColumn": 3
             },
             {
@@ -1708,9 +1717,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 208,
+              "startLine": 209,
               "startColumn": 0,
-              "endLine": 210,
+              "endLine": 211,
               "endColumn": 3
             },
             {
@@ -1719,9 +1728,9 @@
                 "guy"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 214,
+              "startLine": 215,
               "startColumn": 0,
-              "endLine": 216,
+              "endLine": 217,
               "endColumn": 3
             },
             {
@@ -1731,9 +1740,9 @@
                 "finddist"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 218,
+              "startLine": 219,
               "startColumn": 0,
-              "endLine": 220,
+              "endLine": 221,
               "endColumn": 3
             },
             {
@@ -1743,9 +1752,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 224,
+              "startLine": 225,
               "startColumn": 0,
-              "endLine": 226,
+              "endLine": 227,
               "endColumn": 3
             },
             {
@@ -1756,9 +1765,9 @@
                 "tile"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 228,
+              "startLine": 229,
               "startColumn": 0,
-              "endLine": 246,
+              "endLine": 247,
               "endColumn": 3
             },
             {
@@ -1767,9 +1776,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 248,
+              "startLine": 249,
               "startColumn": 0,
-              "endLine": 283,
+              "endLine": 284,
               "endColumn": 3
             },
             {
@@ -1779,9 +1788,9 @@
                 "parameters"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 413,
+              "startLine": 414,
               "startColumn": 0,
-              "endLine": 441,
+              "endLine": 442,
               "endColumn": 3
             },
             {
@@ -1792,9 +1801,9 @@
                 "ignorethese"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 449,
+              "startLine": 450,
               "startColumn": 0,
-              "endLine": 451,
+              "endLine": 452,
               "endColumn": 3
             },
             {
@@ -1806,9 +1815,9 @@
                 "worker"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 452,
+              "startLine": 453,
               "startColumn": 0,
-              "endLine": 460,
+              "endLine": 461,
               "endColumn": 3
             },
             {
@@ -1826,9 +1835,9 @@
                 "itemoverridefn"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 462,
+              "startLine": 463,
               "startColumn": 0,
-              "endLine": 518,
+              "endLine": 519,
               "endColumn": 3
             },
             {
@@ -1837,9 +1846,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 520,
+              "startLine": 521,
               "startColumn": 0,
-              "endLine": 550,
+              "endLine": 551,
               "endColumn": 3
             },
             {
@@ -1848,18 +1857,18 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 552,
+              "startLine": 553,
               "startColumn": 0,
-              "endLine": 562,
+              "endLine": 563,
               "endColumn": 3
             },
             {
               "name": "AlwaysTrue",
               "parameters": [],
               "file": "brains/braincommon.lua",
-              "startLine": 564,
+              "startLine": 565,
               "startColumn": 0,
-              "endLine": 564,
+              "endLine": 565,
               "endColumn": 43
             },
             {
@@ -1869,9 +1878,9 @@
                 "parameters"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 565,
+              "startLine": 566,
               "startColumn": 0,
-              "endLine": 614,
+              "endLine": 615,
               "endColumn": 3
             },
             {
@@ -1881,9 +1890,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 623,
+              "startLine": 624,
               "startColumn": 0,
-              "endLine": 625,
+              "endLine": 626,
               "endColumn": 3
             },
             {
@@ -1892,9 +1901,9 @@
                 "self"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 627,
+              "startLine": 628,
               "startColumn": 0,
-              "endLine": 630,
+              "endLine": 631,
               "endColumn": 3
             },
             {
@@ -1903,9 +1912,9 @@
                 "self"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 632,
+              "startLine": 633,
               "startColumn": 0,
-              "endLine": 634,
+              "endLine": 635,
               "endColumn": 3
             },
             {
@@ -1914,9 +1923,9 @@
                 "inst"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 636,
+              "startLine": 637,
               "startColumn": 0,
-              "endLine": 642,
+              "endLine": 643,
               "endColumn": 3
             },
             {
@@ -1926,9 +1935,31 @@
                 "update_rate"
               ],
               "file": "brains/braincommon.lua",
-              "startLine": 646,
+              "startLine": 647,
               "startColumn": 0,
-              "endLine": 656,
+              "endLine": 657,
+              "endColumn": 3
+            },
+            {
+              "name": "GetRunAwayTarget",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 663,
+              "startColumn": 0,
+              "endLine": 665,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAwayFromQueenTorch",
+              "parameters": [
+                "inst"
+              ],
+              "file": "brains/braincommon.lua",
+              "startLine": 670,
+              "startColumn": 0,
+              "endLine": 672,
               "endColumn": 3
             }
           ]
@@ -2053,6 +2084,54 @@
               "startLine": 19,
               "startColumn": 0,
               "endLine": 22,
+              "endColumn": 3
+            }
+          ]
+        },
+        {
+          "file": "behaviours/runaway.lua",
+          "dependencies": [],
+          "callbacks": [
+            {
+              "name": "RunAway:__tostring",
+              "parameters": [],
+              "file": "behaviours/runaway.lua",
+              "startLine": 29,
+              "startColumn": 0,
+              "endLine": 31,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAway:GetRunAngle",
+              "parameters": [
+                "pt",
+                "hp",
+                "sp"
+              ],
+              "file": "behaviours/runaway.lua",
+              "startLine": 33,
+              "startColumn": 0,
+              "endLine": 94,
+              "endColumn": 3
+            },
+            {
+              "name": "ShouldGoHome",
+              "parameters": [
+                "inst"
+              ],
+              "file": "behaviours/runaway.lua",
+              "startLine": 96,
+              "startColumn": 0,
+              "endLine": 116,
+              "endColumn": 3
+            },
+            {
+              "name": "RunAway:Visit",
+              "parameters": [],
+              "file": "behaviours/runaway.lua",
+              "startLine": 118,
+              "startColumn": 0,
+              "endLine": 185,
               "endColumn": 3
             }
           ]
@@ -2191,7 +2270,7 @@
         "name": "FindClosest:Visit",
         "startLine": 19,
         "startColumn": 0,
-        "endLine": 79,
+        "endLine": 63,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -2215,8 +2294,8 @@
           "other": [
             "GetTime",
             "self.targ:IsValid",
-            "ipairs",
-            "self.targ:HasTag",
+            "self.targ:HasAllTags",
+            "self.targ:HasAnyTag",
             "FunctionOrValue"
           ]
         },
@@ -2226,9 +2305,9 @@
       {
         "file": "behaviours/findclosest.lua",
         "name": "FindClosest:PickTarget",
-        "startLine": 81,
+        "startLine": 65,
         "startColumn": 0,
-        "endLine": 87,
+        "endLine": 71,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -2264,7 +2343,7 @@
         ],
         "method": false,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:92 BrainCommon.PanicTrigger"
+          "constructed by brains/braincommon.lua:93 BrainCommon.PanicTrigger"
         ],
         "calledBy": [],
         "calls": {
@@ -2288,7 +2367,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:92 BrainCommon.PanicTrigger"
+          "constructed by brains/braincommon.lua:93 BrainCommon.PanicTrigger"
         ],
         "calledBy": [],
         "calls": {
@@ -2315,7 +2394,7 @@
         "parameters": [],
         "method": true,
         "referencedBy": [
-          "constructed by brains/braincommon.lua:92 BrainCommon.PanicTrigger"
+          "constructed by brains/braincommon.lua:93 BrainCommon.PanicTrigger"
         ],
         "calledBy": [
           "behaviours/panic.lua:7 Panic:Visit"
@@ -2396,9 +2475,9 @@
       {
         "file": "brains/braincommon.lua",
         "name": "ShouldTriggerPanic",
-        "startLine": 86,
+        "startLine": 87,
         "startColumn": 0,
-        "endLine": 89,
+        "endLine": 90,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2406,7 +2485,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "brains/braincommon.lua:92 BrainCommon.PanicTrigger"
+          "brains/braincommon.lua:93 BrainCommon.PanicTrigger"
         ],
         "calls": {
           "functions": [],
@@ -2422,9 +2501,9 @@
       {
         "file": "brains/braincommon.lua",
         "name": "BrainCommon.PanicTrigger",
-        "startLine": 92,
+        "startLine": 93,
         "startColumn": 27,
-        "endLine": 94,
+        "endLine": 95,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2601,9 +2680,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "idleonanimover",
-        "startLine": 553,
+        "startLine": 554,
         "startColumn": 0,
-        "endLine": 557,
+        "endLine": 558,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2625,9 +2704,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "get_loco_anim",
-        "startLine": 560,
+        "startLine": 561,
         "startColumn": 0,
-        "endLine": 564,
+        "endLine": 565,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -2637,9 +2716,9 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:710 walk.onenter",
-          "stategraphs/commonstates.lua:682 walk_start.onenter",
-          "stategraphs/commonstates.lua:736 walk_stop.onenter"
+          "stategraphs/commonstates.lua:711 walk.onenter",
+          "stategraphs/commonstates.lua:683 walk_start.onenter",
+          "stategraphs/commonstates.lua:737 walk_stop.onenter"
         ],
         "calls": {
           "functions": [],
@@ -2656,9 +2735,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkonanimover",
-        "startLine": 667,
+        "startLine": 668,
         "startColumn": 0,
-        "endLine": 671,
+        "endLine": 672,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2680,9 +2759,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walkontimeout",
-        "startLine": 673,
+        "startLine": 674,
         "startColumn": 0,
-        "endLine": 675,
+        "endLine": 676,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2704,9 +2783,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_start.onenter",
-        "startLine": 682,
+        "startLine": 683,
         "startColumn": 18,
-        "endLine": 692,
+        "endLine": 693,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -2735,9 +2814,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk.onenter",
-        "startLine": 710,
+        "startLine": 711,
         "startColumn": 18,
-        "endLine": 721,
+        "endLine": 722,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -2765,9 +2844,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "walk_stop.onenter",
-        "startLine": 736,
+        "startLine": 737,
         "startColumn": 18,
-        "endLine": 746,
+        "endLine": 747,
         "endColumn": 11,
         "parameters": [
           "inst"
@@ -4004,17 +4083,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "FindClosest:Visit",
-        "startLine": 34,
-        "endLine": 36,
-        "text": "if not self.targ:HasTag(k) then"
-      },
-      {
-        "file": "behaviours/findclosest.lua",
-        "kind": "branch",
-        "clause": "if",
-        "within": "FindClosest:Visit",
-        "startLine": 42,
-        "endLine": 48,
+        "startLine": 37,
+        "endLine": 38,
         "text": "if valid_target and self.exclude_tag ~= nil then"
       },
       {
@@ -4022,8 +4092,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "FindClosest:Visit",
-        "startLine": 62,
-        "endLine": 63,
+        "startLine": 46,
+        "endLine": 47,
         "text": "if not valid_target then"
       },
       {
@@ -4031,8 +4101,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "FindClosest:Visit",
-        "startLine": 67,
-        "endLine": 68,
+        "startLine": 51,
+        "endLine": 52,
         "text": "if self.targ == nil or not self.targ:IsValid() then"
       },
       {
@@ -4040,8 +4110,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "FindClosest:Visit",
-        "startLine": 71,
-        "endLine": 73,
+        "startLine": 55,
+        "endLine": 57,
         "text": "if self.inst:IsNear(self.targ, actual_safe_dist) then"
       },
       {
@@ -4403,16 +4473,16 @@
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "idleonanimover",
-        "startLine": 553,
-        "endLine": 557,
+        "startLine": 554,
+        "endLine": 558,
         "text": "local function idleonanimover(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walkontimeout",
-        "startLine": 673,
-        "endLine": 675,
+        "startLine": 674,
+        "endLine": 676,
         "text": "local function walkontimeout(inst)"
       },
       {
@@ -4420,8 +4490,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "walk_start.onenter",
-        "startLine": 683,
-        "endLine": 684,
+        "startLine": 684,
+        "endLine": 685,
         "text": "if fns ~= nil and fns.startonenter ~= nil then -- this has to run before WalkForward so that startonenter has a chance to update the walk speed"
       },
       {
@@ -4429,8 +4499,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "walk_start.onenter",
-        "startLine": 686,
-        "endLine": 687,
+        "startLine": 687,
+        "endLine": 688,
         "text": "if delaystart then"
       },
       {
@@ -4438,16 +4508,16 @@
         "kind": "branch",
         "clause": "if",
         "within": "walk.onenter",
-        "startLine": 711,
-        "endLine": 712,
+        "startLine": 712,
+        "endLine": 713,
         "text": "if fns ~= nil and fns.walkonenter ~= nil then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "walk_stop.onenter",
-        "startLine": 736,
-        "endLine": 746,
+        "startLine": 737,
+        "endLine": 747,
         "text": "onenter = function(inst)"
       }
     ]
@@ -4765,7 +4835,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -4778,7 +4848,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -4791,7 +4861,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -5158,7 +5228,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -5171,7 +5241,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -5184,7 +5254,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -5221,7 +5291,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -5234,7 +5304,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -5258,7 +5328,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -5271,7 +5341,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -5284,7 +5354,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -5297,7 +5367,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -5310,7 +5380,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -5323,7 +5393,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -5336,7 +5406,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -5349,7 +5419,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -5362,23 +5432,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -5386,7 +5454,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -5399,7 +5467,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -5412,7 +5480,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -5425,7 +5493,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -5434,7 +5502,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -5443,7 +5511,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -5451,7 +5519,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -5460,7 +5528,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -5468,7 +5536,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -5476,7 +5544,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -5491,7 +5559,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -5504,7 +5572,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -5517,7 +5585,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -5863,11 +5931,11 @@
       "skins": [
         {
           "entity": 2,
-          "name": "stagehand_carpet",
+          "name": "stagehand_advent",
           "operations": [
             {
               "args": [
-                "endtable_carpet",
+                "endtable_advent",
                 "stagehand"
               ],
               "entity": 2,
@@ -5890,7 +5958,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1748
+                "line": 1828
               },
               "target": "AnimState"
             },
@@ -5905,7 +5973,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1749
+                "line": 1829
               },
               "target": "AnimState"
             },
@@ -5920,7 +5988,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1750
+                "line": 1830
               },
               "target": "AnimState"
             }
@@ -5929,11 +5997,11 @@
         },
         {
           "entity": 3,
-          "name": "stagehand_cawnival",
+          "name": "stagehand_carpet",
           "operations": [
             {
               "args": [
-                "endtable_cawnival",
+                "endtable_carpet",
                 "stagehand"
               ],
               "entity": 3,
@@ -5956,7 +6024,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1748
+                "line": 1828
               },
               "target": "AnimState"
             },
@@ -5971,7 +6039,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1749
+                "line": 1829
               },
               "target": "AnimState"
             },
@@ -5986,7 +6054,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1750
+                "line": 1830
               },
               "target": "AnimState"
             }
@@ -5995,7 +6063,7 @@
         },
         {
           "entity": 4,
-          "name": "stagehand_cawnival_alt",
+          "name": "stagehand_cawnival",
           "operations": [
             {
               "args": [
@@ -6022,7 +6090,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1748
+                "line": 1828
               },
               "target": "AnimState"
             },
@@ -6037,7 +6105,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1749
+                "line": 1829
               },
               "target": "AnimState"
             },
@@ -6052,7 +6120,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1750
+                "line": 1830
               },
               "target": "AnimState"
             }
@@ -6061,11 +6129,11 @@
         },
         {
           "entity": 5,
-          "name": "stagehand_dragonfly",
+          "name": "stagehand_cawnival_alt",
           "operations": [
             {
               "args": [
-                "endtable_dragonfly",
+                "endtable_cawnival",
                 "stagehand"
               ],
               "entity": 5,
@@ -6088,7 +6156,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1748
+                "line": 1828
               },
               "target": "AnimState"
             },
@@ -6103,7 +6171,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1749
+                "line": 1829
               },
               "target": "AnimState"
             },
@@ -6118,7 +6186,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1750
+                "line": 1830
               },
               "target": "AnimState"
             }
@@ -6127,11 +6195,11 @@
         },
         {
           "entity": 6,
-          "name": "stagehand_vintage",
+          "name": "stagehand_chess",
           "operations": [
             {
               "args": [
-                "endtable_vintage",
+                "endtable_chess",
                 "stagehand"
               ],
               "entity": 6,
@@ -6154,7 +6222,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1748
+                "line": 1828
               },
               "target": "AnimState"
             },
@@ -6169,7 +6237,7 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1749
+                "line": 1829
               },
               "target": "AnimState"
             },
@@ -6184,7 +6252,139 @@
               "name": "OverrideSymbol",
               "source": {
                 "file": "prefabskin.lua",
-                "line": 1750
+                "line": 1830
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 7,
+          "name": "stagehand_dragonfly",
+          "operations": [
+            {
+              "args": [
+                "endtable_dragonfly",
+                "stagehand"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "stagehand_fingers",
+                "stagehand",
+                "stagehand_fingers"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1828
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "fx",
+                "stagehand",
+                "fx"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1829
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "dark_spew",
+                "stagehand",
+                "dark_spew"
+              ],
+              "entity": 7,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1830
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 8,
+          "name": "stagehand_vintage",
+          "operations": [
+            {
+              "args": [
+                "endtable_vintage",
+                "stagehand"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "stagehand_fingers",
+                "stagehand",
+                "stagehand_fingers"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1828
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "fx",
+                "stagehand",
+                "fx"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1829
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "dark_spew",
+                "stagehand",
+                "dark_spew"
+              ],
+              "entity": 8,
+              "kind": "call",
+              "name": "OverrideSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1830
               },
               "target": "AnimState"
             }
@@ -6480,14 +6680,14 @@
           },
           {
             "enteredFunctions": [
-              86,
-              92,
-              93
+              87,
+              93,
+              94
             ],
             "executedLines": [
-              87,
               88,
-              93
+              89,
+              94
             ],
             "file": "brains/braincommon.lua"
           },
@@ -6515,9 +6715,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -6528,34 +6728,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -6591,8 +6791,8 @@
               490,
               529,
               616,
-              646,
-              718
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -6730,34 +6930,34 @@
               599,
               600,
               617,
-              647,
-              651,
-              652,
-              655,
-              668,
+              662,
+              666,
+              667,
               670,
-              671,
-              672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -6833,7 +7033,7 @@
             "name": "initialstate",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -6998,7 +7198,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -7089,14 +7289,14 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 94,
+              "endLine": 95,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "parameters": [
                 "inst"
               ],
               "startColumn": 27,
-              "startLine": 92
+              "startLine": 93
             },
             "kind": "functionCall",
             "name": "PanicTrigger",
@@ -7335,12 +7535,12 @@
             "entity": 1,
             "function": {
               "endColumn": 67,
-              "endLine": 93,
+              "endLine": 94,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 21,
-              "startLine": 93
+              "startLine": 94
             },
             "kind": "functionCall",
             "name": "fn",
@@ -7372,7 +7572,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 89,
+              "endLine": 90,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "name": "ShouldTriggerPanic",
@@ -7380,7 +7580,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 86
+              "startLine": 87
             },
             "kind": "functionCall",
             "name": "?",
@@ -7967,6 +8167,7 @@
           "behaviours/avoidelectricfence.lua",
           "behaviours/findclosest.lua",
           "behaviours/panic.lua",
+          "behaviours/runaway.lua",
           "behaviours/standstill.lua",
           "behaviours/wander.lua",
           "behaviourtree.lua",
@@ -7986,6 +8187,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/skinprefabs.lua",
@@ -8322,7 +8524,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -8335,7 +8537,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -8348,7 +8550,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -8385,7 +8587,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -8398,7 +8600,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -8422,7 +8624,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -8435,7 +8637,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -8448,7 +8650,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -8461,7 +8663,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -8474,7 +8676,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -8487,7 +8689,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -8500,7 +8702,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -8513,7 +8715,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -8526,23 +8728,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -8550,7 +8750,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -8563,7 +8763,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -8576,7 +8776,7 @@
           "name": "Show",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 848
+            "line": 856
           },
           "target": "AnimState"
         },
@@ -8589,7 +8789,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -8598,7 +8798,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -8607,7 +8807,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -8615,7 +8815,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -8624,7 +8824,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -8632,7 +8832,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -8640,7 +8840,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -8655,7 +8855,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -8668,7 +8868,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -8681,7 +8881,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -9030,7 +9230,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 858
+            "line": 866
           },
           "target": "inst"
         },
@@ -9045,7 +9245,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 874
+            "line": 882
           },
           "target": "AnimState"
         },
@@ -9058,7 +9258,7 @@
           "name": "Show",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 877
+            "line": 885
           },
           "target": "AnimState"
         }
@@ -9449,7 +9649,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 836
+            "line": 844
           },
           "target": "AnimState"
         },
@@ -9462,7 +9662,7 @@
           "name": "AddTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 837
+            "line": 845
           },
           "target": "inst"
         },
@@ -9475,7 +9675,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 839
+            "line": 847
           },
           "target": "AnimState"
         },
@@ -9512,7 +9712,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 201
+            "line": 203
           },
           "target": "inst"
         },
@@ -9525,7 +9725,7 @@
           "name": "acceptsheat",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 202
+            "line": 204
           },
           "target": "components.propagator"
         },
@@ -9549,7 +9749,7 @@
           "name": "SetOnFlashPoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 203
+            "line": 205
           },
           "target": "components.propagator"
         },
@@ -9562,7 +9762,7 @@
           "name": "flashpoint",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 204
+            "line": 206
           },
           "target": "components.propagator"
         },
@@ -9575,7 +9775,7 @@
           "name": "decayrate",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 205
+            "line": 207
           },
           "target": "components.propagator"
         },
@@ -9588,7 +9788,7 @@
           "name": "propagaterange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 206
+            "line": 208
           },
           "target": "components.propagator"
         },
@@ -9601,7 +9801,7 @@
           "name": "heatoutput",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 207
+            "line": 209
           },
           "target": "components.propagator"
         },
@@ -9614,7 +9814,7 @@
           "name": "damagerange",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 209
+            "line": 211
           },
           "target": "components.propagator"
         },
@@ -9627,7 +9827,7 @@
           "name": "damages",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 210
+            "line": 212
           },
           "target": "components.propagator"
         },
@@ -9640,7 +9840,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1108
+            "line": 1105
           },
           "target": "inst"
         },
@@ -9653,23 +9853,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1109
+            "line": 1106
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1121,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1110
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -9677,7 +9875,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1110
+            "line": 1107
           },
           "target": "components.hauntable"
         },
@@ -9690,7 +9888,7 @@
           "name": "HasTag",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 843
+            "line": 851
           },
           "target": "inst"
         },
@@ -9703,7 +9901,7 @@
           "name": "Hide",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 850
+            "line": 858
           },
           "target": "AnimState"
         },
@@ -9716,7 +9914,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 888
+            "line": 896
           },
           "target": "inst"
         },
@@ -9725,7 +9923,7 @@
             "lunarhailbuildupworkablestatechanged",
             {
               "endColumn": 3,
-              "endLine": 885,
+              "endLine": 893,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "OnLunarHailBuildupWorkableStateChanged",
@@ -9734,7 +9932,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 883
+              "startLine": 891
             }
           ],
           "entity": 1,
@@ -9742,7 +9940,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 889
+            "line": 897
           },
           "target": "inst"
         },
@@ -9751,7 +9949,7 @@
             0,
             {
               "endColumn": 3,
-              "endLine": 881,
+              "endLine": 889,
               "file": "standardcomponents.lua",
               "kind": "callback",
               "name": "UpdateLunarHailBuildup",
@@ -9759,7 +9957,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 857
+              "startLine": 865
             }
           ],
           "entity": 1,
@@ -9767,7 +9965,7 @@
           "name": "DoTaskInTime",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -9782,7 +9980,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 890
+            "line": 898
           },
           "target": "inst"
         },
@@ -9795,7 +9993,7 @@
           "name": "SetTotalWorkAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 903
+            "line": 911
           },
           "target": "components.lunarhailbuildup"
         },
@@ -9808,7 +10006,7 @@
           "name": "SetMoonGlassAmount",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 904
+            "line": 912
           },
           "target": "components.lunarhailbuildup"
         },
@@ -10222,7 +10420,7 @@
           "name": "updatelunarhailbuilduptask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 858
+            "line": 866
           },
           "target": "inst"
         },
@@ -10237,7 +10435,7 @@
           "name": "OverrideSymbol",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 874
+            "line": 882
           },
           "target": "AnimState"
         },
@@ -10250,7 +10448,7 @@
           "name": "Show",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 877
+            "line": 885
           },
           "target": "AnimState"
         }
@@ -10265,7 +10463,7 @@
             "enteredFunctions": [
               3,
               19,
-              81
+              65
             ],
             "executedLines": [
               4,
@@ -10286,27 +10484,20 @@
               29,
               32,
               33,
-              34,
-              38,
+              37,
               42,
-              52,
-              53,
+              43,
+              46,
+              51,
               54,
               55,
-              56,
-              57,
               59,
-              62,
+              63,
+              66,
               67,
+              68,
               70,
-              71,
-              75,
-              79,
-              82,
-              83,
-              84,
-              86,
-              87
+              71
             ],
             "file": "behaviours/findclosest.lua"
           },
@@ -10559,14 +10750,14 @@
           },
           {
             "enteredFunctions": [
-              86,
-              92,
-              93
+              87,
+              93,
+              94
             ],
             "executedLines": [
-              87,
               88,
-              93
+              89,
+              94
             ],
             "file": "brains/braincommon.lua"
           },
@@ -10600,10 +10791,10 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286,
-              1375
+              1129,
+              1174,
+              1312,
+              1409
             ],
             "executedLines": [
               63,
@@ -10614,41 +10805,41 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
+              1314,
               1315,
-              1376,
-              1379,
-              1380,
-              1381,
-              1382,
-              1383,
-              1384
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341,
+              1410,
+              1413,
+              1414,
+              1415,
+              1416,
+              1417,
+              1418
             ],
             "file": "entityscript.lua"
           },
@@ -10699,9 +10890,9 @@
               490,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -10842,39 +11033,39 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
+              658,
+              659,
+              662,
+              666,
+              667,
               670,
               671,
               672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
-              737,
-              739,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
+              734,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -10935,28 +11126,28 @@
           },
           {
             "enteredFunctions": [
-              560,
-              667,
-              682,
-              710
+              561,
+              668,
+              683,
+              711
             ],
             "executedLines": [
-              561,
               562,
               563,
-              668,
+              564,
               669,
-              671,
-              683,
-              686,
-              689,
-              691,
+              670,
+              672,
+              684,
+              687,
+              690,
               692,
-              711,
-              714,
-              719,
+              693,
+              712,
+              715,
               720,
-              721
+              721,
+              722
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -10974,7 +11165,7 @@
             "name": "initialstate",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -11197,7 +11388,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -11288,14 +11479,14 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 94,
+              "endLine": 95,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "parameters": [
                 "inst"
               ],
               "startColumn": 27,
-              "startLine": 92
+              "startLine": 93
             },
             "kind": "functionCall",
             "name": "PanicTrigger",
@@ -11534,12 +11725,12 @@
             "entity": 1,
             "function": {
               "endColumn": 67,
-              "endLine": 93,
+              "endLine": 94,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 21,
-              "startLine": 93
+              "startLine": 94
             },
             "kind": "functionCall",
             "name": "fn",
@@ -11571,7 +11762,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 89,
+              "endLine": 90,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "name": "ShouldTriggerPanic",
@@ -11579,7 +11770,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 86
+              "startLine": 87
             },
             "kind": "functionCall",
             "name": "?",
@@ -11733,12 +11924,12 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 87,
+              "endLine": 71,
               "file": "behaviours/findclosest.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 81
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "PickTarget",
@@ -11771,7 +11962,7 @@
             "name": "FindEntities",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 83
+              "line": 67
             },
             "target": "TheSim",
             "tick": 1
@@ -11791,7 +11982,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -11814,7 +12005,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 1
@@ -11836,7 +12027,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 1
@@ -12091,7 +12282,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -12114,7 +12305,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 2
@@ -12136,7 +12327,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 2
@@ -12296,7 +12487,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -12319,7 +12510,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 3
@@ -12341,7 +12532,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 3
@@ -12558,7 +12749,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -12581,7 +12772,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 4
@@ -12603,7 +12794,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 4
@@ -12763,7 +12954,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -12786,7 +12977,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 5
@@ -12808,7 +12999,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 5
@@ -12968,7 +13159,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -12991,7 +13182,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 6
@@ -13013,7 +13204,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 6
@@ -13173,7 +13364,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -13196,7 +13387,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 7
@@ -13218,7 +13409,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 7
@@ -13378,7 +13569,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -13401,7 +13592,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 8
@@ -13423,7 +13614,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 8
@@ -13583,7 +13774,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -13606,7 +13797,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 9
@@ -13628,7 +13819,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 9
@@ -13788,7 +13979,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -13811,7 +14002,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 10
@@ -13833,7 +14024,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 10
@@ -13993,7 +14184,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -14016,7 +14207,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 11
@@ -14038,7 +14229,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 11
@@ -14198,7 +14389,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -14221,7 +14412,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 12
@@ -14243,7 +14434,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 12
@@ -14403,7 +14594,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -14426,7 +14617,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 13
@@ -14448,7 +14639,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 13
@@ -14670,7 +14861,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -14693,7 +14884,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 14
@@ -14715,7 +14906,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 14
@@ -14875,7 +15066,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -14898,7 +15089,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 15
@@ -14920,7 +15111,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 15
@@ -15080,7 +15271,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -15103,7 +15294,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 16
@@ -15125,7 +15316,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 16
@@ -15285,7 +15476,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -15308,7 +15499,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 17
@@ -15330,7 +15521,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 17
@@ -15490,7 +15681,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -15513,7 +15704,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 18
@@ -15535,7 +15726,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 18
@@ -15695,7 +15886,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -15718,7 +15909,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 19
@@ -15740,7 +15931,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 19
@@ -15900,7 +16091,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -15923,7 +16114,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 20
@@ -15945,7 +16136,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 20
@@ -16105,7 +16296,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -16128,7 +16319,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 21
@@ -16150,7 +16341,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 21
@@ -16310,7 +16501,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -16333,7 +16524,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 22
@@ -16355,7 +16546,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 22
@@ -16515,7 +16706,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -16538,7 +16729,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 23
@@ -16560,7 +16751,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 23
@@ -16751,7 +16942,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -16774,7 +16965,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 24
@@ -16796,7 +16987,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 24
@@ -16956,7 +17147,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -16979,7 +17170,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 25
@@ -17001,7 +17192,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 25
@@ -17170,7 +17361,7 @@
             "name": "walk_start",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 682
+              "line": 683
             },
             "target": "sg",
             "tick": 26
@@ -17186,7 +17377,7 @@
             "name": "WalkForward",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 689
+              "line": 690
             },
             "target": "components.locomotor",
             "tick": 26
@@ -17205,13 +17396,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 682,
-              "line": 691
+              "function": 683,
+              "line": 692
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 564,
+              "endLine": 565,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "get_loco_anim",
@@ -17221,7 +17412,7 @@
                 "default"
               ],
               "startColumn": 0,
-              "startLine": 560
+              "startLine": 561
             },
             "kind": "functionCall",
             "name": "get_loco_anim",
@@ -17230,7 +17421,7 @@
             ],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 691
+              "line": 692
             },
             "target": "function",
             "tick": 26
@@ -17244,7 +17435,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 691
+              "line": 692
             },
             "target": "AnimState",
             "tick": 26
@@ -17416,7 +17607,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -17439,7 +17630,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 26
@@ -17461,7 +17652,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 26
@@ -17621,7 +17812,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -17644,7 +17835,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 27
@@ -17666,7 +17857,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 27
@@ -17826,7 +18017,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -17849,7 +18040,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 28
@@ -17871,7 +18062,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 28
@@ -17897,7 +18088,7 @@
             "name": "animover",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 667
+              "line": 668
             },
             "target": "sg",
             "tick": 29
@@ -18057,7 +18248,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -18080,7 +18271,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 29
@@ -18102,7 +18293,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 29
@@ -18262,7 +18453,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -18285,7 +18476,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 30
@@ -18307,7 +18498,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 30
@@ -18467,7 +18658,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -18490,7 +18681,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 31
@@ -18512,7 +18703,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 31
@@ -18581,12 +18772,12 @@
             "entity": 1,
             "function": {
               "endColumn": 67,
-              "endLine": 93,
+              "endLine": 94,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 21,
-              "startLine": 93
+              "startLine": 94
             },
             "kind": "functionCall",
             "name": "fn",
@@ -18618,7 +18809,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 89,
+              "endLine": 90,
               "file": "brains/braincommon.lua",
               "kind": "luaFunction",
               "name": "ShouldTriggerPanic",
@@ -18626,7 +18817,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 86
+              "startLine": 87
             },
             "kind": "functionCall",
             "name": "?",
@@ -18779,7 +18970,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -18802,7 +18993,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 32
@@ -18824,7 +19015,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 32
@@ -19015,7 +19206,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -19038,7 +19229,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 33
@@ -19060,7 +19251,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 33
@@ -19220,7 +19411,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -19243,7 +19434,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 34
@@ -19265,7 +19456,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 34
@@ -19291,7 +19482,7 @@
             "name": "animover",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 667
+              "line": 668
             },
             "target": "sg",
             "tick": 35
@@ -19311,7 +19502,7 @@
             "name": "walk",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 669
+              "line": 670
             },
             "target": "sg",
             "tick": 35
@@ -19323,7 +19514,7 @@
             "name": "walk",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 710
+              "line": 711
             },
             "target": "sg",
             "tick": 35
@@ -19339,7 +19530,7 @@
             "name": "WalkForward",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 714
+              "line": 715
             },
             "target": "components.locomotor",
             "tick": 35
@@ -19358,13 +19549,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 710,
-              "line": 719
+              "function": 711,
+              "line": 720
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 564,
+              "endLine": 565,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "get_loco_anim",
@@ -19374,7 +19565,7 @@
                 "default"
               ],
               "startColumn": 0,
-              "startLine": 560
+              "startLine": 561
             },
             "kind": "functionCall",
             "name": "get_loco_anim",
@@ -19383,7 +19574,7 @@
             ],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 719
+              "line": 720
             },
             "target": "function",
             "tick": 35
@@ -19398,7 +19589,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 719
+              "line": 720
             },
             "target": "AnimState",
             "tick": 35
@@ -19570,7 +19761,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -19593,7 +19784,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 35
@@ -19615,7 +19806,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 35
@@ -19806,7 +19997,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -19829,7 +20020,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 36
@@ -19851,7 +20042,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 36
@@ -20011,7 +20202,7 @@
             "caller": {
               "file": "behaviours/findclosest.lua",
               "function": 19,
-              "line": 70
+              "line": 54
             },
             "entity": 1,
             "function": {
@@ -20034,7 +20225,7 @@
             ],
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 70
+              "line": 54
             },
             "target": "function",
             "tick": 37
@@ -20056,7 +20247,7 @@
             "name": "GoToPoint",
             "source": {
               "file": "behaviours/findclosest.lua",
-              "line": 75
+              "line": 59
             },
             "target": "components.locomotor",
             "tick": 37
@@ -20068,6 +20259,7 @@
           "behaviours/avoidelectricfence.lua",
           "behaviours/findclosest.lua",
           "behaviours/panic.lua",
+          "behaviours/runaway.lua",
           "behaviours/standstill.lua",
           "behaviours/wander.lua",
           "behaviourtree.lua",
@@ -20087,6 +20279,7 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/stagehand.lua",

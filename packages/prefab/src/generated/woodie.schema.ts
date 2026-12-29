@@ -182,127 +182,130 @@ export type ResetMooseFightingLevel = (inst: PlayerInstance) => void;
 /** OnMooseFighting from prefabs/woodie.lua:904. No recorded scenario runs it. */
 export type OnMooseFighting = (inst: PlayerInstance, data: unknown) => void;
 
-/** OnDodgeAttack from prefabs/woodie.lua:910. No recorded scenario runs it. */
+/** OnAttacked_MooseFighting from prefabs/woodie.lua:910. No recorded scenario runs it. */
+export type OnAttacked_MooseFighting = (inst: unknown, data: unknown) => void;
+
+/** OnDodgeAttack from prefabs/woodie.lua:916. No recorded scenario runs it. */
 export type OnDodgeAttack = (inst: PlayerInstance) => void;
 
-/** SetWereFighter from prefabs/woodie.lua:917. */
+/** SetWereFighter from prefabs/woodie.lua:923. */
 export type SetWereFighter = (inst: PlayerInstance, mode: number) => void;
 
-/** DoRipple from prefabs/woodie.lua:986. No recorded scenario runs it. */
+/** DoRipple from prefabs/woodie.lua:992. No recorded scenario runs it. */
 export type DoRipple = (inst: PlayerInstance) => void;
 
-/** OnNewGooseState from prefabs/woodie.lua:992. No recorded scenario runs it. */
+/** OnNewGooseState from prefabs/woodie.lua:998. No recorded scenario runs it. */
 export type OnNewGooseState = (inst: PlayerInstance, data: unknown) => void;
 
-/** GetGooseWaterproofness from prefabs/woodie.lua:1015. No recorded scenario runs it. */
+/** GetGooseWaterproofness from prefabs/woodie.lua:1021. No recorded scenario runs it. */
 export type GetGooseWaterproofness = (inst: PlayerInstance) => number;
 
-/** SetWereSounds from prefabs/woodie.lua:1021. */
+/** SetWereSounds from prefabs/woodie.lua:1027. */
 export type SetWereSounds = (inst: PlayerInstance, mode: number) => void;
 
-/** ChangeWereModeValue from prefabs/woodie.lua:1047. */
+/** ChangeWereModeValue from prefabs/woodie.lua:1053. */
 export type ChangeWereModeValue = (inst: PlayerInstance, newmode: number) => void;
 
-/** CustomSetShadowForSkinMode from prefabs/woodie.lua:1114. No recorded scenario runs it. */
+/** CustomSetShadowForSkinMode from prefabs/woodie.lua:1120. No recorded scenario runs it. */
 export type CustomSetShadowForSkinMode = (inst: PlayerInstance, skinmode: string) => void;
 
-/** CustomSetDebuffSymbolForSkinMode from prefabs/woodie.lua:1118. */
+/** CustomSetDebuffSymbolForSkinMode from prefabs/woodie.lua:1124. */
 export type CustomSetDebuffSymbolForSkinMode = (inst: PlayerInstance, skinmode: string) => void;
 
-/** CustomSetSkinMode from prefabs/woodie.lua:1122. No recorded scenario runs it. */
+/** CustomSetSkinMode from prefabs/woodie.lua:1128. No recorded scenario runs it. */
 export type CustomSetSkinMode = (inst: PlayerInstance, skinmode: string) => void;
 
-/** UpdateShadowDominanceState from prefabs/woodie.lua:1143. */
+/** UpdateShadowDominanceState from prefabs/woodie.lua:1149. */
 export type UpdateShadowDominanceState = (inst: PlayerInstance) => void;
 
-/** RecalculateWereformSpeed from prefabs/woodie.lua:1166. */
+/** RecalculateWereformSpeed from prefabs/woodie.lua:1172. */
 export type RecalculateWereformSpeed = (inst: PlayerInstance) => void;
 
-/** onbecamehuman from prefabs/woodie.lua:1185. */
+/** onbecamehuman from prefabs/woodie.lua:1191. */
 export type onbecamehuman = (inst: PlayerInstance) => void;
 
-/** onbecamebeaver from prefabs/woodie.lua:1246. No recorded scenario runs it. */
+/** onbecamebeaver from prefabs/woodie.lua:1252. No recorded scenario runs it. */
 export type onbecamebeaver = (inst: PlayerInstance) => void;
 
-/** onbecamemoose from prefabs/woodie.lua:1304. No recorded scenario runs it. */
+/** onbecamemoose from prefabs/woodie.lua:1310. No recorded scenario runs it. */
 export type onbecamemoose = (inst: PlayerInstance) => void;
 
-/** onbecamegoose from prefabs/woodie.lua:1362. No recorded scenario runs it. */
+/** onbecamegoose from prefabs/woodie.lua:1368. No recorded scenario runs it. */
 export type onbecamegoose = (inst: PlayerInstance) => void;
 
-/** onwerenesschange from prefabs/woodie.lua:1420. No recorded scenario runs it. */
+/** onwerenesschange from prefabs/woodie.lua:1426. No recorded scenario runs it. */
 export type onwerenesschange = (inst: PlayerInstance) => void;
 
-/** onnewstate from prefabs/woodie.lua:1457. No recorded scenario runs it. */
+/** onnewstate from prefabs/woodie.lua:1463. No recorded scenario runs it. */
 export type onnewstate = (inst: PlayerInstance) => void;
 
-/** onrespawnedfromghost from prefabs/woodie.lua:1470. */
+/** onrespawnedfromghost from prefabs/woodie.lua:1476. */
 export type onrespawnedfromghost = (inst: PlayerInstance, data: unknown, nofullmoontest: boolean | undefined) => void;
 
-/** onbecameghost from prefabs/woodie.lua:1497. No recorded scenario runs it. */
+/** onbecameghost from prefabs/woodie.lua:1503. No recorded scenario runs it. */
 export type onbecameghost = (inst: PlayerInstance, data: unknown) => void;
 
-/** OnForceTransform from prefabs/woodie.lua:1525. No recorded scenario runs it. */
+/** OnForceTransform from prefabs/woodie.lua:1531. No recorded scenario runs it. */
 export type OnForceTransform = (inst: PlayerInstance, weremode: number) => void;
 
-/** OnTackleStart from prefabs/woodie.lua:1538. No recorded scenario runs it. */
+/** OnTackleStart from prefabs/woodie.lua:1544. No recorded scenario runs it. */
 export type OnTackleStart = (inst: PlayerInstance) => boolean;
 
-/** OnTackleCollide from prefabs/woodie.lua:1546. No recorded scenario runs it. */
+/** OnTackleCollide from prefabs/woodie.lua:1552. No recorded scenario runs it. */
 export type OnTackleCollide = (inst: PlayerInstance, other: unknown) => void;
 
-/** OnTackleTrample from prefabs/woodie.lua:1562. No recorded scenario runs it. */
+/** OnTackleTrample from prefabs/woodie.lua:1568. No recorded scenario runs it. */
 export type OnTackleTrample = (inst: PlayerInstance, other: unknown) => void;
 
-/** OnTakeDrowningDamage from prefabs/woodie.lua:1566. No recorded scenario runs it. */
+/** OnTakeDrowningDamage from prefabs/woodie.lua:1572. No recorded scenario runs it. */
 export type OnTakeDrowningDamage = (inst: unknown, tuning: unknown) => void;
 
-/** GetDrowningDamageTunings from prefabs/woodie.lua:1572. No recorded scenario runs it. */
+/** GetDrowningDamageTunings from prefabs/woodie.lua:1578. No recorded scenario runs it. */
 export type GetDrowningDamageTunings = (inst: unknown) => unknown;
 
-/** onentityreplicated from prefabs/woodie.lua:1580. No recorded scenario runs it. */
+/** onentityreplicated from prefabs/woodie.lua:1586. No recorded scenario runs it. */
 export type onentityreplicated = (inst: PlayerInstance) => void;
 
-/** onpreload from prefabs/woodie.lua:1586. No recorded scenario runs it. */
+/** onpreload from prefabs/woodie.lua:1592. No recorded scenario runs it. */
 export type onpreload = (inst: PlayerInstance, data: unknown) => void;
 
-/** onload from prefabs/woodie.lua:1614. No recorded scenario runs it. */
+/** onload from prefabs/woodie.lua:1620. No recorded scenario runs it. */
 export type onload = (inst: PlayerInstance) => void;
 
-/** onsave from prefabs/woodie.lua:1627. No recorded scenario runs it. */
+/** onsave from prefabs/woodie.lua:1633. No recorded scenario runs it. */
 export type onsave = (inst: PlayerInstance, data: unknown) => void;
 
-/** GetFrostyBreatherOffset from prefabs/woodie.lua:1647. No recorded scenario runs it. */
+/** GetFrostyBreatherOffset from prefabs/woodie.lua:1653. No recorded scenario runs it. */
 export type GetFrostyBreatherOffset = (inst: unknown) => unknown;
 
-/** customidleanimfn from prefabs/woodie.lua:1654. No recorded scenario runs it. */
+/** customidleanimfn from prefabs/woodie.lua:1660. No recorded scenario runs it. */
 export type customidleanimfn = (inst: unknown) => unknown;
 
-/** CanTeleportLinkFromPoint from prefabs/woodie.lua:1661. No recorded scenario runs it. */
+/** CanTeleportLinkFromPoint from prefabs/woodie.lua:1667. No recorded scenario runs it. */
 export type CanTeleportLinkFromPoint = (map: unknown, x: unknown, y: unknown, z: unknown) => unknown;
 
-/** UseWereFormSkill from prefabs/woodie.lua:1669. No recorded scenario runs it. */
+/** UseWereFormSkill from prefabs/woodie.lua:1675. No recorded scenario runs it. */
 export type UseWereFormSkill = (inst: unknown, act: unknown) => void;
 
-/** IsWerebeaver from prefabs/woodie.lua:1697. No recorded scenario runs it. */
+/** IsWerebeaver from prefabs/woodie.lua:1703. No recorded scenario runs it. */
 export type IsWerebeaver = (inst: PlayerInstance) => boolean;
 
-/** IsWeremoose from prefabs/woodie.lua:1701. */
+/** IsWeremoose from prefabs/woodie.lua:1707. */
 export type IsWeremoose = (inst: PlayerInstance) => boolean;
 
-/** IsWeregoose from prefabs/woodie.lua:1705. */
+/** IsWeregoose from prefabs/woodie.lua:1711. */
 export type IsWeregoose = (inst: PlayerInstance) => boolean;
 
-/** OnInventoryStateChanged from prefabs/woodie.lua:1709. No recorded scenario runs it. */
+/** OnInventoryStateChanged from prefabs/woodie.lua:1715. No recorded scenario runs it. */
 export type OnInventoryStateChanged = (inst: PlayerInstance, data: unknown) => void;
 
-/** OnSkillSelectionChange from prefabs/woodie.lua:1713. No recorded scenario runs it. */
+/** OnSkillSelectionChange from prefabs/woodie.lua:1719. No recorded scenario runs it. */
 export type OnSkillSelectionChange = (inst: PlayerInstance, data: unknown) => void;
 
-/** common_postinit from prefabs/woodie.lua:1739. */
+/** common_postinit from prefabs/woodie.lua:1745. */
 export type common_postinit = (inst: PlayerInstance) => void;
 
-/** master_postinit from prefabs/woodie.lua:1791. */
+/** master_postinit from prefabs/woodie.lua:1797. */
 export type master_postinit = (inst: PlayerInstance) => void;
 
 export const WOODIE_CONFIG = {
@@ -1949,7 +1952,7 @@ export const WOODIE_CONFIG = {
   dynamicClips: [
     {
       expression: 'anim',
-      at: 'stategraphs/SGwilson.lua:4357 funnyidle.onenter',
+      at: 'stategraphs/SGwilson.lua:4470 funnyidle.onenter',
     },
   ],
 } as const;

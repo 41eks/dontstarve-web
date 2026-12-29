@@ -62,13 +62,13 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
     end
 
     math.randomseed(scenario.seed)
-    recorder.setSourceComponentLoader(env.require) env.net_shortint, env.net_byte, env.net_smallbyte = env.net_tinybyte, env.net_tinybyte, env.net_tinybyte; env.require("vector3")
+    recorder.setSourceComponentLoader(env.require) env.net_shortint, env.net_byte, env.net_smallbyte = env.net_tinybyte, env.net_tinybyte, env.net_tinybyte; env.require("vector3") env.require("math2d") env.hash = function(name) return name end env.FindClosestQueenTorch = function() return nil end -- hash: the engine's, whose value only keys constants.lua's tables. prefabs/queen_torch.lua: nil while no torch stands.
     recorder.setVector3(env.Vector3)
     env.TheCamera = { GetRightVec = function() return env.Vector3(1, 0, 0) end }
     env.require("constants")
-    if scenario.specialEvent then
-        env.WORLD_SPECIAL_EVENT = scenario.specialEvent
-    end
+    -- constants.lua's default is whichever event the game build shipped in, so a scenario without one records none.
+    env.WORLD_SPECIAL_EVENT = scenario.specialEvent or env.SPECIAL_EVENTS.NONE
+
     env.require("tuning")
     for name, value in pairs(scenario.tuningOverrides or {}) do env.TUNING[name] = value end
     env.require("standardcomponents")
@@ -234,7 +234,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     end
                     error("Unknown floating effect: " .. name)
                 end)
-                local Floater = env.require("components/floater")
+                loaded["util/pool"] = true env.EntityPool = function(create) return { Get = function() return create() end } end local Floater = env.require("components/floater") -- util/pool.lua: Get makes an entity while the pool is empty.
                 recorder.runFloater(entity, Floater(entity))
             end
             -- Ordered steps for a prefab whose callbacks depend on each other's state. Each step has one of: `call`, an

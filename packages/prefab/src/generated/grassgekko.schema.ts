@@ -71,6 +71,11 @@ export const GRASSGEKKO_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 51,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -138,28 +143,28 @@ export const GRASSGEKKO_CONFIG = {
     },
   },
   clipsNotInBank: {
-    atk: ['stategraphs/SGgrassgekko.lua:272 main chunk'],
+    atk: ['stategraphs/SGgrassgekko.lua:274 main chunk'],
   },
   dynamicClips: [
     {
       expression: 'v',
-      at: 'stategraphs/SGgrassgekko.lua:314 main chunk',
+      at: 'stategraphs/SGgrassgekko.lua:316 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGgrassgekko.lua:314 main chunk',
+      at: 'stategraphs/SGgrassgekko.lua:316 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGgrassgekko.lua:315 main chunk',
+      at: 'stategraphs/SGgrassgekko.lua:317 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGgrassgekko.lua:315 main chunk',
+      at: 'stategraphs/SGgrassgekko.lua:317 main chunk',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGgrassgekko.lua:326 main chunk',
+      at: 'stategraphs/SGgrassgekko.lua:350 main chunk',
     },
   ],
   clipSeconds: {
@@ -172,6 +177,7 @@ export const GRASSGEKKO_CONFIG = {
     grassgecko: 0.1,
     hit: 0.4,
     idle_loop: 1.7,
+    knockback: 1.3,
     run_loop: 0.4,
     run_pre: 0.13333333333333333,
     run_pst: 0.36666666666666664,
@@ -186,7 +192,7 @@ export const GRASSGEKKO_CONFIG = {
     walk_pre: 0.16666666666666666,
     walk_pst: 0.36666666666666664,
   },
-  tags: ['smallcreature', 'animal', 'grassgekko', 'herdmember'],
+  tags: ['smallcreature', 'animal', 'grassgekko', 'plantcreature', 'herdmember'],
   physics: {
     mass: 1,
     radius: 0.5,

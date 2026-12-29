@@ -70,10 +70,10 @@ export type CleanUpPoint = (x: unknown, z: unknown) => void;
 /** PlaceLayout from prefabs/tentacle_pillar.lua:443. No recorded scenario runs it. */
 export type PlaceLayout = (layout: unknown, prefabs: unknown, position: unknown) => void;
 
-/** AtriumTentacle_OnLoad from prefabs/tentacle_pillar.lua:502. No recorded scenario runs it. */
+/** AtriumTentacle_OnLoad from prefabs/tentacle_pillar.lua:512. No recorded scenario runs it. */
 export type AtriumTentacle_OnLoad = (inst: unknown, data: unknown) => void;
 
-/** atrium_fn from prefabs/tentacle_pillar.lua:515. No recorded scenario runs it. */
+/** atrium_fn from prefabs/tentacle_pillar.lua:525. No recorded scenario runs it. */
 export type atrium_fn = () => TentaclePillarInstance;
 
 export const TENTACLE_PILLAR_CONFIG = {

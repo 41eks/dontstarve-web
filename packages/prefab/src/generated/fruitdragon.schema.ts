@@ -165,6 +165,11 @@ export const FRUITDRAGON_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 36,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
@@ -250,19 +255,19 @@ export const FRUITDRAGON_CONFIG = {
   dynamicClips: [
     {
       expression: 'v',
-      at: 'stategraphs/SGfruitdragon.lua:404 main chunk',
+      at: 'stategraphs/SGfruitdragon.lua:406 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfruitdragon.lua:404 main chunk',
+      at: 'stategraphs/SGfruitdragon.lua:406 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfruitdragon.lua:405 main chunk',
+      at: 'stategraphs/SGfruitdragon.lua:407 main chunk',
     },
     {
       expression: 'v',
-      at: 'stategraphs/SGfruitdragon.lua:405 main chunk',
+      at: 'stategraphs/SGfruitdragon.lua:407 main chunk',
     },
   ],
   clipSeconds: {
@@ -278,6 +283,7 @@ export const FRUITDRAGON_CONFIG = {
     frozen_loop_pst: 0.2,
     hit: 0.4666666666666667,
     idle_loop: 1.2,
+    knockback: 1.3,
     run_loop: 0.4,
     run_pre: 0.13333333333333333,
     run_pst: 0.26666666666666666,
@@ -295,7 +301,7 @@ export const FRUITDRAGON_CONFIG = {
     walk_pre: 0.4,
     walk_pst: 0.4,
   },
-  tags: ['smallcreature', 'animal', 'scarytoprey', 'fruitdragon', 'lunar_aligned'],
+  tags: ['smallcreature', 'animal', 'scarytoprey', 'fruitdragon', 'lunar_aligned', 'plantcreature'],
   physics: {
     mass: 1,
     radius: 0.5,

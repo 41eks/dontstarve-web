@@ -27,13 +27,13 @@ export type StopHoney = (inst: BeeQueenInstance) => void;
 /** UpdatePlayerTargets from prefabs/beequeen.lua:136. No recorded scenario runs it. */
 export type UpdatePlayerTargets = (inst: BeeQueenInstance) => void;
 
-/** RetargetFn from prefabs/beequeen.lua:160. No recorded scenario runs it. */
+/** RetargetFn from prefabs/beequeen.lua:166. No recorded scenario runs it. */
 export type RetargetFn = (inst: BeeQueenInstance) => [CombatInst | undefined, boolean];
 
-/** KeepTargetFn from prefabs/beequeen.lua:184. No recorded scenario runs it. */
+/** KeepTargetFn from prefabs/beequeen.lua:190. No recorded scenario runs it. */
 export type KeepTargetFn = (inst: BeeQueenInstance, target: CombatInst) => boolean;
 
-/** bonus_damage_via_allergy from prefabs/beequeen.lua:189. No recorded scenario runs it. */
+/** bonus_damage_via_allergy from prefabs/beequeen.lua:195. No recorded scenario runs it. */
 export type bonus_damage_via_allergy = (
   inst: BeeQueenInstance,
   target: CombatInst,
@@ -41,55 +41,55 @@ export type bonus_damage_via_allergy = (
   weapon: unknown,
 ) => number;
 
-/** OnAttacked from prefabs/beequeen.lua:193. No recorded scenario runs it. */
+/** OnAttacked from prefabs/beequeen.lua:199. No recorded scenario runs it. */
 export type OnAttacked = (inst: BeeQueenInstance, data: { readonly attacker?: CombatInst }) => void;
 
-/** OnAttackOther from prefabs/beequeen.lua:205. No recorded scenario runs it. */
+/** OnAttackOther from prefabs/beequeen.lua:211. No recorded scenario runs it. */
 export type OnAttackOther = (inst: BeeQueenInstance, data: { readonly target?: CombatInst }) => void;
 
-/** OnMissOther from prefabs/beequeen.lua:214. No recorded scenario runs it. */
+/** OnMissOther from prefabs/beequeen.lua:220. No recorded scenario runs it. */
 export type OnMissOther = (inst: BeeQueenInstance) => void;
 
-/** UpdateCommanderRange from prefabs/beequeen.lua:227. No recorded scenario runs it. */
+/** UpdateCommanderRange from prefabs/beequeen.lua:233. No recorded scenario runs it. */
 export type UpdateCommanderRange = (inst: BeeQueenInstance) => void;
 
-/** BoostCommanderRange from prefabs/beequeen.lua:238. No recorded scenario runs it. */
+/** BoostCommanderRange from prefabs/beequeen.lua:244. No recorded scenario runs it. */
 export type BoostCommanderRange = (inst: BeeQueenInstance, boost: boolean) => void;
 
-/** SetPhaseLevel from prefabs/beequeen.lua:259. */
+/** SetPhaseLevel from prefabs/beequeen.lua:265. */
 export type SetPhaseLevel = (inst: BeeQueenInstance, phase: number) => void;
 
-/** EnterPhase2Trigger from prefabs/beequeen.lua:266. No recorded scenario runs it. */
+/** EnterPhase2Trigger from prefabs/beequeen.lua:272. No recorded scenario runs it. */
 export type EnterPhase2Trigger = (inst: BeeQueenInstance) => void;
 
-/** EnterPhase3Trigger from prefabs/beequeen.lua:271. No recorded scenario runs it. */
+/** EnterPhase3Trigger from prefabs/beequeen.lua:277. No recorded scenario runs it. */
 export type EnterPhase3Trigger = (inst: BeeQueenInstance) => void;
 
-/** EnterPhase4Trigger from prefabs/beequeen.lua:276. No recorded scenario runs it. */
+/** EnterPhase4Trigger from prefabs/beequeen.lua:282. No recorded scenario runs it. */
 export type EnterPhase4Trigger = (inst: BeeQueenInstance) => void;
 
-/** OnSave from prefabs/beequeen.lua:281. No recorded scenario runs it. */
+/** OnSave from prefabs/beequeen.lua:287. No recorded scenario runs it. */
 export type OnSave = (inst: BeeQueenInstance, data: { boost?: number }) => void;
 
-/** OnLoad from prefabs/beequeen.lua:285. No recorded scenario runs it. */
+/** OnLoad from prefabs/beequeen.lua:291. No recorded scenario runs it. */
 export type OnLoad = (inst: BeeQueenInstance, data: { readonly boost?: number } | undefined) => void;
 
-/** ShouldSleep from prefabs/beequeen.lua:307. No recorded scenario runs it. */
+/** ShouldSleep from prefabs/beequeen.lua:313. No recorded scenario runs it. */
 export type ShouldSleep = (inst: BeeQueenInstance) => boolean;
 
-/** ShouldWake from prefabs/beequeen.lua:311. No recorded scenario runs it. */
+/** ShouldWake from prefabs/beequeen.lua:317. No recorded scenario runs it. */
 export type ShouldWake = (inst: BeeQueenInstance) => boolean;
 
-/** OnEntitySleep from prefabs/beequeen.lua:317. No recorded scenario runs it. */
+/** OnEntitySleep from prefabs/beequeen.lua:323. No recorded scenario runs it. */
 export type OnEntitySleep = (inst: BeeQueenInstance) => void;
 
-/** OnEntityWake from prefabs/beequeen.lua:329. No recorded scenario runs it. */
+/** OnEntityWake from prefabs/beequeen.lua:335. No recorded scenario runs it. */
 export type OnEntityWake = (inst: BeeQueenInstance) => void;
 
-/** PushMusic from prefabs/beequeen.lua:340. No recorded scenario runs it. */
+/** PushMusic from prefabs/beequeen.lua:346. No recorded scenario runs it. */
 export type PushMusic = (inst: BeeQueenInstance) => void;
 
-/** fn from prefabs/beequeen.lua:353. */
+/** fn from prefabs/beequeen.lua:359. */
 export type fn = () => BeeQueenInstance;
 
 export const BEEQUEEN_CONFIG = {

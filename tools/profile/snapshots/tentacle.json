@@ -9,27 +9,27 @@
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/raindome.lua",
@@ -41,15 +41,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -61,11 +61,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -77,27 +77,27 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/tentacle.lua",
-      "sha256": "6b9c9c8779e4b5d808e364b83f757e17667b93405e6d736721fe2c91423fed0f"
+      "sha256": "997a6ee4c6638dd29d5ac23bfb775bac3a15762d8d08fe0c5f3adefc8d2ef348"
     },
     {
       "path": "prefabs/trap_fumarole_util.lua",
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
-    },
-    {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
     },
     {
       "path": "prefabs/waxed_plant_common.lua",
@@ -105,27 +105,27 @@
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGtentacle.lua",
-      "sha256": "3bd20b916a26029f1729906b7c77f5cde80607c06531d3ef045177016435e6d4"
+      "sha256": "3105c2b0dde916236d839a2edd8de0355a6121858e47a9f9210ee1ca559616b9"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -133,15 +133,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -149,18 +149,32 @@
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
+    {
+      "file": "prefabs/tentacle.lua",
+      "name": "IsValidTarget",
+      "parameters": [
+        "guy",
+        "inst"
+      ],
+      "startLine": 25,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
     {
       "file": "prefabs/tentacle.lua",
       "name": "retargetfn",
       "parameters": [
         "inst"
       ],
-      "startLine": 25,
-      "endLine": 40,
+      "startLine": 32,
+      "endLine": 34,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -173,8 +187,8 @@
         "inst",
         "target"
       ],
-      "startLine": 42,
-      "endLine": 49,
+      "startLine": 36,
+      "endLine": 43,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -187,8 +201,8 @@
         "inst",
         "data"
       ],
-      "startLine": 51,
-      "endLine": 80,
+      "startLine": 45,
+      "endLine": 74,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -198,8 +212,8 @@
       "file": "prefabs/tentacle.lua",
       "name": "fn",
       "parameters": [],
-      "startLine": 82,
-      "endLine": 142,
+      "startLine": 76,
+      "endLine": 136,
       "startColumn": 0,
       "endColumn": 3,
       "topLevel": true,
@@ -207,7 +221,7 @@
       "staticUses": [
         {
           "kind": "Prefab",
-          "line": 144
+          "line": 138
         }
       ]
     }
@@ -215,23 +229,30 @@
   "unexecuted": [
     {
       "kind": "function",
-      "name": "retargetfn",
+      "name": "IsValidTarget",
       "startLine": 25,
-      "endLine": 40,
+      "endLine": 31,
+      "text": "local function IsValidTarget(guy, inst)"
+    },
+    {
+      "kind": "function",
+      "name": "retargetfn",
+      "startLine": 32,
+      "endLine": 34,
       "text": "local function retargetfn(inst)"
     },
     {
       "kind": "function",
       "name": "shouldKeepTarget",
-      "startLine": 42,
-      "endLine": 49,
+      "startLine": 36,
+      "endLine": 43,
       "text": "local function shouldKeepTarget(inst, target)"
     },
     {
       "kind": "function",
       "name": "OnAttacked",
-      "startLine": 51,
-      "endLine": 80,
+      "startLine": 45,
+      "endLine": 74,
       "text": "local function OnAttacked(inst, data)"
     }
   ],
@@ -242,7 +263,7 @@
       "loop": "omitted",
       "target": "inst",
       "file": "prefabs/tentacle.lua",
-      "line": 95,
+      "line": 89,
       "within": "fn",
       "ran": true
     },
@@ -369,7 +390,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1280",
+      "source": "stategraphs/commonstates.lua:1284",
       "file": "stategraphs/SGtentacle.lua",
       "line": 226,
       "within": "main chunk"
@@ -380,7 +401,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1314",
+      "source": "stategraphs/commonstates.lua:1318",
       "file": "stategraphs/SGtentacle.lua",
       "line": 226,
       "within": "main chunk"
@@ -391,7 +412,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1522",
+      "source": "stategraphs/commonstates.lua:1526",
       "file": "stategraphs/SGtentacle.lua",
       "line": 227,
       "within": "main chunk"
@@ -402,7 +423,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1522",
+      "source": "stategraphs/commonstates.lua:1526",
       "file": "stategraphs/SGtentacle.lua",
       "line": 227,
       "within": "main chunk"
@@ -413,7 +434,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1576",
+      "source": "stategraphs/commonstates.lua:1580",
       "file": "stategraphs/SGtentacle.lua",
       "line": 227,
       "within": "main chunk"
@@ -424,7 +445,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddElectrocuteStates",
-      "source": "stategraphs/commonstates.lua:1576",
+      "source": "stategraphs/commonstates.lua:1580",
       "file": "stategraphs/SGtentacle.lua",
       "line": 227,
       "within": "main chunk"
@@ -435,7 +456,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2547",
+      "source": "stategraphs/commonstates.lua:2570",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -446,7 +467,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2574",
+      "source": "stategraphs/commonstates.lua:2597",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -457,7 +478,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2575",
+      "source": "stategraphs/commonstates.lua:2598",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -468,7 +489,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2577",
+      "source": "stategraphs/commonstates.lua:2600",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -479,7 +500,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2594",
+      "source": "stategraphs/commonstates.lua:2617",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -490,7 +511,7 @@
       "loop": "omitted",
       "target": "inst",
       "via": "CommonStates.AddCorpseStates",
-      "source": "stategraphs/commonstates.lua:2594",
+      "source": "stategraphs/commonstates.lua:2617",
       "file": "stategraphs/SGtentacle.lua",
       "line": 236,
       "within": "main chunk"
@@ -524,7 +545,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 2882,
+                  "endLine": 2905,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "oncorpsechomped",
@@ -533,7 +554,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 2878
+                  "startLine": 2901
                 },
                 "declaration": "stategraphs/SGtentacle.lua:25",
                 "name": "chomped"
@@ -541,7 +562,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 379,
+                  "endLine": 381,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "ondeath",
@@ -550,7 +571,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 370
+                  "startLine": 372
                 },
                 "declaration": "stategraphs/SGtentacle.lua:22",
                 "name": "death"
@@ -558,7 +579,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 340,
+                  "endLine": 342,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onelectrocute",
@@ -567,7 +588,7 @@
                     "data"
                   ],
                   "startColumn": 0,
-                  "startLine": 336
+                  "startLine": 338
                 },
                 "declaration": "stategraphs/SGtentacle.lua:15",
                 "name": "electrocute"
@@ -575,7 +596,7 @@
               {
                 "callback": {
                   "endColumn": 3,
-                  "endLine": 53,
+                  "endLine": 55,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onfreeze",
@@ -583,7 +604,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 49
+                  "startLine": 51
                 },
                 "declaration": "stategraphs/SGtentacle.lua:14",
                 "name": "freeze"
@@ -852,12 +873,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2529",
+                "declaration": "stategraphs/commonstates.lua:2552",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 7,
-                      "endLine": 2527,
+                      "endLine": 2550,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "TryReplaceWithCorpsePrefab",
@@ -865,16 +886,16 @@
                         "inst"
                       ],
                       "startColumn": 4,
-                      "startLine": 2509
+                      "startLine": 2532
                     },
-                    "declaration": "stategraphs/commonstates.lua:2554",
+                    "declaration": "stategraphs/commonstates.lua:2577",
                     "name": "forcecorpsereplace"
                   }
                 ],
                 "name": "corpse",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 2549,
+                  "endLine": 2572,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -882,11 +903,11 @@
                     "loading"
                   ],
                   "startColumn": 12,
-                  "startLine": 2533
+                  "startLine": 2556
                 },
                 "ontimeout": {
                   "endColumn": 7,
-                  "endLine": 2507,
+                  "endLine": 2530,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "DoCorpseErode",
@@ -894,18 +915,19 @@
                     "inst"
                   ],
                   "startColumn": 4,
-                  "startLine": 2501
+                  "startLine": 2524
                 },
                 "tags": [
                   "busy",
                   "dead",
-                  "noattack"
+                  "noattack",
+                  "noknockback"
                 ],
                 "timeline": [
                   {
                     "callback": {
                       "endColumn": 7,
-                      "endLine": 2527,
+                      "endLine": 2550,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "TryReplaceWithCorpsePrefab",
@@ -913,37 +935,37 @@
                         "inst"
                       ],
                       "startColumn": 4,
-                      "startLine": 2509
+                      "startLine": 2532
                     },
-                    "declaration": "stategraphs/commonstates.lua:2559",
+                    "declaration": "stategraphs/commonstates.lua:2582",
                     "frame": 1,
                     "seconds": 0.03333333333333333
                   }
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2582",
+                "declaration": "stategraphs/commonstates.lua:2605",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 15,
-                      "endLine": 2610,
+                      "endLine": 2633,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
                       "startColumn": 37,
-                      "startLine": 2606
+                      "startLine": 2629
                     },
-                    "declaration": "stategraphs/commonstates.lua:2606",
+                    "declaration": "stategraphs/commonstates.lua:2629",
                     "name": "animover"
                   }
                 ],
                 "name": "corpse_hit",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 2596,
+                  "endLine": 2619,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -951,38 +973,39 @@
                     "data"
                   ],
                   "startColumn": 18,
-                  "startLine": 2586
+                  "startLine": 2609
                 },
                 "tags": [
                   "corpse",
-                  "hit"
+                  "hit",
+                  "noknockback"
                 ],
                 "timeline": [
                   {
                     "callback": {
                       "endColumn": 74,
-                      "endLine": 2601,
+                      "endLine": 2624,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "parameters": [
                         "inst"
                       ],
                       "startColumn": 26,
-                      "startLine": 2601
+                      "startLine": 2624
                     },
-                    "declaration": "stategraphs/commonstates.lua:2601",
+                    "declaration": "stategraphs/commonstates.lua:2624",
                     "frame": 6,
                     "seconds": 0.2
                   }
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2566",
+                "declaration": "stategraphs/commonstates.lua:2589",
                 "events": [],
                 "name": "corpse_idle",
                 "onenter": {
                   "endColumn": 11,
-                  "endLine": 2579,
+                  "endLine": 2602,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -990,10 +1013,11 @@
                     "start_anim"
                   ],
                   "startColumn": 18,
-                  "startLine": 2570
+                  "startLine": 2593
                 },
                 "tags": [
-                  "corpse"
+                  "corpse",
+                  "noknockback"
                 ],
                 "timeline": []
               },
@@ -1003,7 +1027,7 @@
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 2865,
+                      "endLine": 2888,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "oncorpsedeathanimover",
@@ -1011,7 +1035,7 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 2860
+                      "startLine": 2883
                     },
                     "declaration": "stategraphs/SGtentacle.lua:200",
                     "name": "animover"
@@ -1052,12 +1076,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1506",
+                "declaration": "stategraphs/commonstates.lua:1510",
                 "events": [],
                 "name": "electrocute",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 1540,
+                  "endLine": 1544,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
@@ -1065,29 +1089,29 @@
                     "data"
                   ],
                   "startColumn": 12,
-                  "startLine": 1510
+                  "startLine": 1514
                 },
                 "onexit": {
                   "endColumn": 5,
-                  "endLine": 1563,
+                  "endLine": 1567,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 11,
-                  "startLine": 1552
+                  "startLine": 1556
                 },
                 "ontimeout": {
                   "endColumn": 5,
-                  "endLine": 1550,
+                  "endLine": 1554,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 14,
-                  "startLine": 1544
+                  "startLine": 1548
                 },
                 "tags": [
                   "busy",
@@ -1099,7 +1123,7 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1566",
+                "declaration": "stategraphs/commonstates.lua:1570",
                 "events": [
                   {
                     "callback": {
@@ -1113,21 +1137,21 @@
                       "startColumn": 14,
                       "startLine": 228
                     },
-                    "declaration": "stategraphs/commonstates.lua:1587",
+                    "declaration": "stategraphs/commonstates.lua:1591",
                     "name": "animover"
                   }
                 ],
                 "name": "electrocute_pst",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 1581,
+                  "endLine": 1585,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 12,
-                  "startLine": 1570
+                  "startLine": 1574
                 },
                 "tags": [
                   "busy",
@@ -1138,12 +1162,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1340",
+                "declaration": "stategraphs/commonstates.lua:1344",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1274,
+                      "endLine": 1278,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onthaw",
@@ -1151,15 +1175,15 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1271
+                      "startLine": 1275
                     },
-                    "declaration": "stategraphs/commonstates.lua:1353",
+                    "declaration": "stategraphs/commonstates.lua:1357",
                     "name": "onthaw"
                   },
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -1167,16 +1191,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1352",
+                    "declaration": "stategraphs/commonstates.lua:1356",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "frozen",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1302,
+                  "endLine": 1306,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterfrozen",
@@ -1184,11 +1208,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1299
+                  "startLine": 1303
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1308,
+                  "endLine": 1312,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitfrozen",
@@ -1196,7 +1220,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1304
+                  "startLine": 1308
                 },
                 "tags": [
                   "busy",
@@ -1275,19 +1299,19 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:2891",
+                "declaration": "stategraphs/commonstates.lua:2914",
                 "events": [],
                 "name": "init",
                 "onenter": {
                   "endColumn": 5,
-                  "endLine": 2895,
+                  "endLine": 2918,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "parameters": [
                     "inst"
                   ],
                   "startColumn": 12,
-                  "startLine": 2893
+                  "startLine": 2916
                 },
                 "tags": [],
                 "timeline": []
@@ -1382,12 +1406,12 @@
                 "timeline": []
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1362",
+                "declaration": "stategraphs/commonstates.lua:1366",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -1395,16 +1419,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1374",
+                    "declaration": "stategraphs/commonstates.lua:1378",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "thaw",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1332,
+                  "endLine": 1336,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterthaw",
@@ -1412,11 +1436,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1329
+                  "startLine": 1333
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1337,
+                  "endLine": 1341,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitthaw",
@@ -1424,7 +1448,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1334
+                  "startLine": 1338
                 },
                 "tags": [
                   "busy",
@@ -1455,8 +1479,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -1475,9 +1499,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onfreeze",
-        "startLine": 49,
+        "startLine": 51,
         "startColumn": 0,
-        "endLine": 53,
+        "endLine": 55,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1501,9 +1525,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute_recovery_delay",
-        "startLine": 143,
+        "startLine": 145,
         "startColumn": 0,
-        "endLine": 153,
+        "endLine": 155,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1511,7 +1535,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:325 try_electrocute_onevent"
+          "stategraphs/commonstates.lua:327 try_electrocute_onevent"
         ],
         "calls": {
           "functions": [],
@@ -1529,9 +1553,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "update_hit_recovery_delay",
-        "startLine": 158,
+        "startLine": 160,
         "startColumn": 0,
-        "endLine": 160,
+        "endLine": 162,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1539,7 +1563,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter"
         ],
         "calls": {
           "functions": [],
@@ -1555,9 +1579,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "update_electrocute_recovery_delay",
-        "startLine": 162,
+        "startLine": 164,
         "startColumn": 0,
-        "endLine": 178,
+        "endLine": 180,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1565,8 +1589,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -1585,9 +1609,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "spawn_electrocute_fx",
-        "startLine": 213,
+        "startLine": 215,
         "startColumn": 0,
-        "endLine": 232,
+        "endLine": 234,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1597,8 +1621,8 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1510 electrocute.onenter",
-          "stategraphs/commonstates.lua:236 try_goto_electrocute_state"
+          "stategraphs/commonstates.lua:1514 electrocute.onenter",
+          "stategraphs/commonstates.lua:238 try_goto_electrocute_state"
         ],
         "calls": {
           "functions": [],
@@ -1616,9 +1640,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "try_goto_electrocute_state",
-        "startLine": 236,
+        "startLine": 238,
         "startColumn": 0,
-        "endLine": 276,
+        "endLine": 278,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1630,7 +1654,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:325 try_electrocute_onevent"
+          "stategraphs/commonstates.lua:327 try_electrocute_onevent"
         ],
         "calls": {
           "functions": [
@@ -1656,9 +1680,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "try_electrocute_onevent",
-        "startLine": 325,
+        "startLine": 327,
         "startColumn": 0,
-        "endLine": 334,
+        "endLine": 336,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1670,7 +1694,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:336 onelectrocute"
+          "stategraphs/commonstates.lua:338 onelectrocute"
         ],
         "calls": {
           "functions": [
@@ -1689,9 +1713,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onelectrocute",
-        "startLine": 336,
+        "startLine": 338,
         "startColumn": 0,
-        "endLine": 340,
+        "endLine": 342,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1718,9 +1742,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "should_use_corpse_state_on_load",
-        "startLine": 365,
+        "startLine": 367,
         "startColumn": 0,
-        "endLine": 367,
+        "endLine": 369,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1729,7 +1753,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:370 ondeath"
+          "stategraphs/commonstates.lua:372 ondeath"
         ],
         "calls": {
           "functions": [],
@@ -1747,9 +1771,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "ondeath",
-        "startLine": 370,
+        "startLine": 372,
         "startColumn": 0,
-        "endLine": 379,
+        "endLine": 381,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1774,9 +1798,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onunfreeze",
-        "startLine": 1267,
+        "startLine": 1271,
         "startColumn": 0,
-        "endLine": 1269,
+        "endLine": 1273,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1787,8 +1811,8 @@
           "tentacle thaw event unfreeze"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst",
-          "stategraphs/commonstates.lua:1319 onenterthawpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst",
+          "stategraphs/commonstates.lua:1323 onenterthawpst"
         ],
         "calls": {
           "functions": [],
@@ -1802,9 +1826,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onthaw",
-        "startLine": 1271,
+        "startLine": 1275,
         "startColumn": 0,
-        "endLine": 1274,
+        "endLine": 1278,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1814,7 +1838,7 @@
           "tentacle frozen event onthaw"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst"
         ],
         "calls": {
           "functions": [],
@@ -1828,9 +1852,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
+        "startLine": 1280,
         "startColumn": 0,
-        "endLine": 1283,
+        "endLine": 1287,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1838,7 +1862,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [],
@@ -1854,9 +1878,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
+        "startLine": 1289,
         "startColumn": 0,
-        "endLine": 1297,
+        "endLine": 1301,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1864,7 +1888,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [
@@ -1884,9 +1908,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozen",
-        "startLine": 1299,
+        "startLine": 1303,
         "startColumn": 0,
-        "endLine": 1302,
+        "endLine": 1306,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1911,9 +1935,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitfrozen",
-        "startLine": 1304,
+        "startLine": 1308,
         "startColumn": 0,
-        "endLine": 1308,
+        "endLine": 1312,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1935,9 +1959,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpre",
-        "startLine": 1310,
+        "startLine": 1314,
         "startColumn": 0,
-        "endLine": 1317,
+        "endLine": 1321,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1945,7 +1969,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [],
@@ -1961,9 +1985,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpst",
-        "startLine": 1319,
+        "startLine": 1323,
         "startColumn": 0,
-        "endLine": 1327,
+        "endLine": 1331,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1971,7 +1995,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [
@@ -1989,9 +2013,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthaw",
-        "startLine": 1329,
+        "startLine": 1333,
         "startColumn": 0,
-        "endLine": 1332,
+        "endLine": 1336,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2016,9 +2040,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitthaw",
-        "startLine": 1334,
+        "startLine": 1338,
         "startColumn": 0,
-        "endLine": 1337,
+        "endLine": 1341,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2040,9 +2064,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.onenter",
-        "startLine": 1510,
+        "startLine": 1514,
         "startColumn": 12,
-        "endLine": 1540,
+        "endLine": 1544,
         "endColumn": 5,
         "parameters": [
           "inst",
@@ -2079,9 +2103,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.ontimeout",
-        "startLine": 1544,
+        "startLine": 1548,
         "startColumn": 14,
-        "endLine": 1550,
+        "endLine": 1554,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -2105,9 +2129,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute.onexit",
-        "startLine": 1552,
+        "startLine": 1556,
         "startColumn": 11,
-        "endLine": 1563,
+        "endLine": 1567,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -2134,9 +2158,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "electrocute_pst.onenter",
-        "startLine": 1570,
+        "startLine": 1574,
         "startColumn": 12,
-        "endLine": 1581,
+        "endLine": 1585,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -2163,9 +2187,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "DoCorpseErode",
-        "startLine": 2501,
+        "startLine": 2524,
         "startColumn": 4,
-        "endLine": 2507,
+        "endLine": 2530,
         "endColumn": 7,
         "parameters": [
           "inst"
@@ -2175,7 +2199,7 @@
           "tentacle corpse.ontimeout"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:2509 TryReplaceWithCorpsePrefab"
+          "stategraphs/commonstates.lua:2532 TryReplaceWithCorpsePrefab"
         ],
         "calls": {
           "functions": [],
@@ -2192,9 +2216,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "TryReplaceWithCorpsePrefab",
-        "startLine": 2509,
+        "startLine": 2532,
         "startColumn": 4,
-        "endLine": 2527,
+        "endLine": 2550,
         "endColumn": 7,
         "parameters": [
           "inst"
@@ -2225,9 +2249,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "corpse.onenter",
-        "startLine": 2533,
+        "startLine": 2556,
         "startColumn": 12,
-        "endLine": 2549,
+        "endLine": 2572,
         "endColumn": 5,
         "parameters": [
           "inst",
@@ -2255,9 +2279,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "corpse_idle.onenter",
-        "startLine": 2570,
+        "startLine": 2593,
         "startColumn": 18,
-        "endLine": 2579,
+        "endLine": 2602,
         "endColumn": 11,
         "parameters": [
           "inst",
@@ -2282,9 +2306,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "corpse_hit.onenter",
-        "startLine": 2586,
+        "startLine": 2609,
         "startColumn": 18,
-        "endLine": 2596,
+        "endLine": 2619,
         "endColumn": 11,
         "parameters": [
           "inst",
@@ -2309,10 +2333,10 @@
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@2601",
-        "startLine": 2601,
+        "name": "function@2624",
+        "startLine": 2624,
         "startColumn": 26,
-        "endLine": 2601,
+        "endLine": 2624,
         "endColumn": 74,
         "parameters": [
           "inst"
@@ -2328,15 +2352,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@2601:27",
+        "scaffold": "stategraphs/commonstates.lua#@2624:27",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
-        "name": "function@2606",
-        "startLine": 2606,
+        "name": "function@2629",
+        "startLine": 2629,
         "startColumn": 37,
-        "endLine": 2610,
+        "endLine": 2633,
         "endColumn": 15,
         "parameters": [
           "inst"
@@ -2352,15 +2376,15 @@
           "entity": [],
           "other": []
         },
-        "scaffold": "stategraphs/commonstates.lua#@2606:38",
+        "scaffold": "stategraphs/commonstates.lua#@2629:38",
         "signature": "type LuaSignature = (inst: unknown) => void;"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "name": "oncorpsedeathanimover",
-        "startLine": 2860,
+        "startLine": 2883,
         "startColumn": 0,
-        "endLine": 2865,
+        "endLine": 2888,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2382,9 +2406,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "oncorpsechomped",
-        "startLine": 2878,
+        "startLine": 2901,
         "startColumn": 0,
-        "endLine": 2882,
+        "endLine": 2905,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -2407,9 +2431,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "init.onenter",
-        "startLine": 2893,
+        "startLine": 2916,
         "startColumn": 12,
-        "endLine": 2895,
+        "endLine": 2918,
         "endColumn": 5,
         "parameters": [
           "inst"
@@ -3205,56 +3229,56 @@
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute_recovery_delay",
-        "startLine": 143,
-        "endLine": 153,
+        "startLine": 145,
+        "endLine": 155,
         "text": "local function electrocute_recovery_delay(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "update_hit_recovery_delay",
-        "startLine": 158,
-        "endLine": 160,
+        "startLine": 160,
+        "endLine": 162,
         "text": "local function update_hit_recovery_delay(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "update_electrocute_recovery_delay",
-        "startLine": 162,
-        "endLine": 178,
+        "startLine": 164,
+        "endLine": 180,
         "text": "local function update_electrocute_recovery_delay(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "spawn_electrocute_fx",
-        "startLine": 213,
-        "endLine": 232,
+        "startLine": 215,
+        "endLine": 234,
         "text": "local function spawn_electrocute_fx(inst, data, duration)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "try_goto_electrocute_state",
-        "startLine": 236,
-        "endLine": 276,
+        "startLine": 238,
+        "endLine": 278,
         "text": "local function try_goto_electrocute_state(inst, data, state, statedata, ongotostatefn)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "try_electrocute_onevent",
-        "startLine": 325,
-        "endLine": 334,
+        "startLine": 327,
+        "endLine": 336,
         "text": "local function try_electrocute_onevent(inst, data, state, statedata, ongotostatefn)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onelectrocute",
-        "startLine": 336,
-        "endLine": 340,
+        "startLine": 338,
+        "endLine": 342,
         "text": "local function onelectrocute(inst, data)"
       },
       {
@@ -3262,24 +3286,24 @@
         "kind": "branch",
         "clause": "if",
         "within": "ondeath",
-        "startLine": 373,
-        "endLine": 374,
+        "startLine": 375,
+        "endLine": 376,
         "text": "if use_corpse_state then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onunfreeze",
-        "startLine": 1267,
-        "endLine": 1269,
+        "startLine": 1271,
+        "endLine": 1273,
         "text": "local function onunfreeze(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onthaw",
-        "startLine": 1271,
-        "endLine": 1274,
+        "startLine": 1275,
+        "endLine": 1278,
         "text": "local function onthaw(inst)"
       },
       {
@@ -3287,8 +3311,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterfrozenpre",
-        "startLine": 1277,
-        "endLine": 1278,
+        "startLine": 1281,
+        "endLine": 1282,
         "text": "if inst.components.locomotor ~= nil then"
       },
       {
@@ -3296,8 +3320,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "onenterfrozenpst",
-        "startLine": 1290,
-        "endLine": 1291,
+        "startLine": 1294,
+        "endLine": 1295,
         "text": "if inst.components.freezable == nil then"
       },
       {
@@ -3305,8 +3329,8 @@
         "kind": "branch",
         "clause": "elseif",
         "within": "onenterfrozenpst",
-        "startLine": 1292,
-        "endLine": 1293,
+        "startLine": 1296,
+        "endLine": 1297,
         "text": "elseif inst.components.freezable:IsThawing() then"
       },
       {
@@ -3314,136 +3338,136 @@
         "kind": "branch",
         "clause": "elseif",
         "within": "onenterfrozenpst",
-        "startLine": 1294,
-        "endLine": 1295,
+        "startLine": 1298,
+        "endLine": 1299,
         "text": "elseif not inst.components.freezable:IsFrozen() then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitfrozen",
-        "startLine": 1304,
-        "endLine": 1308,
+        "startLine": 1308,
+        "endLine": 1312,
         "text": "local function onexitfrozen(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpre",
-        "startLine": 1310,
-        "endLine": 1317,
+        "startLine": 1314,
+        "endLine": 1321,
         "text": "local function onenterthawpre(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpst",
-        "startLine": 1319,
-        "endLine": 1327,
+        "startLine": 1323,
+        "endLine": 1331,
         "text": "local function onenterthawpst(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthaw",
-        "startLine": 1329,
-        "endLine": 1332,
+        "startLine": 1333,
+        "endLine": 1336,
         "text": "local function onenterthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitthaw",
-        "startLine": 1334,
-        "endLine": 1337,
+        "startLine": 1338,
+        "endLine": 1341,
         "text": "local function onexitthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.onenter",
-        "startLine": 1510,
-        "endLine": 1540,
+        "startLine": 1514,
+        "endLine": 1544,
         "text": "onenter = function(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.ontimeout",
-        "startLine": 1544,
-        "endLine": 1550,
+        "startLine": 1548,
+        "endLine": 1554,
         "text": "ontimeout = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute.onexit",
-        "startLine": 1552,
-        "endLine": 1563,
+        "startLine": 1556,
+        "endLine": 1567,
         "text": "onexit = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "electrocute_pst.onenter",
-        "startLine": 1570,
-        "endLine": 1581,
+        "startLine": 1574,
+        "endLine": 1585,
         "text": "onenter = function(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "DoCorpseErode",
-        "startLine": 2501,
-        "endLine": 2507,
+        "startLine": 2524,
+        "endLine": 2530,
         "text": "local function DoCorpseErode(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "TryReplaceWithCorpsePrefab",
-        "startLine": 2509,
-        "endLine": 2527,
+        "startLine": 2532,
+        "endLine": 2550,
         "text": "local function TryReplaceWithCorpsePrefab(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "corpse.onenter",
-        "startLine": 2533,
-        "endLine": 2549,
+        "startLine": 2556,
+        "endLine": 2572,
         "text": "onenter = function(inst, loading)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "corpse_idle.onenter",
-        "startLine": 2570,
-        "endLine": 2579,
+        "startLine": 2593,
+        "endLine": 2602,
         "text": "onenter = function(inst, start_anim)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "corpse_hit.onenter",
-        "startLine": 2586,
-        "endLine": 2596,
+        "startLine": 2609,
+        "endLine": 2619,
         "text": "onenter = function(inst, data)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@2601",
-        "startLine": 2601,
-        "endLine": 2601,
+        "name": "function@2624",
+        "startLine": 2624,
+        "endLine": 2624,
         "text": "FrameEvent(6, function(inst) inst.sg:RemoveStateTag(\"hit\") end),"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
-        "name": "function@2606",
-        "startLine": 2606,
-        "endLine": 2610,
+        "name": "function@2629",
+        "startLine": 2629,
+        "endLine": 2633,
         "text": "EventHandler(\"animover\", function(inst)"
       },
       {
@@ -3451,16 +3475,16 @@
         "kind": "branch",
         "clause": "if",
         "within": "oncorpsedeathanimover",
-        "startLine": 2862,
-        "endLine": 2863,
+        "startLine": 2885,
+        "endLine": 2886,
         "text": "if inst.AnimState:AnimDone() and is_corpsing then"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "oncorpsechomped",
-        "startLine": 2878,
-        "endLine": 2882,
+        "startLine": 2901,
+        "endLine": 2905,
         "text": "local function oncorpsechomped(inst, data)"
       }
     ]
@@ -3522,7 +3546,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -3533,7 +3557,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -3544,7 +3568,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -3555,7 +3579,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -3566,7 +3590,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -3580,7 +3604,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -3593,7 +3617,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -3606,7 +3630,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -3619,7 +3643,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -3632,7 +3656,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -3645,7 +3669,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -3658,7 +3682,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -3671,7 +3695,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -3684,7 +3708,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -3697,7 +3721,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -3710,7 +3734,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -3721,7 +3745,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         }
@@ -3801,7 +3825,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -3812,7 +3836,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -3823,7 +3847,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -3834,7 +3858,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -3845,7 +3869,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -3859,7 +3883,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -3872,7 +3896,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -3885,7 +3909,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -3898,7 +3922,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -3911,7 +3935,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -3924,7 +3948,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -3937,7 +3961,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -3950,7 +3974,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -3963,7 +3987,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -3976,7 +4000,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -3989,7 +4013,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -4000,7 +4024,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -4015,7 +4039,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -4030,7 +4054,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -4043,7 +4067,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -4056,7 +4080,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -4069,7 +4093,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -4085,7 +4109,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -4098,7 +4122,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -4111,7 +4135,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -4120,7 +4144,7 @@
             2.4308121780395684,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -4128,7 +4152,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -4136,7 +4160,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -4144,7 +4168,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -4153,7 +4177,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -4161,7 +4185,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -4174,7 +4198,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -4187,7 +4211,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -4200,7 +4224,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -4221,7 +4245,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -4234,7 +4258,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -4247,7 +4271,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -4260,7 +4284,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -4273,7 +4297,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -4286,7 +4310,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -4299,7 +4323,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -4312,7 +4336,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -4329,7 +4353,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -4342,7 +4366,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -4351,7 +4375,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -4360,7 +4384,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -4368,7 +4392,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -4473,7 +4497,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -4484,7 +4508,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -4495,7 +4519,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -4506,7 +4530,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -4517,7 +4541,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -4531,7 +4555,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -4544,7 +4568,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -4557,7 +4581,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -4570,7 +4594,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -4583,7 +4607,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -4596,7 +4620,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -4609,7 +4633,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -4622,7 +4646,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -4635,7 +4659,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -4648,7 +4672,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -4661,7 +4685,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -4672,7 +4696,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -4687,7 +4711,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -4702,7 +4726,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -4715,7 +4739,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -4728,7 +4752,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -4741,7 +4765,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -4757,7 +4781,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -4770,7 +4794,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -4783,7 +4807,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -4792,7 +4816,7 @@
             2.2673562368269478,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -4800,7 +4824,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -4808,7 +4832,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -4816,7 +4840,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -4825,7 +4849,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -4833,7 +4857,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -4846,7 +4870,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -4859,7 +4883,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -4872,7 +4896,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -4893,7 +4917,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -4906,7 +4930,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -4919,7 +4943,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -4932,7 +4956,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -4945,7 +4969,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -4958,7 +4982,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -4971,7 +4995,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -4984,7 +5008,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -5001,7 +5025,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -5014,7 +5038,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -5023,7 +5047,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -5032,7 +5056,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -5040,7 +5064,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -5190,7 +5214,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -5201,7 +5225,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -5212,7 +5236,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -5223,7 +5247,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -5234,7 +5258,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -5248,7 +5272,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -5261,7 +5285,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -5274,7 +5298,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -5287,7 +5311,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -5300,7 +5324,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -5313,7 +5337,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -5326,7 +5350,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -5339,7 +5363,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -5352,7 +5376,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -5365,7 +5389,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -5378,7 +5402,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -5389,7 +5413,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -5404,7 +5428,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -5419,7 +5443,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -5432,7 +5456,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -5445,7 +5469,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -5458,7 +5482,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -5474,7 +5498,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -5487,7 +5511,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -5500,7 +5524,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -5509,7 +5533,7 @@
             2.2888595193489443,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -5517,7 +5541,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -5525,7 +5549,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -5533,7 +5557,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -5542,7 +5566,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -5550,7 +5574,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -5563,7 +5587,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -5576,7 +5600,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -5589,7 +5613,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -5610,7 +5634,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -5623,7 +5647,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -5636,7 +5660,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -5649,7 +5673,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -5662,7 +5686,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -5675,7 +5699,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -5688,7 +5712,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -5701,7 +5725,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -5718,7 +5742,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -5731,7 +5755,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -5740,7 +5764,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -5749,7 +5773,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -5757,7 +5781,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -5815,10 +5839,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1172,
-              1188,
-              1286
+              1174,
+              1198,
+              1214,
+              1312
             ],
             "executedLines": [
               63,
@@ -5829,40 +5853,40 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1173,
-              1174,
               1175,
-              1176,
+              1178,
               1179,
               1180,
               1181,
               1182,
-              1185,
-              1186,
-              1190,
-              1192,
-              1196,
-              1198,
+              1183,
+              1184,
+              1187,
               1199,
+              1200,
+              1201,
               1202,
-              1203,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1312,
-              1315
+              1205,
+              1206,
+              1207,
+              1208,
+              1211,
+              1212,
+              1216,
+              1218,
+              1222,
+              1224,
+              1225,
+              1228,
+              1229,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -5879,9 +5903,9 @@
               401,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -5988,35 +6012,35 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
               658,
               659,
-              660,
-              661,
               662,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
+              666,
+              667,
+              670,
+              671,
+              672,
+              673,
+              674,
+              675,
+              676,
+              677,
+              683,
+              702,
+              705,
               734,
-              737,
-              739,
-              740
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              749,
+              752,
+              754,
+              755
             ],
             "file": "stategraph.lua"
           },
@@ -6067,11 +6091,11 @@
           },
           {
             "enteredFunctions": [
-              2893
+              2916
             ],
             "executedLines": [
-              2894,
-              2895
+              2917,
+              2918
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -6089,7 +6113,7 @@
             "name": "init",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -6101,7 +6125,7 @@
             "name": "init",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2893
+              "line": 2916
             },
             "target": "sg",
             "tick": 0
@@ -6122,7 +6146,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2894
+              "line": 2917
             },
             "target": "sg",
             "tick": 0
@@ -6570,11 +6594,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/tentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",
@@ -6750,7 +6774,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -6761,7 +6785,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -6772,7 +6796,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -6783,7 +6807,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -6794,7 +6818,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -6808,7 +6832,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -6821,7 +6845,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -6834,7 +6858,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -6847,7 +6871,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -6860,7 +6884,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -6873,7 +6897,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -6886,7 +6910,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -6899,7 +6923,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -6912,7 +6936,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -6925,7 +6949,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -6938,7 +6962,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -6949,7 +6973,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -6964,7 +6988,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -6979,7 +7003,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -6992,7 +7016,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -7005,7 +7029,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -7018,7 +7042,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -7034,7 +7058,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -7047,7 +7071,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -7060,7 +7084,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -7069,7 +7093,7 @@
             1.9080268272424308,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -7077,7 +7101,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -7085,7 +7109,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -7093,7 +7117,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -7102,7 +7126,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -7110,7 +7134,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -7123,7 +7147,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -7136,7 +7160,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -7149,7 +7173,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -7170,7 +7194,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -7183,7 +7207,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -7196,7 +7220,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -7209,7 +7233,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -7222,7 +7246,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -7235,7 +7259,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -7248,7 +7272,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -7261,7 +7285,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -7278,7 +7302,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -7291,7 +7315,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -7300,7 +7324,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -7309,7 +7333,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -7317,7 +7341,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -7375,10 +7399,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1172,
-              1188,
-              1286
+              1174,
+              1198,
+              1214,
+              1312
             ],
             "executedLines": [
               63,
@@ -7389,41 +7413,41 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1173,
-              1174,
               1175,
-              1176,
+              1178,
               1179,
               1180,
               1181,
               1182,
-              1185,
-              1186,
-              1190,
-              1192,
-              1196,
-              1198,
+              1183,
+              1184,
+              1187,
               1199,
+              1200,
+              1201,
               1202,
-              1203,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1205,
+              1206,
+              1207,
+              1208,
+              1211,
+              1212,
+              1216,
+              1218,
+              1222,
+              1224,
+              1225,
+              1228,
+              1229,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -7448,9 +7472,9 @@
               529,
               609,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -7599,42 +7623,42 @@
               612,
               614,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
+              658,
+              659,
+              662,
+              666,
+              667,
               670,
               671,
               672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
               688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
+              691,
+              692,
+              693,
+              696,
+              702,
+              703,
+              705,
               734,
-              737,
+              735,
+              736,
               738,
-              739,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              749,
+              752,
+              753,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -7724,11 +7748,11 @@
           },
           {
             "enteredFunctions": [
-              2893
+              2916
             ],
             "executedLines": [
-              2894,
-              2895
+              2917,
+              2918
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -7746,7 +7770,7 @@
             "name": "init",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -7758,7 +7782,7 @@
             "name": "init",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2893
+              "line": 2916
             },
             "target": "sg",
             "tick": 0
@@ -7779,7 +7803,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2894
+              "line": 2917
             },
             "target": "sg",
             "tick": 0
@@ -8089,8 +8113,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8109,7 +8133,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -8124,8 +8148,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8144,7 +8168,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -8159,8 +8183,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8179,7 +8203,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 5
@@ -8194,8 +8218,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8214,7 +8238,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 6
@@ -8229,8 +8253,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8249,7 +8273,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 7
@@ -8264,8 +8288,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8284,7 +8308,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 8
@@ -8299,8 +8323,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8319,7 +8343,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 9
@@ -8334,8 +8358,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8354,7 +8378,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 10
@@ -8369,8 +8393,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8389,7 +8413,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 11
@@ -8404,8 +8428,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8424,7 +8448,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 12
@@ -8439,8 +8463,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8459,7 +8483,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 13
@@ -8474,8 +8498,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8494,7 +8518,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 14
@@ -8509,8 +8533,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8529,7 +8553,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 15
@@ -8544,8 +8568,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8564,7 +8588,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 16
@@ -8579,8 +8603,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8599,7 +8623,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 17
@@ -8614,8 +8638,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8634,7 +8658,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 18
@@ -8649,8 +8673,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8669,7 +8693,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 19
@@ -8684,8 +8708,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8704,7 +8728,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 20
@@ -8719,8 +8743,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8739,7 +8763,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 21
@@ -8754,8 +8778,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8774,7 +8798,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 22
@@ -8789,8 +8813,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8809,7 +8833,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 23
@@ -8824,8 +8848,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8844,7 +8868,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 24
@@ -8859,8 +8883,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -8879,7 +8903,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 25
@@ -9985,11 +10009,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/tentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",
@@ -10141,7 +10165,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -10152,7 +10176,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -10163,7 +10187,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -10174,7 +10198,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -10185,7 +10209,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -10199,7 +10223,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -10212,7 +10236,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -10225,7 +10249,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -10238,7 +10262,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -10251,7 +10275,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -10264,7 +10288,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -10277,7 +10301,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -10290,7 +10314,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -10303,7 +10327,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -10316,7 +10340,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -10329,7 +10353,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -10340,7 +10364,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -10355,7 +10379,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -10370,7 +10394,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -10383,7 +10407,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -10396,7 +10420,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -10409,7 +10433,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -10425,7 +10449,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -10438,7 +10462,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -10451,7 +10475,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -10460,7 +10484,7 @@
             2.1086950319072666,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -10468,7 +10492,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -10476,7 +10500,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -10484,7 +10508,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -10493,7 +10517,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -10501,7 +10525,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -10514,7 +10538,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -10527,7 +10551,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -10540,7 +10564,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -10561,7 +10585,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -10574,7 +10598,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -10587,7 +10611,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -10600,7 +10624,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -10613,7 +10637,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -10626,7 +10650,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -10639,7 +10663,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -10652,7 +10676,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -10669,7 +10693,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -10682,7 +10706,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -10691,7 +10715,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -10700,7 +10724,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -10708,7 +10732,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -10766,10 +10790,10 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1172,
-              1188,
-              1286
+              1174,
+              1198,
+              1214,
+              1312
             ],
             "executedLines": [
               63,
@@ -10780,41 +10804,41 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1173,
-              1174,
               1175,
-              1176,
+              1178,
               1179,
               1180,
               1181,
               1182,
-              1185,
-              1186,
-              1190,
-              1192,
-              1196,
-              1198,
+              1183,
+              1184,
+              1187,
               1199,
+              1200,
+              1201,
               1202,
-              1203,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1205,
+              1206,
+              1207,
+              1208,
+              1211,
+              1212,
+              1216,
+              1218,
+              1222,
+              1224,
+              1225,
+              1228,
+              1229,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -10837,9 +10861,9 @@
               490,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -10974,32 +10998,32 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
-              687,
-              688,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
+              658,
+              659,
+              662,
+              666,
+              667,
+              670,
+              671,
+              672,
+              683,
+              702,
+              703,
+              705,
               734,
-              737,
+              735,
+              736,
               738,
-              739,
-              740
+              740,
+              742,
+              743,
+              748,
+              749,
+              752,
+              753,
+              754,
+              755
             ],
             "file": "stategraph.lua"
           },
@@ -11052,11 +11076,11 @@
           },
           {
             "enteredFunctions": [
-              2893
+              2916
             ],
             "executedLines": [
-              2894,
-              2895
+              2917,
+              2918
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -11074,7 +11098,7 @@
             "name": "init",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -11086,7 +11110,7 @@
             "name": "init",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2893
+              "line": 2916
             },
             "target": "sg",
             "tick": 0
@@ -11107,7 +11131,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2894
+              "line": 2917
             },
             "target": "sg",
             "tick": 0
@@ -11417,8 +11441,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11437,7 +11461,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 3
@@ -11468,8 +11492,8 @@
             ],
             "caller": {
               "file": "stategraph.lua",
-              "function": 646,
-              "line": 688
+              "function": 661,
+              "line": 703
             },
             "entity": 1,
             "function": {
@@ -11488,7 +11512,7 @@
             "returns": [],
             "source": {
               "file": "stategraph.lua",
-              "line": 688
+              "line": 703
             },
             "target": "function",
             "tick": 4
@@ -11641,11 +11665,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/tentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",
@@ -11796,7 +11820,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -11807,7 +11831,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -11818,7 +11842,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -11829,7 +11853,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -11840,7 +11864,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -11854,7 +11878,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -11867,7 +11891,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -11880,7 +11904,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -11893,7 +11917,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -11906,7 +11930,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -11919,7 +11943,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -11932,7 +11956,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -11945,7 +11969,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -11958,7 +11982,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -11971,7 +11995,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -11984,7 +12008,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -11995,7 +12019,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -12010,7 +12034,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -12025,7 +12049,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -12038,7 +12062,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -12051,7 +12075,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -12064,7 +12088,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -12080,7 +12104,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -12093,7 +12117,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -12106,7 +12130,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -12115,7 +12139,7 @@
             2.1842603886903165,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -12123,7 +12147,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -12131,7 +12155,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -12139,7 +12163,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -12148,7 +12172,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -12156,7 +12180,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -12169,7 +12193,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -12182,7 +12206,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -12195,7 +12219,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -12216,7 +12240,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -12229,7 +12253,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -12242,7 +12266,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -12255,7 +12279,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -12268,7 +12292,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -12281,7 +12305,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -12294,7 +12318,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -12307,7 +12331,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -12324,7 +12348,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -12337,7 +12361,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -12346,7 +12370,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -12355,7 +12379,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -12363,7 +12387,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -12421,8 +12445,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -12433,43 +12457,43 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1292,
-              1293,
-              1294,
-              1295,
-              1296,
-              1297,
-              1298,
-              1299,
-              1300,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1318,
+              1319,
+              1320,
+              1321,
+              1322,
+              1323,
+              1324,
+              1325,
+              1326,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
           {
             "enteredFunctions": [
-              51
+              45
             ],
             "executedLines": [
-              52,
-              53
+              46,
+              47
             ],
             "file": "prefabs/tentacle.lua"
           },
@@ -12495,9 +12519,9 @@
               529,
               616,
               620,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -12647,40 +12671,40 @@
               632,
               633,
               638,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
+              658,
+              659,
+              662,
+              666,
+              667,
               670,
               671,
               672,
-              673,
-              676,
-              677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
               734,
-              737,
-              739,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              749,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -12727,31 +12751,31 @@
           },
           {
             "enteredFunctions": [
-              193,
-              280,
-              365,
-              370,
-              2860,
-              2893
+              195,
+              282,
+              367,
+              372,
+              2883,
+              2916
             ],
             "executedLines": [
-              194,
-              210,
-              281,
-              282,
+              196,
+              212,
               283,
-              289,
-              366,
-              371,
-              372,
+              284,
+              285,
+              291,
+              368,
               373,
-              376,
-              379,
-              2861,
-              2862,
-              2865,
-              2894,
-              2895
+              374,
+              375,
+              378,
+              381,
+              2884,
+              2885,
+              2888,
+              2917,
+              2918
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -12769,7 +12793,7 @@
             "name": "init",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -12781,7 +12805,7 @@
             "name": "init",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2893
+              "line": 2916
             },
             "target": "sg",
             "tick": 0
@@ -12802,7 +12826,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2894
+              "line": 2917
             },
             "target": "sg",
             "tick": 0
@@ -12907,13 +12931,13 @@
             ],
             "caller": {
               "file": "entityscript.lua",
-              "function": 1286,
-              "line": 1299
+              "function": 1312,
+              "line": 1325
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "luaFunction",
               "name": "OnAttacked",
@@ -12922,14 +12946,14 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "fn",
             "returns": [],
             "source": {
               "file": "entityscript.lua",
-              "line": 1299
+              "line": 1325
             },
             "target": "function",
             "tick": 1
@@ -12976,7 +13000,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 290,
+              "endLine": 292,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "try_electrocute_onattacked",
@@ -12988,7 +13012,7 @@
                 "ongotostatefn"
               ],
               "startColumn": 0,
-              "startLine": 280
+              "startLine": 282
             },
             "kind": "functionCall",
             "name": "TryElectrocuteOnAttacked",
@@ -13015,13 +13039,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 280,
-              "line": 282
+              "function": 282,
+              "line": 284
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 211,
+              "endLine": 213,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "attack_can_electrocute",
@@ -13030,7 +13054,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 193
+              "startLine": 195
             },
             "kind": "functionCall",
             "name": "attack_can_electrocute",
@@ -13039,7 +13063,7 @@
             ],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 282
+              "line": 284
             },
             "target": "function",
             "tick": 2
@@ -13235,7 +13259,7 @@
             "name": "death",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 370
+              "line": 372
             },
             "target": "sg",
             "tick": 21
@@ -13253,13 +13277,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 370,
-              "line": 372
+              "function": 372,
+              "line": 374
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 367,
+              "endLine": 369,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "should_use_corpse_state_on_load",
@@ -13268,7 +13292,7 @@
                 "cause"
               ],
               "startColumn": 0,
-              "startLine": 365
+              "startLine": 367
             },
             "kind": "functionCall",
             "name": "should_use_corpse_state_on_load",
@@ -13277,7 +13301,7 @@
             ],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 372
+              "line": 374
             },
             "target": "function",
             "tick": 21
@@ -13296,7 +13320,7 @@
             "name": "death",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 376
+              "line": 378
             },
             "target": "sg",
             "tick": 21
@@ -13374,7 +13398,7 @@
             "name": "ClearCollisionMask",
             "source": {
               "file": "standardcomponents.lua",
-              "line": 818
+              "line": 826
             },
             "target": "Physics",
             "tick": 21
@@ -13455,7 +13479,7 @@
             "name": "animover",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2860
+              "line": 2883
             },
             "target": "sg",
             "tick": 42
@@ -13482,11 +13506,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/tentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",
@@ -13624,7 +13648,7 @@
           "name": "AddTransform",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 85
+            "line": 79
           },
           "target": "entity"
         },
@@ -13635,7 +13659,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 86
+            "line": 80
           },
           "target": "entity"
         },
@@ -13646,7 +13670,7 @@
           "name": "AddAnimState",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 87
+            "line": 81
           },
           "target": "entity"
         },
@@ -13657,7 +13681,7 @@
           "name": "AddSoundEmitter",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 88
+            "line": 82
           },
           "target": "entity"
         },
@@ -13668,7 +13692,7 @@
           "name": "AddNetwork",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 89
+            "line": 83
           },
           "target": "entity"
         },
@@ -13682,7 +13706,7 @@
           "name": "SetCylinder",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 91
+            "line": 85
           },
           "target": "Physics"
         },
@@ -13695,7 +13719,7 @@
           "name": "SetBank",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 93
+            "line": 87
           },
           "target": "AnimState"
         },
@@ -13708,7 +13732,7 @@
           "name": "SetBuild",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 94
+            "line": 88
           },
           "target": "AnimState"
         },
@@ -13721,7 +13745,7 @@
           "name": "PlayAnimation",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 95
+            "line": 89
           },
           "target": "AnimState"
         },
@@ -13734,7 +13758,7 @@
           "name": "scrapbook_anim",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 96
+            "line": 90
           },
           "target": "inst"
         },
@@ -13747,7 +13771,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 98
+            "line": 92
           },
           "target": "inst"
         },
@@ -13760,7 +13784,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 99
+            "line": 93
           },
           "target": "inst"
         },
@@ -13773,7 +13797,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 100
+            "line": 94
           },
           "target": "inst"
         },
@@ -13786,7 +13810,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 101
+            "line": 95
           },
           "target": "inst"
         },
@@ -13799,7 +13823,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 102
+            "line": 96
           },
           "target": "inst"
         },
@@ -13812,7 +13836,7 @@
           "name": "AddTag",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 103
+            "line": 97
           },
           "target": "inst"
         },
@@ -13823,7 +13847,7 @@
           "name": "SetPristine",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 105
+            "line": 99
           },
           "target": "entity"
         },
@@ -13838,7 +13862,7 @@
           "name": "_last_attacker",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 111
+            "line": 105
           },
           "target": "inst"
         },
@@ -13853,7 +13877,7 @@
           "name": "_last_attacked_time",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 112
+            "line": 106
           },
           "target": "inst"
         },
@@ -13866,7 +13890,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 114
+            "line": 108
           },
           "target": "inst"
         },
@@ -13879,7 +13903,7 @@
           "name": "SetMaxHealth",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 115
+            "line": 109
           },
           "target": "components.health"
         },
@@ -13892,7 +13916,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 117
+            "line": 111
           },
           "target": "inst"
         },
@@ -13908,7 +13932,7 @@
           "name": "SetRange",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 118
+            "line": 112
           },
           "target": "components.combat"
         },
@@ -13921,7 +13945,7 @@
           "name": "SetDefaultDamage",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 119
+            "line": 113
           },
           "target": "components.combat"
         },
@@ -13934,7 +13958,7 @@
           "name": "SetAttackPeriod",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 120
+            "line": 114
           },
           "target": "components.combat"
         },
@@ -13943,7 +13967,7 @@
             2.234408445466691,
             {
               "endColumn": 3,
-              "endLine": 40,
+              "endLine": 34,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "retargetfn",
@@ -13951,7 +13975,7 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 25
+              "startLine": 32
             }
           ],
           "entity": 1,
@@ -13959,7 +13983,7 @@
           "name": "SetRetargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 121
+            "line": 115
           },
           "target": "components.combat"
         },
@@ -13967,7 +13991,7 @@
           "args": [
             {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 43,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "shouldKeepTarget",
@@ -13976,7 +14000,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 42
+              "startLine": 36
             }
           ],
           "entity": 1,
@@ -13984,7 +14008,7 @@
           "name": "SetKeepTargetFunction",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 122
+            "line": 116
           },
           "target": "components.combat"
         },
@@ -13997,7 +14021,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 354
+            "line": 362
           },
           "target": "inst"
         },
@@ -14010,7 +14034,7 @@
           "name": "SetShatterFXLevel",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 355
+            "line": 363
           },
           "target": "components.freezable"
         },
@@ -14023,7 +14047,7 @@
           "name": "SetResistance",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 356
+            "line": 364
           },
           "target": "components.freezable"
         },
@@ -14044,7 +14068,7 @@
           "name": "AddShatterFX",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 357
+            "line": 365
           },
           "target": "components.freezable"
         },
@@ -14057,7 +14081,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 126
+            "line": 120
           },
           "target": "inst"
         },
@@ -14070,7 +14094,7 @@
           "name": "aura",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 127
+            "line": 121
           },
           "target": "components.sanityaura"
         },
@@ -14083,7 +14107,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 129
+            "line": 123
           },
           "target": "inst"
         },
@@ -14096,7 +14120,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 130
+            "line": 124
           },
           "target": "inst"
         },
@@ -14109,7 +14133,7 @@
           "name": "SetChanceLootTable",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 131
+            "line": 125
           },
           "target": "components.lootdropper"
         },
@@ -14122,7 +14146,7 @@
           "name": "AddComponent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 133
+            "line": 127
           },
           "target": "inst"
         },
@@ -14135,7 +14159,7 @@
           "name": "SetFXLevel",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 134
+            "line": 128
           },
           "target": "components.acidinfusible"
         },
@@ -14152,7 +14176,7 @@
           "name": "SetMultipliers",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 135
+            "line": 129
           },
           "target": "components.acidinfusible"
         },
@@ -14165,7 +14189,7 @@
           "name": "SetStateGraph",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 137
+            "line": 131
           },
           "target": "inst"
         },
@@ -14174,7 +14198,7 @@
             "attacked",
             {
               "endColumn": 3,
-              "endLine": 80,
+              "endLine": 74,
               "file": "prefabs/tentacle.lua",
               "kind": "callback",
               "name": "OnAttacked",
@@ -14183,7 +14207,7 @@
                 "data"
               ],
               "startColumn": 0,
-              "startLine": 51
+              "startLine": 45
             }
           ],
           "entity": 1,
@@ -14191,7 +14215,7 @@
           "name": "ListenForEvent",
           "source": {
             "file": "prefabs/tentacle.lua",
-            "line": 139
+            "line": 133
           },
           "target": "inst"
         }
@@ -14249,8 +14273,8 @@
             "enteredFunctions": [
               62,
               338,
-              1148,
-              1286
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -14261,24 +14285,24 @@
               71,
               72,
               340,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
-              1315
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
+              1313,
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -14301,9 +14325,9 @@
               490,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -14435,30 +14459,30 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
-              668,
-              687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              733,
+              658,
+              659,
+              662,
+              666,
+              667,
+              670,
+              671,
+              672,
+              683,
+              702,
+              705,
               734,
-              737,
-              739,
-              740
+              735,
+              736,
+              738,
+              740,
+              742,
+              743,
+              748,
+              749,
+              752,
+              754,
+              755
             ],
             "file": "stategraph.lua"
           },
@@ -14476,30 +14500,30 @@
           },
           {
             "enteredFunctions": [
-              49,
-              1276,
-              1285,
-              1299,
-              2893
+              51,
+              1280,
+              1289,
+              1303,
+              2916
             ],
             "executedLines": [
-              50,
-              51,
+              52,
               53,
-              1277,
-              1280,
+              55,
               1281,
-              1282,
-              1283,
-              1290,
-              1292,
+              1284,
+              1285,
+              1286,
+              1287,
               1294,
-              1297,
-              1300,
+              1296,
+              1298,
               1301,
-              1302,
-              2894,
-              2895
+              1304,
+              1305,
+              1306,
+              2917,
+              2918
             ],
             "file": "stategraphs/commonstates.lua"
           }
@@ -14517,7 +14541,7 @@
             "name": "init",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -14529,7 +14553,7 @@
             "name": "init",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2893
+              "line": 2916
             },
             "target": "sg",
             "tick": 0
@@ -14550,7 +14574,7 @@
             "name": "idle",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 2894
+              "line": 2917
             },
             "target": "sg",
             "tick": 0
@@ -14653,7 +14677,7 @@
             "name": "freeze",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 49
+              "line": 51
             },
             "target": "sg",
             "tick": 2
@@ -14673,7 +14697,7 @@
             "name": "frozen",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 51
+              "line": 53
             },
             "target": "sg",
             "tick": 2
@@ -14685,7 +14709,7 @@
             "name": "frozen",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1299
+              "line": 1303
             },
             "target": "sg",
             "tick": 2
@@ -14700,13 +14724,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1299,
-              "line": 1300
+              "function": 1303,
+              "line": 1304
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1283,
+              "endLine": 1287,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterfrozenpre",
@@ -14714,14 +14738,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1276
+              "startLine": 1280
             },
             "kind": "functionCall",
             "name": "onenterfrozenpre",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1300
+              "line": 1304
             },
             "target": "function",
             "tick": 2
@@ -14736,7 +14760,7 @@
             "name": "PlayAnimation",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1280
+              "line": 1284
             },
             "target": "AnimState",
             "tick": 2
@@ -14750,7 +14774,7 @@
             "name": "PlaySound",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1281
+              "line": 1285
             },
             "target": "SoundEmitter",
             "tick": 2
@@ -14766,7 +14790,7 @@
             "name": "OverrideSymbol",
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1282
+              "line": 1286
             },
             "target": "AnimState",
             "tick": 2
@@ -14781,13 +14805,13 @@
             ],
             "caller": {
               "file": "stategraphs/commonstates.lua",
-              "function": 1299,
-              "line": 1301
+              "function": 1303,
+              "line": 1305
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 1297,
+              "endLine": 1301,
               "file": "stategraphs/commonstates.lua",
               "kind": "luaFunction",
               "name": "onenterfrozenpst",
@@ -14795,14 +14819,14 @@
                 "inst"
               ],
               "startColumn": 0,
-              "startLine": 1285
+              "startLine": 1289
             },
             "kind": "functionCall",
             "name": "onenterfrozenpst",
             "returns": [],
             "source": {
               "file": "stategraphs/commonstates.lua",
-              "line": 1301
+              "line": 1305
             },
             "target": "function",
             "tick": 2
@@ -14841,11 +14865,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/tentacle.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",

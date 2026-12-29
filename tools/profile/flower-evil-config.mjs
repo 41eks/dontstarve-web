@@ -30,6 +30,8 @@ const pick = { field: ['pickable', 'onpickedfn', 'self', 'doer'] };
  */
 const profile = {
   file: 'prefabs/flower_evil.lua',
+  // The scrapbook fields are only written while the scrapbook's data is being made.
+  stubs: { 'flower_evil/scrapbook': 'CREATING_SCRAPBOOK_DATA = true' },
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {
@@ -102,7 +104,7 @@ function config(snapshot) {
   // names[math.random(#names)]: each construction plays its draw without a loop argument, and the seeds draw every name.
   const draws = masters.map(recording => {
     const [clip, ...rest] = ops(recording, 'AnimState', 'PlayAnimation')[0].args;
-    if (rest.length !== 0 || written(recording, 'inst', 'animname', { line: 60 }) !== clip) {
+    if (rest.length !== 0 || written(recording, 'inst', 'animname', { line: 61 }) !== clip) {
       throw new Error(`Unexpected flower_evil clip in ${recording.scenario.name}`);
     }
     return clip;
@@ -157,7 +159,7 @@ function config(snapshot) {
     tags: tags(client, snapshot.file),
     pickupSound: written(client, 'inst', 'pickupsound'),
     scrapbook: {
-      anim: written(client, 'inst', 'scrapbook_anim'),
+      anim: written(master, 'inst', 'scrapbook_anim'),
       removedeps: written(master, 'inst', 'scrapbook_removedeps'),
     },
     sanityAura: aura,

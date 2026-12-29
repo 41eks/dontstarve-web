@@ -9,39 +9,39 @@
     },
     {
       "path": "behaviours/follow.lua",
-      "sha256": "6daf797c3b2575ba0ec29752cae4154a79a83627f99a4f2892dafa331a3ded99"
+      "sha256": "06b32da51e0e2bbdefb82bb42a54052026087b00b52609bd87b54dfddcb152c8"
     },
     {
       "path": "behaviours/wander.lua",
-      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
     },
     {
       "path": "behaviourtree.lua",
-      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
     },
     {
       "path": "brain.lua",
-      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
     },
     {
       "path": "brains/sporebrain.lua",
-      "sha256": "35bb83b6332bc95bfe81e5a71a8d47a951f838f7ecfd97aa92800361499a3102"
+      "sha256": "4a570f65f839033edec8e3db785993dd9fa80900f32e43bffc5d660845a11e42"
     },
     {
       "path": "bufferedaction.lua",
-      "sha256": "65d2e8b96bc99bd2df05068945e18031fa6bd0cb87d83e11c0d3b7d165431f4b"
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
-      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
     },
     {
       "path": "clothing.lua",
-      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
       "path": "componentactions.lua",
-      "sha256": "0e6b5ac4cb0ac62642027901910ca64d6ccabb6b7da0c1e7601b64b4bad1a776"
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
     },
     {
       "path": "components/raindome.lua",
@@ -53,15 +53,15 @@
     },
     {
       "path": "componentutil.lua",
-      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
     },
     {
       "path": "constants.lua",
-      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
     },
     {
       "path": "easing.lua",
-      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
     },
     {
       "path": "emote_items.lua",
@@ -73,11 +73,11 @@
     },
     {
       "path": "entityreplica.lua",
-      "sha256": "109dccc3f0754d68834f32bbada02b510f3a9c906a9a24bc68c9e47a50407750"
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
     },
     {
       "path": "entityscript.lua",
-      "sha256": "5884ee088475e9b89b82ae6dc33a747481aa38d9b052388fc58c9ac7d24851d7"
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
     },
     {
       "path": "entityscriptproxy.lua",
@@ -89,15 +89,19 @@
     },
     {
       "path": "item_blacklist.lua",
-      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
     },
     {
       "path": "misc_items.lua",
-      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
-      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
     },
     {
       "path": "prefabs/moonstorm_spark.lua",
@@ -108,36 +112,32 @@
       "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
     },
     {
-      "path": "prefabs/vaultroom_defs.lua",
-      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
-    },
-    {
       "path": "prefabs/waxed_plant_common.lua",
       "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
     },
     {
       "path": "prefabskins.lua",
-      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
       "path": "simutil.lua",
-      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
     },
     {
       "path": "standardcomponents.lua",
-      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
     },
     {
       "path": "stategraph.lua",
-      "sha256": "3a392fc733ca4b90760bfba2f44c60048e6473898931704cec77e3a104de8253"
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
     },
     {
       "path": "stategraphs/SGspore.lua",
-      "sha256": "82625a29277a3b779e2a8bb06a91d4faa733557d0b5717cd8ba8c93ae1edb58f"
+      "sha256": "b053b450c38c47a98fcd3b645dd4344d2789c2e6c1ef4eb2f5a7d48b12007aeb"
     },
     {
       "path": "stategraphs/commonstates.lua",
-      "sha256": "d1c0a63bbcb96dce51d3a93d8b6ef6be24962dd3847478b220317ce34edc5e2d"
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
     },
     {
       "path": "techtree.lua",
@@ -145,15 +145,15 @@
     },
     {
       "path": "tuning.lua",
-      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
     },
     {
       "path": "util.lua",
-      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
       "path": "vector3.lua",
-      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
     },
     {
       "path": "vecutil.lua",
@@ -161,7 +161,7 @@
     },
     {
       "path": "worldtiledefs.lua",
-      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -513,7 +513,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1280",
+      "source": "stategraphs/commonstates.lua:1284",
       "file": "stategraphs/SGspore.lua",
       "line": 135,
       "within": "main chunk"
@@ -524,7 +524,7 @@
       "loop": true,
       "target": "inst",
       "via": "CommonStates.AddFrozenStates",
-      "source": "stategraphs/commonstates.lua:1314",
+      "source": "stategraphs/commonstates.lua:1318",
       "file": "stategraphs/SGspore.lua",
       "line": 135,
       "within": "main chunk"
@@ -628,12 +628,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1340",
+                "declaration": "stategraphs/commonstates.lua:1344",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1274,
+                      "endLine": 1278,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onthaw",
@@ -641,15 +641,15 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1271
+                      "startLine": 1275
                     },
-                    "declaration": "stategraphs/commonstates.lua:1353",
+                    "declaration": "stategraphs/commonstates.lua:1357",
                     "name": "onthaw"
                   },
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -657,16 +657,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1352",
+                    "declaration": "stategraphs/commonstates.lua:1356",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "frozen",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1302,
+                  "endLine": 1306,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterfrozen",
@@ -674,11 +674,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1299
+                  "startLine": 1303
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1308,
+                  "endLine": 1312,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitfrozen",
@@ -686,7 +686,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1304
+                  "startLine": 1308
                 },
                 "tags": [
                   "busy",
@@ -859,12 +859,12 @@
                 ]
               },
               {
-                "declaration": "stategraphs/commonstates.lua:1362",
+                "declaration": "stategraphs/commonstates.lua:1366",
                 "events": [
                   {
                     "callback": {
                       "endColumn": 3,
-                      "endLine": 1269,
+                      "endLine": 1273,
                       "file": "stategraphs/commonstates.lua",
                       "kind": "graphCallback",
                       "name": "onunfreeze",
@@ -872,16 +872,16 @@
                         "inst"
                       ],
                       "startColumn": 0,
-                      "startLine": 1267
+                      "startLine": 1271
                     },
-                    "declaration": "stategraphs/commonstates.lua:1374",
+                    "declaration": "stategraphs/commonstates.lua:1378",
                     "name": "unfreeze"
                   }
                 ],
                 "name": "thaw",
                 "onenter": {
                   "endColumn": 3,
-                  "endLine": 1332,
+                  "endLine": 1336,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onenterthaw",
@@ -889,11 +889,11 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1329
+                  "startLine": 1333
                 },
                 "onexit": {
                   "endColumn": 3,
-                  "endLine": 1337,
+                  "endLine": 1341,
                   "file": "stategraphs/commonstates.lua",
                   "kind": "graphCallback",
                   "name": "onexitthaw",
@@ -901,7 +901,7 @@
                     "inst"
                   ],
                   "startColumn": 0,
-                  "startLine": 1334
+                  "startLine": 1338
                 },
                 "tags": [
                   "busy",
@@ -1180,27 +1180,27 @@
               "name": "Follow:GetTarget",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 34,
+              "startLine": 40,
               "startColumn": 0,
-              "endLine": 37,
+              "endLine": 43,
               "endColumn": 3
             },
             {
               "name": "Follow:EvaluateDistances",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 39,
+              "startLine": 45,
               "startColumn": 0,
-              "endLine": 49,
+              "endLine": 55,
               "endColumn": 3
             },
             {
               "name": "Follow:DBString",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 51,
+              "startLine": 57,
               "startColumn": 0,
-              "endLine": 57,
+              "endLine": 63,
               "endColumn": 3
             },
             {
@@ -1210,9 +1210,9 @@
                 "targ"
               ],
               "file": "behaviours/follow.lua",
-              "startLine": 59,
+              "startLine": 65,
               "startColumn": 0,
-              "endLine": 67,
+              "endLine": 73,
               "endColumn": 3
             },
             {
@@ -1222,18 +1222,18 @@
                 "target"
               ],
               "file": "behaviours/follow.lua",
-              "startLine": 69,
+              "startLine": 75,
               "startColumn": 0,
-              "endLine": 74,
+              "endLine": 80,
               "endColumn": 3
             },
             {
               "name": "Follow:Visit",
               "parameters": [],
               "file": "behaviours/follow.lua",
-              "startLine": 76,
+              "startLine": 82,
               "startColumn": 0,
-              "endLine": 165,
+              "endLine": 179,
               "endColumn": 3
             }
           ]
@@ -1246,7 +1246,7 @@
         "name": "Follow._ctor",
         "startLine": 1,
         "startColumn": 30,
-        "endLine": 32,
+        "endLine": 38,
         "endColumn": 3,
         "parameters": [
           "self",
@@ -1280,9 +1280,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:GetTarget",
-        "startLine": 34,
+        "startLine": 40,
         "startColumn": 0,
-        "endLine": 37,
+        "endLine": 43,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -1291,7 +1291,7 @@
           "constructed by brains/sporebrain.lua:24 SporeBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -1308,9 +1308,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:EvaluateDistances",
-        "startLine": 39,
+        "startLine": 45,
         "startColumn": 0,
-        "endLine": 49,
+        "endLine": 55,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -1319,7 +1319,7 @@
           "constructed by brains/sporebrain.lua:24 SporeBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -1337,9 +1337,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:DBString",
-        "startLine": 51,
+        "startLine": 57,
         "startColumn": 0,
-        "endLine": 57,
+        "endLine": 63,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -1366,9 +1366,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "_distsq",
-        "startLine": 59,
+        "startLine": 65,
         "startColumn": 0,
-        "endLine": 67,
+        "endLine": 73,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1377,7 +1377,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -1394,9 +1394,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:AreDifferentPlatforms",
-        "startLine": 69,
+        "startLine": 75,
         "startColumn": 0,
-        "endLine": 74,
+        "endLine": 80,
         "endColumn": 3,
         "parameters": [
           "inst",
@@ -1408,7 +1408,7 @@
           "constructed by brains/sporebrain.lua:24 SporeBrain:OnStart"
         ],
         "calledBy": [
-          "behaviours/follow.lua:76 Follow:Visit"
+          "behaviours/follow.lua:82 Follow:Visit"
         ],
         "calls": {
           "functions": [],
@@ -1426,9 +1426,9 @@
       {
         "file": "behaviours/follow.lua",
         "name": "Follow:Visit",
-        "startLine": 76,
+        "startLine": 82,
         "startColumn": 0,
-        "endLine": 165,
+        "endLine": 179,
         "endColumn": 3,
         "parameters": [],
         "method": true,
@@ -1457,6 +1457,7 @@
           "other": [
             "self.currenttarget:IsValid",
             "self.currenttarget:IsInLimbo",
+            "self.canrunfn",
             "self:Sleep"
           ]
         },
@@ -1907,9 +1908,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onunfreeze",
-        "startLine": 1267,
+        "startLine": 1271,
         "startColumn": 0,
-        "endLine": 1269,
+        "endLine": 1273,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1920,8 +1921,8 @@
           "spore thaw event unfreeze"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst",
-          "stategraphs/commonstates.lua:1319 onenterthawpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst",
+          "stategraphs/commonstates.lua:1323 onenterthawpst"
         ],
         "calls": {
           "functions": [],
@@ -1935,9 +1936,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onthaw",
-        "startLine": 1271,
+        "startLine": 1275,
         "startColumn": 0,
-        "endLine": 1274,
+        "endLine": 1278,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1947,7 +1948,7 @@
           "spore frozen event onthaw"
         ],
         "calledBy": [
-          "stategraphs/commonstates.lua:1285 onenterfrozenpst"
+          "stategraphs/commonstates.lua:1289 onenterfrozenpst"
         ],
         "calls": {
           "functions": [],
@@ -1961,9 +1962,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
+        "startLine": 1280,
         "startColumn": 0,
-        "endLine": 1283,
+        "endLine": 1287,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1971,7 +1972,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [],
@@ -1987,9 +1988,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
+        "startLine": 1289,
         "startColumn": 0,
-        "endLine": 1297,
+        "endLine": 1301,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -1997,7 +1998,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1299 onenterfrozen"
+          "stategraphs/commonstates.lua:1303 onenterfrozen"
         ],
         "calls": {
           "functions": [
@@ -2017,9 +2018,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterfrozen",
-        "startLine": 1299,
+        "startLine": 1303,
         "startColumn": 0,
-        "endLine": 1302,
+        "endLine": 1306,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2044,9 +2045,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitfrozen",
-        "startLine": 1304,
+        "startLine": 1308,
         "startColumn": 0,
-        "endLine": 1308,
+        "endLine": 1312,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2068,9 +2069,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpre",
-        "startLine": 1310,
+        "startLine": 1314,
         "startColumn": 0,
-        "endLine": 1317,
+        "endLine": 1321,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2078,7 +2079,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [],
@@ -2094,9 +2095,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthawpst",
-        "startLine": 1319,
+        "startLine": 1323,
         "startColumn": 0,
-        "endLine": 1327,
+        "endLine": 1331,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2104,7 +2105,7 @@
         "method": false,
         "referencedBy": [],
         "calledBy": [
-          "stategraphs/commonstates.lua:1329 onenterthaw"
+          "stategraphs/commonstates.lua:1333 onenterthaw"
         ],
         "calls": {
           "functions": [
@@ -2122,9 +2123,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onenterthaw",
-        "startLine": 1329,
+        "startLine": 1333,
         "startColumn": 0,
-        "endLine": 1332,
+        "endLine": 1336,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2149,9 +2150,9 @@
       {
         "file": "stategraphs/commonstates.lua",
         "name": "onexitthaw",
-        "startLine": 1334,
+        "startLine": 1338,
         "startColumn": 0,
-        "endLine": 1337,
+        "endLine": 1341,
         "endColumn": 3,
         "parameters": [
           "inst"
@@ -2547,19 +2548,10 @@
         "file": "behaviours/follow.lua",
         "kind": "branch",
         "clause": "if",
-        "within": "Follow:EvaluateDistances",
-        "startLine": 40,
-        "endLine": 41,
-        "text": "if self.min_dist_fn ~= nil then"
-      },
-      {
-        "file": "behaviours/follow.lua",
-        "kind": "branch",
-        "clause": "if",
-        "within": "Follow:EvaluateDistances",
-        "startLine": 43,
-        "endLine": 44,
-        "text": "if self.max_dist_fn ~= nil then"
+        "within": "Follow._ctor",
+        "startLine": 27,
+        "endLine": 29,
+        "text": "if type(canrun) == \"function\" then"
       },
       {
         "file": "behaviours/follow.lua",
@@ -2568,14 +2560,32 @@
         "within": "Follow:EvaluateDistances",
         "startLine": 46,
         "endLine": 47,
+        "text": "if self.min_dist_fn ~= nil then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:EvaluateDistances",
+        "startLine": 49,
+        "endLine": 50,
+        "text": "if self.max_dist_fn ~= nil then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:EvaluateDistances",
+        "startLine": 52,
+        "endLine": 53,
         "text": "if self.target_dist_fn ~= nil then"
       },
       {
         "file": "behaviours/follow.lua",
         "kind": "function",
         "name": "Follow:DBString",
-        "startLine": 51,
-        "endLine": 57,
+        "startLine": 57,
+        "endLine": 63,
         "text": "function Follow:DBString()"
       },
       {
@@ -2583,8 +2593,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "Follow:AreDifferentPlatforms",
-        "startLine": 70,
-        "endLine": 71,
+        "startLine": 76,
+        "endLine": 77,
         "text": "if self.inst.components.locomotor.allow_platform_hopping then"
       },
       {
@@ -2592,8 +2602,8 @@
         "kind": "branch",
         "clause": "if",
         "within": "Follow:Visit",
-        "startLine": 94,
-        "endLine": 96,
+        "startLine": 100,
+        "endLine": 102,
         "text": "if not on_different_platforms and dist_sq < self.min_dist * self.min_dist then"
       },
       {
@@ -2601,18 +2611,9 @@
         "kind": "branch",
         "clause": "elseif",
         "within": "Follow:Visit",
-        "startLine": 97,
-        "endLine": 99,
+        "startLine": 103,
+        "endLine": 105,
         "text": "elseif on_different_platforms or dist_sq > self.max_dist * self.max_dist then"
-      },
-      {
-        "file": "behaviours/follow.lua",
-        "kind": "branch",
-        "clause": "if",
-        "within": "Follow:Visit",
-        "startLine": 102,
-        "endLine": 103,
-        "text": "if wasrunning then"
       },
       {
         "file": "behaviours/follow.lua",
@@ -2629,7 +2630,16 @@
         "clause": "if",
         "within": "Follow:Visit",
         "startLine": 114,
-        "endLine": 163,
+        "endLine": 115,
+        "text": "if wasrunning then"
+      },
+      {
+        "file": "behaviours/follow.lua",
+        "kind": "branch",
+        "clause": "if",
+        "within": "Follow:Visit",
+        "startLine": 120,
+        "endLine": 177,
         "text": "if self.status == RUNNING then"
       },
       {
@@ -2809,80 +2819,80 @@
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onunfreeze",
-        "startLine": 1267,
-        "endLine": 1269,
+        "startLine": 1271,
+        "endLine": 1273,
         "text": "local function onunfreeze(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onthaw",
-        "startLine": 1271,
-        "endLine": 1274,
+        "startLine": 1275,
+        "endLine": 1278,
         "text": "local function onthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozenpre",
-        "startLine": 1276,
-        "endLine": 1283,
+        "startLine": 1280,
+        "endLine": 1287,
         "text": "local function onenterfrozenpre(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozenpst",
-        "startLine": 1285,
-        "endLine": 1297,
+        "startLine": 1289,
+        "endLine": 1301,
         "text": "local function onenterfrozenpst(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterfrozen",
-        "startLine": 1299,
-        "endLine": 1302,
+        "startLine": 1303,
+        "endLine": 1306,
         "text": "local function onenterfrozen(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitfrozen",
-        "startLine": 1304,
-        "endLine": 1308,
+        "startLine": 1308,
+        "endLine": 1312,
         "text": "local function onexitfrozen(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpre",
-        "startLine": 1310,
-        "endLine": 1317,
+        "startLine": 1314,
+        "endLine": 1321,
         "text": "local function onenterthawpre(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthawpst",
-        "startLine": 1319,
-        "endLine": 1327,
+        "startLine": 1323,
+        "endLine": 1331,
         "text": "local function onenterthawpst(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onenterthaw",
-        "startLine": 1329,
-        "endLine": 1332,
+        "startLine": 1333,
+        "endLine": 1336,
         "text": "local function onenterthaw(inst)"
       },
       {
         "file": "stategraphs/commonstates.lua",
         "kind": "function",
         "name": "onexitthaw",
-        "startLine": 1334,
-        "endLine": 1337,
+        "startLine": 1338,
+        "endLine": 1341,
         "text": "local function onexitthaw(inst)"
       }
     ]
@@ -2975,7 +2985,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 421
+            "line": 429
           },
           "target": "entity"
         },
@@ -2988,7 +2998,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 422
+            "line": 430
           },
           "target": "Physics"
         },
@@ -3001,7 +3011,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 423
+            "line": 431
           },
           "target": "Physics"
         },
@@ -3014,7 +3024,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 424
+            "line": 432
           },
           "target": "Physics"
         },
@@ -3027,7 +3037,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 425
+            "line": 433
           },
           "target": "Physics"
         },
@@ -3041,7 +3051,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 426
+            "line": 434
           },
           "target": "Physics"
         },
@@ -3055,7 +3065,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 430
+            "line": 438
           },
           "target": "Physics"
         },
@@ -3487,7 +3497,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 421
+            "line": 429
           },
           "target": "entity"
         },
@@ -3500,7 +3510,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 422
+            "line": 430
           },
           "target": "Physics"
         },
@@ -3513,7 +3523,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 423
+            "line": 431
           },
           "target": "Physics"
         },
@@ -3526,7 +3536,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 424
+            "line": 432
           },
           "target": "Physics"
         },
@@ -3539,7 +3549,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 425
+            "line": 433
           },
           "target": "Physics"
         },
@@ -3553,7 +3563,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 426
+            "line": 434
           },
           "target": "Physics"
         },
@@ -3567,7 +3577,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 430
+            "line": 438
           },
           "target": "Physics"
         },
@@ -4153,7 +4163,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1295
+            "line": 1227
           },
           "target": "inst"
         },
@@ -4166,23 +4176,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1296
+            "line": 1228
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1308,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1297
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -4190,7 +4198,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1297
+            "line": 1229
           },
           "target": "components.hauntable"
         },
@@ -5242,7 +5250,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 421
+            "line": 429
           },
           "target": "entity"
         },
@@ -5255,7 +5263,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 422
+            "line": 430
           },
           "target": "Physics"
         },
@@ -5268,7 +5276,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 423
+            "line": 431
           },
           "target": "Physics"
         },
@@ -5281,7 +5289,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 424
+            "line": 432
           },
           "target": "Physics"
         },
@@ -5294,7 +5302,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 425
+            "line": 433
           },
           "target": "Physics"
         },
@@ -5308,7 +5316,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 426
+            "line": 434
           },
           "target": "Physics"
         },
@@ -5322,7 +5330,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 430
+            "line": 438
           },
           "target": "Physics"
         },
@@ -5908,7 +5916,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1295
+            "line": 1227
           },
           "target": "inst"
         },
@@ -5921,23 +5929,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1296
+            "line": 1228
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1308,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1297
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -5945,7 +5951,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1297
+            "line": 1229
           },
           "target": "components.hauntable"
         },
@@ -6309,7 +6315,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 421
+            "line": 429
           },
           "target": "entity"
         },
@@ -6322,7 +6328,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 422
+            "line": 430
           },
           "target": "Physics"
         },
@@ -6335,7 +6341,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 423
+            "line": 431
           },
           "target": "Physics"
         },
@@ -6348,7 +6354,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 424
+            "line": 432
           },
           "target": "Physics"
         },
@@ -6361,7 +6367,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 425
+            "line": 433
           },
           "target": "Physics"
         },
@@ -6375,7 +6381,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 426
+            "line": 434
           },
           "target": "Physics"
         },
@@ -6389,7 +6395,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 430
+            "line": 438
           },
           "target": "Physics"
         },
@@ -6975,7 +6981,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1295
+            "line": 1227
           },
           "target": "inst"
         },
@@ -6988,23 +6994,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1296
+            "line": 1228
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1308,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1297
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -7012,7 +7016,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1297
+            "line": 1229
           },
           "target": "components.hauntable"
         },
@@ -7221,11 +7225,11 @@
           {
             "enteredFunctions": [
               1,
-              34,
-              39,
-              59,
-              69,
-              76
+              40,
+              45,
+              65,
+              75,
+              82
             ],
             "executedLines": [
               2,
@@ -7238,44 +7242,45 @@
               20,
               24,
               27,
-              28,
-              29,
-              30,
               31,
-              32,
+              34,
               35,
               36,
-              40,
-              43,
+              37,
+              38,
+              41,
+              42,
               46,
               49,
-              60,
-              61,
-              62,
-              63,
-              64,
+              52,
+              55,
               66,
+              67,
+              68,
+              69,
               70,
-              73,
-              78,
-              80,
-              81,
-              82,
-              83,
+              72,
+              76,
+              79,
               84,
-              85,
               86,
+              87,
               88,
               89,
+              90,
+              91,
               92,
               94,
-              97,
-              101,
-              102,
+              95,
+              98,
+              100,
+              103,
               107,
               108,
+              113,
               114,
-              165
+              120,
+              179
             ],
             "file": "behaviours/follow.lua"
           },
@@ -7596,9 +7601,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -7609,34 +7614,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -7712,9 +7717,9 @@
               490,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -7855,45 +7860,45 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
               658,
               659,
-              660,
-              661,
               662,
-              668,
+              666,
+              667,
               670,
               671,
               672,
               673,
+              674,
+              675,
               676,
               677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
               734,
-              737,
-              739,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              749,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -7966,7 +7971,7 @@
             "name": "takeoff",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -8032,7 +8037,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -8151,7 +8156,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 32,
+              "endLine": 38,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -8285,7 +8290,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 1
@@ -8300,18 +8305,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -8323,7 +8328,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 1
@@ -8338,8 +8343,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -8364,7 +8369,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 1
@@ -8413,6 +8418,18 @@
                   "file": "replay.lua",
                   "startLine": 80,
                   "endLine": 80
+                },
+                "HasAllTags": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
+                },
+                "HasAnyTag": {
+                  "kind": "engineFunction",
+                  "file": "replay.lua",
+                  "startLine": 82,
+                  "endLine": 82
                 },
                 "HasTag": {
                   "kind": "engineFunction",
@@ -8494,13 +8511,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 86
+              "function": 82,
+              "line": 92
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 67,
+              "endLine": 73,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "name": "_distsq",
@@ -8509,7 +8526,7 @@
                 "targ"
               ],
               "startColumn": 0,
-              "startLine": 59
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "_distsq",
@@ -8524,7 +8541,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 86
+              "line": 92
             },
             "target": "function",
             "tick": 1
@@ -8539,25 +8556,25 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 89
+              "function": 82,
+              "line": 95
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 55,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 39
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "EvaluateDistances",
             "returns": [],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 89
+              "line": 95
             },
             "target": "function",
             "tick": 1
@@ -8581,13 +8598,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 92
+              "function": 82,
+              "line": 98
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 74,
+              "endLine": 80,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -8595,7 +8612,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 69
+              "startLine": 75
             },
             "kind": "functionCall",
             "name": "AreDifferentPlatforms",
@@ -8604,7 +8621,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 92
+              "line": 98
             },
             "target": "function",
             "tick": 1
@@ -9079,7 +9096,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 32
@@ -9094,18 +9111,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -9117,7 +9134,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 32
@@ -9132,8 +9149,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -9158,7 +9175,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 32
@@ -9177,13 +9194,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 86
+              "function": 82,
+              "line": 92
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 67,
+              "endLine": 73,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "name": "_distsq",
@@ -9192,7 +9209,7 @@
                 "targ"
               ],
               "startColumn": 0,
-              "startLine": 59
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "_distsq",
@@ -9207,7 +9224,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 86
+              "line": 92
             },
             "target": "function",
             "tick": 32
@@ -9222,25 +9239,25 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 89
+              "function": 82,
+              "line": 95
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 55,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 39
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "EvaluateDistances",
             "returns": [],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 89
+              "line": 95
             },
             "target": "function",
             "tick": 32
@@ -9264,13 +9281,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 92
+              "function": 82,
+              "line": 98
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 74,
+              "endLine": 80,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -9278,7 +9295,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 69
+              "startLine": 75
             },
             "kind": "functionCall",
             "name": "AreDifferentPlatforms",
@@ -9287,7 +9304,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 92
+              "line": 98
             },
             "target": "function",
             "tick": 32
@@ -10363,7 +10380,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 63
@@ -10378,18 +10395,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -10401,7 +10418,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 63
@@ -10416,8 +10433,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -10442,7 +10459,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 63
@@ -10461,13 +10478,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 86
+              "function": 82,
+              "line": 92
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 67,
+              "endLine": 73,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "name": "_distsq",
@@ -10476,7 +10493,7 @@
                 "targ"
               ],
               "startColumn": 0,
-              "startLine": 59
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "_distsq",
@@ -10491,7 +10508,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 86
+              "line": 92
             },
             "target": "function",
             "tick": 63
@@ -10506,25 +10523,25 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 89
+              "function": 82,
+              "line": 95
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 55,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 39
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "EvaluateDistances",
             "returns": [],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 89
+              "line": 95
             },
             "target": "function",
             "tick": 63
@@ -10548,13 +10565,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 92
+              "function": 82,
+              "line": 98
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 74,
+              "endLine": 80,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -10562,7 +10579,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 69
+              "startLine": 75
             },
             "kind": "functionCall",
             "name": "AreDifferentPlatforms",
@@ -10571,7 +10588,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 92
+              "line": 98
             },
             "target": "function",
             "tick": 63
@@ -11555,7 +11572,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 94
@@ -11570,18 +11587,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -11593,7 +11610,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 94
@@ -11608,8 +11625,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -11634,7 +11651,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 94
@@ -11653,13 +11670,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 86
+              "function": 82,
+              "line": 92
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 67,
+              "endLine": 73,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "name": "_distsq",
@@ -11668,7 +11685,7 @@
                 "targ"
               ],
               "startColumn": 0,
-              "startLine": 59
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "_distsq",
@@ -11683,7 +11700,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 86
+              "line": 92
             },
             "target": "function",
             "tick": 94
@@ -11698,25 +11715,25 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 89
+              "function": 82,
+              "line": 95
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 55,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 39
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "EvaluateDistances",
             "returns": [],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 89
+              "line": 95
             },
             "target": "function",
             "tick": 94
@@ -11740,13 +11757,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 92
+              "function": 82,
+              "line": 98
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 74,
+              "endLine": 80,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -11754,7 +11771,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 69
+              "startLine": 75
             },
             "kind": "functionCall",
             "name": "AreDifferentPlatforms",
@@ -11763,7 +11780,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 92
+              "line": 98
             },
             "target": "function",
             "tick": 94
@@ -11854,7 +11871,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 125
@@ -11869,18 +11886,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -11892,7 +11909,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 125
@@ -11907,8 +11924,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -11933,7 +11950,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 125
@@ -11952,13 +11969,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 86
+              "function": 82,
+              "line": 92
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 67,
+              "endLine": 73,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "name": "_distsq",
@@ -11967,7 +11984,7 @@
                 "targ"
               ],
               "startColumn": 0,
-              "startLine": 59
+              "startLine": 65
             },
             "kind": "functionCall",
             "name": "_distsq",
@@ -11982,7 +11999,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 86
+              "line": 92
             },
             "target": "function",
             "tick": 125
@@ -11997,25 +12014,25 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 89
+              "function": 82,
+              "line": 95
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 49,
+              "endLine": 55,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 39
+              "startLine": 45
             },
             "kind": "functionCall",
             "name": "EvaluateDistances",
             "returns": [],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 89
+              "line": 95
             },
             "target": "function",
             "tick": 125
@@ -12039,13 +12056,13 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 92
+              "function": 82,
+              "line": 98
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 74,
+              "endLine": 80,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -12053,7 +12070,7 @@
                 "target"
               ],
               "startColumn": 0,
-              "startLine": 69
+              "startLine": 75
             },
             "kind": "functionCall",
             "name": "AreDifferentPlatforms",
@@ -12062,7 +12079,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 92
+              "line": 98
             },
             "target": "function",
             "tick": 125
@@ -12164,7 +12181,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 156
@@ -12179,18 +12196,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -12201,7 +12218,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 156
@@ -12216,8 +12233,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -12241,7 +12258,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 156
@@ -12369,7 +12386,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 187
@@ -12384,18 +12401,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -12406,7 +12423,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 187
@@ -12421,8 +12438,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -12446,7 +12463,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 187
@@ -12599,7 +12616,7 @@
             "name": "SetCollisionMask",
             "source": {
               "file": "standardcomponents.lua",
-              "line": 816
+              "line": 824
             },
             "target": "Physics",
             "tick": 201
@@ -13125,7 +13142,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 218
@@ -13140,18 +13157,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -13162,7 +13179,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 218
@@ -13177,8 +13194,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -13202,7 +13219,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 218
@@ -14181,7 +14198,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 249
@@ -14196,18 +14213,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -14218,7 +14235,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 249
@@ -14233,8 +14250,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -14258,7 +14275,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 249
@@ -14798,11 +14815,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/moonstorm_spark.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",
@@ -14957,7 +14974,7 @@
           "name": "AddPhysics",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 421
+            "line": 429
           },
           "target": "entity"
         },
@@ -14970,7 +14987,7 @@
           "name": "SetMass",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 422
+            "line": 430
           },
           "target": "Physics"
         },
@@ -14983,7 +15000,7 @@
           "name": "SetFriction",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 423
+            "line": 431
           },
           "target": "Physics"
         },
@@ -14996,7 +15013,7 @@
           "name": "SetDamping",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 424
+            "line": 432
           },
           "target": "Physics"
         },
@@ -15009,7 +15026,7 @@
           "name": "SetCollisionGroup",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 425
+            "line": 433
           },
           "target": "Physics"
         },
@@ -15023,7 +15040,7 @@
           "name": "SetCollisionMask",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 426
+            "line": 434
           },
           "target": "Physics"
         },
@@ -15037,7 +15054,7 @@
           "name": "SetCapsule",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 430
+            "line": 438
           },
           "target": "Physics"
         },
@@ -15623,7 +15640,7 @@
           "name": "AddComponent",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1295
+            "line": 1227
           },
           "target": "inst"
         },
@@ -15636,23 +15653,21 @@
           "name": "cooldown",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1296
+            "line": 1228
           },
           "target": "components.hauntable"
         },
         {
           "args": [
             {
-              "endColumn": 7,
-              "endLine": 1308,
+              "endColumn": 3,
+              "endLine": 1062,
               "file": "standardcomponents.lua",
               "kind": "callback",
-              "parameters": [
-                "inst",
-                "haunter"
-              ],
-              "startColumn": 43,
-              "startLine": 1297
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
             }
           ],
           "entity": 1,
@@ -15660,7 +15675,7 @@
           "name": "SetOnHauntFn",
           "source": {
             "file": "standardcomponents.lua",
-            "line": 1297
+            "line": 1229
           },
           "target": "components.hauntable"
         },
@@ -15869,8 +15884,8 @@
           {
             "enteredFunctions": [
               1,
-              34,
-              76
+              40,
+              82
             ],
             "executedLines": [
               2,
@@ -15883,24 +15898,25 @@
               20,
               24,
               27,
-              28,
-              29,
-              30,
               31,
-              32,
+              34,
               35,
               36,
-              78,
-              80,
-              81,
-              82,
-              83,
+              37,
+              38,
+              41,
+              42,
               84,
-              85,
-              107,
-              108,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              113,
               114,
-              165
+              120,
+              179
             ],
             "file": "behaviours/follow.lua"
           },
@@ -16221,9 +16237,9 @@
             "enteredFunctions": [
               62,
               338,
-              1103,
-              1148,
-              1286
+              1129,
+              1174,
+              1312
             ],
             "executedLines": [
               63,
@@ -16234,34 +16250,34 @@
               71,
               72,
               340,
-              1104,
-              1106,
-              1107,
-              1110,
-              1111,
-              1112,
-              1113,
-              1114,
-              1117,
-              1149,
-              1152,
-              1153,
-              1154,
-              1155,
-              1156,
-              1157,
-              1158,
-              1161,
-              1287,
-              1288,
-              1289,
-              1304,
-              1305,
-              1307,
-              1308,
-              1312,
+              1130,
+              1132,
+              1133,
+              1136,
+              1137,
+              1138,
+              1139,
+              1140,
+              1143,
+              1175,
+              1178,
+              1179,
+              1180,
+              1181,
+              1182,
+              1183,
+              1184,
+              1187,
               1313,
-              1315
+              1314,
+              1315,
+              1330,
+              1331,
+              1333,
+              1334,
+              1338,
+              1339,
+              1341
             ],
             "file": "entityscript.lua"
           },
@@ -16335,9 +16351,9 @@
               490,
               529,
               616,
-              641,
-              646,
-              718
+              656,
+              661,
+              733
             ],
             "executedLines": [
               14,
@@ -16478,45 +16494,45 @@
               599,
               600,
               617,
-              642,
-              643,
-              644,
-              647,
-              651,
-              652,
-              655,
-              656,
               657,
               658,
               659,
-              660,
-              661,
               662,
-              668,
+              666,
+              667,
               670,
               671,
               672,
               673,
+              674,
+              675,
               676,
               677,
-              678,
-              681,
+              683,
+              685,
+              686,
               687,
-              690,
-              719,
-              720,
-              721,
-              723,
-              725,
-              727,
-              728,
-              729,
-              733,
+              688,
+              691,
+              692,
+              693,
+              696,
+              702,
+              705,
               734,
-              737,
-              739,
+              735,
+              736,
+              738,
               740,
-              742
+              742,
+              743,
+              744,
+              748,
+              749,
+              752,
+              754,
+              755,
+              757
             ],
             "file": "stategraph.lua"
           },
@@ -16589,7 +16605,7 @@
             "name": "takeoff",
             "source": {
               "file": "entityscript.lua",
-              "line": 1157
+              "line": 1183
             },
             "target": "sg",
             "tick": 0
@@ -16655,7 +16671,7 @@
             "name": "_braindisabled",
             "source": {
               "file": "entityscript.lua",
-              "line": 1106
+              "line": 1132
             },
             "target": "inst",
             "tick": 0
@@ -16774,7 +16790,7 @@
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 32,
+              "endLine": 38,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [
@@ -16907,7 +16923,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 1
@@ -16922,18 +16938,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -16944,7 +16960,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 1
@@ -16959,8 +16975,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -16984,7 +17000,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 1
@@ -17496,7 +17512,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 32
@@ -17511,18 +17527,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -17533,7 +17549,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 32
@@ -17548,8 +17564,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -17573,7 +17589,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 32
@@ -18686,7 +18702,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 63
@@ -18701,18 +18717,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -18723,7 +18739,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 63
@@ -18738,8 +18754,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -18763,7 +18779,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 63
@@ -19784,7 +19800,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 94
@@ -19799,18 +19815,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -19821,7 +19837,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 94
@@ -19836,8 +19852,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -19861,7 +19877,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 94
@@ -20014,7 +20030,7 @@
             "name": "SetCollisionMask",
             "source": {
               "file": "standardcomponents.lua",
-              "line": 816
+              "line": 824
             },
             "target": "Physics",
             "tick": 101
@@ -20722,7 +20738,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 125
@@ -20737,18 +20753,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -20759,7 +20775,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 125
@@ -20774,8 +20790,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -20799,7 +20815,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 125
@@ -21778,7 +21794,7 @@
             "name": "Follow",
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 76
+              "line": 82
             },
             "target": "brain",
             "tick": 156
@@ -21793,18 +21809,18 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 76,
-              "line": 81
+              "function": 82,
+              "line": 87
             },
             "entity": 1,
             "function": {
               "endColumn": 3,
-              "endLine": 37,
+              "endLine": 43,
               "file": "behaviours/follow.lua",
               "kind": "luaFunction",
               "parameters": [],
               "startColumn": 0,
-              "startLine": 34
+              "startLine": 40
             },
             "kind": "functionCall",
             "name": "GetTarget",
@@ -21815,7 +21831,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 81
+              "line": 87
             },
             "target": "function",
             "tick": 156
@@ -21830,8 +21846,8 @@
             ],
             "caller": {
               "file": "behaviours/follow.lua",
-              "function": 34,
-              "line": 35
+              "function": 40,
+              "line": 41
             },
             "entity": 1,
             "function": {
@@ -21855,7 +21871,7 @@
             ],
             "source": {
               "file": "behaviours/follow.lua",
-              "line": 35
+              "line": 41
             },
             "target": "function",
             "tick": 156
@@ -22655,11 +22671,11 @@
           "entityscriptproxy.lua",
           "idleanimations_items.lua",
           "item_blacklist.lua",
+          "math2d.lua",
           "misc_items.lua",
           "prefabs/fertilizer_nutrient_defs.lua",
           "prefabs/moonstorm_spark.lua",
           "prefabs/trap_fumarole_util.lua",
-          "prefabs/vaultroom_defs.lua",
           "prefabs/waxed_plant_common.lua",
           "prefabskins.lua",
           "simutil.lua",

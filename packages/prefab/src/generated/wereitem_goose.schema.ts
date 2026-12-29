@@ -133,8 +133,6 @@ export const WEREITEM_GOOSE_CONFIG = {
   },
   propagator: 'small',
   haunt: {
-    cooldown: 3,
-    chance: 1,
     speed: 3,
     value: 1,
   },

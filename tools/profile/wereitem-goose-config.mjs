@@ -55,7 +55,7 @@ const profile = {
       // edible.lua GetHealth(eater) and GetSanity(eater) call these with (inst, eater).
       steps: [
         ...getters.flatMap(name => eaters.map(eater => ({ run: ['edible', name, 'self', ...eater] }))),
-        // MakeHauntableLaunchAndPerish: a successful roll launches the item and only then sets the cooldown.
+        // MakeHauntableLaunchAndPerish: a haunt always launches the item, and no cooldown is ever set.
         { run: ['hauntable', 'SetOnHauntFn', 'self', 'entity:playerghost'] },
       ],
     },
@@ -107,6 +107,12 @@ function config(snapshot) {
       ops(master, 'inst', 'OnSave', { kind: null }).length === 0,
       ops(master, 'components.tradable', 'goldvalue', { kind: 'write' }).length === 0,
     ],
+    'a haunt always launches it, without a cooldown': [
+      ops(master, 'components.hauntable', 'hauntvalue', { kind: 'write' }).every(
+        op => op.args[0] === tuning.HAUNT_TINY,
+      ),
+      ops(master, 'components.hauntable', 'cooldown', { kind: 'write' }).length === 0,
+    ],
     'the tuned hunger and stack': [
       written(master, 'components.edible', 'hungervalue') === tuning.CALORIES_MED,
       written(master, 'components.stackable', 'maxsize') === tuning.STACK_SIZE_LARGEITEM,
@@ -141,7 +147,7 @@ function config(snapshot) {
       offset,
     },
     propagator: propagator([master, floating], 'small'),
-    haunt: launchHaunt(master),
+    haunt: { speed: tuning.LAUNCH_SPEED_SMALL, value: tuning.HAUNT_TINY },
     components: firstArgs(ops(master, 'inst', 'AddComponent').filter(op => op.source.file === file)),
   };
 }

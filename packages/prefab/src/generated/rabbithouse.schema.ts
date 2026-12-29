@@ -5,55 +5,67 @@ import type { WorkableOnWorkFn } from '../../../componets/src/workable';
 import type { RabbitHouseInstance } from '../rabbithouse';
 import type { RabbitHouseChild } from '../rabbithouse';
 
-/** getstatus from prefabs/rabbithouse.lua:16. No recorded scenario runs it. */
+/** IsVampireBunny from prefabs/rabbithouse.lua:16. No recorded scenario runs it. */
+export type IsVampireBunny = (inst: unknown) => unknown;
+
+/** getstatus from prefabs/rabbithouse.lua:21. No recorded scenario runs it. */
 export type getstatus = (inst: RabbitHouseInstance) => string | undefined;
 
-/** onvacate from prefabs/rabbithouse.lua:30. No recorded scenario runs it. */
+/** onvacate from prefabs/rabbithouse.lua:26. No recorded scenario runs it. */
 export type onvacate = (inst: RabbitHouseInstance, child: RabbitHouseChild | undefined) => void;
 
-/** onhammered from prefabs/rabbithouse.lua:49. No recorded scenario runs it. */
+/** onhammered from prefabs/rabbithouse.lua:42. No recorded scenario runs it. */
 export type onhammered = (
   inst: RabbitHouseInstance,
   worker: Parameters<WorkableOnFinishFn<RabbitHouseInstance>>[1],
 ) => void;
 
-/** onhit from prefabs/rabbithouse.lua:67. */
+/** onhit from prefabs/rabbithouse.lua:60. */
 export type onhit = (inst: RabbitHouseInstance, worker: Parameters<WorkableOnWorkFn<RabbitHouseInstance>>[1]) => void;
 
-/** onstopcavedaydoortask from prefabs/rabbithouse.lua:79. No recorded scenario runs it. */
+/** onstopcavedaydoortask from prefabs/rabbithouse.lua:72. No recorded scenario runs it. */
 export type onstopcavedaydoortask = (inst: RabbitHouseInstance) => void;
 
-/** OnStopCaveDay from prefabs/rabbithouse.lua:84. No recorded scenario runs it. */
+/** OnStopCaveDay from prefabs/rabbithouse.lua:77. No recorded scenario runs it. */
 export type OnStopCaveDay = (inst: RabbitHouseInstance) => void;
 
-/** OnAcidRainingChanged from prefabs/rabbithouse.lua:94. No recorded scenario runs it. */
+/** OnStopCaveNight from prefabs/rabbithouse.lua:86. No recorded scenario runs it. */
+export type OnStopCaveNight = (inst: unknown) => void;
+
+/** OnAcidRainingChanged from prefabs/rabbithouse.lua:95. No recorded scenario runs it. */
 export type OnAcidRainingChanged = (inst: RabbitHouseInstance, isacidraining: boolean) => void;
 
-/** SpawnCheckCaveDay from prefabs/rabbithouse.lua:100. No recorded scenario runs it. */
+/** SpawnCheckCaveDay from prefabs/rabbithouse.lua:101. No recorded scenario runs it. */
 export type SpawnCheckCaveDay = (inst: RabbitHouseInstance) => void;
 
-/** oninit from prefabs/rabbithouse.lua:112. No recorded scenario runs it. */
+/** EnableVampireBunnyHouse from prefabs/rabbithouse.lua:121. No recorded scenario runs it. */
+export type EnableVampireBunnyHouse = (inst: unknown, vampire: unknown) => void;
+
+/** onchildkilled from prefabs/rabbithouse.lua:141. No recorded scenario runs it. */
+export type onchildkilled = (inst: unknown, child: unknown) => void;
+
+/** oninit from prefabs/rabbithouse.lua:145. No recorded scenario runs it. */
 export type oninit = (inst: RabbitHouseInstance) => void;
 
-/** onsave from prefabs/rabbithouse.lua:126. No recorded scenario runs it. */
+/** onsave from prefabs/rabbithouse.lua:159. No recorded scenario runs it. */
 export type onsave = (inst: RabbitHouseInstance, data: EntityPersistData) => void;
 
-/** onload from prefabs/rabbithouse.lua:132. No recorded scenario runs it. */
+/** onload from prefabs/rabbithouse.lua:165. No recorded scenario runs it. */
 export type onload = (inst: RabbitHouseInstance, data: EntityPersistData) => void;
 
-/** onbuilt from prefabs/rabbithouse.lua:138. No recorded scenario runs it. */
+/** onbuilt from prefabs/rabbithouse.lua:171. No recorded scenario runs it. */
 export type onbuilt = (inst: RabbitHouseInstance) => void;
 
-/** onburntup from prefabs/rabbithouse.lua:144. No recorded scenario runs it. */
+/** onburntup from prefabs/rabbithouse.lua:177. No recorded scenario runs it. */
 export type onburntup = (inst: RabbitHouseInstance) => void;
 
-/** onignite from prefabs/rabbithouse.lua:159. No recorded scenario runs it. */
+/** onignite from prefabs/rabbithouse.lua:192. No recorded scenario runs it. */
 export type onignite = (inst: RabbitHouseInstance) => void;
 
-/** OnPreLoad from prefabs/rabbithouse.lua:165. No recorded scenario runs it. */
+/** OnPreLoad from prefabs/rabbithouse.lua:198. No recorded scenario runs it. */
 export type OnPreLoad = (inst: RabbitHouseInstance, data: EntityPersistData) => void;
 
-/** fn from prefabs/rabbithouse.lua:169. */
+/** fn from prefabs/rabbithouse.lua:202. */
 export type fn = () => RabbitHouseInstance;
 
 export const RABBITHOUSE_CONFIG = {
@@ -69,13 +81,6 @@ export const RABBITHOUSE_CONFIG = {
     height: 2,
   },
   minimapIcon: 'rabbit_house.png',
-  light: {
-    falloff: 1,
-    intensity: 0.5,
-    radius: 1,
-    colour: [0.7058823529411765, 0.7647058823529411, 0.19607843137254902],
-    enabled: false,
-  },
   snow: {
     tag: 'SnowCovered',
     symbol: 'snow',
@@ -148,6 +153,7 @@ export const RABBITHOUSE_CONFIG = {
     build: 'rabbit_house',
     idleAnimation: 'idle',
     loop: true,
+    randomStart: true,
     lightOverride: 0.7,
     finalOffset: 1,
     tags: ['FX'],

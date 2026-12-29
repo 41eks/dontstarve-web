@@ -4,10 +4,15 @@ import { unzipSync } from 'fflate';
 
 import { readBankClips } from './anim-bin.mjs';
 import { clipCatalog } from './clip-scan.mjs';
+import { bankClips } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RabbitHouseInstance';
 const GLOW_FILE = 'prefabs/rabbithouse_yule_glow_fx.lua';
+/** The glow starts at a random frame of its idle, which is in the skin's archive. */
+const animationFrames = {
+  idle: bankClips('anim/dynamic/rabbithouse_yule.zip', 'rabbithouse_glowfx').get('idle').entries[0].frames,
+};
 
 /**
  * prefabs/rabbithouse.lua fn. The client stops at SetPristine; MasterSim adds the components. Two MasterSim seeds expose
@@ -21,7 +26,7 @@ const profile = {
   prefabFiles: [GLOW_FILE],
   scenarios: [
     { name: 'client', master: false, seed: 42 },
-    { name: 'master', master: true, seed: 42, skins: true },
+    { name: 'master', master: true, seed: 42, skins: true, animationFrames },
     { name: 'master-seed-43', master: true, seed: 43, workCallbacks: [{ setter: 'SetOnWorkCallback', x: 1 }] },
   ],
   typeImports: [
@@ -69,7 +74,6 @@ function look(recording) {
   const snowTag = tags.find(
     op => op.source.file === 'standardcomponents.lua' && op.source.line !== tags[0].source.line,
   );
-  const [enabled] = call('Light', 'Enable');
   return {
     bank: call('AnimState', 'SetBank')[0],
     build: call('AnimState', 'SetBuild')[0],
@@ -78,13 +82,6 @@ function look(recording) {
     tags: tags.map(op => op.args[0]),
     physics: { radius, height },
     minimapIcon: call('MiniMapEntity', 'SetIcon')[0],
-    light: {
-      falloff: call('Light', 'SetFalloff')[0],
-      intensity: call('Light', 'SetIntensity')[0],
-      radius: call('Light', 'SetRadius')[0],
-      colour: call('Light', 'SetColour'),
-      enabled,
-    },
     snow: { tag: snowTag.args[0], symbol: snowSymbol, build: snowBuild, source: snowSource, layer: snowLayer },
   };
 }
@@ -180,6 +177,7 @@ function childOf(operations, parent, build, baseBuild, skin) {
     'SetBank',
     'SetBuild',
     'PlayAnimation',
+    'SetFrame',
     'SetLightOverride',
     'SetFinalOffset',
     'AddTag',
@@ -220,6 +218,8 @@ function childOf(operations, parent, build, baseBuild, skin) {
     build: own('AnimState', 'SetBuild')[0],
     idleAnimation: play[0],
     loop: play[1] === true,
+    // SetFrame(math.random(frames) - 1).
+    randomStart: own('AnimState', 'SetFrame')[0] < animationFrames.idle,
     lightOverride: own('AnimState', 'SetLightOverride')[0],
     finalOffset: own('AnimState', 'SetFinalOffset')[0],
     tags: operations.filter(op => op.entity === child && op.name === 'AddTag').map(op => op.args[0]),

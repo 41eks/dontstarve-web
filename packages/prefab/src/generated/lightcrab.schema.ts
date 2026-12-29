@@ -72,6 +72,11 @@ export const LIGHTCRAB_CONFIG = {
       facings: ['right', 'left', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 48,
     },
+    knockback: {
+      name: 'knockback',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
+    },
     run_loop: {
       name: 'run_loop',
       facings: ['right', 'left', 'upright', 'upleft', 'downright', 'downleft'],
@@ -147,11 +152,11 @@ export const LIGHTCRAB_CONFIG = {
   dynamicClips: [
     {
       expression: 'playanim',
-      at: 'stategraphs/SGlightcrab.lua:42 idle.onenter',
+      at: 'stategraphs/SGlightcrab.lua:43 idle.onenter',
     },
     {
       expression: 'start_anim',
-      at: 'stategraphs/SGlightcrab.lua:264 main chunk',
+      at: 'stategraphs/SGlightcrab.lua:266 main chunk',
     },
   ],
   clipSeconds: {
@@ -165,6 +170,7 @@ export const LIGHTCRAB_CONFIG = {
     idle: 1.2,
     idle2: 1.5666666666666667,
     idle3: 1.6,
+    knockback: 1.3,
     run_loop: 0.4,
     run_pre: 0.2,
     run_pst: 0.3333333333333333,
