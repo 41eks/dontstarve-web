@@ -698,3 +698,33 @@ return Prefab("zzfind", fn)`,
   // The type table reads FindEntities' result from its TS declaration: a loop over it has PrefabInstance elements.
   assert.match(text, /for \(let v of TODO<Iterable<PrefabInstance>>\(\d+\)\) \{/);
 });
+
+test('a `local self` drafts as the variable it is, in a module function and inside a method', () => {
+  const text = emitComponentScaffold(
+    `local function OnHealthErodeAway(inst)
+  local self = inst.components.burnable
+  self.fastextinguish = true
+  self:KillFX()
+  inst:DoTaskInTime(1, function() self:KillFX() end)
+end
+local function unknownSelf()
+  self:KillFX()
+end
+local Burnable = Class(function(self, inst) self.inst = inst end)
+function Burnable:Spread(other)
+  self:KillFX()
+  local self = other.components.burnable
+  self.fastextinguish = true
+end`,
+    'components/burnable.lua',
+    options,
+  );
+  const [helper, unknown, rest] = text.split(/^function unknownSelf|^class Burnable/m).map(drafts);
+  assert.match(helper, /const self = inst\.components\.burnable;/);
+  assert.match(helper, /self\.fastextinguish = true;/);
+  assert.equal(helper.match(/self\.KillFX\(\);/g).length, 2);
+  // A `self` that nothing declares has no JS form.
+  assert.equal(unknown, '');
+  assert.match(rest, /this\.KillFX\(\);[^]*self\.fastextinguish = true;/);
+  assert.doesNotMatch(rest, /this\.fastextinguish/);
+});

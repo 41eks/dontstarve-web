@@ -22,6 +22,7 @@
  *   values (vectors); null when the operands are not, undefined for a mapped form with no draft.
  * - `draftCallStatement(call, self, drafter)`: a whole `// JS draft:` note for a call statement, or undefined.
  */
+import { isLocalSelf } from './lua-bindings.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 
@@ -192,7 +193,8 @@ const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].ma
  * The drafter of a scaffold's JS notes over one API mapping (see the file comment).
  *
  * `self` is how a draft writes the Lua `self`: `'this'` in a class body, `'self'` where the scaffold keeps it a
- * parameter, and null or undefined where it has no JS form, which leaves any draft that uses it out. A state scaffold
+ * parameter, and null or undefined where it has no JS form, which leaves any draft that uses it out. A `local self`
+ * keeps its name in all of them. A state scaffold
  * passes a scope instead, `{ self, names, members }`: `names` maps a Lua name to its JS form and `members` a `name.field`.
  * A listener can supply `identifier(node)`
  * for references to a specific lexical binding.
@@ -283,7 +285,9 @@ export function createJsDrafter(api) {
         return scope.names.get(node.name);
       }
       const ownSelf = scope ? scope.self : self;
-      return node.name === 'self' ? (ownSelf ?? undefined) : (api.draftName?.(node) ?? jsName(node.name));
+      return node.name === 'self' && !isLocalSelf(node)
+        ? (ownSelf ?? undefined)
+        : (api.draftName?.(node) ?? jsName(node.name));
     }
     const member =
       node.type === 'MemberExpression' && node.base.type === 'Identifier'

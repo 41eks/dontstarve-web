@@ -356,7 +356,8 @@ A `components/` file without `#<selector>` prints one TS module for the whole co
   branches and loops of the single-function scaffolds (`<file>.lua#<name>`, below). Parameters have placeholder type parameters, and a function that
   returns a value returns `unknown`. The drafts write the Lua `self` as `this` in the constructor and in instance
   methods, including the constructor's own functions. A function with a parameter named `self`, such as a module
-  function `local function onvalue(self, value)`, keeps `self`; a static method has no `self`, so a draft that uses
+  function `local function onvalue(self, value)`, keeps `self`, and so does a `local self = inst.components.burnable`
+  from its declaration on; a static method has no `self`, so a draft that uses
   it is left out.
 - In a class without a base or property setters, simple constructor assignments to `self` fields become JavaScript
   assignments in Lua source order. Assigning `nil` sets the field to `undefined`. Empty tables and entity calls such as

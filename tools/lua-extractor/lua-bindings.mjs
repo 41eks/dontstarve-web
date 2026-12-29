@@ -44,7 +44,8 @@ export function bindLua(chunk) {
     }
     return left;
   };
-  const bindings = { chunk, group: find, called: variable => called[find(variable)] };
+  const locals = new Set();
+  const bindings = { chunk, locals, group: find, called: variable => called[find(variable)] };
 
   // Lexical variables, not groups: holding one value does not make two callbacks identical.
   const listeners = new Map();
@@ -185,6 +186,7 @@ export function bindLua(chunk) {
         assign(
           statement.variables.map((variable, index) => {
             const id = declare(variable, scope);
+            locals.add(id);
             const fn = init[index]?.node;
             if (fn?.type === 'FunctionDeclaration') {
               listeners.set(id, listener(fn));
@@ -295,6 +297,12 @@ export const chunkOf = node => bound.get(node)?.bindings.chunk;
 /** Lexical identity. Equal types do not imply equal callback or entity identities. */
 export function variableOf(node) {
   return node?.type === 'Identifier' ? bound.get(node)?.variable : undefined;
+}
+
+/** Whether a name reads a `local self = ...`, which is a variable like any other and not the function's receiver. */
+export function isLocalSelf(node) {
+  const found = node?.type === 'Identifier' && node.name === 'self' ? bound.get(node) : undefined;
+  return found !== undefined && found.bindings.locals.has(found.variable);
 }
 
 /** What `variableOf` is to a local, to the function `fns.OnAttacked` of a local table. */

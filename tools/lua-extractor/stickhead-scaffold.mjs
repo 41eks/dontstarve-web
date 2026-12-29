@@ -60,7 +60,7 @@ import {
   valueKind,
   PREFAB_MODULES,
 } from './scaffold-types.mjs';
-import { bindLua, componentOf, groupOf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
+import { bindLua, componentOf, groupOf, isLocalSelf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
 import { ENTITY_TYPE, isBoolean, mayBeNil, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { listInsert, listRemove } from './list-calls.mjs';
@@ -706,7 +706,7 @@ export function scaffoldFunctionBody(
       };
     }
     const own =
-      isOwn && node.base.type === 'Identifier' && node.base.name === 'self'
+      isOwn && node.base.type === 'Identifier' && node.base.name === 'self' && !isLocalSelf(node.base)
         ? ownFields.get(node.identifier.name)
         : undefined;
     if (own) {

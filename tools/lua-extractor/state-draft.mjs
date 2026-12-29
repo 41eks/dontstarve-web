@@ -1,5 +1,6 @@
 import { isBooleanOrNil, isTestable, knownTypes, mayAccept, needsUndefined, typesOfValue } from './field-types.mjs';
 import { nodeKind } from './node-types.mjs';
+import { isLocalSelf } from './lua-bindings.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
@@ -455,7 +456,7 @@ export function createStateDrafter(
       return undefined;
     }
     const names = vars.map(v => jsName(v.name));
-    if (new Set(names).size !== vars.length || names.includes('self')) {
+    if (new Set(names).size !== vars.length) {
       return undefined;
     }
     const mutable = vars.some(v => site(v)?.reassigned);
@@ -687,7 +688,7 @@ export function createStateDrafter(
       return `${parent}!`;
     }
     if (node.type === 'Identifier') {
-      return node.isLocal && node.name !== 'self' ? jsName(node.name) : undefined;
+      return node.isLocal && (node.name !== 'self' || isLocalSelf(node)) ? jsName(node.name) : undefined;
     }
     // A component's field may be a signal.
     const isPlain =
