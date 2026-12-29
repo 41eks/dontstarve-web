@@ -97,6 +97,38 @@ const unitRand = () => Math.random() * 2 - 1;
 /** The particle quads' vertex attributes, each a plain BufferAttribute. */
 type VfxAttributes = Record<'position' | 'uv' | 'tint' | 'size' | 'corner', THREE.BufferAttribute>;
 
+type BlendMode = VfxEmitterJson['blendMode'];
+const materials = new WeakMap<THREE.Texture, Map<BlendMode, THREE.ShaderMaterial>>();
+
+/**
+ * The material every emitter of `texture` and `blendMode` draws with: its only uniform is the texture. It lives as long
+ * as the texture, so an effect that comes back compiles no program again; no emitter changes or disposes it.
+ */
+function emitterMaterial(texture: THREE.Texture, blendMode: BlendMode): THREE.ShaderMaterial {
+  let byBlend = materials.get(texture);
+  if (!byBlend) {
+    materials.set(texture, (byBlend = new Map()));
+  }
+  let material = byBlend.get(blendMode);
+  if (!material) {
+    const premultiplied = blendMode === 'premultiplied';
+    material = new THREE.ShaderMaterial({
+      uniforms: { map: { value: texture } },
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      defines: premultiplied ? { PREMULTIPLIED: '' } : {},
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      ...(premultiplied
+        ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }
+        : { blending: THREE.AdditiveBlending }),
+    });
+    byBlend.set(blendMode, material);
+  }
+  return material;
+}
+
 class Emitter {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry<VfxAttributes>, THREE.ShaderMaterial>;
   private readonly spec: VfxEmitterJson;
@@ -140,20 +172,7 @@ class Emitter {
     geometry.setAttribute('corner', new THREE.BufferAttribute(corners, 2));
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
     geometry.setDrawRange(0, 0);
-    const premultiplied = spec.blendMode === 'premultiplied';
-    const material = new THREE.ShaderMaterial({
-      uniforms: { map: { value: texture } },
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      defines: premultiplied ? { PREMULTIPLIED: '' } : {},
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      ...(premultiplied
-        ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }
-        : { blending: THREE.AdditiveBlending }),
-    });
-    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh = new THREE.Mesh(geometry, emitterMaterial(texture, spec.blendMode));
     this.mesh.name = spec.texture;
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = RENDER_ORDER + spec.sortOffset;
@@ -259,8 +278,8 @@ class Emitter {
 
   dispose(): void {
     this.mesh.removeFromParent();
+    // The material stays with its texture for the next emitter.
     this.mesh.geometry.dispose();
-    this.mesh.material.dispose();
   }
 }
 
