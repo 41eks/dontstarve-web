@@ -6700,7 +6700,8 @@ for fn in PlaySleepLoopSoundTask stopsleepsound startsleepsound onhammered onhit
 done
 ```
 
-`prefabs/tent.lua` returns `tent` and `siestahut`, both built on `common_fn`; the profile covers the tent. It sets no stategraph
+`prefabs/tent.lua` returns `tent` and `siestahut`, both built on `common_fn`; `tools/profile/tent-profile.mjs` holds
+both profiles and this section covers the tent. It sets no stategraph
 and no brain and has no child entity, so `--declarations` and `--replay` do not apply: the steps of the MasterSim scenarios are
 its replays. Those with steps run the original `sleepingbag.lua` and `finiteuses.lua`; the sleeper's `sleepingbaguser` and
 `temperature`, and the other components, are stand-ins.
@@ -6727,3 +6728,36 @@ its replays. Those with steps run the original `sleepingbag.lua` and `finiteuses
   that removes the tent.
 - `hearIgnite` keeps the callback the sleeper registers for the tent's `onignite`, as the recorder does not dispatch events
   between entities; `pushIgnite` then runs it.
+
+## Siesta Lean-to (`siestahut`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab siestahut --check
+pnpm extract:lua --prefab siestahut
+pnpm extract:lua --prefab siestahut --unexecuted
+pnpm extract:lua --prefab siestahut --check
+for fn in stopsleepsound onhammered onhit onfinishedsound onfinished onbuilt_siestahut onignite onwake onsleep onsave onload \
+  temperaturetick common_fn siestahut; do
+  pnpm extract:lua --prefab siestahut --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --scaffold prefabs/carnival_sparkle_bush.lua --state-drafts
+```
+
+The other prefab of `prefabs/tent.lua`, with the tent's scenarios. It has no stategraph and no brain either, so `--declarations`
+and `--replay` do not apply. Every callback the tent section describes runs the same way, except:
+
+| Scenario | Recorded result where it differs from the tent |
+| --- | --- |
+| `client`, `placer` | bank and build `siesta_canopy`; the extra tag `siestahut`; icon `siestahut.png` |
+| `master` | three skins; `SetSleepPhase("day")`, hunger -1/3, `is_cooling`, 15 uses (`SIESTA_CANOPY_USES`) |
+| `master-sleep` | `lean_to_craft` as it is built; `sleep_anim` is nil, so a sleep and a wake play nothing and start no sound; the tick at 50 sets 49; the second hit plays `hit` and pushes `idle` once |
+| `master-warm`, `master-no-temperature` | a tick at 40, and without a temperature: no `SetTemperature` |
+| `master-finished`, `master-hit-finished`, `master-burnt`, `master-burnt-finished` | no `idle` pushed by `onwake`; `destroy` and `burnt` as the tent |
+| `master-cawnival` | `siestahut_init_fn` for `siestahut_cawnival`: after 1 to 2.2 s it spawns `carnival_sparkle_bush` as a child following `siesta_canopy_shadow` at (-125, -75, 0), whose first task makes the drawn FX (looping `idle`, scale 0.75, final offset 1); `siestahut_clear_fn` removes it |
+
+- `--unexecuted` lists eight regions, none in the hut's scope: the tent's sleep sounds (16-18, 21-25, 29-36), `onbuilt_tent`
+  (77-81), the two `sleep_anim` branches (96-98, 107-109), the warming branch (132-133) and `tent` (205-220).
+- `clipsNotInBank` and `dynamicClips` are empty for the hut's bank and for the bush's. `inst.sleep_anim` resolves to no clip.
+- `prefabskin.lua` is outside the files `--scaffold` accepts: `siestahut_init_fn` (1919-1936) and `siestahut_clear_fn`
+  (1937-1944) have no scaffold. `CAWNIVAL_SKIN` sets `SKIN_FX_PREFAB` as `CreatePrefabSkin` would; the config checks the prefab
+  against the skins that `master` records from `skinprefabs.lua`.

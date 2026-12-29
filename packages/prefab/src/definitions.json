@@ -709,6 +709,17 @@
         "tent_spider": "dynamic/tent_spider.zip"
       }
     },
+    "siestahut": {
+      "archive": "siesta_canopy.zip",
+      "buildLabel": "遮阳篷",
+      "name": "Siestahut",
+      "idleAnimation": "idle",
+      "skinArchives": {
+        "siestahut_cawnival": "dynamic/siestahut_cawnival.zip",
+        "siestahut_mystical": "dynamic/siestahut_mystical.zip",
+        "siestahut_swamp": "dynamic/siestahut_swamp.zip"
+      }
+    },
     "dragonflyfurnace": {
       "archive": "dragonfly_furnace.zip",
       "buildLabel": "龙鳞火炉",
