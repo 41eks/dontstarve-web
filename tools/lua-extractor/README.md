@@ -97,6 +97,10 @@ A call site also describes its arguments and its callee. `args` holds one type p
   component is not ported: `no TS method rider:IsRiding() [Lua (): boolean] (component rider is not ported)`. If the Lua gives
   only a boolean there, a condition or value drafts the call under its Lua name,
   `reader.components.rider!.IsRiding()`, which compiles once the component is ported and declared on the entity.
+- A read or write of a field of another component that is not ported has the same `note`. A write drafts under its Lua
+  names, `this.inst.components.sheltered!.mounted = false`, when the value has a known type; a function, a DST length and
+  a field with a property setter keep the hole alone. The assignment is one `TODO<void>`, since only a target that TS
+  declares can be code with a hole for its value.
 - `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
