@@ -230,9 +230,7 @@ export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 
 
 /** player_common.lua AddComponent("slipperyfeet"): frozen ponds are its slipperyfeettarget entities. */
 export function AddSlipperyFeet(inst: PlayerInstance): void {
-  addComponent(inst, 'slipperyfeet', SlipperyFeet, {
-    findSlipperyEntities: (position, radius) => inst.TheSim.FindEntities(position, radius, ['slipperyfeettarget']),
-  });
+  addComponent(inst, 'slipperyfeet', SlipperyFeet);
 }
 
 /** playeractionpicker.lua ACTION_FILTER_PRIORITIES.heavylifting */

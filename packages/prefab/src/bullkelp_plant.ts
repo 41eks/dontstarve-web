@@ -23,6 +23,7 @@ import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
 import type { TurfMap } from './turfMap';
+import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 
 interface BullkelpWorld extends PlantPrefabWorld {
   map: Pick<TurfMap, 'isOceanAtPoint' | 'isVisualGroundAtPoint'>;
@@ -78,20 +79,18 @@ const makeemptyfn: MakeEmptyFn = inst => {
   inst.underwater.sprite.setFrame(frame);
 };
 
+/** TheWorld as a picker: it has no inventory, so the product stays at the plant. */
+const TheWorld: PickActor = { hasTag: () => false, components: {} };
+
 const CheckBeached: CheckBeachedSignature = inst => {
   inst._checkgroundtask = undefined;
   const position = inst.getPosition();
   if (!inst.world.map.isVisualGroundAtPoint(position)) {
     return;
   }
-  // Pick(TheWorld) gives the product to a picker with no inventory, so it drops at the plant.
   const { spawnGroundItem } = inst.world;
-  inst.components.pickable?.Pick({
-    giveItem(itemId, count, sourcePosition) {
-      spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count }, sourcePosition);
-      return true;
-    },
-  });
+  // Lua 48: inst.components.pickable:Pick(TheWorld)
+  inst.components.pickable?.Pick(TheWorld);
   inst.remove();
   // bullkelp_root has no item implementation yet.
   const rootPrefab = CONFIG.beach.rootPrefab;

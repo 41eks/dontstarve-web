@@ -977,6 +977,39 @@ export function MakeInventoryPhysics(inst: PhysicsEntity, mass = 1, rad = 0.5): 
   return phys;
 }
 
+/** standardcomponents.lua MakeProjectilePhysics (Lua 397-409): an item's body that only the ground stops. */
+export function MakeProjectilePhysics(inst: PhysicsEntity, mass = 1, rad = 0.5): PhysicsState {
+  // Lua 400
+  const phys = inst.physics;
+  // Lua 401-407
+  phys.SetMass(mass);
+  phys.SetFriction(0.1);
+  phys.SetDamping(0);
+  phys.SetRestitution(0.5);
+  phys.SetCollisionGroup(COLLISION.ITEMS);
+  phys.SetCollisionMask(COLLISION.GROUND);
+  phys.SetSphere(rad);
+  // Lua 408
+  return phys;
+}
+
+/**
+ * The engine's step of an inst whose motor (Physics:SetMotorVel) drives it forward along its heading, for a projectile
+ * that nothing stops: it has no body in the physics world and moves itself.
+ */
+export function MoveByMotor(inst: PrefabInstance): void {
+  inst.StartUpdatingComponent({
+    OnUpdate: dt => {
+      const speed = inst.physics.GetMotorSpeed();
+      if (speed !== 0) {
+        const heading = (inst.rotation * Math.PI) / 180;
+        const { x, y, z } = inst.position;
+        inst.setPosition(x + Math.cos(heading) * speed * dt, y, z - Math.sin(heading) * speed * dt);
+      }
+    },
+  });
+}
+
 /** standardcomponents.lua MakeFlyingGiantCharacterPhysics: a flying giant collides with world, characters and giants. */
 export function MakeFlyingGiantCharacterPhysics(inst: PhysicsEntity, mass: number, rad: number): PhysicsState {
   const phys = inst.physics;

@@ -186,7 +186,7 @@ alpha = first + second + third
 
 对应 `components/slipperyfeet.lua`、`slipperyfeettarget.lua` 和 `SGwilson.lua` 的 `slip`、`slip_pst`、`slip_fall`、`slip_fall_loop`、`slip_fall_pst`：
 
-- `SlipperyFeet`（`packages/componets/src/slipperyfeet.ts`）每秒用游戏时间调度器的 `ComponentTimer` 查找 12 范围内的 `slipperyfeettarget`；站在其中后进入 `ice_entity` 来源，监听 `newstate`，在带 `running` 且不带 `noslip` 的状态（`walk`、`run`）累积 `速度² / 6 × dt × 冰面速率 × (0.7～1)`，达到 `24`（`WILSON_RUN_SPEED × 4`）推送 `feetslipped`；离开后按加速度衰减。逐帧 `update(dt)` 只在有更新原因时运行。
+- `SlipperyFeet`（`packages/componets/src/slipperyfeet.ts`）先以 `DoTaskInTime(0, OnInit)` 初始化，再每秒用 `SlowUpdateCheck` 任务查找 12 范围内的 `slipperyfeettarget`；站在其中后进入 `ice_entity` 来源，监听 `newstate`，在带 `running` 且不带 `noslip` 的状态（`walk`、`run`）、且未装备带 `noslip` 标签的物品时累积 `速度² / 6 × dt × 冰面速率 × (0.7～1)`，达到 `24`（`WILSON_RUN_SPEED × 4`）推送 `feetslipped`；离开后按加速度衰减。`OnUpdate(dt)` 只在 `_updating` 有更新原因时运行。
 - `feetslipped` 在 `running` 状态进入 `slip`：前进速度 0.6→0.3→0.25→0.2，18 帧后若仍按住方向键进入 `slip_fall`，否则动画结束进入 `slip_pst`。`slip_fall` 在第 11 帧播放受伤音并按 0.64…0.04 衰减，之后经 `slip_fall_loop`（按键或动画结束）到 `slip_fall_pst`。
 - 滑行方向取进入前最后的移动朝向；滑行期间浏览器输入由状态图接管，按住方向键每帧推送 `locomote`，对应 Lua 的 `IsLocalAnalogTriggered`。`Physics:GetMotorSpeed` 取指令速度（`速度 / WORLD_SCALE`），不取受接触摩擦影响的刚体速度。
 - 动画 `player_slip.zip`；声音 `iceslab_slipping`（`sfx` 提取索引 309–316）、`slip_fall_whoop`（332–335）、`slip_fall_thud`（336–340）、`wilson/hurt`（`wilson` 107–109），均经 `fev-events.py` 解析并用 `-m -s` 核对流名，`-i` 导出的 WAV 与源已解码 WAV 字节一致。

@@ -7,6 +7,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
+import type { SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { TILE_SIZE } from './tile';
 
@@ -19,6 +20,8 @@ const HAUNT_COOLDOWN_MEDIUM = 5;
 
 export interface OceanVineWorld {
   getWatchWorldContent?: GetWatchWorldContent;
+  /** SpawnPrefab of what a picker takes. */
+  spawnGroundItem: SpawnGroundItem;
 }
 
 /** oceanvine.lua commonfn. */
@@ -68,6 +71,7 @@ function onloadpostpass(inst: OceanVineInstance): void {
 function commonfn(world: OceanVineWorld): OceanVineInstance {
   // SetBank / SetBuild("oceanvine"), PlayAnimation("idle_fruit", true).
   const inst = new OceanVineInstance(OCEANVINE_ID, new SpriteState({ name: 'idle_fruit', billboard: true }));
+  inst.BindWorld({ spawnGroundItem: world.spawnGroundItem });
   // Lua 270, 276
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.addTag('hangingvine');

@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
 import * as THREE from 'three';
@@ -31,9 +32,13 @@ it('preserves cave fern poses and components across residency, then picks foliag
   const { camerarotation } = bindTestWorld();
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.8);
   camerarotation.set(rotation);
+  const given: string[] = [];
   const ferns = plantManager(caveFernPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: () => undefined,
+    spawnGroundItem: ({ itemId }) => {
+      given.push(itemId);
+      return undefined;
+    },
   });
 
   const fern = await ferns.spawn('cave_fern', new THREE.Vector3(2, 0, 3)).transform.model;
@@ -91,24 +96,9 @@ it('preserves cave fern poses and components across residency, then picks foliag
   }
   expect(ferns.exportRecords().slice(0, 2)).toEqual(records);
 
-  const given: string[] = [];
   expect(plantInstance(fern).components.pickable.quickpick).toBe(true);
-  expect(
-    plantInstance(fern).components.pickable.Pick({
-      giveItem: (id: string) => {
-        given.push(id);
-        return true;
-      },
-    }),
-  ).toBe(true);
-  expect(
-    plantInstance(withered).components.pickable.Pick({
-      giveItem: (id: string) => {
-        given.push(id);
-        return true;
-      },
-    }),
-  ).toBe(true);
+  expect(plantInstance(fern).components.pickable.Pick(testPicker())).toBe(true);
+  expect(plantInstance(withered).components.pickable.Pick(testPicker())).toBe(true);
   expect(given).toEqual(['foliage', 'cutgrass']);
   tickWorld(prefabDisplays(ferns), 1 / 30, new THREE.Quaternion());
   // remove_when_picked: nothing remains to save or render but the restored fern.

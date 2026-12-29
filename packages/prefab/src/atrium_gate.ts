@@ -1,4 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
+import type { SpawnGroundItem } from './groundPrefab';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
@@ -66,6 +67,8 @@ export interface AtriumGateWorld {
   worldEvents?: Pick<WorldEventEmitter, 'emit'>;
   /** SpawnPrefab for the gate's non-networked children, whose displays load their art. */
   spawnPrefab(prefab: AtriumGateChildId, position: ReadonlyVector3): PrefabInstance;
+  /** SpawnPrefab of what a picker takes. */
+  spawnGroundItem: SpawnGroundItem;
 }
 
 interface AtriumGateComponents {
@@ -94,6 +97,7 @@ export class AtriumGateInstance extends PrefabInstance {
   constructor(world: AtriumGateWorld, position: ReadonlyVector3) {
     super(ATRIUM_GATE_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
     this.world = world;
+    this.BindWorld({ spawnGroundItem: world.spawnGroundItem });
     this.setPosition(position.x, 0, position.z);
     this.sprite.playOnce('idle');
     this.sprite.hideLayer('KEY');

@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
@@ -136,7 +137,7 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     const cycles = pickable.cycles_left;
     expect(cycles).toBeGreaterThanOrEqual(5);
     expect(cycles).toBeLessThanOrEqual(7);
-    const doer = { giveItem: (item: string, count: number) => s.inventory.add(item, count) };
+    const doer = testPicker(s.inventory);
     expect(pickable.Pick(doer)).toBe(true);
     expect(s.inventory.count('cutreeds')).toBe(1);
     expect(pickable.cycles_left).toBe(cycles);
@@ -268,7 +269,7 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     s.advance(MONKEYTAIL_REGROW_TIME);
     const cycles = pickable.cycles_left;
     for (let i = 0; i < cycles!; i++) {
-      expect(pickable.Pick({ giveItem: (id: string, count: number) => s.inventory.add(id, count) })).toBe(true);
+      expect(pickable.Pick(testPicker(s.inventory))).toBe(true);
       if (i < cycles! - 1) {
         s.advance(MONKEYTAIL_REGROW_TIME);
       }

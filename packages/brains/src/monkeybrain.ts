@@ -119,12 +119,10 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: MonkeyInstance) => {
     if (p?.caninteractwith && p.canbepicked && (item.prefab === 'worm' || ItemIsInList(p.product, ValidFoodsToPick))) {
       return new BufferedAction(
         'PICK',
-        () =>
-          p.Pick({
-            picker: inst,
-            giveItem: (itemId, count) => inventory.GiveItem(inst.spawnItem({ itemId, count })),
-            giveEntity: entity => inventory.GiveItem(entity),
-          }),
+        () => {
+          p.Pick(inst);
+          return true;
+        },
         () => item.isValid() && p.canbepicked,
         { target: item, doer: inst },
       );

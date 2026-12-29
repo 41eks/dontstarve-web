@@ -10,7 +10,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
-import type { PlantPrefabWorld } from './worldContext';
+import { plantWorldServices, type PlantPrefabWorld } from './worldContext';
 
 export const CARROT_PLANTED_ID = CONFIG.prefab;
 export const CARROT_PLANTED_ARCHIVE = CONFIG.archive;
@@ -40,6 +40,7 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
     CARROT_PLANTED_ID,
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true, held: true }),
   );
+  inst.BindWorld(plantWorldServices(world));
   inst.AddSoundEmitter();
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);

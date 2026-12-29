@@ -6,6 +6,7 @@ import { Projectile, type ProjectileOwner, type ProjectileTarget } from '../../c
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
+import { MakeProjectilePhysics, MoveByMotor } from './standardcomponents';
 import type { WorldFx } from './world_fx';
 
 export const SPIDER_WEB_SPIT_ID = 'spider_web_spit' as const;
@@ -58,21 +59,19 @@ function AcidInfused_OnHit(
 function AcidInfused_OnMiss(
   inst: SpiderWebSpitInstance,
   attacker: CombatActor | undefined,
-  target: ProjectileTarget,
+  target: ProjectileTarget | undefined,
   world: SpiderWebSpitWorld,
 ): void {
   void [attacker, target];
   AcidInfused_Explode(inst, inst, world);
 }
 
-/**
- * Lua 38-74. The projectile component flies its own point and the inst's transform and visibility follow it each
- * frame, as Physics moves the source entity.
- */
+/** Lua 38-74 */
 function fn(prefab: SpiderWebSpitId): SpiderWebSpitInstance {
   const inst = new SpiderWebSpitInstance(prefab, new SpriteState({ name: ART.anim, billboard: true }));
   inst.AddSoundEmitter();
-  // Not ported (Lua 46): MakeProjectilePhysics; the projectile component moves the spit, and nothing collides with it.
+  MakeProjectilePhysics(inst);
+  MoveByMotor(inst);
   inst.sprite.setFacingRotation(inst.rotation, ART.facings);
   // SetBank / SetBuild("spider_spit") are the definition's assets; PlayAnimation("idle").
   inst.sprite.start(ART.anim);
@@ -88,20 +87,6 @@ function fn(prefab: SpiderWebSpitId): SpiderWebSpitInstance {
   projectile.SetOnMissFn(() => inst.remove());
   projectile.SetOnThrownFn(OnThrown);
 
-  inst.StartUpdatingComponent({
-    OnUpdate: dt => {
-      if (inst.isRemoved || !projectile.IsThrown()) {
-        return;
-      }
-      projectile.Update(dt);
-      if (inst.isRemoved) {
-        return;
-      }
-      inst.copyPosition(projectile.position);
-      inst.sprite.setVisible(projectile.visible);
-    },
-  });
-  inst.onRemove(() => projectile.Stop());
   return inst;
 }
 
@@ -140,8 +125,8 @@ export const spiderWebSpitRegistration = {
 
 /**
  * weapon.lua LaunchProjectile (Lua 129-145) for the spitter's weapon: SpawnPrefab(self.projectile) at the attacker,
- * projectile:Throw(weapon, target, attacker), which in Lua turns the spit to face the target (RotateToTarget's
- * FacePoint), then DelayVisibility(weapon.projectiledelay). `spawn` is the world's SpawnPrefab.
+ * projectile:Throw(weapon, target, attacker), then DelayVisibility(weapon.projectiledelay). `spawn` is the world's
+ * SpawnPrefab.
  */
 export function LaunchSpiderWebSpit(
   spawn: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined,
@@ -149,18 +134,15 @@ export function LaunchSpiderWebSpit(
   owner: ProjectileOwner & { readonly projectiledelay?: number },
   target: ProjectileTarget,
   attacker: CombatActor,
-): Projectile<SpiderWebSpitInstance> {
-  const { x, z } = attacker.getPosition();
-  const inst = spawn(prefab, new THREE.Vector3(x, 0, z));
+): SpiderWebSpitInstance {
+  const inst = spawn(prefab, attacker.getPosition().clone());
   if (!(inst instanceof SpiderWebSpitInstance)) {
     throw new Error(`Unable to spawn ${prefab}`);
   }
   const projectile = inst.components.projectile;
-  projectile.position.set(x, 0, z);
   projectile.Throw(owner, target, attacker);
-  inst.FacePoint(target.getPosition());
   if (owner.projectiledelay !== undefined) {
     projectile.DelayVisibility(owner.projectiledelay);
   }
-  return projectile;
+  return inst;
 }

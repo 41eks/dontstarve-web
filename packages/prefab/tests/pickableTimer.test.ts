@@ -1,8 +1,10 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { expect, it, vi } from 'vitest';
 import { ComponentTimer } from '../src/components/timer';
 import { Pickable } from '../src/components/pickable';
 import { createSignal, type GetWatchWorldContent } from '../../signals/src';
+import { testItem } from '../../../tests/fixtures/testInventory';
 import { addComponent } from '../src/components';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -38,12 +40,19 @@ it('publishes timer snapshots only at transitions and executes chained tasks at 
 
 it('preserves paused regrowth through restoration and applies spring growth only on scheduling/resume', () => {
   const season = createSignal<{ season: 'spring' | 'autumn'; progress: number }>({ season: 'autumn', progress: 0 });
-  const world = { getWatchWorldContent: (() => season) as unknown as GetWatchWorldContent };
+  const order: string[] = [];
+  const loot = testItem({ itemId: 'cutgrass', count: 1 });
+  const world = {
+    getWatchWorldContent: (() => season) as unknown as GetWatchWorldContent,
+    spawnGroundItem: () => {
+      order.push('product');
+      return loot;
+    },
+  };
   const { instance, display } = createEmptyEntity('grass');
   instance.addTag('plant');
   instance.addTag('renewable');
-  const onRegen = vi.fn(),
-    order: string[] = [];
+  const onRegen = vi.fn();
   instance.BindWorld(world);
   const pickable = addComponent(instance, 'pickable', Pickable);
   pickable.SetUp('cutgrass', 1440);
@@ -52,16 +61,9 @@ it('preserves paused regrowth through restoration and applies spring growth only
     expect(pickable.canbepicked).toBe(true);
     order.push('prefab');
   };
-  const loot = {};
-  const picker = {
-    loot,
-    giveItem: () => {
-      order.push('product');
-      return true;
-    },
-  };
+  const picker = testPicker();
   const onPicked = (_inst: unknown, data: unknown) => {
-    expect(data).toEqual({ picker: undefined, loot, plant: instance });
+    expect(data).toEqual({ picker, loot, plant: instance });
     expect(pickable.canbepicked).toBe(false);
     order.push('event');
   };

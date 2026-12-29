@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -92,7 +93,7 @@ function setup() {
     registry,
     save,
     advance,
-    picker: { giveItem: (id: string, count: number) => inventory.add(id, count) },
+    picker: testPicker(inventory),
     dispose: () => {
       registry.dispose();
       inventory.dispose();

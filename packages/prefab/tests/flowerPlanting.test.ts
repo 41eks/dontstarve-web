@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { Sanity } from '../../componets/src/sanity';
@@ -76,7 +77,14 @@ function setup(random = () => 0.5) {
   const fire = FireFxHost.create('/dst/data/anim'),
     displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(flowerPrefabs({ fire, random, worldEvents: world.worldEvents, spawnGroundItem: vi.fn() }));
+  prefabs.register(
+    flowerPrefabs({
+      fire,
+      random,
+      worldEvents: world.worldEvents,
+      spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
+    }),
+  );
   const flowers = {
     /** SpawnSaveRecord for a saved flower. */
     spawnFromSave: (id: string, animation: FlowerAnimation, position: THREE.Vector3, planted = false) =>
@@ -278,24 +286,14 @@ it('applies rose thorns through combat and respects equipped bramble protection 
     torch.addTag('bramble_resistant');
     const rose = await s.flowers.spawnFromSave('rose:pick', 'rose', new THREE.Vector3());
     const component = prefabInstance(rose)!.components.pickable;
-    expect(component!.Pick({ picker, giveItem: () => false })).toBe(false);
-    expect(health.currenthealth).toBe(150);
-    expect(sanity).not.toHaveBeenCalled();
-    expect(
-      component!.Pick({ picker, giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count) }),
-    ).toBe(true);
+    expect(component!.Pick(picker)).toBe(true);
     expect(health.currenthealth).toBe(149);
     expect(pushEvent).toHaveBeenCalledExactlyOnceWith('thorns');
     expect(sanity).toHaveBeenCalledExactlyOnceWith(5);
     expect(s.inventory.EquipFromInventory(torch)).toBe(true);
     const protectedRose = await s.flowers.spawnFromSave('rose:protected', 'rose', new THREE.Vector3(8, 0, 0));
     picker.addTag('plantkin');
-    expect(
-      prefabInstance(protectedRose)!.components.pickable!.Pick({
-        picker,
-        giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count),
-      }),
-    ).toBe(true);
+    expect(prefabInstance(protectedRose)!.components.pickable!.Pick(picker)).toBe(true);
     expect(health.currenthealth).toBe(149);
     expect(pushEvent).toHaveBeenCalledOnce();
     expect(sanity).toHaveBeenCalledOnce();
@@ -330,11 +328,7 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
   ground.entities.bindPerishWorld(world);
   try {
     const flower = await s.flowers.spawnFromSave('flower:petals', 'f1', new THREE.Vector3());
-    expect(
-      prefabInstance(flower)!.components.pickable!.Pick({
-        giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count),
-      }),
-    ).toBe(true);
+    expect(prefabInstance(flower)!.components.pickable!.Pick(testPicker(s.inventory))).toBe(true);
     expect((await executeDebugCommand('c_give("petals")', s.inventory)).ok).toBe(true);
     const entity = s.inventory.getEntity(inventorySlotAddress(0))!,
       perishable = entity.components.perishable;
@@ -509,7 +503,7 @@ it('uses the live instance in source callbacks and declares type changes without
     worldEvents.on('plantkilled', () => events.push('plantkilled'));
     flower.ListenForEvent('picked', () => events.push('picked'));
     flower.onRemove(() => events.push('removed'));
-    expect(pickable.Pick({ picker, giveItem: () => true })).toBe(true);
+    expect(pickable.Pick(picker)).toBe(true);
     expect(attack).toHaveBeenCalledExactlyOnceWith(flower, 1);
     expect(sanity).toHaveBeenCalledExactlyOnceWith(5);
     expect(thorns).toHaveBeenCalledExactlyOnceWith('thorns');

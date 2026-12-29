@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -25,7 +26,8 @@ async function createPlacement() {
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
-  const dropLoot = vi.fn();
+  const dropLoot = vi.fn(),
+    spawnGroundItem = vi.fn(() => undefined);
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
@@ -33,9 +35,10 @@ async function createPlacement() {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     dropLoot,
+    spawnGroundItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
-  return { placement, dropLoot };
+  return { placement, dropLoot, spawnGroundItem };
 }
 
 /** The held block the table's own AnimState declares for its sprite: OverrideSymbol("cutstone01", swapfile, symbol). */
@@ -59,7 +62,7 @@ it('accepts one marble or cutstone, hands it back on PICK and restores it from a
     return handle;
   });
   const itemSound = 'dontstarve/common/together/moonbase/moonstaff_place';
-  const { placement } = await createPlacement();
+  const { placement, spawnGroundItem } = await createPlacement();
   try {
     placement.spawn(SCULPTING_TABLE_ID);
     const [{ model }] = workTargets('HAMMER');
@@ -131,13 +134,13 @@ it('accepts one marble or cutstone, hands it back on PICK and restores it from a
     expect(heldBlock(model)).toEqual([{ archive: 'marble.zip', symbol: smallHash('marble01') }]);
 
     // pickable.lua Pick: the product goes to the picker, then the block disappears and the slot reopens.
-    expect(pickable!.Pick({ giveItem: () => false })).toBe(false);
-    expect(play).toHaveBeenCalledTimes(2);
-    const doer = { giveItem: vi.fn(() => true) };
+    const doer = testPicker();
     expect(pickable!.Pick(doer)).toBe(true);
     expect(play).toHaveBeenCalledTimes(3);
     expect(play).toHaveBeenLastCalledWith(itemSound, model.position);
-    expect(doer.giveItem).toHaveBeenCalledWith('marble', 1, expect.anything());
+    expect(spawnGroundItem.mock.calls).toEqual([
+      [expect.objectContaining({ itemId: 'marble', count: 1 }), model.position],
+    ]);
     expect(heldBlock(model)).toBeUndefined();
     expect(prefabInstance(model)!.listTags()).not.toContain('pickable');
     expect(pickable!.Pick(doer)).toBe(false);

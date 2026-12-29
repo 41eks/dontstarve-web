@@ -16,7 +16,6 @@ import {
   type ComponentActionTarget,
   type ToolAction,
 } from './componentactions.ts';
-import { preparePickReceiver } from './pick.ts';
 import { canPickUp, performPickupAction, refusesHeavyLifting, type PickupDoer } from './pickup.ts';
 import { performRummageAction } from './rummage.ts';
 import { performCookAction } from './cook.ts';
@@ -109,7 +108,7 @@ function toolWork(action: ToolAction): ActionFns {
   };
 }
 
-/** stewer.lua / pickable.lua: a spawned product goes to the doer's inventory, dropped at the doer when full. */
+/** stewer.lua: a spawned product goes to the doer's inventory, dropped at the doer when full. */
 function productReceiver(act: PlayerAction): StewerHarvester {
   const inventory = playerDoer(act).components.inventory;
   return {
@@ -546,20 +545,14 @@ export const ACTION_FNS = {
   DIG: toolWork('DIG'),
   NET: toolWork('NET'),
   PICK: {
-    // pickable:Pick(act.doer) spawns the product for the picker.
+    // Lua 1934-1946. Not ported: pickable:IsStuck, which only atrium_gate sets, and searchable.
     fn: act => {
       const pickable = components(act).pickable;
       if (!pickable) {
         return false;
       }
-      const receiver = pickable.product
-        ? preparePickReceiver(playerDoer(act), pickable.product, pickable.numtoharvest ?? 1, pickable.productEntity)
-        : { picker: playerDoer(act), giveItem: () => false, dispose: () => {} };
-      try {
-        return pickable.Pick(receiver);
-      } finally {
-        receiver.dispose();
-      }
+      pickable.Pick(playerDoer(act));
+      return true;
     },
     validfn: canPick,
   },

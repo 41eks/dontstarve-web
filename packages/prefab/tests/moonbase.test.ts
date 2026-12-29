@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
@@ -279,7 +280,8 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
       { archive: 'dynamic/starstaff_crystal.zip', symbol: smallHash('yellowstaff') },
       { archive: 'staffs.zip', symbol: smallHash('yellowstaff') },
     ]);
-    expect(components(model).pickable!.productEntity).toBe(staff);
+    // ChangeProduct(nil): OnStaffTaken hands over the held inst itself.
+    expect(components(model).pickable!.product).toBeUndefined();
     expect(trader!.isEnabled).toBe(false);
     expect(trader!.AcceptGift(staff, take)).toBe(false);
     expect(play).toHaveBeenLastCalledWith('dontstarve/common/together/moonbase/moonstaff_place', model.position);
@@ -300,13 +302,9 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
     expect(held.entityParent).toBe(prefabInstance(restored));
     expect(held.inlimbo).toBe(true);
     const pickable = components(restored).pickable;
-    expect(pickable!.Pick({ giveItem: () => true, giveEntity: () => false })).toBe(false);
-    expect(getMoonbaseState(restored).staff.peek()).toBe(held);
-    const giveEntity = vi.fn(() => true);
-    expect(pickable!.Pick({ giveItem: vi.fn(), giveEntity })).toBe(true);
-    expect(giveEntity).toHaveBeenCalledWith(held, restored.position);
+    expect(pickable!.Pick(testPicker())).toBe(true);
     expect(getMoonbaseState(restored).staff.peek()).toBeUndefined();
-    // RemoveChild and ReturnToScene: a picker that does not hold it leaves it in the world.
+    // RemoveChild and ReturnToScene: a picker without an inventory leaves it in the world.
     expect(held.entityParent).toBeUndefined();
     expect(held.inlimbo).toBe(false);
     expect(held.snapshot()).toEqual(staff.snapshot());
@@ -419,9 +417,9 @@ it('charges through three source stages, restores the remaining timers and morph
     scheduler.advance(0.1);
     const star = restored.placement.renderEntities.find(entry => entry.object.name === 'staffcoldlightfx')!;
     expect(lookupPrefabInstance(star.object)!.light.peek()).toMatchObject({ intensity: expect.any(Number) });
-    const giveEntity = vi.fn(() => true);
-    expect(components(restored.model).pickable!.Pick({ giveItem: vi.fn(), giveEntity })).toBe(true);
-    expect(giveEntity).toHaveBeenCalledWith(opal, restored.model.position);
+    const inventory = createInventoryStore([]);
+    expect(components(restored.model).pickable!.Pick(testPicker(inventory))).toBe(true);
+    expect(inventory.getEntity(inventorySlotAddress(0))).toBe(opal);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(restored.placement.renderEntities.some(entry => entry.object.name === 'staffcoldlightfx')).toBe(false);
     opal.destroy();
@@ -444,7 +442,7 @@ it('cancels charge on early retrieval or moonset, then starts fresh and releases
   scheduler.advance(1);
   expect(state.charge.peek()).toBe('charging_1');
   scheduler.advance(5);
-  expect(pickable!.Pick({ giveItem: () => true, giveEntity: () => true })).toBe(true);
+  expect(pickable!.Pick(testPicker())).toBe(true);
   expect(state.timers.mooncharge.value.status).toBe('stopped');
   expect(state.charge.peek()).toBe('idle');
   expect((prefabInstance(model) as MoonbaseInstance).components.moonbeastspawner.started).toBe(false);

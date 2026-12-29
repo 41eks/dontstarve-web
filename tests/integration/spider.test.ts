@@ -535,7 +535,7 @@ it('flies the spitter spit, which hits through the holder combat, and the acid s
         throw new Error(`Expected a ${prefab}`);
       }
       // DelayVisibility(projectiledelay) hides it as it leaves the spitter.
-      expect(inst.components.projectile.visible).toBe(false);
+      expect(inst.IsVisible()).toBe(false);
       let ticks = 0;
       while (!inst.isRemoved && ticks < 30) {
         context.world.update(1 / 30);

@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -134,7 +135,7 @@ it('removes the plant after it is picked', () => {
   const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'pick-carrot', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.Pick(testPicker())).toBe(true);
     expect(inst.isRemoved).toBe(true);
   } finally {
     dispose();

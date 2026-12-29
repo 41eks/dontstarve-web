@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { Vector3 } from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -50,7 +51,7 @@ it('registers grass callbacks without a manager or display, including winter pau
     grass = s.spawn(grassPrefabs(s.world).grass);
   const pickable = grass.components.pickable;
   try {
-    expect(pickable.Pick({ giveItem: () => true })).toBe(true);
+    expect(pickable.Pick(testPicker())).toBe(true);
     expect(grass.sprite.currentAnimation).toBe('picking');
     s.season.set({ season: 'winter', progress: 0 });
     scheduler.advance(GRASS_REGROW_TIME);
@@ -69,7 +70,7 @@ it('registers grass callbacks without a manager or display, including winter pau
     const workable = grass.components.workable!;
     expect(workable.WorkedBy(testPlayer())).toBe(true);
     expect(grass.isRemoved).toBe(true);
-    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['dug_grass']);
+    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['cutgrass', 'dug_grass']);
     scheduler.advance(GRASS_REGROW_TIME * 2);
     expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
     expect(s.fetch).not.toHaveBeenCalled();

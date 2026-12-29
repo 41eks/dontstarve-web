@@ -109,7 +109,6 @@ export class MonkeyInstance extends PrefabInstance {
   _curioustask?: EntityTask;
   _canlootcheststask?: EntityTask;
   canlootchests?: boolean;
-  spawnItem!: MonkeyWorld['spawnItem'];
   harassplayer?: PrefabInstance;
   _harassovertask?: EntityTask;
   stopHarass?: () => void;
@@ -425,7 +424,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
-  inst.spawnItem = world.spawnItem;
   inst.acidRain = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(
     inst,

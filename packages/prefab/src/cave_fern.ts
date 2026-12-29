@@ -5,7 +5,7 @@ import { SpriteState } from '@dontstarve-web/display';
 import { Pickable } from './components/pickable';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn } from './standardcomponents';
-import type { PlantPrefabWorld } from './worldContext';
+import { plantWorldServices, type PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
 import type { EntityPersistData } from './saveRecord';
@@ -60,6 +60,7 @@ function onload(inst: CaveFernInstance, data: EntityPersistData): void {
 function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
   const animname = CAVE_FERN_ANIMATIONS[Math.floor(Math.random() * CAVE_FERN_ANIMATIONS.length)];
   const inst = new CaveFernInstance(prefab, new SpriteState({ name: animname, billboard: true }));
+  inst.BindWorld(plantWorldServices(world));
   inst.animname = animname;
   inst.AnimState.PlayAnimation(inst.animname);
 

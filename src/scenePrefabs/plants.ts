@@ -67,10 +67,11 @@ export function registerFlowers(
 
 export function registerBulbPlants(
   target: ScenePrefabTarget,
-  { dstLighting }: ScenePrefabInputs<'worldState' | 'dstLighting'>,
+  { dstLighting, groundItems }: ScenePrefabInputs<'worldState' | 'dstLighting' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, bulbPlantRegistration, {
     getLightLevel: model => dstLighting.sampleLightLevel(model.position, model),
+    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 

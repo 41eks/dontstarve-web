@@ -153,7 +153,7 @@ const steps = [
   step('plants', 'registerMoonTrees'),
   step('buildings', 'registerPigKings'),
   family('bernie', 'bernieRegistration', 'bernieWorld'),
-  family('statueglommer', 'statueGlommerRegistration'),
+  family('statueglommer', 'statueGlommerRegistration', '{ spawnGroundItem: services.groundItems.spawnGroundItem }'),
   step('terrain', 'registerMoonFissures'),
   step('terrain', 'registerMoonAltars'),
   step('terrain', 'registerWatertreePillars'),
@@ -164,7 +164,11 @@ const steps = [
     'bullkelpPlantRegistration',
     '{ fire: services.prefabFire, getWatchWorldContent: services.worldState.getWatchWorldContent, map: services.turfMap, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
-  family('oceanvine', 'oceanVineRegistration', '{ getWatchWorldContent: services.worldState.getWatchWorldContent }'),
+  family(
+    'oceanvine',
+    'oceanVineRegistration',
+    '{ getWatchWorldContent: services.worldState.getWatchWorldContent, spawnGroundItem: services.groundItems.spawnGroundItem }',
+  ),
   family(
     'reeds',
     'reedsRegistration',

@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +49,12 @@ function setup() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(bulbPlantPrefabs({ getLightLevel }));
+  prefabs.register(
+    bulbPlantPrefabs({
+      getLightLevel,
+      spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
+    }),
+  );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(1, 0, 2));
   registry.registerPrefabs(PREFAB_DEFINITIONS.bulbPlants);
   const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
@@ -185,13 +191,9 @@ describe('flower_cave harvesting and regrowth', () => {
         { pickable } = plant.components;
       scheduler.advance(5);
       expect([plant.hasTag('plant'), plant.hasTag('pickable')]).toEqual([true, true]);
-      const full = vi.fn(() => false);
-      expect(pickable.Pick({ giveItem: full })).toBe(false);
-      expect(full).toHaveBeenCalledWith('lightbulb', 2, plant.position);
       expect(plant.light.peek()).toBeDefined();
-
-      const give = vi.fn(() => true);
-      expect(pickable.Pick({ giveItem: give })).toBe(true);
+      expect(pickable.Pick(testPicker(s.inventory))).toBe(true);
+      expect(s.inventory.count('lightbulb')).toBe(2);
       expect(plant.hasTag('pickable')).toBe(false);
       expect(plant.light.peek()).toBeUndefined();
       expect(s.clip(plant)).toMatchObject({ name: 'picked' });
@@ -240,7 +242,7 @@ describe('flower_cave spawning, art and saving', () => {
       scheduler.advance(10);
       expect([single, double, triple].map(plant => plant.light.peek()?.radius)).toEqual([9, 13.5, 13.5]);
 
-      expect(lit.components.pickable.Pick({ giveItem: () => true })).toBe(true);
+      expect(lit.components.pickable.Pick(testPicker())).toBe(true);
       let json = '';
       expect(
         (

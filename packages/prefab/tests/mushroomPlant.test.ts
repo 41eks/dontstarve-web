@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { prepareSpritePick } from '../../animation/src/spriteRaycast';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -66,9 +67,6 @@ function setup() {
     },
   };
 }
-const picker = (inventory: ReturnType<typeof createInventoryStore>) => ({
-  giveItem: (id: string, count: number) => inventory.add(id, count),
-});
 
 it('opens at night, is picked for a blue_cap, regrows after rainy periods and keeps its rain count in saves', async () => {
   const s = setup();
@@ -78,11 +76,11 @@ it('opens at night, is picked for a blue_cap, regrows after rainy periods and ke
     );
     const pickable = plantInstance(model).components.pickable;
     // Daytime: still in the ground, so it cannot be picked.
-    expect(pickable.Pick(picker(s.inventory))).toBe(false);
+    expect(pickable.Pick(testPicker(s.inventory))).toBe(false);
     s.world.cycle.set('night');
     await settle();
     s.advance(10);
-    expect(pickable.Pick(picker(s.inventory))).toBe(true);
+    expect(pickable.Pick(testPicker(s.inventory))).toBe(true);
     expect(s.inventory.count('blue_cap')).toBe(1);
 
     // Dry periods do not count; rainy ones do, and the saved record keeps the remaining count.
@@ -149,13 +147,13 @@ it('opens red mushrooms by day and green mushrooms at dusk, each yielding its ow
       s.mushrooms.spawn('green_mushroom', new THREE.Vector3(2, 0, 1), undefined).transform.model,
     );
     // Day: red is already open at construction; green waits in the ground.
-    expect(plantInstance(green).components.pickable.Pick(picker(s.inventory))).toBe(false);
-    expect(plantInstance(red).components.pickable.Pick(picker(s.inventory))).toBe(true);
+    expect(plantInstance(green).components.pickable.Pick(testPicker(s.inventory))).toBe(false);
+    expect(plantInstance(red).components.pickable.Pick(testPicker(s.inventory))).toBe(true);
     expect(s.inventory.count('red_cap')).toBe(1);
     s.world.cycle.set('dusk');
     await settle();
     s.advance(10);
-    expect(plantInstance(green).components.pickable.Pick(picker(s.inventory))).toBe(true);
+    expect(plantInstance(green).components.pickable.Pick(testPicker(s.inventory))).toBe(true);
     expect(s.inventory.count('green_cap')).toBe(1);
     expect(
       s.mushrooms

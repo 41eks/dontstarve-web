@@ -1,3 +1,4 @@
+import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -532,9 +533,11 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
         const pickable = {
           caninteractwith: true,
           canbepicked: true,
-          Pick({ giveItem }: { giveItem(itemId: string, count: number): void }) {
+          Pick(picker: PickActor) {
             pickable.canbepicked = false;
-            giveItem('rock_avocado_fruit', 3);
+            picker.components.inventory!.GiveItem(
+              context.bag.entities.create({ itemId: 'rock_avocado_fruit', count: 3 }),
+            );
             return true;
           },
         };

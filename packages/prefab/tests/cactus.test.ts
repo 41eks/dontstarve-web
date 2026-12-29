@@ -39,7 +39,7 @@ async function setup() {
   const world = bindTestWorld();
   const inventory = createPickupInventory();
   const cacti = plantManager(cactusPrefabs, new THREE.Scene(), {
-    spawnGroundItem: () => undefined,
+    spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
     spawnItem: state => {
       const entity = inventory.entities.create(state);
       inventory.configureItem(entity);
@@ -54,7 +54,7 @@ async function setup() {
   for (const name of ['attacked', 'thorns']) {
     picker.ListenForEvent(name, () => events.push(name));
   }
-  const pick = (model: THREE.Group) => plantInstance(model).components.pickable.Pick({ picker, giveItem: () => true });
+  const pick = (model: THREE.Group) => plantInstance(model).components.pickable.Pick(picker);
   return {
     scheduler,
     world,
@@ -90,6 +90,7 @@ it('pricks the picker through worn armor, empties and regrows, giving a flower o
     expect(hat.components.armor!.condition.value).toBeCloseTo(ARMOR_DREADSTONEHAT - CACTUS_DAMAGE * 0.9);
     expect(test.events).toEqual(['attacked', 'thorns']);
     expect(physics()).toBe(false);
+    expect(test.inventory.count('cactus_meat')).toBe(1);
     expect(test.inventory.count('cactus_flower')).toBe(0);
 
     tickWorld(prefabDisplays(test.cacti), CACTUS_REGROW_TIME - 1, new THREE.Quaternion());
@@ -115,7 +116,7 @@ it('spares bramble_resistant pickers and restores a picked cactus empty', async 
     const torch = test.inventory.getEntity(inventorySlotAddress(0))!;
     torch.addTag('bramble_resistant');
     expect(test.inventory.EquipFromInventory(torch)).toBe(true);
-    expect(plantInstance(oasis).components.pickable.Pick({ picker: test.picker, giveItem: () => true })).toBe(true);
+    expect(plantInstance(oasis).components.pickable.Pick(test.picker)).toBe(true);
     expect(attacked).not.toHaveBeenCalled();
     const [{ prefabId, record }] = test.cacti.exportRecords();
     expect(prefabId).toBe('oasis_cactus');

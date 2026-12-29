@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -144,7 +145,7 @@ it('picks into picking and regrows into the looping idle', () => {
     const inst = spawn({ id: 'pick-reeds', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
     // onpickedfn: the pickup sound, then picking -> pushed picked (which settles on the empty reed).
-    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.Pick(testPicker())).toBe(true);
     expect(inst.components.pickable.canbepicked).toBe(false);
     expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
     // onregenfn: grow -> pushed looping idle, once the regrow deadline fires.

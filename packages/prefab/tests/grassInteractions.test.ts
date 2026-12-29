@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
@@ -143,9 +144,7 @@ it('digs mature/picked grass through workable, preserves dug-item commands and r
     expect(restored.inventory.GetEquippedItem('hand')?.components.finiteuses.remaining).toBe(24.75);
 
     const picked = await s.grass.spawn('grass', new THREE.Vector3(80, 0, 6)).transform.model;
-    plantInstance(picked).components.pickable.Pick({
-      giveItem: (item: string, count: number) => s.inventory.add(item, count),
-    });
+    plantInstance(picked).components.pickable.Pick(testPicker(s.inventory));
     const pickedTarget = workTargets('DIG')[0];
     shovel.components.finiteuses.remaining = 0.25;
     expect(performToolWork('DIG', pickedTarget.entity!, s.worker, shovel)).toBe(true);
@@ -168,7 +167,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     const model = await s.grass.spawn('grass', new THREE.Vector3(3, 0, 6)).transform.model;
     const state = plantInstance(model),
       burnable = plantInstance(model).components.burnable;
-    plantInstance(model).components.pickable.Pick({ giveItem: () => true });
+    plantInstance(model).components.pickable.Pick(testPicker(s.inventory));
     burnable.Ignite();
     const timer = burnable.timer.value;
     expect(burnable.IsBurning()).toBe(true);
