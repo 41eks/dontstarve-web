@@ -200,14 +200,19 @@ export function solveFlow(
 
   /**
    * What a slot holds at the given versions (all without): a declaration, else the runtime samples and the facts
-   * `lookup(target, kind)` gives, or what its uses require where those give no type.
+   * `lookup(target, kind)` gives, or what its uses require where those give no type; `isHeld` leaves out a table its
+   * uses describe (readHeld in visitor.mjs).
    */
-  function slotOf(lookup, kind, id, key, versions, stage) {
+  function slotOf(lookup, kind, id, key, versions, stage, isHeld = false) {
     const fn = byId.get(id);
     if (!fn) {
       return undefined;
     }
-    const require = target => constraintOf(lookup(target, 'constraint'));
+    const narrowed = types => {
+      const required = constraintOf(types);
+      return isHeld && required?.shape ? undefined : required;
+    };
+    const require = target => narrowed(lookup(target, 'constraint'));
     if (kind === 'param') {
       const assigned = (versions ?? [0, ...allVersions(id, `#${key}`)]).filter(version => version > 0);
       // Each assignment holds what its values give, else what the uses of that version require.
@@ -237,7 +242,7 @@ export function solveFlow(
       const evidence = targets
         .map(target => lookup(target, 'candidate'))
         .reduce(union, recorded(merged.get(id)?.locals.get(key)));
-      return orUsage(evidence, agree(targets.flatMap(target => lookup(target, 'constraint'))), stage);
+      return orUsage(evidence, narrowed(targets.flatMap(target => lookup(target, 'constraint'))), stage);
     }
     const declared = fn.declaredReturns?.[key];
     if (declared) {
@@ -256,36 +261,40 @@ export function solveFlow(
    * its constraint facts. `stage`: 0 a slot without evidence is pending, 1 a parameter or local reads its usage type,
    * 2 unknown.
    */
-  const contextOf = (lookup, stage, producer, onPending) => ({
-    settled: stage === 2,
-    narrowable,
-    constraint: target => constraintOf(lookup(target, 'constraint'), target),
+  const contextOf = (lookup, stage, producer, onPending) => {
     // A slot still pending (slotOf) makes the walk wait for the next stage, as a slot without evidence does.
-    read: (kind, id, key, versions) => {
-      const type = slotOf(lookup, kind, id, key, versions, stage);
+    const reader = isHeld => (kind, id, key, versions) => {
+      const type = slotOf(lookup, kind, id, key, versions, stage, isHeld);
       if (type === undefined) {
         onPending?.();
       }
       return type;
-    },
-    field: key => lookup(`f|${key}`, 'candidate'),
-    // What a field holds by its writes other than the one at `node` of the walking function.
-    otherWrites: (key, node) => {
-      lookup(`f|${key}`, 'candidate');
-      return store
-        .factsAbout(`f|${key}`)
-        .filter(fact => fact.producer !== producer || fact.node !== node)
-        .map(fact => fact.type)
-        .reduce(union, undefined);
-    },
-    isList: key => lists.has(key),
-    paramCount: id => byId.get(id)?.params.length ?? 0,
-    method: (file, name) => methods.get(`${file}:${name}`) ?? undefined,
-    functionAt: key => byLine.get(key) ?? undefined,
-    globalResult,
-    componentResult,
-    constantType,
-  });
+    };
+    return {
+      settled: stage === 2,
+      narrowable,
+      constraint: target => constraintOf(lookup(target, 'constraint'), target),
+      read: reader(false),
+      readHeld: reader(true),
+      field: key => lookup(`f|${key}`, 'candidate'),
+      // What a field holds by its writes other than the one at `node` of the walking function.
+      otherWrites: (key, node) => {
+        lookup(`f|${key}`, 'candidate');
+        return store
+          .factsAbout(`f|${key}`)
+          .filter(fact => fact.producer !== producer || fact.node !== node)
+          .map(fact => fact.type)
+          .reduce(union, undefined);
+      },
+      isList: key => lists.has(key),
+      paramCount: id => byId.get(id)?.params.length ?? 0,
+      method: (file, name) => methods.get(`${file}:${name}`) ?? undefined,
+      functionAt: key => byLine.get(key) ?? undefined,
+      globalResult,
+      componentResult,
+      constantType,
+    };
+  };
 
   const start = performance.now();
   const store = createFacts();

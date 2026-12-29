@@ -29,9 +29,9 @@ export function declaredType(text) {
   return typeOf(...members.map(atomOf));
 }
 
-/** The type of a table constructor: its named fields, all present, and the union of its items. */
-export function tableOf(fields, items) {
-  const shape = { fields: { ...fields }, optional: [] };
+/** The type of a table constructor: its named fields, all present, and the unions of its items and of its other keys. */
+export function tableOf(fields, items, keys, values) {
+  const shape = { fields: { ...fields }, optional: [], ...(keys ? { keys, values } : {}) };
   if (items) {
     shape.items = items;
   }

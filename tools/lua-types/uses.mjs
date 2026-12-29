@@ -4,7 +4,7 @@
 // as constraints: they type a slot only where no value does.
 import { isWorld, walkLua } from '../lua-extractor/lua-source.mjs';
 import { initializer } from './contracts.mjs';
-import { declaredType, typeStatus, typeText, union, without } from './types.mjs';
+import { declaredType, typeStatus, typeText, union, without, tableOf } from './types.mjs';
 import { isGlobal } from '../lua-extractor/scaffold-js-syntax.mjs';
 import { ENTITY_METHODS } from '../lua-extractor/lua-api-types.mjs';
 import {
@@ -77,8 +77,8 @@ export const requires = required =>
 /**
  * The one rule by which uses type a value: `evidence` is what the code gives it, `required` the constraint of its
  * uses. The uses type a value without evidence or of no known type; they stand beside nil where nil is all the code
- * gives (`self:SetRod(nil)`); and they make an empty table a list, also beside other values (`ret or {}`). Any other
- * evidence stays. `loose` keeps the constraint as it is instead of what `typing` makes of it, for a reader that
+ * gives (`self:SetRod(nil)`); they make an empty table a list or a table of fields, also beside other values
+ * (`ret or {}`); and they add to a table of fields (withFields). Any other evidence stays. `loose` keeps the constraint as it is instead of what `typing` makes of it, for a reader that
  * tells `number | Vector3` from no type at all, and a field that may be a string from a list.
  */
 export function typeByUses(evidence, required, { loose = false } = {}) {
@@ -96,7 +96,39 @@ export function typeByUses(evidence, required, { loose = false } = {}) {
   const emptyTable =
     evidence.atoms.includes('{}') &&
     (!shape || (!Object.keys(shape.fields).length && !shape.items && !shape.keys && !shape.wide));
-  return emptyTable && typeText(usage) === LIST ? union(without(evidence, '{}'), usage) : evidence;
+  // `entry = {}`, `entry.time = x`: the uses say what a table made empty is.
+  const isRecord = usage.atoms.length === 1 && usage.shape && Object.keys(usage.shape.fields).length;
+  if (emptyTable && (isRecord || typeText(usage) === LIST)) {
+    return union(without(evidence, '{}'), usage);
+  }
+  return withFields(evidence, usage);
+}
+
+/**
+ * A table of known fields with what the uses of it say besides: the type of a field whose value has none, and the fields
+ * the code adds later (`local record = { count = 0 }`, `record.time = x`), optional as the table is made without them.
+ */
+function withFields(evidence, usage) {
+  const { shape } = evidence;
+  const isRecord =
+    shape &&
+    evidence.atoms.every(atom => atom === '{}' || atom === 'nil') &&
+    Object.keys(shape.fields).length &&
+    !(shape.items || shape.keys || shape.wide);
+  if (!isRecord || usage.atoms.length !== 1 || !usage.shape) {
+    return evidence;
+  }
+  const fields = { ...shape.fields };
+  const optional = [...shape.optional];
+  for (const [name, used] of Object.entries(usage.shape.fields)) {
+    if (!fields[name]) {
+      fields[name] = used;
+      optional.push(name);
+    } else if (typeStatus(fields[name]) === 'unknown') {
+      fields[name] = typeByUses(fields[name], used);
+    }
+  }
+  return { atoms: evidence.atoms, shape: { ...tableOf(fields).shape, optional: optional.sort() } };
 }
 
 /** Whether only entityscript.lua defines a method of this name among the scripts in `root`. */

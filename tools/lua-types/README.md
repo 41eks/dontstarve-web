@@ -70,6 +70,18 @@ and an empty table is an empty list where the slot also holds a list. The `false
 (with an `else`), does not fall through to nil. A field of a table of constants (`TUNING.PIG_HEALTH`) has its type once
 `loadLuaConstants` has run the scripts.
 
+A read under a computed key (`names[key]`) is what the table holds, or nil: the values its constructor lists, of a
+table of constants or a table a local of the file holds for good too, and what the file puts in it (`t[k] = v`,
+`table.insert(t, v)`), which a field of its own, `<table>.[]`, collects (`.[key]` for the keys). Loops over the table read
+the same. Nil is left out where the key comes from the table (`for i = 1, #t`, `pairs(t)`, `t[math.random(#t)]`). The
+read is unknown for a table from elsewhere, and for a number written as key into a list of several kinds
+(`{ x, y, false }`). Where the constructor lists only numbers, strings or booleans, a value of no known type written
+later is taken for one too. What only its uses say of a parameter's fields is not put in a table's content, and a
+constructor waits until its fields have evidence: a loop over the table would bring either back as evidence.
+
+The uses of a table made empty, or with some fields, add the fields it gets later (`local entry = {}`,
+`entry.time = x`); beside known fields they are optional.
+
 The solver (solver.mjs) walks a function again only when a slot it read changed: each walk records what it read and
 replaces all its function's facts at once (facts.mjs), so a repeated walk adds nothing and a guess a later walk drops is
 gone. A walk settles the function's own parameters and locals itself. The solve has three stages, each until the queue is empty: a slot

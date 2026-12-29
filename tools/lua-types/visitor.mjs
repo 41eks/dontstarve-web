@@ -12,6 +12,8 @@
 //   read(kind, id, key, versions)
 //                         the type of a parameter, local or result ('param' | 'local' | 'result') at the given
 //                         versions (versions.mjs; all without), undefined without evidence yet
+//   readHeld(kind, …)     the same for a value put in a table: not the fields that only its uses give it, which would come
+//                         back to the same uses through a loop over the table as evidence.
 //   field(key)            the type of a field, undefined without evidence yet; isList(key) whether its uses make a list
 //   otherWrites(key, node) what a field holds by its writes other than the walking function's at `node`
 //   settled               whether a slot without evidence is unknown (true) or pending (false)
@@ -97,7 +99,7 @@ export function evaluate(desc, context) {
   }
   if (desc.constant) {
     const type = context.constantType?.(desc.constant);
-    return ['number', 'string', 'boolean'].includes(type) ? declaredType(type) : undefined;
+    return ['number', 'string', 'boolean', 'number[]', 'string[]'].includes(type) ? declaredType(type) : undefined;
   }
   if (desc.arithmetic) {
     // A vector stays a vector when added, scaled or negated; numbers give a number, and so do `%` and `^`. In a sum or
@@ -205,16 +207,26 @@ export function evaluate(desc, context) {
         : undefined;
   }
   if (desc.table) {
-    const fields = {};
-    for (const [key, value] of Object.entries(desc.table.fields)) {
-      const field = evaluate(value, context);
-      fields[key] = field === PENDING || !field ? unknown() : field;
-    }
-    const items = desc.table.items.reduce((into, value) => {
-      const item = evaluate(value, context);
-      return item === PENDING ? into : union(into, item ?? unknown());
-    }, undefined);
-    return tableOf(fields, items);
+    let isPending = false;
+    const typeOfPart = part => {
+      const type = evaluate(part, context);
+      isPending ||= type === PENDING;
+      return !type || type === PENDING ? unknown() : type;
+    };
+    const all = (parts = []) => parts.map(typeOfPart).reduce(union, undefined);
+    const fields = Object.fromEntries(
+      Object.entries(desc.table.fields).map(([name, part]) => [name, typeOfPart(part)]),
+    );
+    // An item without evidence yet is left out.
+    const items = desc.table.items
+      .map(part => evaluate(part, context))
+      .reduce((into, item) => {
+        isPending ||= item === PENDING;
+        return item === PENDING ? into : union(into, item ?? unknown());
+      }, undefined);
+    const type = tableOf(fields, items, all(desc.table.keys), all(desc.table.values));
+    // Code that takes a table out of a list and puts it back would keep a field that is unknown only so far.
+    return isPending && !context.settled ? PENDING : type;
   }
   if (desc.or || desc.and) {
     const sides = ofEach(desc.or ?? desc.and);
@@ -234,36 +246,87 @@ export function evaluate(desc, context) {
     ];
     return union(right, falsy.length ? typeOf(...falsy) : undefined);
   }
-  const part = desc.items ? 'items' : desc.keys ? 'keys' : desc.values ? 'values' : undefined;
-  if (part) {
-    const table = evaluate(desc[part], context);
-    if (table === PENDING) {
+  const part = ['items', 'keys', 'values', 'element'].find(name => desc[name]);
+  return part && partOf(desc, part, context);
+}
+
+/** A declared TS array's element type, such as FindEntities' `PrefabInstance[]`; undefined for any other atom. */
+function elementAtom(atom) {
+  const match = /^(?:\((.+)\)|(\w+))\[\]$/.exec(atom);
+  return match ? (match[1] ?? match[2]) : undefined;
+}
+
+/**
+ * What the table of a descriptor gives for a part of it: its items, keys or values as a loop takes them, or the element
+ * under a computed key, which is nil where the table has no such key. That is what its type says and what the file puts
+ * in it under computed keys, of which a table the file did not make, or that has a value of no known type, tells nothing.
+ */
+function partOf(desc, part, context) {
+  const table = evaluate(desc[part], context);
+  if (table === PENDING) {
+    return PENDING;
+  }
+  const isWritten = Boolean(desc.content || desc.also);
+  let own;
+  for (const atom of table?.atoms ?? ['unknown']) {
+    const element = elementAtom(atom);
+    if (atom === 'nil' || atom === '{}' || (isWritten && element === 'unknown')) {
+      continue;
+    }
+    // Not the keys of an array: Lua may key the same table by its elements too (`ents[ents[i]] = true`).
+    if (element === undefined || part === 'keys') {
+      // What a loop takes from a value that is a table or something unknown is what the table has.
+      if (table?.shape && part !== 'element') {
+        continue;
+      }
+      return undefined;
+    }
+    own = union(own, declaredType(element));
+  }
+  const { shape } = table;
+  if (shape?.wide) {
+    return undefined;
+  }
+  const key = part === 'element' && desc.key ? evaluate(desc.key, context) : undefined;
+  const only = key && key !== PENDING && key.atoms.length === 1 ? key.atoms[0] : undefined;
+  if (shape && part === 'keys') {
+    own = union(
+      Object.keys(shape.fields).length ? typeOf('string') : undefined,
+      union(shape.keys, shape.items && typeOf('number')),
+    );
+  } else if (shape && part === 'items') {
+    own = union(own, shape.items);
+  } else if (shape?.items && desc.literal && without(shape.items, 'nil').atoms.length > 1) {
+    // `offset[1]` of `{ x, y, false }`: which of the kinds is there its position says.
+    return undefined;
+  } else if (shape) {
+    const named = only === 'number' ? [] : Object.values(shape.fields);
+    own = named.reduce(union, union(own, union(shape.values, only === 'string' ? undefined : shape.items)));
+  }
+  // `parts = { ring = false, box = false }`, `parts[name] = x`: the values it was made with say what x is.
+  const isPlain = known(own, new Set(['number', 'string', 'boolean']))?.atoms.length === 1;
+  const added = value =>
+    isPlain && value?.atoms.includes('unknown') ? without(value, 'unknown') : (value ?? unknown());
+  let type = own;
+  if (desc.content) {
+    const content = context.field(`${desc.content}.${part === 'keys' ? '[key]' : '[]'}`);
+    if (!content && !context.settled) {
       return PENDING;
     }
-    const shape = table?.shape;
-    if (!shape) {
-      // A declared TS array, such as FindEntities' `PrefabInstance[]`: its items are its element type. Not its keys: Lua
-      // may key the same table by its elements too (`ents[ents[i]] = true`).
-      const elements = table?.atoms
-        .map(atom => /^(?:\((.+)\)|(\w+))\[\]$/.exec(atom))
-        .map(match => match && (match[1] ?? match[2]));
-      if (part === 'keys' || !elements?.length || elements.some(element => !element)) {
-        return undefined;
-      }
-      return elements.map(declaredType).reduce(union);
-    }
-    if (part === 'values') {
-      return Object.values(shape.fields).reduce(union, shape.values ?? shape.items);
-    }
-    if (part === 'keys') {
-      return union(
-        Object.keys(shape.fields).length ? typeOf('string') : undefined,
-        shape.keys ?? (shape.items && typeOf('number')),
-      );
-    }
-    return shape.items;
+    type = union(type, isPlain && !content ? undefined : added(content));
   }
-  return undefined;
+  for (const pair of desc.also ?? []) {
+    const value = evaluate(pair[part === 'keys' ? 0 : 1] ?? (part === 'keys' ? { atom: 'number' } : null), context);
+    if (value === PENDING) {
+      return PENDING;
+    }
+    type = union(type, isPlain && !value ? undefined : added(value));
+  }
+  if (!type || part !== 'element') {
+    // A loop never gives nil.
+    return isWritten && type ? without(type, 'nil') : type;
+  }
+  return desc.present ? without(type, 'nil') : union(type, typeOf('nil'));
 }
 
 /**
@@ -348,7 +411,7 @@ export function walkFunction(fn, context) {
   };
   // What a slot's uses require, sent back to the value it holds.
   const require = (node, index, desc, from) => send(node, index, desc, () => context.constraint(from));
-  flow.fields.forEach(({ field, value }, n) => {
+  flow.fields.forEach(({ field, value, isContent }, n) => {
     const key = field.join('.');
     const target = `f|${key}`;
     // A write that reads its own field, `self.x = self.x or y`, reads what the field's other writes give, nil for none:
@@ -357,11 +420,12 @@ export function walkFunction(fn, context) {
       ...context,
       field: read => (read === key ? (context.otherWrites(key, `field:${n}`) ?? typeOf('nil')) : context.field(read)),
     };
-    emit(`field:${n}`, target, 0, evaluate(value, own));
+    emit(`field:${n}`, target, 0, evaluate(value, isContent ? { ...own, read: context.readHeld } : own));
     // A field of a class (`self.damage`) is one value: what is written to it is what the uses of the field require,
     // and of the kind its other writes give it (`self.damage = 0`), not its own, which would hold up whatever it was
     // first. The fields of the entities of a file (`inst.variation`) are those of all its prefabs, which differ.
-    if (!field[0].endsWith(':entity')) {
+    // What a table has under its computed keys may differ too.
+    if (!field[0].endsWith(':entity') && !isContent) {
       require(`field:${n}`, 0, value, target);
       send(`field:${n}`, 1, value, () => known(context.otherWrites(key, `field:${n}`), HELD));
     }
