@@ -92,6 +92,11 @@ A call site also describes its arguments and its callee. `args` holds one type p
   ([lua-types](../lua-types/README.md)) infers from the Lua, `[Lua (): boolean]`, or `[Lua: boolean]` without known
   parameters. It is the first value; `...` after it marks a call whose later values the code takes too
   (`local ok, reason = c:CanDo()`). No type there means the table leaves it unknown, or only nil.
+- `noMethod` marks a call of a component method that TS does not have, printed as `no TS method` instead of
+  `unknown call`: only the TS side is missing, and `[Lua (…): …]` still tells what the call takes and gives. A `note` says when the whole
+  component is not ported: `no TS method rider:IsRiding() [Lua (): boolean] (component rider is not ported)`. If the Lua gives
+  only a boolean there, a condition or value drafts the call under its Lua name,
+  `reader.components.rider!.IsRiding()`, which compiles once the component is ported and declared on the entity.
 - `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.

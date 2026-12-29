@@ -764,6 +764,38 @@ export function componentMethod(owner, method) {
   return found && { className: entry.className, path: entry.path, ...found };
 }
 
+/**
+ * Whether TS has a Lua component: a class of that name, however many, or a type an entity declares it with.
+ */
+export function isPortedComponent(owner) {
+  const key = owner.toLowerCase();
+  if (!ported.has(key)) {
+    const isDeclared = name => [...entityComponents(name).keys()].some(id => id.toLowerCase() === key);
+    ported.set(
+      key,
+      componentIndex().has(key) ||
+        componentType(owner) !== undefined ||
+        reexportedClass(owner) !== undefined ||
+        Object.keys(ENTITY_COMPONENTS).some(isDeclared),
+    );
+  }
+  return ported.get(key);
+}
+const ported = new Map();
+
+/**
+ * Whether TS surely lacks a component's method: the component is not ported, or its class has no member of that name,
+ * in any case (`FiniteUses:Use` is `use`).
+ */
+export function lacksComponentMethod(owner, method) {
+  if (!isPortedComponent(owner)) {
+    return true;
+  }
+  const found = componentClass(owner) ?? reexportedClass(owner);
+  const isSame = name => name.toLowerCase() === method.toLowerCase();
+  return !!found && ![...found.methods.keys(), ...found.fields.keys(), ...(found.unreadable ?? [])].some(isSame);
+}
+
 /** The project classes state-api.mjs names as a `tsOwner` besides the components, and the bases they inherit from. */
 const OWNER_FILES = {
   PrefabInstance: 'packages/prefab/src/prefabInstance.ts',
