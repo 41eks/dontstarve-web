@@ -598,6 +598,46 @@ test('a task field of an unknown prefab goes by the entity classes, and other TS
   assert.doesNotMatch(drafts(timer), /Cancel/);
 });
 
+test('what DoTaskInTime returns types the field or local that holds it, and drafts as its value', () => {
+  const monkey = emitPrefabScaffold(
+    `local function SetHarassPlayer(inst, player)
+      inst._harassovertask = inst:DoTaskInTime(120, SetHarassPlayer, nil)
+      local pending = inst:DoTaskInTime(1, SetHarassPlayer)
+      pending:Cancel()
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:DoTaskInTime(0, SetHarassPlayer)
+      return inst
+    end
+    return Prefab("monkey", fn)`,
+    'prefabs/monkey.lua',
+    options,
+  );
+  assert.match(monkey, /write EntityScript\._harassovertask: EntityTask \| undefined = EntityTask$/m);
+  assert.ok(
+    drafts(monkey).includes('inst._harassovertask = inst.DoTaskInTime(120, inst => SetHarassPlayer(inst, undefined));'),
+  );
+  assert.match(drafts(monkey), /const pending = inst\.DoTaskInTime\(1, SetHarassPlayer\);/);
+  assert.match(drafts(monkey), /pending\.Cancel\(\);/);
+
+  const start = (name, field) =>
+    emitSourceScaffold(
+      `function ${name}:Start() self.${field} = self.inst:DoPeriodicTask(1, print) end
+      function ${name}:Stop() self.${field} = nil end`,
+      `components/${name.toLowerCase()}.lua`,
+      `${name}:Start`,
+      [],
+      options,
+    );
+  // No port declares this field: the Lua alone types it.
+  assert.match(start('Sleeper', '_notafieldtask'), /write Sleeper\._notafieldtask: EntityTask \| nil = EntityTask$/m);
+  // The port keeps a ComponentTimer there, which an EntityTask is not.
+  const timer = start('Stewer', 'task');
+  assert.match(timer, /write Stewer\.task: .*ComponentTimer.* = EntityTask$/m);
+  assert.doesNotMatch(drafts(timer), /DoPeriodicTask/);
+});
+
 test('a loop variable whose uses make it an entity drafts as one, and one whose uses do not stays unknown', () => {
   const body = `for i, v in ipairs(list) do
     if not v:HasTag("busy") then

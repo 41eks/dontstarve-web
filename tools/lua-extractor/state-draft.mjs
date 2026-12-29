@@ -60,6 +60,12 @@ function retainedRead(node, base, site, fact) {
 const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
 
 /**
+ * Whether a field that TS declares with the types `wanted` can hold a task. Another type, such as ComponentTimer, cannot,
+ * and an alias that hides its types (undefined) does not say.
+ */
+const takesTask = wanted => !!wanted?.some(type => CANCELS.test(type));
+
+/**
  * `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. `isOptional(node)`
  * says whether a name may be undefined here, so that a draft that uses it writes `!`.
  */
@@ -350,7 +356,9 @@ export function createStateDrafter(
     if (omitted.has(binding(receiver))) {
       return undefined;
     }
-    if (!api?.draft || (!statement && api.access !== 'read' && api.result?.valueType !== 'boolean')) {
+    // As a value, a call has to give one: a read, a boolean, or the task that DoTaskInTime returns.
+    const isValue = api?.access === 'read' || api?.result?.valueType === 'boolean' || api?.result?.receiver === 'Task';
+    if (!api?.draft || (!statement && !isValue)) {
       return undefined;
     }
     if (api.draft.adapter === 'parent') {
@@ -527,6 +535,9 @@ export function createStateDrafter(
     const isDeclared = typeSource === 'ts';
     // A Lua function gets DST's arguments, which a declared callback may not.
     if (isDeclared && (!mayAccept(wanted, given) || fact(rhs)?.valueType === 'function')) {
+      return undefined;
+    }
+    if (isDeclared && fact(rhs)?.receiver === 'Task' && !takesTask(wanted)) {
       return undefined;
     }
     const hasNull = isDeclared && !!wanted?.includes('null');
