@@ -12,12 +12,12 @@
  * - a component whose type on the entity lacks a member has its class;
  * - a parameter or local of a placeholder type is a PrefabInstance when a draft reads it as an entity, else `any`.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, posix, relative } from 'node:path';
+import { join, posix } from 'node:path';
 import ts from 'typescript';
 
 import { checkModule, forgetModule, portDirectory, repositoryRoot } from './construction-check.mjs';
 import { componentClass } from './ts-components.mjs';
+import { exportingModules } from './ts-exports.mjs';
 
 const DRAFT = /^\/\/ JS draft: (.*)$/;
 /** "Cannot find name X", also with a suggestion or as a shorthand property. */
@@ -136,30 +136,6 @@ function targetsOf(code, at, { source, todo, position, count }) {
   // One note per operand, in order; a single note for two holes may be of either.
   const chosen = count > 1 && holes.length === count ? [holes[position]] : holes;
   return chosen.map(hole => span(hole, `(${code})`));
-}
-
-let exportsByName;
-/** The modules under `packages/*\/src` that export this name, as `{ path, isType }` with repository paths. */
-function exportingModules(name) {
-  if (!exportsByName) {
-    exportsByName = new Map();
-    const packages = join(repositoryRoot, 'packages');
-    const declaration =
-      /^export (?:declare |abstract |async )*(function\*?|const|let|class|enum|type|interface) ([\w$]+)/gm;
-    for (const folder of readdirSync(packages).map(name => join(packages, name, 'src'))) {
-      const files = existsSync(folder) ? readdirSync(folder, { recursive: true }) : [];
-      for (const path of files.filter(file => /(?<!\.d)\.tsx?$/.test(file)).map(file => join(folder, file))) {
-        for (const [, kind, exported] of readFileSync(path, 'utf8').matchAll(declaration)) {
-          const isType = kind === 'type' || kind === 'interface';
-          const others = (exportsByName.get(exported) ?? []).filter(
-            other => other.path !== relative(repositoryRoot, path),
-          );
-          exportsByName.set(exported, [...others, { path: relative(repositoryRoot, path), isType }]);
-        }
-      }
-    }
-  }
-  return exportsByName.get(name) ?? [];
 }
 
 /** The repository directory whose relative imports a scaffold of the Lua `file` writes. */

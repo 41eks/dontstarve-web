@@ -541,6 +541,11 @@ known of the value is a hole of the type that the value or the uses of the name 
 - A value that can only be true or false (`not`, a comparison, a boolean call, or `and`/`or` of these) is written as an `if`
   condition is: `let isplant = inst.hasTag("plant") && !(TODO<boolean>(5));`. Then `if isplant` is `if (isplant)`.
 - A component is `TODO<Combat | undefined>(5)`, also in `x ~= nil and x.components.combat or nil`.
+- Any other value has the type that the type table gives it, with its import ([local-types.mjs](local-types.mjs)):
+  `TODO<EntityTask | undefined>(5)`, `TODO<{ weight: number }>(5)`. Without one its form may tell: the class of
+  `inst:AddComponent("hull")`, the default of `data.bank or "hammer"`, the coordinate `v.x`, the function of the packages
+  that is called (`ReturnType<typeof WhileNode>`), or the keys that an empty table gets (`Map<PrefabInstance, unknown>`).
+  What the engine's methods give is listed in [engine-results.mjs](../lua-types/engine-results.mjs).
 - Several names take a tuple: `let [, extra] = TODO<[unknown, number]>(5);`.
 - A DST length is a hole beside its `// Units:` note, and its uses keep theirs.
 - A name that an outer block or a parameter already has gets another, `_name`, in the code and in the drafts.

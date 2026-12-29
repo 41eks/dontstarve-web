@@ -21,7 +21,7 @@ import {
 } from '../lua-extractor/ts-components.mjs';
 
 import { callbackParameters, slotParameters } from './callback-contracts.mjs';
-import { isPredicateCall } from './engine-results.mjs';
+import { engineResults, isPredicateCall } from './engine-results.mjs';
 import { usedAsEntity } from './uses.mjs';
 
 const instance = 'PrefabInstance';
@@ -152,23 +152,25 @@ function declaredResult(member, arity) {
 /** The type of `TheWorld.state.<name>` (worldstate.lua), also through a local that holds the world or its state. */
 export function worldStateResult(node, bindings) {
   const state = node.indexer === '.' ? initializer(node.base, bindings) : undefined;
+  const isWorld = value => value?.type === 'Identifier' && !value.isLocal && value.name === 'TheWorld';
+  if (isWorld(state) && ['ismastersim', 'ismastershard'].includes(node.identifier.name)) {
+    return 'boolean';
+  }
   if (state?.type !== 'MemberExpression' || state.indexer !== '.' || state.identifier.name !== 'state') {
     return undefined;
   }
   const world = initializer(state.base, bindings);
-  return world?.type === 'Identifier' && !world.isLocal && world.name === 'TheWorld'
-    ? worldStateType(node.identifier.name)
-    : undefined;
+  return isWorld(world) ? worldStateType(node.identifier.name) : undefined;
 }
 
-/** The types of a call's Lua results: what TS declares, or a boolean for a predicate that engine-results.mjs lists. */
+/** The types of a call's Lua results: what TS declares, or what engine-results.mjs lists. */
 export function apiResults(call, bindings) {
   if (call?.type !== 'CallExpression') {
     return undefined;
   }
+  const receiver = initializer(call.base.base, bindings);
   return (
-    declaredResults(call, bindings) ??
-    (isPredicateCall(call, initializer(call.base.base, bindings)) ? ['boolean'] : undefined)
+    declaredResults(call, bindings) ?? (isPredicateCall(call, receiver) ? ['boolean'] : engineResults(call, receiver))
   );
 }
 

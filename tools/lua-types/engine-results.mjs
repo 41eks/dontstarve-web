@@ -54,6 +54,42 @@ export const GLOBAL_PREDICATES = names(`
   CanEntitySeeInDark CanEntitySeeInStorm CanEntitySeePoint CanEntitySeeTarget
 `);
 
+/**
+ * Methods of the engine and of the Lua classes of the world that give another value, by the field or global that holds
+ * their receiver; '*' is any but a component. Each value lists the Lua results.
+ */
+const RESULTS = new Map([
+  [
+    '*',
+    {
+      GetSkinBuild: ['string | undefined'],
+      GetSkinName: ['string | undefined'],
+      GetTileAtPoint: ['number'],
+      GetNearestPlayer: ['EntityScript | undefined'],
+      GetDebuff: ['EntityScript | undefined'],
+    },
+  ],
+  ['TheCamera', { GetDownVec: ['Vector3'], GetRightVec: ['Vector3'] }],
+  ['entity', { AddPhysics: ['PhysicsState'] }],
+  ['Physics', { GetVelocity: ['number', 'number', 'number'], GetMotorVel: ['number', 'number', 'number'] }],
+]);
+const GLOBAL_RESULTS = new Map([['VecUtil_Normalize', ['number', 'number']]]);
+
+/** The types of the Lua results of a call by the names above; `receiver` as for isPredicateCall. */
+export function engineResults({ base }, receiver) {
+  if (base.type === 'Identifier') {
+    return base.isLocal ? undefined : GLOBAL_RESULTS.get(base.name);
+  }
+  if (base.type !== 'MemberExpression' || base.indexer !== ':') {
+    return undefined;
+  }
+  const method = base.identifier.name;
+  const held = receiver?.type === 'MemberExpression' ? receiver.identifier.name : receiver && globalPath(receiver);
+  const isComponent = receiver?.type === 'MemberExpression' && receiver.base.identifier?.name === 'components';
+  const known = table => (table && Object.hasOwn(table, method) ? table[method] : undefined);
+  return isComponent ? undefined : (known(RESULTS.get(held)) ?? known(RESULTS.get('*')));
+}
+
 /** Whether a call gives true or false by the names above. `receiver` is what its receiver holds (contracts.mjs initializer). */
 export function isPredicateCall({ base }, receiver) {
   if (base.type === 'Identifier') {

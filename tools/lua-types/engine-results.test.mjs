@@ -121,3 +121,24 @@ test('the scripts define each global predicate', { skip }, () => {
     assert.match(source, new RegExp(`^function ${name}\\(`, 'm'));
   }
 });
+
+test('the engine methods that give another value have its type, and a component keeps its own', () => {
+  assert.deepEqual(
+    returnsOf(`local function Skin(inst) return inst:GetSkinBuild() end
+local function Tile(x, z) return TheWorld.Map:GetTileAtPoint(x, 0, z) end
+local function Down() return TheCamera:GetDownVec() end
+local function Phys(inst) return inst.entity:AddPhysics() end
+local function Unit(x, z) return VecUtil_Normalize(x, z) end
+local function Server() return TheWorld.ismastersim end
+local function Component(x) return x.components.nosuchcomponent:GetSkinBuild() end`),
+    {
+      Skin: ['string | undefined'],
+      Tile: ['number'],
+      Down: ['Vector3'],
+      Phys: ['PhysicsState'],
+      Unit: ['number', 'number'],
+      Server: ['boolean'],
+      Component: ['unknown'],
+    },
+  );
+});

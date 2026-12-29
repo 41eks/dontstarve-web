@@ -432,10 +432,54 @@ test('every local is declared, whatever its value is, and an assignment to it is
   assert.match(code, /\nlet \[, extra\] = TODO<\[unknown, unknown\]>\(7\);/);
   assert.match(code, /\nlet item = TODO<unknown>\(8\);/);
   assert.match(code, /\nlet where = target;/);
-  assert.match(code, /\nlet heavy = TODO<unknown>\(10\);/);
+  assert.match(code, /\nlet heavy = TODO<\{ weight: number \}>\(10\);/);
   assert.match(code, /\nlet combat = TODO<Combat[^\n]* \| undefined>\(11\);/);
   // A name of an outer block gets another.
   assert.match(code, /\nlet _name = TODO<unknown>\(13\);/);
   assert.match(code, /\nlet other = _name;/);
   assert.match(code, /\nlate = TODO<unknown>\(15\);\nfound = true;/);
+});
+
+test('a local has the type that the table, its component, its default or its keys tell', () => {
+  const output = emitComponentScaffold(
+    `local C = Class(function(self, inst) self.inst = inst end)
+    function C:Run(target, data)
+      local health = self.inst:AddComponent("health")
+      local bank = data ~= nil and data.bank or "hammer"
+      local count = data.count or 3
+      local flag = data.flag or false
+      local skin = target:GetSkinBuild()
+      local act = BufferedAction(self.inst, target, ACTIONS.PICKUP)
+      local task = self.inst:DoTaskInTime(1, print)
+      local hit = {}
+      hit[self.inst] = true
+      local px, _, pz = mystery()
+      local player = ThePlayer
+      local named = {}
+      named.first = data
+      local bare = {}
+      local thing = self.inst:AddComponent("nosuchcomponent")
+      local dx, dz = data.x - 1, data.z
+      return health, bank, count, flag, skin, act, task, hit, named, bare, thing, dx, dz, px, pz, player
+    end
+    return C`,
+    'components/example.lua',
+    { stateDrafts: true },
+  );
+  const type = name => new RegExp(`\\nlet ${name} = TODO<(.*)>\\(\\d+\\);`).exec(output)?.[1];
+  assert.match(output, /let health = addComponent\(this\.inst, "health", Health\);/);
+  assert.equal(type('bank'), 'string');
+  assert.equal(type('count'), 'number');
+  // `or false` says nothing of the value it stands in for.
+  assert.equal(type('flag'), 'unknown');
+  assert.equal(type('skin'), 'string | undefined');
+  assert.equal(type('act'), 'BufferedAction');
+  assert.match(output, /import type \{ BufferedAction \} from '\.\.\/\.\.\/stategraphs\/src\/bufferedaction';/);
+  assert.equal(type('hit'), 'Map<PrefabInstance, unknown>');
+  assert.match(output, /\nlet \[px, , pz\] = TODO<\[number, number, number\]>/);
+  assert.equal(type('player'), 'PrefabInstance | undefined');
+  assert.equal(type('named'), 'Record<string, unknown>');
+  assert.equal(type('bare'), 'unknown');
+  assert.equal(type('thing'), 'unknown');
+  assert.match(output, /\nlet \[dx, dz\] = TODO<\[number, number\]>/);
 });

@@ -67,6 +67,7 @@ import { listInsert, listRemove } from './list-calls.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
 import { typeComponents } from './prefab-types.mjs';
+import { createLocalTypes } from './local-types.mjs';
 import { componentModule, componentType } from './ts-components.mjs';
 import {
   draftLoop,
@@ -1174,11 +1175,32 @@ export function scaffoldFunctionBody(
             ? { ...found, kind }
             : found;
       const isNil = value ? value.type === 'NilLiteral' : init.at(-1)?.type !== 'CallExpression';
+      // Only a value that is never false may be tested for nil alone, which a binding with a type is.
+      const last = init.at(-1);
+      const typed = binding.type
+        ? undefined
+        : (localType(variable, value ?? (isNil ? undefined : last), rest, value ? 0 : index - init.length + 1) ??
+          (init.length === 1 &&
+          last.type === 'CallExpression' &&
+          (methodName(last) === 'Get' || namesPoint(variables)) &&
+          variables.length > 1
+            ? { type: 'number', imports: [] }
+            : undefined));
+      if (typed) {
+        typed.imports.forEach(([imported, module]) => componentTypes.set(imported, module));
+        const optional = isNil || / \| undefined$/.test(typed.type);
+        const type = isNil && !/ \| undefined$/.test(typed.type) ? `${typed.type} | undefined` : typed.type;
+        return /\b(?:boolean|false|true)\b/.test(typed.type.replace(/\{.*\}|<.*>/g, ''))
+          ? { ...binding, name, declared: type }
+          : { ...binding, name, kind: typed.kind, type, optional };
+      }
       return isNil && binding.type && !binding.optional
         ? { ...binding, name, optional: true, type: `${binding.type} | undefined` }
         : { ...binding, name };
     });
-    const types = bindings.map(({ type }) => type ?? (copied ? `typeof ${copied.name}` : 'unknown'));
+    const types = bindings.map(
+      ({ type, declared }) => type ?? declared ?? (copied ? `typeof ${copied.name}` : 'unknown'),
+    );
     const line = statement.loc.start.line;
     const literals = variables.map((_, index) => literalCode(init[index]));
     const isLiteral = !literals.includes(undefined) && !isLength && init.at(-1)?.type !== 'CallExpression';
@@ -1223,6 +1245,7 @@ export function scaffoldFunctionBody(
       renames: variables.map(({ name }, index) => [jsName(name), written[index]]),
     };
   };
+  const localType = createLocalTypes(file, declaredNames, constantOf);
   /** An assignment to a local of declaredLocal, which TS has to see to know what the local may hold after it. */
   const assignedLocal = statement => {
     const [target] = statement.variables;
@@ -1817,6 +1840,16 @@ export function scaffoldFunctionBody(
 }
 
 const UNREACHED = '// No recorded scenario runs this function';
+
+/** Whether names are the coordinates of one point: `px, py, pz`, `x, _, z`. */
+const namesPoint = variables => {
+  const names = variables.map(({ name }) => name);
+  const [prefix] = names.filter(name => name !== '_').map(name => name.slice(0, -1));
+  return names.every((name, index) => name === '_' || name === prefix + 'xyz'[index]);
+};
+
+const methodName = call =>
+  call?.type === 'CallExpression' && call.base.indexer === ':' ? call.base.identifier.name : undefined;
 
 /** `12` or `12-15`: the Lua lines a node spans. */
 export function lineLabel({ loc: { start, end } }) {
