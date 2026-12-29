@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
@@ -382,9 +383,11 @@ function OnCollided(inst: DaywalkerPillarInstance, other: unknown): void {
   OnWorked(inst, other, inst.components.workable.workleft!.value, 0);
 }
 
+// Lua 590
+const BLOCKERS_RADIUS_CLEAR = dstUnitsToWorld(3);
 /** ClearNearbyColliders: move off a blocker by three units on land. */
 function ClearNearbyColliders(inst: DaywalkerPillarInstance): void {
-  const ents = inst.TheSim.FindEntities(inst.position, 3, ['blocker']);
+  const ents = inst.TheSim.FindEntities(inst.position, BLOCKERS_RADIUS_CLEAR, ['blocker']);
   const ent = ents.find(entity => entity !== inst);
   if (ent === undefined) {
     return;
@@ -393,8 +396,8 @@ function ClearNearbyColliders(inst: DaywalkerPillarInstance): void {
   const dz = inst.position.z - ent.position.z;
   const d = Math.sqrt(dx * dx + dz * dz) + 0.001;
   for (let theta = 0; theta <= 2 * Math.PI; theta += Math.PI / 8) {
-    const px = inst.position.x + (3 * dx) / d;
-    const pz = inst.position.z + (3 * dz) / d;
+    const px = inst.position.x + (BLOCKERS_RADIUS_CLEAR * dx) / d;
+    const pz = inst.position.z + (BLOCKERS_RADIUS_CLEAR * dz) / d;
     if (inst.world.isAboveGroundAtPoint?.(new Vector3(px, 0, pz)) ?? true) {
       inst.setPosition(px, 0, pz);
       break;

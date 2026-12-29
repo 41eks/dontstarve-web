@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { inventorySlotAddress } from '@dontstarve-web/inventory';
 import { ARMORSNURTLESHELL, ARMORSNURTLESHELL_ABSORPTION, FULL_ABSORPTION } from '../src/armorsnurtleshell';
 import { SpriteState } from '@dontstarve-web/display';
@@ -54,7 +55,7 @@ class TargetingCombat {
   }
 }
 class Attacker extends PrefabInstance<SpriteState, { combat?: TargetingCombat }> {}
-function attacker(target: object, position = new Vector3(3, 0, 0)) {
+function attacker(target: object, position = new Vector3(dstUnitsToWorld(19), 0, 0)) {
   const inst = ents.track(new Attacker('attacker', new SpriteState({ name: '' })));
   inst.setPosition(position.x, position.y, position.z);
   return addComponent(inst, 'combat', TargetingCombat, target);
@@ -90,7 +91,7 @@ describe('armorsnurtleshell', () => {
     const { world, entity, owner, leaveShell } = wornShell();
     const useable = entity.components.useableitem!;
     const near = attacker(owner),
-      far = attacker(owner, new Vector3(25, 0, 0)),
+      far = attacker(owner, new Vector3(dstUnitsToWorld(21), 0, 0)),
       other = attacker({});
     useable.StartUsingItem();
     world.advance(4.9);

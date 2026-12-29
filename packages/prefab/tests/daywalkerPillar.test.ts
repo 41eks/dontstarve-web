@@ -1,10 +1,12 @@
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { DAYWALKER_PILLAR_ID, daywalkerPillarPrefabs, DaywalkerPillarInstance } from '../src/daywalker_pillar';
 import type { SpawnGroundItem } from '../src/groundPrefab';
+import { placeEntity } from './mapEntitiesFixture';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -63,6 +65,21 @@ it('imports the three cave pillars, whose unresolved prisoner removes them in th
     await settle();
     // The Daywalker is not imported, so OnLoadPostPass removes each pillar.
     expect([...s.prefabs.instances(DAYWALKER_PILLAR_ID)]).toHaveLength(0);
+  } finally {
+    s.dispose();
+  }
+});
+
+it('moves BLOCKERS_RADIUS_CLEAR away from a blocker within that distance', () => {
+  const s = setup();
+  try {
+    const crowded = s.prefabs.spawn(DAYWALKER_PILLAR_ID, new THREE.Vector3());
+    placeEntity(s.prefabs, new THREE.Vector3(dstUnitsToWorld(-2.9), 0, 0), ['blocker']);
+    const clear = s.prefabs.spawn(DAYWALKER_PILLAR_ID, new THREE.Vector3(300, 0, 0));
+    placeEntity(s.prefabs, new THREE.Vector3(300 - dstUnitsToWorld(3.1), 0, 0), ['blocker']);
+    scheduler.advance(1);
+    expect(crowded.position.x).toBeCloseTo(dstUnitsToWorld(3), 2);
+    expect(clear.position.x).toBe(300);
   } finally {
     s.dispose();
   }
