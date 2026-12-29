@@ -1,0 +1,4805 @@
+{
+  "version": 1,
+  "prefab": "saltbox",
+  "file": "prefabs/saltbox.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/saltbox.lua",
+      "sha256": "73bdadfb6814de7bd865ab76b9c8941dd891f9a15eab2a6720af6fd264ae7668"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "c65e8cdc82cee651f4bf243f96869446c459e9c461dd8273ba698e5dcbc72f41"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "47ee5d9eb1a94dc9673dec756ff0717b7f1445dbb89505d3bb116615978be94e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "cdd6eb310e26f4e2d12015fe089df751ca76705841745d4f13736e5e84249b56"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "onopen",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 14,
+      "endLine": 17,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "onclose",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 19,
+      "endLine": 22,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "onhammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 24,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "onhit",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 33,
+      "endLine": 38,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "onbuilt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 40,
+      "endLine": 44,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/saltbox.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 46,
+      "endLine": 103,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 105
+        }
+      ]
+    }
+  ],
+  "unexecuted": [],
+  "clipPlays": [
+    {
+      "clip": "open",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 15,
+      "within": "onopen",
+      "ran": true
+    },
+    {
+      "clip": "close",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 20,
+      "within": "onclose",
+      "ran": true
+    },
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 34,
+      "within": "onhit",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 36,
+      "within": "onhit",
+      "ran": true
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 41,
+      "within": "onbuilt",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 42,
+      "within": "onbuilt",
+      "ran": true
+    },
+    {
+      "clip": "closed",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/saltbox.lua",
+      "line": 64,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "saltbox",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "placer",
+        "prefab": "saltbox_placer",
+        "master": false,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 9
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 10
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 12
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 13
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 16
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 17
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 18
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 31
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snaptogrid",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 32
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snap_to_meters",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 33
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixedcameraoffset",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 38
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onground",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 40
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onfailedplacement",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 43
+          },
+          "target": "components.placer"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "saltbox",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "componentMethods": {
+          "preserver": [
+            "SetPerishRateMultiplier"
+          ]
+        },
+        "skins": true,
+        "tuning": [
+          "PERISH_SALTBOX_MULT",
+          "HAUNT_COOLDOWN_SMALL"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 79
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WidgetSetup",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 80
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 17,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onopen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 81
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 22,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onclose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 82
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipclosesnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 83
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipopensnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 84
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "preserver"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishRateMultiplier",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 87
+          },
+          "target": "components.preserver"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 91
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 92
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 24
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 93
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 38,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 94
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 40
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 851
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 896
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 893,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 891
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 897
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 889,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 865
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 911
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 912
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1369
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1370
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1371
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "saltbox_kitchen",
+          "operations": [
+            {
+              "args": [
+                "saltbox_kitchen",
+                "saltbox"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "saltbox_nautical",
+          "operations": [
+            {
+              "args": [
+                "saltbox_nautical",
+                "saltbox"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "saltbox_shaker",
+          "operations": [
+            {
+              "args": [
+                "saltbox_shaker",
+                "saltbox"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 5,
+          "name": "saltbox_victorian",
+          "operations": [
+            {
+              "args": [
+                "saltbox_victorian",
+                "saltbox"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "HAUNT_COOLDOWN_SMALL": 3,
+        "PERISH_SALTBOX_MULT": 0.25
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-use",
+        "prefab": "saltbox",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "componentMethods": {
+          "preserver": [
+            "SetPerishRateMultiplier"
+          ]
+        },
+        "position": [
+          10,
+          0,
+          20
+        ],
+        "steps": [
+          {
+            "event": [
+              "onbuilt"
+            ]
+          },
+          {
+            "field": [
+              "container",
+              "onopenfn",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "container",
+              "onclosefn",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "container",
+              "onopenfn",
+              "self"
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              1,
+              1
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              0,
+              1
+            ]
+          },
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 79
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WidgetSetup",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 80
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 17,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onopen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 81
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 22,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onclose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 82
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipclosesnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 83
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipopensnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 84
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "preserver"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishRateMultiplier",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 87
+          },
+          "target": "components.preserver"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 91
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 92
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 24
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 93
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 38,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 94
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 40
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 851
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 896
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 893,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 891
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 897
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 889,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 865
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 911
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 912
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1369
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1370
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1371
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 41
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 42
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltydog/common/saltbox/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 43
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltydog/common/saltbox/open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 16
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 14
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "close"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 20
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltydog/common/saltbox/close"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 21
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 19
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltydog/common/saltbox/open"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 16
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 14
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 34
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 35
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 36
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Close",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 37
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 34
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 35
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "closed",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 36
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Close",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 37
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 25
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 26
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 27
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            10,
+            0,
+            20
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 28
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "metal"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 29
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 30
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-haunt",
+        "prefab": "saltbox",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "componentMethods": {
+          "preserver": [
+            "SetPerishRateMultiplier"
+          ]
+        },
+        "steps": [
+          {
+            "run": [
+              "hauntable",
+              "SetOnHauntFn",
+              "self"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 79
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WidgetSetup",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 80
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 17,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onopen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 81
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 22,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onclose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 82
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipclosesnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 83
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipopensnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 84
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "preserver"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishRateMultiplier",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 87
+          },
+          "target": "components.preserver"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 91
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 92
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 24
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 93
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 38,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 94
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 40
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 851
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 896
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 893,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 891
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 897
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 889,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 865
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 911
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 912
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1369
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1370
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1371
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1060
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-snow",
+        "prefab": "saltbox",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "componentMethods": {
+          "preserver": [
+            "SetPerishRateMultiplier"
+          ]
+        },
+        "state": {
+          "issnowcovered": true
+        },
+        "lunarHailWorkable": true
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 79
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WidgetSetup",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 80
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 17,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onopen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 81
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 22,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onclose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 82
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipclosesnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 83
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipopensnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 84
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "preserver"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishRateMultiplier",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 87
+          },
+          "target": "components.preserver"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 91
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 92
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 24
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 93
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 38,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 94
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 40
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 851
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 856
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 896
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 893,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 891
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 897
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 889,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 865
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 911
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 912
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1369
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1370
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1371
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 866
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "lunarhail_snow_buildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 882
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 885
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-hail",
+        "prefab": "saltbox",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "componentMethods": {
+          "preserver": [
+            "SetPerishRateMultiplier"
+          ]
+        },
+        "lunarHailWorkable": true
+      },
+      "assets": [
+        {
+          "path": "anim/saltbox.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/ui_chest_3x3.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 50
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 51
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 57
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 60
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 63
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 64
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 844
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 847
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 72
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "container"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 79
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "saltbox"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WidgetSetup",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 80
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 17,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onopen",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onopenfn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 81
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 22,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onclose",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onclosefn",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 82
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipclosesnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 83
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "skipopensnd",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 84
+          },
+          "target": "components.container"
+        },
+        {
+          "args": [
+            "preserver"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishRateMultiplier",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 87
+          },
+          "target": "components.preserver"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 91
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "2",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 92
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 24
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 93
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 38,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 94
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/saltbox.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 40
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/saltbox.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 851
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 858
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 896
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 893,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 891
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 897
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 889,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 865
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 898
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 911
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 912
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1369
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1370
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1371
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 866
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "lunarhail_buildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 882
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 885
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    }
+  ]
+}

@@ -6727,3 +6727,33 @@ its replays. Those with steps run the original `sleepingbag.lua` and `finiteuses
   that removes the tent.
 - `hearIgnite` keeps the callback the sleeper registers for the tent's `onignite`, as the recorder does not dispatch events
   between entities; `pushIgnite` then runs it.
+
+## Salt box (`saltbox`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab saltbox --check
+pnpm extract:lua --prefab saltbox
+pnpm extract:lua --prefab saltbox --unexecuted
+pnpm extract:lua --prefab saltbox --check
+for fn in onopen onclose onhammered onhit onbuilt fn; do
+  pnpm extract:lua --prefab saltbox --state-drafts --scaffold "$fn"
+done
+```
+
+`prefabs/saltbox.lua` sets no stategraph and no brain and has no child entity, so `--declarations` and `--replay` do not apply:
+the steps of the MasterSim scenarios are its replays. Every component is a stand-in.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `saltbox`, `closed` without a loop, one facing; tags `saltbox`, `structure`; icon `saltbox.png`; no physics |
+| `placer` | `saltbox_placer` | bank and build `saltbox`, `closed` |
+| `master` | the four skins, `PERISH_SALTBOX_MULT` and `HAUNT_COOLDOWN_SMALL` | hammer 2, perish rate 0.25, hail 2 work and 1 moon glass, both container sounds skipped; each skin only calls `SetSkin(name, "saltbox")` |
+| `master-use` | `onbuilt`; open, close, open; `onwork` with 1 and 0 left; `onfinish` | Play `place`, Push `closed`, `place`; Play `open`, `open`; Play `close`, `close`; Play `open`, `open`; twice Play `hit`, `DropEverything`, Push `closed`, `Close`; `DropLoot`, `DropEverything`, `collapse_small` of `metal`, `Remove` |
+| `master-haunt` | the hauntable's callback | `false`, and no other call |
+| `master-snow`, `master-hail` | workable hail with and without snow cover | the snow symbol from `lunarhail_snow_buildup` and `lunarhail_buildup` |
+
+- `--unexecuted` lists nothing. `clipsNotInBank` and `dynamicClips` are empty.
+- The recorded container is a stand-in, so its `Close` does not run `onclose`. In the game, hitting an open box ends on `close`
+  instead of `closed`; the TS test covers it with the real component.
+- `containers.lua`'s `params.saltbox.itemtestfn` (1049-1055) is outside the prefab file and `--scaffold` does not take
+  `containers.lua`; the port writes it by hand from the source.
