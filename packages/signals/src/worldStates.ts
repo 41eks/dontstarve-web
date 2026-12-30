@@ -35,35 +35,68 @@ export interface WorldStates {
   readonly wetness: ReadonlySignal<number>;
 }
 
-/** The states of a world with these sources, and the function that stops the memos they are derived with. */
+/**
+ * The states of a world with these sources, and the function that stops the memos they are derived with.
+ * A memo is made as its state is first read, so a state that nothing reads does not follow its source.
+ */
 export function createWorldStates(sources: WorldContentSources): { states: WorldStates; dispose: () => void } {
-  const memos: Memo<unknown>[] = [];
-  const derive = <T>(fn: () => T): ReadonlySignal<T> => {
-    const memo = createMemo(fn);
-    memos.push(memo);
+  const memos = new Map<string, Memo<unknown>>();
+  const derive = <T>(name: string, fn: () => T): ReadonlySignal<T> => {
+    let memo = memos.get(name) as Memo<T> | undefined;
+    if (!memo) {
+      memo = createMemo(fn);
+      memos.set(name, memo);
+    }
     return memo;
   };
   const { cycle, moon, preciptype } = sources;
-  const season = derive(() => sources.season.get().season);
   const states: WorldStates = {
     phase: cycle,
-    isday: derive(() => cycle.get() === 'day'),
-    isdusk: derive(() => cycle.get() === 'dusk'),
-    isnight: derive(() => cycle.get() === 'night'),
-    moonphase: derive(() => moon.get().phase),
-    iswaxingmoon: derive(() => moon.get().waxing),
+    get isday() {
+      return derive('isday', () => cycle.get() === 'day');
+    },
+    get isdusk() {
+      return derive('isdusk', () => cycle.get() === 'dusk');
+    },
+    get isnight() {
+      return derive('isnight', () => cycle.get() === 'night');
+    },
+    get moonphase() {
+      return derive('moonphase', () => moon.get().phase);
+    },
+    get iswaxingmoon() {
+      return derive('iswaxingmoon', () => moon.get().waxing);
+    },
     // worldstate.lua OnPhaseChanged and OnMoonPhaseChanged2: only at night.
-    isfullmoon: derive(() => cycle.get() === 'night' && moon.get().phase === 'full'),
-    isnewmoon: derive(() => cycle.get() === 'night' && moon.get().phase === 'new'),
+    get isfullmoon() {
+      return derive('isfullmoon', () => cycle.get() === 'night' && moon.get().phase === 'full');
+    },
+    get isnewmoon() {
+      return derive('isnewmoon', () => cycle.get() === 'night' && moon.get().phase === 'new');
+    },
     nightmarephase: sources.nightmarephase,
-    season,
-    isautumn: derive(() => season.get() === 'autumn'),
-    iswinter: derive(() => season.get() === 'winter'),
-    isspring: derive(() => season.get() === 'spring'),
-    issummer: derive(() => season.get() === 'summer'),
+    get season() {
+      return derive('season', () => sources.season.get().season);
+    },
+    get isautumn() {
+      return derive('isautumn', () => states.season.get() === 'autumn');
+    },
+    get iswinter() {
+      return derive('iswinter', () => states.season.get() === 'winter');
+    },
+    get isspring() {
+      return derive('isspring', () => states.season.get() === 'spring');
+    },
+    get issummer() {
+      return derive('issummer', () => states.season.get() === 'summer');
+    },
     precipitation: preciptype,
-    israining: derive(() => preciptype.get() === 'rain'),
-    issnowing: derive(() => preciptype.get() === 'snow'),
+    get israining() {
+      return derive('israining', () => preciptype.get() === 'rain');
+    },
+    get issnowing() {
+      return derive('issnowing', () => preciptype.get() === 'snow');
+    },
     isacidraining: sources.isacidraining,
     issnowcovered: sources.snowCovered,
     iswet: sources.iswet,

@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { bindWorldContent, createRenderEffect } from '../../signals/src';
 import { createTestWorldSources } from '../../../tests/fixtures/worldSources';
 import { TheWorld } from '../src/TheWorld';
@@ -44,4 +44,15 @@ test('releasing a world stops its states', () => {
   sources.cycle.set('night');
   expect(isnight.value).toBe(false);
   expect(() => TheWorld.state.isnight).toThrow('before a world binds');
+});
+
+test('a state follows its source only once something reads it', () => {
+  const sources = createTestWorldSources();
+  const read = vi.spyOn(sources.moon, 'get');
+  bindWorldContent(sources);
+  sources.moon.set({ phase: 'full', waxing: true });
+  expect(read).not.toHaveBeenCalled();
+  expect(TheWorld.state.moonphase.value).toBe('full');
+  const { moonphase } = TheWorld.state;
+  expect(TheWorld.state.moonphase).toBe(moonphase);
 });
