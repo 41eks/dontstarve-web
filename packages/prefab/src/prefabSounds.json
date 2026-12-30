@@ -3015,6 +3015,17 @@
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
   ],
+  "electricchargedfx": [
+   "dontstarve/characters/wx78/spark"
+  ],
+  "electrichitsparks": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
+  ],
+  "electrichitsparks_electricimmune": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
+  ],
   "emberlight": [
    "dontstarve/common/staff_star_create",
    "dontstarve/common/staff_star_LP",
@@ -6430,6 +6441,10 @@
    "dontstarve/creatures/slurtle/death",
    "dontstarve/creatures/slurtle/rattle",
    "dontstarve/creatures/slurtle/shatter"
+  ],
+  "sparks": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
   ],
   "spider": [
    "dontstarve/creatures/spider/die",

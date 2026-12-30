@@ -308,7 +308,6 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
         entity as Actor & { components: { electricattacks?: ElectricAttacks } },
         'electricattacks',
         ElectricAttacks,
-        () => undefined,
       ).AddSource(entity);
     }
     if (e.workable) {

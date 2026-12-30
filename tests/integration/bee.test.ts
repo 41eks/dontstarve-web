@@ -411,7 +411,6 @@ it.each(lua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as co
             entity as PrefabInstance & { components: { electricattacks?: ElectricAttacks } },
             'electricattacks',
             ElectricAttacks,
-            () => undefined,
           ).AddSource(entity);
         }
         // replay-world.lua's hive: its childspawner and burnable answer as configured.

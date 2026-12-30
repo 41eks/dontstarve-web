@@ -3758,6 +3758,21 @@ const sounds = {
     fadeOut: 0.2,
     layers: [{ bank: 'together', streams: [421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434] }],
   },
+  // electric_charged_fx.lua and sparks.lua → dontstarve.fev sounddefs 903 and 3164.
+  'dontstarve/characters/wx78/spark': {
+    bank: 'wx78',
+    streams: [2, 3, 4, 5, 6],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/electricity/electrocute_immune': {
+    bank: 'sfx',
+    streams: [1148, 1150, 1149],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
   'dontstarve/characters/woodie/yawn': {
     bank: 'woodie',
     streams: [160],
