@@ -325,12 +325,33 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  'dontstarve/creatures/werepig/grunt': {
+    bank: 'pig',
+    streams: [25, 26, 27, 28, 29],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/creatures/werepig/howl': {
     bank: 'pig',
     streams: [30, 31, 32, 33],
     playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/werepig/hurt': {
+    bank: 'pig',
+    streams: [35, 36, 37],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/werepig/idle': {
+    bank: 'pig',
+    streams: [38, 39, 40],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
   },
   'dontstarve/creatures/werepig/sleep': {
     bank: 'pig',
@@ -7376,6 +7397,13 @@ const sounds = {
     playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.223872110247612,
+  },
+  'dontstarve_DLC001/creatures/bearger/swhoosh': {
+    bank: 'bearger',
+    streams: [33, 34, 35, 36],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
   },
   'meta2/woodie/ground_fx': {
     bank: 'meta2',

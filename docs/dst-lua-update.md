@@ -18,7 +18,7 @@
 ## 单个 prefab
 
 - **rocky**：巨石式护盾、开采、眩晕和进食已移植。未移植：`acidlevel` 与硝石生长、`rocky_boss` 相关分支、寄生复活，以及眩晕音效 `rocklobster/stun_pre`、`stun_idle`、`stun_pst`。
-- **pigman**：狼人攻击改为前扑（已移植，未导入 `bearger/swhoosh` 音效）；新增万圣节外观和动作（未移植）。
+- **pigman**：狼人攻击改为前扑（已移植）；新增万圣节外观和动作（未移植）。
 - **bunnyman、rabbithouse**：新增吸血鬼兔人和兔屋状态；兔屋不再有光源，圣诞皮肤的灯光从随机帧开始播放。
 - **spider_water**：只在 `TheWorld.has_ocean` 时判断海面。
 - **shadowthrall_horns、shadowthrall_hands**：新增 `shrouden` 系列动画和状态。

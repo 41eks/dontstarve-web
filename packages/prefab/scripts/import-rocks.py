@@ -99,7 +99,7 @@ ASSETS = {
     'sculptures': ['sculpture_knight.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
     'bunnyman': ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip', 'manrabbit_build.zip', 'manrabbit_boat_jump.zip', 'manrabbit_parasite_death.zip', 'manrabbit_beard_build.zip', 'manrabbit_beard_basic.zip', 'manrabbit_beard_actions.zip'],
-    'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
+    'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_elite.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
     'grassgekko': ['grassgecko.zip'],
     # tentacle.lua: one archive holds the tentacle bank and build.
     'tentacle': ['tentacle.zip'],

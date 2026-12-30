@@ -2,7 +2,7 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { DoAction } from '../../behaviours/src/doaction';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import { Brain } from './brain';
-import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { ElectricFencePanicTrigger, IpecacsyrupPanicTrigger, PanicTrigger } from './braincommon';
 import { BT, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { ChaseAndAttack } from '../../behaviours/src/chaseandattack';
 import { Wander } from '../../behaviours/src/wander';
@@ -14,6 +14,7 @@ import { SpringCombatMod } from '../../componets/src/combat';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { FindEntity } from '../../behaviours/src/simutil';
 const c = PIGMAN_CONFIG.brain['brains/werepigbrain.lua'];
+const FINDFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
   return inst.components.eater.CanEat(item) && item.IsOnPassablePoint();
 });
@@ -23,7 +24,8 @@ const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
     c.SEE_FOOD_DIST * WORLD_SCALE,
     item => item instanceof ItemEntity && IsFoodValid(item, inst),
     undefined,
-    ['INLIMBO', 'outofreach'],
+    FINDFOOD_CANT_TAGS,
+    inst.components.eater.GetEdibleTags(),
   );
   if (target) {
     return CreateBufferedAction(inst, target, 'EAT');
@@ -49,24 +51,45 @@ export class WerePigBrain extends Brain<Inst> {
 }
 const OnStart = luaFunction('WerePigBrain:OnStart', (self: WerePigBrain) => {
   const inst = self.inst;
-  // Lua 38-50. Ipecac debuffs are not ported.
-  self.bt = new BT(
-    inst,
-    new PriorityNode(
-      [
-        PanicTrigger(inst),
-        ElectricFencePanicTrigger(inst),
-        WhileNode(
-          () => !TargetIsAggressive(inst),
-          'SafeToEat',
-          new DoAction(inst, () => FindFoodAction(inst), 'EatMeat', true),
+  // Lua 37-53
+  const root = new PriorityNode(
+    [
+      WhileNode(
+        luaFunction('function@39', () => !inst.sg.hasStateTag('jumping')),
+        '<busy state guard>',
+        new PriorityNode(
+          [
+            PanicTrigger(inst),
+            ElectricFencePanicTrigger(inst),
+            IpecacsyrupPanicTrigger(inst),
+            WhileNode(
+              luaFunction('function@44', () => !TargetIsAggressive(inst)),
+              'SafeToEat',
+              new DoAction(
+                inst,
+                luaFunction('function@45', () => FindFoodAction(inst)),
+                'EatMeat',
+                true,
+              ),
+            ),
+            new ChaseAndAttack(
+              inst,
+              SpringCombatMod(c.MAX_CHASE_TIME),
+              SpringCombatMod(c.MAX_CHASE_DIST) * WORLD_SCALE,
+            ),
+            new Wander(
+              inst,
+              luaFunction('function@48', () => inst.components.knownlocations.GetLocation('home')),
+              c.MAX_WANDER_DIST * WORLD_SCALE,
+            ),
+          ],
+          0.5,
         ),
-        new ChaseAndAttack(inst, SpringCombatMod(c.MAX_CHASE_TIME), SpringCombatMod(c.MAX_CHASE_DIST) * WORLD_SCALE),
-        new Wander(inst, () => inst.components.knownlocations.GetLocation('home'), c.MAX_WANDER_DIST * WORLD_SCALE),
-      ],
-      0.5,
-    ),
+      ),
+    ],
+    0.5,
   );
+  self.bt = new BT(inst, root);
 });
 const OnInitializationComplete = luaFunction('WerePigBrain:OnInitializationComplete', (self: WerePigBrain) => {
   self.inst.components.knownlocations.RememberLocation('home', self.inst.getPosition(), true);

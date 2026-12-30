@@ -55,9 +55,22 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
+import { PigmanInstance, pigmanPrefabs, SetWerePig } from '../src/pigman';
 import { WARGLET_ID, WargletInstance, wargletPrefabs } from '../src/warglet';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { TheWorld } from '../src/TheWorld';
+import {
+  expectNear,
+  isBrain,
+  luaValue,
+  plainValue,
+  results,
+  trimmed,
+  type DeclaredFunction,
+  type FunctionCall,
+  type Operation,
+  type Visit,
+} from '../../../tests/fixtures/luaReplay';
 
 const position = new Vector3(3, 0, -6);
 const CONFIGS = {
@@ -114,6 +127,7 @@ async function setup() {
   TheWorld.AddComponent('hounded', { SummonSpawn } as never);
   prefabs.register(houndPrefabs(houndWorld));
   prefabs.register(wargletPrefabs(houndWorld));
+  prefabs.register(pigmanPrefabs({ physics } as Parameters<typeof pigmanPrefabs>[0]));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.hounds);
   registry.registerPrefabs(PREFAB_DEFINITIONS.houndfires);
@@ -301,7 +315,7 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
   }
 });
 
-it('spawns moonhounds at a charging base, morphs hounds and petrifies them when the charge ends off screen', async () => {
+it('spawns moon beasts at a charging base, morphs hounds and werepigs and petrifies them when the charge ends off screen', async () => {
   const context = await setup();
   try {
     const base = new PrefabInstance('moonbase', new SpriteState({ name: '', none: true }));
@@ -318,13 +332,23 @@ it('spawns moonhounds at a charging base, morphs hounds and petrifies them when 
     hound.StopBrain('test');
     hound.sg.goToState('idle');
     hound.setRotation(90);
+    const werepig = context.prefabs.spawn('pigman', new Vector3(position.x - 2, 0, position.z)) as PigmanInstance;
+    werepig.addTag('werepig');
+    SetWerePig(werepig);
+    werepig.StopBrain('test');
+    werepig.components.named.SetName('Porkchop');
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
 
     spawner.Start();
-    const pack = () => [...context.prefabs.instances(MOONHOUND_ID)] as HoundInstance[];
+    const pack = () =>
+      [MOONHOUND_ID, 'moonpig'].flatMap(id => [...context.prefabs.instances(id)]) as (HoundInstance | PigmanInstance)[];
     scheduler.advance(spawner.period);
     // The hound is morphed where it stood; math.random(2) is 1 or 2 more at the edge of the range.
-    const [morphed, ...spawned] = pack();
+    const [morphed, moonpig, ...spawned] = pack();
+    expect(moonpig.prefab).toBe('moonpig');
+    expect(moonpig.position.x).toBeCloseTo(position.x - 2);
+    expect((moonpig as PigmanInstance).components.named.name).toBe('Porkchop');
+    expect(moonpig.sg.stateName).toBe('howl');
     expect(morphed.position.x).toBeCloseTo(position.x + 2);
     expect(morphed.rotation).toBeCloseTo(90);
     expect(morphed.sg.stateName).toBe('taunt');
@@ -336,7 +360,7 @@ it('spawns moonhounds at a charging base, morphs hounds and petrifies them when 
     }
     expect(pack().every(inst => inst.components.entitytracker.GetEntity('moonbase') === base)).toBe(true);
     scheduler.advance(1 / 30);
-    expect(hound.isRemoved).toBe(true);
+    expect(hound.isRemoved && werepig.isRemoved).toBe(true);
     for (let i = 0; i < 31; i++) {
       Update(1 / 30);
     }
@@ -627,16 +651,6 @@ interface ReplayStep {
   removeTarget?: string;
   run?: [string, string, string];
 }
-interface Operation {
-  kind: string;
-  entity?: number;
-  target?: string;
-  name: string;
-  tick: number;
-  args: unknown[];
-  returns?: unknown[];
-  function?: { file: string; name?: string; startLine: number };
-}
 interface Recording {
   scenario: {
     name: string;
@@ -656,11 +670,6 @@ interface Recording {
     };
   };
   replay?: { secondsPerTick: number; operations: Operation[] };
-}
-interface DeclaredFunction {
-  file: string;
-  name: string;
-  startLine: number;
 }
 const declaredNames = new Map<string, string>();
 const recordings = (
@@ -708,84 +717,6 @@ function portPath(prefab: string, path: string): string | undefined {
   const missing = CLAY_NODES.filter(node => node < Number(child)).length;
   return CLAY_NODES.includes(Number(child)) ? undefined : [root, Number(child) - missing, ...rest].join('.');
 }
-
-interface FunctionCall {
-  name: string;
-  args: unknown[];
-  returns: unknown;
-  /** The transitions and clips before the call. */
-  states: number;
-  animations: number;
-  tick: number;
-  brain: boolean;
-}
-const isBrain = ({ function: fn }: Operation) => fn!.file.startsWith('brains/');
-const trimmed = (values: unknown[]) => values.slice(0, values.findLastIndex(value => value !== null) + 1);
-const rounded = (value: number) => Number(value.toFixed(4));
-
-/** A recorded value: entities by id, positions in DST units, nil and false alike, other objects only by being there. */
-function luaValue(value: unknown): unknown {
-  if (value === undefined || value === false) {
-    return null;
-  }
-  if (typeof value === 'number') {
-    return rounded(value);
-  }
-  if (value === null || typeof value !== 'object') {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    return value.map(luaValue);
-  }
-  const { kind, id, x, y, z } = value as Record<string, unknown>;
-  switch (kind) {
-    case 'nil':
-      return null;
-    case 'reference':
-      return 'inst';
-    case 'entity':
-      return id;
-    case 'Vector3':
-      return [x, y, z].map(luaValue);
-    case undefined:
-      // SGManager adds the current state's name to an event's data.
-      return plainTable(value, luaValue, 'state');
-    default:
-      return 'object';
-  }
-}
-function plainTable(value: object, map: (value: unknown) => unknown, without?: string): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(value)
-      .filter(([key]) => key !== without)
-      .map(([key, field]) => [key, map(field)] as const)
-      .filter(([, field]) => field !== null),
-  );
-}
-/** The same of a value of the port. */
-function plainValue(value: unknown, inst: PrefabInstance, idOf: (value: unknown) => string | undefined): unknown {
-  const plain = (inner: unknown) => plainValue(inner, inst, idOf);
-  if (typeof value !== 'object' || value === null) {
-    return luaValue(value);
-  }
-  if (value === inst) {
-    return 'inst';
-  }
-  if (value instanceof Vector3) {
-    return value
-      .clone()
-      .sub(position)
-      .divideScalar(WORLD_SCALE)
-      .toArray()
-      .map(at => luaValue(at));
-  }
-  if (Array.isArray(value)) {
-    return value.map(plain);
-  }
-  return idOf(value) ?? (Object.getPrototypeOf(value) === Object.prototype ? plainTable(value, plain) : 'object');
-}
-
-type Visit = [path: string, status: string, tick: number];
 
 /** Drives the TS hound with a scenario's steps; what it does is recorded per tick, as the Lua recording is. */
 async function replay(
@@ -1081,34 +1012,6 @@ async function replay(
   };
 }
 
-/**
- * The same values in the same order, each within two ticks of Lua's: a state entered a tick apart and its own frame a
- * tick apart add up.
- */
-function expectNear(actual: readonly [unknown, number][], expected: readonly [unknown, number][], within = 2) {
-  expect(actual.map(([value]) => value)).toEqual(expected.map(([value]) => value));
-  actual.forEach(([value, at], i) =>
-    expect(
-      Math.abs(at - expected[i][1]),
-      `${JSON.stringify(value)} at ${at}, Lua ${expected[i][1]}`,
-    ).toBeLessThanOrEqual(within),
-  );
-}
-
-/**
- * Each node's results in order, without the repeats of a node that goes on giving the same one. READY is no result: a
- * priority node that is visited before its period is due has chosen no child, which depends on the tick it starts on.
- */
-function results(visits: readonly Visit[], last: number): Record<string, string[]> {
-  const nodes: Record<string, string[]> = {};
-  for (const [path, status, tick] of visits) {
-    if (tick <= last && status !== 'READY' && nodes[path]?.at(-1) !== status) {
-      (nodes[path] ??= []).push(status);
-    }
-  }
-  return nodes;
-}
-
 it.each(recordings)('replays %s %s as the Lua recording does', async (prefab, name, recording) => {
   const context = await setup();
   try {
@@ -1202,7 +1105,7 @@ it.each(recordings)('replays %s %s as the Lua recording does', async (prefab, na
     if (prefab !== HOUND_ID && prefab !== MOONHOUND_ID) {
       // Function level. The stategraph's and the prefab's calls: the same functions in the same order, between the same
       // transitions and clips, with the same arguments and returns.
-      const plain = (value: unknown) => plainValue(value, run.inst, run.idOf);
+      const plain = (value: unknown) => plainValue(value, run.inst, run.idOf, position);
       const luaCalls: FunctionCall[] = [];
       let states = 0;
       let animations = 0;

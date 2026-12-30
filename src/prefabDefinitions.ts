@@ -7,6 +7,7 @@ import { ROCKY_ART, rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { BUNNYMAN_CONFIG } from '../packages/prefab/src/generated/bunnyman.schema';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
 import { PIGMAN_CONFIG } from '../packages/prefab/src/generated/pigman.schema';
+import { MOONPIG_CONFIG } from '../packages/prefab/src/generated/moonpig.schema';
 import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
 import { SLURTLE_ART, slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
 import { WORM_ART, wormRegistration } from '@dontstarve-web/prefab/worm';
@@ -3047,6 +3048,31 @@ const WORLD_PREFAB_DEFINITIONS = {
       animation: PIGMAN_CONFIG.animations[0],
       build,
     })),
+  ),
+  // pigman.lua's moon has no OnSave: the components save, with the moon base entitytracker holds.
+  moonpigs: describePrefabs(
+    pigmanRegistration.families.moonpigs,
+    (value, path, context) => {
+      const { entitytracker, ...rest } = object(value, path, [
+        'health',
+        'inventory',
+        'named',
+        'knownlocations',
+        'eater',
+        'entitytracker',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'inventory', 'named', 'knownlocations', 'eater'],
+        componentHealth: true,
+        inventorySlots: 15,
+        headEquipment: true,
+      })(rest, path, context);
+      if (entitytracker !== undefined) {
+        components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['moonbase']);
+      }
+      return components;
+    },
+    [{ animation: MOONPIG_CONFIG.animations[0], build: MOONPIG_CONFIG.buildArchive }],
   ),
   // slurtle.lua has no OnSave of its own: the components save, and lastmeal and stomach do not.
   slurtles: describePrefabs(

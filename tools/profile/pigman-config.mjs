@@ -171,6 +171,7 @@ const profile = {
         'PIG_LOYALTY_MAXTIME',
         'HAUNT_CHANCE_OCCASIONAL',
         'TOTAL_DAY_TIME',
+        'PIG_MAX_STUN_LOCKS',
       ],
       declarations: true,
       replay: replay(idleDone),

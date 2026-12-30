@@ -1335,6 +1335,10 @@ CookingrecipecardSaveData = with_config(STRICT)(TypedDict("CookingrecipecardSave
     "r": str,
 }))
 
+CookpotSaveData = with_config(STRICT)(TypedDict("CookpotSaveData", {
+    "burnt": NotRequired[StrictBool],
+}))
+
 CotlTabernacleLevel1SaveData = with_config(STRICT)(TypedDict("CotlTabernacleLevel1SaveData", {
     "queued_charcoal": NotRequired[StrictBool],
 }))
@@ -3727,6 +3731,7 @@ PREFAB_SAVE_DATA = {
     "clayhound": ClayhoundSaveData,
     "compostingbin": CompostingbinSaveData,
     "cookingrecipecard": CookingrecipecardSaveData,
+    "cookpot": CookpotSaveData,
     "cotl_tabernacle_level1": CotlTabernacleLevel1SaveData,
     "cotl_tabernacle_level2": CotlTabernacleLevel2SaveData,
     "cotl_tabernacle_level3": CotlTabernacleLevel3SaveData,

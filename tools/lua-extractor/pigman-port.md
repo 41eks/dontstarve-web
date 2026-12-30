@@ -37,7 +37,7 @@ TS 使用 scheduler，显式完成信号按一帧内最后半帧注入。Lua 的
 
 ## TS 实现与回放边界
 
-运行时入口在 packages/prefab/src/pigman.ts，图在 packages/stategraphs/src/SGpig.ts，两个脑在 packages/brains/src/pigbrain.ts 和 werepigbrain.ts。normal 和 common 接收创建场景所需的世界、位置、资源声明接口。SetNormalPig、OnEat 等通过构造闭包获取世界，实例类型收窄为 PigmanInstance。OnSave 和 OnLoad 使用生成签名。行为树的 self 是脑实例。CustomOnHaunt 的外层适配器用 false 表达 Lua 的空返回值。
+运行时入口在 packages/prefab/src/pigman.ts，图在 packages/stategraphs/src/SGpig.ts 和 SGwerepig.ts（moonpig 为 SGmoonpig.ts），两个脑在 packages/brains/src/pigbrain.ts 和 werepigbrain.ts。normal 和 common 接收创建场景所需的世界、位置、资源声明接口。SetNormalPig、OnEat 等通过构造闭包获取世界，实例类型收窄为 PigmanInstance。OnSave 和 OnLoad 使用生成签名。行为树的 self 是脑实例。CustomOnHaunt 的外层适配器用 false 表达 Lua 的空返回值。
 
 十个回放读取快照的步骤，按绝对 tick 驱动 TS，避免反复累加小数秒使 tick 12 推迟到 13。测试核对状态、播放、队列、循环、拾取结果、Wander 结果和 GetTraderFn、FindFoodAction、HasValidHome、get_loco_anim 的调用及参数。共 122 条 Lua functionCall，未对所有调用做 TS 跟踪。事件直接引用的函数有时只记在 eventHandler 或 timeline。未验证夜间找光、复杂跟随、砍树选目标、救援、角色语音、小游戏、尸体、寄生、溺水、跳船、完整音效和社交逻辑。事件覆盖以快照为准。
 
@@ -77,9 +77,9 @@ TS 使用 scheduler，显式完成信号按一帧内最后半帧注入。Lua 的
 - 不适用，守卫专属 `prefabs/pigman.lua:462-494 function SetGuardPig: local function SetGuardPig(inst)`
 - 已移植；回放已执行：pigman attack-howl,chase,cycle,eat,electrocute,run,sleep,transform,wander `prefabs/pigman.lua:498-510 function WerepigRetargetFn: local function WerepigRetargetFn(inst)`
 - 已移植 `prefabs/pigman.lua:512-516 function WerepigKeepTargetFn: local function WerepigKeepTargetFn(inst, target)`
-- moonpig 范围，见下节；回放已执行：moonpig aggro-dist,attack-howl,attacked,charge-howl,chase,electrocute,lost,petrify,run,sleep `prefabs/pigman.lua:518-521 function IsNearMoonBase: local function IsNearMoonBase(inst, dist)`
-- moonpig 范围，见下节；回放已执行：moonpig aggro-dist,attack-howl,attacked,charge-howl,chase,electrocute,lost,petrify,run,sleep `prefabs/pigman.lua:524-538 function MoonpigRetargetFn: local function MoonpigRetargetFn(inst)`
-- moonpig 范围，见下节 `prefabs/pigman.lua:540-544 function MoonpigKeepTargetFn: local function MoonpigKeepTargetFn(inst, target)`
+- 已移植（moonpig）；回放已执行：moonpig aggro-dist,attack-howl,attacked,charge-howl,chase,electrocute,lost,petrify,run,sleep `prefabs/pigman.lua:518-521 function IsNearMoonBase: local function IsNearMoonBase(inst, dist)`
+- 已移植（moonpig）；回放已执行：moonpig aggro-dist,attack-howl,attacked,charge-howl,chase,electrocute,lost,petrify,run,sleep `prefabs/pigman.lua:524-538 function MoonpigRetargetFn: local function MoonpigRetargetFn(inst)`
+- 已移植（moonpig） `prefabs/pigman.lua:540-544 function MoonpigKeepTargetFn: local function MoonpigKeepTargetFn(inst, target)`
 - 已移植 `prefabs/pigman.lua:546-548 function WerepigSleepTest: local function WerepigSleepTest(inst)`
 - 已移植 `prefabs/pigman.lua:550-552 function WerepigWakeTest: local function WerepigWakeTest(inst)`
 - 不适用，万圣节弗兰肯猪，不在 Werepig 范围 `prefabs/pigman.lua:592-595 function FrankenRetargetFn: local function FrankenRetargetFn(inst)`
@@ -87,16 +87,16 @@ TS 使用 scheduler，显式完成信号按一帧内最后半帧注入。Lua 的
 - 不适用，万圣节弗兰肯猪，不在 Werepig 范围 `prefabs/pigman.lua:601-605 function FrankenOnSetHome: local function FrankenOnSetHome(inst, home)--, oldhome)`
 - 不适用，万圣节弗兰肯猪，不在 Werepig 范围 `prefabs/pigman.lua:607-688 function MakeFrankenPig: local function MakeFrankenPig(inst)`
 - 已移植 `prefabs/pigman.lua:690-696 function GetStatus: local function GetStatus(inst)`
-- moonpig 范围，见下节 `prefabs/pigman.lua:698-700 function displaynamefn: local function displaynamefn(inst)`
+- 已移植（moonpig） `prefabs/pigman.lua:698-700 function displaynamefn: local function displaynamefn(inst)`
 - 不在 Werepig 范围，OnPreLoad 恢复 build 和标记的部分由现有读档承担 `prefabs/pigman.lua:709-722 function OnPreLoad: local function OnPreLoad(inst, data)--, ents)`
 - 不在 Werepig 范围，OnPreLoad 恢复 build 和标记的部分由现有读档承担 `prefabs/pigman.lua:730-734 function OnLoadPostPass: local function OnLoadPostPass(inst)--, ents, data)`
 - 已移植 `prefabs/pigman.lua:736-743 function CustomOnHaunt: local function CustomOnHaunt(inst)`
-- moonpig 范围，见下节 `prefabs/pigman.lua:779-789 if in common: if moonbeast then`
+- 已移植（moonpig） `prefabs/pigman.lua:779-789 if in common: if moonbeast then`
 - 不适用，万圣节弗兰肯猪，不在 Werepig 范围 `prefabs/pigman.lua:916-920 function normal_OnEntityReplicated: local function normal_OnEntityReplicated(inst)`
 - 不适用，守卫专属 `prefabs/pigman.lua:952-968 function guard: local function guard()`
-- moonpig 范围，见下节；回放已执行：moonpig petrify,petrify-busy `prefabs/pigman.lua:986-999 function OnMoonPetrify: local function OnMoonPetrify(inst)`
-- moonpig 范围，见下节；回放已执行：moonpig moontransformed `prefabs/pigman.lua:1001-1005 function OnMoonTransformed: local function OnMoonTransformed(inst, data)`
-- moonpig 范围，见下节 `prefabs/pigman.lua:1007-1045 function moon: local function moon()`
+- 已移植（moonpig）；回放已执行：moonpig petrify,petrify-busy `prefabs/pigman.lua:986-999 function OnMoonPetrify: local function OnMoonPetrify(inst)`
+- 已移植（moonpig）；回放已执行：moonpig moontransformed `prefabs/pigman.lua:1001-1005 function OnMoonTransformed: local function OnMoonTransformed(inst, data)`
+- 已移植（moonpig） `prefabs/pigman.lua:1007-1045 function moon: local function moon()`
 
 ## moonpig
 
@@ -118,6 +118,14 @@ TS 使用 scheduler，显式完成信号按一帧内最后半帧注入。Lua 的
 - `prefabs/pigman.lua:1001-1005 function OnMoonTransformed: local function OnMoonTransformed(inst, data)`
 
 `MoonpigKeepTargetFn`、`WerepigKeepTargetFn`、`WerepigSleepTest`、`WerepigWakeTest` 和 `displaynamefn` 只登记、未被回放调用：回放不更新 combat 与 sleeper 组件，`displaynamefn` 只由客户端读取。它们按源码移植。
+
+TS 实现为 `pigman.ts` 的 `common(…, true)` 和 `moon`、`SGmoonpig.ts`、`moonbeastbrain.ts`（与 moonhound 共用），由 `moonbeastspawner.ts` 生成或由疯猪变成。`packages/prefab/tests/werepig.test.ts` 用真实 prefab、状态图、大脑和组件重放两个快照的全部 `replay-*`，对照状态、clip、声音、攻击、行为节点和逐函数的实参与返回值。与录制的差别：
+
+- 状态超时和帧点在 TS 落在当帧，Lua 的浮点累加可能晚一 tick，故 tick 允许差 2，顺序必须一致。`replay-run` 末尾的 `run` 超时与 `Stop`、`replay-attack-interrupted` 的第 10 帧音效与死亡因此落在同一 tick，测试单独断言。
+- 录制的替身只记录而不执行 `sleeper:GoToSleep`、`health:Kill`、`knownlocations:RememberLocation` 和 combat 的保持目标检查，测试同样替换。
+- `SetNormalPig` 多一个世界参数，`IsNearMoonBase` 的距离用世界单位。
+
+未移植：`prefabs/gargoyles.lua`（`OnMoonPetrify` 988–990、993–997 及石像复活）；`OnHop`、`OnSink`、`OnFallInVoid`、`OnIpecacPoop` 及对应状态（`SGwerepig.lua:21-24,336-339`、`SGmoonpig.lua:13,340`），缺共用跳跃状态、`drownable` 和 `ipecacsyrup`；`SGwerepig.lua:6` 的 `PICKUP`，该图没有 `pickup` 状态。
 
 ## 回放缺口：狼人猪和月猪的状态图与大脑
 

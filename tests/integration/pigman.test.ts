@@ -5,6 +5,7 @@ import { INVENTORY_ITEM_SPECS } from '../../src/inventoryItems';
 import { smallHash } from '../../packages/animation/src/animationAssets';
 import { performPickupAction } from '../../packages/stategraphs/src/pickup';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
+import type { PigmanGraph } from '../../packages/stategraphs/src/SGpig';
 import { AnimPlayback } from '../../packages/componets/src/animPlayback';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -18,6 +19,7 @@ import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { SetWerePig, pigmanRegistration, PigmanInstance } from '../../packages/prefab/src/pigman';
 import { PIGMAN_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pigman.schema';
+import { MOONPIG_CONFIG as MOONPIG } from '../../packages/prefab/src/generated/moonpig.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
@@ -238,7 +240,7 @@ it.each(normalReplays.map(r => [r.scenario.name, r] as const))('replays Lua pigm
       } else if (step.locomotor) {
         inst.components.locomotor.WalkInDirection(step.locomotor[1]);
       } else if (step.goToState) {
-        inst.sg.goToState(step.goToState);
+        (inst.sg as PigmanGraph).goToState(step.goToState as 'eat');
       } else if (step.animationDone) {
         if (step.animationDone === 'animqueueover') {
           vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
@@ -371,11 +373,132 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     expect(restored.hasTag('pig')).toBe(true);
     expect(CONFIG.builds).toContain(restored.build);
     expect(reload.registry.exportRecords()).toEqual(entities);
-    restored.components.werebeast.SetWere(90);
+    restored.components.werebeast!.SetWere(90);
     expect(restored.GetPersistData().werebeast).toEqual({ time: 90 });
     scheduler.advance(1 / 30);
     expect(restored.sprite.sprite.value.clip.name).toEqual(CONFIG.clips.transform_pig_were.name);
     await prefabDisplay(restored.transform.model)!.artLoaded();
+  } finally {
+    inventory.dispose();
+    reload.dispose();
+    world.dispose();
+  }
+}, 20_000);
+
+const MOONPIG_ID = MOONPIG.prefab;
+const moonpigRecord = (id: string, components: object) =>
+  ({ id, transform: { position: [120, 0, -80], rotationY: 0 }, components }) as unknown as EntitySaveRecord;
+
+it('loads a saved moonpig with its moon base, and is the same after its tile sleeps and wakes', async () => {
+  const world = setup();
+  try {
+    const components = {
+      health: { health: 300 },
+      named: { name: '阿维图斯' },
+      entitytracker: { entities: [{ name: 'moonbase', GUID: 'saved:pigman' }] },
+    };
+    await world.registry.restoreAll({
+      [ID]: [moonpigRecord('saved:pigman', { build: CONFIG.builds[0], health: { health: 250 } })],
+      [MOONPIG_ID]: [moonpigRecord('saved:moonpig', components)],
+    });
+    const inst = getPigman(world.prefabs.get('saved:moonpig'));
+    const base = world.prefabs.get('saved:pigman')!;
+    const saved = inst.GetPersistData();
+    const pause = vi.spyOn(inst.animstate, 'pause');
+    const resume = vi.spyOn(inst.animstate, 'resume');
+    for (let i = 0; i < 2; i++) {
+      await prefabDisplay(inst.transform.model)!.artLoaded();
+      expect(prefabDisplay(inst.transform.model)!.resolveFrame().length).toBeGreaterThan(0);
+      expect(inst.listTags()).toEqual(expect.arrayContaining(MOONPIG.tags.filter(tag => tag !== '_named')));
+      expect(inst.hasTag('trader')).toBe(false);
+      expect(inst.sprite.sprite.value).toMatchObject({
+        clip: { name: MOONPIG.clips.were_idle_loop.name, loop: true },
+        source: { bank: MOONPIG.bank, buildArchive: MOONPIG.buildArchive },
+      });
+      expect(saved).toMatchObject({ health: { health: 300 }, named: { name: '阿维图斯' } });
+      expect(inst.GetPersistData()).toEqual(saved);
+      expect(inst.components.entitytracker.GetEntity('moonbase')).toBe(base);
+      if (i === 0) {
+        world.active.set(false);
+        await settle();
+        expect(inst.status.value).toBe('asleep');
+        expect(pause).toHaveBeenCalledTimes(1);
+        world.active.set(true);
+        await settle();
+        expect(resume).toHaveBeenCalledTimes(1);
+      }
+    }
+    for (const archive of [MOONPIG.animations[0], MOONPIG.buildArchive]) {
+      expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/dst/data/anim/' + archive));
+    }
+
+    // MoonpigKeepTargetFn: a target is kept near the base, unless it is a moon beast itself.
+    const { combat } = inst.components;
+    const target = getPigman(world.prefabs.spawn(ID, spawnPosition));
+    const keeps = () => combat.keeptargetfn!(inst as never, target as never);
+    expect(keeps()).toBe(true);
+    target.addTag('moonbeast');
+    expect(keeps()).toBe(false);
+    target.removeTag('moonbeast');
+    base.setPosition(120 + dstUnitsToWorld(MOONPIG.tuning.MOONPIG_RETURN_DIST + 1), 0, -80);
+    expect(keeps()).toBe(false);
+
+    // It leaves no corpse: it fades away once dead.
+    inst.StopBrain('test');
+    inst.components.health.Kill();
+    expect(inst.sg.stateName).not.toBe('corpse');
+    scheduler.advance(1 / 30);
+    expect(inst.sg.stateName).toBe('death');
+    expect(inst.persists).toBe(false);
+    scheduler.advance(5);
+    expect(inst.isRemoved).toBe(true);
+  } finally {
+    world.dispose();
+  }
+});
+
+it('runs c_spawn("moonpig") and c_save through the real command and restores the exported moonpig', async () => {
+  const world = setup();
+  const reload = setup();
+  const inventory = createPickupInventory();
+  try {
+    const spawn = (command: string) =>
+      executeDebugCommand(command, inventory, (id: string) => world.registry.spawn(id));
+    expect((await spawn('c_spawn("pigman")')).ok).toBe(true);
+    expect((await spawn('c_spawn("moonpig")')).ok).toBe(true);
+    expect((await executeDebugCommand('c_give("moonpig")', inventory)).ok).toBe(false);
+    const [base] = world.prefabs.instances(ID);
+    const inst = getPigman([...world.prefabs.instances(MOONPIG_ID)][0]);
+    inst.components.entitytracker.TrackEntity('moonbase', base);
+    inst.components.health.SetCurrentHealth(321);
+    const { name } = inst.components.named;
+    let text = '';
+    const save = await executeDebugCommand('c_save()', inventory, undefined, async () => {
+      text = serializeSave(
+        deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+        {
+          entities: world.registry.exportRecords(),
+          inventory: inventory.exportSaved(),
+          elapsedSeconds: 40,
+          playerTransform: { position: [120, 0, -80], rotationY: 0 },
+        },
+        SAVE_CATALOG,
+      );
+    });
+    expect(save.ok).toBe(true);
+    const { entities } = deserializeSave(text, SAVE_CATALOG).world;
+    expect(entities[MOONPIG_ID]?.[0].components).toMatchObject({
+      health: { health: 321 },
+      named: { name },
+      entitytracker: { entities: [{ name: 'moonbase', GUID: String(base.entityId) }] },
+    });
+    await reload.registry.restoreAll(entities);
+    const restored = getPigman(reload.prefabs.get(String(inst.entityId)));
+    expect(restored.position.toArray()).toEqual([120, 0, -80]);
+    expect(restored.components.named.name).toBe(name);
+    expect(restored.components.entitytracker.GetEntity('moonbase')).toBe(reload.prefabs.get(String(base.entityId)));
+    expect(restored.sprite.sprite.value.clip).toMatchObject({ name: MOONPIG.clips.were_idle_loop.name, loop: true });
+    expect(reload.registry.exportRecords()).toEqual(entities);
   } finally {
     inventory.dispose();
     reload.dispose();

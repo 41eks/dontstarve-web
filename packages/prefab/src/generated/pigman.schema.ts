@@ -230,6 +230,7 @@ export const PIGMAN_CONFIG = {
     PIG_FULL_LOYALTY_PERCENT: 0.9,
     PIG_LOYALTY_MAXTIME: 1200,
     PIG_LOYALTY_PER_HUNGER: 19.2,
+    PIG_MAX_STUN_LOCKS: 2,
     PIG_MIN_POOP_PERIOD: 15,
     PIG_TARGET_DIST: 16,
     PIG_TOKEN_CHANCE: 0.01,
@@ -423,6 +424,7 @@ export const PIGMAN_CONFIG = {
     'ds_pig_basic.zip',
     'ds_pig_actions.zip',
     'ds_pig_attacks.zip',
+    'ds_pig_elite.zip',
     'ds_pig_boat_jump.zip',
     'werepig_basic.zip',
     'werepig_actions.zip',
@@ -465,6 +467,16 @@ export const PIGMAN_CONFIG = {
     corpse: 0.06666666666666667,
     corpse_hit: 0.36666666666666664,
     atk: 1.0666666666666667,
+    TA_1: 0.1,
+    TA_object_1: 0.13333333333333333,
+    idle_object_loop: 0.5666666666666667,
+    run_object_pre: 0.2,
+    run_object_loop: 0.5333333333333333,
+    run_object_pst: 0.23333333333333334,
+    atk_object: 0.7,
+    pick: 0.7333333333333333,
+    slide: 0.9666666666666667,
+    smacked: 1.3,
     pigman: 0.3333333333333333,
     boat_jump_pre: 0.16666666666666666,
     boat_jump: 0.13333333333333333,
@@ -499,6 +511,16 @@ export const PIGMAN_CONFIG = {
     win: 2.3666666666666667,
   },
   clips: {
+    TA_1: {
+      name: 'TA_1',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 3,
+    },
+    TA_object_1: {
+      name: 'TA_object_1',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 4,
+    },
     abandon: {
       name: 'abandon',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -508,6 +530,11 @@ export const PIGMAN_CONFIG = {
       name: 'atk',
       facings: ['right', 'up', 'left', 'down'],
       frames: 32,
+    },
+    atk_object: {
+      name: 'atk_object',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 21,
     },
     boat_jump: {
       name: 'boat_jump',
@@ -609,6 +636,11 @@ export const PIGMAN_CONFIG = {
       facings: ['right', 'up', 'left', 'down'],
       frames: 16,
     },
+    idle_object_loop: {
+      name: 'idle_object_loop',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 17,
+    },
     idle_scared: {
       name: 'idle_scared',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
@@ -623,6 +655,11 @@ export const PIGMAN_CONFIG = {
       name: 'parasite_death_pst',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 54,
+    },
+    pick: {
+      name: 'pick',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 22,
     },
     pig_pickup: {
       name: 'pig_pickup',
@@ -648,6 +685,21 @@ export const PIGMAN_CONFIG = {
       name: 'run_loop',
       facings: ['right', 'up', 'left', 'down'],
       frames: 16,
+    },
+    run_object_loop: {
+      name: 'run_object_loop',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 16,
+    },
+    run_object_pre: {
+      name: 'run_object_pre',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 6,
+    },
+    run_object_pst: {
+      name: 'run_object_pst',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 7,
     },
     run_pre: {
       name: 'run_pre',
@@ -693,6 +745,16 @@ export const PIGMAN_CONFIG = {
       name: 'sleep_pst',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
       frames: 32,
+    },
+    slide: {
+      name: 'slide',
+      facings: ['right', 'up', 'left', 'down'],
+      frames: 29,
+    },
+    smacked: {
+      name: 'smacked',
+      facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
+      frames: 39,
     },
     ta: {
       name: 'ta',
@@ -826,7 +888,6 @@ export const PIGMAN_CONFIG = {
     halloween_walk_loop: ['stategraphs/SGpig.lua:433 hn_walk.onenter'],
     halloween_walk_pre: ['stategraphs/SGpig.lua:408 hn_walk_start.onenter'],
     halloween_walk_pst: ['stategraphs/SGpig.lua:460 hn_walk_stop.onenter'],
-    smacked: ['stategraphs/SGpig.lua:651 main chunk', 'stategraphs/SGwerepig.lua:384 main chunk'],
   },
   dynamicClips: [
     {

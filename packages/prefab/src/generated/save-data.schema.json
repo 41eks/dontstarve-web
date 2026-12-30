@@ -3071,6 +3071,19 @@
       ],
       "additionalProperties": false
     },
+    "cookpot": {
+      "title": "CookpotSaveData",
+      "type": "object",
+      "properties": {
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "cotl_tabernacle_level1": {
       "title": "CotlTabernacleLevel1SaveData",
       "type": "object",

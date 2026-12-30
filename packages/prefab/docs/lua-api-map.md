@@ -470,6 +470,6 @@
 ### pigman
 
 - `components.named` 由 Named 持有随机名字并保存和加载。possiblenames 来自快照中的 STRINGS.PIGNAMES。
-- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换。保存的 time 取剩余整秒。
+- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换，状态图分别是 `SGpig.ts` 和 `SGwerepig.ts`；`moonpig` 用 `SGmoonpig.ts` 和 `MoonBeastBrain`，没有 werebeast 和 trader。保存的 time 取剩余整秒。
 - CreatureInventory 在 PutInSlot 和 RemoveItem 后分别向宿主发送 itemget 和 itemlose。腰带由猪人的回调用 AnimState.OverrideSymbol / ClearOverrideSymbol 声明。
 - CommonStates.AddIdle 查询已有 clip 的时长并维护超时。AddSimpleActionState 在 timeline 指定时间调用 performbufferedaction，animover 以 AnimDone 为条件。
