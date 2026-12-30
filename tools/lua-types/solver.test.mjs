@@ -377,9 +377,12 @@ end`).f;
 test('a field of a generic component reads as what bounds its type parameter', () => {
   const { locals } = solve(`local function f(inst)
   local home = inst.components.homeseeker.home
+  local method = inst.components.homeseeker:GetHome()
   local leader = inst.components.follower.leader
 end`).f;
-  assert.equal(locals.home, 'Home | undefined');
+  // HomeSeeker<T extends Home>, of which PrefabInstance declares HomeSeeker<PrefabInstance>.
+  assert.equal(locals.home, 'PrefabInstance | undefined');
+  assert.equal(locals.method, 'PrefabInstance | undefined');
   // Follower<Target> bounds it by nothing: an entity, as scaffolds write its argument.
   assert.equal(locals.leader, 'PrefabInstance | undefined');
 });

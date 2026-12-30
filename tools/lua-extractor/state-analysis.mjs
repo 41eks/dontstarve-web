@@ -11,6 +11,7 @@ import {
   componentClass,
   componentMethod,
   entityField,
+  holdsEntity,
   isPortedComponent,
   lacksComponentMethod,
   ownerMember,
@@ -547,8 +548,14 @@ export function analyzeState(
       base.receiver === 'component' || inherited
         ? undefined
         : declaredField(base, name, !collecting && handles.get(owner)?.receiver === 'Task');
-    const fullType =
-      base.receiver === 'component' ? componentClass(base.owner)?.properties.get(name) : (inherited ?? declared?.type);
+    // In the component's own file its Lua says what the field holds.
+    const isOwnFile = className && base.owner?.toLowerCase() === className.toLowerCase();
+    const isEntity = base.receiver === 'component' && !isOwnFile && holdsEntity(base.owner, name);
+    const fullType = isEntity
+      ? 'PrefabInstance'
+      : base.receiver === 'component'
+        ? componentClass(base.owner)?.properties.get(name)
+        : (inherited ?? declared?.type);
     // An alias is spelled out only where the field is called.
     const ts = fullType?.split(' = ')[0];
     const optional =
@@ -620,6 +627,9 @@ export function analyzeState(
       return { ...handle, ...held };
     }
     const tsType = fullType;
+    if (isEntity) {
+      return { ...snapshot(owner), ...entity, typeSource: 'ts', types: ['EntityScript', 'undefined'] };
+    }
     return {
       ...snapshot(owner),
       ...held,

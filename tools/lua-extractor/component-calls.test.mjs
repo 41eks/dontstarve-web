@@ -162,6 +162,31 @@ test('a component that any entity may have is called, but not with the children 
   assert.match(output, /addComponent\(inst, "homeseeker", HomeSeeker\);/);
 });
 
+test('the home of a homeseeker is an entity, whose components are tested and called', () => {
+  const output = emitPrefabScaffold(
+    `local function OnAttacked(inst, data)
+      local home = inst.components.homeseeker ~= nil and inst.components.homeseeker.home or nil
+      if home ~= nil and home.components.pickable ~= nil and home.components.pickable:CanBePicked() then
+        return
+      end
+      return inst.components.homeseeker.home:IsValid()
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:ListenForEvent("attacked", OnAttacked)
+      return inst
+    end
+    return Prefab("newthing", fn)`,
+    'prefabs/newthing.lua',
+    { luaRoot: undefined, stateDrafts: true },
+  );
+  assert.match(output, /State: component call Pickable\.CanBePicked\(\)/);
+  assert.match(output, /let home = TODO<PrefabInstance \| undefined>/);
+  assert.match(output, /JS draft: return inst\.components\.homeseeker!\.home!\.isValid\(\);/);
+  assert.match(output, /\n\s*home\.components\.pickable !== undefined\n/);
+  assert.match(output, /\n\s*home\.components\.pickable!\.CanBePicked\(\)\n/);
+});
+
 test('a field that the type of an entity picks from the class is read and set, and one that it leaves out is a hole', () => {
   const output = emitPrefabScaffold(
     `local function Accept(inst, item)
