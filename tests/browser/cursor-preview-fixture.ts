@@ -1,3 +1,4 @@
+import { createTestWorldSources } from '../fixtures/worldSources';
 import * as THREE from 'three';
 import { CursorLabelUi } from '../../packages/ui/src/cursor-label';
 import { DstLightingRenderer } from '@dontstarve-web/display';
@@ -15,9 +16,10 @@ import { DeployPlacer } from '../../packages/prefab/src/deployPlacer';
 import { createDeployMap } from '../../packages/prefab/src/deployMap';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
-import { clockstate, createSignal, seasonstate } from '@dontstarve-web/signals';
+import { bindWorldContent, clockstate, createSignal, seasonstate } from '@dontstarve-web/signals';
 
 export async function checkCursorPreview() {
+  bindWorldContent(createTestWorldSources());
   clockstate.set({ phase: 'night', timeinphase: 0 });
   seasonstate.set({ season: 'spring', progress: 0.5 });
   const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
