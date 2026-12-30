@@ -120,6 +120,8 @@ export interface PrefabComponents extends ActionComponents {
   explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResist;
   /** age.lua, which every player has. */
   age?: import('../../componets/src/age').Age;
+  /** grogginess.lua, which players have. */
+  grogginess?: import('../../componets/src/grogginess').Grogginess;
   growable?: import('../../componets/src/growable').Growable;
   pickable?: import('./components/pickable').Pickable;
   timer?: import('../../componets/src/timer').Timer;

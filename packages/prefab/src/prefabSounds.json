@@ -353,6 +353,7 @@
   "wanda2/characters/wanda/watch/weapon/pst",
   "wanda2/characters/wanda/watch/weapon/pst_shadow",
   "dontstarve/common/telebase_gemplace",
+  "wanda2/characters/wanda/yawn",
   "wanda2/characters/wanda/talk_LP",
   "wanda2/characters/wanda/watch/portal_LP",
   "dontstarve/wilson/hungry",
@@ -7437,6 +7438,7 @@
    "dontstarve/music/music_hoedown",
    "dontstarve/music/music_hoedown_moose",
    "dontstarve/music/music_hoedown_goose",
+   "dontstarve/characters/woodie/yawn",
    "dontstarve/characters/woodie/talk_LP"
   ],
   "worm": [
@@ -7536,6 +7538,7 @@
    "meta2/wormwood/animation_dropdown"
   ],
   "wortox": [
+   "dontstarve/characters/wortox/yawn",
    "dontstarve/characters/wortox/talk_LP",
    "dontstarve/characters/wortox/soul/hop_out"
   ],

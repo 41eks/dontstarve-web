@@ -410,6 +410,7 @@
 | `lunarhailbuildup:OnLoad` 与源构造的首帧积层初始化 | `LunarHailBuildup.OnLoad` 恢复存档字段，`LoadPostPass(newents, data)` 启动现有积层的退化任务 | `stagehand.ts` | 主动月雹天气和清理动作尚未接入 |
 | `sleeper:SetSleepTest(fn)`、`SetWakeTest(fn, time)`、`sleeper.testperiod` | `Sleeper` 的同名方法，设置后按 Lua 重新 `StartTesting` | `grassgekko.ts` | 测试函数写成模块顶层函数 |
 | `sleeper:GoToSleep(sleeptime)`、`sleeper.testtime` | `Sleeper.GoToSleep(sleeptime)`、`Sleeper.testtime` | `leif.ts`、`pinecone_sapling.ts` | 指定时长的睡眠不会被昼夜变化提前打断 |
+| `inst:AddComponent("grogginess")`、`grogginess:AddGrogginess(amount, knockoutduration)`、`SetPercent`、`ResetGrogginess`、`SetKnockOutTest(fn)` | `addComponent(inst, 'grogginess', Grogginess)` 及 `Grogginess` 的同名方法 | `player_common.ts`、`moon_mushroom.ts`、`woodie.ts` | 只有玩家有这个组件；没有时按 Lua `PushEvent('knockedout')`。衰减按每次 `OnUpdate` 计，不乘 `dt`；减速写入 `LocoMotor` 的外部倍率，玩家的 `GetSpeedMultiplier` 会乘上它 |
 | `CommonHandlers.HitRecoveryDelay(inst, delay, max_hitreacts, skip_cooldown_fn)` | 同名函数（`commonstates.ts`） | `SGLeif.ts` | `SGLeif` 的 `attacked` 自己判断硬直间隔 |
 | `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |

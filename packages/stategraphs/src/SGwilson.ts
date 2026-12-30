@@ -18,6 +18,7 @@ import { wortoxStates } from './SGwortox.ts';
 import { PlayMooseFootstep, woodieStates } from './SGwoodie.ts';
 import { MathUtils, Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { Grogginess } from '../../componets/src/grogginess';
 import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { InventoryStore, ItemEntity } from '../../inventory/src';
@@ -88,6 +89,9 @@ export type WilsonStateName =
   | 'tent'
   | 'wakeup'
   | 'bedroll'
+  /** SGwilson.lua: asleep on the ground from grogginess, and the yawn that brings it on. */
+  | 'knockout'
+  | 'yawn'
   | 'play_flute'
   | 'play_strum'
   | 'slip'
@@ -180,6 +184,12 @@ export type WilsonStateName =
  */
 export type WilsonAction = PlayerActionId | 'DROP' | 'PLANT' | 'WALKTO';
 export type WilsonAnimationKey =
+  /** player_knockedout.zip, player_knockedout_wickerbottom.zip and player_groggy.zip: knockout's and yawn's clips. */
+  | 'dozy'
+  | 'insomniac_dozy'
+  | 'sleep_loop'
+  | 'insomniac_sleep_loop'
+  | 'yawn'
   /** The were forms' banks: their states' clips are selected by name. */
   | 'were'
   | 'woodie_chop_pre'
@@ -458,6 +468,7 @@ export interface WilsonStateInst {
   readonly talker_path_override?: string;
   readonly talksoundoverride?: SoundEventPath;
   readonly hurtsoundoverride?: SoundEventPath;
+  readonly yawnsoundoverride?: SoundEventPath;
   readonly deathanimoverride?: string;
   readonly deathsoundoverride?: SoundEventPath;
   readonly customidleanim?: string | ((inst: WilsonStateInst) => string | undefined);
@@ -490,6 +501,7 @@ export interface WilsonStateInst {
       GetPercent(): number;
     };
     readonly temperature?: Pick<Temperature, 'GetCurrent' | 'IsFreezing' | 'IsOverheating'>;
+    readonly grogginess?: Pick<Grogginess, 'AddGrogginess' | 'CapToResistance'> & { knockedout: boolean };
     /** The player's burnable, which bedroll reads; players do not have one yet. */
     readonly burnable?: { IsBurning(): boolean };
     readonly talker?: { Say(script: string): void };
@@ -612,6 +624,14 @@ export interface WilsonStateMem {
   finished: boolean;
   /** sleeping: the wakeup was asked for, not an interruption. */
   iswaking: boolean;
+  /** knockout: a sleeper who never quite sleeps, and one who comes to before falling asleep. */
+  isinsomniac: boolean;
+  cometo: boolean;
+  /** yawn: the yawn made the player groggy, and how long it knocks out for. */
+  groggy: boolean;
+  knockoutduration: number;
+  /** The hop states: what the player enters on landing instead of hop_pst_complete. */
+  queued_post_land_state: 'knockout';
   /** eat: the eating sound is still owned by the state and is killed at frame 70 or on exit (all food but GEARS). */
   doeatingsfx: boolean;
   /** use_beef_bell: the bell's _sound, rung at each timeline event. */
@@ -677,7 +697,7 @@ export interface WilsonStateMem {
   /** hop_pre / hop_loop: the hop collides with the ground only until the loop exits. */
   collisionmask: boolean;
   /** hop_pst: the state its animover goes to. */
-  nextstate: 'hop_pst_complete';
+  nextstate: 'hop_pst_complete' | 'knockout';
   /** migrate: the player entered it heavy lifting. */
   heavy: boolean;
   /** openwardrobe: the player is changing, so changeinwardrobe gives back the controls. */
@@ -734,10 +754,21 @@ export interface WereTransformData {
   readonly cb?: (inst: WilsonStateInst) => void;
 }
 
+/** The yawn event: the grogginess the yawn adds, and how long a knockout from it lasts. */
+export interface YawnData {
+  readonly grogginess?: number;
+  readonly knockoutduration?: number;
+}
+/** hop_loop and hop_pst: what the state before queued for the landing. */
+type HopData = Partial<Pick<WilsonStateMem, 'queued_post_land_state'>> | undefined;
+
 /** The data GoToState passes the states that read it. */
 export interface WilsonStateData {
   idle: boolean | undefined;
   talk: boolean | undefined;
+  yawn: YawnData | undefined;
+  hop_loop: HopData;
+  hop_pst: HopData;
   toolbroke: WilsonBrokenTool | undefined;
   slip: number | undefined;
   slip_pst: number | undefined;
@@ -796,7 +827,7 @@ const ActionHandler = DefineActionHandler<WilsonStateInst, WilsonStateName, Wils
  */
 function CharacterSound(
   inst: WilsonStateInst,
-  event: 'hurt' | 'talk_LP' | 'death_voice',
+  event: 'hurt' | 'talk_LP' | 'death_voice' | 'yawn',
   fallback: SoundEventPath,
 ): SoundEventPath {
   return inst.talker_path_override === undefined
@@ -829,6 +860,27 @@ const talkSounds = new Map<string, SoundEventPath>([
   ['wilson', 'dontstarve/characters/wilson/talk_LP'],
   ['woodie', 'dontstarve/characters/woodie/talk_LP'],
 ]);
+
+/**
+ * The yawns under the default voice folder. Not ported: wilson/yawn, stream 67 of a wilson.fsb newer than the one the
+ * sound catalog's `wilson` streams are numbered by.
+ */
+const yawnSounds = new Map<string, SoundEventPath>([
+  ['wortox', 'dontstarve/characters/wortox/yawn'],
+  ['woodie', 'dontstarve/characters/woodie/yawn'],
+]);
+
+/** Lua 179-185: `local function DoYawnSound`. */
+function DoYawnSound(inst: WilsonStateInst): void {
+  const yawnSound = yawnSounds.get(inst.prefab);
+  if (inst.yawnsoundoverride !== undefined) {
+    // Lua 180-181
+    inst.SoundEmitter.PlaySound(inst.yawnsoundoverride);
+  } else if (!inst.hasTag('mime') && (inst.talker_path_override !== undefined || yawnSound !== undefined)) {
+    // Lua 182-183
+    inst.SoundEmitter.PlaySound(CharacterSound(inst, 'yawn', yawnSound!));
+  }
+}
 
 function DoTalkSound(entity: WilsonStateInst): boolean {
   // Lua 176-178
@@ -1140,13 +1192,25 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
       return;
     }
   }
-  // Lua 4145-4173. Not ported: groggy.
+  // Lua 4260-4285
   if (inst.hasTag('wereplayer')) {
-    const idle = { ...clip('idle', 'idle_loop'), loop: true };
-    if (pushanim) {
-      graph.pushClips([idle]);
+    const idles: WilsonAnimationClip[] = [];
+    if (inst.hasTag('groggy')) {
+      // A groggy moose or goose goes straight back to idle_groggy from its walk.
+      const skippre =
+        (inst.hasTag('weremoose') || inst.hasTag('weregoose')) &&
+        ['idle_walk_pst', 'idle_walk', 'idle_walk_pre'].includes(graph.currentClip?.name ?? '');
+      if (!skippre) {
+        idles.push(clip('idle', 'idle_groggy_pre'));
+      }
+      idles.push({ ...clip('idle', 'idle_groggy'), loop: true });
     } else {
-      graph.playClips([idle]);
+      idles.push({ ...clip('idle', 'idle_loop'), loop: true });
+    }
+    if (pushanim) {
+      graph.pushClips(idles);
+    } else {
+      graph.playClips(idles);
     }
     return;
   }
@@ -1166,6 +1230,12 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
     // Lua 4329-4331
     anims = [clip('idle', 'idle_hot_pre'), { ...clip('idle', 'idle_hot_loop'), loop: true }];
     dofunny = false;
+  } else if (inst.hasTag('groggy')) {
+    // Lua 4332-4336
+    anims = [{ ...clip('idle', 'idle_groggy'), loop: true }];
+    if (graph.currentAnimation !== 'yawn') {
+      anims.unshift(clip('idle', 'idle_groggy_pre'));
+    }
   } else {
     anims = [{ ...clip('idle', 'idle_loop'), loop: true }];
   }
@@ -1210,8 +1280,15 @@ function onEnterFunnyIdle(inst: WilsonStateInst): void {
   } else if (sanity?.IsLunacyMode() && sanity.GetPercent() > 0.5) {
     // Lua 4338
     funnyClip('idle_inaction_lunacy');
+  } else if (inst.hasTag('groggy')) {
+    // Lua 4446-4449
+    inst.sg.playClips([
+      clip('funnyidle', 'idle_groggy01_pre'),
+      clip('funnyidle', 'idle_groggy01_loop'),
+      clip('funnyidle', 'idle_groggy01_pst'),
+    ]);
   } else if (customidleanim === undefined) {
-    // Not ported (Lua 4339-4342): groggy. Lua 4344
+    // Lua 4344
     funnyClip('idle_inaction');
   } else {
     // Not ported (Lua 4346-4349): skinner:GetItemIdleAnimationData and customidlestate.
@@ -1254,6 +1331,22 @@ export function ForceStopHeavyLifting(inst: WilsonStateInst): void {
       // DropItem(Unequip(EQUIPSLOTS.BODY), true, true)
       inventory.DropItem(item, true, true);
     }
+  }
+}
+
+/** TUNING.KNOCKOUT_SLEEP_TIME */
+const KNOCKOUT_SLEEP_TIME = 30;
+
+/** Lua 12715-12730: knockout's firedamage and cometo handlers, which are the same. */
+function cometo(inst: WilsonStateInst): void {
+  // Lua 12724. The drowning and falling tags are of states that are not ported.
+  if (inst.sg.hasStateTag('sleeping') && !inst.sg.hasAnyStateTag('drowning', 'falling')) {
+    // Lua 12725-12726
+    inst.sg.statemem.iswaking = true;
+    inst.sg.goToState('wakeup');
+  } else {
+    // Lua 12728
+    inst.sg.statemem.cometo = true;
   }
 }
 
@@ -1488,6 +1581,135 @@ const states: WilsonState[] = [
     onexit: inst => SetSleeperAwakeState(inst),
   }),
   State({
+    // SGwilson.lua 12667-12763
+    name: 'knockout',
+    tags: ['busy', 'knockout', 'nopredict', 'nomorph'],
+    onenter: inst => {
+      // Lua 12672-12674
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.releaseAction();
+      // Lua 12676
+      inst.sg.statemem.isinsomniac = inst.hasTag('insomniac');
+      // Not ported (Lua 12678-12682): riding, whose rider falls off first.
+      //   if inst.components.rider:IsRiding() then
+      //     inst.sg:AddStateTag("dismounting")
+      //     inst.sg.statemem.wasdismounting = true
+      //     inst.AnimState:PlayAnimation("fall_off")
+      //     inst.SoundEmitter:PlaySound("dontstarve/beefalo/saddle/dismount")
+      // Lua 12684
+      inst.sg.playClips([clip(inst.sg.statemem.isinsomniac ? 'insomniac_dozy' : 'dozy')]);
+      // Lua 12687
+      SetSleeperSleepState(inst);
+      // Lua 12689
+      inst.sg.setTimeout(KNOCKOUT_SLEEP_TIME);
+    },
+    timeline: [
+      // Lua 12694-12698
+      TimeEvent(32 * FRAMES, inst => inst.sg.addStateTag('lyingdown')),
+      // Not ported (Lua 12699-12703): the same at frame 22 + 32, after wasdismounting.
+    ],
+    // Lua 12706-12711
+    ontimeout: inst => {
+      if (inst.components.grogginess === undefined) {
+        inst.sg.statemem.iswaking = true;
+        inst.sg.goToState('wakeup');
+      }
+    },
+    events: [
+      // Lua 12715-12722
+      EventHandler('firedamage', inst => cometo(inst)),
+      // Lua 12723-12730
+      EventHandler('cometo', inst => cometo(inst)),
+      // Lua 12731-12746
+      EventHandler('animover', inst => {
+        // Lua 12732
+        if (inst.sg.animationDone) {
+          // Not ported (Lua 12733-12736): dismounting.
+          // Lua 12737
+          if (inst.sg.statemem.cometo) {
+            // Lua 12738-12739
+            inst.sg.statemem.iswaking = true;
+            inst.sg.goToState('wakeup');
+          } else {
+            // Lua 12741-12743
+            inst.sg.playClips([
+              { ...clip(inst.sg.statemem.isinsomniac ? 'insomniac_sleep_loop' : 'sleep_loop'), loop: true },
+            ]);
+            inst.sg.addStateTag('sleeping');
+            inst.sg.addStateTag('lyingdown');
+          }
+        }
+      }),
+    ],
+    // Lua 12749-12762
+    onexit: inst => {
+      if (inst.components.grogginess) {
+        // Lua 12751-12752
+        inst.components.grogginess.knockedout = false;
+        inst.components.grogginess.CapToResistance();
+      }
+      // Not ported (Lua 12754-12757): dismounting, interrupted.
+      // Lua 12758-12760
+      if (!inst.sg.statemem.iswaking) {
+        SetSleeperAwakeState(inst);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua 19588-19654
+    name: 'yawn',
+    tags: ['busy', 'yawn', 'pausepredict'],
+    onenter: (inst, data) => {
+      // Lua 19593-19595
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.releaseAction();
+      // Not ported (Lua 19597-19599): RemotePausePrediction; there is one simulation.
+      // Lua 19601-19604
+      if (data?.grogginess !== undefined && data.grogginess > 0 && inst.components.grogginess !== undefined) {
+        // Lua 19605-19606: the yawn state tag keeps the grogginess from knocking the player out yet.
+        // Lua 19607-19609
+        inst.sg.statemem.groggy = true;
+        inst.sg.statemem.knockoutduration = data.knockoutduration;
+        inst.components.grogginess.AddGrogginess(data.grogginess, data.knockoutduration);
+      }
+      // Lua 19612
+      inst.sg.playClips([clip('yawn')]);
+    },
+    timeline: [
+      // Not ported (Lua 19617-19622): the mount's yell.
+      // Lua 19623-19627
+      TimeEvent(8 * FRAMES, inst => {
+        if (inst.hasTag('weregoose')) {
+          DoYawnSound(inst);
+        }
+      }),
+      // Lua 19628-19632
+      TimeEvent(15 * FRAMES, inst => {
+        if (!inst.hasTag('weregoose')) {
+          DoYawnSound(inst);
+        }
+      }),
+    ],
+    events: [
+      // Lua 19637-19642
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.removeStateTag('yawn');
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    // Lua 19645-19653
+    onexit: inst => {
+      if (inst.sg.statemem.groggy && !inst.sg.hasStateTag('yawn') && inst.components.grogginess !== undefined) {
+        // Lua 19649-19651: a little more grogginess triggers the knockout the yawn held back.
+        inst.components.grogginess.AddGrogginess(0.01, inst.sg.statemem.knockoutduration);
+      }
+    },
+  }),
+  State({
     // SGwilson.lua quicktele, unmounted (the rider's player_atk clips are not ported). inst:Hide() also hides the
     // DynamicShadow.
     name: 'quicktele',
@@ -1711,7 +1933,8 @@ const states: WilsonState[] = [
       EventHandler('animover', inst => {
         if (inst.sg.animationDone) {
           inst.sg.statemem.not_interrupted = true;
-          inst.sg.goToState('hop_loop');
+          // Lua 837
+          inst.sg.goToState('hop_loop', { queued_post_land_state: inst.sg.statemem.queued_post_land_state });
         }
       }),
     ],
@@ -1726,7 +1949,9 @@ const states: WilsonState[] = [
     // commonstates.lua AddHopStates hop_loop; SGwilson.lua's loop_onenter only swaps prediction tags.
     name: 'hop_loop',
     tags: ['doing', 'nointerrupt', 'busy', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
-    onenter: inst => {
+    onenter: (inst, data) => {
+      // Lua 869
+      inst.sg.statemem.queued_post_land_state = data?.queued_post_land_state;
       inst.sg.playClips([{ ...clip('boat_jump_loop'), loop: true }]);
       // statemem.collisionmask: the mask hop_pre saved, or the current one; both are the character's.
       SetHopCollisionMask(inst);
@@ -1738,7 +1963,8 @@ const states: WilsonState[] = [
       EventHandler('done_embark_movement', inst => {
         // landed_in_water picks landed_in_falling_state only with a drownable, which is not ported.
         inst.sg.statemem.not_interrupted = true;
-        inst.sg.goToState('hop_pst');
+        // Lua 887
+        inst.sg.goToState('hop_pst', { queued_post_land_state: inst.sg.statemem.queued_post_land_state });
       }),
     ],
     onexit: inst => {
@@ -1754,10 +1980,11 @@ const states: WilsonState[] = [
     // commonstates.lua AddHopStates hop_pst with wait_for_pre: the clip plays out, then hop_pst_complete.
     name: 'hop_pst',
     tags: ['doing', 'nointerrupt', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
-    onenter: inst => {
+    onenter: (inst, data) => {
       inst.sg.playClips([clip('boat_jump_pst')]);
       inst.components.embarker!.Embark();
-      inst.sg.statemem.nextstate = 'hop_pst_complete';
+      // Lua 933-934
+      inst.sg.statemem.nextstate = data?.queued_post_land_state ?? 'hop_pst_complete';
     },
     events: [
       EventHandler('animover', inst => {
@@ -4530,16 +4757,31 @@ const states: WilsonState[] = [
 ];
 
 /**
- * SGwilson.lua ConfigureRunState's heavy branch and GetRunStateAnim: a carrier walks with heavy_walk and does not slip.
- * Mightiness (heavy_walk_fast) is not ported.
+ * Lua 450-538: ConfigureRunState's heavy, were and groggy branches, and the clip GetRunStateAnim gives each. Not ported:
+ * riding, channel casting, storms, teetering, ice skating, brooms, careful walking, galloping and mightiness.
  */
-function ConfigureHeavyRunState(inst: WilsonStateInst): boolean {
-  if (!IsHeavyLifting(inst)) {
-    return false;
+function ConfigureRunState(inst: WilsonStateInst, normal: WilsonAnimationClip): WilsonAnimationClip {
+  // Lua 471-474
+  if (IsHeavyLifting(inst)) {
+    inst.sg.addStateTag('noslip');
+    return { ...heavyClip('heavy_walk'), loop: true };
   }
-  inst.sg.addStateTag('noslip');
-  inst.sg.playClips([{ ...heavyClip('heavy_walk'), loop: true }]);
-  return true;
+  // Lua 478-480
+  if (inst.hasTag('wereplayer')) {
+    inst.sg.addStateTag('noslip');
+  }
+  // Lua 483-495, 503-504, 534
+  return inst.hasTag('groggy') ? { ...clip(normal.key, 'idle_walk'), loop: true } : normal;
+}
+
+/** Lua 11486-11508: run's onenter, which its timeout runs again each loop, as the player may have become groggy. */
+function onEnterRun(inst: WilsonStateInst, normal: WilsonAnimationClip): void {
+  const anim = ConfigureRunState(inst, normal);
+  const current = inst.sg.currentClip;
+  if (current?.name !== anim.name || current.playbackRate !== anim.playbackRate) {
+    inst.sg.playClips([anim]);
+  }
+  inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength() / (anim.playbackRate ?? 1));
 }
 
 /** Browser movement/visual adapters; Lua's locomotion states are not ported here. */
@@ -4547,39 +4789,30 @@ const applicationStates: WilsonState[] = [
   State({
     name: 'walk',
     tags: ['moving', 'running'],
-    onenter: inst => {
-      if (ConfigureHeavyRunState(inst)) {
-        return;
-      }
-      inst.sg.playClips([{ ...clip('walk', 'run_loop'), loop: true, playbackRate: 16 / 30 }]);
-    },
+    onenter: inst => onEnterRun(inst, { ...clip('walk', 'run_loop'), loop: true, playbackRate: 16 / 30 }),
+    ontimeout: inst => inst.sg.goToState('walk'),
   }),
   State({
     name: 'run',
     tags: ['moving', 'running'],
-    onenter: inst => {
-      if (ConfigureHeavyRunState(inst)) {
-        return;
-      }
-      // Lua 444-461 ConfigureRunState.
-      if (inst.hasTag('wereplayer')) {
-        inst.sg.addStateTag('noslip');
-      }
-      inst.sg.playClips([{ ...clip('run', 'run_loop'), loop: true }]);
-    },
-    // Lua 11432-11437, 11503-11508: the moose's heavy steps.
-    timeline: [
-      TimeEvent(11 * FRAMES, inst => {
-        if (inst.hasTag('weremoose')) {
+    onenter: inst => onEnterRun(inst, { ...clip('run', 'run_loop'), loop: true }),
+    // Lua 11657-11683: the moose's heavy steps, and its groggy ones.
+    timeline: (
+      [
+        [11, false],
+        [14, true],
+        [24, false],
+        [30, true],
+      ] as const
+    ).map(([frame, groggy]) =>
+      TimeEvent(frame * FRAMES, inst => {
+        if (inst.hasTag('weremoose') && (inst.sg.currentClip?.name === 'idle_walk') === groggy) {
           PlayMooseFootstep(inst);
         }
       }),
-      TimeEvent(24 * FRAMES, inst => {
-        if (inst.hasTag('weremoose')) {
-          PlayMooseFootstep(inst);
-        }
-      }),
-    ],
+    ),
+    // Lua 11795-11797
+    ontimeout: inst => inst.sg.goToState('run'),
   }),
   State({
     name: 'jump',
@@ -5111,6 +5344,31 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
         inst.sg.goToState('fishing_pst');
       }
     });
+    // Lua 2324-2336
+    this.listenForEvent('knockedout', inst => {
+      if (inst.sg.hasStateTag('knockout')) {
+        // Lua 2327
+        inst.sg.statemem.cometo = undefined;
+      } else if (!inst.sg.hasAnyStateTag('sleeping', 'bedroll', 'tent', 'waking', 'drowning', 'falling')) {
+        // Lua 2329-2333. The browser's own jump has no landing to wait for.
+        if (inst.sg.hasStateTag('jumping') && !inst.sg.isJumpState) {
+          inst.sg.statemem.queued_post_land_state = 'knockout';
+        } else {
+          inst.sg.goToState('knockout');
+        }
+      }
+    });
+    // Lua 2337-2351. Not ported: freezable and pinnable, which players lack.
+    this.listenForEvent('yawn', (inst, data) => {
+      if (!(inst.components.health?.IsDead() || inst.sg.hasStateTag('sleeping'))) {
+        inst.sg.goToState('yawn', data);
+      }
+    });
+  }
+
+  /** In the browser's jump state, which SGwilson.lua does not have. */
+  get isJumpState(): boolean {
+    return this.stateName === 'jump';
   }
 
   get animationClip(): WilsonAnimationClip {
@@ -5272,6 +5530,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
       this.isSleeping ||
       this.isSlipping ||
       this.hasStateTag('shell') ||
+      this.hasAnyStateTag('knockout', 'yawn') ||
       this.hasStateTag('row_fail') ||
       this.stateName === 'emote' ||
       this.stateName === 'veryquickcastspell' ||
