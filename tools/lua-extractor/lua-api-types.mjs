@@ -582,7 +582,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['GetElectrocuteFxAnim', MISSING],
       ['CanEntityBeElectrocuted', SAME],
       ['CalcEntityElectrocuteDuration', SAME],
-      ['SpawnElectricHitSparks', MISSING],
+      ['SpawnElectricHitSparks', SAME],
       ['LightningStrikeAttack', MISSING],
       ['StrikeLightningAtPoint', MISSING],
       ['GetMigrationPortalFromMigrationData', sameIn('src/migration.ts')],

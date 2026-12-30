@@ -21,6 +21,8 @@ def main():
                         help='mirror the freezing idle clips SGwilson plays for every player')
     parser.add_argument('--groggy', action='store_true',
                         help='mirror the groggy, yawn and knocked out clips SGwilson plays for every player')
+    parser.add_argument('--electric', action='store_true',
+                        help='mirror the electric buff and electric hit effects of electric_charged_fx.lua and sparks.lua')
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[3] / 'public/dst/data'
     if args.chairs:
@@ -40,6 +42,12 @@ def main():
             relative = Path('anim') / archive
             mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
         description = '3 player grogginess archives'
+    elif args.electric:
+        archives = ('elec_charged_fx.zip', 'elec_hit_fx.zip', 'elec_immune_fx.zip')
+        for archive in archives:
+            relative = Path('anim') / archive
+            mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
+        description = '3 electric effect archives'
     elif args.wanda:
         # wanda.lua's assets, the pocket watches' own bank, whose cooldown clips a cast plays, and player_common.lua's
         # archives of the clips SGwilson plays for her: the portal, using a watch on foot and mounted, and the rebirth.

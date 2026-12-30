@@ -1,4 +1,5 @@
 /** Recipe and food declarations from scripts/preparedfoods.lua. */
+import { AddDebuff } from '../../prefab/src/debuffs';
 import type { GrogginessInst } from './grogginess';
 import { PERISH_FAST, PERISH_MED, PERISH_PRESERVED, PERISH_SLOW, PERISH_SUPERFAST } from './perishable';
 
@@ -987,9 +988,9 @@ const definitions = {
       ) {
         inst.components.grogginess.ResetGrogginess();
       }
-      // Not ported (Lua 875-876): the foodbuffs.lua buffs.
-      //   eater:AddDebuff("shroomsleepresist", "buff_sleepresistance")
-      //   eater:AddDebuff("shroomsleepimmunity", "buff_sleepimmunity")
+      // Lua 875-876
+      AddDebuff(inst, 'shroomsleepresist', 'buff_sleepresistance');
+      AddDebuff(inst, 'shroomsleepimmunity', 'buff_sleepimmunity');
     },
   },
   sweettea: {

@@ -702,20 +702,22 @@ end`;
   assert.match(output, /\nreturn total;/);
 });
 
-test('a local of a type with a method or a named field in it is declared with that type', () => {
+test('a local of a generic type or of one with named fields is declared with that type', () => {
   const output = emitSourceScaffold(
-    `local function OnRelease(inst)
+    `local function OnRelease(inst, pt)
   local child = inst.components.childspawner:SpawnChild()
   local map = TheWorld.Map
-  return child, map
+  local place = inst.components.deployable:GetPlacement(pt, 0)
+  return child, map, place
 end`,
     'prefabs/x.lua',
     'OnRelease',
     [],
     { stateDrafts: true },
   );
-  assert.match(output, /let child = TODO<ChildSpawnerChild<\{ getPosition\(\): Vector3 \}>/);
+  assert.match(output, /let child = TODO<ChildSpawnerChild<PrefabInstance> \| undefined>\(2\);/);
   assert.match(output, /import type \{ ChildSpawnerChild \} from /);
   assert.match(output, /let map = TODO<TurfMap>\(3\);/);
+  assert.match(output, /let place = TODO<\{ point: Vector3; rotation\?: number \}>\(4\);/);
   assert.match(output, /import type \{ TurfMap \} from '\.\/turfMap';/);
 });

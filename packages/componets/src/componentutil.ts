@@ -7,6 +7,8 @@ import { addComponent } from '../../prefab/src/components';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { RoseInspectable } from './pandoraschestSignatures';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import type { SparksInstance } from '../../prefab/src/sparks';
 
 interface HealthEntity {
   readonly components: { readonly health?: { IsDead(): boolean } };
@@ -156,6 +158,24 @@ export function InventoryIsInsulated(inventory: object | undefined): boolean {
 /** componentutil.lua IsEntityElectricImmune. */
 export function IsEntityElectricImmune(inst: Pick<ElectrocuteInst, 'hasTag' | 'components'>): boolean {
   return inst.hasTag('electricdamageimmune') || InventoryIsInsulated(inst.components.inventory);
+}
+
+/** componentutil.lua 1022-1030. */
+export function SpawnElectricHitSparks(
+  inst: PrefabInstance | undefined,
+  target: PrefabInstance | undefined,
+  flash?: boolean,
+): void {
+  // Lua 1023-1026: --target or inst might be removed
+  if (!inst || !target || !inst.isValid() || !target.isValid()) {
+    return;
+  }
+  // Lua 1028
+  const fx_prefab = IsEntityElectricImmune(target as Parameters<typeof IsEntityElectricImmune>[0])
+    ? 'electrichitsparks_electricimmune'
+    : 'electrichitsparks';
+  // Lua 1029
+  (SpawnPrefab(fx_prefab) as SparksInstance | undefined)?.AlignToTarget(target, inst, flash);
 }
 
 /** componentutil.lua CanEntityBeElectrocuted. */

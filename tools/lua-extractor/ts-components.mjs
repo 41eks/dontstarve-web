@@ -651,10 +651,9 @@ function readMember(entry, name) {
   const isReadonly = (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Readonly) !== 0;
   // One without a bound is the entity type where a scaffold writes that for it (typeArguments), as Follower's leader is.
   const [open] = typeArguments(node);
-  const typeParameters = (node.typeParameters ?? []).map(boundOf).map(({ name, bound }) => ({
-    name,
-    bound: bound ?? (open === 'PrefabInstance' ? open : undefined),
-  }));
+  const typeParameters = entityBounds(entry.className, (node.typeParameters ?? []).map(boundOf)).map(
+    ({ name, bound }) => ({ name, bound: bound ?? (open === 'PrefabInstance' ? open : undefined) }),
+  );
   return { ...describe(member, !!member.questionToken), readonly: isReadonly, typeParameters };
 }
 
@@ -815,7 +814,39 @@ function reexportedClass(owner) {
 export function componentMethod(owner, method) {
   const entry = componentClass(owner) ?? reexportedClass(owner);
   const found = entry?.methods.get(method);
-  return found && { className: entry.className, path: entry.path, ...found };
+  return (
+    found && {
+      className: entry.className,
+      path: entry.path,
+      ...found,
+      typeParameters: entityBounds(entry.className, found.typeParameters),
+    }
+  );
+}
+
+/**
+ * The type parameters of a component's class, or of its method, where `inst.components` of a PrefabInstance declares the
+ * component: one it gives PrefabInstance is bound by that instead of the less that the class asks for, as `HomeSeeker<T
+ * extends Home>` is by `homeseeker?: Pick<HomeSeeker<PrefabInstance>, …>`.
+ */
+function entityBounds(className, typeParameters) {
+  const id = className.toLowerCase();
+  const given = [...entityComponents('PrefabInstance')].find(([name]) => name.toLowerCase() === id)?.[1].typeArguments;
+  // The class's own come first.
+  return typeParameters.map((parameter, index) =>
+    given?.[index]?.name === 'PrefabInstance' ? { ...parameter, bound: 'PrefabInstance' } : parameter,
+  );
+}
+
+/**
+ * Whether a component's field holds an entity by a type parameter of the class, as HomeSeeker's `home?: T` and
+ * Follower's `leader?: Target` do: its declared type alone does not say so.
+ */
+export function holdsEntity(owner, name) {
+  const { types, typeParameters } = (componentClass(owner) && componentMember(owner, name)) ?? {};
+  const held = types?.filter(type => type !== 'undefined' && type !== 'null') ?? [];
+  const parameter = typeParameters?.find(each => each.name === held[0]);
+  return held.length === 1 && parameter?.bound === 'PrefabInstance';
 }
 
 /**
