@@ -1471,7 +1471,8 @@ pnpm extract:lua --scene punchingbag --scaffold 'components/combat.lua#Combat:Ge
 An unmarked branch or function is what the scenes needed: port it first, and write the marked ones the task does not
 need as `// Not ported`. A mark says that the scenes did not get there, not that the game does not. A scaffold of a whole
 file has each mark where the code stands; one of a single function lists them in its header as well. The snapshot's
-`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. The Lua must be the file
+`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. Its `sceneClips` keeps the
+frames and rate of the clips by bank, which are read where there are only the scripts and no animation archives, as in CI. The Lua must be the file
 recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
 
 ## Lua no scenario ran
