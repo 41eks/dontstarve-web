@@ -393,6 +393,7 @@ import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
 import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
+import { COOKPOT_CONFIG } from '../packages/prefab/src/generated/cookpot.schema';
 import { SALTBOX_CONFIG } from '../packages/prefab/src/generated/saltbox.schema';
 import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
@@ -2071,7 +2072,12 @@ const tent = (finiteUses: number) =>
     burntStructure: true,
     lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
   });
-const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
+/** cookpot.lua onsave writes burnt; the stewer, the container and MakeSnowCovered's hail save their own records. */
+const cookPot = componentParser({
+  keys: ['building', 'container', 'stewer', 'lunarhailbuildup'],
+  burntStructure: true,
+  lunarHailWork: COOKPOT_CONFIG.lunarHail.totalWork,
+});
 const wall = componentParser({ keys: ['health'] });
 const fence = componentParser({ keys: ['fence'] });
 const bulbSingle = componentParser({ keys: ['bulbPlant'], bulbVariants: ['single', 'springy'] });

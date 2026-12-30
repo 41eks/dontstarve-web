@@ -3,6 +3,8 @@ import foods, { type IngredientNames, type IngredientTags, type PreparedFoodReci
 /** scripts/cooking.lua: ingredient registration, aggregation and recipe selection. */
 export const ingredients: Record<string, { tags: IngredientTags }> = Object.create(null);
 export const recipes: Record<string, Record<string, PreparedFoodRecipe>> = Object.create(null);
+/** The recipes the cookbook lists, by category. */
+export const cookbook_recipes: Record<string, Record<string, PreparedFoodRecipe>> = Object.create(null);
 export const aliases: Readonly<Record<string, string>> = Object.freeze(
   Object.assign(Object.create(null), {
     cookedsmallmeat: 'smallmeat_cooked',
@@ -126,6 +128,10 @@ export function GetIngredientValues(prefablist: readonly string[]): { names: Ing
 
 export function AddCookerRecipe(cooker: string, recipe: PreparedFoodRecipe): void {
   (recipes[cooker] ??= Object.create(null))[recipe.name] = recipe;
+  // Lua 22-29. Not ported: recipe.no_cookbook, which only non-food recipes set.
+  if (cooker !== 'portablespicer') {
+    (cookbook_recipes[recipe.cookbook_category] ??= Object.create(null))[recipe.name] ??= recipe;
+  }
 }
 
 for (const recipe of Object.values(foods)) {

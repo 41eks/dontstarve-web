@@ -498,7 +498,7 @@ def container(slot_count):
     return rule
 
 
-# stewer.lua OnSave; product_spoilage and spoiltime belong to spoilage, which the project does not port.
+# stewer.lua OnSave.
 STEWER_FIELDS = ('product', 'done', 'remainingtime', 'ingredient_prefabs', 'chef_id', 'product_spoilage', 'spoiltime')
 
 
@@ -509,17 +509,21 @@ def stewer(value, context):
     product = state.get('product')
     if product is None:
         return
-    remaining = state.get('remainingtime')
     ingredients = state.get('ingredient_prefabs')
+    # product_spoilage is the share of the product's perish time left to it, spoiltime that time, and remainingtime what is
+    # left of it, or of the cooking.
+    limits = {'product_spoilage': 1, 'spoiltime': math.inf, 'remainingtime': math.inf}
+    # StartCooking writes chef_id = false when no player lit the pot.
+    chef = state.get('chef_id')
     if type(product) is not str or type(state.get('done', False)) is not bool \
-            or (remaining is not None and not in_range(remaining, 0, math.inf)) \
+            or any(state.get(name) is not None and not in_range(state[name], 0, limit) for name, limit in limits.items()) \
             or (ingredients is not None and (not isinstance(ingredients, list) or not all(type(p) is str for p in ingredients))) \
-            or (state.get('chef_id') is not None and type(state['chef_id']) is not str):
+            or (chef is not None and chef is not False and type(chef) is not str):
         context.fail('stewer state', state)
     context.write('stewer', {'product': product, **({'done': True} if state.get('done') else {}),
-                             **({'remainingtime': remaining} if remaining is not None else {}),
+                             **{name: state[name] for name in limits if state.get(name) is not None},
                              **({} if ingredients is None else {'ingredient_prefabs': ingredients}),
-                             **({} if state.get('chef_id') is None else {'chef_id': state['chef_id']})})
+                             **({} if chef is None else {'chef_id': chef})})
 
 
 # --- inventoryitem components: stackable.lua, inventoryitemmoisture.lua, perishable.lua, submersible.lua ---------------

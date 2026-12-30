@@ -11,10 +11,15 @@ import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { performRummageAction } from '../../stategraphs/src/rummage';
 import { sceneActions } from '../../../tests/fixtures/sceneActions';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
+import { executeDebugCommand } from '../../../src/debugCommands';
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { scheduler } from '../../signals/src';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
 
 afterEach(() => {
@@ -53,10 +58,11 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
     components: { building: {} },
   });
   const animation = prefabInstance<PrefabInstance>(model)!.sprite;
-  expect(performRummageAction(findActionEntity(model)!, world.player)).toBe(true);
+  const cook = Object.assign(testPlayer({ position: prefabInstance(model)!.position }), { userid: 'KU_cook' });
+  expect(performRummageAction(findActionEntity(model)!, cook)).toBe(true);
   expect(changed).toHaveBeenLastCalledWith({ buildId: 'cookpot', model, isOpen: true });
   const container = prefabInstance(model)!.components.container;
-  expect(placement.performContainerAction(model, 'COOK', world.player)).toBe(false);
+  expect(placement.performContainerAction(model, 'COOK', cook)).toBe(false);
   expect(cookPotState(model)).toBeUndefined();
   expect(animation.currentAnimation).toBe('cooking_pre_loop');
   container!.LoadSnapshot(
@@ -68,18 +74,21 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
     },
     testItem,
   );
-  expect(placement.performContainerAction(model, 'COOK', world.player)).toBe(true);
+  expect(placement.performContainerAction(model, 'COOK', cook)).toBe(true);
   expect(container!.IsEmpty()).toBe(true);
   expect(changed).toHaveBeenLastCalledWith({ buildId: 'cookpot', model, isOpen: false });
   expect(animation.currentAnimation).toBe('cooking_loop');
-  expect(placement.performContainerAction(model, 'COOK', world.player)).toBe(true);
+  expect(placement.performContainerAction(model, 'COOK', cook)).toBe(true);
   placement.update(3);
   const saved = placement.exportRecords()[0].record;
   // stewer.lua OnSave: the product and the time left to cook.
   expect(saved.components.stewer).toEqual({
     product: 'beefalofeed',
+    // The test items have no perish time, which GetPercent answers as 0.
+    product_spoilage: 0.5,
     remainingtime: BEEFALO_FEED_COOK_TIME - 3,
     ingredient_prefabs: ['twigs', 'red_cap', 'red_cap', 'red_cap'],
+    chef_id: 'KU_cook',
   });
   placement.dispose();
 
@@ -148,9 +157,12 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
   ]);
   expect([...product.shownLayers!]).toEqual([smallHash('swap_high')]);
   expect([...product.hiddenLayers].sort()).toEqual([smallHash('swap_mid'), smallHash('swap_low')].sort());
-  const receiver = { giveItem: vi.fn(() => true) };
+  const receiver = testPlayer();
+  const give = vi.spyOn(receiver.components.inventory, 'GiveItem').mockReturnValue(true);
+  const food_item = testItem({ itemId: 'beefalofeed', count: 1 });
+  mockItemSpawner(() => food_item);
   expect(prefabInstance(full)!.components.stewer!.Harvest(receiver)).toBe(true);
-  expect(receiver.giveItem).toHaveBeenCalledWith('beefalofeed', 1, new THREE.Vector3(...saved.transform.position));
+  expect(give).toHaveBeenCalledExactlyOnceWith(food_item, new THREE.Vector3(...saved.transform.position));
   expect(prefabInstance(full)!.sprite.currentAnimation).toBe('idle_empty');
   const emptyRecord = restoredPlacement
     .exportRecords()
@@ -187,11 +199,100 @@ it('reads the earlier { phase, remainingSeconds } stewer save as stewer.lua OnSa
     },
     SAVE_CATALOG,
   );
+  // Kabobs cooking in such a save are as fresh as they come.
   expect(deserializeSave(json, SAVE_CATALOG).world.entities.cookpot.map(({ components }) => components.stewer)).toEqual(
     [
-      { product: 'kabobs', remainingtime: 5 },
+      { product: 'kabobs', remainingtime: 5, product_spoilage: 1 },
       { product: 'kabobs', done: true },
     ],
   );
+  inventory.dispose();
+});
+
+it('keeps a spawned pot, what it cooks and how fresh that is through c_save, and is no item', async () => {
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
+  );
+  const inventory = createPickupInventory();
+  inventoryItemWorld(inventory);
+  const world = {
+    scene: new THREE.Scene(),
+    player: new THREE.Group(),
+    camera: new THREE.PerspectiveCamera(),
+    ground: new THREE.Group(),
+    renderer: { domElement: new EventTarget() },
+    restoreItem: testRestoreItem,
+  } as unknown as WorldContext;
+  const placement = managedBuildings(world);
+  const spawn = async (id: string) => {
+    if (id !== 'cookpot') {
+      return false;
+    }
+    await placement.spawn(id, 'cookpot_candy');
+    return true;
+  };
+  expect((await executeDebugCommand('c_spawn("cookpot")', inventory, spawn)).ok).toBe(true);
+  expect((await executeDebugCommand('c_give("cookpot")', inventory)).ok).toBe(false);
+  const [pot] = placement.prefabs.instances('cookpot');
+  const cook = Object.assign(testPlayer({ position: pot.position }), { userid: 'KU_cook' });
+  for (const itemId of ['meat', 'carrot', 'carrot', 'carrot']) {
+    expect(pot.components.container!.GiveItem(testItem({ itemId, count: 1 }))).toBe(true);
+  }
+  pot.components.stewer!.StartCooking(cook);
+  const save = async () => {
+    let json = '';
+    const result = await executeDebugCommand('c_save()', inventory, undefined, () => {
+      json = serializeSave(
+        deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+        {
+          entities: { cookpot: placement.exportRecords().map(({ record }) => structuredClone(record)) } as never,
+          inventory: inventory.exportSaved(),
+          elapsedSeconds: 0,
+          playerTransform: { position: [0, 0, 0], rotationY: 0 },
+        },
+        SAVE_CATALOG,
+      );
+    });
+    expect(result.ok).toBe(true);
+    return json;
+  };
+  const cooking = await save();
+  scheduler.advance(100);
+  const done = await save();
+  const position = pot.position.toArray();
+  const [{ record: spawned }] = placement.exportRecords();
+  placement.dispose();
+
+  for (const [json, clip, loop] of [
+    [cooking, 'cooking_loop', true],
+    [done, 'idle_full', false],
+  ] as const) {
+    const [record] = deserializeSave(json, SAVE_CATALOG).world.entities.cookpot;
+    const buildings = managedBuildings(world);
+    const inst = prefabInstance(buildings.spawnFromSave('cookpot', record))!;
+    expect([inst.position.toArray(), inst.skinId]).toEqual([position, 'cookpot_candy']);
+    expect(buildings.exportRecords()[0].record.id).toBe(spawned.id);
+    const { clip: playing } = inst.sprite.sprite.value;
+    expect([playing?.name, playing?.loop ?? false]).toEqual([clip, loop]);
+    expect(inst.light.json.value !== undefined).toBe(loop);
+    expect(inst.components.stewer!.OnSave()).toEqual({
+      ...record.components.stewer,
+      // The clock starts over; the difference to it rounds.
+      remainingtime: expect.closeTo(record.components.stewer!.remainingtime!, 6),
+    });
+    expect(inst.components.stewer!.OnSave()).toMatchObject({ product: 'meatballs', chef_id: 'KU_cook' });
+    buildings.dispose();
+  }
+  const invalid = (stewer: object) => {
+    const save = JSON.parse(done);
+    Object.assign(save.world.entities.cookpot[0].components.stewer, stewer);
+    return () => deserializeSave(JSON.stringify(save), SAVE_CATALOG);
+  };
+  expect(invalid({})).not.toThrow();
+  expect(invalid({ product_spoilage: 1.5 })).toThrow('product_spoilage');
+  expect(invalid({ product: 'carrot' })).toThrow('unknown cooking product');
+  expect(invalid({ freshness: 1 })).toThrow('freshness');
   inventory.dispose();
 });

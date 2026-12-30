@@ -15,6 +15,8 @@ export interface PreparedFoodRecipe {
   readonly stacksize?: number;
   /** Seconds; prefabs/preparedfoods.lua adds perishable with spoiled_food when positive. */
   readonly perishtime?: number;
+  /** In a pot, instead of `perishtime`; 0 never spoils there. Of the sources only preparednonfoods.lua's batnosehat has it. */
+  readonly cookpot_perishtime?: number;
   readonly cookbook_category: 'cookpot';
   readonly foodtype?: string;
   readonly secondaryfoodtype?: string;

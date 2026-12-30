@@ -12,7 +12,7 @@ import { PlayerController } from '../src/playercontroller';
 import { Locomotor } from '../../prefab/src/locomotor';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import { createEquipmentExistenceState } from '../../signals/src';
-import { getActionString } from '../src/actions';
+import { getActionString, PlayerActionFilter } from '../src/actions';
 import definitions from '../../prefab/src/definitions.json';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import type { WorldContext } from '../../prefab/src/worldContext';
@@ -54,6 +54,8 @@ async function setup(
     renderer: { domElement: canvas },
   };
   const mouseActions = new PlayerActionPicker(new PointerRaycaster(base as never));
+  // player_common.lua: the living are not offered HAUNT.
+  mouseActions.PushActionFilter(PlayerActionFilter, -99);
   const world = { ...base, mouseActions } as unknown as WorldContext;
   const changes = vi.fn();
   const placement = managedBuildings(world, { onInteraction: changes });

@@ -6867,4 +6867,6 @@ opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` run
   `CREATING_SCRAPBOOK_DATA` branch (305-307), which only the scrapbook export runs. None is in scope.
 - `clipsNotInBank` and `dynamicClips` are empty. The bank's `cook_pot` clip is not played.
 - `ShowProduct`'s `overridebuild` is only set for a mod's product (`IsModCookingProduct`, 138); the recording has no mods.
+- `packages/prefab/tests/cookPotReplay.test.ts` runs every scenario with steps on the TS pot and compares the calls, but `master-hat`: the
+  hat of `preparednonfoods.lua` is not ported. The TS stewer's tasks run at the first tick at or after their time, up to a tick late.
 - `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).
