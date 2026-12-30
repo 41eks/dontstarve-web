@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { LuaFactory } from 'wasmoon';
 
 import { readBrainDeclarations } from './brain-declarations.mjs';
+import { readBankClips } from './anim-bin.mjs';
 import { findClipMethods, scanClipPlays } from './clip-scan.mjs';
 import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
 import { parseLua, stringValue } from '../lua-extractor/lua-eval.mjs';
@@ -27,6 +28,7 @@ const runtimeFiles = [
   'replay.lua',
   'replay-world.lua',
 ];
+const sceneSource = readFileSync(new URL('runtime/scene.lua', import.meta.url), 'utf8');
 const typesSource = readFileSync(new URL('runtime/types.lua', import.meta.url), 'utf8');
 const runtime = runtimeFiles.map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 export const defaultScenarios = [
@@ -157,6 +159,64 @@ function replayAction(name, readSource, sourceNodes, index) {
   );
 }
 
+/** The frames and rate of each clip by bank, from the archives of the DST installation `sourceRoot` was unpacked in. */
+function sceneClips(sourceRoot, animations) {
+  return Object.fromEntries(
+    Object.entries(animations).map(([bank, archives]) => [
+      bank,
+      Object.fromEntries(
+        archives.flatMap(archive =>
+          [...readBankClips(resolve(sourceRoot, '../../../anim', archive), bank)].map(([name, { entries }]) => [
+            name,
+            { frames: entries[0].frames, rate: entries[0].frameRate },
+          ]),
+        ),
+      ),
+    ]),
+  );
+}
+
+/** An object's keys in order, at every depth: Lua hands its tables over in the order of their hashes. */
+function sortKeys(value) {
+  if (Array.isArray(value)) {
+    return value.map(sortKeys);
+  }
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map(key => [key, sortKeys(value[key])]),
+  );
+}
+
+/** Runs one scene of a profile (runtime/scene.lua): its entities, what happened to them, and their state after each step. */
+async function recordScene(factory, sourceRoot, scene, readSource) {
+  const lua = await factory.createEngine({ enableProxy: false, injectObjects: false, functionTimeout: 20000 });
+  try {
+    lua.global.set('readSource', readSource);
+    lua.global.set('scene', scene);
+    lua.global.set('sceneSource', sceneSource);
+    lua.global.set('clips', sceneClips(sourceRoot, scene.animations));
+    const recorded = lua.doStringSync(`
+      local run = assert(load(sceneSource, "@scene.lua"))()
+      local ok, result = xpcall(run, debug.traceback, scene, readSource, clips)
+      return ok and result or { error = result }
+    `);
+    if (recorded.error) {
+      throw new Error(recorded.error);
+    }
+    const { name, seed, entities, steps } = scene;
+    const { operations, states } = sortKeys(recorded);
+    return { name, seed, entities, steps, operations, states };
+  } catch (error) {
+    throw new Error(`Scene ${scene.name}: ${error.message}`, { cause: error });
+  } finally {
+    lua.global.close();
+  }
+}
+
 export async function recordPrefab(
   sourceRoot,
   file,
@@ -175,6 +235,7 @@ export async function recordPrefab(
     prefabConstants = [],
     stringTables = [],
     types = false,
+    scenes = [],
   } = {},
 ) {
   const sources = new Map();
@@ -490,6 +551,10 @@ export async function recordPrefab(
     }
   }
   const tables = stringTables.length && Object.fromEntries(stringTables.map(name => [name, stringTable(name)]));
+  const recordedScenes = [];
+  for (const scene of scenes) {
+    recordedScenes.push(await recordScene(factory, sourceRoot, scene, readSource));
+  }
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,
@@ -507,6 +572,7 @@ export async function recordPrefab(
     clipPlays,
     ...(declarations ? { declarations } : {}),
     recordings,
+    ...(recordedScenes.length ? { scenes: recordedScenes } : {}),
     ...(types
       ? {
           typeTables,

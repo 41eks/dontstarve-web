@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { punchingbagScenes } from './punchingbag-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PunchingBagInstance';
@@ -31,6 +32,7 @@ const componentMethods = { debuffable: [], health: ['SetMinHealth'] };
 const profile = {
   file: 'prefabs/punchingbag.lua',
   requires: ['util', 'prefabutil'],
+  scenes: punchingbagScenes,
   scenarios: [
     { name: 'client', prefab: 'punchingbag', master: false, seed: 42 },
     // prefabutil.lua MakePlacer("punchingbag_placer", "punchingbag", "punchingbag", "placer").

@@ -1397,6 +1397,36 @@ the same steps through the TypeScript prefab and compare state transitions, node
 clip playback and sound order. The extractor tests also exercise the original `DoAction` and `BufferedAction`
 against a small fixture graph. Set `DST_LUA_ROOT` when running the extractor tests.
 
+## Scenes of several entities
+
+A scenario and its replay follow one entity; what it meets is a stand-in. `profile.scenes` records several entities
+acting on each other instead (`tools/profile/runtime/scene.lua`). Each prefab file runs over the original
+`EntityScript`, components, replicas, scheduler, stategraphs and brains, and `update.lua`'s own `Update` advances them.
+Only the engine stands in: entities and tags, `Transform`, `AnimState` clips and queues, `Physics` motors, net variables,
+`TheSim:FindEntities` and an open field of grass in daylight. A question the engine stand-in has no answer for
+(`Get…`, `Is…`, `Has…`), or a global that is not there, stops the recording with its name.
+
+`tools/profile/punchingbag-scenes.mjs` is the example. A scene declares:
+
+- `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
+  the `*_classified` ones the replicas need.
+- `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
+  length of its clips.
+- `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
+  (`health`, `damage`, `radius`, `tags`, `player`, `inventory`).
+- `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
+  `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
+  (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
+  `ShouldAggro`), `moveTo: [id, x, y, z]` and `armorCondition: [item, condition]`.
+- `calls`: the component methods to record by component, and `quiet`: the events to leave out.
+
+The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
+condition, target and state of every declared entity after each step. A spawned entity is named `<prefab>#<n>`.
+
+The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
+by GUID), so that a recording repeats. Nothing collides, and a hit given by a step runs before its tick's update, not
+within it. The scenes do not count towards `--unexecuted`.
+
 ## Lua no scenario ran
 
 ```sh
@@ -3785,10 +3815,24 @@ shadow, minimap icon, the digit symbols (four columns, `number<digit>_black` fro
 listened events. `clipsNotInBank` and `dynamicClips` are empty. `do_digits` takes the digit symbols from the literal
 `punchingbag` build even on the lunar and shadow builds.
 
+The scenes put the bag under real attacks, over the original combat, health, inventory, armor, equippable and trader.
+`armor_bramble` and `bramblefx` have no TS port yet: the scenes are what one can be checked against.
+
+| Scene | Input | Recorded |
+| --- | --- | --- |
+| `bare-bag` | A 34 hit at ticks 0, 2 and 32 | 34 health each, back within 3 ticks; `hit` plays at 0 and 32, at 2 only the sound. |
+| `bramble-thorns` | The bag accepts the armor; a 34 hit at 0, 5 and 20; bystanders at 3 and 5 | The armor loses 27.2 and the bag 6.8 a hit. Thorns at 0 and 20 (5 is within 0.3 s) deal 22.67 to the attacker at 1.5 two ticks later and to the bystander at 3 four ticks later, once each. |
+| `bramble-blocked` | A hit of 0, then 10 from the bag itself | `blocked` releases thorns too; the bag's own damage does not. |
+| `bramble-breaks` | A 34 hit on an armor of condition 20 | It absorbs the full 27.2 and is unequipped before `attacked`, so no thorns; the next hit deals 34. |
+| `bramble-pigman` | The original pigman engages the bag | `attack` strikes at tick 14 of the state and drops `busy`; the thorns, 4 ticks later, put it into `hit`, then `idle`. |
+
+`bramble-pigman` uses `engage` because no NPC picks a bag by itself: `Combat:ShouldAggro` refuses a target whose
+`minhealth` is above 0 unless it is `hostile`, a player, a companion or follows one.
+
 `--unexecuted`: `on_burnt`'s `activatable` removal (125–126) is unreachable for every bag (none adds `activatable`);
 `basefn`'s tag loop (189–192), `lunarfn` and `shadowfn` are the other prefabs' and not applicable. The health
 component's regen and the attacks that push `healthdelta`, `blocked` and `attacked` are `health.lua` / `combat.lua`
-behaviour outside the recording: the scenarios push the events with the data the callbacks read.
+behaviour outside the scenarios, which push the events with the data the callbacks read; the scenes run them.
 
 ## Mandrake
 

@@ -4,8 +4,96 @@
   "file": "prefabs/punchingbag.lua",
   "inputs": [
     {
+      "path": "actions.lua",
+      "sha256": "5181e8eba602f91863b12feb761764809ce3b21a08a03c87e5b8bd4fb9afcdcc"
+    },
+    {
       "path": "beefalo_clothing.lua",
       "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "behaviours/attackwall.lua",
+      "sha256": "11117c991f1fafc6dde589e9cb0aba0a78998e7608139bf1a746ac36280f34bc"
+    },
+    {
+      "path": "behaviours/avoidelectricfence.lua",
+      "sha256": "67eda0dd991210814eb38bf7be1956e4df9fdabdd024073827ca7a3bd7a3e962"
+    },
+    {
+      "path": "behaviours/chaseandattack.lua",
+      "sha256": "81849924a97a3673f3d1146ba42e06738c987b11232fc9a2ea60600211c0ec81"
+    },
+    {
+      "path": "behaviours/chattynode.lua",
+      "sha256": "217f6e6630c770e528e6e00aea1a80f3bbcd57b319421f5c5fb87df7c26eec1d"
+    },
+    {
+      "path": "behaviours/doaction.lua",
+      "sha256": "b602435be771bb72e22e01c8d03328655b5c04271e433dd96efb1b97be70750f"
+    },
+    {
+      "path": "behaviours/faceentity.lua",
+      "sha256": "d3c68f3ec705728eb28dd235dd03b6f38920fb4e5123d7b843ff3d5e03fea3cf"
+    },
+    {
+      "path": "behaviours/findlight.lua",
+      "sha256": "a9918e4f52d358b00b298d6bfaba25f961632fb39893088204ba8dcdb7c589e7"
+    },
+    {
+      "path": "behaviours/follow.lua",
+      "sha256": "06b32da51e0e2bbdefb82bb42a54052026087b00b52609bd87b54dfddcb152c8"
+    },
+    {
+      "path": "behaviours/leash.lua",
+      "sha256": "b3cb724835954e30ca8df4fca011bd267481a7bfaffe8afbd3ce1627848cc614"
+    },
+    {
+      "path": "behaviours/panic.lua",
+      "sha256": "56884d4d3f3014d08a2f6483e216a2d7f7eb44df8fe4578571a8452985a68696"
+    },
+    {
+      "path": "behaviours/runaway.lua",
+      "sha256": "3051e0602c8bd2c3f3ba3a2ebbe053e47ccac8d7ca2b5085e6aed23327d6d4ee"
+    },
+    {
+      "path": "behaviours/standstill.lua",
+      "sha256": "a6f81340fa31baa69b158d6ca514fca492e5ce6dbde7688a6fa7d51b5919f4d5"
+    },
+    {
+      "path": "behaviours/wander.lua",
+      "sha256": "f493bad89253537e0d6baf5ea35c053cd2bff78d2abc90f3709ca72dea75eae7"
+    },
+    {
+      "path": "behaviourtree.lua",
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
+    },
+    {
+      "path": "brain.lua",
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
+    },
+    {
+      "path": "brains/braincommon.lua",
+      "sha256": "c80926f86291013ceb81ad946dd784f09e99dcc836bca612a5bdbd5a558312cd"
+    },
+    {
+      "path": "brains/moonbeastbrain.lua",
+      "sha256": "1e9919fcbe00f238c096865549dbbd254fb2cd2e672e8d9063a5ccfe71180418"
+    },
+    {
+      "path": "brains/pigbrain.lua",
+      "sha256": "7218703103a5d2838ffe7b90f258b50e53d209ad0a95e07ce20bdd6ddad61f55"
+    },
+    {
+      "path": "brains/pigguardbrain.lua",
+      "sha256": "acf663c07e7dc619a57f7295d137bd0e5e0c37e9964c8369373481df5dc1c287"
+    },
+    {
+      "path": "brains/werepigbrain.lua",
+      "sha256": "8671304733cdcbfc31ee3d4a7f04e09cea114ce4b686c8d7ce5f02296e05dfd4"
+    },
+    {
+      "path": "bufferedaction.lua",
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
@@ -16,8 +104,196 @@
       "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
+      "path": "componentactions.lua",
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
+    },
+    {
+      "path": "components/armor.lua",
+      "sha256": "81eafcf7328af8e15cdd9332846da0586b8d6b3775927afa36bc3823d9081dde"
+    },
+    {
+      "path": "components/bloomer.lua",
+      "sha256": "9f51e698f8a26b5790d561b2ddaed751ebded17a2cbe25f4f0492b3fc8d78663"
+    },
+    {
+      "path": "components/burnable.lua",
+      "sha256": "2053b970e62a74f538b6514d92ee0d1f99b9246c01b70adebe9c860eaf6661ae"
+    },
+    {
+      "path": "components/colouradder.lua",
+      "sha256": "32d05575036b71e3ae9178001602779db221fb2838443c28e9a58906c6bd97b6"
+    },
+    {
+      "path": "components/combat.lua",
+      "sha256": "7bc335a50ac083cb4bc0596696004bed3d34b0ca4d2e7df8c96df9bb6684b733"
+    },
+    {
+      "path": "components/combat_replica.lua",
+      "sha256": "c73a867402892cf085e73e1b30534f5741e2992537fef7ea42f01f8086b63dc6"
+    },
+    {
+      "path": "components/debuffable.lua",
+      "sha256": "6b54db69ec5398b611201714c67eeb72f429a28e8f54b2b795c24b748446c96a"
+    },
+    {
+      "path": "components/drawingtool.lua",
+      "sha256": "e48ce47a14d2e28c775012e38aa43c82bf3fb42341c659ef94d14fa4662e0b7b"
+    },
+    {
+      "path": "components/drownable.lua",
+      "sha256": "949ea56c891cfcef5b9957bc064e3d3c781a79752ee42e44cda6eb0064e4f8e3"
+    },
+    {
+      "path": "components/eater.lua",
+      "sha256": "d8de9b5c73274deb42198f8cc937915ff6b1bbb42eb908d72a84cc24bde688b4"
+    },
+    {
+      "path": "components/embarker.lua",
+      "sha256": "c1b8f6beaf9edfa4203eedeb8cda4e2e1af6eb8cc8596e0e673b7474beb6c32d"
+    },
+    {
+      "path": "components/equippable.lua",
+      "sha256": "afa5d4d0c26c216a20834bcd844660fbefc45517360e6150076660556fcdcf52"
+    },
+    {
+      "path": "components/equippable_replica.lua",
+      "sha256": "3326daa0b1e0528b4fc2e72dd56293aefa52f13573150c70c35ef7072acbe0ea"
+    },
+    {
+      "path": "components/floater.lua",
+      "sha256": "8261aaf625715dfdae78cb8fd9a34fbddd1d270a7bed34303250c94bbb49391c"
+    },
+    {
+      "path": "components/follower.lua",
+      "sha256": "4f1c06a039e10f1e229b3d593fe053d541c48c9507d9d1697f8431e01f72445c"
+    },
+    {
+      "path": "components/follower_replica.lua",
+      "sha256": "4d95c672f8b0ac25c4e3af2e3f9ff7fc6d7b7b9c09ce3cf10ca8677e0d21184c"
+    },
+    {
+      "path": "components/freezable.lua",
+      "sha256": "21d04672822d9e6609c218175dbba386f24b25ea61f89a4a6108c0b568f47288"
+    },
+    {
+      "path": "components/fuel.lua",
+      "sha256": "bb03776d9b9fb53064b6ac636bb9becd0e92e734760f6ad6e98f5bcd37354902"
+    },
+    {
+      "path": "components/hauntable.lua",
+      "sha256": "84a8878f81e496894fdf195bff3f3a7f5c0d1987bf6350fce4bcee9517420a9f"
+    },
+    {
+      "path": "components/health.lua",
+      "sha256": "1ffcacbac544eb38d2b01331e4cf134090639423b51e48dde33ee0ada77f48de"
+    },
+    {
+      "path": "components/health_replica.lua",
+      "sha256": "bbc1943ca318bdcb7b10505235251a777b71e745803fe215180b2f5b71d61d3b"
+    },
+    {
+      "path": "components/inspectable.lua",
+      "sha256": "d93f259d5a9b14401cceb084a1727711ac4d06085e30f72e3d0af0c97066f696"
+    },
+    {
+      "path": "components/inventory.lua",
+      "sha256": "07a7396c3cd9b008d89f98e8e7f746b2cb1a7f310f73fc9c792994d2c1dffe9c"
+    },
+    {
+      "path": "components/inventory_replica.lua",
+      "sha256": "8ea7bf4b057b24cb1dbeacaf655c389027c2048e4c482ca50c5708b6d1b1fe48"
+    },
+    {
+      "path": "components/inventoryitem.lua",
+      "sha256": "1f92787f49f4fdeac53f48e5bbba9002d2050d4585025bb8ad8d1638fc79a6a5"
+    },
+    {
+      "path": "components/inventoryitem_replica.lua",
+      "sha256": "ec930cca232eaab16525fc1eb57f1ee597269f89024086766784dbd6f080f22d"
+    },
+    {
+      "path": "components/inventoryitemmoisture.lua",
+      "sha256": "ecf88c1d8240dff1dc12bf55a0422202b763c72e4d9fc437c6aa729d425b7182"
+    },
+    {
+      "path": "components/knownlocations.lua",
+      "sha256": "c961fe110f9d3375428225f7f2b907ce3f469ddcfdbae887846775b53282f1dc"
+    },
+    {
+      "path": "components/locomotor.lua",
+      "sha256": "9a1ea4395758897be768ac3b1185a84e1f520febda3c2d3e7ef5627ff4e3ee91"
+    },
+    {
+      "path": "components/lootdropper.lua",
+      "sha256": "96fc79e21ac17401cf54bdd1db2dc92a8b603b8eb1cfecf8a4ce9a9a2194883c"
+    },
+    {
+      "path": "components/named.lua",
+      "sha256": "1cdee32bfc222c9378ce1507091b48837561d2d13f734d780e44a6729b96679e"
+    },
+    {
+      "path": "components/named_replica.lua",
+      "sha256": "9b2e92702faa4d6e32981ce9cf19bf17171391dfc29b8c198ffefefa688c2f25"
+    },
+    {
+      "path": "components/propagator.lua",
+      "sha256": "5a087ab9ab71fbaf97b55b71807179a7807f28dce12839091cadb72e2bf0c11a"
+    },
+    {
+      "path": "components/raindome.lua",
+      "sha256": "3acc87333544e222229b5ad78d904267b3db2f2ecd4a66c8fbe9325c6775a451"
+    },
+    {
+      "path": "components/sanityaura.lua",
+      "sha256": "018cfeead591144db8ca8db3d28bd2d534f572c4e3deb6e9d398807b4fd75b0a"
+    },
+    {
+      "path": "components/sleeper.lua",
+      "sha256": "3c9b32d48f17b00cba72228ab4b4a4c9edbd9b1913612ae01ee34a66e5592b42"
+    },
+    {
+      "path": "components/spdamageutil.lua",
+      "sha256": "e4f07769309562b8ee9ca775674ee7cd079a5dbcb772c305f9eaf1b86d641a3c"
+    },
+    {
+      "path": "components/talker.lua",
+      "sha256": "d8ccb4282bf5ab5a9a39acdfc9c3d1726a0d699befa185279895f9c41a90f244"
+    },
+    {
+      "path": "components/temperatureoverrider.lua",
+      "sha256": "271c286a7c08b787e0e2ceffd6ff2f213d2b37f448d17986e7056655d91a2ca8"
+    },
+    {
+      "path": "components/trader.lua",
+      "sha256": "6fdd1de548f9defcdced42b3fd58b24ec077c2dcaad3028c75a7c2e72defde3e"
+    },
+    {
+      "path": "components/updatelooper.lua",
+      "sha256": "7c6957c2fc7f4740abd1dee94f82f40124da8ea771dd190a9e94e34a03778ed4"
+    },
+    {
+      "path": "components/werebeast.lua",
+      "sha256": "6c40a93553e5d9b5924bcc2c579d030c70a180b5f272e3ded798c01afc012fa9"
+    },
+    {
+      "path": "components/workable.lua",
+      "sha256": "407f9073a498ed678ab4bf7ef028555816399e6f633ea4ca198b646bcfbe5733"
+    },
+    {
+      "path": "componentutil.lua",
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
+    },
+    {
       "path": "constants.lua",
       "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "debugtools.lua",
+      "sha256": "37006f1885c4ed26de555d9c2afa7be77d3b10676371631afc03085a5548d2e4"
+    },
+    {
+      "path": "dlcsupport.lua",
+      "sha256": "273084ef1d5bb3a7753a87d59eadb4feb7c2d08c58b86f796e46309400f0fc2b"
     },
     {
       "path": "easing.lua",
@@ -32,32 +308,112 @@
       "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
     },
     {
+      "path": "entityreplica.lua",
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
+    },
+    {
+      "path": "entityscript.lua",
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
+    },
+    {
+      "path": "entityscriptproxy.lua",
+      "sha256": "8380a1269a211dbe3bbef044a79850cf4e7a4a54b58c85792b983a0ddd47bcdd"
+    },
+    {
+      "path": "equipslotutil.lua",
+      "sha256": "321f08598f2d3b79a6b5272078c81e1e7380404d153add83c8ebc93ae514a14a"
+    },
+    {
+      "path": "fonts.lua",
+      "sha256": "1f43a7139092d4fe005fb636b5fd98dff2d01834d4f3ae20bd196564f29e3f53"
+    },
+    {
+      "path": "gamemodes.lua",
+      "sha256": "0a92f633ad9a04538d2b56d5445e6ab7dda930dc94dd026d89854360958699db"
+    },
+    {
       "path": "idleanimations_items.lua",
       "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "inspect.lua",
+      "sha256": "2da276b7ccd483791fd58ca118b809f610e1ef0d8c2eacba40b5dfff30bed3e5"
     },
     {
       "path": "item_blacklist.lua",
       "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
     },
     {
+      "path": "mainfunctions.lua",
+      "sha256": "00fc0cd4b558e79fe7100609679a175ce1804a723c2855c8abb84de21de7bb59"
+    },
+    {
       "path": "math2d.lua",
       "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "mathutil.lua",
+      "sha256": "2b49f39aa117f4554d1816eb175500e998d02eb1cf109c47de2261d2e6b285ab"
     },
     {
       "path": "misc_items.lua",
       "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
+      "path": "netvars.lua",
+      "sha256": "c8943567120d420a762e66821288885177a2ce440709f7fdc5a601192724522f"
+    },
+    {
+      "path": "physics.lua",
+      "sha256": "839a0a41171ccdf05ffc582f66e3da8bfbdba225a91fd6048347bcad84ff7c9f"
+    },
+    {
+      "path": "prefabs.lua",
+      "sha256": "67614d2d40133318be08e34cad016f242cddf21a4d63a0126353c0ffbf3e181d"
+    },
+    {
+      "path": "prefabs/armor_bramble.lua",
+      "sha256": "9ed8b73dfc620b55b5cfd99b4ea06c04ea88c48128036b0df571af6b762144a7"
+    },
+    {
+      "path": "prefabs/bramblefx.lua",
+      "sha256": "69a611d1fec391d2b2efe6992279b77107f7016e0b505f55b7e5f255c62a82f4"
+    },
+    {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
       "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/inventory_classified.lua",
+      "sha256": "8cf4a8f8a01b1f5a6895e3a88940e34062004653c22790561ea2349fce457f54"
+    },
+    {
+      "path": "prefabs/inventoryitem_classified.lua",
+      "sha256": "288bbd2ff47b7debff87dbfc2f5cb96cdc473d8c64a658c852cc36b9bc2e5a56"
+    },
+    {
+      "path": "prefabs/pigman.lua",
+      "sha256": "c6e94b83b619d2a4e6c3dd4f2d4622efccac4af54b07f84c18f17d65fcefe884"
     },
     {
       "path": "prefabs/punchingbag.lua",
       "sha256": "c2b452b4f0ebc56ca8a88f71353b8067bf54989009d9a77f94ff91ff7af1998c"
     },
     {
+      "path": "prefabs/trap_fumarole_util.lua",
+      "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
+    },
+    {
       "path": "prefabs/waxed_plant_common.lua",
       "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabs/weed_defs.lua",
+      "sha256": "083df1e22dc3d2b47f9c79c9b241899010573fe4e26042499af39b02eae1680e"
+    },
+    {
+      "path": "prefabs/willow_ember_common.lua",
+      "sha256": "ce628f8b45d55671eb72f78149806cd324fa0ebf71ad783635bb25986c02aa50"
     },
     {
       "path": "prefabskins.lua",
@@ -68,24 +424,188 @@
       "sha256": "cdd6eb310e26f4e2d12015fe089df751ca76705841745d4f13736e5e84249b56"
     },
     {
+      "path": "scheduler.lua",
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
+    },
+    {
+      "path": "simutil.lua",
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
+    },
+    {
+      "path": "skin_affinity_info.lua",
+      "sha256": "f4e1cb8dfe1559c88fe40584bd37386daec161784c14ff5d55a91212513a0bcb"
+    },
+    {
+      "path": "skin_set_info.lua",
+      "sha256": "07592d5977510243ea5d12ed36c678aa5102e7e75c669752dae90398460a6c1a"
+    },
+    {
+      "path": "skin_strings.lua",
+      "sha256": "30225cc5746739ad2e3e74db994c11cb7c32d438f544c570cb62a4f08193f5e4"
+    },
+    {
+      "path": "skinsutils.lua",
+      "sha256": "17bccab518c8af2c92f35fdf2c4d1708363eeaf426318e380e366ef6678f0d1b"
+    },
+    {
+      "path": "speech_walter.lua",
+      "sha256": "6563edb338fbc3858a37e09f546b970c6c70d57177c35d7308529508b374f9ef"
+    },
+    {
+      "path": "speech_wanda.lua",
+      "sha256": "011064d37cec8c19fad1f0b96635e0d50c0653094f5d214d26a24677dac1ba46"
+    },
+    {
+      "path": "speech_warly.lua",
+      "sha256": "b1d0d12327bf4ebe79014093bed57f71c3d0d2de1e9cd45fc37cdf3fcc06b044"
+    },
+    {
+      "path": "speech_wathgrithr.lua",
+      "sha256": "da885301ad26c9278028db70ec9e0f81c83a53440b9886578fb25acdf70ecb2b"
+    },
+    {
+      "path": "speech_waxwell.lua",
+      "sha256": "32cc804a2a42fcd47e1e8eb09c3cb68b1265c9514eb90f7af745f126ba2ccd6e"
+    },
+    {
+      "path": "speech_webber.lua",
+      "sha256": "7b84ee0a8ccb862f3bfb8ebe3214d554c13b5209278882172099e9e144de0ef4"
+    },
+    {
+      "path": "speech_wendy.lua",
+      "sha256": "f389ded6d22c7883a6d8a21def0a35c395114d52d2206ba6d83111c57995a1f2"
+    },
+    {
+      "path": "speech_wickerbottom.lua",
+      "sha256": "dac71842fa60213aec0d3829bdd7e6011d69c24ab5a98d5f6243692726222b0d"
+    },
+    {
+      "path": "speech_willow.lua",
+      "sha256": "971188babfb0b159131bd0172c936753974da493c78c056d5290ffbc8ea21cb0"
+    },
+    {
+      "path": "speech_wilson.lua",
+      "sha256": "7237f692fbd844b992c2cce3b112db3b3064956fb317ac6f5fe82f44441ae5ff"
+    },
+    {
+      "path": "speech_winona.lua",
+      "sha256": "d544b10f9de62c5e9490e060908a7886c38ca913a2137d8c8642fa98a79a8759"
+    },
+    {
+      "path": "speech_wolfgang.lua",
+      "sha256": "b42de5ad14cced75933cd2936770360977743c4716670ecbe5704411bb410833"
+    },
+    {
+      "path": "speech_woodie.lua",
+      "sha256": "fb73cd0d9076c5dd5f2bab7cede9e6bb2cb56b2e5b44b580e8356b4276404aba"
+    },
+    {
+      "path": "speech_wormwood.lua",
+      "sha256": "7ad106af344b4758155df7122f275b7c95e4e13b7329a569f3ce3720a5036d1b"
+    },
+    {
+      "path": "speech_wortox.lua",
+      "sha256": "71965bfee05a8be3aa4bd2f71b24daf3e536a00e12e1b442b45c82c5366fe052"
+    },
+    {
+      "path": "speech_wurt.lua",
+      "sha256": "ccf7fa1b53dcb23d051472a046a7d0390d8bf5965febe43b08ccb9a3d2fd865c"
+    },
+    {
+      "path": "speech_wx78.lua",
+      "sha256": "f7930d9b242b54a3cc32a38c2bdbf9aa878aadcb2769606a4b5c509ce5e8d19d"
+    },
+    {
       "path": "standardcomponents.lua",
       "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "stategraph.lua",
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
+    },
+    {
+      "path": "stategraphs/SGpig.lua",
+      "sha256": "48260ec2214d53a2a0fc20cbe57757c76ec64deff39f0199514df6790969f0be"
+    },
+    {
+      "path": "stategraphs/commonstates.lua",
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
+    },
+    {
+      "path": "stats.lua",
+      "sha256": "a59309172cfb68ef1f9927cc6a08c496b2d377c7a6f00c8d6a1bd867858c5e12"
+    },
+    {
+      "path": "strings.lua",
+      "sha256": "ac54c4b1ced970119a33cf581c8b6d10be923bcd8afa72e1e4a0662b3e6d54c7"
+    },
+    {
+      "path": "strings_stageactor.lua",
+      "sha256": "7e66f9fc176a71309c346d1cb7740d270ad42adc13e5a44be4acd0639d6be71d"
+    },
+    {
+      "path": "stringutil.lua",
+      "sha256": "e674c5b79e3de3b9ec0f34955841c351f73378109e562fad50293e1b496091d1"
     },
     {
       "path": "techtree.lua",
       "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
     },
     {
+      "path": "translator.lua",
+      "sha256": "29022752cc871f4376f077d5c8f88343ede38ef7f0a3e629bbc7990953310694"
+    },
+    {
       "path": "tuning.lua",
       "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "update.lua",
+      "sha256": "1f540ce9a2531cc95ce322cdf91487bfea1f18682cd6876992544d4c34d44228"
     },
     {
       "path": "util.lua",
       "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
+      "path": "util/pool.lua",
+      "sha256": "72c5b632890acef45189433bf9fb5e972351946326b86523b17a59f5c9657639"
+    },
+    {
+      "path": "util/sourcemodifierlist.lua",
+      "sha256": "91563297510373cb38443786c0f5846b2a6d091715282cd4458563d433c88227"
+    },
+    {
+      "path": "util/tickrate.lua",
+      "sha256": "bcde1875748d453b4681901dbe4830562a008bbce670f0031b57d929b123b9ca"
+    },
+    {
+      "path": "vec3util.lua",
+      "sha256": "318836525d6fb133d61f1a376ba6f26a8237e2ae5baaaad47de9f624ae5b4434"
+    },
+    {
       "path": "vector3.lua",
       "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    },
+    {
+      "path": "vecutil.lua",
+      "sha256": "b6ef8870069f115042a3f091569719f6863da3f343aac61798eaddd2c762e048"
+    },
+    {
+      "path": "versioning.lua",
+      "sha256": "7f62e0da63946b3f41821b467c1ddd57f04a0c7956371fa97f34ca8fba504f43"
+    },
+    {
+      "path": "versioning_prefabs.lua",
+      "sha256": "e4c2b467e53a9018151484f3f58d00a51d155e9efd4fa385417635176c0077c8"
+    },
+    {
+      "path": "versioning_skins.lua",
+      "sha256": "ebcbd8c57c9d2ae284a3bc477d7fb71595e1267d9218e5cd92246ccaa8add9b5"
+    },
+    {
+      "path": "worldtiledefs.lua",
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -7771,6 +8291,4688 @@
       ],
       "prefabDependencies": [
         "collapse_big"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "name": "bare-bag",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "bag",
+          "prefab": "punchingbag"
+        },
+        {
+          "id": "attacker",
+          "player": true,
+          "health": 150,
+          "damage": 34,
+          "radius": 0.5,
+          "position": [
+            1.5,
+            0,
+            0
+          ],
+          "inventory": true
+        }
+      ],
+      "steps": [
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 2
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 30
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 0
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 0
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0.9966030572484764,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number4_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number3_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 0
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 3,
+          "tick": 2
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 2
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 2
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 2
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0.9932061144969527,
+            "oldpercent": 0.9966030572484764
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 2
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number4_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 2
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number3_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 2
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 2
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 2
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 2
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 2
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 2
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 2
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 2
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 4,
+          "tick": 2
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9932061144969527,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 3
+        },
+        {
+          "entity": "bag",
+          "kind": "event",
+          "name": "animover",
+          "tick": 22
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 5,
+          "tick": 32
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 32
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 32
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 32
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0.9966030572484764,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 32
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number4_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 32
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number3_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 32
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 32
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 32
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 32
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 32
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 32
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 32
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 32
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 32
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 32
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 9975,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 9975,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 2
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 9941,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 2
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 4,
+          "tick": 32
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 9975,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 5,
+          "tick": 32
+        }
+      ]
+    },
+    {
+      "name": "bramble-thorns",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "bag",
+          "prefab": "punchingbag"
+        },
+        {
+          "id": "armor",
+          "prefab": "armor_bramble",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "attacker",
+          "player": true,
+          "health": 150,
+          "damage": 34,
+          "radius": 0.5,
+          "position": [
+            1.5,
+            0,
+            0
+          ],
+          "inventory": true
+        },
+        {
+          "id": "near",
+          "tags": [
+            "character"
+          ],
+          "health": 150,
+          "damage": 10,
+          "radius": 0.5,
+          "position": [
+            -3,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "far",
+          "tags": [
+            "character"
+          ],
+          "health": 150,
+          "damage": 10,
+          "radius": 0.5,
+          "position": [
+            -5,
+            0,
+            0
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "give": [
+            "armor",
+            "bag",
+            "attacker"
+          ]
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 5
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 15
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 20
+        }
+      ],
+      "operations": [
+        {
+          "kind": "step",
+          "name": "give",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onpickup",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "exitlimbo",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "ondropped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "dropitem",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "enterlimbo",
+          "tick": 0
+        },
+        {
+          "data": {
+            "entity": "bag"
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onputininventory",
+          "tick": 0
+        },
+        {
+          "args": [
+            "swap_body",
+            "armor_bramble",
+            "swap_body"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "equipped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "eslot": "body",
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "equip",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/swap"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "giver": {
+              "entity": "attacker"
+            },
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "trade",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 0
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 0
+        },
+        {
+          "args": [
+            27.200000000000006
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 0
+        },
+        {
+          "data": {
+            "percent": 0.9481904761904763
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 0
+        },
+        {
+          "data": 27.200000000000006,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 0
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -6.799999999999997,
+            "cause": "attacker",
+            "newpercent": 0.9993206114496953,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number6_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 0
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/common/together/armor/cactus"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 3,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 2
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.8488888888888888,
+            "oldpercent": 1
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 2
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 2
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 2
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "attacker"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 2
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9993206114496953,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 3
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "near",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 4
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.8488888888888888,
+            "oldpercent": 1
+          },
+          "entity": "near",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 4
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "near",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 4
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "near",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 4
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "near"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 4
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 4,
+          "tick": 5
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 5
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 5
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 5
+        },
+        {
+          "args": [
+            27.200000000000006
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 5
+        },
+        {
+          "data": {
+            "percent": 0.8963809523809524
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 5
+        },
+        {
+          "data": 27.200000000000006,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 5
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -6.799999999999997,
+            "cause": "attacker",
+            "newpercent": 0.9993206114496953,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 5
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number6_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 5
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 5
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 5
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 5
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 5
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 5
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 5
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 5
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 5
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 5
+        },
+        {
+          "data": {
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 5
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 5,
+          "tick": 5
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9993206114496953,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 6
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 13
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 13
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 13
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 6,
+          "tick": 20
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 20
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 20
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 20
+        },
+        {
+          "args": [
+            27.200000000000006
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 20
+        },
+        {
+          "data": {
+            "percent": 0.8445714285714286
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 20
+        },
+        {
+          "data": 27.200000000000006,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 20
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -6.799999999999997,
+            "cause": "attacker",
+            "newpercent": 0.9993206114496953,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number6_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 20
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "entity": "bramblefx_armor#2",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 20
+        },
+        {
+          "args": [
+            "dontstarve/common/together/armor/cactus"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 20
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 7,
+          "tick": 20
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9993206114496953,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 21
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 22
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.6977777777777777,
+            "oldpercent": 0.8488888888888888
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 22
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 22
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 22
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "attacker"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 22
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "near",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 24
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.6977777777777777,
+            "oldpercent": 0.8488888888888888
+          },
+          "entity": "near",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 24
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "near",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 24
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "near",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 24
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "near"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 24
+        },
+        {
+          "entity": "bramblefx_armor#2",
+          "kind": "event",
+          "name": "animover",
+          "tick": 33
+        },
+        {
+          "entity": "bramblefx_armor#2",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 33
+        },
+        {
+          "entity": "bramblefx_armor#2",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 33
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 150,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10002.2,
+              "valid": true
+            },
+            {
+              "condition": 497.8,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 150,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 497.8,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 5
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10002.2,
+              "valid": true
+            },
+            {
+              "condition": 470.6,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 4,
+          "tick": 5
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 470.6,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 5,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10002.2,
+              "valid": true
+            },
+            {
+              "condition": 443.40000000000003,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 127.33333333333333,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 6,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 443.40000000000003,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 104.66666666666666,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 104.66666666666666,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 7,
+          "tick": 40
+        }
+      ]
+    },
+    {
+      "name": "bramble-blocked",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "bag",
+          "prefab": "punchingbag"
+        },
+        {
+          "id": "armor",
+          "prefab": "armor_bramble",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "attacker",
+          "player": true,
+          "health": 150,
+          "damage": 34,
+          "radius": 0.5,
+          "position": [
+            1.5,
+            0,
+            0
+          ],
+          "inventory": true
+        }
+      ],
+      "steps": [
+        {
+          "give": [
+            "armor",
+            "bag",
+            "attacker"
+          ]
+        },
+        {
+          "hit": [
+            "bag",
+            "attacker",
+            0
+          ]
+        },
+        {
+          "advance": 20
+        },
+        {
+          "hit": [
+            "bag",
+            "bag",
+            10
+          ]
+        },
+        {
+          "advance": 20
+        }
+      ],
+      "operations": [
+        {
+          "kind": "step",
+          "name": "give",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onpickup",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "exitlimbo",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "ondropped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "dropitem",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "enterlimbo",
+          "tick": 0
+        },
+        {
+          "data": {
+            "entity": "bag"
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onputininventory",
+          "tick": 0
+        },
+        {
+          "args": [
+            "swap_body",
+            "armor_bramble",
+            "swap_body"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "equipped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "eslot": "body",
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "equip",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/swap"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "giver": {
+              "entity": "attacker"
+            },
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "trade",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "hit",
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            0
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 0
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 0
+        },
+        {
+          "data": {
+            "percent": 1
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 0
+        },
+        {
+          "data": 0,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 0,
+            "original_damage": 0
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "blocked",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/common/together/armor/cactus"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 3,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 2
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.8488888888888888,
+            "oldpercent": 1
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 2
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 2
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 2
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "attacker"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 2
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 13
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 13
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 13
+        },
+        {
+          "kind": "step",
+          "name": "hit",
+          "step": 4,
+          "tick": 20
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            10
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 20
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 20
+        },
+        {
+          "data": {
+            "percent": 0.9847619047619047
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 20
+        },
+        {
+          "data": 8,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 20
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -2,
+            "cause": "punchingbag",
+            "newpercent": 0.9998001798381456,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number2_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 2,
+            "damageresolved": 2,
+            "original_damage": 10
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 20
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "damage": 2,
+            "damageresolved": 2,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 20
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 5,
+          "tick": 20
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9998001798381456,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 21
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10007,
+              "valid": true
+            },
+            {
+              "condition": 517,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            }
+          ],
+          "step": 4,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 517,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 127.33333333333333,
+              "valid": true
+            }
+          ],
+          "step": 5,
+          "tick": 40
+        }
+      ]
+    },
+    {
+      "name": "bramble-breaks",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "bag",
+          "prefab": "punchingbag"
+        },
+        {
+          "id": "armor",
+          "prefab": "armor_bramble",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "attacker",
+          "player": true,
+          "health": 150,
+          "damage": 34,
+          "radius": 0.5,
+          "position": [
+            1.5,
+            0,
+            0
+          ],
+          "inventory": true
+        }
+      ],
+      "steps": [
+        {
+          "give": [
+            "armor",
+            "bag",
+            "attacker"
+          ]
+        },
+        {
+          "armorCondition": [
+            "armor",
+            20
+          ]
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 20
+        },
+        {
+          "attack": [
+            "attacker",
+            "bag"
+          ]
+        },
+        {
+          "advance": 5
+        }
+      ],
+      "operations": [
+        {
+          "kind": "step",
+          "name": "give",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onpickup",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "exitlimbo",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "ondropped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "dropitem",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "enterlimbo",
+          "tick": 0
+        },
+        {
+          "data": {
+            "entity": "bag"
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onputininventory",
+          "tick": 0
+        },
+        {
+          "args": [
+            "swap_body",
+            "armor_bramble",
+            "swap_body"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "equipped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "eslot": "body",
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "equip",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/swap"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "giver": {
+              "entity": "attacker"
+            },
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "trade",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "armorCondition",
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "data": {
+            "percent": 0.0380952380952381
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 3,
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 0
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 0
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 0
+        },
+        {
+          "args": [
+            27.200000000000006
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 0
+        },
+        {
+          "data": {
+            "percent": 0
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 0
+        },
+        {
+          "data": {
+            "armor": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "armorbroke",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 0
+        },
+        {
+          "args": [
+            "swap_body"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:ClearOverrideSymbol",
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "unequipped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "eslot": "body",
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "unequip",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "exitlimbo",
+          "tick": 0
+        },
+        {
+          "data": 27.200000000000006,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 0
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -6.799999999999997,
+            "cause": "attacker",
+            "newpercent": 0.9993206114496953,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number6_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 0
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "damage": 6.799999999999997,
+            "damageresolved": 6.799999999999997,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 4,
+          "tick": 0
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9993206114496953,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 3
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 5,
+          "tick": 20
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 20
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 20
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 20
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0.9966030572484764,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number4_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number3_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 20
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 20
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 20
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 20
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 20
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 6,
+          "tick": 20
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9966030572484764,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 21
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 20,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10002.2,
+              "valid": true
+            },
+            {
+              "condition": 0,
+              "entity": "armor",
+              "valid": false
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 0,
+              "entity": "armor",
+              "valid": false
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 4,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 9975,
+              "valid": true
+            },
+            {
+              "condition": 0,
+              "entity": "armor",
+              "valid": false
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 5,
+          "tick": 20
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 0,
+              "entity": "armor",
+              "valid": false
+            },
+            {
+              "entity": "attacker",
+              "health": 150,
+              "valid": true
+            }
+          ],
+          "step": 6,
+          "tick": 25
+        }
+      ]
+    },
+    {
+      "name": "bramble-pigman",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "bag",
+          "prefab": "punchingbag"
+        },
+        {
+          "id": "armor",
+          "prefab": "armor_bramble",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "pig",
+          "prefab": "pigman",
+          "position": [
+            2,
+            0,
+            0
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "give": [
+            "armor",
+            "bag",
+            "pig"
+          ]
+        },
+        {
+          "engage": [
+            "pig",
+            "bag"
+          ]
+        },
+        {
+          "advance": 240
+        }
+      ],
+      "operations": [
+        {
+          "kind": "step",
+          "name": "give",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onpickup",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "exitlimbo",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "ondropped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "dropitem",
+          "tick": 0
+        },
+        {
+          "entity": "armor",
+          "kind": "event",
+          "name": "enterlimbo",
+          "tick": 0
+        },
+        {
+          "data": {
+            "entity": "bag"
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "onputininventory",
+          "tick": 0
+        },
+        {
+          "args": [
+            "swap_body",
+            "armor_bramble",
+            "swap_body"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 0
+        },
+        {
+          "data": {
+            "owner": {
+              "entity": "bag"
+            }
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "equipped",
+          "tick": 0
+        },
+        {
+          "data": {
+            "eslot": "body",
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "equip",
+          "tick": 0
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/swap"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "data": {
+            "giver": {
+              "entity": "pig"
+            },
+            "item": {
+              "entity": "armor"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "trade",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "engage",
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "newcombattarget",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 3,
+          "tick": 0
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "idle",
+          "tick": 17
+        },
+        {
+          "args": [
+            "dontstarve/pig/grunt"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 32
+        },
+        {
+          "data": {
+            "duration": 2.5,
+            "noanim": false
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "ontalk",
+          "tick": 33
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "run_start",
+          "tick": 33
+        },
+        {
+          "args": [
+            "run_pre"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 33
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 39
+        },
+        {
+          "entity": "pig",
+          "from": "run_start",
+          "kind": "state",
+          "name": "run",
+          "tick": 40
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 40
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "run",
+          "tick": 57
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 57
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "run_stop",
+          "tick": 72
+        },
+        {
+          "args": [
+            "run_pst"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 72
+        },
+        {
+          "entity": "bag",
+          "kind": "event",
+          "name": "animover",
+          "tick": 72
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 78
+        },
+        {
+          "entity": "pig",
+          "from": "run_stop",
+          "kind": "state",
+          "name": "idle",
+          "tick": 79
+        },
+        {
+          "args": [
+            "idle_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 79
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "idle",
+          "tick": 96
+        },
+        {
+          "args": [
+            "dontstarve/pig/grunt"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 104
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "donetalking",
+          "tick": 104
+        },
+        {
+          "data": {
+            "duration": 2.5,
+            "noanim": false
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "ontalk",
+          "tick": 105
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "run_start",
+          "tick": 105
+        },
+        {
+          "args": [
+            "run_pre"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 105
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 111
+        },
+        {
+          "entity": "pig",
+          "from": "run_start",
+          "kind": "state",
+          "name": "run",
+          "tick": 112
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 112
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "run",
+          "tick": 129
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 129
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "doattack",
+          "tick": 136
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "attack",
+          "tick": 137
+        },
+        {
+          "args": [
+            "dontstarve/pig/attack"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 137
+        },
+        {
+          "args": [
+            "dontstarve/wilson/attack_whoosh"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 137
+        },
+        {
+          "args": [
+            "atk"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 137
+        },
+        {
+          "args": [
+            "dontstarve/pig/grunt"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 140
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "donetalking",
+          "tick": 140
+        },
+        {
+          "data": {
+            "duration": 2.5,
+            "noanim": false
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "ontalk",
+          "tick": 141
+        },
+        {
+          "entity": "pig",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 151
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 151
+        },
+        {
+          "args": [
+            {
+              "entity": "pig"
+            },
+            33,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 151
+        },
+        {
+          "args": [
+            26.400000000000006
+          ],
+          "entity": "armor",
+          "kind": "call",
+          "name": "armor:TakeDamage",
+          "tick": 151
+        },
+        {
+          "data": {
+            "percent": 0.9497142857142857
+          },
+          "entity": "armor",
+          "kind": "event",
+          "name": "percentusedchange",
+          "tick": 151
+        },
+        {
+          "data": 26.400000000000006,
+          "entity": "armor",
+          "kind": "event",
+          "name": "armordamaged",
+          "tick": 151
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "pig"
+            },
+            "amount": -6.599999999999998,
+            "cause": "pigman",
+            "newpercent": 0.9993405934658807,
+            "oldpercent": 1
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 151
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number6_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 151
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 151
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 151
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:OverrideSymbol",
+          "tick": 151
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 151
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_tree_med_dull"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 151
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "pig"
+            },
+            "damage": 6.599999999999998,
+            "damageresolved": 6.599999999999998,
+            "from_doattack": true,
+            "original_damage": 33
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 151
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 151
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 151
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 151
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 151
+        },
+        {
+          "args": [
+            "dontstarve/common/together/armor/cactus"
+          ],
+          "entity": "bag",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 151
+        },
+        {
+          "data": {
+            "damage": 6.599999999999998,
+            "damageresolved": 6.599999999999998,
+            "from_doattack": true,
+            "target": {
+              "entity": "bag"
+            }
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 151
+        },
+        {
+          "data": {
+            "amount": 10009,
+            "cause": "regen",
+            "newpercent": 1,
+            "oldpercent": 0.9993405934658807,
+            "overtime": true
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 153
+        },
+        {
+          "args": [
+            {
+              "entity": "bag"
+            },
+            22.666666666666668
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 155
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "bag"
+            },
+            "amount": -22.666666666666668,
+            "cause": "punchingbag",
+            "newpercent": 0.9093333333333333,
+            "oldpercent": 1
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 155
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_med_dull"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 155
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "bag"
+            },
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "original_damage": 22.666666666666668
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 155
+        },
+        {
+          "data": {
+            "damage": 22.666666666666668,
+            "damageresolved": 22.666666666666668,
+            "target": {
+              "entity": "pig"
+            }
+          },
+          "entity": "bag",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 155
+        },
+        {
+          "entity": "pig",
+          "from": "attack",
+          "kind": "state",
+          "name": "hit",
+          "tick": 155
+        },
+        {
+          "args": [
+            "dontstarve/pig/oink"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 155
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 155
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 164
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 164
+        },
+        {
+          "entity": "bramblefx_armor#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 164
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 169
+        },
+        {
+          "entity": "pig",
+          "from": "hit",
+          "kind": "state",
+          "name": "idle",
+          "tick": 170
+        },
+        {
+          "args": [
+            "idle_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 170
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "run_start",
+          "tick": 170
+        },
+        {
+          "args": [
+            "run_pre"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 170
+        },
+        {
+          "entity": "bag",
+          "kind": "event",
+          "name": "animover",
+          "tick": 173
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 176
+        },
+        {
+          "entity": "pig",
+          "from": "run_start",
+          "kind": "state",
+          "name": "run",
+          "tick": 177
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 177
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "run",
+          "tick": 194
+        },
+        {
+          "args": [
+            "run_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 194
+        },
+        {
+          "entity": "pig",
+          "from": "run",
+          "kind": "state",
+          "name": "run_stop",
+          "tick": 203
+        },
+        {
+          "args": [
+            "run_pst"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 203
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "animover",
+          "tick": 209
+        },
+        {
+          "entity": "pig",
+          "from": "run_stop",
+          "kind": "state",
+          "name": "idle",
+          "tick": 210
+        },
+        {
+          "args": [
+            "idle_loop",
+            true
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 210
+        },
+        {
+          "entity": "pig",
+          "kind": "event",
+          "name": "donetalking",
+          "tick": 216
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "idle",
+          "tick": 227
+        },
+        {
+          "args": [
+            "dontstarve/pig/grunt"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 235
+        },
+        {
+          "data": {
+            "duration": 2.5,
+            "noanim": false
+          },
+          "entity": "pig",
+          "kind": "event",
+          "name": "ontalk",
+          "tick": 236
+        },
+        {
+          "entity": "pig",
+          "from": "idle",
+          "kind": "state",
+          "name": "run_start",
+          "tick": 236
+        },
+        {
+          "args": [
+            "run_pre"
+          ],
+          "entity": "pig",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 236
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "pig",
+              "health": 250,
+              "state": "idle",
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 525,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "pig",
+              "health": 250,
+              "state": "idle",
+              "target": "bag",
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 0
+        },
+        {
+          "entities": [
+            {
+              "entity": "bag",
+              "health": 10009,
+              "valid": true
+            },
+            {
+              "condition": 498.6,
+              "entity": "armor",
+              "valid": true
+            },
+            {
+              "entity": "pig",
+              "health": 227.33333333333334,
+              "state": "run_start",
+              "target": "bag",
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 240
+        }
       ]
     }
   ]

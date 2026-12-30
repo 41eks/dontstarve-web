@@ -1,0 +1,565 @@
+-- A scene: several entities built by their own prefab files over the original EntityScript, components, replicas,
+-- scheduler, stategraphs and brains. Only what the engine provides (entity, Transform, AnimState, net variables, TheSim) stands in.
+-- `scene` is the profile's declaration, `clips` the frames and rate of each clip by bank.
+return function(scene, read_source, clips)
+    local env, operations, ids, entities = {}, {}, {}, {}
+    local tick, guid, spawn_counts = 0, 0, {}
+
+    -- Names that the game leaves unset or that only other platforms and builds set.
+    local unset = {
+        METRICS_ENABLED = true, CHEATS_ENABLED = true, POPULATING = true, ThePlayer = true, TheFocalPoint = true,
+        SimTearingDown = true, SimShuttingDown = true, DEBUG_MODE = true, CWD = true, TheFrontEnd = true, TheCamera = true,
+        CAN_USE_DBUI = true, POT_GENERATION = true, EMOJI_ITEMS = true,
+    }
+    setmetatable(env, { __index = function(_, name)
+        if not unset[name] then error("scene.lua provides no global " .. tostring(name), 2) end
+    end })
+    for _, name in ipairs({ "assert", "error", "ipairs", "next", "pcall", "xpcall", "select", "tonumber", "tostring", "type",
+        "getmetatable", "setmetatable", "rawget", "rawset", "rawequal", "rawlen", "string", "coroutine", "print" }) do
+        env[name] = _G[name]
+    end
+    env._G, env.unpack, env.print = env, table.unpack, function() end
+    env.debug = { getinfo = debug.getinfo, traceback = debug.traceback }
+    env.table = setmetatable({ getn = function(list) return #list end }, { __index = table })
+    env.os = { time = function() return 0 end, clock = function() return 0 end, date = function() return "" end }
+    env.io = {}
+    -- Lua 5.1's math over the 5.4 one: random truncates its bounds.
+    local function truncate(value) return value < 0 and math.ceil(value) or math.floor(value) end
+    env.math = setmetatable({
+        pow = function(base, exponent) return base ^ exponent end, mod = math.fmod, atan2 = math.atan,
+        random = function(...)
+            if select("#", ...) == 0 then return math.random() end
+            local bounds = { ... }
+            for i = 1, #bounds do bounds[i] = truncate(bounds[i]) end
+            return math.random(table.unpack(bounds))
+        end,
+    }, { __index = math })
+    math.randomseed(scene.seed)
+
+    -- The game walks a table in the order of its hash: of an address for an entity or component, of a seed for a string.
+    -- A recording needs one order, so keys come sorted: numbers, strings, then objects by GUID and component name.
+    local function key_rank(key)
+        local kind = type(key)
+        if kind == "number" then return 1, key end
+        if kind == "string" then return 2, key end
+        if kind == "table" then
+            local inst = rawget(key, "GUID") and key or rawget(key, "inst")
+            if inst ~= nil and inst.GUID ~= nil then
+                local component = ""
+                for name, value in next, inst.components or {} do if value == key then component = name end end
+                return 3, string.format("%08d %s", inst.GUID, component)
+            end
+        end
+        return 4, kind
+    end
+    env.pairs = function(object)
+        local keys = {}
+        for key in next, object do
+            local rank, order = key_rank(key)
+            keys[#keys + 1] = { key = key, rank = rank, order = order, index = #keys }
+        end
+        table.sort(keys, function(a, b)
+            if a.rank ~= b.rank then return a.rank < b.rank end
+            if a.order ~= b.order then return a.order < b.order end
+            return a.index < b.index
+        end)
+        local index = 0
+        return function()
+            while true do
+                index = index + 1
+                local entry = keys[index]
+                if entry == nil then return nil end
+                local value = rawget(object, entry.key)
+                if value ~= nil then return entry.key, value end
+            end
+        end, object, nil
+    end
+
+    -- Recording ----------------------------------------------------------------------------------------------------
+
+    local function describe(value, depth)
+        local kind = type(value)
+        if kind == "table" then
+            if ids[value] then return { entity = ids[value] } end
+            if rawget(value, "GUID") then return { entity = value.prefab or "unnamed" } end
+            if (depth or 0) >= 2 then return { kind = "table" } end
+            local copy, count = {}, 0
+            for key, item in env.pairs(value) do
+                copy[tostring(key)] = describe(item, (depth or 0) + 1)
+                count = count + 1
+            end
+            return count > 0 and copy or { kind = "table" }
+        end
+        if kind == "function" or kind == "userdata" or kind == "thread" then return { kind = kind } end
+        return value
+    end
+    local function record(inst, kind, name, fields)
+        local id = ids[inst]
+        if id == nil then return end
+        local operation = { tick = tick, entity = id, kind = kind, name = name }
+        for key, value in next, fields or {} do operation[key] = value end
+        operations[#operations + 1] = operation
+    end
+    local function arguments(...)
+        local list = table.pack(...)
+        for i = 1, list.n do
+            local value = describe(list[i])
+            list[i] = value == nil and { kind = "nil" } or value
+        end
+        -- Trailing nils say nothing; a call without arguments keeps no list.
+        for i = list.n, 1, -1 do
+            if type(list[i]) ~= "table" or list[i].kind ~= "nil" then break end
+            list[i] = nil
+        end
+        list.n = nil
+        return next(list) ~= nil and list or nil
+    end
+    local function name_entity(inst, id)
+        assert(entities[id] == nil, "two entities named " .. id)
+        ids[inst], entities[id] = id, inst
+        return inst
+    end
+
+    -- Engine objects -----------------------------------------------------------------------------------------------
+
+    -- An engine component: `methods` as given, a setter does nothing beyond a record when `recorded` lists it, and a
+    -- question the scene has no answer for is an error.
+    local function engine_object(owner, kind, methods, recorded)
+        return setmetatable({}, { __index = function(object, name)
+            local method = methods[name]
+            if method == nil and (name:match("^Get") or name:match("^Is") or name:match("^Has")) then
+                error(kind .. ":" .. name .. " has no answer in scene.lua", 2)
+            end
+            local listed = recorded and recorded[name]
+            local function call(self, ...)
+                if listed then record(owner(), "call", kind .. ":" .. name, { args = arguments(...) }) end
+                if method then return method(self, ...) end
+            end
+            rawset(object, name, call)
+            return call
+        end })
+    end
+
+    local function transform(owner)
+        local x, y, z, rotation = 0, 0, 0, 0
+        return engine_object(owner, "Transform", {
+            SetPosition = function(_, nx, ny, nz) x, y, z = nx, ny, nz end,
+            GetWorldPosition = function()
+                local parent = owner().parent
+                if parent ~= nil then return parent.Transform:GetWorldPosition() end
+                return x, y, z
+            end,
+            GetLocalPosition = function() return x, y, z end,
+            SetRotation = function(_, degrees) rotation = degrees end,
+            GetRotation = function() return rotation end,
+            GetScale = function() return 1, 1, 1 end,
+            GetPredictionPosition = function() return x, y, z end,
+        })
+    end
+
+    -- A clip runs from the tick it was played; the queue moves on, and pushes animover, when its last frame is over.
+    local function anim_state(owner)
+        local state = { queue = {}, paused = false }
+        local function seconds()
+            local clip = assert((clips[state.bank] or {})[state.clip], "no clip " .. tostring(state.clip) .. " in bank " .. tostring(state.bank))
+            return clip.frames / clip.rate
+        end
+        local function play(clip, loop) state.clip, state.loop, state.start, state.over = clip, loop == true, tick, false end
+        local function elapsed() return (tick - state.start) * env.FRAMES end
+        local object = engine_object(owner, "AnimState", {
+            SetBank = function(_, bank) state.bank = bank end,
+            SetBankAndPlayAnimation = function(_, bank, clip, loop) state.bank = bank; state.queue = {}; play(clip, loop) end,
+            PlayAnimation = function(_, clip, loop) state.queue = {}; play(clip, loop) end,
+            PushAnimation = function(_, clip, loop)
+                if state.clip == nil or state.over and #state.queue == 0 then play(clip, loop) else state.queue[#state.queue + 1] = { clip, loop } end
+            end,
+            IsCurrentAnimation = function(_, clip) return state.clip == clip end,
+            GetCurrentAnimationFrame = function() return math.floor(elapsed() * 30 + 1e-6) end,
+            GetCurrentAnimationLength = seconds,
+            GetCurrentAnimationTime = elapsed,
+            GetCurrentAnimationNumFrames = function() return clips[state.bank][state.clip].frames end,
+            AnimDone = function() return state.over end,
+            GetBuild = function() return state.build end,
+            SetBuild = function(_, build) state.build = build end,
+            GetSkinBuild = function() return "" end,
+            GetMultColour = function() return 1, 1, 1, 1 end,
+            GetAddColour = function() return 0, 0, 0, 0 end,
+            Pause = function() state.paused = true end,
+            Resume = function() state.paused = false end,
+        }, { PlayAnimation = true, PushAnimation = true, OverrideSymbol = true, OverrideItemSkinSymbol = true, ClearOverrideSymbol = true })
+        return object, function()
+            if state.clip == nil or state.over or state.paused then return end
+            if state.loop and #state.queue == 0 or elapsed() + 1e-6 < seconds() then return end
+            local following = table.remove(state.queue, 1)
+            if following then play(table.unpack(following)) else state.over = true end
+            local inst = owner()
+            inst:PushEvent("animover")
+            if state.over and inst:IsValid() then inst:PushEvent("animqueueover") end
+        end
+    end
+
+    local function physics(owner)
+        local radius, vx, vy, vz, mask, active = 0, 0, 0, 0, 0, true
+        local motor = { 0, 0, 0 }
+        -- The motor moves the entity along its rotation. Nothing collides: a scene stands on open ground.
+        local function move()
+            if not active or motor[1] == 0 and motor[3] == 0 then return end
+            local transform = owner().Transform
+            local x, y, z = transform:GetWorldPosition()
+            local angle = math.rad(transform:GetRotation())
+            local cos, sin = math.cos(angle), math.sin(angle)
+            transform:SetPosition(x + (motor[1] * cos + motor[3] * sin) / 30, y, z + (motor[3] * cos - motor[1] * sin) / 30)
+        end
+        return engine_object(owner, "Physics", {
+            SetMotorVel = function(_, x, y, z) motor = { x, y, z } end,
+            SetCapsule = function(_, value) radius = value end,
+            SetSphere = function(_, value) radius = value end,
+            SetCylinder = function(_, value) radius = value end,
+            GetRadius = function() return radius end,
+            GetMass = function() return 0 end,
+            SetVel = function(_, x, y, z) vx, vy, vz = x, y, z end,
+            GetVelocity = function() return vx, vy, vz end,
+            GetMotorVel = function() return table.unpack(motor) end,
+            GetMotorSpeed = function() return motor[1] end,
+            SetCollisionMask = function(_, value) mask = value end,
+            GetCollisionMask = function() return mask end,
+            SetActive = function(_, value) active = value end,
+            IsActive = function() return active end,
+            Teleport = function(_, x, y, z) owner().Transform:SetPosition(x, y, z) end,
+            Stop = function() vx, vy, vz = 0, 0, 0; motor = { 0, 0, 0 } end,
+        }), move
+    end
+
+    local animated, moving, scripts = {}, {}, {}
+    local function engine_entity()
+        guid = guid + 1
+        local id, tags, visible, valid, limbo = guid, {}, true, true, false
+        -- Kept here because EntityScript:Remove takes the entity out of Ents before its components are told.
+        local function owner()
+            scripts[id] = scripts[id] or env.Ents[id]
+            return scripts[id]
+        end
+        local function add(name, make)
+            return function()
+                local script = owner()
+                if rawget(script, name) == nil then
+                    local object, update = make(owner)
+                    script[name] = object
+                    if update then (name == "Physics" and moving or animated)[id] = update end
+                end
+                return script[name]
+            end
+        end
+        local function plain(name, methods, recorded)
+            return add(name, function() return engine_object(owner, name, methods or {}, recorded) end)
+        end
+        return engine_object(owner, "entity", {
+            GetGUID = function() return id end,
+            AddTag = function(_, tag) tags[tag] = true end,
+            RemoveTag = function(_, tag) tags[tag] = nil end,
+            HasTag = function(_, tag) return tags[tag] == true end,
+            HasAllTags = function(_, ...)
+                for _, tag in ipairs(type(...) == "table" and ... or { ... }) do if not tags[tag] then return false end end
+                return true
+            end,
+            HasAnyTag = function(_, ...)
+                for _, tag in ipairs(type(...) == "table" and ... or { ... }) do if tags[tag] then return true end end
+                return false
+            end,
+            AddTransform = add("Transform", transform),
+            AddAnimState = add("AnimState", anim_state),
+            AddPhysics = add("Physics", physics),
+            AddSoundEmitter = plain("SoundEmitter", { PlayingSound = function() return false end }, { PlaySound = true }),
+            AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
+            AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = plain("Light", { GetDisableOnSceneRemoval = function() return true end }),
+            AddLightWatcher = plain("LightWatcher", { IsInLight = function() return true end, GetLightValue = function() return 1 end }),
+            AddFollower = plain("Follower"),
+            Hide = function() visible = false end, Show = function() visible = true end,
+            IsVisible = function() return visible and not limbo end,
+            IsValid = function() return valid end,
+            IsAwake = function() return true end,
+            SetInLimbo = function(_, value) limbo = value end,
+            SetParent = function(_, parent) owner().parent = parent and scripts[parent:GetGUID()] or nil end,
+            GetParent = function() return owner().parent end,
+            Retire = function()
+                valid = false
+                animated[id], moving[id] = nil, nil
+            end,
+        })
+    end
+
+    -- Globals the engine binds -------------------------------------------------------------------------------------
+
+    local function net_variable()
+        local value
+        return { set = function(_, new) value = new end, set_local = function(_, new) value = new end, value = function() return value end, push = function() end }
+    end
+    for _, name in ipairs({ "bool", "tinybyte", "smallbyte", "byte", "shortint", "ushortint", "int", "uint", "float", "hash", "string",
+        "entity", "bytearray", "smallbytearray", "event", "tinybytearray" }) do
+        env["net_" .. name] = net_variable
+    end
+    env.BRANCH, env.APP_VERSION, env.PLATFORM = "release", "0", "LINUX_STEAM"
+    for _, name in ipairs({ "IsConsole", "IsPS4", "IsPS5", "IsXB1", "IsNotConsole", "IsRail", "IsSteam", "IsLinux", "IsWin32", "IsSteamDeck", "IsSwitch",
+        "IsAnySwitch", "IsMigrating" }) do env[name] = function() return name == "IsNotConsole" or name == "IsSteam" end end
+    env.utf8char, env.utf8substr, env.utf8strlen = utf8.char, string.sub, utf8.len
+    env.stringidsorter = function(a, b) return tostring(a) < tostring(b) end
+    env.utf8strtoupper, env.utf8strtolower = string.upper, string.lower
+    env.hash = function(name)
+        local value = 0
+        for i = 1, #name do value = (value * 65599 + name:lower():byte(i)) % 4294967296 end
+        return value
+    end
+    env.toarrayornil = function(...)
+        if select("#", ...) > 0 then return table.pack(...) end
+    end
+    env.global, env.CheckDemoTimeout = function() end, function() end -- strict.lua's declaration and upsell.lua's demo timer.
+    env.TrySpawnServerPooledFx = function() end -- prefabs/fx.lua: nil for a prefab it does not pool.
+    local function fold(operator, start)
+        return function(...)
+            local value = start
+            for _, operand in ipairs({ ... }) do value = value and operator(value, operand) or operand end
+            return value
+        end
+    end
+    env.bit = {
+        band = fold(function(a, b) return a & b end), bor = fold(function(a, b) return a | b end), bxor = fold(function(a, b) return a ~ b end),
+        bnot = function(a) return ~a end, lshift = function(a, n) return a << n end, rshift = function(a, n) return a >> n end,
+    }
+    env.loadstring, env.ModManager = load, {
+        GetPostInitFns = function() return {} end, GetPostInitData = function() return {} end,
+        GetServerModsNames = function() return {} end,
+    }
+    local function world_distance(inst, x, z)
+        local ix, _, iz = inst.Transform:GetWorldPosition()
+        return (ix - x) ^ 2 + (iz - z) ^ 2
+    end
+    env.TheSim = engine_object(function() end, "TheSim", {
+        GetTick = function() return tick end, GetStaticTick = function() return tick end,
+        GetTickTime = function() return 1 / 30 end,
+        ProfilerPush = function() end, ProfilerPop = function() end,
+        CreateEntity = engine_entity,
+        SpawnPrefab = function(_, name)
+            local result = env.SpawnPrefabFromSim(name)
+            return result
+        end,
+        -- Nearest first, as the engine sorts them.
+        FindEntities = function(_, x, _, z, radius, must, cannot, one_of)
+            local found = {}
+            for _, inst in env.pairs(env.Ents) do
+                if inst.Transform and inst.entity:IsValid() and world_distance(inst, x, z) <= radius * radius
+                    and (must == nil or inst.entity:HasAllTags(must)) and (cannot == nil or not inst.entity:HasAnyTag(cannot))
+                    and (one_of == nil or inst.entity:HasAnyTag(one_of)) then
+                    found[#found + 1] = inst
+                end
+            end
+            table.sort(found, function(a, b)
+                local da, db = world_distance(a, x, z), world_distance(b, x, z)
+                if da ~= db then return da < db end
+                return a.GUID < b.GUID
+            end)
+            return found
+        end,
+        GetLightAtPoint = function() return 1 end, -- Daylight.
+    })
+    env.Entity = { AddNetwork = function(self) self:AttachNetwork() end } -- entityscript.lua wraps it to add the action replica.
+    env.TheNet = engine_object(function() end, "TheNet", {
+        GetIsServer = function() return true end, GetIsClient = function() return false end, GetIsMasterSimulation = function() return true end,
+        IsDedicated = function() return true end, IsOnlineMode = function() return false end, IsServerPaused = function() return false end,
+        GetServerGameMode = function() return "survival" end, GetPVPEnabled = function() return scene.pvp == true end,
+        GetServerModsEnabled = function() return false end, GetDefaultPVPSetting = function() return false end,
+    })
+    env.TheInventory = engine_object(function() end, "TheInventory", {})
+    env.TheInput = engine_object(function() end, "TheInput", {})
+
+    -- Loading ------------------------------------------------------------------------------------------------------
+
+    local modules = {}
+    local function load_source(file)
+        local source = read_source(file)
+        return assert(load(source, "@" .. file, "t", env))
+    end
+    env.require = function(name)
+        name = name:gsub("%.", "/")
+        if name:match("^widgets/") or name:match("^screens/") then return {} end -- The user interface: nothing here draws one.
+        if modules[name] == nil then
+            modules[name] = true
+            local result = load_source(name .. ".lua")()
+            modules[name] = result == nil and true or result
+        end
+        return modules[name]
+    end
+    env.package = { loaded = modules }
+    -- main.lua's tables, in place before the modules that keep them.
+    for _, name in ipairs({ "Prefabs", "Ents", "AwakeEnts", "UpdatingEnts", "NewUpdatingEnts", "StopUpdatingEnts", "StaticUpdatingEnts",
+        "NewStaticUpdatingEnts", "StopUpdatingComponents", "WallUpdatingEnts", "NewWallUpdatingEnts", "AllPlayers", "STRINGS",
+        "RequiredFilesForReload", "GameplayOptions" }) do env[name] = {} end
+    env.NumEnts, env.num_updating_ents = 0, 0
+    for _, name in ipairs(scene.modules) do env.require(name) end
+
+    env.require("equipslotutil").Initialize() -- As gamelogic.lua 930 does before the world exists.
+
+    -- The world ----------------------------------------------------------------------------------------------------
+
+    -- A prefab file is read when something in the scene spawns one of its prefabs.
+    local function register(file)
+        for _, prefab in ipairs({ load_source(file)() }) do env.Prefabs[prefab.name] = prefab end
+    end
+    for _, file in ipairs(scene.prefabFiles) do register(file) end
+    env.TheWorld = env.CreateEntity("TheWorld")
+    env.TheWorld.entity:AddTransform()
+    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false }
+    -- The scene's world state never changes, so its watchers are never called.
+    env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
+    env.TheWorld.Map = engine_object(function() end, "Map", {
+        IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end,
+        IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
+        IsAboveGroundAtPoint = function() return true end, IsValidTileAtPoint = function() return true end,
+        IsPassableAtPointWithPlatformRadiusBias = function() return true end, IsWagPunkArenaBarrierUp = function() return false end,
+        IsPointInWagPunkArena = function() return false end, GetTileAtPoint = function() return env.WORLD_TILES.GRASS end,
+        GetTile = function() return env.WORLD_TILES.GRASS end,
+        GetTileCenterPoint = function(_, x, y, z) return x, y, z end, GetTileCoordsAtPoint = function() return 0, 0 end,
+        GetVirtualRoomSetHashes = function() return {} end, GetVirtualRoomSetNameAtPoint = function() end,
+        IsOceanTileAtPoint = function() return false end, IsNotValidGroundAtPoint = function() return false end,
+        IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
+        IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
+    })
+
+    env.TheWorld.GroundCreep = engine_object(function() end, "GroundCreep", {
+        OnCreep = function() return false end, GetTriggeredCreepSpawners = function() return {} end,
+    })
+    env.TheWorld.Pathfinder = engine_object(function() end, "Pathfinder", {
+        IsClear = function() return true end, HasStaticHoppablePlatform = function() return false end,
+        GetPathTileIndexFromPoint = function() return 0, 0 end,
+    })
+
+    -- What a scene keeps of the original classes: the events of a named entity except those `quiet` lists, the calls
+    -- `calls` lists by component, and every state a graph enters.
+    local quiet = { pre_health_setval = true }
+    for _, name in ipairs(scene.quiet or {}) do quiet[name] = true end
+    local Entity = env.EntityScript
+    local push = Entity.PushEvent_Internal
+    Entity.PushEvent_Internal = function(self, event, data, immediate)
+        -- health:StartRegen reports each period, 10 times a second for a bag that is full: kept when it changed anything.
+        local idle = event == "healthdelta" and data.overtime and data.oldpercent == data.newpercent
+        if not idle and not quiet[event] then record(self, "event", event, data ~= nil and { data = describe(data) } or nil) end
+        return push(self, event, data, immediate)
+    end
+    local remove = Entity.Remove
+    Entity.Remove = function(self)
+        record(self, "call", "Remove")
+        return remove(self)
+    end
+    for name, methods in next, scene.calls do
+        local class = env.require("components/" .. name)
+        for _, method in ipairs(methods) do
+            local original = assert(class[method], name .. ":" .. method)
+            class[method] = function(self, ...)
+                record(self.inst, "call", name .. ":" .. method, { args = arguments(...) })
+                return original(self, ...)
+            end
+        end
+    end
+    local go_to = env.StateGraphInstance.GoToState
+    env.StateGraphInstance.GoToState = function(self, name, params)
+        record(self.inst, "state", name, { from = self.currentstate and self.currentstate.name })
+        return go_to(self, name, params)
+    end
+    local spawn = env.SpawnPrefab
+    env.SpawnPrefab = function(name, ...)
+        -- The constructor runs first, so a spawn is recorded once the entity has its name.
+        local inst = spawn(name, ...)
+        if inst ~= nil and not name:match("_classified$") then
+            spawn_counts[name] = (spawn_counts[name] or 0) + 1
+            name_entity(inst, name .. "#" .. spawn_counts[name])
+            record(inst, "call", "SpawnPrefab")
+        end
+        return inst
+    end
+
+    -- A plain fighter: the original combat, health and inventory on an entity without a prefab file.
+    local function fighter(config)
+        local inst = env.CreateEntity()
+        inst.entity:AddTransform()
+        inst.entity:AddSoundEmitter()
+        inst.entity:AddPhysics()
+        inst.Physics:SetCapsule(config.radius, 1)
+        inst.prefab = config.id
+        for _, tag in ipairs(config.tags or {}) do inst:AddTag(tag) end
+        if config.player then
+            inst.isplayer = true
+            inst:AddTag("player")
+        end
+        inst:AddComponent("health"):SetMaxHealth(config.health)
+        inst:AddComponent("combat"):SetDefaultDamage(config.damage)
+        if config.inventory then inst:AddComponent("inventory") end
+        return inst
+    end
+
+    -- Steps --------------------------------------------------------------------------------------------------------
+
+    local function engine_update(updates)
+        local list = {}
+        for id in next, updates do list[#list + 1] = id end
+        table.sort(list)
+        for _, id in ipairs(list) do
+            if updates[id] then updates[id]() end
+        end
+    end
+    local function advance(ticks)
+        for _ = 1, ticks do
+            tick = tick + 1
+            env.Update(1 / 30)
+            engine_update(moving)
+            engine_update(animated)
+        end
+    end
+    local function state_of(id)
+        local inst = entities[id]
+        local components = inst.components
+        local row = { entity = id, valid = inst:IsValid() }
+        if components.health then row.health = components.health.currenthealth end
+        if components.armor then row.condition = components.armor.condition end
+        if components.combat and components.combat.target then row.target = ids[components.combat.target] end
+        if inst.sg then row.state = inst.sg.currentstate.name end
+        return row
+    end
+
+    env.Update(1 / 30)
+    for _, config in ipairs(scene.entities) do
+        local inst = config.prefab and assert(spawn(config.prefab), config.prefab) or fighter(config)
+        inst.Transform:SetPosition(table.unpack(config.position or { 0, 0, 0 }))
+        name_entity(inst, config.id)
+        env.OnEntityWake(inst.GUID) -- The engine wakes an entity near a player, which starts its brain.
+    end
+    local handlers = {}
+    function handlers.advance(ticks) advance(ticks) end
+    -- trader:AcceptGift, as ACTIONS.GIVE runs it for an item its test accepts.
+    function handlers.give(names)
+        local item, taker, giver = entities[names[1]], entities[names[2]], entities[names[3]]
+        assert(taker.components.trader:AcceptGift(giver, item), names[2] .. " refused " .. names[1])
+    end
+    function handlers.equip(names) assert(entities[names[2]].components.inventory:Equip(entities[names[1]])) end
+    function handlers.unequip(names) entities[names[1]].components.inventory:Unequip(env.EQUIPSLOTS[names[2]]) end
+    function handlers.attack(names) entities[names[1]].components.combat:DoAttack(entities[names[2]]) end
+    -- combat:GetAttacked directly: { target, attacker or false, damage }.
+    function handlers.hit(args) entities[args[1]].components.combat:GetAttacked(args[2] and entities[args[2]] or nil, args[3]) end
+    function handlers.target(names)
+        local combat, target = entities[names[1]].components.combat, entities[names[2]]
+        combat:SetTarget(target)
+        assert(combat.target == target, names[1] .. " refused the target " .. names[2])
+    end
+    -- What SetTarget does once it accepts a target. combat:ShouldAggro lets no NPC target a bag, which cannot be killed.
+    function handlers.engage(names) entities[names[1]].components.combat:EngageTarget(entities[names[2]]) end
+    function handlers.moveTo(args) entities[args[1]].Transform:SetPosition(args[2], args[3], args[4]) end
+    function handlers.armorCondition(args) entities[args[1]].components.armor:SetCondition(args[2]) end
+    local states = {}
+    for index, step in ipairs(scene.steps) do
+        local kind, value = next(step)
+        operations[#operations + 1] = { tick = tick, kind = "step", name = kind, step = index }
+        assert(handlers[kind], kind)(value)
+        local rows = {}
+        for _, config in ipairs(scene.entities) do rows[#rows + 1] = state_of(config.id) end
+        states[#states + 1] = { step = index, tick = tick, entities = rows }
+    end
+    return { name = scene.name, operations = operations, states = states }
+end
