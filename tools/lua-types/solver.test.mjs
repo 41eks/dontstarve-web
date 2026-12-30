@@ -355,6 +355,27 @@ end`);
   assert.equal(fns.near.locals.key, 'unknown');
 });
 
+test('a call of an overloaded function returns what the overload its string picks does', () => {
+  const { functions } = indexDeclarations(
+    'prefabs/x.lua',
+    `local BIG = "collapse_big"
+local function f(name, small)
+  local big = SpawnPrefab(BIG)
+  local shatter = SpawnPrefab("shatter")
+  local spider = SpawnPrefab("spider")
+  local any = SpawnPrefab(name)
+  local either = SpawnPrefab(small and "collapse_small" or "spider")
+end`,
+  );
+  const { locals } = mergeTables(functions, []).find(({ name }) => name === 'f');
+  assert.equal(locals.big, 'CollapseFxInstance | undefined');
+  assert.equal(locals.shatter, 'ShatterFxInstance | undefined');
+  // Another prefab, and one that is not known, which may be any.
+  for (const name of ['spider', 'any', 'either']) {
+    assert.equal(locals[name], 'PrefabInstance | undefined', name);
+  }
+});
+
 test('a global or component call returns what TS declares: same exports, SpawnPrefab and a re-exported component', () => {
   const fns = solve(`local function f(inst)
   local fx = SpawnPrefab("collapse_small")
@@ -363,7 +384,7 @@ test('a global or component call returns what TS declares: same exports, SpawnPr
   return fx, dead, hat
 end`);
   // SpawnPrefab is overloaded by the prefab's name; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
-  assert.equal(fns.f.locals.fx, 'PrefabInstance | undefined');
+  assert.equal(fns.f.locals.fx, 'CollapseFxInstance | undefined');
   assert.equal(fns.f.locals.dead, 'boolean');
   // inventory.ts re-exports CreatureInventory as Inventory.
   assert.equal(fns.f.locals.hat, 'ItemEntity | null');
