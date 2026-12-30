@@ -59,6 +59,7 @@
     "./gameTimeScheduler": "./src/components/gameTimeScheduler.ts",
     "./reskin_tool": "./src/reskin_tool.ts",
     "./sound": "./src/sound.ts",
+    "./soundEmitter": "./src/soundEmitter.ts",
     "./tradable": "./src/tradable.ts",
     "./nightmarerock": "./src/nightmarerock.ts",
     "./rain": "./src/rain.ts",

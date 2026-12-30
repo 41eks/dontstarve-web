@@ -16,6 +16,7 @@ export const FENCE_SKIN_ARCHIVES: Readonly<Record<string, string>> = Object.from
     'fence_fantasy',
     'fence_gingerbread',
     'fence_gothic',
+    'fence_hallowed',
     'fence_picketbrown',
     'fence_pickettan',
     'fence_picketwhite',
