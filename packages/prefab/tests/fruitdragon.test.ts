@@ -47,7 +47,6 @@ function setup(position: Vector3) {
   );
   prefabs.register(
     grassGekkoPrefabs({
-      getPlayers: () => [],
       spawnLoot,
     }),
   );

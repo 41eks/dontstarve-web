@@ -42,17 +42,11 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { FindClosestPlayerToInst } from './simutil';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
-
-/** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
-export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics'> & {
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
-};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Lua 10-14: Asset("ANIM", "anim/mandrake.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -87,7 +81,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   world!: BrainWorld;
   /** TheWorld.state.isday. */
   cycle?: ReadonlySignal<WorldPhase>;
-  getPlayers!: MandrakeActiveWorld['getPlayers'];
   _findleadertask?: EntityTask;
   onpicked!: OnPickedFn;
   ondeath!: OnDeathFn;
@@ -191,27 +184,6 @@ export const FindNewLeader: FindNewLeaderFn = luaFunction('FindNewLeader', (inst
   }
 });
 
-/** simutil.lua FindClosestPlayerToInst(inst, range, isalive) over AllPlayers. */
-function FindClosestPlayerToInst(
-  inst: MandrakeActiveInstance,
-  range: number,
-  isalive?: boolean,
-): PrefabInstance | undefined {
-  let closest: PrefabInstance | undefined,
-    rangesq = range * range;
-  for (const v of inst.getPlayers()) {
-    const dead = v.hasTag('playerghost') || v.components.health?.IsDead() === true;
-    if ((isalive === undefined || isalive !== dead) && v.IsVisible()) {
-      const distsq = v.position.distanceToSquared(inst.position);
-      if (distsq < rangesq) {
-        rangesq = distsq;
-        closest = v;
-      }
-    }
-  }
-  return closest;
-}
-
 /** Lua 113-117: `local function StartFindLeaderTask`. */
 export const StartFindLeaderTask: StartFindLeaderTaskFn = luaFunction(
   'StartFindLeaderTask',
@@ -275,7 +247,7 @@ function CreateBrainWorld(inst: MandrakeActiveInstance): BrainWorld {
 }
 
 /** Lua 136-195: `local function fn` on the master sim, in its order. */
-function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
   const inst = new MandrakeActiveInstance(
     MANDRAKE_ACTIVE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
@@ -300,7 +272,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst);
 
@@ -364,12 +335,13 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
 }
 
 /** Prefab("mandrake_active", fn, assets, prefabs). */
-export function mandrakeActivePrefabs(
-  world: MandrakeActiveWorld,
-): Record<typeof MANDRAKE_ACTIVE_ID, PrefabEntityDefinition<MandrakeActiveInstance>> {
+export function mandrakeActivePrefabs(): Record<
+  typeof MANDRAKE_ACTIVE_ID,
+  PrefabEntityDefinition<MandrakeActiveInstance>
+> {
   return {
     [MANDRAKE_ACTIVE_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: fn,
       assets: MANDRAKE_ACTIVE_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

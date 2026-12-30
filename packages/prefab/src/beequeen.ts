@@ -274,7 +274,7 @@ const UpdatePlayerTargets: Lua.UpdatePlayerTargets = luaFunction(
   (inst: BeeQueenInstance): void => {
     const toadd: PrefabInstance[] = [];
     const toremove = new Set(inst.components.grouptargeter.GetTargets().keys());
-    for (const v of FindPlayersInRange(GetSpawnPoint(inst), DEAGGRO_DIST, true, inst.worldServices)) {
+    for (const v of FindPlayersInRange(GetSpawnPoint(inst), DEAGGRO_DIST, true)) {
       if (!toremove.delete(v)) {
         toadd.push(v);
       }

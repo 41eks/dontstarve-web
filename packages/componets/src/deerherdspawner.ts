@@ -3,6 +3,7 @@ import { createEffect, createMemo, untrack, type ReadonlySignal, type WorldSeaso
 import type { Vector3 } from 'three';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { IsAnyPlayerInRange } from '../../prefab/src/simutil';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerding } from './deerherding';
 import { ComponentTimer } from './timer';
@@ -16,8 +17,6 @@ export interface DeerHerdSpawnerWorld {
   readonly season: ReadonlySignal<{ readonly season: WorldSeason }>;
   /** TheWorld.state.cycles. */
   cycles(): number;
-  /** simutil.lua IsAnyPlayerInRange(x, y, z, range). */
-  IsAnyPlayerInRange(position: Vector3, range: number): boolean;
 }
 
 /** deerherdspawner.lua OnSave: seconds left, the day of the last summoning, and the members' saved entity IDs. */
@@ -134,7 +133,7 @@ export class DeerHerdSpawner {
       spawnpt = this.world.deerherding.herdlocation.clone();
 
       const notnearplayers = (pt: { x: number; y: number; z: number }): boolean =>
-        !this.world.IsAnyPlayerInRange(spawnpt!.clone().set(pt.x, pt.y, pt.z), HERD_SPAWN_DIST);
+        !IsAnyPlayerInRange(spawnpt!.clone().set(pt.x, pt.y, pt.z), HERD_SPAWN_DIST);
 
       // if there are no players near the existing herd, then spawn among them
       // otherwise, look for a location around the heard that is offscreen. They should spawn close enough to run up to the herd and join it.

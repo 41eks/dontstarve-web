@@ -34,7 +34,6 @@ import { rookRegistration } from '@dontstarve-web/prefab/rook';
 import { deerRegistration } from '@dontstarve-web/prefab/deer';
 import { DeerHerding } from '../../packages/componets/src/deerherding';
 import { DeerHerdSpawner } from '../../packages/componets/src/deerherdspawner';
-import { FindPlayersInRange } from '../../packages/prefab/src/simutil';
 import { UpdatingEnts, type UpdatingEntity } from '../../packages/prefab/src/update';
 import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
@@ -500,30 +499,18 @@ export function registerMonkeys(
 /** grassgekko on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerGrassGekkos(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    groundCreep,
-    playerInstance,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep' | 'playerInstance'>,
+  { world, groundItems, groundCreep }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
     groundCreep,
     physics: world,
-    getPlayers: () => [playerInstance],
     spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** mandrake_active on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
-export function registerMandrakes(
-  target: ScenePrefabTarget,
-  { world, playerInstance }: ScenePrefabInputs<'world' | 'playerInstance'>,
-) {
-  registerPrefabFamily(target, mandrakeActiveRegistration, {
-    physics: world,
-    getPlayers: () => [playerInstance],
-  });
+export function registerMandrakes(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, mandrakeActiveRegistration);
 }
 
 /** fruitdragon on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
@@ -544,7 +531,7 @@ export function registerFruitDragons(
  */
 export function createDeerHerd(
   { prefabs }: ScenePrefabTarget,
-  { worldState, player }: ScenePrefabInputs<'worldState' | 'player'>,
+  { worldState }: ScenePrefabInputs<'worldState'>,
   systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
 ) {
   const theWorld: UpdatingEntity = { updatecomponents: new Map(), StopUpdatingComponent_Deferred() {} };
@@ -553,13 +540,11 @@ export function createDeerHerd(
       theWorld.updatecomponents!.set(cmp, 'deerherding');
       UpdatingEnts.add(theWorld);
     },
-    FindPlayersInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }),
   });
   const deerherdspawner = new DeerHerdSpawner({
     deerherding,
     season: worldState.season,
     cycles: () => worldState.clock.value.cycles ?? 0,
-    IsAnyPlayerInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }).length > 0,
   });
   deerherdspawner.OnLoad(systems.deerherdspawner);
   deerherding.OnLoad(systems.deerherding);

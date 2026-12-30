@@ -223,7 +223,7 @@ export async function startScene(
         PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
       }),
     );
-    const farming = createFarmingManager(target, { turfMap, worldState, player }, initialSave.world.systems);
+    const farming = createFarmingManager(target, { turfMap, worldState }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
     farming_manager = farming.farming_manager;
     worldsettingstimer = farming.worldsettingstimer;
@@ -246,7 +246,7 @@ export async function startScene(
     });
     // forest.lua:651-652.
     if (!isCave) {
-      deerHerd = createDeerHerd(target, { worldState, player }, initialSave.world.systems);
+      deerHerd = createDeerHerd(target, { worldState }, initialSave.world.systems);
       prefabDisposers.push(deerHerd.dispose);
     }
     const services: ScenePrefabServices = {

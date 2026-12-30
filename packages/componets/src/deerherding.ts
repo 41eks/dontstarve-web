@@ -4,6 +4,7 @@ import { GetTime } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import { FindWalkableOffset, type FanResult } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { FindPlayersInRange } from '../../prefab/src/simutil';
 import type { UpdatingComponent } from '../../prefab/src/update';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerdSpawner } from './deerherdspawner';
@@ -13,8 +14,6 @@ import { luaFunction } from './luaTrace';
 export interface DeerHerdingWorld {
   /** EntityScript:StartUpdatingComponent of TheWorld. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
-  /** simutil.lua FindPlayersInRange(x, y, z, range). */
-  FindPlayersInRange(position: Vector3, range: number): readonly PrefabInstance[];
 }
 
 /** deerherding.lua OnSave, in world units. */
@@ -280,7 +279,7 @@ export class DeerHerding implements UpdatingComponent {
     if (this.isspooked) {
       const herd_center = this.CalcHerdCenterPoint()?.center;
       if (herd_center !== undefined) {
-        const threats = this.inst.FindPlayersInRange(herd_center, DEER_HERD_MOVE_DIST * 2);
+        const threats = FindPlayersInRange(herd_center, DEER_HERD_MOVE_DIST * 2);
         if (threats.length > 0) {
           const spookdir = new Vector3(0, 0, 0);
           for (const v of threats) {

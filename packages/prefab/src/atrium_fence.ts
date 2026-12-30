@@ -7,6 +7,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
+import { IsAnyPlayerInRangeSq } from './simutil';
 import { TheWorld } from './TheWorld';
 
 export const ATRIUM_FENCE_ID = CONFIG.prefab;
@@ -15,7 +16,6 @@ export const ATRIUM_FENCE_SHAPE_ID = CONFIG.shapeId;
 
 interface AtriumFenceWorld {
   readonly physics?: World;
-  getPlayers(): readonly Pick<PrefabInstance, 'position' | 'IsVisible'>[];
 }
 
 export class AtriumFenceInstance extends PrefabInstance {
@@ -87,19 +87,12 @@ const setopened: Lua.setopened = inst => {
   }
 };
 
-/** simutil.lua IsAnyPlayerInRangeSq with isalive omitted. */
-function IsAnyPlayerInRangeSq(inst: AtriumFenceInstance, rangeSq: number): boolean {
-  return inst.world
-    .getPlayers()
-    .some(player => player.IsVisible() && inst.position.distanceToSquared(player.position) < rangeSq);
-}
-
 const onupdate: Lua.onupdate = inst => {
   if (inst.closed) {
-    if (!inst.locked && IsAnyPlayerInRangeSq(inst, near)) {
+    if (!inst.locked && IsAnyPlayerInRangeSq(inst.position, near)) {
       setopened(inst);
     }
-  } else if (inst.locked || !IsAnyPlayerInRangeSq(inst, far)) {
+  } else if (inst.locked || !IsAnyPlayerInRangeSq(inst.position, far)) {
     setclosed(inst);
   }
 };

@@ -38,7 +38,7 @@ const IDLE = { name: CONFIG.clips.idle_loop.name, loop: false };
 const TAIL = smallHash('tail');
 const tailHidden = (inst: GrassGekkoInstance) => inst.AnimState.json.value.hiddenLayers.has(TAIL);
 
-function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = () => []) {
+function setup(position: Vector3) {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -57,7 +57,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     grassGekkoPrefabs({
-      getPlayers,
       spawnLoot,
     }),
   );
@@ -504,7 +503,7 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
   const { operations, secondsPerTick } = recording.replay!;
   instEntity = operations.find(op => op.kind === 'transition')?.entity ?? 1;
   const targets: PrefabInstance[] = [];
-  const context = setup(new Vector3(), () => targets.filter(target => target.hasTag('player')));
+  const context = setup(new Vector3());
   const calls: LuaCall[] = [];
   const stopTrace = traceLuaCalls(call => calls.push(call));
   try {

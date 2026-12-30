@@ -274,7 +274,7 @@ export function registerScenePrefabs(
   registerWorms(target, services);
   registerMonkeys(target, services);
   registerGrassGekkos(target, services);
-  registerMandrakes(target, services);
+  registerMandrakes(target);
   registerFruitDragons(target, services);
   registerDeer(target, services);
   registerRooks(target, services);

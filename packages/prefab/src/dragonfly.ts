@@ -297,7 +297,7 @@ const UpdatePlayerTargets: Lua.UpdatePlayerTargets = luaFunction(
     const pos = GetSpawnPoint(inst);
 
     const toremove = new Set(inst.components.grouptargeter.GetTargets().keys());
-    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true, inst.worldServices)) {
+    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true)) {
       if (!toremove.delete(v)) {
         toadd.push(v);
       }

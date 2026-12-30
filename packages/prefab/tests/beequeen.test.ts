@@ -33,18 +33,7 @@ import { Update } from '../src/update';
 import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 /** AllPlayers of a replay with several players; the ported world has one. */
-const players = vi.hoisted((): PrefabInstance[] => []);
-vi.mock(import('../src/simutil'), async importOriginal => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    FindPlayersInRange: (at, range, isalive, world) =>
-      players.length > 0
-        ? players.filter(player => player.getPosition().distanceTo(at) < range)
-        : original.FindPlayersInRange(at, range, isalive, world),
-  };
-});
-
+const players: PrefabInstance[] = [];
 const position = new Vector3(3, 0, -6);
 const thing = (id: string) => new PrefabInstance(id, new SpriteState({ name: '', none: true }));
 
@@ -437,6 +426,7 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     vi.spyOn(entity, 'getPhysicsRadius').mockReturnValue((e.physicsRadius ?? 0) * WORLD_SCALE);
     if (e.tags?.includes('player')) {
       players.push(entity);
+      context.prefabs.track(entity);
     }
     if (e.health) {
       addComponent(entity, 'health', Health).SetMaxHealth(10000);

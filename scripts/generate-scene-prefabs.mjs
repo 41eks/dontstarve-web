@@ -113,7 +113,7 @@ const steps = [
   step('creatures', 'registerWorms'),
   step('creatures', 'registerMonkeys'),
   step('creatures', 'registerGrassGekkos'),
-  step('creatures', 'registerMandrakes'),
+  step('creatures', 'registerMandrakes', { args: 'target' }),
   step('creatures', 'registerFruitDragons'),
   step('creatures', 'registerDeer'),
   step('creatures', 'registerRooks'),

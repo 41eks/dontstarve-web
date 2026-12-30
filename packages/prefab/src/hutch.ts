@@ -65,7 +65,7 @@ export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
 export type HutchForm = keyof typeof CONFIG.forms;
 type Storage = Container<InventoryStack, ItemEntity, ItemSlot>;
-export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer'> & {};
+export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer'>;
 type ReflectData = { attacker?: unknown };
 
 declare module '../../componets/src/entityEvents' {
