@@ -136,8 +136,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   hounded?: import('../../componets/src/hounded').Hounded;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
-  /** TheWorld:HasTag("cave"). */
-  readonly isCave?: boolean;
   /** TheWorld.state.isnight. */
   isNight?: import('@dontstarve-web/signals').ReadonlySignal<boolean>;
   /** SpawnPrefab for an inventory item: a configured inst that nothing owns yet. */

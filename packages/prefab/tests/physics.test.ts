@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import { Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -58,7 +59,8 @@ it('does nothing for an inst without an active body, and does not teleport into 
   expect(Launch2({ ...held.inst, components: {} }, launcher, 1, 1, 0.2, 0)).toBe(0);
   expect(held.launches).toHaveLength(0);
 
-  const cave = item(new Vector3(), { isCave: true, map: { isLandTileAtPoint: () => false } as never });
+  TheWorld.Reset(['cave']);
+  const cave = item(new Vector3(), { map: { isLandTileAtPoint: () => false } as never });
   expect(TryTeleportToLaunchPos(cave.inst, 5, 1, 5)).toBe(false);
   expect(cave.position.x).toBe(0);
   // The flight still starts, from where the body is.

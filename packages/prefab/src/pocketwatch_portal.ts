@@ -317,7 +317,7 @@ function OnTimerDone(inst: PortalEntranceInstance, data: { readonly name: string
 function SpawnExit(inst: PortalEntranceInstance, worldid: string | undefined, x: number, y: number, z: number): void {
   const { teleporter } = inst.components;
   // Lua 205
-  if (worldid !== undefined && worldid !== GetShardId(inst)) {
+  if (worldid !== undefined && worldid !== GetShardId()) {
     // Lua 206
     teleporter.MigrationTarget(worldid, x, y, z);
   } else {

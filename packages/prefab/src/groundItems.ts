@@ -311,7 +311,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
     services = Object.freeze({
       map: world.actionMap,
       topology: world.topology,
-      isCave: world.isCave,
       shard: world.shard,
       physics: world.physics,
       farming_manager: world.farming_manager,

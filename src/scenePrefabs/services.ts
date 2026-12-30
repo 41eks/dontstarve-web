@@ -53,7 +53,6 @@ export interface ScenePrefabServices {
   readonly groundItems: ReturnType<typeof createGroundItems>;
   readonly onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   readonly shardLink: import('./terrain').ShardLink;
-  readonly isCave: boolean;
   readonly topology: import('@dontstarve-web/prefab/topology').TopologySave | undefined;
   readonly mapHalfSize: number;
   readonly camera: typeof camera;

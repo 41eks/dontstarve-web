@@ -50,6 +50,7 @@ afterEach(() => {
  * separated room at (60, 0, 0) and a node over the void at (90, 0, 0): only the first is a destination.
  */
 function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainingUses?: number } = {}) {
+  TheWorld.Reset(isCave ? ['cave'] : []);
   const hand = equipmentSlotAddress('hand'),
     bag = inventorySlotAddress(0);
   const store = testInventoryStore(
@@ -60,7 +61,6 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
     INVENTORY_ITEM_SPECS,
   );
   const world = {
-    isCave,
     topologyNodes: [
       { x: 30, z: 0, type: 0 },
       { x: 60, z: 0, type: 7 },
@@ -76,7 +76,6 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
   staff.BindWorld({
     map: prefabWorldMap({ isPassableAtPoint: point => point.x < 80 }),
     topology: { nodes: world.topologyNodes },
-    isCave,
   });
   const lengths = (name: string) => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30;
   const player = wilsonPlayer(lengths, inst => {

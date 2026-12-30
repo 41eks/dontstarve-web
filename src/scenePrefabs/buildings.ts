@@ -27,7 +27,6 @@ export function registerBuildings(
     groundItems,
     dynamicMusic,
     onBuildingInteraction,
-    isCave,
     pathfinder,
     view,
     playerInstance,
@@ -40,7 +39,6 @@ export function registerBuildings(
     | 'groundItems'
     | 'dynamicMusic'
     | 'onBuildingInteraction'
-    | 'isCave'
     | 'pathfinder'
     | 'view'
     | 'playerInstance'
@@ -60,7 +58,6 @@ export function registerBuildings(
       cycle: worldState.cycle,
       getWatchWorldContent: worldState.getWatchWorldContent,
       tickingarea: worldState.tickingarea,
-      isCave,
       isNight: worldState.isNight,
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),

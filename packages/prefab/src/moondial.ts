@@ -28,6 +28,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const MOONDIAL_ID = 'moondial' as const;
 export type MoondialId = typeof MOONDIAL_ID;
@@ -91,7 +92,7 @@ const getstatus: GetStatusCallback & NonNullable<Inspectable['getstatus']> = (in
   if (!(inst instanceof MoondialInstance)) {
     return undefined;
   }
-  if (inst.worldServices?.isCave) {
+  if (TheWorld.HasTag('cave')) {
     return 'CAVE';
   }
   const moon = inst.moon?.value;

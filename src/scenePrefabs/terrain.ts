@@ -220,14 +220,10 @@ export function registerWormholes(target: ScenePrefabTarget, { worldState }: Sce
   });
 }
 
-export function registerPortals(
-  target: ScenePrefabTarget,
-  { worldState, isCave }: ScenePrefabInputs<'worldState' | 'isCave'>,
-) {
+export function registerPortals(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   const { prefabs } = target;
   registerPrefabFamily(target, portalRegistration, {
     portalRez: worldState.portalRez,
-    isCave,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
@@ -336,11 +332,10 @@ export function registerMastMalbatross(target: ScenePrefabTarget, { worldState }
 
 export function registerSupportPillars(
   target: ScenePrefabTarget,
-  { worldFx, groundItems, pathfinder, isCave }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'pathfinder' | 'isCave'>,
+  { worldFx, groundItems, pathfinder }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'pathfinder'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, supportPillarRegistration, {
-    isCave,
     fx: worldFx,
     pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,

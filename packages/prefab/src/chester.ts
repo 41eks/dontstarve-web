@@ -65,6 +65,7 @@ import {
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
+import { TheWorld } from './TheWorld';
 
 export const CHESTER_ID = CONFIG.prefab;
 export const SHADOW_CONTAINER_ID = 'shadow_container';
@@ -153,7 +154,6 @@ export interface ChesterWorld extends FootstepWorld {
   pathfinder?: LocoMotorPathfinder;
   isWalkable(point: Vector3): boolean;
   isPassable(point: Vector3): boolean;
-  isCave?: boolean;
   isInLight?(point: Vector3): boolean;
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer' | 'transfer' | 'DropItem'>;
   spawnItem(state: InventoryStack): ItemEntity;
@@ -243,16 +243,16 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
 }
 
 function ShouldWakeUp(inst: ChesterInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.chesterWorld;
-  const awake = isCave
+  const { isInLight } = inst.chesterWorld;
+  const awake = TheWorld.HasTag('cave')
     ? StandardWakeChecks(inst) || (phase !== 'night' && isInLight?.(inst.getPosition()) === true)
     : DefaultWakeTest(inst, phase);
   return awake || !inst.components.follower.IsNearLeader(CONFIG.followerDistance.wake * WORLD_SCALE);
 }
 
 function ShouldSleep(inst: ChesterInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.chesterWorld;
-  const asleep = isCave
+  const { isInLight } = inst.chesterWorld;
+  const asleep = TheWorld.HasTag('cave')
     ? StandardSleepChecks(inst) && phase === 'night' && !isInLight?.(inst.getPosition())
     : DefaultSleepTest(inst, phase);
   return (

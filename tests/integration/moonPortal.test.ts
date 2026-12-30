@@ -50,6 +50,7 @@ function sessionStorageFixture() {
 }
 
 function setup(prefab: CharacterId = 'wilson', isCave = false) {
+  TheWorld.Reset(isCave ? ['cave'] : []);
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -69,7 +70,6 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
   const { prefabs } = world;
   prefabs.register(
     portalPrefabs({
-      isCave,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );

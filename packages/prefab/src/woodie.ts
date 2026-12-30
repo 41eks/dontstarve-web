@@ -374,7 +374,7 @@ function ReturnToShore(inst: PlayerInstance): void {
  * component `_overwater` stands for its `enabled == false`.
  */
 function SetWereDrowning(inst: PlayerInstance, mode: WereMode): void {
-  if (mode === WEREMODES.GOOSE && !inst.worldServices?.isCave) {
+  if (mode === WEREMODES.GOOSE && !TheWorld.HasTag('cave')) {
     if (!inst._overwater) {
       inst._overwater = true;
       inst.physics.SetCollisionMask(

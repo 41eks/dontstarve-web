@@ -47,7 +47,7 @@ import type { PrefabWorldContext } from './worldContext';
 export const GLOMMER_ID = CONFIG.prefab;
 
 /** TheWorld as glommer.lua, SGglommer.lua and glommerbrain.lua reach it. */
-export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'isCave'> &
+export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'spawnGroundItem'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): pathcaps.allowocean lets it cross the ocean. */
@@ -212,7 +212,6 @@ export const fn = luaFunction(
     inst.BindWorld({
       getWatchWorldContent: world.getWatchWorldContent,
       fx: world.fx,
-      isCave: world.isCave,
       spawnGroundItem: world.spawnGroundItem,
     });
     inst.moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));

@@ -59,6 +59,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import { PlayFootstep as PlayFootstepOf } from './worldtiledefs';
+import { TheWorld } from './TheWorld';
 
 export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
@@ -155,16 +156,16 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
 }
 
 function ShouldWakeUp(inst: HutchInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.hutchWorld;
-  const awake = isCave
+  const { isInLight } = inst.hutchWorld;
+  const awake = TheWorld.HasTag('cave')
     ? StandardWakeChecks(inst) || (phase !== 'night' && isInLight?.(inst.getPosition()) === true)
     : DefaultWakeTest(inst, phase);
   return awake || !inst.components.follower.IsNearLeader(CONFIG.followerDistance.WAKE_TO_FOLLOW_DISTANCE * WORLD_SCALE);
 }
 
 function ShouldSleep(inst: HutchInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.hutchWorld;
-  const asleep = isCave
+  const { isInLight } = inst.hutchWorld;
+  const asleep = TheWorld.HasTag('cave')
     ? StandardSleepChecks(inst) && phase === 'night' && !isInLight?.(inst.getPosition())
     : DefaultSleepTest(inst, phase);
   return (

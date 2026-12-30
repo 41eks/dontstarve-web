@@ -53,6 +53,7 @@ import {
   LunarHailBuildup,
 } from '../../componets/src/lunarhailbuildup';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -1031,8 +1032,8 @@ export function MakeFlyingGiantCharacterPhysics(inst: PhysicsEntity, mass: numbe
  * world.lua CanFlyingCrossBarriers: the world has an ocean (has_ocean), which the forest has and the caves do not; no
  * world sets cancrossbarriers_flying.
  */
-export function CanFlyingCrossBarriers(world: Pick<PrefabWorldContext, 'isCave'> | undefined): boolean {
-  return world?.isCave !== true;
+export function CanFlyingCrossBarriers(): boolean {
+  return !TheWorld.HasTag('cave');
 }
 
 /**
@@ -1049,10 +1050,7 @@ export function MakeFlyingCharacterPhysics(
   phys.SetFriction(0);
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.FLYERS);
-  phys.SetCollisionMask(
-    CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD,
-    COLLISION.FLYERS,
-  );
+  phys.SetCollisionMask(CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD, COLLISION.FLYERS);
   phys.SetCapsule(rad, 1);
   return phys;
 }
@@ -1097,7 +1095,7 @@ export function MakeGhostPhysics(
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.CHARACTERS);
   phys.SetCollisionMask(
-    CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD,
+    CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD,
     COLLISION.CHARACTERS,
     COLLISION.GIANTS,
   );
@@ -1116,7 +1114,7 @@ export function MakeTinyGhostPhysics(
   phys.SetFriction(0);
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.CHARACTERS);
-  phys.SetCollisionMask(CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD);
+  phys.SetCollisionMask(CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD);
   phys.SetCapsule(rad, 1);
   return phys;
 }

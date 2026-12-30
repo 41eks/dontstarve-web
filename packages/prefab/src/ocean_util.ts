@@ -75,7 +75,7 @@ export function LandFlyingCreature(creature: FlyingCreature): void {
   creature.removeTag('flying');
   creature.PushEvent('on_landed');
   if (creature.physics !== undefined) {
-    if (CanFlyingCrossBarriers(creature.worldServices)) {
+    if (CanFlyingCrossBarriers()) {
       creature.physics.CollidesWith(COLLISION.LIMITS);
     }
     creature.physics.ClearCollidesWith(COLLISION.FLYERS);
@@ -87,7 +87,7 @@ export function RaiseFlyingCreature(creature: FlyingCreature): void {
   creature.addTag('flying');
   creature.PushEvent('on_no_longer_landed');
   if (creature.physics !== undefined) {
-    if (CanFlyingCrossBarriers(creature.worldServices)) {
+    if (CanFlyingCrossBarriers()) {
       creature.physics.ClearCollidesWith(COLLISION.LIMITS);
     }
     creature.physics.CollidesWith(COLLISION.FLYERS);

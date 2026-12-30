@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -31,7 +32,8 @@ const SHAKE = 'dontstarve/common/together/spawn_vines/spawnportal_shake';
 const OPEN = 'dontstarve/common/together/spawn_vines/spawnportal_open';
 const turn = () => new Promise(resolve => setTimeout(resolve, 0));
 
-function setup(options: { isCave?: boolean } = {}) {
+function setup({ isCave = false }: { isCave?: boolean } = {}) {
+  TheWorld.Reset(isCave ? ['cave'] : []);
   const scene = new THREE.Scene(),
     awake = createSignal(true),
     portalRez = createSignal(true);
@@ -42,7 +44,6 @@ function setup(options: { isCave?: boolean } = {}) {
   prefabs.register(
     portalPrefabs({
       portalRez,
-      isCave: options.isCave,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );

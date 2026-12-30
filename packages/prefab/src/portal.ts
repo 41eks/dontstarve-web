@@ -48,8 +48,6 @@ export interface PortalWorld {
   portalRez?: ReadonlySignal<boolean>;
   /** SpawnPrefab for the moonrock fx child. */
   spawnPrefab(prefab: typeof PORTAL_FX_ID, position: ReadonlyVector3): PrefabInstance;
-  /** TheWorld:HasTag("cave"): the portal's cave art branch and no fx child. */
-  isCave?: boolean;
 }
 
 /**
@@ -70,7 +68,6 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
 
   constructor(world: PortalWorld, position: ReadonlyVector3) {
     super(PORTAL_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
-    this.BindWorld({ isCave: world.isCave });
     this.setPosition(position.x, 0, position.z);
     this.AddSoundEmitter();
     for (const tag of CONFIG.tags) {
@@ -79,7 +76,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     this.deploySmartRadius = dstUnitsToWorld(CONFIG.deployRadius);
 
     // moonrock_common_postinit.
-    if (world.isCave) {
+    if (TheWorld.HasTag('cave')) {
       for (const { symbol, build, source } of CONFIG.cave.symbols) {
         this.sprite.setSymbolOverride(symbol, `${build}.zip`, source);
       }
@@ -97,7 +94,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
       this.addTag(CONFIG.moonportalTag);
     }
     this.addTag(CONFIG.moontraderTag);
-    if (!world.isCave) {
+    if (!TheWorld.HasTag('cave')) {
       // inst.fx = SpawnPrefab("multiplayer_portal_moonrock_fx"); fx.entity:SetParent(inst.entity).
       this.fx = world.spawnPrefab(CONFIG.fxPrefab, position);
     }
@@ -215,11 +212,11 @@ function moonrock_onwake(inst: PortalInstance): void {
   }
 }
 // Lua 355-362
-function moonrock_canaccept(inst: PortalInstance, item: ItemEntity): OfferingResult {
+function moonrock_canaccept(_inst: PortalInstance, item: ItemEntity): OfferingResult {
   if (!item.hasTag('moonportalkey')) {
     return [false];
   }
-  if (inst.worldServices?.isCave) {
+  if (TheWorld.HasTag('cave')) {
     return [false, 'NOMOON'];
   }
   return [true];
@@ -250,7 +247,7 @@ function moonrock_master_postinit(inst: PortalInstance): void {
   trader.SetCanAcceptFn(moonrock_canaccept);
   trader.SetOnAcceptFn(moonrock_onaccept);
   // Lua 404-411
-  if (!inst.worldServices?.isCave) {
+  if (!TheWorld.HasTag('cave')) {
     inst.fx!.entityParent = inst;
     inst.OnEntitySleep = moonrock_onsleep;
     inst.OnEntityWake = moonrock_onwake;

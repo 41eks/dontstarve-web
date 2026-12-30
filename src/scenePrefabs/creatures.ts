@@ -72,6 +72,7 @@ import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { catalogLootSpawner, prefabLootSpawner } from './services';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 /**
  * Map:IsAboveGroundAtPoint for walking creatures (mole, rabbit, bird, beefalo, lightninggoat): a land tile within
@@ -1054,7 +1055,6 @@ export function registerFruitFlies(
     worldState,
     world,
     worldFx,
-    isCave,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1065,7 +1065,6 @@ export function registerFruitFlies(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'isCave'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1083,7 +1082,6 @@ export function registerFruitFlies(
     physics: world,
     pathfinder,
     player,
-    isCave,
     isPassableAtPoint: (position, allowWater) =>
       isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
     spawnLoot: catalogLootSpawner(groundItems),
@@ -1100,14 +1098,11 @@ export function registerGlommers(
     worldState,
     world,
     worldFx,
-    isCave,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
-  }: ScenePrefabInputs<
-    'worldState' | 'world' | 'worldFx' | 'isCave' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'
-  >,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
 ) {
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, glommerRegistration, {
@@ -1115,7 +1110,6 @@ export function registerGlommers(
     fx: worldFx,
     physics: world,
     pathfinder,
-    isCave,
     spawnGroundItem: groundItems.spawnGroundItem,
     isPassableAtPoint: (position, allowWater) =>
       isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
@@ -1131,8 +1125,7 @@ export function registerLunarThrallPlants(
     worldFx,
     groundItems,
     prefabFire,
-    isCave,
-  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'prefabFire' | 'isCave'>,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'prefabFire'>,
 ) {
   const { prefabs } = target;
   const context = {
@@ -1140,7 +1133,6 @@ export function registerLunarThrallPlants(
     fx: worldFx,
     fire: prefabFire,
     physics: world,
-    isCave,
     spawnGroundItem: groundItems.spawnGroundItem,
     // Its vine and the vine's nubs; planarentity.lua also spawns planar_resist_fx, which is not ported, through it.
     spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
@@ -1330,7 +1322,6 @@ export function registerHounds(
     pathfinder,
     player,
     playerInstance,
-    isCave,
     prefabFire,
   }: ScenePrefabInputs<
     | 'worldState'
@@ -1342,14 +1333,13 @@ export function registerHounds(
     | 'pathfinder'
     | 'player'
     | 'playerInstance'
-    | 'isCave'
     | 'prefabFire'
   >,
 ) {
   const { prefabs } = target;
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   const hounded = new Hounded({
-    has_ocean: !isCave,
+    has_ocean: !TheWorld.HasTag('cave'),
     getSeason: () => worldState.season.value.season,
     getPlayers: () => [playerInstance],
     isAboveGroundAtPoint: (point, allow_water) =>
@@ -1357,7 +1347,7 @@ export function registerHounds(
     isPointNearHole: point => IsPointNearHole(point),
     spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
   });
-  if (isCave) {
+  if (TheWorld.HasTag('cave')) {
     // prefabs/cave.lua 509-511: a howl in the caves summons worms.
     hounded.SetSpawnData(WORM_SPAWN);
   }
@@ -1383,21 +1373,18 @@ export function registerShadowCreatures(
   target: ScenePrefabTarget,
   {
     groundItems,
-    isCave,
     worldFx,
     mapHalfSize,
     turfMap,
     pathfinder,
     playerInstance,
-  }: ScenePrefabInputs<
-    'groundItems' | 'isCave' | 'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
-  >,
+  }: ScenePrefabInputs<'groundItems' | 'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, shadowCreatureRegistration, {
     pathfinder,
     getPlayers: () => [playerInstance],
     isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
-    has_ocean: !isCave,
+    has_ocean: !TheWorld.HasTag('cave'),
     isVisualGroundAtPoint: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
     fx: worldFx,
     // No spawnOceanHorror: prefabs/oceanshadowcreature.lua is not ported, so a terrorbeak stays on land.
@@ -1460,7 +1447,6 @@ export function registerChestCompanions(
     turfMap,
     groundCreep,
     pathfinder,
-    isCave,
     dstLighting,
     onBuildingInteraction,
   }: ScenePrefabInputs<
@@ -1470,7 +1456,6 @@ export function registerChestCompanions(
     | 'turfMap'
     | 'groundCreep'
     | 'pathfinder'
-    | 'isCave'
     | 'dstLighting'
     | 'onBuildingInteraction'
   >,
@@ -1481,7 +1466,6 @@ export function registerChestCompanions(
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     isPassable: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
-    isCave,
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     inventory,
     spawnItem(state) {

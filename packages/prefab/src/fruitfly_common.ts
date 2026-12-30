@@ -33,7 +33,7 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'isCave' | 'spawnPrefab'> &
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'spawnPrefab'> &
   Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
@@ -126,7 +126,6 @@ export function common<Inst extends FruitFlyEntity>(
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    isCave: world.isCave,
     spawnPrefab: world.spawnPrefab,
   });
   inst.world = {

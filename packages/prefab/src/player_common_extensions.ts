@@ -103,7 +103,7 @@ export function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death
   inst.deathcause = data?.cause ?? 'unknown';
   // Lua 233-234
   inst.last_death_position = inst.getPosition().clone();
-  inst.last_death_shardid = GetShardId(inst);
+  inst.last_death_shardid = GetShardId();
   // Not ported (Lua 235-264): player killer and announcement metadata.
   //   if data == nil or data.afflicter == nil then
   //   inst.deathpkname = nil
@@ -400,7 +400,7 @@ function DoMoveToRezPosition(inst: PlayerInstance, item: RezSource, delay: numbe
   setHidden(inst, true);
   setGhostLight(inst, false);
   // Lua 523-524. A ghost loaded from a save has not died in this session.
-  if (inst.last_death_position !== undefined && inst.last_death_shardid === GetShardId(inst)) {
+  if (inst.last_death_position !== undefined && inst.last_death_shardid === GetShardId()) {
     // Lua 525-526. Not ported: inst:SetCameraDistance(24)
     Teleport(inst, inst.last_death_position);
     inst.SnapCamera?.();

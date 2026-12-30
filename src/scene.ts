@@ -195,7 +195,7 @@ export async function startScene(
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
-    const isCave = initialSave.world.prefab === 'cave';
+    const isCave = TheWorld.HasTag('cave');
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);
     sharedPrefabDisposers.push(
@@ -275,7 +275,6 @@ export async function startScene(
       groundItems,
       onBuildingInteraction,
       shardLink,
-      isCave,
       topology: initialSave.world.map.topology,
       mapHalfSize: initialSave.world.map.generator.options.size / 2,
       camera,
@@ -293,7 +292,7 @@ export async function startScene(
     scenePrefabs = registerScenePrefabs(target, services, dispose => {
       prefabDisposers.unshift(dispose);
     });
-    if (services.isCave) {
+    if (isCave) {
       ropeBridges = registerRopeBridges(target, services);
     } else {
       // weather.lua's weathertick light dims ambientlighting.lua's colour; caveweather.lua's light is always 1.
@@ -306,7 +305,6 @@ export async function startScene(
       // TheCamera, which player_common.lua ShakeCamera shakes.
       TheCamera: followCamera,
       TheFocalPoint,
-      isCave,
       shard: shardLink,
       spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
       spawnItem: state => inventory.entities.create(state),

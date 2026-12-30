@@ -441,7 +441,7 @@ export const TELESTAFF_SOUND = 'dontstarve/common/staffteleport';
 /** constants.lua NODE_TYPE.SeparatedRoom: a room walled off by impassable ground. */
 const NODE_TYPE_SEPARATED_ROOM = 7;
 
-type TeleportWorld = Pick<PrefabWorldContext, 'map' | 'topology' | 'isCave'>;
+type TeleportWorld = Pick<PrefabWorldContext, 'map' | 'topology'>;
 
 /** What the staff's teleport reads and writes on the inst it moves. */
 interface Teleportee {
@@ -551,7 +551,7 @@ function teleport_start(
   }
   staff.components.finiteuses.use(1);
   // There's a roof over your head, magic lightning can't strike! The ms_miniquake it pushes instead is not ported.
-  if (world.isCave) {
+  if (TheWorld.HasTag('cave')) {
     return;
   }
   let is_teleporting_player = false;

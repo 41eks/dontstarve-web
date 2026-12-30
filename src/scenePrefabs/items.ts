@@ -29,7 +29,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'prefabFire'
   | 'mapHalfSize'
   | 'turfMap'
-  | 'isCave'
   | 'shardLink'
   | 'topology'
   | 'farming_manager'
@@ -107,7 +106,6 @@ function createItemWorld(
     prefabFire,
     mapHalfSize,
     turfMap,
-    isCave,
     shardLink,
     topology,
     farming_manager,
@@ -157,7 +155,6 @@ function createItemWorld(
       till: farmMap.till,
     },
     topology,
-    isCave,
     shard: shardLink,
     farming_manager,
     spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),
