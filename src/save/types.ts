@@ -26,6 +26,8 @@ export interface SavedPlayer {
     hunger: number;
     sanity: number;
     moisture?: number;
+    /** temperature.lua OnSave `current`. */
+    temperature?: number;
     penalty?: number;
     sanitySane?: boolean;
     sanityMode?: 0 | 1;

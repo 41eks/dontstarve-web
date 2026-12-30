@@ -1,4 +1,4 @@
-import { FIRE_ART, FIRE_ART_OPTIONS } from './fire';
+import { GetFireHeat, FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import {
   createRenderEffect,
@@ -7,9 +7,11 @@ import {
   getBoundWatchWorldContent,
   untrack,
 } from '@dontstarve-web/signals';
-import { PrefabInstance } from './prefabInstance';
+import { addComponent } from './components';
+import { FireInstance } from './fireInstance';
+import { TheSim } from './TheSim';
+import { Heater } from '../../componets/src/heater';
 import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
-import { SpriteState } from '@dontstarve-web/display';
 import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
 import { addPropagator, DefaultBurntFn, makeBurnable, type PropagatorSize } from './standardcomponents';
@@ -216,20 +218,16 @@ export function bindBurnableItem(
   const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
   const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
   controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));
-  let fire: PrefabInstance | undefined;
+  let fire: FireInstance | undefined;
   // Burnable:SpawnFX: fire.lua's fx entity, tags FX and HASHEATER. It only plays its level's clip, so the item draws it
   // from the fire's shared frames, with no display of its own.
   const spawnFire = () => {
-    fire = new PrefabInstance(
-      'fire',
-      new SpriteState({ name: `level${fxLevel}`, billboard: true, plainClips: fireSource }),
-      undefined,
-      inst.status,
-    );
+    fire = new FireInstance('fire', { name: `level${fxLevel}`, billboard: true }, fireSource, inst);
     for (const tag of ['FX', 'HASHEATER']) {
       fire.addTag(tag);
     }
-    fire.persists = false;
+    addComponent(fire, 'heater', Heater).SetHeatFn(() => GetFireHeat(fxLevel));
+    TheSim.track(fire);
     inst.sprite.attachFx('fire', { sprite: fire.sprite, active: SHOWN, sortLayer: 2 });
   };
   // Burnable:KillFX.

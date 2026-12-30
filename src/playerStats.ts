@@ -9,7 +9,7 @@ export const playerGhostMode = playerInstance.ghostMode;
 
 /** Persist numerical stats rather than runtime signals and subscriptions. */
 export function getPlayerStats(data = playerInstance.GetPersistData()): NonNullable<SavedPlayer['stats']> {
-  const { health, sanity, debuffable, moisture } = data;
+  const { health, sanity, debuffable, moisture, temperature } = data;
   if (!health || !('health' in health) || !sanity) {
     throw new Error('Missing player health or sanity record');
   }
@@ -19,6 +19,7 @@ export function getPlayerStats(data = playerInstance.GetPersistData()): NonNulla
     hunger: data.hunger?.hunger ?? playerStats.hunger.max,
     sanity: sanity.current,
     ...(moisture?.moisture ? { moisture: moisture.moisture } : {}),
+    ...(temperature ? { temperature: temperature.current } : {}),
     ...(health.penalty ? { penalty: health.penalty } : {}),
     ...(sanity.sane ? {} : { sanitySane: false }),
     ...(sanity.mode === 0 ? {} : { sanityMode: sanity.mode }),

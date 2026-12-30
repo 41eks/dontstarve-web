@@ -2,6 +2,8 @@ import type { SpawnRequest } from './save/reroll';
 import { CHARACTERS } from '@dontstarve-web/prefab/characters';
 import { initialSave } from './save/initialSave';
 import { world } from './physics';
+// The world's Ents exist before the player: its temperature looks for heaters as it is added.
+import './prefabWorld';
 import { turfMap, worldTopology } from './building';
 import { FindVisualNodeAtPoint } from '@dontstarve-web/prefab/topology';
 

@@ -11,6 +11,8 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { Moisture } from '../../componets/src/moisture';
+import { Temperature } from '../../componets/src/temperature';
+import { playerStatsFixture } from '../../../tests/fixtures/playerStatsFixture';
 import { SleepingBagUser } from '../../componets/src/sleepingbaguser';
 import type { SleepingBag, SleepingBagSleeper } from '../../componets/src/sleepingbag';
 import { BindTileMapSize } from '../../componets/src/tileManager';
@@ -434,6 +436,37 @@ it('heals and dries a real sleeper, and its fire wakes them', () => {
   } finally {
     dispose();
     sleeper.remove();
+  }
+});
+
+it.each([
+  ['tent', 'night', 10, 11, 40],
+  ['siestahut', 'day', 60, 59, 40],
+] as const)('%s brings a real player to its sleeping temperature', (prefab, phase, from, next, target) => {
+  const { spawn, dispose } = tentWorld(prefab);
+  const player = playerStatsFixture({});
+  try {
+    const inst = spawn();
+    const temperature = addComponent(player, 'temperature', Temperature);
+    temperature.SetTemperature(from);
+    const { health, hunger, sanity } = player.stats;
+    health.SetInvincible(true); // SGwilson's tent state: the world's own temperature waits.
+    const user = addComponent(player, 'sleepingbaguser', SleepingBagUser, {
+      phase: createSignal<'night' | 'day'>(phase),
+      health,
+      hunger,
+      sanity,
+      goToWakeup: vi.fn(),
+    });
+    inst.components.sleepingbag!.DoSleep(user);
+    scheduler.advance(1);
+    temperature.OnUpdate(1);
+    expect(temperature.GetCurrent()).toBe(next);
+    scheduler.advance(40);
+    expect(temperature.GetCurrent()).toBe(target);
+  } finally {
+    dispose();
+    player.remove();
   }
 });
 

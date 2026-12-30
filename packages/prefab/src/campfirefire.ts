@@ -1,11 +1,14 @@
 import type { UpdatingComponent } from './update';
 import { addComponent } from './components';
 import { createEffect, createSignal, watchSignal } from '@dontstarve-web/signals';
-import { SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
+import type { ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { BurnFX, BurnFXData } from '../../componets/src/burnable';
+import { Heater } from '../../componets/src/heater';
 import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../../componets/src/firefx';
 import { spawnLightEntity } from './localLight';
-import { PrefabInstance, type PrefabComponents } from './prefabInstance';
+import { FireInstance } from './fireInstance';
+import { TheSim } from './TheSim';
+import type { PrefabInstance, PrefabComponents } from './prefabInstance';
 import type { SoundEventPath } from './sound';
 import { TILE_SIZE } from './tile';
 
@@ -25,7 +28,9 @@ export const CAMPFIREFIRE_SOUNDS = [
 ] as const satisfies readonly SoundEventPath[];
 
 const LIGHT_COLOUR = [1, 1, 192 / 255] as const;
-/** campfirefire.lua firelevels. Its heater (heats 70–115) is not ported; the entity keeps the HASHEATER tag. */
+/** campfirefire.lua 14: heats, by level. */
+const HEATS: readonly number[] = [70, 85, 100, 115];
+/** campfirefire.lua firelevels. */
 const FIRE_LEVELS: readonly FireFXLevel[] = [0.1, 0.3, 0.6, 1].map((soundintensity, i) => ({
   anim: `level${i + 1}`,
   sound: 'dontstarve/common/campfire',
@@ -41,8 +46,15 @@ export interface CampfireFireKind {
   readonly prefab: string;
   readonly levels: readonly FireFXLevel[];
   readonly tags: readonly string[];
+  /** The heat of each level; a kind without them has no heater. */
+  readonly heats?: readonly number[];
 }
-const CAMPFIREFIRE: CampfireFireKind = { prefab: CAMPFIREFIRE_ID, levels: FIRE_LEVELS, tags: ['FX', 'HASHEATER'] };
+const CAMPFIREFIRE: CampfireFireKind = {
+  prefab: CAMPFIREFIRE_ID,
+  levels: FIRE_LEVELS,
+  tags: ['FX', 'HASHEATER'],
+  heats: HEATS,
+};
 
 // A follower is shown for as long as it exists; its removal takes the declaration away.
 const SHOWN = createSignal(true);
@@ -54,7 +66,7 @@ let nextId = 0;
  * has no renderer here.
  */
 export class CampfireFire implements BurnFX, FireFXInst {
-  readonly instance: PrefabInstance;
+  readonly instance: FireInstance;
   get prefab(): string {
     return this.instance.prefab;
   }
@@ -83,30 +95,28 @@ export class CampfireFire implements BurnFX, FireFXInst {
     this.owner = owner;
     this.key = `${kind.prefab}:${nextId++}`;
     // It only plays and queues clips: its owner's display draws it from the fire's shared frames, with no display of its own.
-    const instance = new PrefabInstance(
-      kind.prefab,
-      new SpriteState({ name: kind.levels[0].anim, plainClips: source }),
-      undefined,
-      owner.status,
-    );
+    const instance = new FireInstance(kind.prefab, { name: kind.levels[0].anim }, source, owner);
     // Lua campfirefire.lua:47 / nightlight_flame.lua:26: inst.entity:AddSoundEmitter()
-    // A plain child at its owner's origin has no Follower; both paths read the position intended by SpawnFX.
-    instance.AddSoundEmitter({ position: () => (instance.Follower ? instance.getPosition() : owner.getPosition()) });
+    instance.AddSoundEmitter({ position: () => instance.getPosition() });
     for (const tag of kind.tags) {
       instance.addTag(tag);
     }
-    instance.persists = false;
     this.instance = instance;
-    owner.AddChild(instance);
     instance.onRemove(() => this.OnRemoveEntity());
     if (data.follow === undefined) {
       owner.sprite.attachFx(this.key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
     } else {
       this.FollowSymbol(owner, data.follow, data.x, data.y, data.z, data.followlayered);
     }
+    const { heats } = kind;
+    if (heats) {
+      // Lua 81-82, 42-44: GetHeatFn
+      addComponent(instance, 'heater', Heater).SetHeatFn(() => heats[(firefx.level ?? 0) - 1] ?? 20);
+    }
     const firefx = addComponent(this, 'firefx', FireFX);
     firefx.levels = kind.levels;
     firefx.SetLevel(1);
+    TheSim.track(instance);
     // OnEntitySleep / OnEntityWake follow the owner's tile with the fx entity.
     const status = watchSignal(instance.status, stop => this.cleanups.push(stop));
     createEffect(() => {

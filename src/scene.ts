@@ -197,10 +197,6 @@ export async function startScene(
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
-    inventory.entities.bindTemperatureWorld({
-      temperature: worldState.temperature,
-      clock: worldState.clock,
-    });
     const isCave = initialSave.world.prefab === 'cave';
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);

@@ -72,6 +72,7 @@ import type { PopupInst, PopupManagerWidget } from '../../componets/src/popupman
 import { GetActionFailString } from '../../componets/src/stringutil';
 import { Leader } from '../../componets/src/leader';
 import { Moisture } from '../../componets/src/moisture';
+import { Temperature } from '../../componets/src/temperature';
 import { Sanity, type SanityMode } from '../../componets/src/sanity';
 import { Eater } from '../../componets/src/eater';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -216,7 +217,7 @@ export function fns_OnUmbrellaRanOut(
 }
 
 /** player_common.lua AddComponent("builder"); the scene supplies spatial queries. */
-export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 'researchMachineDistance'>): Builder {
+export function bindPlayerBuilder(model: THREE.Group, world: BuilderWorld): Builder {
   const inst = playerInst(model);
   registerActionEntity(inst);
   removeComponent(inst, 'builder');
@@ -291,6 +292,7 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_idles.zip',
   // SGwilson's funnyidle.
   'player_idles_lunacy.zip',
+  'player_idles_shiver.zip',
   'player_basic.zip',
   'player_actions.zip',
   'player_actions_axe.zip',
@@ -500,6 +502,11 @@ export class PlayerInstance extends PrefabInstance {
   }
   /** inst:SetStateGraph("SGwilson"). */
   declare sg: WilsonStateGraph;
+  /** EntityScript:GetIsWet: the wet tag, else the moisture component's. */
+  // conventions-allow instance-method: EntityScript's own method, as temperature.lua calls it on the player
+  GetIsWet(): boolean {
+    return this.hasTag('wet') || this.components.moisture?.IsWet() === true;
+  }
   /** The components installed at Lua 2768-2785, also used by the HUD and stategraph. */
   get stats(): PlayerStats {
     return this.components;
@@ -1682,12 +1689,13 @@ function fn(
   //   inst:AddComponent("constructionbuilder")
   // Lua 2736
   addComponent(inst, 'inspectable', Inspectable);
-  // Not ported (Lua 2737-2747): what another player reads of this one, and temperature.
+  // Not ported (Lua 2737-2740): what another player reads of this one.
   //   inst.components.inspectable.getstatus = GetStatus
   //   inst.components.inspectable.getspecialdescription = GetDescription
   //   inst:AddComponent("playerinspectable")
-  //   inst:AddComponent("temperature")
-  //   inst.components.temperature.usespawnlight = true
+  // Lua 2742-2743
+  addComponent(inst, 'temperature', Temperature).usespawnlight = true;
+  // Not ported (Lua 2744-2746): the game modes without temperature.
   //   if GetGameModeProperty("no_temperature") then
   //   inst.components.temperature:SetTemp(TUNING.STARTING_TEMP)
   //   end

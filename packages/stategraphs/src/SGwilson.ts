@@ -10,6 +10,8 @@ import {
   StateGraphInstance,
   TimeEvent,
 } from './stategraph.ts';
+import { OVERHEAT_TEMP } from '../../componets/src/temperatureoverrider';
+import type { Temperature } from '../../componets/src/temperature';
 import { GetTime } from '../../signals/src/gameTimeScheduler';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import { wortoxStates } from './SGwortox.ts';
@@ -478,7 +480,14 @@ export interface WilsonStateInst {
       readonly takingfiredamage?: boolean;
     };
     readonly hunger?: { readonly current: number; GetPercent(): number };
-    readonly sanity?: { IsInsanityMode(): boolean; IsLunacyMode(): boolean; GetPercent(): number };
+    readonly sanity?: {
+      /** False while IsInsane() or IsEnlightened(). */
+      readonly sane: { readonly value: boolean };
+      IsInsanityMode(): boolean;
+      IsLunacyMode(): boolean;
+      GetPercent(): number;
+    };
+    readonly temperature?: Pick<Temperature, 'GetCurrent' | 'IsFreezing' | 'IsOverheating'>;
     /** The player's burnable, which bedroll reads; players do not have one yet. */
     readonly burnable?: { IsBurning(): boolean };
     readonly talker?: { Say(script: string): void };
@@ -1151,29 +1160,56 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
     return;
   }
   // The heavy-lifting idle has no funny idles.
-  const idle = IsHeavyLifting(inst)
-    ? { ...heavyClip('heavy_idle'), loop: true }
-    : { ...clip('idle', 'idle_loop'), loop: true };
-  if (pushanim) {
-    graph.pushClips([idle]);
+  const { sanity, temperature } = inst.components;
+  let dofunny = !IsHeavyLifting(inst);
+  let anims: WilsonAnimationClip[];
+  if (IsHeavyLifting(inst)) {
+    anims = [{ ...heavyClip('heavy_idle'), loop: true }];
+  } else if (sanity?.sane.value === false) {
+    // Not ported (Lua 4320-4324): idle_sanity_pre/loop and idle_lunacy_pre/loop; the plain idle stands for them.
+    anims = [{ ...clip('idle', 'idle_loop'), loop: true }];
+  } else if (temperature?.IsFreezing()) {
+    // Lua 4326-4327
+    anims = [clip('idle', 'idle_shiver_pre'), { ...clip('idle', 'idle_shiver_loop'), loop: true }];
+  } else if (temperature?.IsOverheating()) {
+    // Lua 4329-4331
+    anims = [clip('idle', 'idle_hot_pre'), { ...clip('idle', 'idle_hot_loop'), loop: true }];
+    dofunny = false;
   } else {
-    graph.playClips([idle]);
+    anims = [{ ...clip('idle', 'idle_loop'), loop: true }];
   }
-  // Lua 4244-4246
-  if (!IsHeavyLifting(inst)) {
+  if (pushanim) {
+    graph.pushClips(anims);
+  } else {
+    graph.playClips(anims);
+  }
+  if (dofunny) {
     graph.setTimeout(Math.random() * 4 + 2);
   }
 }
 
 /** Lua 4321-4371: funnyidle's onenter. */
 function onEnterFunnyIdle(inst: WilsonStateInst): void {
-  const { hunger, sanity } = inst.components;
+  const { hunger, sanity, temperature } = inst.components;
   const { mem } = inst.sg;
   // Lua 4350: FunctionOrValue(inst.customidleanim, inst)
   const customidleanim = typeof inst.customidleanim === 'function' ? inst.customidleanim(inst) : inst.customidleanim;
   const funnyClip = (name: string) => inst.sg.playClips([clip('funnyidle', name)]);
-  // Not ported (Lua 4322-4331): the player has no temperature.
-  if (hunger && hunger.GetPercent() < HUNGRY_THRESH) {
+  const current = temperature?.GetCurrent();
+  // Lua 4429-4438. Not ported: IsFreezingEffectBlocked and IsOverheatingEffectBlocked, whose modifiers only unported effects set.
+  if (current !== undefined && current < 5) {
+    inst.sg.playClips([
+      clip('funnyidle', 'idle_shiver_pre'),
+      clip('funnyidle', 'idle_shiver_loop'),
+      clip('funnyidle', 'idle_shiver_pst'),
+    ]);
+  } else if (current !== undefined && current > OVERHEAT_TEMP - 10) {
+    inst.sg.playClips([
+      clip('funnyidle', 'idle_hot_pre'),
+      clip('funnyidle', 'idle_hot_loop'),
+      clip('funnyidle', 'idle_hot_pst'),
+    ]);
+  } else if (hunger && hunger.GetPercent() < HUNGRY_THRESH) {
     // Lua 4333-4334
     funnyClip('hungry');
     inst.SoundEmitter.PlaySound('dontstarve/wilson/hungry');

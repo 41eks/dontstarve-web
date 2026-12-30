@@ -5984,6 +5984,16 @@
    "dontstarve/common/together/dragonfly_furnace/light",
    "qol1/dragonfly_furnace/incinerate"
   ],
+  "saltbox": [
+   "saltydog/common/saltbox/open",
+   "saltydog/common/saltbox/close",
+   "saltydog/common/saltbox/place"
+  ],
+  "saltbox_placer": [
+   "saltydog/common/saltbox/open",
+   "saltydog/common/saltbox/close",
+   "saltydog/common/saltbox/place"
+  ],
   "saltstack": [
    "dontstarve/forest/treeGrow"
   ],

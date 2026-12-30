@@ -97,6 +97,8 @@ export interface PrefabComponents extends ActionComponents {
   sleepingbaguser?: import('../../componets/src/sleepingbaguser').SleepingBagUser;
   raindome?: import('../../componets/src/raindome').RainDome;
   /** raindomewatcher.lua, which the active player has. */
+  /** temperature.lua: a player's body temperature, or the thermal stone's. */
+  temperature?: import('../../componets/src/temperature').Temperature;
   raindomewatcher?: import('../../componets/src/raindomewatcher').RainDomeWatcher;
   /** rainimmunity.lua, which a rain dome adds to any entity under it. */
   rainimmunity?: import('../../componets/src/rainimmunity').RainImmunity;

@@ -1,15 +1,16 @@
-import { dstUnitsToWorld } from '../../animation/src/units';
-import { TheSim } from '../src/TheSim';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { inventorySlotAddress } from '../../inventory/src';
 import { createSignal } from '../../signals/src';
 import type { WorldPerishClock } from '../../componets/src/worldperishclock';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { addComponent } from '../src/components';
+import { TheSim } from '../src/TheSim';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
-import { Temperature } from '../../componets/src/temperature';
 import { Heater } from '../../componets/src/heater';
 import { createBuildingContainer } from '../src/containers';
 import { createEmptyEntity } from '../src/prefabInstance';
@@ -25,7 +26,13 @@ import { serializeSave } from '../../../src/save/serialize';
 import { createInventorySlotItem } from '../../../src/inventorySlotItem';
 import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
 
+let testWorld: ReturnType<typeof bindTestWorld>;
+beforeEach(() => {
+  testWorld = bindTestWorld();
+  testWorld.temperature.set(35);
+});
 afterEach(() => {
+  testWorld.unbind();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -116,8 +123,7 @@ it('stops frozen perishables in a fridge and below zero, with nocool/lowcool usi
 
 it('cools stones to the source floor, resumes ambient changes outside the fridge and consumes a completed cold cycle once', async () => {
   const inventory = createPickupInventory(),
-    ambient = createSignal(35);
-  inventory.entities.bindTemperatureWorld({ temperature: ambient });
+    ambient = testWorld.temperature;
   inventory.registerContainer(
     chilled.containerId,
     createBuildingContainer('icebox', createEmptyEntity('icebox').instance),
@@ -182,56 +188,39 @@ it('cools stones to the source floor, resumes ambient changes outside the fridge
   }
 });
 
-it('honours lowcool, nocool, heater falloff and ignored stones, and cleans up world signal bridges', () => {
-  const ambient = createSignal(35),
-    phase = createSignal({ phase: 'day' });
+it('honours lowcool, nocool, heater falloff and ignored stones', () => {
   const item = testItem({ itemId: 'heatrock', count: 1 });
   const fridge = createEmptyEntity('icebox').instance;
   fridge.addTag('fridge');
   fridge.addTag('lowcool');
   item.components.inventoryitem.BindHolder(fridge);
-  const heater = new Heater({ addTag() {}, removeTag() {} });
-  heater.SetHeat(60);
-  const source = {
-    getPosition: () => new THREE.Vector3(dstUnitsToWorld(5), 0, 0),
-    components: { heater },
-    hasTag: (_tag: string) => false,
-  };
-  vi.spyOn(TheSim, 'FindEntities').mockImplementation((_x, _y, _z, _radius, _musttags, canttags = []) =>
-    canttags.some(source.hasTag) ? [] : [source as never],
-  );
-  const temp = new Temperature(item, {
-    temperature: ambient,
-    clock: phase,
+  const source = createEmptyEntity('fire').instance;
+  addComponent(source, 'heater', Heater).SetHeat(60);
+  // Half the 10-unit radius away: 60 * (1 - .5²) = 45.
+  source.setPosition(dstUnitsToWorld(5), 0, 0);
+  TheSim.BindEnts({
+    FindEntities: (_x, _y, _z, _radius, _musttags, canttags = []) =>
+      canttags.some(tag => source.hasTag(tag)) ? [] : [source],
+    FindFirstEntityWithTag: () => undefined,
   });
-  const watchedAmbient = vi.spyOn(ambient, 'get'),
-    watchedPhase = vi.spyOn(phase, 'get');
+  const temp = item.AddTemperature(35);
   try {
     temp.OnUpdate(10);
     expect(temp.GetCurrent()).toBe(30);
     fridge.addTag('nocool');
     temp.OnUpdate(1);
     expect(temp.GetCurrent()).toBe(31);
+    expect(temp.externalheaterpower).toBeCloseTo(0.75);
     temp.SetTemperature(40);
     temp.OnUpdate(1);
     expect(temp.GetCurrent()).toBe(40);
     temp.IgnoreTags('heatrock');
-    source.hasTag = tag => tag === 'heatrock';
+    source.addTag('heatrock');
     temp.OnUpdate(1);
     expect(temp.GetCurrent()).toBe(39);
-    temp.dispose();
-    const a = watchedAmbient.mock.calls.length,
-      b = watchedPhase.mock.calls.length;
-    ambient.set(-20);
-    phase.set({ phase: 'night' });
-    temp.OnUpdate(10);
-    expect(temp.GetCurrent()).toBe(39);
-    expect(watchedAmbient).toHaveBeenCalledTimes(a);
-    expect(watchedPhase).toHaveBeenCalledTimes(b);
   } finally {
-    temp.dispose();
-    heater.dispose();
     item.destroy();
+    source.remove();
   }
 });
 
@@ -243,12 +232,10 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
   );
   const inventory = createPickupInventory(),
     restored = createPickupInventory();
-  const ambient = createSignal(35),
+  const ambient = testWorld.temperature,
     perishWorld = createPerishWorld(ambient),
     clock = perishWorld.perishClock;
   inventory.entities.bindPerishWorld(perishWorld);
-  inventory.entities.bindTemperatureWorld({ temperature: ambient });
-  restored.entities.bindTemperatureWorld({ temperature: ambient });
   const scene = new THREE.Scene();
   const world = {
     scene,

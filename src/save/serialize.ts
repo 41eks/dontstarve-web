@@ -42,6 +42,9 @@ export function playerPersistData(player: SavedPlayer, maxhealth: number): Entit
     if (stats.moisture !== undefined) {
       data.moisture = { moisture: stats.moisture };
     }
+    if (stats.temperature !== undefined) {
+      data.temperature = { current: stats.temperature };
+    }
     if (stats.debuffable) {
       data.debuffable = stats.debuffable;
     }

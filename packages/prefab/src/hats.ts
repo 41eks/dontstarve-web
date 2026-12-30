@@ -35,6 +35,8 @@ import {
 } from './dreadstonehat';
 import { RUINSHAT_ID, configureRuinsHatEntity, ruins_onequip, ruins_onunequip } from './ruinshat';
 import { MOLEHAT_ID, configureMoleHatEntity, moleSkinReplacesOnEquip, mole_onequip, mole_onunequip } from './molehat';
+import { Heater } from '../../componets/src/heater';
+import { Insulator, type InsulationType } from '../../componets/src/insulator';
 import { MOLEHAT_CONFIG } from './generated/molehat.schema';
 import { EYEBRELLAHAT_ID, configureEyebrellaHatEntity, eyebrella_onequip, eyebrella_onunequip } from './eyebrellahat';
 import { EYEBRELLAHAT_CONFIG } from './generated/eyebrellahat.schema';
@@ -416,6 +418,58 @@ import {
   type EquipmentArtOwner,
 } from './equipmentVisual';
 
+// tuning.lua
+const INSULATION_SMALL = 60;
+const INSULATION_MED = 120;
+const INSULATION_LARGE = 240;
+const ICEHAT_COOLER = 40;
+const WATERMELON_COOLER = 55;
+/**
+ * The insulator each hat's fns.<name> adds (hats.lua 255-257, 319-320, 343-344, 640-641, 666-667, 1536-1537, 1643-1645,
+ * 1689-1691, 1732-1733, 1763-1765, 1976-1978, 2235-2237, 3108-3110, 3148-3150). eyebrellahat.ts adds its own. Not ported
+ * (Lua 1545, 1552): Walter's skill, which changes his hat's.
+ */
+const HAT_INSULATORS: Readonly<Partial<Record<string, readonly [insulation: number, type: InsulationType]>>> = {
+  strawhat: [INSULATION_SMALL, 'summer'],
+  earmuffshat: [INSULATION_SMALL, 'winter'],
+  winterhat: [INSULATION_MED, 'winter'],
+  beefalohat: [INSULATION_LARGE, 'winter'],
+  walrushat: [INSULATION_MED, 'winter'],
+  wathgrithr_improvedhat: [INSULATION_SMALL, 'winter'],
+  walterhat: [INSULATION_SMALL, 'summer'],
+  icehat: [INSULATION_LARGE, 'summer'],
+  catcoonhat: [INSULATION_SMALL, 'winter'],
+  watermelonhat: [INSULATION_MED, 'summer'],
+  red_mushroomhat: [INSULATION_SMALL, 'summer'],
+  green_mushroomhat: [INSULATION_SMALL, 'summer'],
+  blue_mushroomhat: [INSULATION_SMALL, 'summer'],
+  moon_mushroomhat: [INSULATION_SMALL, 'summer'],
+  deserthat: [INSULATION_MED, 'summer'],
+  plantregistryhat: [INSULATION_SMALL, 'summer'],
+  nutrientsgoggleshat: [INSULATION_SMALL, 'summer'],
+};
+/** The endothermic heater worn on the head: hats.lua 1681-1683 and 1756-1758. */
+const HAT_COOLERS: Readonly<Partial<Record<string, number>>> = {
+  icehat: ICEHAT_COOLER,
+  watermelonhat: WATERMELON_COOLER,
+};
+function configureHatTemperature(entity: ItemEntity): void {
+  const cooler = HAT_COOLERS[entity.prefab];
+  if (cooler !== undefined) {
+    const heater = addComponent(entity, 'heater', Heater);
+    heater.SetThermics(false, true);
+    heater.SetEquippedHeat(cooler);
+  }
+  const insulation = HAT_INSULATORS[entity.prefab];
+  if (insulation) {
+    const insulator = addComponent(entity, 'insulator', Insulator);
+    insulator.SetInsulation(insulation[0]);
+    if (insulation[1] === 'summer') {
+      insulator.SetSummer();
+    }
+  }
+}
+
 /** hats.lua simple(): the head equippable and its onequip/onunequip; dreadstone's wrap them as fns.dreadstone does. */
 export function configureHatEntity(entity: ItemEntity): void {
   if (entity.prefab === DREADSTONEHAT_ID) {
@@ -434,6 +488,7 @@ export function configureHatEntity(entity: ItemEntity): void {
   const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'head');
   equippable.SetOnEquip((_inst, owner) => hat.onequip(owner));
   equippable.SetOnUnequip((_inst, owner) => hat.onunequip(owner));
+  configureHatTemperature(entity);
   if (entity.prefab === EYEBRELLAHAT_ID) {
     configureEyebrellaHatEntity(entity);
   }

@@ -344,7 +344,9 @@ export class Moisture {
     if (moisturerate > 0) {
       return 0;
     }
-    // Not ported (Lua 293): player temperature.externalheaterpower is not available.
+    // Lua 293-294
+    const heaterPower = Math.max(0, Math.min(this.inst.components.temperature?.externalheaterpower ?? 0, 1));
+    const playerTempDrying = this.GetSegs()[0] < 3 ? this.optimalPlayerTempDrying : this.maxPlayerTempDrying;
     const localTemperature = GetTemperatureAtXZ(
       () => peekWorldContent(WorldContentKey.Temperature) ?? 0,
       this.inst.position.x,
@@ -354,6 +356,7 @@ export class Moisture {
     const rate =
       this.baseDryingRate +
       this.minPlayerTempDrying +
+      playerTempDrying * heaterPower +
       this.minDryingRate +
       (this.maxDryingRate * localTemperature) / this.optimalDryingTemp +
       (this.moisture === 0 ? 0 : Math.pow(2, 10 * (this.GetMoisture() / this.maxmoisture - 1)) - 0.001);

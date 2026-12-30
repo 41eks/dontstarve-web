@@ -676,7 +676,9 @@ function onbecamehuman(inst: PlayerInstance): void {
   // Lua 1211-1212
   moisture?.SetInherentWaterproofness(HUMAN.waterproofness);
   talker?.StopIgnoringAll('becamewere');
-  // Not ported (Lua 1201, 1209-1210, 1213-1217): pinnable, temperature, catcher, the storm and miasma watchers and
+  // Lua 1215-1216
+  SetInherentInsulation(inst, 0);
+  // Not ported (Lua 1201, 1209-1210, 1213-1214, 1217): pinnable, catcher, the storm and miasma watchers and
   // carefulwalker, which players lack.
   // Lua 1218-1219
   wereeater!.ResetFoodMemory();
@@ -692,6 +694,14 @@ function onbecamehuman(inst: PlayerInstance): void {
   SetWere(inst, WEREMODES.NONE);
   ChangeWereModeValue(inst, WEREMODES.NONE);
   OnResetBeard(inst);
+}
+
+/** tuning.lua INSULATION_LARGE. */
+const INSULATION_LARGE = 240;
+function SetInherentInsulation(inst: PlayerInstance, insulation: number): void {
+  const temperature = inst.components.temperature!;
+  temperature.inherentinsulation = insulation;
+  temperature.inherentsummerinsulation = insulation;
 }
 
 /** The SetWere* calls the turns and onbecameghost share (Lua 1232-1238, 1289-1295, 1347-1353, 1405-1411, 1513-1519). */
@@ -722,7 +732,9 @@ function onbecamewere(inst: PlayerInstance, mode: Exclude<WereMode, 0>): void {
   hunger.Pause();
   moisture?.SetInherentWaterproofness(form.waterproofness);
   talker?.IgnoreAll('becamewere');
-  // Not ported: pinnable, temperature, catcher, the storm and miasma watchers and carefulwalker, as in onbecamehuman.
+  // Lua 1271-1272, 1329-1330, 1387-1388
+  SetInherentInsulation(inst, INSULATION_LARGE);
+  // Not ported: pinnable, catcher, the storm and miasma watchers and carefulwalker, as in onbecamehuman.
   wereeater!.ResetFoodMemory();
   wereness!.SetDrainRate(CalculateWerenessDrainRate(inst, mode, isfullmoon()));
   wereness!.StartDraining();

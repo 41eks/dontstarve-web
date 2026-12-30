@@ -1,3 +1,4 @@
+import { STARTING_TEMP } from '../../componets/src/temperatureoverrider';
 import { WilsonStateGraph } from '../../stategraphs/src/SGwilson';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EntityEventData } from '../../componets/src/entityEvents';
@@ -214,7 +215,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
  * switch to the ghost bank, light and stategraph, run CommonPlayerDeath and enter ghost mode. `loading` resumes a saved
  * ghost: no skeleton or die_fx, no appear animation, and the saved stats are kept.
  * Not ported: death announcement, morgue record, user session, the playercorpse branch, and components the player lacks
- * here (burnable, freezable, propagator, grogginess, sheltered, temperature, frostybreather).
+ * here (burnable, freezable, propagator, grogginess, sheltered, frostybreather).
  */
 export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: boolean; loading?: boolean }): void {
   if (inst.hasTag('playerghost')) {
@@ -249,6 +250,8 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
     hunger.SetPercent(2 / 3);
   }
   hunger.Pause();
+  // Lua 667-669
+  inst.components.temperature?.SetTemp(STARTING_TEMP);
   sanity.ignore = true;
 
   // Lua 721 is MakeGhostPhysics(inst, 1, .5), whose mask keeps CHARACTERS and GIANTS. By project decision a player ghost
@@ -448,8 +451,7 @@ function EquipRezSource(inst: PlayerInstance, item: ItemEntity | undefined): boo
 /**
  * DoActualRez, then CommonActualRez: die_fx at the source, the living bank and skin, `activateresurrection` on the
  * source, then the amulet (equipped, amulet_rebirth), the effigy (rebirth) or the portal (PORTAL_HEALTH_PENALTY, `rez_player`, portal_rez).
- * Not ported: the player_classified map explorer, age and temperature pauses a ghost does not have
- * here, burnable/freezable/grogginess/sheltered/debuffable and the rez announcement.
+ * Not ported: the player_classified map explorer, burnable/freezable/grogginess/sheltered/debuffable and the rez announcement.
  */
 function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?: RezSource): void {
   const { x, z } = (source ?? inst).position;
@@ -490,6 +492,8 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
   inst.components.age?.ResumeAging();
   inst.stats.health.canheal = true;
   inst.stats.hunger.Resume();
+  // Lua 281-283: nil param will resume temp
+  inst.components.temperature?.SetTemp();
   // Lua 298-309
   AddSlipperyFeet(inst);
   // Lua 300

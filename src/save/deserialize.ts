@@ -972,6 +972,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'hunger',
       'sanity',
       'moisture',
+      'temperature',
       'penalty',
       'sanitySane',
       'sanityMode',
@@ -985,6 +986,9 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       hunger: number(o.hunger, 'players.local.stats.hunger'),
       sanity: number(o.sanity, 'players.local.stats.sanity'),
       ...(o.moisture === undefined ? {} : { moisture: number(o.moisture, 'players.local.stats.moisture') }),
+      ...(o.temperature === undefined
+        ? {}
+        : { temperature: number(o.temperature, 'players.local.stats.temperature', -20, 90) }),
       ...(o.penalty === undefined ? {} : { penalty: number(o.penalty, 'players.local.stats.penalty') }),
       ...(o.sanitySane === undefined ? {} : { sanitySane: o.sanitySane }),
       ...(o.sanityMode === undefined
