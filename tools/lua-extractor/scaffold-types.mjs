@@ -743,9 +743,10 @@ export function ownCall(call, self, methods, bindingOf, read, hole) {
     if (arg.type === 'BooleanLiteral' && !kind) {
       return String(arg.value);
     }
+    // An entity by a declared type, as SpawnPrefab gives, lists no `methods`: it leaves a hole where some are needed.
     const fits =
       binding &&
-      (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods.has(method))));
+      (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods?.has(method))));
     return fits ? (optional || !kind ? binding.name : read(binding)) : unknown();
   });
   return { code: `${self}.${base.identifier.name}(${args.join(', ')})`, open };

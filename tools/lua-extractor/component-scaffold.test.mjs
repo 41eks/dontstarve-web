@@ -154,3 +154,17 @@ return Armor`,
   assert.match(output, /\nTODO<void>\(6\);\n/);
   assert.match(output, /\nTODO<void>\(7\);\n/);
 });
+
+test('a spawned entity, whose methods are not listed, leaves a hole where a method needs some', () => {
+  const output = emitComponentScaffold(
+    `local Generator = Class(function(self, inst) self.inst = inst end)
+function Generator:Track(target) target:AddTag("flotsam") end
+function Generator:Spawn(prefab)
+  local flotsam = SpawnPrefab(prefab)
+  self:Track(flotsam)
+end
+return Generator`,
+    'components/zzgenerator.lua',
+  );
+  assert.match(output, /\nthis\.Track\(TODO<[^\n]+>\(5\)\);\n/);
+});

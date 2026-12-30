@@ -9747,6 +9747,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/tent.lua:115"
@@ -10565,6 +10566,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/tent.lua:115"
