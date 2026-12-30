@@ -45,6 +45,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(240, tiles);
+  TheWorld.BindMap(turf);
   // The land's overhang reaches about a DST unit into col 0; the rim is about another DST unit off it, within a hop,
   // which passes over its first landing point.
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});

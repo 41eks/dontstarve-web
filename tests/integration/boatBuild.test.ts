@@ -53,6 +53,7 @@ function deck() {
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(240, tiles);
+  TheWorld.BindMap(turf);
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
   const center = 90;

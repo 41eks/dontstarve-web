@@ -58,6 +58,7 @@ async function voyage() {
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(960, tiles);
+  TheWorld.BindMap(turf);
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   physics.limits = createOceanLimits(turf);
   const { instance: player, body, display } = wortox('/dst/data/anim', physics, {});
