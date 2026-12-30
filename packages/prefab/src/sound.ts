@@ -3747,6 +3747,24 @@ const sounds = {
     fadeOut: 0.2,
     layers: [{ bank: 'together', streams: [421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434] }],
   },
+  'dontstarve/characters/woodie/yawn': {
+    bank: 'woodie',
+    streams: [160],
+    loop: false,
+    volume: 0.3548133969306946,
+  },
+  'dontstarve/characters/wortox/yawn': {
+    bank: 'wortox',
+    streams: [127],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'wanda2/characters/wanda/yawn': {
+    bank: 'wanda2',
+    streams: [118],
+    loop: false,
+    volume: 0.2540972828865051,
+  },
   'dontstarve/characters/wilson/hurt': {
     bank: 'wilson',
     streams: [120, 121, 122],

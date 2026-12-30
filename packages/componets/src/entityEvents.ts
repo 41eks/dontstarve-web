@@ -138,6 +138,13 @@ export interface EntityEventData {
   enterraindome: undefined;
   underraindomes: readonly PrefabInstance[];
   exitraindome: undefined;
+  /** grogginess.lua: the groggy tag comes and goes; KnockOut (mandrake_inactive.lua too), and ComeTo. */
+  ms_startgroggy: undefined;
+  ms_stopgroggy: undefined;
+  knockedout: undefined;
+  cometo: undefined;
+  /** mandrake_inactive.lua doareasleep and books.lua: SGwilson's yawn state adds the grogginess. */
+  yawn: import('../../stategraphs/src/SGwilson').YawnData | undefined;
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
