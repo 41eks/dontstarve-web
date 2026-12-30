@@ -50,7 +50,6 @@ function setup(inventory = createPickupInventory(), dropLoot = vi.fn()) {
     cameraFacing: createSignal(8),
     cameraHeading: createSignal(45),
     renderer: { domElement: new EventTarget() },
-    dropLoot,
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>

@@ -1,7 +1,6 @@
 import type { EvergreenInstance } from './evergreens';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -36,8 +35,6 @@ export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
 export interface PineconeSaplingWorld {
   fire: FireFxHost;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
-  isOcean(position: ReadonlyVector3): boolean;
 }
 
 export class PineconeSaplingInstance extends PrefabInstance {

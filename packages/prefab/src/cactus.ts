@@ -63,7 +63,9 @@ function onpickedfn(inst: CactusInstance, picker?: PickActor): void {
         if (inventory?.GiveItem) {
           inventory.GiveItem(loot, inst.position.clone());
         } else {
-          inst.world.dropItem?.(loot, inst.position.clone());
+          // Lua 36-37
+          const { x, y, z } = inst.position;
+          loot.components.inventoryitem.DoDropPhysics(x, y, z, true);
         }
       }
     }

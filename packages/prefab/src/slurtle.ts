@@ -50,9 +50,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {
-  dropItem: ConstructorParameters<typeof Inventory>[2];
-};
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {};
 
 // Lua 17-22
 SetSharedLootTable(SLURTLE_CONFIG.chanceLootTable, [
@@ -346,7 +344,7 @@ function commonfn(
 
   // Lua 167-169. inventory.lua 60: the inventory drops what it holds on "death", also when that is the explosion's.
   addComponent(inst, 'thief', Thief);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 171-175. explosiverange stays in Lua units, which the component converts.

@@ -1,3 +1,4 @@
+import { LootDropper } from '../../componets/src/lootdropper';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import type * as THREE from 'three';
@@ -57,24 +58,30 @@ interface MolehillComponents {
   inventory: Inventory;
   spawner: Spawner<Mole>;
   workable: Workable;
+  lootdropper: LootDropper;
 }
 
 /** molehill.lua fn: the dig callback, stored minerals and its one persistent child. Hauntable and inspectable are not ported. */
 export class MolehillInstance extends PrefabInstance<SpriteState, MolehillComponents> {
   declare readonly prefab: typeof MOLEHILL_ID;
-  private readonly world: MoleHabitat;
   private readonly cycle;
 
   constructor(world: MoleHabitat, position: ReadonlyVector3) {
     super(MOLEHILL_ID, new SpriteState({ name: 'mound_idle', billboard: true }));
-    this.world = world;
     this.setPosition(position.x, 0, position.z);
     // LAYER_BACKGROUND, sort order 3: the mound stays upright, above the turf and behind what stands on it.
     this.sprite.setLayer('background');
     this.sprite.setMeshOrder(-0.5);
     this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.onRemove(stop));
     this.BindWorld({ restoreItem: record => world.restoreItem(record) });
-    const inventory = addComponent(this, 'inventory', Inventory, 50, world.dropItem);
+    const inventory = addComponent(this, 'inventory', Inventory, 50);
+    // Lua 109-114
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
+    lootdropper.numrandomloot = 1;
+    lootdropper.AddRandomLoot('rocks', 4);
+    lootdropper.AddRandomLoot('nitre', 1.5);
+    lootdropper.AddRandomLoot('goldnugget', 0.5);
+    lootdropper.AddRandomLoot('flint', 1.5);
     const spawner = addComponent(
       this,
       'spawner',
@@ -175,20 +182,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
         spawner.ReleaseChild();
       }
     }
-    // lootdropper: one random loot by weight.
-    let roll = Math.random() * 7.5;
-    for (const [prefab, weight] of [
-      ['rocks', 4],
-      ['nitre', 1.5],
-      ['goldnugget', 0.5],
-      ['flint', 1.5],
-    ] as const) {
-      roll -= weight;
-      if (roll <= 0) {
-        this.world.dropLoot(prefab, this.getPosition().clone());
-        break;
-      }
-    }
+    this.components.lootdropper.DropLoot();
     this.components.inventory.DropEverything();
     this.remove();
   }

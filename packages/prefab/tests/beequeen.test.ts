@@ -65,7 +65,6 @@ async function setup() {
   mockItemSpawner(() => undefined);
   prefabs.register(
     beeQueenPrefabs({
-      isOceanAtPoint: () => false,
       shakeCamera,
     }),
   );

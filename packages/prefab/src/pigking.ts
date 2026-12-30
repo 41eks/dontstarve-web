@@ -1,3 +1,5 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import type { ItemEntity } from '../../inventory/src/entity';
 import { definePrefabIds } from './prefabRegistration';
 import type { TheCamera } from './followcamera';
 import { addComponent } from './components';
@@ -10,7 +12,6 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import { Trader, type TradeItem } from '../../componets/src/trader';
 import { PigKingStateGraph } from '../../stategraphs/src/SGpigking';
-import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
@@ -23,18 +24,22 @@ export const PIGKING_ID = 'pigking' as const;
 export interface PigKingWorld {
   /** TheCamera:GetDownVec when the giver is gone. */
   TheCamera: TheCamera;
-  /** SpawnPrefab + Transform:SetPosition + launchitem for each launch factory call. */
-  dropLoot(
-    items: readonly { itemId: string; count: number }[],
-    position: THREE.Vector3,
-    launch: () => LootLaunch,
-  ): void;
 }
 
 // pigking.lua launchitem / ontradeforgold.
 const TOSS_HEIGHT = 4.5;
 const TOSS_DELAY = 2 / 3;
 const GOLD = 'goldnugget';
+
+/** pigking.lua launchitem, from TOSS_HEIGHT up; `angle` in radians. */
+function launchitem(item: ItemEntity | undefined, angle: number): void {
+  item?.components.inventoryphysics?.Launch({
+    angle: angle + (Math.random() * 60 - 30) * THREE.MathUtils.DEG2RAD,
+    height: TOSS_HEIGHT,
+    speed: { min: 2, range: 4 },
+    ySpeed: { min: 8, range: 2 },
+  });
+}
 
 /** pig_king's clips, from the source anim.bin. */
 const PIG_KING_ARCHIVE = definitions.pigKing.archive;
@@ -110,12 +115,9 @@ export class PigKingInstance extends PrefabInstance {
       const down = this.world.TheCamera.GetDownVec();
       angle = Math.atan2(down.z, down.x);
     }
-    this.world.dropLoot([{ itemId: GOLD, count: goldvalue }], origin, () => ({
-      angle: angle + (Math.random() * 60 - 30) * THREE.MathUtils.DEG2RAD,
-      height: TOSS_HEIGHT,
-      speed: { min: 2, range: 4 },
-      ySpeed: { min: 8, range: 2 },
-    }));
+    for (let k = 1; k <= goldvalue; k++) {
+      launchitem(SpawnPrefab(GOLD, origin) as ItemEntity | undefined, angle);
+    }
   }
 }
 

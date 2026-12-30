@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
 import type { CombatInst } from '../../componets/src/combat';
@@ -153,7 +154,7 @@ const states: StateDefinition<Inst, Name, BeeGuardSpec>[] = [
     timeline: [
       Frame(3, inst => {
         const position = inst.getPosition();
-        if (inst.beeWorld.isOceanAtPoint(position)) {
+        if (TheWorld.Map.IsOceanAtPoint(position.x, position.y, position.z)) {
           SpawnPrefab(inst.random() < 0.5 ? 'ocean_splash_med1' : 'ocean_splash_med2', position);
         }
       }),

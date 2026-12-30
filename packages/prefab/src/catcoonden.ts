@@ -28,7 +28,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
-import type { ReadonlyVector3 } from './transform';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -59,8 +58,6 @@ export interface CatcoonDenWorld {
   fire: import('./treeFire').FireFxHost;
   /** SpawnPrefab of the den's children; undefined while catcoon is not ported, as a missing prefab spawns nothing. */
   spawnCatcoon?: () => CatcoonChild | undefined;
-  /** inventory:DropItem: the item lands in the world. Without it the item announces its own drop. */
-  dropItem?: (item: ItemEntity, position: ReadonlyVector3) => void;
   /** SpawnSaveRecord of a cached inventory item, for the inventory's OnLoad. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => ItemEntity;
 }
@@ -279,12 +276,6 @@ function OnPreLoad(inst: CatcoonDenInstance, data: EntityPersistData): void {
   WorldSettings_ChildSpawner_PreLoad(inst, data, CONFIG.childspawn.releaseTime, CONFIG.childspawn.regenTime);
 }
 
-/** The tail of inventory.lua DropItem: the item lands at the position and announces the drop. */
-function dropItemFromDen(item: ItemEntity, position: ReadonlyVector3): void {
-  item.transform.setPosition(position.x, 0, position.z);
-  item.components.inventoryitem.OnDropped();
-}
-
 /** catcoonden.lua GetActivateVerb. */
 function GetActivateVerb(): string {
   return 'RANSACK';
@@ -327,13 +318,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
     spawner.childreninside = 0;
   }
 
-  const inventory = addComponent(
-    inst,
-    'inventory',
-    CreatureInventory,
-    CONFIG.childspawn.inventorySlots,
-    (item: ItemEntity, position: ReadonlyVector3) => (world.dropItem ?? dropItemFromDen)(item, position),
-  );
+  const inventory = addComponent(inst, 'inventory', CreatureInventory, CONFIG.childspawn.inventorySlots);
   inventory.HandleLeftoversFn = leftovers => OnInventoryFull(inst, leftovers);
   inst.CacheItemsAtHome = CacheItemsAtHome;
   inst._inv_age = {};

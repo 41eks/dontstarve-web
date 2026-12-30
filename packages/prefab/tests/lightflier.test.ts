@@ -1,3 +1,4 @@
+import { LIGHTFLIER_ID } from '../src/lightflier';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { Update } from '../src/update';
 import * as THREE from 'three';
@@ -63,11 +64,6 @@ function setup(player?: PrefabInstance, withWorld = false) {
   const awake = createSignal(true),
     area = createMemo(() => awake.get());
   const world = withWorld ? bindTestWorld(() => area) : undefined;
-  const dropLoot = (id: string, count: number) => {
-    for (let i = 0; i < count; i++) {
-      loot.push(id);
-    }
-  };
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {
     tickingarea: world?.tickingarea,
@@ -77,6 +73,10 @@ function setup(player?: PrefabInstance, withWorld = false) {
     prefabs.track(player);
   }
   mockItemSpawner((itemId, position) => {
+    if (itemId !== LIGHTFLIER_ID) {
+      loot.push(itemId);
+      return undefined;
+    }
     const entity = new LightFlier({ itemId, count: 1 }, undefined, testSavedItem);
     MakeLightFlier(entity);
     prefabs.track(entity);
@@ -88,13 +88,11 @@ function setup(player?: PrefabInstance, withWorld = false) {
     return entity;
   });
   const habitat = new LightFlierHabitat({
-    dropLoot,
     getHomes: () => prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<LightFlierFlowerInstance>,
   });
   prefabs.register(
     lightflierFlowerPrefabs({
       habitat,
-      dropLoot,
       getLightLevel: () => 1,
     }),
   );
@@ -365,7 +363,7 @@ it('a child that wakes before its daytime trip home stays out, searching and fol
 it('spawns a lightflier as its own entity, whose brain stops while it is held and is remade when it is dropped', () => {
   const inventory = createInventoryStore([]),
     restoredInventory = createInventoryStore([]);
-  const habitat = () => new LightFlierHabitat({ dropLoot: () => {}, getHomes: () => [] });
+  const habitat = () => new LightFlierHabitat({ getHomes: () => [] });
   const fixture = (store: typeof inventory, world: LightFlierHabitat) =>
     new ItemWorldFixture(
       new THREE.Scene(),

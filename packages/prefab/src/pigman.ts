@@ -55,7 +55,6 @@ type PigmanWorld = Pick<PrefabWorldContext, 'physics'> &
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
   };
 
 import { WerePigBrain } from '../../brains/src/werepigbrain';
@@ -520,7 +519,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
     }),
   );
   addComponent(inst, 'follower', Follower<PrefabInstance>);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'knownlocations', KnownLocations);

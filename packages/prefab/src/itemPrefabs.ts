@@ -14,7 +14,6 @@ import { VEGGIE_ITEM_IDS } from './veggies';
 import { OVERSIZED_VEGGIE_IDS, oversizedVeggiePrefabs } from './veggies_oversized';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { foods } from '../../componets/src/preparedfoods';
@@ -374,7 +373,7 @@ export interface FlungLoot {
 }
 
 /** lootdropper DropLoot of an inst without one: each piece is spawned on its own and flung, or thrown along `launch`. */
-export function flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3, launch?: () => LootLaunch): void {
+export function flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3): void {
   const origin = position.clone();
   const dropper = new LootDropper({ getPosition: () => origin, getPhysicsRadius: () => DROPPER_RADIUS });
   for (const { itemId, count, skinId } of loots) {
@@ -386,11 +385,7 @@ export function flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3
       if (loot === undefined) {
         continue;
       }
-      if (launch) {
-        loot.components.inventoryphysics?.Launch(launch());
-      } else {
-        dropper.FlingItem(loot, origin);
-      }
+      dropper.FlingItem(loot, origin);
     }
   }
 }

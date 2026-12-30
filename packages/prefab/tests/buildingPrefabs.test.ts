@@ -74,7 +74,6 @@ function setup() {
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     fire,
-    dropLoot,
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);

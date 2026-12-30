@@ -1,3 +1,5 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { trackInWorld } from '../../../tests/fixtures/entsFixture';
 import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
@@ -14,7 +16,6 @@ import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
 import type { ActionWorldContext } from '../../stategraphs/src/actionContext';
 import { createSignal, type HandEquipment } from '../../signals/src';
-import { ItemEntity } from '../../inventory/src';
 import { TORCH_FUEL, configureTorchEntity } from '../src/torch';
 import { registerActionEntity } from '../src/actionEntity';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
@@ -168,6 +169,7 @@ function structureFixture(onInteraction?: (change: PlaceableBuildingInteractionC
   const inventory = createPickupInventory(),
     scene = new THREE.Scene(),
     dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const world: WorldContext = {
     restoreItem: testRestoreItem,
     scene,
@@ -178,7 +180,6 @@ function structureFixture(onInteraction?: (change: PlaceableBuildingInteractionC
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer,
-    dropLoot,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
   };
@@ -224,13 +225,7 @@ it('burns a cooking pot after 20 seconds, drops the product and disables cooking
 it('burns an open chest through DefaultBurntStructureFn, drops its contents at its foot and reloads burnt', async () => {
   const changes = vi.fn();
   const { inventory, placement } = structureFixture(changes);
-  const dropped: ItemEntity[] = [],
-    dropItem = inventory.DropItem;
-  // The store's drops, each the inst inventoryitem:OnDropped sets down.
-  vi.spyOn(inventory, 'DropItem').mockImplementation(function (this: typeof inventory, ...args) {
-    dropped.push(args[0]);
-    return dropItem.apply(this, args);
-  });
+  const dropped = droppedContents();
   try {
     const model = await placement.spawnFromSave('treasurechest', {
       id: 'open_chest',
@@ -256,8 +251,8 @@ it('burns an open chest through DefaultBurntStructureFn, drops its contents at i
     expect(instance.components.container).toBeUndefined();
     expect(instance.components.burnable).toBeUndefined();
     expect(inventory.getContainer('world:treasurechest:open_chest')).toBeUndefined();
-    expect(dropped.map(item => item.snapshot().entityId)).toEqual(['chest_seeds']);
-    expect(dropped[0].transform.position.toArray()).toEqual([3, 0, -6]);
+    expect(dropped().map(item => item.snapshot().entityId)).toEqual(['chest_seeds']);
+    expect(dropped()[0].transform.position.toArray()).toEqual([3, 0, -6]);
     const { record } = placement.exportRecords()[0];
     expect(record.components.building).toMatchObject({ burnt: true });
     const restored = prefabInstance(await structureFixture().placement.spawnFromSave('treasurechest', record))!;

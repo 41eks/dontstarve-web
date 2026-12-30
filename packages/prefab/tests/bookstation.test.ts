@@ -1,3 +1,4 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import * as THREE from 'three';
@@ -227,15 +228,14 @@ it('loads a burning shelf as burnt, drops its books and leaves one hammer hit', 
     const components = source.inst.GetPersistData();
     expect(components.building?.burnt).toBe(true);
     expect(components.container?.items[1].prefab).toBe('book_rain');
-    const drop = vi.spyOn(loaded.inventory, 'DropItem');
+    const dropped = droppedContents();
     const model = loaded.buildings.spawnFromSave('bookstation', {
       id: 'shelf',
       transform: { position: [3, 0, -6], rotationY: 0 },
       components,
     });
     const inst = prefabInstance<BookstationInstance>(model)!;
-    expect(drop).toHaveBeenCalledOnce();
-    expect(drop.mock.calls[0][0].prefab).toBe('book_rain');
+    expect(dropped().map(item => item.prefab)).toEqual(['book_rain']);
     expect(inst.hasTag('burnt')).toBe(true);
     expect(inst.components.container).toBeUndefined();
     expect(inst.RestoreTask).toBeUndefined();

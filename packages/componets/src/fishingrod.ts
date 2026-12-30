@@ -2,7 +2,7 @@ import type { Vector3 } from 'three';
 import type { Fishable, HookedFish } from './fishable';
 import { ComponentTimer } from './timer';
 import type { UpdatingComponent } from '../../prefab/src/update';
-import type { LuaFn } from './luaFn';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** The fishing doer inst: its events reach its stategraph, whose tags gate the rod each frame. */
 export interface Fisherman {
@@ -27,9 +27,6 @@ export interface FishingRodInst {
   readonly components: { finiteuses?: { GetPercent(): number }; equippable?: { IsEquipped(): boolean } };
 }
 
-/** World services a landed fish needs: the fish becomes an ordinary ground item. */
-type LandFish = LuaFn<[inst: FishingRodInst, fish: HookedFish, position: Vector3]>;
-
 type FishTask = 'nibble' | 'loserod';
 
 /** fishingrod.lua: DoTaskInTime(nibble/loserod) is one game-time timer owned by the rod. */
@@ -46,11 +43,9 @@ export class FishingRod {
   private fishAction: FishTask | undefined;
   private readonly fishtask: ComponentTimer;
   private readonly inst: FishingRodInst;
-  private readonly landFish: LandFish;
 
-  constructor(inst: FishingRodInst, landFish: LandFish) {
+  constructor(inst: FishingRodInst) {
     this.inst = inst;
-    this.landFish = landFish;
     this.fishtask = this.createTimer();
     inst.addTag('fishingrod');
   }
@@ -202,7 +197,8 @@ export class FishingRod {
     if (!fish || !fisherman || !this.caughtPosition) {
       return;
     }
-    this.landFish(this.inst, fish, this.caughtPosition);
+    // Lua 189-196: the hooked fish is not an inst yet, so the one Reel would have put there is spawned here.
+    SpawnPrefab(fish.prefab, this.caughtPosition);
     this.inst.PushEvent('fishingcollect', { fish });
     fisherman.PushEvent('fishingcollect', { fish });
     this.StopFishing();

@@ -1,3 +1,4 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -397,12 +398,12 @@ it('c_spawn and c_save keep a lit lamp and a burnt one; c_give is refused', asyn
   expect(second.inventory.getEntity(slot(id, 0))?.prefab).toBe('lightbulb');
 
   const third = setup();
-  const drop = vi.spyOn(third.inventory, 'DropItem');
+  const dropped = droppedContents();
   const burnt = third.load(id, burning as never);
   expect(burnt.AnimState.IsCurrentAnimation('burnt')).toBe(true);
   expect(burnt.light.peek()).toBeUndefined();
   expect(burnt.components.container).toBeUndefined();
-  expect(drop).toHaveBeenCalledOnce();
+  expect(dropped()).toHaveLength(1);
   burnt.components.workable!.WorkedBy(testPlayer());
   expect(burnt.isRemoved).toBe(true);
 });

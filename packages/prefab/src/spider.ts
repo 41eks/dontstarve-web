@@ -250,7 +250,7 @@ export class SpiderInstance extends ItemEntity {
   }
   // conventions-allow instance-method: TheWorld.Map:IsVisualGroundAtPoint for CommonStates' amphibious hop states
   IsVisualGroundAtPoint(point: ReadonlyVector3): boolean {
-    return this.itemWorld.map?.isVisualGroundAtPoint(point) ?? true;
+    return TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z);
   }
 }
 
@@ -772,7 +772,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       const z1 = z + r * Math.sin(theta);
 
       const point = new Vector3(x1, 0, z1);
-      if ((world.map?.isVisualGroundAtPoint(point) ?? true) && !IsPointNearHole(point)) {
+      if (TheWorld.Map.IsVisualGroundAtPoint(x1, 0, z1) && !IsPointNearHole(point)) {
         const spike = SpawnPrefab(MOONSPIDER_SPIKE_ID, point);
         if (!(spike instanceof MoonspiderSpikeInstance)) {
           throw new Error(`Unable to spawn ${MOONSPIDER_SPIKE_ID}`);
@@ -948,7 +948,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 688
     addComponent(inst, 'inspectable', Inspectable);
     // Lua 692-699
-    addComponent(inst, 'inventory', Inventory, 15, world.dropItem ?? (() => undefined));
+    addComponent(inst, 'inventory', Inventory, 15);
     const trader = addComponent(inst, 'trader', Trader<ItemEntity, PrefabInstance, SpiderInstance>);
     trader.SetAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!).ok);
     trader.SetAbleToAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!));
@@ -1235,7 +1235,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.lunar_mutation_chance = WATER.lunarMutationChance;
 
     const amphibiouscreature = addComponent(inst, 'amphibiouscreature', AmphibiousCreature, {
-      IsPassableAtPoint: p => world.map?.isPassableAtPoint(p, false) ?? true,
+      IsPassableAtPoint: p => TheWorld.Map.IsPassableAtPoint(p.x, p.y, p.z, false),
       IsVisualGroundAtPoint: p => inst.IsVisualGroundAtPoint(p),
     });
     amphibiouscreature.SetBanks(WATER.bank, WATER.oceanBank);

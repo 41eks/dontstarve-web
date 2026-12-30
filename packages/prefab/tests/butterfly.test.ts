@@ -1,3 +1,5 @@
+import { configureButterflyEntity, configureMoonButterflyEntity } from '../src/butterfly';
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { Update } from '../src/update';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
@@ -27,7 +29,7 @@ afterEach(() => {
   cleanups.splice(0).forEach(stop => stop());
 });
 
-function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = vi.fn()) {
+function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly') {
   let complete: (() => void) | undefined;
   let current = 'idle_flight_loop';
   const animation = {
@@ -55,7 +57,8 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
     testSavedItem,
   );
   prefabs.track(entity);
-  MakeButterflyCreature(entity, world, { animation, random: () => 0, dropLoot });
+  MakeButterflyCreature(entity, world, { animation, random: () => 0 });
+  (prefab === 'butterfly' ? configureButterflyEntity : configureMoonButterflyEntity)(entity);
   const controller = entity;
   const add = (prefab: string, tags: readonly string[], position: THREE.Vector3) => {
     const inst = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
@@ -195,12 +198,16 @@ describe('moonbutterfly', () => {
 
   it('drops moonbutterflywings when it dies', () => {
     const dropLoot = vi.fn();
-    const s = setup('moonbutterfly', dropLoot);
+    mockDropLoot(dropLoot);
+    const s = setup('moonbutterfly');
     s.controller.PushEvent('death');
     s.tick(0.1);
     expect(s.controller.state).toBe('death');
     expect(s.animation.playOnce).toHaveBeenLastCalledWith('death', expect.any(Function));
-    expect(dropLoot).toHaveBeenCalledWith(['moonbutterflywings'], expect.any(THREE.Vector3));
+    expect(dropLoot).toHaveBeenCalledExactlyOnceWith(
+      [{ itemId: 'moonbutterflywings', count: 1 }],
+      expect.any(THREE.Vector3),
+    );
   });
 });
 

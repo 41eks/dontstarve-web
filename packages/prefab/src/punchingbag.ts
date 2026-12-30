@@ -338,9 +338,7 @@ function MakePunchingBag(
     // Lua 223
     addComponent(inst, 'lootdropper', LootDropper);
     // Lua 226-227
-    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots, (item, position) => {
-      world.dropItem?.(item, position);
-    });
+    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots);
     // The equipped items' art goes on the bag's AnimState, as on a player's.
     inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 

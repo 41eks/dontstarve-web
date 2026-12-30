@@ -87,11 +87,6 @@ async function setup() {
   const light = { level: 0 };
   /** TheWorld.Map: land everywhere, or ocean everywhere while `ocean.value` is set. */
   const ocean = { value: false };
-  const map = {
-    isPassableAtPoint: (_: unknown, allowWater: boolean) => !ocean.value || allowWater,
-    isOceanAtPoint: () => ocean.value,
-    isVisualGroundAtPoint: () => !ocean.value,
-  };
   worldMap({
     IsAboveGroundAtPoint: (_x, _y, _z, allow_water) => !ocean.value || allow_water === true,
     IsLandTileAtPoint: () => !ocean.value,
@@ -135,7 +130,7 @@ async function setup() {
     undefined,
     area.query,
     undefined,
-    map,
+    undefined,
     { cameraHeading: createSignal(0) },
     () => light.level,
   );

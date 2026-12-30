@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -107,7 +108,7 @@ it('loads a saved broken pickaxe, keeps it broken through tile sleep and floatin
     // SetIsBroken(true): the broken float symbol and its own bank and anim to return to.
     const floater = item.components.floater!;
     expect(floater.size).toBe(CONFIG.broken.floater.size);
-    floater.BindWorld({ isOceanAtPoint: () => true });
+    worldMap({ IsOceanAtPoint: () => true });
     const override = vi.spyOn(item.sprite, 'setSymbolOverride');
     floater.OnLandedServer();
     expect(state().clip.name).toBe(CONFIG.floating.clips.left.name);

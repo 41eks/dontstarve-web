@@ -16,7 +16,6 @@ import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import type { FireFxHost } from './treeFire';
-import type { ReadonlyVector3 } from './transform';
 import { WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -26,7 +25,6 @@ export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, H
 
 export interface HiveWorld {
   fire?: FireFxHost;
-  isOcean?(position: ReadonlyVector3): boolean;
 }
 
 export interface HiveBody<Home extends PrefabInstance> extends PrefabInstance {

@@ -58,7 +58,6 @@ export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
   readonly fire: FireFxHost;
   /** SpawnSaveRecord of a world entity's record. */
   restorePrefab(prefab: string, record: EntitySaveRecord): PrefabInstance | undefined;
-  dropItem: NonNullable<PrefabWorldContext['dropItem']>;
 }
 
 /** farm_decor.lua makefn's inst: a non-networked piece of the plot's decor. */

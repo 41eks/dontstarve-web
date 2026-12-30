@@ -68,23 +68,14 @@ export function registerRocks(target: ScenePrefabTarget) {
 }
 
 /** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua; the first brings the ice_splash of all three. */
-export function registerRockIces(
-  target: ScenePrefabTarget,
-  { worldState, turfMap }: ScenePrefabInputs<'worldState' | 'turfMap'>,
-) {
-  const world = {};
+export function registerRockIces(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, rockIceRegistration, {
-    ...world,
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
   });
   registerPrefabFamily(target, rockIceTemperatureRegistration, {
-    ...world,
     getLocalTemperature: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
   });
-  registerPrefabFamily(target, sharkboiIceHazardRegistration, {
-    ...world,
-    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-  });
+  registerPrefabFamily(target, sharkboiIceHazardRegistration);
 }
 
 export function registerMoonglassRocks(target: ScenePrefabTarget) {

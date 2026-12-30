@@ -29,7 +29,6 @@ import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponent
 import { BurnableBinding, type FireFxHost, type BurnSpec } from './treeFire';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import catalog from './groundItems.json' with { type: 'json' };
 import { animationTiming } from './animationTimings';
 import type { EntityPersistData } from './saveRecord';
 import { TheWorld } from './TheWorld';
@@ -148,7 +147,6 @@ export interface MushtreeWorld {
   /** The world's fire art owner; it updates the fires it spawns. */
   fire: FireFxHost;
   tickingarea?: TileStateQuery;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
   sprites?: SpriteResources;
 }
@@ -325,7 +323,7 @@ export class MushtreeInstance extends PrefabInstance {
     const position = this.position.clone();
     TheWorld.PushEvent('spawnAsh', position);
     if (Math.random() < 0.5) {
-      this.world.dropLoot([{ itemId: 'charcoal', count: 1 }], position);
+      this.components.lootdropper.SpawnLootPrefab('charcoal');
     }
     const bloom = this.treestate === 'bloom';
     SpawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
@@ -407,26 +405,11 @@ export class MushtreeInstance extends PrefabInstance {
     });
     workable.SetOnFinishCallback(() => {
       // DropLoot, makestump, the fall sound, then fall and idle_stump.
-      // The host's catalog adapter continues to omit moon_cap, which has no ground prefab yet.
-      const loot = lootdropper.GenerateLoot();
-      this.dropCatalogLoot(loot, this.position);
+      lootdropper.DropLoot(this.getPosition());
       this.makeStump();
       PlaySound('dontstarve/forest/treefall', this.position);
       this.sprite.playOnce('fall', () => this.sprite.start('idle_stump'));
     });
-  }
-
-  private dropCatalogLoot(loot: readonly string[], position: ReadonlyVector3): void {
-    const counts = new Map<string, number>();
-    for (const itemId of loot) {
-      if (Object.hasOwn(catalog.items, itemId)) {
-        counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
-      }
-    }
-    this.world.dropLoot(
-      [...counts].map(([itemId, count]) => ({ itemId, count })),
-      position,
-    );
   }
 
   /** makestump. */

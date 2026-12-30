@@ -1,3 +1,4 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -228,9 +229,9 @@ it.each(played.map(recording => [recording.scenario.name, recording] as const))(
 );
 
 it('closes under the hammer with its close clip, drops its food and goes with the last hit', () => {
-  const { inventory, load, collapse } = setup();
+  const { load, collapse } = setup();
   const inst = load({ components: { building: {}, container: { items: MEAT } } });
-  const drop = vi.spyOn(inventory, 'DropItem');
+  const dropped = droppedContents();
   const player = testPlayer();
   inst.components.container!.Open(player as never);
   const trace = traceCalls(inst, collapse);
@@ -244,7 +245,7 @@ it('closes under the hammer with its close clip, drops its food and goes with th
     ['PlayAnimation', 'close', false],
     ['PlaySound', CONFIG.sounds.close],
   ]);
-  expect(drop).toHaveBeenCalledOnce();
+  expect(dropped()).toHaveLength(1);
   expect(inst.components.container!.IsEmpty()).toBe(true);
   inst.components.workable!.WorkedBy(player);
   expect(inst.isRemoved).toBe(true);

@@ -64,8 +64,6 @@ function setup() {
       inventory.configureItem(entity);
       return entity;
     },
-    dropItem: (entity: Parameters<typeof inventory.DropItem>[0], position: THREE.Vector3) =>
-      inventory.DropItem(entity, true, undefined, position),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),
