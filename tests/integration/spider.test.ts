@@ -499,11 +499,11 @@ it('gives a moon spider create_moon stats, and its spike hits through the spider
     const spike = context.world.prefabs.spawn(MOONSPIDER_SPIKE_ID, position.clone()) as MoonspiderSpikeInstance;
     spike.SetOwner!(spike, moon);
     expect(spike.spider).toBe(moon);
-    scheduler.advance(0.25 * 0.5);
+    scheduler.advance(4 / 30); // 0.25 * 0.5 s, on a whole tick.
     expect(spike.AnimState.IsCurrentAnimation('spike_pre')).toBe(true);
     expect(target.components.health!.currenthealth).toBe(100 - MOON.spikeDamage);
     expect(combat.defaultdamage).toBe(MOON.combat.damage);
-    scheduler.advance(2 + 0.5 * 0.5);
+    scheduler.advance(68 / 30); // 2 + 0.5 * 0.5 s.
     expect(spike.AnimState.IsCurrentAnimation('spike_pst')).toBe(true);
     expect(target.components.health!.currenthealth).toBe(100 - 2 * MOON.spikeDamage);
     scheduler.advance(spike.AnimState.GetCurrentAnimationLength() + 2 / 30);

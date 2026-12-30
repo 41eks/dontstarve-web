@@ -94,7 +94,7 @@ function moleHat(skinId?: string) {
     return remove();
   });
   // playervision's OnInit runs on the next frame.
-  world.advance(0);
+  world.advance(1 / 30);
   return { inventory, world, owner, vision, events, entity, sequence };
 }
 
@@ -211,7 +211,7 @@ it('sees in the dark from the first frame when the hat was worn before playervis
     const vision = addComponent(owner as PlayerVisionInst, 'playervision', PlayerVision);
     expect(vision.HasNightVision()).toBe(false);
     // OnInit: DoTaskInTime(0) reads the equipped tags once.
-    world.advance(0);
+    world.advance(1 / 30);
     expect(vision.HasNightVision()).toBe(true);
     expect(vision.GetCCTable()).toBe(NIGHTVISION_COLOURCUBES);
   } finally {

@@ -53,7 +53,7 @@ it('uses private player position updates for source hysteresis and releases each
     b = sprite();
   const first = new FliesController(new PrefabInstance('flies', a as never), new THREE.Vector3());
   const second = new FliesController(new PrefabInstance('flies', b as never), new THREE.Vector3(-20, 0, 0));
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(handles).toHaveLength(2);
   scheduler.advance(0.2);
   const stale = a.playOnce.mock.calls[0][1];

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GetTime, scheduler } from '../src/gameTimeScheduler';
+import { GetTick, GetTime, scheduler } from '../src/gameTimeScheduler';
 
 describe('game-time task queue', () => {
   it('catches up at each deadline, preserving FIFO order and callback scheduling/cancellation', () => {
@@ -9,7 +9,7 @@ describe('game-time task queue', () => {
     scheduler.schedule(2, () => {
       record('first');
       cancel();
-      scheduler.schedule(0, () => record('added at same deadline'));
+      scheduler.schedule(0, () => record('added for the next tick'));
       scheduler.schedule(1, () => record('added later'));
     });
     const cancel = scheduler.schedule(2, () => record('cancelled'));
@@ -22,11 +22,36 @@ describe('game-time task queue', () => {
       ['early', 101],
       ['first', 102],
       ['second', 102],
-      ['added at same deadline', 102],
+      ['added for the next tick', expect.closeTo(102 + 1 / 30)],
       ['added later', 103],
     ]);
     expect(scheduler.now).toBe(110);
     cancel();
+  });
+
+  it('runs tasks on whole ticks only, counting from the tick it is in, as GetListForTimeFromNow does', () => {
+    const ticks: number[] = [];
+    const record = () => ticks.push(GetTick());
+    // 9.9 ticks wait for the tenth; ten FRAMES are ten ticks for all their rounding.
+    scheduler.schedule(0.33, record);
+    scheduler.schedule(10 * (1 / 30), record);
+    scheduler.advance(0.33);
+    expect(ticks).toEqual([]);
+    scheduler.advanceTo(10 / 30);
+    expect(ticks).toEqual([10, 10]);
+    // Half a tick on, a task still counts from tick 10, and none runs within the tick that made it.
+    scheduler.advance(0.5 / 30);
+    scheduler.schedule(0, record);
+    scheduler.schedule(2 / 30, record);
+    // A period of 7.5 ticks is eight each time.
+    const repeat = () => {
+      record();
+      scheduler.schedule(0.25, repeat);
+    };
+    scheduler.schedule(0.25, repeat);
+    scheduler.advance(0);
+    scheduler.advanceTo(34 / 30);
+    expect(ticks.slice(2)).toEqual([11, 12, 18, 26, 34]);
   });
 
   it('handles a large mixed queue with arbitrary cancellation and reinsertion', () => {

@@ -71,7 +71,7 @@ it('loads the imported stones with their ids, cooldown and components', async ()
     expect(inst.components.inspectable).toBeDefined();
     expect(inst.components.hauntable).toBeDefined();
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'idle_activate', loop: false });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     // The id was loaded, so OnInit does not allocate another.
     expect(inst.GetTouchStoneID()).toBe(1);
   } finally {
@@ -83,7 +83,7 @@ it('charges, re-arms and restores the hauntable', () => {
   const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'stone', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const id = inst.GetTouchStoneID();
     expect(id).toBeGreaterThan(0);
     expect(inst.components.cooldown.IsCharged()).toBe(true);
@@ -107,7 +107,7 @@ it('starts a resurrection on haunt and repairs it after the timeout', () => {
   const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'stone', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const haunter = { PushEvent: vi.fn(), CanUseTouchStone: () => true, hasTag: () => false };
     inst.components.hauntable!.DoHaunt(haunter);
     // The pushed idle_broken settles at once without a logical playback clock.
@@ -130,7 +130,7 @@ it('keeps a c_spawn stone through c_save and a reload, and rejects c_give', asyn
       (await executeDebugCommand('c_spawn("resurrectionstone")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("resurrectionstone")', inventory)).ok).toBe(false);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const before = first.registry.exportRecords();
     expect(before.resurrectionstone).toHaveLength(1);
     expect(before.resurrectionstone![0]!.components).toMatchObject({

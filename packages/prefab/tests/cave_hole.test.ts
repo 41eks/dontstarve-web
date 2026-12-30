@@ -307,7 +307,7 @@ it('spawns loot once and reconnects a saved cave hole to that same item', () => 
   const second = setup();
   try {
     const hole = first.prefabs.spawnAs(CaveHoleInstance, CAVE_HOLE_ID, new THREE.Vector3(3, 0, 6));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(items).toHaveLength(1);
     expect(items[0]?.hasTag('outofreach')).toBe(true);
 
@@ -319,7 +319,7 @@ it('spawns loot once and reconnects a saved cave hole to that same item', () => 
     });
     const restored = second.prefabs.spawnAs(CaveHoleInstance, CAVE_HOLE_ID, hole.getPosition(), saved);
     restored.LoadPostPass(id => items.find(item => item.entityId === id), saved!.components);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(restored.components.objectspawner.objects).toEqual(items);
     items[0]?.PushEvent('onpickup');
     expect(restored.components.objectspawner.objects).toEqual([]);

@@ -313,12 +313,12 @@ it('spreads web creep by stage once a load settles, and lets it recede when the 
     // A loaded stage 3 den: SetStage defers SetRadius(9) a frame while the load populates.
     const queen = spiderden(importedRecord('loaded_den', [0.5 * TILE_SIZE, 0, 0.5 * TILE_SIZE]));
     expect(queen.loadtask).toBeDefined();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(queen.loadtask).toBeUndefined();
     expect(queen.GroundCreepEntity!.radius).toBeCloseTo(9 * (TILE_SIZE / 4));
     // groundcreep.lua OnPlayerActivated: FastForward fills the 21 tiles within 9 units at once.
     groundCreep.FastForward();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(creepCells()).toBe(21);
 
     // A spawned den starts small and sets its 5-unit radius at once, 12 tiles to the east, in a chunk the player keeps awake.
@@ -329,7 +329,7 @@ it('spreads web creep by stage once a load settles, and lets it recede when the 
     expect(small.loadtask).toBeUndefined();
     expect(small.GroundCreepEntity!.radius).toBeCloseTo(5 * (TILE_SIZE / 4));
     groundCreep.FastForward();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(creepCells()).toBe(26);
     expect(groundCreep.GetTriggeredCreepSpawners(new THREE.Vector3(12.5 * TILE_SIZE, 0, 0.5 * TILE_SIZE))).toEqual([
       small,
@@ -359,7 +359,7 @@ it('revalidates SHAVE, gives the prize and saves a downgraded den', async () => 
   mockItemSpawner(spawn);
   try {
     const den = spiderden(importedRecord('shaved-den', [0, 0, 0]));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(den.components.sleepingbag).toBeDefined();
     const shave = () => createBufferedAction('SHAVE', { target: den, invobject: razor, doer }).do();
     expect(shave()).toBe(false);
