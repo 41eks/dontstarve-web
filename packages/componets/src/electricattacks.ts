@@ -1,29 +1,34 @@
-/**
- * components/electricattacks.lua: a boolean SourceModifierList of what makes the entity's attacks electric. When the
- * last source is removed the component removes itself (`removeFromEntity` is inst:RemoveComponent("electricattacks")).
- * Combat reading it for electric damage is not ported.
- */
+import { removeComponent } from '../../prefab/src/components';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { SourceModifierList } from './sourcemodifierlist';
+
+/** Lua 3-6: components/electricattacks.lua `ElectricAttacks`: its entity's attacks are electric while it has a source. */
 export class ElectricAttacks {
-  private readonly sources = new Set<object>();
-  private readonly removeFromEntity: () => void;
+  readonly inst: PrefabInstance;
+  /** SourceModifierList(inst, false, SourceModifierList.boolean): 1 is true. */
+  private readonly _sources: SourceModifierList;
 
-  constructor(_inst: object, removeFromEntity: () => void) {
-    this.removeFromEntity = removeFromEntity;
+  constructor(inst: PrefabInstance) {
+    // Lua 4
+    this.inst = inst;
+    // Lua 5
+    this._sources = new SourceModifierList(0, Math.max);
   }
 
-  AddSource(source: object): void {
-    this.sources.add(source);
+  /** Lua 8-10. */
+  AddSource(source: PrefabInstance): void {
+    // Lua 9
+    this._sources.SetModifier(source, 1);
   }
 
-  RemoveSource(source: object): void {
-    this.sources.delete(source);
-    if (this.sources.size === 0) {
-      this.removeFromEntity();
+  /** Lua 12-17. */
+  RemoveSource(source: PrefabInstance): void {
+    // Lua 13
+    this._sources.RemoveModifier(source);
+    // Lua 14
+    if (this._sources.Get() === 0) {
+      // Lua 15
+      removeComponent(this.inst, 'electricattacks');
     }
-  }
-
-  /** _sources:Get(): whether any source is set. */
-  HasSources(): boolean {
-    return this.sources.size > 0;
   }
 }

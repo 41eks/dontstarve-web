@@ -179,7 +179,7 @@ describe('lightninggoat', () => {
       expect(s.strike(new THREE.Vector3(30 * UNIT, 0, 0)).x).toBe(0);
       expect(s.inst.sg.stateName).toBe('shocked');
       expect(['charged', 'electricdamageimmune'].every(tag => s.inst.hasTag(tag))).toBe(true);
-      expect([s.build(), s.fxShown(), !!s.inst.light.peek(), s.inst.components.electricattacks?.HasSources()]).toEqual([
+      expect([s.build(), s.fxShown(), !!s.inst.light.peek(), s.inst.components.electricattacks !== undefined]).toEqual([
         LIGHTNING_GOAT_SHOCKED_BUILD,
         true,
         true,

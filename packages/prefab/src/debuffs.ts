@@ -4,6 +4,7 @@ import { addComponent } from './components';
 import type { PrefabInstance } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { BEDAZZLE_BUFF_ID, bedazzleBuff, SPIDER_SUMMONED_BUFF_ID, spiderSummonedBuff } from './spider_buffs';
+import { FOOD_BUFF_PREFABS } from './foodbuffs';
 import { TILLWEEDSALVE_BUFF_ID, tillweedsalveBuff } from './tillweedsalve_buff';
 import {
   HEALINGSALVE_ACIDBUFF_ID,
@@ -22,6 +23,7 @@ const DEBUFF_PREFABS: Readonly<Record<string, () => PrefabInstance>> = {
   [HEALINGSALVE_FUMAROLEBUFF_ID]: healingsalveFumarolebuff,
   [BEDAZZLE_BUFF_ID]: bedazzleBuff,
   [SPIDER_SUMMONED_BUFF_ID]: spiderSummonedBuff,
+  ...FOOD_BUFF_PREFABS,
 };
 
 /** SpawnPrefab and SpawnSaveRecord of the buff prefabs, in the inst's own world. */
