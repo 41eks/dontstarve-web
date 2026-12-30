@@ -1,4 +1,6 @@
 import type { Vector3 } from 'three';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { Burnable } from './burnable';
 import type { FarmingManager } from './farming_manager';
 import type { Freezable } from './freezable';
@@ -15,16 +17,6 @@ export interface WateryProtectionTarget {
   };
 }
 
-/**
- * TheSim:FindEntities(x, y, z, dist, nil, ignoretags): the radius is in DST units, the point in the world's; the query
- * converts.
- */
-export type WateryProtectionQuery = (
-  point: Vector3,
-  dist: number,
-  canttags: readonly string[],
-) => Iterable<WateryProtectionTarget>;
-
 /** TheWorld as the owner reaches it. */
 export interface WateryProtectionOwner {
   readonly worldServices?: { readonly farming_manager?: Pick<FarmingManager, 'AddSoilMoistureAtPoint'> };
@@ -36,7 +28,6 @@ export interface WateryProtectionOwner {
  */
 export class WateryProtection<Inst extends WateryProtectionOwner = WateryProtectionOwner> {
   private readonly inst: Inst;
-  private readonly findEntities: WateryProtectionQuery;
   witherprotectiontime = 0;
   temperaturereduction = 0;
   addcoldness = 0;
@@ -47,9 +38,8 @@ export class WateryProtection<Inst extends WateryProtectionOwner = WateryProtect
   readonly ignoretags: string[] = ['FX', 'DECOR', 'INLIMBO', 'burnt'];
   onspreadprotectionfn?: (inst: Inst, x: number, y: number, z: number) => void;
 
-  constructor(inst: Inst, findEntities: WateryProtectionQuery) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.findEntities = findEntities;
   }
 
   AddIgnoreTag(tag: string): void {
@@ -78,7 +68,10 @@ export class WateryProtection<Inst extends WateryProtectionOwner = WateryProtect
   }
 
   SpreadProtectionAtPoint(point: Vector3, dist?: number, noextinguish = false): void {
-    for (const ent of [...this.findEntities(point, dist ?? this.protection_dist ?? 4, this.ignoretags)]) {
+    // Lua 44
+    const radius = dstUnitsToWorld(dist ?? this.protection_dist ?? 4);
+    const { x, y, z } = point;
+    for (const ent of TheSim.FindEntities<WateryProtectionTarget>(x, y, z, radius, undefined, this.ignoretags)) {
       this.ApplyProtectionToEntity(ent, noextinguish);
     }
     // Lua 49-51

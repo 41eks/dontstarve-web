@@ -8,6 +8,7 @@ import { FindFlower } from '../../behaviours/src/findflower';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import type { BrainEntity, BrainInst, Vec3 } from '../../behaviours/src/types';
+import { GetClosestInstWithTag } from '../../behaviours/src/simutil';
 
 const RUN_AWAY_DIST = 5;
 const STOP_RUN_AWAY_DIST = 10;
@@ -17,7 +18,7 @@ const MAX_WANDER_DIST = 20;
 const FLOWER_TAGS = ['flower'];
 
 function NearestFlowerPos(inst: BrainInst): Vec3 | undefined {
-  const flower = inst.world.getClosestInstWithTag(FLOWER_TAGS, inst, dstUnitsToWorld(SEE_FLOWER_DIST));
+  const flower = GetClosestInstWithTag(FLOWER_TAGS, inst, dstUnitsToWorld(SEE_FLOWER_DIST));
   if (flower?.isValid()) {
     return { ...flower.getPosition() };
   }
@@ -25,7 +26,7 @@ function NearestFlowerPos(inst: BrainInst): Vec3 | undefined {
 }
 
 function GoHomeAction(inst: BrainInst) {
-  const flower = inst.world.getClosestInstWithTag(FLOWER_TAGS, inst, dstUnitsToWorld(SEE_FLOWER_DIST));
+  const flower = GetClosestInstWithTag(FLOWER_TAGS, inst, dstUnitsToWorld(SEE_FLOWER_DIST));
   if (flower?.isValid()) {
     return CreateBufferedAction(inst, flower, 'GOHOME', { ...flower.getPosition() });
   }

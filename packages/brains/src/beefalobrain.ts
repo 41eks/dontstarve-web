@@ -4,6 +4,7 @@ import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity
 import { Follow, type FollowTarget } from '../../behaviours/src/follow';
 import type { BrainInst } from '../../behaviours/src/types';
 import { Wander } from '../../behaviours/src/wander';
+import { GetClosestInstWithTag } from '../../behaviours/src/simutil';
 
 /** What the brain follows: the player who holds the bell, or the bell itself. */
 type BellOwner = FollowTarget & { IsOnValidGround(): boolean };
@@ -61,7 +62,7 @@ export class BeefaloBrain extends Brain {
           new FaceEntity(
             inst,
             () => {
-              const target = inst.world.getClosestInstWithTag(['player'], inst, 4 * scale);
+              const target = GetClosestInstWithTag(['player'], inst, 4 * scale);
               return target && !target.hasTag('notarget') && !target.hasTag('playerghost') ? target : undefined;
             },
             (_inst, target) =>

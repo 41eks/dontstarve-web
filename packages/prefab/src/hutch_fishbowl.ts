@@ -1,3 +1,4 @@
+import { TheSim } from './TheSim';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
@@ -194,15 +195,15 @@ export const StopRespawn: Lua.StopRespawn = luaFunction('StopRespawn', inst => {
 });
 
 /** TheSim:FindFirstEntityWithTag("hutch"): hutch is the one prefab with the tag. */
-function FindHutch(inst: HutchFishbowlInstance): HutchInstance | undefined {
-  const found = inst.fishbowlWorld.findPrefab?.('hutch');
+function FindHutch(): HutchInstance | undefined {
+  const found = TheSim.FindFirstEntityWithTag('hutch');
   return found instanceof HutchInstance ? found : undefined;
 }
 
 /** Lua 91-102. */
 export const RebindHutch: Lua.RebindHutch = luaFunction('RebindHutch', (inst, hutch) => {
   // Lua 92
-  hutch = hutch ?? FindHutch(inst);
+  hutch = hutch ?? FindHutch();
   // Lua 93
   if (hutch !== undefined) {
     // Lua 94
@@ -225,7 +226,7 @@ export const RespawnHutch: Lua.RespawnHutch = luaFunction('RespawnHutch', inst =
   // Lua 105
   StopRespawn(inst);
   // Lua 106
-  RebindHutch(inst, FindHutch(inst) ?? SpawnHutch(inst));
+  RebindHutch(inst, FindHutch() ?? SpawnHutch(inst));
 });
 
 /** Lua 109-118. */

@@ -68,7 +68,7 @@ function beefaloWorld({
   physics = new PhysicsWorld(),
 }: { random?: () => number; physics?: CANNON.World } = {}) {
   serveAssets();
-  let poop: Iterable<THREE.Vector3> = [];
+  let poop: PrefabInstance[] = [];
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
@@ -90,7 +90,6 @@ function beefaloWorld({
     pathfinder: new Pathfinder(OPEN_GROUND),
     isWalkable: () => true,
     constrainPosition: vi.fn(),
-    getPoopPositions: () => poop,
     spawnPoop: vi.fn(),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
@@ -117,8 +116,15 @@ function beefaloWorld({
       prefabs.track(player);
       return player;
     },
-    setPoop: (value: Iterable<THREE.Vector3>) => {
-      poop = value;
+    /** The manure on the ground, in place of what lay there. */
+    setPoop: (...positions: THREE.Vector3[]) => {
+      poop.forEach(inst => inst.remove());
+      poop = positions.map(({ x, y, z }) => {
+        const inst = new PrefabInstance('poop', new SpriteState({ name: 'idle', billboard: true }));
+        inst.setPosition(x, y, z);
+        prefabs.track(inst);
+        return inst;
+      });
     },
     setNight: (value: boolean) => {
       const phase = value ? 'night' : 'day';
@@ -433,26 +439,20 @@ describe('wild beefalo behavior', () => {
     const s = setup();
     const spawner = s.inst.components.periodicspawner;
     // Exactly the source spacing is allowed, even though it is closer to the final rear position.
-    s.setPoop([new THREE.Vector3(-BEEFALO_BEHAVIOR.poopSpacing, 0, 0)]);
+    s.setPoop(new THREE.Vector3(-BEEFALO_BEHAVIOR.poopSpacing, 0, 0));
     expect(spawner.TrySpawn().spawned).toBe(true);
     expect(s.world.spawnPoop).toHaveBeenCalledExactlyOnceWith(new THREE.Vector3(-3, 0, 0));
-    s.setPoop([new THREE.Vector3(BEEFALO_BEHAVIOR.poopSpacing - 0.01, 0, 0)]);
+    s.setPoop(new THREE.Vector3(BEEFALO_BEHAVIOR.poopSpacing - 0.01, 0, 0));
     expect(spawner.TrySpawn().spawned).toBe(false);
-    const closed = vi.fn();
     s.setPoop(
-      (function* () {
-        try {
-          yield new THREE.Vector3(BEEFALO_BEHAVIOR.poopDensityRadius, 0, 0);
-          yield new THREE.Vector3(-BEEFALO_BEHAVIOR.poopDensityRadius, 0, 0);
-          throw new Error('density failure must not consume the rest of the query');
-        } finally {
-          closed();
-        }
-      })(),
+      new THREE.Vector3(BEEFALO_BEHAVIOR.poopDensityRadius, 0, 0),
+      new THREE.Vector3(-BEEFALO_BEHAVIOR.poopDensityRadius, 0, 0),
     );
     expect(spawner.TrySpawn().spawned).toBe(false);
-    expect(closed).toHaveBeenCalledOnce();
-    expect(s.world.spawnPoop).toHaveBeenCalledTimes(1);
+    // One fewer within the range leaves room.
+    s.setPoop(new THREE.Vector3(BEEFALO_BEHAVIOR.poopDensityRadius, 0, 0));
+    expect(spawner.TrySpawn().spawned).toBe(true);
+    expect(s.world.spawnPoop).toHaveBeenCalledTimes(2);
     s.dispose();
   });
 

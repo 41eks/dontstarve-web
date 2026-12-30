@@ -15,6 +15,7 @@ import { BEE_CONFIG as CONFIG } from '../../prefab/src/generated/bee.schema';
 import * as beecommon from './beecommon';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** brains/beebrain.lua. */
 
@@ -36,7 +37,7 @@ const FINDBEEBEACON_CANT_TAGS = ['INLIMBO'];
 export const FindBeeBeacon = luaFunction('FindBeeBeacon', (self: BeeBrain): BrainEntity | undefined => {
   const t = GetTime();
   if (t >= self.beebeacontime) {
-    self.lastbeebeacon = self.inst.world.findEntity(
+    self.lastbeebeacon = FindEntity(
       self.inst,
       dstUnitsToWorld(30),
       undefined,

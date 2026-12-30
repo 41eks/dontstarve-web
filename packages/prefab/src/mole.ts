@@ -36,7 +36,6 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
-import { TheSim } from './TheSim';
 
 export const MOLE_ID = 'mole' as const;
 export const MOLE_PERISH_TIME = 960;
@@ -265,18 +264,6 @@ export function BindMoleWorld(
       return cycle.value === 'day';
     },
     isAboveGroundAtPoint: (x, y, z) => services.isWalkable(new Vector3(x, y, z)),
-    // simutil.lua FindEntity over TheSim: it skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
-    },
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
   addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(

@@ -20,6 +20,7 @@ import { MONKEY_CONFIG } from '../../prefab/src/generated/monkey.schema';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { BrainEntity } from '../../behaviours/src/types';
 import { TheSim } from '../../prefab/src/TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 const config = MONKEY_CONFIG.brain['brains/monkeybrain.lua'];
 const ShouldRunFn = luaFunction(
@@ -54,7 +55,7 @@ const GetPoop = luaFunction('GetPoop', (inst: MonkeyInstance) => {
     return;
   }
   const enemy = inst.components.combat.target;
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     config.SEE_ITEM_DISTANCE * WORLD_SCALE,
     item =>

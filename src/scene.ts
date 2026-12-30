@@ -1,4 +1,3 @@
-import { TheSim } from '@dontstarve-web/prefab/TheSim';
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
 import { DynamicShadows, prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
 import type { InventoryStore } from '@dontstarve-web/inventory';
@@ -361,8 +360,6 @@ export async function startScene(
       CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
       SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
-    findEntities: (position, radius, mustTags, cantTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, mustTags, cantTags),
     entitiesChanged: prefabs.entitiesChanged,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });

@@ -15,6 +15,7 @@ import { Wander } from '../../behaviours/src/wander';
 import { DoAction } from '../../behaviours/src/doaction';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import type { BrainComponents, BrainEntity, BrainInst } from '../../behaviours/src/types';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** lightflier_flower.lua as the brain reads it: its childspawner, burnable, pickable and _lightflier_returning_home. */
 export interface LightFlierBrainHome extends BrainEntity {
@@ -58,9 +59,13 @@ function FindHome(inst: LightFlierBrainInst, unit: number): void {
   if (inst.home?.isValid()) {
     return;
   }
-  inst.world
-    .findEntity(inst, 10 * unit, undefined, ['lightflier_home'], ['burnt', 'fire'])
-    ?.components.childspawner?.TakeOwnership(inst);
+  FindEntity(
+    inst,
+    10 * unit,
+    undefined,
+    ['lightflier_home'],
+    ['burnt', 'fire'],
+  )?.components.childspawner?.TakeOwnership(inst);
 }
 
 /** brains/lightflierbrain.lua: formation direct drive follows panic, avoidance and home actions. */

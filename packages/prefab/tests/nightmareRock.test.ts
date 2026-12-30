@@ -1,3 +1,4 @@
+import { nowhere } from '../../../tests/fixtures/nowhere';
 import { prefabInstance } from '../src/prefabInstance';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -37,6 +38,7 @@ async function setup() {
   const physics = new CANNON.World();
   const sanity = new Sanity(
     {
+      ...nowhere,
       StartUpdatingComponent: () => {},
       components: { inventory: { GetEquippedItem: () => null } },
       hasTag: () => false,

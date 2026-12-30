@@ -1,3 +1,5 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
 import type { Burnable } from './burnable';
@@ -10,6 +12,9 @@ import { ApplyMult, CollectSpDamage } from './spdamageutil';
 
 /** tuning.lua EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS: workable inventory items one explosion may work. */
 export const EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS = 20;
+
+/** explosive.lua CANT_TAGS. */
+const CANT_TAGS: readonly string[] = ['INLIMBO', 'notarget'];
 
 export interface ExplosiveTarget extends WorkInst {
   getPosition(): Vector3;
@@ -44,7 +49,7 @@ export type ExplosiveOnExplodeFn = LuaFn<[inst: ExplosiveInst]>;
  * and the world's `explosion` event (Lua 123-125), whose only listener is quaker.lua, which is not ported.
  */
 export class Explosive {
-  /** Lua units; `unitsPerMeter` converts them to world units. */
+  /** In DST units. */
   explosiverange = 3;
   buildingdamage = 10;
   explosivedamage = 200;
@@ -55,18 +60,10 @@ export class Explosive {
   /** As attacker, and the blast spares the other players. */
   pvpattacker?: CombatInst;
   readonly inst: ExplosiveInst;
-  private readonly find: (center: Vector3, radius: number) => readonly ExplosiveTarget[];
-  private readonly unitsPerMeter: number;
   private exploded = false;
 
-  constructor(
-    inst: ExplosiveInst,
-    find: (center: Vector3, radius: number) => readonly ExplosiveTarget[],
-    unitsPerMeter = 1,
-  ) {
+  constructor(inst: ExplosiveInst) {
     this.inst = inst;
-    this.find = find;
-    this.unitsPerMeter = unitsPerMeter;
   }
 
   SetOnExplodeFn(fn: ExplosiveOnExplodeFn | undefined): void {
@@ -95,7 +92,10 @@ export class Explosive {
     // Lua 54
     let attacker = this.attacker ?? this.pvpattacker;
     let workablecount = EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS;
-    for (const target of this.find(this.inst.getPosition(), this.explosiverange * this.unitsPerMeter)) {
+    // Lua 140
+    const { x, y, z } = this.inst.getPosition();
+    const radius = dstUnitsToWorld(this.explosiverange);
+    for (const target of TheSim.FindEntities<ExplosiveTarget>(x, y, z, radius, undefined, CANT_TAGS)) {
       if (target === this.inst || target.isRemoved || target.hasTag('INLIMBO')) {
         continue;
       }

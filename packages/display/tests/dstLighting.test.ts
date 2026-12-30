@@ -1,3 +1,4 @@
+import { nowhere } from '../../../tests/fixtures/nowhere';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -97,7 +98,7 @@ it('re-blends the colour cube only when a blend input changes, and scales ambien
   clockstate.set({ phase: 'day', timeinphase: 0 });
   seasonstate.set({ season: 'autumn', progress: 0.5 });
   moonphasestate.set('new');
-  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
+  const sanity = new Sanity({ ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
   sanity.SetCurrent(100);
   const renderer = {
     capabilities: { maxSamples: 4 },
@@ -161,7 +162,7 @@ it('drops the insanity grading and distortion in lunacy mode, as colourcube.lua 
       return new Response(file);
     }),
   );
-  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
+  const sanity = new Sanity({ ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
   sanity.SetCurrent(40);
   const renderer = {
     capabilities: { maxSamples: 4 },

@@ -29,7 +29,6 @@ import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } fr
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
-import { TheSim } from './TheSim';
 
 export const SHADOWCREATURE_IDS = ['crawlinghorror', 'terrorbeak'] as const;
 export type ShadowCreatureId = (typeof SHADOWCREATURE_IDS)[number];
@@ -401,17 +400,6 @@ export function CreateBrainWorld(world: {
 }): BrainWorld {
   return {
     isDay: true,
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
-    },
     isAboveGroundAtPoint: (x, y, z, allow_water) => world.isPassableAtPoint(new Vector3(x, y, z), allow_water),
   };
 }

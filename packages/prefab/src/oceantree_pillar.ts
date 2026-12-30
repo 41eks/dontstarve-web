@@ -8,7 +8,7 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
 import { PlayerProx } from '../../componets/src/playerprox';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import {
   CanopyShadows,
   DistanceFade,
@@ -20,8 +20,6 @@ import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeWaterObstaclePhysics } from './standardcomponents';
-import { TILE_SIZE } from './tile';
-import { TheSim } from './TheSim';
 
 export const OCEANTREE_PILLAR_ID = 'oceantree_pillar' as const;
 export const OCEANTREE_PILLAR_RIPPLES_ID = 'oceantree_pillar_ripples' as const;
@@ -142,16 +140,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(LARGE_BURNABLE_DEFAULT_TIME);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'medium',
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    TILE_SIZE / 4,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, 'medium', world.getWatchWorldContent);
   burnable.SetFXLevel(6);
 
   inst._ripples = world.spawnPrefab(OCEANTREE_PILLAR_RIPPLES_ID, position);

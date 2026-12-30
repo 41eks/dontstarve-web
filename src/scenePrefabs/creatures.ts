@@ -366,13 +366,6 @@ export function registerBeefalos(
     spawnPrize(prefab, count, position) {
       groundItems.flingLoot([{ ...SAVE_CATALOG.items[prefab], itemId: prefab, count }], position);
     },
-    *getPoopPositions() {
-      for (const poop of prefabs.instances('poop')) {
-        if (!poop.inlimbo) {
-          yield poop.position;
-        }
-      }
-    },
     // SpawnPrefab("poop") and Transform:SetPosition.
     spawnPoop(position) {
       inventory.entities.create({ itemId: 'poop', count: 1 }).setPosition(position.x, 0, position.z);
@@ -588,13 +581,6 @@ export function registerSlurtles(
       inventory.configureItem(item);
       return item;
     },
-    *getSlimePositions() {
-      for (const item of target.prefabs.instances('slurtleslime')) {
-        if (!item.inlimbo) {
-          yield item.getPosition();
-        }
-      }
-    },
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
   });
@@ -757,13 +743,6 @@ export function registerMonkeys(
       const item = inventory.entities.create(state);
       inventory.configureItem(item);
       return item;
-    },
-    *getPoopPositions() {
-      for (const item of target.prefabs.instances('poop')) {
-        if (!item.inlimbo) {
-          yield item.getPosition();
-        }
-      }
     },
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
 

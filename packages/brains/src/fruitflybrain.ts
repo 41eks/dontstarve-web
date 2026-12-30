@@ -21,6 +21,7 @@ import { LORDFRUITFLY_CONFIG } from '../../prefab/src/generated/lordfruitfly.sch
 import type { FruitFlyInstance, LordFruitFlyInstance } from '../../prefab/src/lordfruitfly';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 type Inst = LordFruitFlyInstance | FruitFlyInstance;
 const { brain: CONFIG } = LORDFRUITFLY_CONFIG;
@@ -97,7 +98,7 @@ const SowWeedsAction = luaFunction('SowWeedsAction', (inst: Inst) =>
 
 // Lua 60-66
 const ShouldSowWeeds = luaFunction('ShouldSowWeeds', (inst: Inst): boolean => {
-  inst.soiltarget = inst.world.findEntity(
+  inst.soiltarget = FindEntity(
     inst,
     SEE_DIST,
     soil => {

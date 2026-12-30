@@ -1,4 +1,4 @@
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { TheSim } from '../../prefab/src/TheSim';
 import { ComponentTimer } from './timer';
 import type { Vector3 } from 'three';
 
@@ -8,8 +8,8 @@ export interface PeriodicSpawnerInst {
   IsAsleep?(): boolean;
 }
 
-/** TheSim:FindEntities for the configured prefab: the host resolves it and excludes INLIMBO entities. */
-export type FindPrefabPositions = () => Iterable<ReadonlyVector3>;
+/** periodicspawner.lua PERIODICSPAWNER_CANTTAGS. */
+const PERIODICSPAWNER_CANTTAGS: readonly string[] = ['INLIMBO'];
 
 /** What the host's spawn reports: whether it spawned, the retry delay, and the entity it made for `onspawn`. */
 export interface PeriodicSpawnResult<Ent> {
@@ -29,7 +29,7 @@ export class PeriodicSpawner<Ent = unknown> {
   private readonly trySpawn: (prefab: string | undefined) => PeriodicSpawnResult<Ent>;
   basetime = 40;
   randtime = 60;
-  /** self.prefab: what the host's spawn makes. */
+  /** self.prefab: what the host's spawn makes, and what the density and the spacing count. */
   prefab?: string;
   /** self.onspawn(inst, ent), called after a spawn. */
   onspawn?: (inst: PeriodicSpawnerInst, ent: Ent | undefined) => void;
@@ -40,18 +40,11 @@ export class PeriodicSpawner<Ent = unknown> {
   private spawnoffscreen = false;
   private spawntest?: () => boolean;
   private readonly inst: PeriodicSpawnerInst;
-  private readonly findPrefabPositions?: FindPrefabPositions;
 
-  constructor(
-    inst: PeriodicSpawnerInst,
-    trySpawn: PeriodicSpawner<Ent>['trySpawn'],
-    random = Math.random,
-    findPrefabPositions?: FindPrefabPositions,
-  ) {
+  constructor(inst: PeriodicSpawnerInst, trySpawn: PeriodicSpawner<Ent>['trySpawn'], random = Math.random) {
     this.inst = inst;
     this.trySpawn = trySpawn;
     this.random = random;
-    this.findPrefabPositions = findPrefabPositions;
     this.timer = new ComponentTimer(() => this.DoSpawn());
   }
 
@@ -101,7 +94,7 @@ export class PeriodicSpawner<Ent = unknown> {
     ) {
       return { spawned: false, retrySeconds: this.basetime * 0.25 };
     }
-    if (this.findPrefabPositions && (this.range !== undefined || this.spacing !== undefined)) {
+    if (this.range !== undefined || this.spacing !== undefined) {
       const density = this.density ?? 0;
       if (density <= 0) {
         return { spawned: false };
@@ -109,11 +102,14 @@ export class PeriodicSpawner<Ent = unknown> {
       const origin = this.inst.getPosition(),
         radius = this.range ?? this.spacing!;
       let count = 0;
-      for (const point of this.findPrefabPositions()) {
-        const distanceSquared = point.distanceToSquared(origin);
-        if (distanceSquared > radius ** 2) {
+      const { x, y, z } = origin;
+      // Lua 157
+      for (const nearby_ent of TheSim.FindEntities(x, y, z, radius, undefined, PERIODICSPAWNER_CANTTAGS)) {
+        // Lua 161. Not ported: densityfilterfn, which no ported spawner sets.
+        if (nearby_ent.prefab !== this.prefab) {
           continue;
         }
+        const distanceSquared = nearby_ent.getPosition().distanceToSquared(origin);
         // TrySpawn checks the default spawn point (the inst's foot), before beefalo's OnSpawn
         // moves the new manure behind it. A density failure uses the normal randomized retry.
         if (

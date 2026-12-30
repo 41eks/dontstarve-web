@@ -11,10 +11,11 @@ import {
 } from '../../signals/src';
 import { ComponentTimer } from './timer';
 import type { BurnableInst } from './burnable';
+import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from '../../prefab/src/TheSim';
 
 /** propagator.lua TARGET_CANT_TAGS: what OnUpdate's TheSim:FindEntities leaves out when the fire spreads. */
-export const PROPAGATOR_CANT_TAGS: readonly string[] = ['INLIMBO'];
+const TARGET_CANT_TAGS: readonly string[] = ['INLIMBO'];
 const SPRING_FIRE_RANGE_MOD = 0.67; // tuning.lua
 /** propagator.lua StartUpdating: OnUpdate runs every half second, so its dt is 0.5. */
 const PROPAGATOR_DT = 0.5;
@@ -117,13 +118,9 @@ export class Propagator {
   private onflashpoint?: (inst: BurnableInst) => void;
   pvp_damagemod = 0.5;
   readonly inst: HeatTarget;
-  private readonly nearby: (radius: number) => readonly HeatTarget[];
-  private readonly unitsPerMeter: number;
   constructor(
     inst: HeatTarget,
     size: keyof typeof PROPAGATOR_SETTINGS,
-    nearby: (radius: number) => readonly HeatTarget[],
-    unitsPerMeter = 1,
     getWatchWorldContent?: GetWatchWorldContent,
     fixed?: { flashpoint?: number; propagaterange?: number; heatoutput?: number },
   ) {
@@ -132,8 +129,6 @@ export class Propagator {
     this.inst = inst;
     this.flashpoint = PROPAGATOR_SETTINGS.default.flashpoint[0];
     this.CalculateHeatCap();
-    this.nearby = nearby;
-    this.unitsPerMeter = unitsPerMeter;
     this.watchSeason(getWatchWorldContent);
     this.updateTimer = new ComponentTimer(() => {
       if (!this.removed && !this.inst.isRemoved) {
@@ -230,7 +225,7 @@ export class Propagator {
   }
   private stopFireMelt() {
     if (!this.inst.components.heater?.IsEndothermic()) {
-      const radius = this.propagationRange.value * this.unitsPerMeter;
+      const radius = dstUnitsToWorld(this.propagationRange.value);
       const { x, y, z } = this.inst.getPosition();
       const ents = TheSim.FindEntities<HeatTarget>(x, y, z, radius, undefined, undefined, ['frozen', 'firemelt']);
       for (const v of ents) {
@@ -346,11 +341,12 @@ export class Propagator {
     if (spreading) {
       // Lua 183-194
       const position = this.inst.getPosition();
-      const range = this.propagationRange.value * this.unitsPerMeter;
+      const range = dstUnitsToWorld(this.propagationRange.value);
       const isspring = this.seasonSignal.get()?.season === 'spring';
-      const dmgRange = (isspring ? this.damagerange * SPRING_FIRE_RANGE_MOD : this.damagerange) * this.unitsPerMeter;
+      const dmgRange = dstUnitsToWorld(isspring ? this.damagerange * SPRING_FIRE_RANGE_MOD : this.damagerange);
       const dmgRangeSq = dmgRange * dmgRange;
-      const ents = this.nearby(range);
+      const { x, y, z } = position;
+      const ents = TheSim.FindEntities<HeatTarget>(x, y, z, range, undefined, TARGET_CANT_TAGS);
       if (ents.length > 0 && range > 0) {
         const isendothermic = this.inst.components.heater?.IsEndothermic();
         for (const target of ents) {
@@ -410,7 +406,8 @@ export class Propagator {
     return `range: ${this.propagaterange.toFixed(2)}, output: ${this.heatoutput.toFixed(2)}, heatresist: ${this.GetHeatResistance().toFixed(2)}, flashpoint: ${this.flashpoint.toFixed(2)}, delay: ${this.delay.value.status === 'scheduled'}, spread: ${this.spreading.value}, acceptheat: ${this.acceptsheat}${this.pauseheating ? ' (paused)' : ''}, curheat: ${this.currentheat.value}`;
   }
   NearbyHeat(radius: number): number {
-    return this.nearby(radius * this.unitsPerMeter).reduce(
+    const { x, y, z } = this.inst.getPosition();
+    return TheSim.FindEntities<HeatTarget>(x, y, z, dstUnitsToWorld(radius), undefined, TARGET_CANT_TAGS).reduce(
       (sum, inst) => sum + (inst.components.propagator?.currentheat.value ?? 0),
       0,
     );

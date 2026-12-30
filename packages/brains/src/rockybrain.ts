@@ -28,6 +28,7 @@ import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { Brain } from './brain';
 import { PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** brains/rockybrain.lua. */
 // Lua 9-26
@@ -124,7 +125,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
     return undefined;
   }
 
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     dstUnitsToWorld(15),
     item => item instanceof ItemEntity && CanPickup(item, inst),

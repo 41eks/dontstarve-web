@@ -80,14 +80,11 @@ import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
 import { TheWorld } from './TheWorld';
-import { TheSim } from './TheSim';
 
 /** tuning.lua WILSON_HEALTH / WILSON_HUNGER / WILSON_SANITY, the player_common.lua defaults. Older saves may omit all stats. */
 export const WILSON_HEALTH = 150;
 export const WILSON_HUNGER = 150;
 export const WILSON_SANITY = 200;
-/** sanity.lua SANITYRECALC_CANT_TAGS */
-const SANITYRECALC_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO'];
 export interface PlayerStats {
   readonly health: Health;
   readonly hunger: Hunger;
@@ -131,18 +128,7 @@ function addPlayerStats(inst: PrefabInstance) {
   //   inst.components.hunger:Pause()
   //   end
   // Lua 2783-2785
-  const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY, {
-    observer: inst,
-    findSanityAuras: radius =>
-      TheSim.FindEntities(
-        inst.position.x,
-        inst.position.y,
-        inst.position.z,
-        radius * WORLD_SCALE,
-        ['sanityaura'],
-        SANITYRECALC_CANT_TAGS,
-      ),
-  });
+  const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY);
   // Not ported (Lua 2787-2787): the world supplies builder queries in bindPlayerBuilder.
   //   inst:AddComponent("builder")
   // Not ported (Lua 2791-2802): player speech, catch, lightning and trading.
@@ -231,11 +217,11 @@ export function fns_OnUmbrellaRanOut(
 }
 
 /** player_common.lua AddComponent("builder"); the scene supplies spatial queries. */
-export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 'researchMachineDistance'>): Builder {
+export function bindPlayerBuilder(model: THREE.Group, world: BuilderWorld): Builder {
   const inst = playerInst(model);
   registerActionEntity(inst);
   removeComponent(inst, 'builder');
-  return addComponent(inst, 'builder', Builder, { ...world, researchMachineDistance: 4 * WORLD_SCALE });
+  return addComponent(inst, 'builder', Builder, world);
 }
 
 /** player_common.lua AddComponent("slipperyfeet"): frozen ponds are its slipperyfeettarget entities. */

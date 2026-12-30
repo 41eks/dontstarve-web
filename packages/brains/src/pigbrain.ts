@@ -15,10 +15,11 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import type { PigmanInstance as Inst } from '../../prefab/src/pigman';
 import { PIGMAN_CONFIG } from '../../prefab/src/generated/pigman.schema';
 import { WORLD_SCALE } from '../../prefab/src/tile';
+import { FindEntity, GetClosestInstWithTag } from '../../behaviours/src/simutil';
 const config = PIGMAN_CONFIG.brain['brains/pigbrain.lua'];
 const GetLeader = luaFunction('GetLeader', (inst: Inst) => inst.components.follower.GetLeader());
 const GetTraderFn = luaFunction('GetTraderFn', (inst: Inst) =>
-  inst.world.findEntity(inst, config.TRADE_DIST * WORLD_SCALE, player => KeepTraderFn(inst, player), ['player']),
+  FindEntity(inst, config.TRADE_DIST * WORLD_SCALE, player => KeepTraderFn(inst, player), ['player']),
 );
 // Lua 59-64, 81-114
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
@@ -47,7 +48,7 @@ const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
     return;
   }
   inst.brain_noveggie = since !== undefined && since < PIGMAN_CONFIG.tuning.PIG_MIN_POOP_PERIOD * 4;
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     config.SEE_FOOD_DIST * WORLD_SCALE,
     item => item instanceof ItemEntity && !!item.components.edible && IsFoodValid(item, inst),
@@ -85,7 +86,7 @@ const KeepFaceTargetFn = luaFunction(
   (inst: Inst, target: BrainEntity) => GetLeader(inst) === target,
 );
 const GetFaceTargetNearestPlayerFn = luaFunction('GetFaceTargetNearestPlayerFn', (inst: Inst) =>
-  inst.world.getClosestInstWithTag(['player'], inst, (config.START_RUN_DIST + 1) * WORLD_SCALE),
+  GetClosestInstWithTag(['player'], inst, (config.START_RUN_DIST + 1) * WORLD_SCALE),
 );
 const KeepFaceTargetNearestPlayerFn = luaFunction(
   'KeepFaceTargetNearestPlayerFn',

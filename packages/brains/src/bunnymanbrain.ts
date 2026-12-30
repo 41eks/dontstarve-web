@@ -17,11 +17,12 @@ import { AvoidElectricFence } from '../../behaviours/src/avoidelectricfence';
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import type { BrainEntity } from '../../behaviours/src/types';
+import { FindEntity } from '../../behaviours/src/simutil';
 const config = CONFIG.brain['brains/bunnymanbrain.lua'];
 
 // Lua 40-54
 const GetTraderFn = luaFunction('GetTraderFn', (inst: Inst) =>
-  inst.world.findEntity(inst, config.TRADE_DIST * WORLD_SCALE, player => KeepTraderFn(inst, player), ['player']),
+  FindEntity(inst, config.TRADE_DIST * WORLD_SCALE, player => KeepTraderFn(inst, player), ['player']),
 );
 const KeepTraderFn = luaFunction('KeepTraderFn', (inst: Inst, target: BrainEntity) =>
   inst.components.trader.IsTryingToTradeWithMe(
@@ -39,7 +40,7 @@ const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
     const time_since_eat = eater.TimeSinceLastEating();
     if (time_since_eat === undefined || time_since_eat > 2 * CONFIG.tuning.PIG_MIN_POOP_PERIOD) {
       const noveggie = time_since_eat !== undefined && time_since_eat < CONFIG.tuning.PIG_MIN_POOP_PERIOD * 4;
-      const found = inst.world.findEntity(
+      const found = FindEntity(
         inst,
         config.SEE_FOOD_DIST * WORLD_SCALE,
         item => {

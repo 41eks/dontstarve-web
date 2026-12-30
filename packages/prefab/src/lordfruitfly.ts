@@ -32,6 +32,7 @@ import type { ReadonlyVector3 } from './transform';
 import { weighted_random_choice } from './util';
 import { SEED_WEIGHTS } from './veggies';
 import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
@@ -136,7 +137,7 @@ const RETARGET_MUSTTAGS = ['player'];
 const RETARGET_CANTTAGS = ['playerghost'];
 /** FindEntity(inst, range, CanTarget, RETARGET_MUSTTAGS, RETARGET_CANTTAGS). */
 const findPlayer = (inst: FruitFlyEntity, range: number) =>
-  inst.world.findEntity(
+  FindEntity(
     inst,
     dstUnitsToWorld(range),
     guy => inst.components.combat.CanTarget(guy as unknown as CombatInst),

@@ -61,8 +61,7 @@ function setup() {
       mountFx: () => () => {},
     }),
   );
-  // The scene's findPrefab (TheSim:FindFirstEntityWithTag) and walkable ground.
-  ground.world.findPrefab = prefab => ground.prefabs.instances(prefab).next().value;
+  // The scene's walkable ground.
   ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
@@ -392,7 +391,6 @@ it('sleeps with its tile and wakes with the dead clip, image and remaining respa
     undefined,
     { getWatchWorldContent, tickingarea },
   );
-  ground.world.findPrefab = () => undefined;
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {
     const inst = ground.prefabs.spawn(HUTCH_FISHBOWL_ID, new THREE.Vector3(30, 0, 0)) as HutchFishbowlInstance;

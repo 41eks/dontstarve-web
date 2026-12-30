@@ -1,3 +1,4 @@
+import { TheSim } from './TheSim';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { Vector3 } from 'three';
 import { addComponent } from './components';
@@ -25,10 +26,7 @@ const INVENTORY_ATLAS: string = ART.atlas;
 type EyeboneState = keyof typeof CONFIG.eye;
 
 /** What the eyebone needs from its world beyond the item services. */
-export interface EyeboneWorld extends ItemPrefabWorld {
-  /** TheSim:FindFirstEntityWithTag, over the entities this world manages. */
-  findPrefab?: (prefab: string) => import('./prefabInstance').PrefabInstance | undefined;
-}
+export interface EyeboneWorld extends ItemPrefabWorld {}
 
 /** chester_eyebone.lua's inst fields and callbacks. */
 export class ChesterEyeboneInstance extends ItemEntity {
@@ -212,7 +210,7 @@ function StopRespawn(inst: ChesterEyeboneInstance): void {
 
 /** chester_eyebone.lua RebindChester: open the eye and lead the found or given Chester. */
 function RebindChester(inst: ChesterEyeboneInstance, chester?: ChesterInstance): boolean {
-  const found = chester ?? inst.eyeboneWorld.findPrefab?.('chester');
+  const found = chester ?? TheSim.FindFirstEntityWithTag('chester');
   if (found instanceof ChesterInstance) {
     OpenEye(inst);
     inst.ListenForEvent('death', () => StartRespawn(inst, CONFIG.respawnTime), found);
@@ -228,7 +226,7 @@ function RebindChester(inst: ChesterEyeboneInstance, chester?: ChesterInstance):
 /** chester_eyebone.lua RespawnChester. */
 function RespawnChester(inst: ChesterEyeboneInstance): void {
   StopRespawn(inst);
-  const found = inst.eyeboneWorld.findPrefab?.('chester');
+  const found = TheSim.FindFirstEntityWithTag('chester');
   RebindChester(inst, found instanceof ChesterInstance ? found : SpawnChester(inst));
 }
 

@@ -39,7 +39,6 @@ import { animationLengths } from './animationTimings';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
-import { TheSim } from './TheSim';
 
 export const BUTTERFLY_ID = 'butterfly';
 export const MOONBUTTERFLY_ID = 'moonbutterfly';
@@ -347,18 +346,6 @@ function createBrainWorld(inst: ButterflyEntity): BrainWorld {
     // butterflybrain.lua tests isday when the behaviour tree evaluates its go-home branch.
     get isDay() {
       return (inst.cycle?.value ?? 'day') === 'day';
-    },
-    // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, _y, z) => {
       if (!world.constrainPosition) {

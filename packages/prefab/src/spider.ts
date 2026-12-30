@@ -75,6 +75,7 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import { TheSim } from './TheSim';
+import { FindEntity, GetClosestInstWithTag } from '../../behaviours/src/simutil';
 
 /**
  * prefabs/spider.lua: create_common, create_spider, create_warrior, create_dropper, create_healer, create_hider,
@@ -374,7 +375,7 @@ const TARGET_MUST_TAGS = CONFIG.combat.retarget.mustTags;
 const TARGET_CANT_TAGS = CONFIG.combat.retarget.cantTags;
 const FindTarget: Lua.FindTarget = luaFunction('FindTarget', (inst: SpiderInstance, radius: number) => {
   if (!inst.no_targeting) {
-    const found = inst.world.findEntity(
+    const found = FindEntity(
       inst,
       dstUnitsToWorld(SpringCombatMod(radius)),
       guy =>
@@ -470,7 +471,7 @@ const SummonFriends: Lua.SummonFriends = (inst, attacker) => {
     inst.prefab === 'spider' || inst.prefab === 'spider_warrior'
       ? SpringCombatMod(tuning.SPIDER_SUMMON_WARRIORS_RADIUS)
       : tuning.SPIDER_SUMMON_WARRIORS_RADIUS;
-  const den = inst.world.getClosestInstWithTag(SPIDERDEN_TAGS, inst, dstUnitsToWorld(radius));
+  const den = GetClosestInstWithTag(SPIDERDEN_TAGS, inst, dstUnitsToWorld(radius));
   if (
     den instanceof PrefabInstance &&
     den.components.combat !== undefined &&

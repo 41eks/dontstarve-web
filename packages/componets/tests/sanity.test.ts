@@ -1,3 +1,4 @@
+import { nowhere } from '../../../tests/fixtures/nowhere';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { expect, it, vi } from 'vitest';
 import { Sanity } from '../src/sanity';
@@ -7,10 +8,13 @@ import { equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src'
 it('settles hysteresis and events synchronously and restores an insane character inside the recovery band', () => {
   const events = vi.fn(),
     sanity = new Sanity(
-      { StartUpdatingComponent: () => {}, components: {}, hasTag: () => false, PushEvent: events },
+      { ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false, PushEvent: events },
       200,
     );
-  const restored = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
+  const restored = new Sanity(
+    { ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false },
+    200,
+  );
   try {
     sanity.SetCurrent(30);
     expect(sanity.IsInsane()).toBe(true);
@@ -33,7 +37,7 @@ it('settles hysteresis and events synchronously and restores an insane character
 });
 
 it('uses source lunacy thresholds, induced percentages and penalty caps without replacing the underlying value', () => {
-  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
+  const sanity = new Sanity({ ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
   try {
     sanity.SetCurrent(100);
     sanity.EnableLunacy(true, 'island');
@@ -71,7 +75,10 @@ it('uses source lunacy thresholds, induced percentages and penalty caps without 
 
 it('drains only the wearer at the source rate using actual elapsed time, and stops on unequip or replacement', () => {
   const inventory = createPickupInventory();
-  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: { inventory }, hasTag: () => false }, 200);
+  const sanity = new Sanity(
+    { ...nowhere, StartUpdatingComponent: () => {}, components: { inventory }, hasTag: () => false },
+    200,
+  );
   const current = sanity;
   const changes = vi.fn(),
     stop = onSignalChange(current.value, changes);
@@ -119,6 +126,7 @@ it('applies the source wet equipment penalty, clamps sanity at zero and releases
   let sleeping = false;
   const sanity = new Sanity(
     {
+      ...nowhere,
       StartUpdatingComponent: () => {},
       components: { inventory },
       hasTag: () => false,

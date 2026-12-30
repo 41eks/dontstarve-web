@@ -35,6 +35,7 @@ import { AddHauntableCustomReaction, MakeCharacterPhysics } from './standardcomp
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * prefabs/worm.lua default_fn: the depths worm. Not ported: yots_worm (Lua 402-508) with the YOTS loot of Lua 377-379
@@ -195,7 +196,7 @@ const RETARGET_ONEOF_TAGS = ['character', 'monster', 'animal'];
 const retargetfn: Lua.retargetfn = luaFunction('retargetfn', (inst: WormInstance): PrefabInstance | undefined =>
   //Don't search for targets when you're luring. Targets will come to you.
   !inst.sg.hasStateTag('lure')
-    ? (inst.world.findEntity(
+    ? (FindEntity(
         inst,
         dstUnitsToWorld(tuning.WORM_TARGET_DIST),
         guy => guy instanceof PrefabInstance && guy.components.combat !== undefined && IsAlive(guy),

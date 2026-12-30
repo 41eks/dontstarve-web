@@ -32,7 +32,6 @@ export function placingPlayer(
     walk = testLocomotor(world.player),
     doer = playerDoer(world.player, { inventory: items });
   const builder = addComponent(doer, 'builder', Builder, {
-    findEntities: () => [],
     placement: {
       recipe: id => ({ productId: id, buffered: true }),
       CanDeployRecipeAtPoint: canBuildAtPoint,

@@ -1,4 +1,5 @@
-import type { BrainWorld, Vec3 } from './types';
+import { TheSim } from '../../prefab/src/TheSim';
+import type { BrainEntity, BrainWorld, Vec3 } from './types';
 
 export const DEGREES = Math.PI / 180;
 export const RADIANS = 180 / Math.PI;
@@ -71,3 +72,38 @@ export function FindWalkableOffset(
 export const distsq = (a: Vec3, b: Vec3) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
 export const FunctionOrValue = <T, A extends unknown[]>(value: T | ((...args: A) => T), ...args: A): T =>
   typeof value === 'function' ? (value as (...args: A) => T)(...args) : value;
+
+/** simutil.lua 31-42 FindEntity: the nearest visible entity other than `inst` that passes `fn`. `radius` is in world units. */
+export function FindEntity(
+  inst: BrainEntity,
+  radius: number,
+  fn?: (guy: BrainEntity, inst: BrainEntity) => boolean,
+  musttags?: readonly string[],
+  canttags?: readonly string[],
+  mustoneoftags?: readonly string[],
+): BrainEntity | undefined {
+  // Lua 32
+  if (!inst.isValid()) {
+    return undefined;
+  }
+  // Lua 33
+  const { x, y, z } = inst.getPosition();
+  // Lua 35
+  const ents = TheSim.FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags);
+  // Lua 36-40: RemoveFromScene hides an entity in limbo, which IsVisible() does not tell here.
+  return ents.find(v => v !== inst && v.IsVisible() && !v.inlimbo && (fn === undefined || fn(v, inst)));
+}
+
+/** simutil.lua 233-237 GetClosestInstWithTag: `radius` is in world units. */
+export function GetClosestInstWithTag(
+  tag: string | readonly string[],
+  inst: BrainEntity,
+  radius: number,
+): BrainEntity | undefined {
+  // Lua 234
+  const { x, y, z } = inst.getPosition();
+  // Lua 235
+  const ents = TheSim.FindEntities(x, y, z, radius, typeof tag === 'string' ? [tag] : tag);
+  // Lua 236
+  return ents[0] !== inst ? ents[0] : ents[1];
+}

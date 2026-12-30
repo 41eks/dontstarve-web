@@ -67,7 +67,6 @@ type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
     spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-    getPoopPositions(): Iterable<ReadonlyVector3>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 SetSharedLootTable(
@@ -373,17 +372,6 @@ function CreateBrainWorld(world: MonkeyWorld, cycle?: ReadonlySignal<WorldPhase>
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
-    },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
@@ -448,8 +436,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
       return { spawned: true };
     },
     Math.random,
-    world.getPoopPositions,
   );
+  spawner.prefab = CONFIG.spawn.prefab;
   spawner.SetRandomTimes(...CONFIG.spawn.times);
   spawner.SetDensityInRange(CONFIG.spawn.density[0] * WORLD_SCALE, CONFIG.spawn.density[1]);
   spawner.SetMinimumSpacing(CONFIG.spawn.spacing * WORLD_SCALE);

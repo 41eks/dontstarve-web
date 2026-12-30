@@ -1,6 +1,6 @@
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
@@ -43,7 +43,6 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
-import { TheSim } from './TheSim';
 
 /** prefabs/slurtle.lua: the slurtle and the snurtle, makeslurtle and makesnurtle over commonfn. */
 export const SLURTLE_ID = SLURTLE_CONFIG.prefab;
@@ -59,8 +58,6 @@ export type SlurtleWorld = Pick<
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
   spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-  /** Where each slurtleslime lies, for periodicspawner's density test. */
-  getSlimePositions(): Iterable<ReadonlyVector3>;
 };
 
 // Lua 17-22
@@ -352,8 +349,8 @@ function commonfn(
       return { spawned: true };
     },
     () => Math.random(),
-    world.getSlimePositions,
   );
+  periodicspawner.prefab = CONFIG.periodicspawner.prefab;
   periodicspawner.SetRandomTimes(CONFIG.periodicspawner.basetime, CONFIG.periodicspawner.randtime);
   periodicspawner.SetDensityInRange(dstUnitsToWorld(CONFIG.periodicspawner.range), CONFIG.periodicspawner.density);
   periodicspawner.SetMinimumSpacing(dstUnitsToWorld(CONFIG.periodicspawner.spacing));
@@ -365,13 +362,7 @@ function commonfn(
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 171-175. explosiverange stays in Lua units, which the component converts.
-  const explosive = addComponent(
-    inst,
-    'explosive',
-    Explosive,
-    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], ['INLIMBO', 'notarget']),
-    WORLD_SCALE,
-  );
+  const explosive = addComponent(inst, 'explosive', Explosive);
   explosive.explosiverange = CONFIG.explosive.range;
   explosive.lightonexplode = CONFIG.explosive.lightonexplode;
   explosive.SetOnExplodeFn(() => OnExplodeFn(inst));
