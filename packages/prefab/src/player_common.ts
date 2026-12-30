@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { CameraShakeMode } from './followcamera';
 import type { ReadonlyVector3 } from './transform';
@@ -604,7 +605,10 @@ function OnGotNewAttunement(inst: PlayerInstance, data: { readonly proxy: Attuna
     !inst._isrezattuned &&
     (data.proxy.IsAttunableType('remoteresurrector') || data.proxy.IsAttunableType('gravestoneresurrector'))
   ) {
-    inst.worldServices?.fx?.attach?.('attune_out_fx', { parent: inst });
+    const fx = SpawnPrefab('attune_out_fx');
+    if (fx) {
+      fx.entityParent = inst;
+    }
     inst._isrezattuned = true;
   }
 }
@@ -622,8 +626,10 @@ function OnAttunementLost(inst: PlayerInstance, data: { readonly proxy: Attunabl
     // remoterezsource flag means we're currently performing remote resurrection, so we will lose attunement in the
     // process, but we don't really want an fx!
     if (!inst.remoterezsource) {
-      const fx = inst.hasTag('playerghost') ? 'attune_ghost_in_fx' : 'attune_in_fx';
-      inst.worldServices?.fx?.attach?.(fx, { parent: inst });
+      const fx = SpawnPrefab(inst.hasTag('playerghost') ? 'attune_ghost_in_fx' : 'attune_in_fx');
+      if (fx) {
+        fx.entityParent = inst;
+      }
     }
     inst._isrezattuned = false;
   }

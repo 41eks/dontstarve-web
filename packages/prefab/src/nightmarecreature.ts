@@ -104,8 +104,6 @@ export interface NightmareCreatureWorld {
   spawnLoot: LootSpawn;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
-  /** SpawnPrefab of planarentity.lua's effects. */
-  fx?: PrefabWorldContext['fx'];
 }
 
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
@@ -344,7 +342,7 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx, riftspawner: world.riftspawner });
+  inst.BindWorld({ riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.

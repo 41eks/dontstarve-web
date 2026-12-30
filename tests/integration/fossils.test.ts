@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -49,10 +50,10 @@ async function setup() {
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const collapse = vi.fn();
+  mockWorldFx({ collapse });
   registerFossilStalkers(
     { prefabs: world.prefabs, registry },
     {
-      worldFx: { collapse },
       groundItems: {
         spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),
       },

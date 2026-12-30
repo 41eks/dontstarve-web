@@ -42,6 +42,7 @@ import { DefaultBurntStructureFn, MakeHauntable, MakeSmallObstaclePhysics, WORLD
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PUNCHINGBAG_ID = 'punchingbag' as const;
 const CONFIG = PUNCHINGBAG_CONFIG;
@@ -174,7 +175,7 @@ export const on_finished_hammering: OnFinishedHammeringFn = inst => {
   // Lua 92
   inst.components.lootdropper.DropLoot(position);
   // Lua 94-96: SpawnPrefab("collapse_big") at the position, SetMaterial("wood").
-  inst.worldServices?.fx?.collapse?.('big', position, CONFIG.collapseFx.material);
+  SpawnPrefab('collapse_big', position)?.SetMaterial(CONFIG.collapseFx.material);
   // Lua 98
   inst.remove();
 };

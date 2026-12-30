@@ -137,7 +137,7 @@ function onhammered(inst: PrefabInstance): void {
     return;
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 

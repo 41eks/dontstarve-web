@@ -55,7 +55,6 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -118,7 +117,6 @@ export interface FarmPlantSaveState {
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
   farming_manager?: FarmingManager;
-  fx?: WorldFx;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
   /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
@@ -278,7 +276,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
   // Lua 74-79
   const stage_data = GetStageData(inst);
   if (stage_data !== undefined) {
-    inst.world.fx?.spawn(stage_data.dig_fx, inst.getPosition());
+    SpawnPrefab(stage_data.dig_fx, inst.getPosition());
   }
   // Lua 81
   inst.remove();
@@ -312,7 +310,7 @@ const onextinguish: Lua.onextinguish = inst => {
 // Lua 108-113
 const on_happiness_changed: Lua.on_happiness_changed = (inst, stressed) => {
   inst.DoTaskInTime(0.5 + Math.random() * 0.5, () => {
-    inst.world.fx?.spawn(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
+    SpawnPrefab(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
   });
 };
 
@@ -1006,7 +1004,6 @@ const MakePlant =
     inst.world = world;
     inst.BindWorld({
       farming_manager: world.farming_manager,
-      fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
     });

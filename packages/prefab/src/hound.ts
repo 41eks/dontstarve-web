@@ -59,6 +59,7 @@ import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
@@ -131,7 +132,6 @@ export type HoundSaveData = EntityPersistData;
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
 export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
   Required<Pick<PrefabWorldContext, 'player' | 'spawnGroundItem'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -211,7 +211,6 @@ export class HoundInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brains read it. */
   world!: BrainWorld;
-  fx!: HoundWorld['fx'];
   erosion!: ErodeAway;
   /** TheWorld.state.isday. */
   isday?: ReadonlySignal<boolean>;
@@ -554,12 +553,10 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 /** What a hound's and a warglet's fn bind of the world. */
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
     hounded: world.hounded,
   });
-  inst.fx = world.fx;
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
   inst.world = CreateBrainWorld({
     isPassableAtPoint: (p, allowWater) =>
@@ -937,7 +934,7 @@ const OnMoonPetrify: Lua.OnMoonPetrify = luaFunction('OnMoonPetrify', (inst: Hou
 // Lua 722-727
 const OnMoonTransformed: Lua.OnMoonTransformed = luaFunction('OnMoonTransformed', (inst: HoundInstance, data): void => {
   if (data.old.prefab !== 'hound') {
-    inst.fx.spawn('small_puff', inst.getPosition());
+    SpawnPrefab('small_puff', inst.getPosition());
   }
   inst.sg.goToState('taunt');
 });

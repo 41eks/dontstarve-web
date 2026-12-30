@@ -83,8 +83,6 @@ export interface LightFlierServices {
   dropLoot(prefab: string, count: number, position: Vector3): void;
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
   getHomes(): Iterable<LightFlierFlowerInstance>;
-  /** SpawnPrefab("shatter") for MakeSmallFreezableCharacter's shatter fx. */
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
 }
 type Leader = FormationLeader<LightFlierPlayer, LightFlier>;
 
@@ -446,16 +444,12 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   }
   inst.habitat = habitat;
   habitat.flies.add(inst);
-  const services = habitat.services;
   inst.bornAt = GetTime() - (inst.lightflier?.age ?? 0);
   inst.world = CreateBrainWorld();
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
   inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices) {
-    inst.BindWorld({ fx: services.fx });
-  }
   inst.SetStateGraph(inst => new LightFlierStateGraph(inst));
   inst.SetBrain(fly => new LightFlierBrain(fly, WORLD_SCALE));
   inst.targetSearchEnabled = true;

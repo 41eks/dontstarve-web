@@ -17,6 +17,7 @@ import { PrefabInstance, type EntityTask, type PrefabComponents } from './prefab
 import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const DRAGONFLY_FURNACE_ID = 'dragonflyfurnace' as const;
 export type DragonflyFurnaceId = typeof DRAGONFLY_FURNACE_ID;
@@ -111,7 +112,7 @@ function getstatus(): string {
 
 function onworkfinished(inst: DragonflyFurnaceInstance): void {
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('big', inst.position, 'metal');
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial('metal');
   inst.remove();
 }
 

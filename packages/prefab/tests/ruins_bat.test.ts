@@ -215,7 +215,7 @@ function wield(uses: number, { ground = true, at = [0, 0, 0] as Triple } = {}) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     physics: new PhysicsWorld(),
   });
-  prefabs.register(shadowtentaclePrefabs({}));
+  prefabs.register(shadowtentaclePrefabs());
   worldMap({ IsPassableAtPoint: () => ground });
   bat.BindWorld({});
   const track = (name: string, [x, y, z]: Triple) => {

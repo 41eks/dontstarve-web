@@ -982,9 +982,7 @@ export function createStateDrafter(
           symbolOverride(node.expression, self) ??
           draftTableInsert(node.expression, self, syntax) ??
           draftTableRemove(node.expression, self, syntax, false) ??
-          (inWorldUnits(node.expression.arguments)
-            ? draftSpawnAt(node.expression, self, syntax, luaRoot)
-            : undefined) ??
+          (inWorldUnits(node.expression.arguments) ? draftSpawnAt(node.expression, self, syntax) : undefined) ??
           publicFunctionCall(node.expression, self);
         break;
       default:

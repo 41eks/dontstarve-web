@@ -68,7 +68,6 @@ const { tuning: TUNING } = CONFIG;
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
 export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, which takes the ocean for passable when water is allowed. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
     /** Map:IsOceanAtPoint. */
@@ -220,7 +219,7 @@ const TrySpawnHoney: Lua.TrySpawnHoney = luaFunction(
       const scale = min_scale + inst.random() * (max_scale - min_scale);
       fx.SetVariation(fx, variation, scale, duration + inst.random() * 0.5);
     } else {
-      inst.beeWorld.fx.spawn(inst.random() < 0.5 ? 'ocean_splash_ripple1' : 'ocean_splash_ripple2', position);
+      SpawnPrefab(inst.random() < 0.5 ? 'ocean_splash_ripple1' : 'ocean_splash_ripple2', position);
     }
   },
 );
@@ -498,7 +497,6 @@ function fn(
   const inst = new BeeQueenInstance(BEEQUEEN_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });

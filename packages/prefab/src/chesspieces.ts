@@ -16,7 +16,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHeavyObstaclePhysics } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CHESSPIECE_MALBATROSS_MARBLE_ID = 'chesspiece_malbatross_marble' as const;
 /** chesspieces.lua SetPrefabName: a saved sculpture's source group has no material suffix; data.materialid selects it. */
@@ -34,7 +34,6 @@ export interface SubmersibleSaveState {
   force_no_repositioning: boolean;
 }
 export interface ChesspieceWorld {
-  fx?: WorldContext['fx'];
   /** lootdropper:SpawnLootPrefab when the piece is hammered; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -74,7 +73,6 @@ export class ChesspieceInstance extends PrefabInstance {
     addComponent(this, 'heavyobstaclephysics', HeavyObstaclePhysics);
     addComponent(this, 'submersible', Submersible);
     addComponent(this, 'symbolswapdata', SymbolSwapData).SetData('swap_chesspiece_malbatross_marble', 'swap_body');
-    this.BindWorld({ fx: world.fx });
   }
 
   /** onsave: materialid. workable.savestate is false, so the hammer work is not saved. */
@@ -90,7 +88,7 @@ export class ChesspieceInstance extends PrefabInstance {
   /** onworkfinished without the creature branch: DropLoot, collapse_small with the stone material, Remove. */
   private onworkfinished(): void {
     this.components.lootdropper.DropLoot();
-    this.worldServices?.fx?.collapse?.('small', this.position, 'stone');
+    SpawnPrefab('collapse_small', this.position)?.SetMaterial('stone');
     this.remove();
   }
 }

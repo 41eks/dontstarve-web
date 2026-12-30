@@ -16,6 +16,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FIRE_PIT_ID = 'firepit' as const;
 export type FirePitId = typeof FIRE_PIT_ID;
@@ -217,7 +218,7 @@ function onworked(inst: PrefabInstance): void {
 function onhammered(inst: PrefabInstance): void {
   inst.components.lootdropper!.DropLoot();
   inst.components.lootdropper!.SpawnLootPrefab('ash');
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'stone');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('stone');
   inst.remove();
 }
 

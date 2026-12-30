@@ -1,6 +1,7 @@
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { ItemEntity } from '../../inventory/src/entity';
 import { getRecipe } from './recipes';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** Lua's `success, reason`: `{ ok: false, reason }` is `false, reason`. */
 export type CanDismantleResult = boolean | { readonly ok: false; readonly reason: string };
@@ -51,7 +52,7 @@ export class PocketWatch_Dismantler<Inst extends object = object> {
     const { lootdropper } = target.components;
     const loot = recipe && lootdropper ? lootdropper.GetFullRecipeLoot(recipe) : [];
     // Lua 29
-    doer.worldServices?.fx?.spawn('brokentool', pt);
+    SpawnPrefab('brokentool', pt);
     // Lua 31-32
     for (const prefab of loot) {
       // conventions-allow prefab-id-branch: pocketwatch_dismantler.lua compares the same prefab.

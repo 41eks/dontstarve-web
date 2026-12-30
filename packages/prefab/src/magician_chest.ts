@@ -23,6 +23,7 @@ import {
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MAGICIAN_CHEST_ID = CONFIG.prefab;
 const CLIPS = CONFIG.clips;
@@ -70,7 +71,7 @@ const OnHammered: Lua.OnHammered = inst => {
     burnable.Extinguish();
   }
   inst.components.lootdropper?.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 

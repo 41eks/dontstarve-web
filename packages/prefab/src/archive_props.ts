@@ -13,7 +13,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
-import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -62,8 +61,6 @@ export interface ArchivePropsWorld {
   cameraFacing?: ReadonlySignal<number>;
   /** lootdropper:SpawnLootPrefab when a statue is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
-  /** SpawnAt("collapse_small") and SetMaterial when a statue is mined out. */
-  fx: Pick<WorldFx, 'collapse'>;
 }
 
 const archive = (name: string, bank: string, hiddenSymbols?: string[]) => ({
@@ -113,7 +110,7 @@ export class ArchiveMoonStatueInstance extends PrefabInstance {
     workable.SetOnFinishCallback(() => {
       // OnWorkFinished: DropLoot at the statue, collapse_small with the rock material, then Remove.
       this.components.lootdropper.DropLoot(this.position);
-      world.fx.collapse('small', this.position, 'rock');
+      SpawnPrefab('collapse_small', this.position)?.SetMaterial('rock');
       this.remove();
     });
     const lootdropper = addComponent(this, 'lootdropper', LootDropper, (prefab, position) =>

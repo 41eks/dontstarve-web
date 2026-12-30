@@ -43,6 +43,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/slurtle.lua: the slurtle and the snurtle, makeslurtle and makesnurtle over commonfn. */
 export const SLURTLE_ID = SLURTLE_CONFIG.prefab;
@@ -50,10 +51,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<
-  PrefabWorldContext,
-  'physics' | 'pathfinder' | 'player' | 'restoreItem' | 'fx' | 'fire'
-> & {
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem' | 'fire'> & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -202,7 +200,7 @@ const OnExtinguishFn: Lua.OnExtinguishFn = luaFunction('OnExtinguishFn', (inst: 
 // Lua 76-79
 const OnExplodeFn: Lua.OnExplodeFn = luaFunction('OnExplodeFn', (inst: SlurtleInstance): void => {
   inst.SoundEmitter.KillSound('rattle');
-  inst.worldServices?.fx?.spawn('explode_small_slurtle', inst.getPosition());
+  SpawnPrefab('explode_small_slurtle', inst.getPosition());
 });
 
 // Lua 81-94
@@ -287,7 +285,6 @@ function commonfn(
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
     player: world.player,
-    fx: world.fx,
     fire: world.fire,
   });
   inst.spawnItem = world.spawnItem;

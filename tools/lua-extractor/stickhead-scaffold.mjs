@@ -952,7 +952,6 @@ export function scaffoldFunctionBody(
     bindingOf: conditionBinding,
     read,
     hole,
-    ownWorld,
     entities: () => [...names.values()].filter(binding => !binding.absent),
     luaRoot,
   });

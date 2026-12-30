@@ -34,6 +34,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/beeguard.lua, as the bee queen commands it. Not ported: the friendly bees of book_bees, which nothing here
@@ -319,7 +320,7 @@ function dress(
     inst.SoundEmitter.KillSound('buzz');
     inst.SoundEmitter.PlaySound(inst.sounds.buzz, 'buzz');
   }
-  inst.beeWorld.fx.spawn(poof, inst.getPosition());
+  SpawnPrefab(poof, inst.getPosition());
 }
 
 // Lua 393-425
@@ -393,7 +394,6 @@ function fn(
   const inst = new BeeGuardInstance(BEEGUARD_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });

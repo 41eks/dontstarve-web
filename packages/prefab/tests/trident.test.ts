@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { createBufferedAction } from '../../stategraphs/src/actionfns';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -19,9 +20,9 @@ function setup(remainingUses: number, ocean: (point: THREE.Vector3) => boolean) 
     {},
   );
   const entity = inventory.getEntity(slot)!;
+  mockWorldFx({ spawn: (_prefab, point) => spawnWaterspout(point) });
   entity.BindWorld({
     map: prefabWorldMap({ isOceanAtPoint: ocean }),
-    fx: { spawn: (_prefab, point) => spawnWaterspout(point) },
   });
   return { inventory, slot, entity, spellcaster: entity.components.spellcaster!, spawnWaterspout };
 }

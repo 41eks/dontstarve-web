@@ -16,6 +16,7 @@ import type { SketchInstance } from './sketch';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import type { EntityPersistData } from './saveRecord';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SCULPTING_TABLE_ID = 'sculptingtable' as const;
 export type SculptingTableId = typeof SCULPTING_TABLE_ID;
@@ -80,7 +81,7 @@ function onhammered(inst: SculptingTableInstance): void {
   for (const k of inst.components.craftingstation.GetItems()) {
     inst.components.lootdropper!.SpawnLootPrefab(k);
   }
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 

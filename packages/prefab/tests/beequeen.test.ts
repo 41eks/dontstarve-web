@@ -30,7 +30,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 /** AllPlayers of a replay with several players; the ported world has one. */
 const players: PrefabInstance[] = [];
@@ -50,6 +50,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const shakeCamera = vi.fn();
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
@@ -63,7 +64,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     beeQueenPrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,

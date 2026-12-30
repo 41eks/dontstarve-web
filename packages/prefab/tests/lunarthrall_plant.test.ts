@@ -71,7 +71,6 @@ async function setup() {
   });
   prefabs.register(
     lunarThrallPlantPrefabs({
-      fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
       fire: { spawn: vi.fn() } as never,
       spawnGroundItem: vi.fn(),
     }),

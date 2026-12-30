@@ -46,7 +46,6 @@ import {
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
-import type { WorldFx } from './world_fx';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -80,7 +79,6 @@ export interface SpiderdenWorld {
   groundCreep?: GroundCreep;
   spawnGroundItem?: SpawnGroundItem;
   fire?: FireFxHost;
-  fx?: WorldFx;
   /** ThePlayer, for IsNearPlayer. */
   player?: PrefabWorldContext['player'];
   isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
@@ -849,7 +847,6 @@ const MakeSpiderDenFn =
     const inst = new SpiderdenInstance(SPIDERDEN_ID, new SpriteState({ name: CONFIG.idleAnimation, billboard: true }));
     inst.den = world;
     inst.BindWorld({
-      fx: world.fx,
       fire: world.fire,
       player: world.player,
       spawnGroundItem: world.spawnGroundItem,

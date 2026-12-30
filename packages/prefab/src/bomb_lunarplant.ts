@@ -26,6 +26,7 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { AddHandEquippable } from './handEquippable';
 import { createArchiveEntity, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeHauntableLaunch } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { BOMB_LUNARPLANT_CONFIG } from './generated/bomb_lunarplant.schema';
 
@@ -83,13 +84,11 @@ export const OnHit: LuaOnHit = (inst, attacker, _target) => {
     // Lua 32
     explosive.SetAttacker(attacker);
   }
-  // Lua 34
-  const fx = inst.worldServices?.fx;
   explosive.OnBurnt();
   // exploding should have removed me
 
   // Lua 37
-  fx?.spawn(BOMB_LUNARPLANT_EXPLODE_FX_ID, position);
+  SpawnPrefab(BOMB_LUNARPLANT_EXPLODE_FX_ID, position);
 };
 
 /** Lua 40-50 */
@@ -401,7 +400,7 @@ export const fxfn: LuaFxFactory = () => {
   return inst;
 };
 
-/** Lua 283: Prefab("bomb_lunarplant_explode_fx", fxfn, assets), spawned through WorldFx. */
+/** Lua 283: Prefab("bomb_lunarplant_explode_fx", fxfn, assets). */
 export function bombLunarplantExplodeFxPrefab(): PrefabEntityDefinition<PrefabInstance> {
   const { fx } = CONFIG.explosion;
   return {

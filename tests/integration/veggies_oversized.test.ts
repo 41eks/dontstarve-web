@@ -87,7 +87,6 @@ async function setup() {
   world.prefabs.register(
     lordFruitFlyPrefabs({
       player: new Group(),
-      fx: { spawn: () => {}, shatter: () => {}, collapse: () => {} } as never,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),

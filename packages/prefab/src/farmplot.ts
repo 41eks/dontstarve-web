@@ -96,7 +96,7 @@ const onhammered: OnHammeredFn = inst => {
   inst.components.grower?.Reset();
   inst.components.lootdropper.DropLoot();
   // SpawnPrefab("collapse_small") at the plot, fx:SetMaterial("wood").
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapse.material);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapse.material);
   inst.remove();
 };
 

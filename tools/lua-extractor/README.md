@@ -240,7 +240,7 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    An argument with a length unit keeps the hole, since the TS method's unit is unknown.
    `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())` has no receiver to reference, so the
    restricted mode uses the default scaffold's spawn-at draft for that exact statement:
-   `SpawnPrefab(id, x.getPosition())`, or `x.worldServices?.fx?.spawn` for a world FX prefab.
+   `SpawnPrefab(id, x.getPosition())`.
    A call statement of a public function marked `same` in `PUBLIC_FUNCTIONS` drafts as the same call, such as
    `MakeCharacterPhysics(inst, 1, 0.3)`: the lengths that the TS takes in DST units (unit-hints.mjs) stay as they are.
    A function argument (a local function or a function expression) or a DST length at another position keeps the
@@ -515,7 +515,7 @@ Drafts also cover these forms:
 | `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
 | `inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)`, `inst:DoTaskInTime(0, inst.Remove)` | `inst.DoTaskInTime(0, inst => inst.ListenForEvent("ping", onping))`, `inst.DoTaskInTime(0, inst => inst.remove())` (an EntityScript method by reference is a method of the task's inst) |
 | `inst.components.explosive:OnBurnt()`, `inst.SoundEmitter:KillSound("hiss")` | `inst.components.explosive!.OnBurnt()`, `inst.SoundEmitter!.KillSound("hiss")` (the TS fields are optional; compared with nil they keep the plain form) |
-| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `SpawnPrefab(id, inst.getPosition())` |
+| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `SpawnPrefab("explode_small", inst.getPosition())` |
 | `Vector3(x, y, z)`, `Vector3(inst.Transform:GetWorldPosition())`, `inst:GetPosition()` | `new Vector3(x, y, z)`, `inst.getPosition()`, `inst.getPosition()` |
 | `pos - pos0`, `pos0 + d`, `diff * s`, `v / s`, `-v`, `a == b` between Vector3 values | `pos.clone().sub(pos0)`, `pos0.clone().add(d)`, `diff.clone().multiplyScalar(s)`, `v.clone().divideScalar(s)`, `v.clone().negate()`, `a.equals(b)` (a local is a vector when every value assigned to it is; a new vector is not copied again) |
 | `x.AnimState:OverrideSymbol(s, build, src)`, `x.AnimState:OverrideItemSkinSymbol(s, skin, src, inst.GUID, build)` (`--state-drafts`) | `x.AnimState.OverrideSymbol(s, build, src)`, `x.AnimState.OverrideItemSkinSymbol(s, skin, src, String(inst.entityId), build)`: arguments go by their Lua names, also one of unknown type, which the port declares; a nil or another number of arguments keeps the hole |
@@ -627,12 +627,12 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   `TODO<Vector3>(n)`. A `SetPosition` in the same block that only repeats it becomes a comment.
 - The interface of a prefab without a TS class declares the field, `_light?: PrefabInstance`, when the file only ever
   assigns it a spawned prefab or nil and the entity classes have no such member.
-- `worldServices.fx.spawn` returns no entity. An effect of `world_fx.ts` is code when the Lua only places it, as
-  `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
+- An effect of `world_fx.ts` that the Lua only places is one expression, `SpawnPrefab("explode_small", inst.getPosition());`,
+  with the material or the scale it is then given.
 - A spawn with a skin keeps its hole.
 - `SpawnPrefab("x").Transform:SetPosition(x, y, z)` keeps its chain:
   `SpawnPrefab("x", inst.getPosition())?.setPosition(x, y, z);`. The spawner needs the position too,
-  since it registers the entity there. An effect of `world_fx.ts`, whose spawner returns nothing, and
+  since it registers the entity there. An effect of `world_fx.ts` and
   `SetPosition(e.Transform:GetWorldPosition())` are the spawn at that position. Without an entity to
   spawn at, the chain is the draft `SpawnPrefab("x").setPosition(x, y, z)`.
 - `pt:Get()` makes `pt` a `Vector3` where its three values are used: in `SetPosition`, `Teleport` and the methods that take
@@ -1405,11 +1405,11 @@ The list shows up in three places:
 
 ## World effects from fx.lua
 
-`pnpm fx:definitions` (`fx-definitions.mjs`, with `DST_LUA_ROOT` or `--source-root`) writes `packages/prefab/src/generated/fxDefinitions.ts` from DST's `scripts/fx.lua`, the table `prefabs/fx.lua` turns into one-shot effects; `--check` fails when the file is out of date. `world_fx.ts` spreads its `FX_LUA_PREFABS` into `FX_PREFABS`, whose own entries win, so `worldServices.fx.spawn(id, ...)` takes those ids.
+`pnpm fx:definitions` (`fx-definitions.mjs`, with `DST_LUA_ROOT` or `--source-root`) writes `packages/prefab/src/generated/fxDefinitions.ts` from DST's `scripts/fx.lua`, the table `prefabs/fx.lua` turns into one-shot effects; `--check` fails when the file is out of date. `world_fx.ts` spreads its `FX_LUA_PREFABS` into `FX_PREFABS`, whose own entries win, so `SpawnPrefab(id, ...)` takes those ids.
 
-An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate` copies a parent's rotation and `fx.spawn` gives no parent. `bloom` has no renderer: those entries are generated and listed. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. A rotation passed to `fx.spawn` turns a faced entry's view with `setFacingRotation`.
+An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate`, which copies a parent's rotation, is not applied. `bloom` has no renderer: those entries are generated and listed. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. `TurnFx(fx, rotation)` turns a faced entry's view.
 
-A scaffold spawns such an effect through `worldServices.fx`: `fx.spawn(id, position[, scale])` when the Lua places it, `fx.collapse(size, position, material)` for `collapse_small`/`collapse_big`, and `fx.attach(id, { parent, follow, scale })` when it ties it to entities instead, with `fx.entity:SetParent(p.entity)` (or the chained `SpawnPrefab(id).entity:SetParent(p.entity)`) and `fx.entity:AddFollower()` with `fx.Follower:FollowSymbol(t.GUID, "symbol", x, y, z)`. The statements the call takes are marked as ported. A symbol, prefab or entity that is not a literal or a known entity leaves the spawn a TODO.
+A scaffold spawns such an effect with the global `SpawnPrefab`. When the Lua only places it, the spawn is one expression with what it is then given: `SpawnPrefab("collapse_small", position)?.SetMaterial("wood")` or `SpawnPrefab(id, position)?.setScale(x, y, z)`, and the statements it takes are marked as ported. Otherwise the effect is a local like any other spawned entity. `SpawnPrefab(id).entity:SetParent(p.entity)` is `SpawnPrefab(id)!.entityParent = p`.
 
 ## SoundEmitter schema
 

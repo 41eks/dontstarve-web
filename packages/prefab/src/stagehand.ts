@@ -38,10 +38,11 @@ import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx'> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder'> & {
   getLightLevel(position: Vector3): number;
   spawnLoot: LootSpawn;
 };
@@ -210,7 +211,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.CanStandUp = CanStandUp;
   inst.ChangePhysics = ChangePhysics;
   inst.getLightLevel = world.getLightLevel;
-  inst.collapseAt = position => world.fx?.collapse?.('small', position, 'pot');
+  inst.collapseAt = position => SpawnPrefab('collapse_small', position)?.SetMaterial('pot');
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, cleanup);
   inst.moon = TheWorld.state.watch(WorldContentKey.Moon, cleanup);
 

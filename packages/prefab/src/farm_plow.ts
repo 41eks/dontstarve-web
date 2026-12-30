@@ -16,7 +16,6 @@ import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { snapToTileCenter, TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const FARM_PLOW_ITEM_ID = 'farm_plow_item';
@@ -76,7 +75,6 @@ export interface FarmWorld {
   spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
   /** lootdropper:SpawnLootPrefab. */
   spawnLoot?(itemId: string, position: THREE.Vector3): void;
-  fx?: WorldContext['fx'];
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   random?: () => number;
 }
@@ -116,13 +114,13 @@ export class FarmDebrisInstance extends PrefabInstance {
 }
 
 const random = (world: FarmWorld) => (world.random ?? Math.random)();
-const dirtPuff = (world: FarmWorld, position: THREE.Vector3) => world.fx?.spawn('dirt_puff', position);
+const dirtPuff = (position: THREE.Vector3) => SpawnPrefab('dirt_puff', position);
 
 // farm_plow.lua
 
 function onhammered(inst: FarmPlowInstance): void {
   const position = inst.position.clone();
-  inst.world.fx?.collapse?.('small', position);
+  SpawnPrefab('collapse_small', position);
   if (inst.deploy_item_save_record) {
     inst.world.spawnSaveRecord(position, structuredClone(inst.deploy_item_save_record));
   }
@@ -138,11 +136,11 @@ function Finished(inst: FarmPlowInstance): void {
   if (inst.deploy_item_save_record !== null) {
     Fold(inst);
     inst.SoundEmitter!.PlaySound('farming/common/farm/plow/collapse');
-    dirtPuff(inst.world, inst.position.clone());
+    dirtPuff(inst.position.clone());
     inst.SoundEmitter!.PlaySound('farming/common/farm/plow/dirt_puff');
     inst.PushEvent('finishplowing');
   } else {
-    inst.world.fx?.collapse?.('small', inst.position.clone());
+    SpawnPrefab('collapse_small', inst.position.clone());
     inst.PushEvent('finishplowing');
     inst.remove();
   }
@@ -188,7 +186,6 @@ function OnTerraform(inst: FarmPlowInstance): void {
     [-1, -1],
   ]) {
     dirtPuff(
-      world,
       new THREE.Vector3(
         center.x + dx * (random(world) + 1) * FARM_SCALE,
         0,
@@ -437,7 +434,7 @@ function soil_fn(): FarmSoilInstance {
 
 function onfinishcallback(inst: FarmDebrisInstance): void {
   const position = inst.position.clone();
-  dirtPuff(inst.world, position);
+  dirtPuff(position);
   inst.remove();
   // FARM_SOIL_DEBRIS_LOOT_CHANCE without the luck formulas, then weighted_random_choice(chance_loot).
   if (random(inst.world) < DEBRIS_LOOT_CHANCE) {

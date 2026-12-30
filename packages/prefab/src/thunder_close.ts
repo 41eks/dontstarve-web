@@ -97,7 +97,7 @@ export function fn(): ThunderCloseInstance {
   return inst;
 }
 
-/** Lua 68: Prefab("thunder_close", fn), spawned through WorldFx. */
+/** Lua 68: Prefab("thunder_close", fn). */
 export function thunderClosePrefab(): PrefabEntityDefinition<PrefabInstance> {
   return { fn: () => fn(), targetable: false, alwaysActive: true };
 }

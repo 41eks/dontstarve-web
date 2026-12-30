@@ -26,6 +26,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BOOKSTATION_ID = 'bookstation' as const;
 export type BookstationId = typeof BOOKSTATION_ID;
@@ -68,7 +69,7 @@ function onhammered(inst: BookstationInstance, worker: Worker): void {
   // Lua 24: local fx = SpawnPrefab("collapse_small")
   // Lua 25: fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
   // Lua 26: fx:SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   // Lua 27: inst:Remove()
   inst.remove();
 }

@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { Update } from '../../prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -35,6 +36,7 @@ function setup(tickingarea?: TileStateQuery) {
   );
   const inventory = createPickupInventory();
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const world = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),

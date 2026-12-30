@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -52,6 +53,7 @@ function setup() {
   function shadow() {
     return getShadowContainer(buildings.prefabs);
   }
+  mockWorldFx({ collapse });
   const buildings = managedBuildings(
     {
       scene: new Scene(),
@@ -60,7 +62,6 @@ function setup() {
       ground: new Group(),
       renderer: { domElement: new EventTarget() },
       tickingarea: (key: ReadonlySignal<number>) => createMemo(() => key.get() === tile && awake.get()),
-      fx: { collapse },
       dropLoot,
       getShadowContainer: shadow,
     } as unknown as WorldContext,

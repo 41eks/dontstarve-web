@@ -591,7 +591,7 @@ const states: StateDefinition<Inst, Name>[] = [
     events: [
       EventHandler('animover', inst => {
         // SpawnPrefab("spider_mutate_fx") at Transform:GetWorldPosition().
-        inst.itemWorld.fx?.spawn('spider_mutate_fx', inst.position);
+        SpawnPrefab('spider_mutate_fx', inst.position);
 
         inst.DoTaskInTime(0.25, () => {
           inst.components.inventory.DropEverything();

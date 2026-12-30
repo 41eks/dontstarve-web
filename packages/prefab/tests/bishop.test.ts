@@ -1,4 +1,5 @@
 import { mockAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplay, PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
 import { SpriteState } from '@dontstarve-web/display';
@@ -58,6 +59,7 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new PhysicsWorld();
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const spawnLoot = vi.fn(() => undefined);
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
@@ -68,7 +70,6 @@ async function setup() {
   });
   prefabs.register(
     bishopPrefabs({
-      fx: fx as never,
       physics,
       player: playerDisplay.model,
       isWalkable: () => true,

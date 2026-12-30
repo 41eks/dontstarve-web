@@ -24,7 +24,6 @@ import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
 import { FireFxHost } from '@dontstarve-web/prefab/treeFire';
-import { worldFxSpawner } from '@dontstarve-web/prefab/world_fx';
 import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
@@ -149,7 +148,6 @@ export async function startScene(
   const target = { prefabs, registry };
   const groundItems = createGroundItems(inventory);
   // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
-  const worldFx = worldFxSpawner(prefabs);
   const prefabDisposers: (() => void)[] = [];
   const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
   let ropeBridges: ReturnType<typeof registerRopeBridges> | undefined;
@@ -215,7 +213,7 @@ export async function startScene(
     });
     prefabDisposers.push(
       TheWorld.ListenForEvent('ms_sendlightningstrike', position => {
-        SendLightningStrike({ root: scene, fx: worldFx }, position);
+        SendLightningStrike(position);
       }),
       TheWorld.ListenForEvent('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
       // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
@@ -260,7 +258,6 @@ export async function startScene(
       world,
       worldState,
       inventory,
-      worldFx,
       prefabFire,
       itemSprites,
       prefabBaseUrl: PREFAB_BASE_URL,
@@ -305,8 +302,6 @@ export async function startScene(
       TheFocalPoint,
       shard: shardLink,
       spawnItem: state => inventory.entities.create(state),
-      // What the player's states and callbacks SpawnPrefab at it or parented to it.
-      fx: worldFx,
     });
     // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
@@ -518,7 +513,6 @@ export async function startScene(
     registry,
     prefabs,
     groundItems,
-    worldFx,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
     moon: { SetMoonPhase: worldState.SetMoonPhase },

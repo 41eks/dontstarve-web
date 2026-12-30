@@ -46,7 +46,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import type { FootstepWorld } from './worldtiledefs';
-import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -86,8 +86,6 @@ export interface BeefaloWorld extends FootstepWorld {
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
-  /** SpawnPrefab of an fx.lua effect, for the despawn of a bonded beefalo. */
-  fx?: PrefabWorldContext['fx'];
 }
 
 /** The record saves from before the components saved themselves kept under `components.beefalo`; it loads once and is not written. */
@@ -290,7 +288,7 @@ const TWEEN_TIME = 13 * FRAMES;
 /** Lua 906-911 */
 function OnDespawnRequest(inst: BeefaloInstance): void {
   // Lua 907-908
-  inst.worldServices?.fx?.spawn('spawn_fx_medium', inst.position.clone());
+  SpawnPrefab('spawn_fx_medium', inst.position.clone());
   // Lua 909
   inst._marked_for_despawn = true;
   // Lua 910
@@ -369,7 +367,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.AddDynamicShadow().SetSize(6, 2);
   inst.sounds = sounds;
   inst.BindWorld({
-    fx: world.fx,
     groundCreep: world.groundCreep,
   });
   for (const tag of CONFIG.tags) {

@@ -31,6 +31,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** What tent() and siestahut() give common_fn, and what they set after it. */
 const CONFIGS = { tent: TENT_CONFIG, siestahut: SIESTAHUT_CONFIG } as const;
@@ -110,7 +111,7 @@ const onhammered: Lua.onhammered = inst => {
   // Lua 44
   inst.components.lootdropper!.DropLoot();
   // Lua 45-47: SpawnPrefab("collapse_big") at its position, SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('big', inst.position, inst.config.collapse.material);
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial(inst.config.collapse.material);
   // Lua 48
   inst.remove();
 };

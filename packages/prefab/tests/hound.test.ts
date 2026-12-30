@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -79,6 +80,7 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   // src/scenePrefabs/services.ts prefabLootSpawner, over the hounds' own prefabs.
   const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) =>
     prefabs.has(prefab) ? (prefabs.spawn(prefab, at) as never) : undefined,
@@ -100,7 +102,6 @@ async function setup() {
     GetTile: () => WORLD_TILES.IMPASSABLE,
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
-    fx: fx as never,
     physics,
     player: playerDisplay.model,
     isWalkable: point => !ocean(point),

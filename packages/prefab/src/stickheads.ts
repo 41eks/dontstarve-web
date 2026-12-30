@@ -27,6 +27,7 @@ import type { ReadonlyVector3 } from './transform';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PIG_HEAD_ID = 'pighead' as const;
 export type PigHeadId = typeof PIG_HEAD_ID;
@@ -63,7 +64,7 @@ const OnFinish: OnFinishCallback = inst => {
   if (burnable?.IsBurning()) {
     burnable.Extinguish();
   }
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   if (inst.fullMoon?.value) {
     lootdropper.SpawnLootPrefab('nightmarefuel');
   }

@@ -74,7 +74,6 @@ const { tuning: TUNING } = CONFIG;
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
     /** Map:IsSurroundedByWater, with the radius in DST units. */
@@ -131,7 +130,6 @@ export class DragonflyInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  fx!: DragonflyWorld['fx'];
   shakeCamera?: DragonflyWorld['shakeCamera'];
   isSurroundedByWater!: DragonflyWorld['isSurroundedByWater'];
   erosion!: ErodeAway;
@@ -584,12 +582,10 @@ function fn(
   const inst = new DragonflyInstance(DRAGONFLY_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
-  inst.fx = world.fx;
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;
   inst.SpawnVomitFx = (at, rotation) => {
@@ -627,12 +623,7 @@ function fn(
   const combat = addComponent(inst, 'combat', Combat);
   const damagetracker = addComponent(inst, 'damagetracker', DamageTracker<DragonflyInstance>);
   addComponent(inst, 'explosiveresist', ExplosiveResist);
-  const groundpounder = addComponent(
-    inst,
-    'groundpounder',
-    GroundPounder<import('./world_fx').WorldFxPrefab>,
-    world.fx,
-  );
+  const groundpounder = addComponent(inst, 'groundpounder', GroundPounder<import('./world_fx').WorldFxPrefab>);
   addComponent(inst, 'grouptargeter', GroupTargeter<PrefabInstance>, () => inst.random());
   const health = addComponent(inst, 'health', Health, undefined);
   const healthtrigger = addComponent(inst, 'healthtrigger', HealthTrigger<DragonflyInstance>);

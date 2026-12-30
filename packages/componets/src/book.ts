@@ -1,3 +1,5 @@
+import type { Vector3 } from 'three';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { LuaFn } from './luaFn';
 /** Lua `success, reason` from a book callback or the READ action. */
 export type BookResult = readonly [success: boolean, reason?: string];
@@ -7,15 +9,11 @@ export interface BookInst {
 }
 
 export interface BookReaderInst {
+  getPosition(): Vector3;
   readonly components: {
     sanity?: { DoDelta(delta: number): void };
     reader?: { GetSanityPenaltyMultiplier(): number };
   };
-}
-
-/** The reader-side services components/book.lua reaches through SpawnPrefab. */
-export interface BookFxWorld<Reader> {
-  spawnFx?(prefab: string, reader: Reader): void;
 }
 
 /** Book callbacks receive the world services the Lua callbacks reach through globals. */
@@ -31,9 +29,7 @@ export interface BookComponent {
 }
 
 /** components/book.lua: callbacks, finiteuses consumption and the reader's sanity penalty. */
-export class Book<Inst extends BookInst, Reader extends BookReaderInst, World extends BookFxWorld<Reader>>
-  implements BookComponent
-{
+export class Book<Inst extends BookInst, Reader extends BookReaderInst, World> implements BookComponent {
   private readonly inst: Inst;
   private onread?: BookFn<Inst, Reader, World>;
   private readSanity?: number;
@@ -80,7 +76,7 @@ export class Book<Inst extends BookInst, Reader extends BookReaderInst, World ex
     const result = this.Interact(this.onread, reader, world);
     if (result[0] && reader.components.sanity) {
       if (this.fx !== undefined) {
-        world.spawnFx?.(this.fx, reader);
+        SpawnPrefab(this.fx, reader.getPosition());
       }
       this.DoReadPenalties(reader);
     }

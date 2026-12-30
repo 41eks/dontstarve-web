@@ -8,6 +8,7 @@ import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ICE_BOX_ID = 'icebox' as const;
 export type IceBoxId = typeof ICE_BOX_ID;
@@ -40,7 +41,7 @@ function onworked(inst: PrefabInstance): void {
 function onhammered(inst: PrefabInstance): void {
   inst.components.lootdropper!.DropLoot();
   inst.components.container?.DropEverything(inst.position);
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'metal');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('metal');
   inst.remove();
 }
 

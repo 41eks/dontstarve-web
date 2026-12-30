@@ -50,7 +50,6 @@ export const GLOMMER_ID = CONFIG.prefab;
 /** TheWorld as glommer.lua, SGglommer.lua and glommerbrain.lua reach it. */
 export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): pathcaps.allowocean lets it cross the ocean. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
   };
@@ -211,7 +210,6 @@ export const fn = luaFunction(
     const inst = new GlommerInstance(GLOMMER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
     inst.setPosition(position.x, 0, position.z);
     inst.BindWorld({
-      fx: world.fx,
       spawnGroundItem: world.spawnGroundItem,
     });
     inst.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
