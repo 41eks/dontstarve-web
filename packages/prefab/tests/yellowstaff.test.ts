@@ -123,7 +123,7 @@ describe('yellowstaff source lighting', () => {
     const { lights, displays, advanceFrames } = setupLights();
     const small = lights.spawn('staff_castinglight_small', new THREE.Vector3());
     small.SetUp([1, 1, 1], 0.75, 0);
-    advanceFrames(11); // No delay: the first OnUpdate is due at once, so _value is 12 of 23.
+    advanceFrames(12); // No delay: the first OnUpdate is on the next tick, so _value is 12 of 23.
     const k = (12 / 23) ** 5;
     expect(small.light.peek()).toMatchObject({
       radius: expect.closeTo((0.3 + 4 * k) * 3),
