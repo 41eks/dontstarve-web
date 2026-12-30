@@ -95,6 +95,7 @@ import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_s
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
+import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
 import { SPIDER_WATER_CONFIG } from '../packages/prefab/src/generated/spider_water.schema';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
@@ -3987,6 +3988,8 @@ const WORLD_PREFAB_DEFINITIONS = {
   spellbookcooldowns: describePrefabs(spellbookcooldownRegistration.families.spellbookcooldowns, empty),
   flamethrowerFx: describePrefabs(flamethrowerFxRegistration.families.flamethrowerFx, empty),
   wargMutatedFx: describePrefabs(wargMutatedFxRegistration.families.wargMutatedFx, empty),
+  // bramblefx.lua: inst.persists = false.
+  brambleFx: describePrefabs(brambleFxRegistration.families.brambleFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.
   ruinsNightmareHornAttacks: describePrefabs(
     ruinsNightmareHornAttackRegistration.families.ruinsNightmareHornAttacks,

@@ -17,6 +17,7 @@ import { froglegsPrefabs } from './froglegs';
 import { preparedFoodPrefabs } from './preparedfoods';
 import { fumaroleToolPrefabs } from './fumaroletools';
 import { goatmilkPrefabs } from './goatmilk';
+import { ARMOR_BRAMBLE_ID } from './armor_bramble';
 import { hambatPrefabs } from './hambat';
 import { honeyPrefabs } from './honey';
 import { meatPrefabs } from './meats';
@@ -286,6 +287,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'backpack',
       KRAMPUS_SACK_ID,
       'armorsnurtleshell',
+      ARMOR_BRAMBLE_ID,
       'amulet',
       'fireflies',
       'lightflier',

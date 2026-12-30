@@ -374,6 +374,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `fossil_piece` | `c_spawn("fossil_piece")` 在脚点生成一种随机碎片 | `c_give("fossil_piece", count)`，默认 1、每堆最多 40 | `prefabs/fossil_piece.lua:77`；地上和入栏后的 `fossiltype` 均写入 `c_save()` |
 | `krampus_sack` | 可生成；项目支持 `c_spawn("krampus_sack")` | 源 `cangoincontainer = false`，是身体装备；项目支持 `c_give("krampus_sack", count)` | `prefabs/krampus_sack.lua:68`、`containers.lua:1061`。容器由 2 列 × 7 行组成，内含物品按 `container.items` 的一基格号保存，皮肤按 `skinname` 保存 |
 | `amulet` | 可生成；`c_spawn("amulet")` | 可入栏（`c_give("amulet")`），装备于身体槽 | `prefabs/amulet.lua` 的红色护符；地面 `amulets/redamulet`，穿戴 `torso_amulets` 的 `redamulet`（皮肤 `amulet_red_heart` / `occulteye` / `relic` / `rose`）；幽灵作祟后经 `respawnfromghost` 进入 `amulet_rebirth`，护符被消耗 |
+| `armor_bramble` | 可生成；`c_spawn("armor_bramble")` | 可入栏（`c_give("armor_bramble")`），装备于身体槽 | `prefabs/armor_bramble.lua`；地面与穿戴均为 `armor_bramble` build（`swap_body`），受击或格挡后生成 `prefabs/bramblefx.lua` 的 `bramblefx_armor` |
 | `armorsnurtleshell` | 可生成；`c_spawn("armorsnurtleshell")` | 可入栏（`c_give("armorsnurtleshell")`），装备于身体槽 | `prefabs/armor_snurtleshell.lua`；地面与穿戴均为 `armor_slurtleshell` build（`swap_body_tall`），缩壳动画在 `player_slurtle_armor.zip`；穿上后右键物品槽触发 `USEITEM`，播放 `shell_enter` → `shell_idle`，`blocked` 事件播放 `shell_hit` |
 | `bernie_inactive` | 可生成 | 可入栏 | `prefabs/bernie_inactive.lua:272` |
 | `farm_plow_item` | 可生成 | 可入栏 | `prefabs/farm_plow.lua:309` |

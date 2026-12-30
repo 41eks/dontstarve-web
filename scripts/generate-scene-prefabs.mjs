@@ -27,6 +27,7 @@ const steps = [
   family('spellbookcooldown', 'spellbookcooldownRegistration'),
   family('flamethrower_fx', 'flamethrowerFxRegistration'),
   family('warg_mutated_fx', 'wargMutatedFxRegistration'),
+  family('bramblefx', 'brambleFxRegistration'),
   step('creatures', 'registerMolehills', { result: 'moleWorld' }),
   step('creatures', 'registerLightFlierFlowers', { args: 'target, services, retain', result: 'lightflierWorld' }),
   step('creatures', 'createRabbitWorld', { args: 'services', result: 'rabbitWorld' }),

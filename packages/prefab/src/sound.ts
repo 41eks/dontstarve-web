@@ -400,6 +400,14 @@ const sounds = {
     loop: false,
     volume: 0.37975195050239563,
   },
+  'dontstarve/common/together/armor/cactus': {
+    bank: 'sfx',
+    streams: [469, 472, 470, 471],
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'sfx', streams: [465, 468, 466, 467], playMode: 'randomNoRepeat' }],
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/pig/scream': {
     bank: 'sfx',
     streams: [815, 820, 816, 817, 818, 819],
