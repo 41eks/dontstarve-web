@@ -105,12 +105,15 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 
 火把的 `onequip` 点燃并在持有者的 `swap_object` 上生成 torchfire 与 `AttachLightTo(owner)` 的光源，`onunequip` 移除它们并熄灭；被外部熄灭时，持有中的火把保留 `inst.fires`，与源码一致。`OnPutInInventory` 恢复闲置状态并停止火焰，保留 fuel；`OnExtinguish` 只处理未持有且未耗尽的地面火把并按源弹起（`inventoryphysics.Launch`）；`IgniteTossed` 在实例自己的 `swap_torch` 上生成 torchfire 与光源。`torchPrefabs()` 只负责地面 prefab 的存读档：`OnSave` 只在未处于 limbo 且燃烧时写 `torch.lit`，读档时按源 `OnLoad` 播放 `land` 并 `IgniteTossed`。声音通过共享 `PlaySound()` / `PreloadSounds()` 播放，地面声音在拾取或移除时释放，玩家拥有的一次性音效允许自然播放结束。地面 lit 状态及 fuel 可保存和恢复，换肤保持状态，恢复不重播点燃声。
 
-烹饪锅 `cookpot` 按 `cookpot.lua` 的 `MakeCookPot` 组装（`anim/cook_pot.zip`，`MakeObstaclePhysics(inst, .5)`，
-小地图图标 `cookpot.png`），默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。`stewer` 经
-`addComponent` 加在容器之后，`startcookfn`／`donecookfn`／`harvestfn` 等回调以 `inst` 为参数，`SetProductSymbol`
-写入 `inst.AnimState`，`cookingpot_rattle` 走实例 `SoundEmitter` 的 `snd`。存档由 `GetPersistData` 写
-`stewer.lua` 的 `OnSave` 形状：`stewer.product`、`done: true` 或 `remainingtime`，以及 `ingredient_prefabs`／`chef_id`；
-收获后的锅只留 `ingredient_prefabs`，读档时忽略。Light、腐坏、`cookingpot_open`／`cookpot` 循环／`cook_pot_craft` 声音未移植。
+烹饪锅 `cookpot` 按 `cookpot.lua` 的 scaffold 实现（`cook_pot.ts`），clip、声音、灯光、物理半径、标签、皮肤和敲击次数取自
+`generated/cookpot.schema.ts`，回调用其中的生成签名。默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。
+烹饪时亮灯并播放 `cooking_loop` 和 `cookingpot_rattle`，完成后 `SetProductSymbol` 按配方的 build、符号和 `potlevel` 显示产物。
+易腐的产物在锅里继续腐坏：初始新鲜度是食材损失的一半，到期后变成 `spoiled_food`；收获时按剩余时间设置新鲜度，厨师本人收获时推送
+`learncookbookrecipe`。敲毁时产物弹出锅外，烧毁时按 `StopCooking("fire")` 生成产物。检查状态、作祟（`HAUNT_TINY`）、积雪和月雹
+（工作量 2）、燃烧与引燃都已接入。存档由 `GetPersistData` 写 `stewer.lua` 的 `OnSave` 形状：`product`、`done`、`product_spoilage`、
+`spoiltime`、`remainingtime`、`ingredient_prefabs`、`chef_id`（没有玩家点火时为 `false`），以及 `lunarhailbuildup`；收获后的锅只留
+`ingredient_prefabs`／`chef_id`，读档时忽略。未移植：`archive_cookpot`、模组食谱（`IsModCookingProduct`）和
+`preparednonfoods.lua` 的 `batnosehat`。
 应用已接入制作放置、`c_spawn("cookpot")` 和存档恢复；支持 8 个皮肤 ID。靠近后点击锅会播放
 `cooking_pre_loop`，面板的动画原点位于 HUD 中心右侧 200 个 UI 单位，随 HUD 比例缩放。面板内有 4 个竖向的
 `PreparedFoodSlot`，每格最多 1 个物品，背景取自 `images/hud2.xml` 的 `preparedfood_slot.tex`。再次点击或走远会关闭

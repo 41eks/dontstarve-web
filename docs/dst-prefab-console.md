@@ -676,6 +676,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
 | `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
+| `cookpot` | 可生成 | 不能入栏 | `prefabs/cookpot.lua`：`c_save()` 保留皮肤、4 格食材、烹饪与腐坏进度、月雹堆积；`archive_cookpot` 未移植 |
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
@@ -1039,3 +1040,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-30 移植 `components/grogginess.lua`：玩家带 `grogginess` 组件（抗性 3），变成幽灵时移除，复活时重新添加；不写入存档。没有新增调试命令或 prefab ID，可用现有物品验证：`c_give("moon_cap", 2)` 连吃两个会昏倒，`moon_cap_cooked` 和 `shroomcake` 清除昏沉，`shroombait` 直接昏倒，`mandrake` 先打哈欠再昏倒。未移植：骑乘分支、薇克巴顿和韦斯的专属参数、威尔逊的哈欠声（项目的 `wilson` 音频包比原版旧，流编号不同）。验证见 `packages/componets/tests/grogginess.test.ts` 和 `tests/integration/grogginess.test.ts`。
 
 2026-12-30 移植 `prefabs/foodbuffs.lua` 的七种食物增益：`buff_attack`、`buff_playerabsorption`、`buff_workeffectiveness`（各 240 秒）、`buff_moistureimmunity`、`buff_electricattack`（各 300 秒）、`buff_sleepresistance`（480 秒）和 `buff_sleepimmunity`（30 秒）。它们是不联网、不显示的增益实体，由 `AddDebuff` 挂到食用者身上，没有 `c_spawn`／`c_give` 形态；剩余时间写在玩家存档的 `debuffable.debuffs.<名字>.components.timer`。可用现有物品验证：`c_give("shroomcake")` 食用后 30 秒内免疫昏沉，480 秒内抗性从 3 升到 13，中途 `c_save()` 再读档会接着计时。其余五种增益的来源（沃利的 `voltgoatjelly`、`frogfishbowl` 和 `spicedfoods.lua` 的调味食物）还不是物品，目前只能由代码添加。同时移植 `electricchargedfx`、`electrichitsparks`、`electrichitsparks_electricimmune` 特效和 `wisecracker` 组件的增益台词。验证见 `tests/integration/foodbuffs.test.ts`。
+
+2026-12-30 按 schema 重写 `cookpot`（烹饪锅）。`prefabs/cookpot.lua` 以 `MakeCookPot("cookpot", …)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("cookpot")`，不能放入物品栏；`c_give("cookpot")` 拒绝。命令语法不变。存档的 `stewer` 新增 `product_spoilage`、`spoiltime`，完成后的 `remainingtime` 是锅内腐坏的剩余时间，另新增 `lunarhailbuildup`；旧存档正在烹饪的易腐产物按全新鲜载入。`skinname` 限八个 `cookpot_*` 皮肤。`Cluster_65` 最新快照 Master 4 条、Caves 1 条，全部导入。同文件的 `archive_cookpot` 未移植。验证见 `packages/prefab/tests/cookPot.test.ts` 和 `cookPotReplay.test.ts`。

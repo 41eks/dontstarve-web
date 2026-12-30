@@ -3148,6 +3148,17 @@ const sounds = {
     volume: 0.25118863582611084,
     spawn: { minSeconds: 0.4, maxSeconds: 0.5, maxSpawned: 2 },
   },
+  'dontstarve/common/cookingpot_open': { bank: 'common', streams: [344], loop: false, volume: 0.25118863582611084 },
+  // Cookingpot_boil_lyr1_LP and Cookingpot_boil_lyr2_LP.
+  'dontstarve/common/cookingpot': {
+    bank: 'common',
+    streams: [302],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 0.5,
+    layers: [{ bank: 'common', streams: [303] }],
+  },
+  'dontstarve/common/cook_pot_craft': { bank: 'sfx', streams: [369], loop: false, volume: 0.5623413324356079 },
   'dontstarve/common/cookingpot_close': { bank: 'common', streams: [343], loop: false, volume: 0.25118863582611084 },
   'dontstarve/common/cookingpot_finish': { bank: 'common', streams: [304], loop: false, volume: 0.3548133969306946 },
   // torch.lua → dontstarve.fev sound definitions 42/44 → file_index + 1.

@@ -485,6 +485,9 @@
   ],
   "archive_cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -2565,11 +2568,17 @@
   ],
   "cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "cookpot_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -5379,16 +5388,22 @@
   ],
   "portablecookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -5400,6 +5415,15 @@
   ],
   "portablefirepit_item_placer": [
    "dontstarve/common/fireAddFuel"
+  ],
+  "portablespicer": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "portabletent": [
    "dontstarve/common/tent_sleep",
@@ -5545,24 +5569,31 @@
    "dontstarve/common/fireAddFuel"
   ],
   "quagmire_grill": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_back": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_park_gate": [
@@ -5583,9 +5614,11 @@
    "dontstarve/creatures/pengull/splash"
   ],
   "quagmire_pot_hanger": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_pot_hanger_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_salting_bowl_fx": [
@@ -7639,6 +7672,15 @@
   ],
   "yellowamuletlight": [
    "dontstarve/wilson/hit_armour"
+  ],
+  "yotb_sewingmachine": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "yotc_seedpacket": [
    "dontstarve/common/together/packaged"

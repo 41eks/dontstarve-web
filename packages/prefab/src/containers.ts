@@ -23,20 +23,7 @@ export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabI
   const definition = buildingContainerDefinition(prefab);
   const createSlot = () =>
     definition.singleItems
-      ? new PreparedFoodSlot((_spec, itemId) => {
-          if (prefab === 'cookpot') {
-            return itemId !== undefined && IsCookingIngredient(itemId);
-          }
-          // params.mushroom_light.itemtestfn and mushroom_light2's: burning up removes the container with its slots.
-          if (prefab === 'mushroom_light' || prefab === 'mushroom_light2') {
-            return itemId !== undefined && isLightBatteryItem(itemId);
-          }
-          // params.ocean_trawler.itemtestfn: item:HasAnyTag("cookable", "oceanfish").
-          if (prefab === 'ocean_trawler') {
-            return itemId !== undefined && (isCookableItem(itemId) || isOceanFishItem(itemId));
-          }
-          return true;
-        })
+      ? new PreparedFoodSlot((_spec, itemId) => singleItemTest(prefab, itemId))
       : new StorageSlot(storageItemTest(prefab));
   const container = addComponent(
     inst,
@@ -46,8 +33,29 @@ export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabI
     record => restoreWorldItem(inst, record),
   );
   container.type = definition.type;
+  const storageTest = storageItemTest(prefab);
+  container.itemtestfn = (_container, item) =>
+    definition.singleItems
+      ? singleItemTest(prefab, item.prefab)
+      : (storageTest?.(undefined as never, item.prefab, item) ?? true);
   container.SetNumSlots(definition.slotCount);
   return container;
+}
+
+/** containers.lua params[prefab].itemtestfn of a building whose slots hold one item each. */
+function singleItemTest(prefab: StorageBuildingId, itemId: string | undefined): boolean {
+  if (prefab === 'cookpot') {
+    return itemId !== undefined && IsCookingIngredient(itemId);
+  }
+  // params.mushroom_light.itemtestfn and mushroom_light2's: burning up removes the container with its slots.
+  if (prefab === 'mushroom_light' || prefab === 'mushroom_light2') {
+    return itemId !== undefined && isLightBatteryItem(itemId);
+  }
+  // params.ocean_trawler.itemtestfn: item:HasAnyTag("cookable", "oceanfish").
+  if (prefab === 'ocean_trawler') {
+    return itemId !== undefined && (isCookableItem(itemId) || isOceanFishItem(itemId));
+  }
+  return true;
 }
 
 /** containers.lua params[prefab].itemtestfn of a building whose slots hold stacks; undefined takes everything. */
