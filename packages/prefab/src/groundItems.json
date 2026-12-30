@@ -10967,6 +10967,54 @@
         "scale": 1.0
       }
     },
+    "voltgoatjelly": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/preparedfoods.lua",
+      "name": "伏特羊肉冻",
+      "icon": "voltgoatjelly.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "cook_pot_food.zip",
+      "buildArchives": [
+        "cook_pot_food.zip"
+      ],
+      "bank": "cook_pot_food",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {
+        "swap_food": {
+          "archive": "cook_pot_food.zip",
+          "symbol": "voltgoatjelly"
+        }
+      },
+      "skinArchives": {},
+      "floater": {
+        "size": "med",
+        "scale": 0.65
+      }
+    },
+    "frogfishbowl": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/preparedfoods.lua",
+      "name": "蓝带鱼排",
+      "icon": "frogfishbowl.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "cook_pot_food.zip",
+      "buildArchives": [
+        "cook_pot_food.zip"
+      ],
+      "bank": "cook_pot_food",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {
+        "swap_food": {
+          "archive": "cook_pot_food.zip",
+          "symbol": "frogfishbowl"
+        }
+      },
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.1
+      }
+    },
     "pocketwatch_heal": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
       "name": "不老表",
@@ -11256,6 +11304,28 @@
           1.3
         ]
       }
+    }
+  },
+  "spices": {
+    "spice_garlic": {
+      "foodName": "蒜香{food}",
+      "icon": "spice_garlic_over.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "spice_sugar": {
+      "foodName": "甜{food}",
+      "icon": "spice_sugar_over.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "spice_chili": {
+      "foodName": "辣{food}",
+      "icon": "spice_chili_over.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "spice_salt": {
+      "foodName": "咸的{food}",
+      "icon": "spice_salt_over.tex",
+      "atlas": "images/inventoryimages3.xml"
     }
   },
   "staticItems": {

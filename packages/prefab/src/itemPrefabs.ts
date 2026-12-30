@@ -13,6 +13,7 @@ import { eggPrefabs } from './egg';
 import { foliagePrefabs } from './foliage';
 import { forgetmelotsItemPrefabs } from './forgetmelots';
 import { froglegsPrefabs } from './froglegs';
+import { preparedFoodPrefabs } from './preparedfoods';
 import { fumaroleToolPrefabs } from './fumaroletools';
 import { goatmilkPrefabs } from './goatmilk';
 import { hambatPrefabs } from './hambat';
@@ -42,7 +43,7 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { foods } from '../../componets/src/preparedfoods';
+import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { BERNIE_ITEM_ID, bernieItemPrefabs } from './bernie';
 import { BURNABLE_ITEM_DEFINITIONS, burnableItemPrefabs } from './burnableItems';
 import { butterflyPrefabs } from './butterfly';
@@ -250,6 +251,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     mushroomPrefabs(world),
     petalsPrefabs(world),
     petalsEvilPrefabs(world),
+    preparedFoodPrefabs(world),
     royalJellyPrefabs(world),
     seedPrefabs(world),
     spoiledfoodPrefabs(world),
@@ -318,7 +320,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'seeds',
       ...VEGGIE_ITEM_IDS,
       ...OVERSIZED_VEGGIE_IDS,
-      ...Object.keys(foods),
+      ...Object.keys(PREPARED_FOODS),
       ...Object.keys(MUSHROOM_PERISH),
       'spoiled_food',
       'farm_hoe',

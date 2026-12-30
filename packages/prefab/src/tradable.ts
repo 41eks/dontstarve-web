@@ -1,6 +1,6 @@
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { foods } from '../../componets/src/preparedfoods';
+import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { Tradable } from '../../componets/src/tradable';
 import { TRINKET_IDS } from './trinkets';
 
@@ -138,7 +138,7 @@ export const TRADABLE_GOLD_VALUES: Readonly<Record<string, number>> = {
   icestaff: 0,
   voidcloth_umbrella: 0,
   // prefabs/preparedfoods.lua adds tradable without setting goldvalue.
-  ...Object.fromEntries(Object.keys(foods).map(id => [id, 0])),
+  ...Object.fromEntries(Object.keys(PREPARED_FOODS).map(id => [id, 0])),
   // trinkets.lua MakeTrinket: goldvalue = TUNING.GOLD_VALUES.TRINKETS[num] or 3.
   ...Object.fromEntries(
     TRINKET_IDS.map(id => [id, TRINKET_GOLD[Number(id.slice('trinket_'.length)) - 1] ?? TRINKET_DEFAULT_GOLD]),

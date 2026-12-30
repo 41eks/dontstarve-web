@@ -28,6 +28,8 @@ export interface SavedPlayer {
     moisture?: number;
     /** temperature.lua OnSave `current`. */
     temperature?: number;
+    /** temperature.lua OnSave `bellytemperaturedelta` and `bellytime`, while the player digests a hot or cold food. */
+    belly?: { delta: number; time: number };
     penalty?: number;
     sanitySane?: boolean;
     sanityMode?: 0 | 1;
