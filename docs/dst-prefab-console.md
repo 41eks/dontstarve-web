@@ -180,7 +180,7 @@
 
 源码根目录：`/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts/`。下文 `prefabs/*.lua`、`components/*.lua` 等路径均相对于该目录，行号对应本次读取的源码版本。
 
-清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 82 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
+清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
 
 ## 分类汇总
 
@@ -569,7 +569,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `beefalotreat` | 可生成 | 可入栏 | `prefabs/preparedfoods.lua:128` |
 | `shroombait` | 可生成 | 可入栏 | `prefabs/preparedfoods.lua:128` |
 
-## 玩家帽子目录：82 个 ID
+## 玩家帽子目录：86 个 ID
 
 `prefabs/hats.lua:219` 的共用构造添加 inventoryitem。这里保留项目已纳入的玩家帽子，排除 NPC 专用 `shadow_thrall_parasitehat`。皮肤 ID 不作为单独的普通 prefab ID。
 
@@ -658,6 +658,10 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `pumpkinhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `mask_princesshat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `yoth_knighthat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `bat_bosscorpsehat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `mask_charlie_bosshat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `iceskaterhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `iceskater_wfhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 
 ## 世界实体
 
