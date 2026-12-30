@@ -550,7 +550,7 @@ function fn(position: ReadonlyVector3, sprites: SpriteResources): RockyInstance 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetAttackPeriod(CONFIG.combat.attackPeriod);
   combat.SetRange(dstUnitsToWorld(tuning.ROCKY_ATTACK_RANGE), dstUnitsToWorld(tuning.ROCKY_HIT_RANGE));
-  // Not ported: combat:SetHitArc(TUNING.DEFAULT_HIT_ARC); combat.ts has no hit arc.
+  combat.SetHitArc(180); // TUNING.DEFAULT_HIT_ARC
   combat.SetDefaultDamage(CONFIG.combat.damage);
 
   // Lua 239-240

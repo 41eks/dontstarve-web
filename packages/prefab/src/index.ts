@@ -326,14 +326,7 @@ export { PORTAL_ID, PORTAL_FX_ID, PortalInstance, portalPrefabs, type PortalWorl
 export { PHONOGRAPH_ID, PHONOGRAPH_PLAY_TIME, PhonographController } from './phonograph';
 export { RECORD_ID, RECORD_SONGS, RECORD_ITEM_SPECS, configureRecordEntity, isPhonographRecord } from './records';
 
-export {
-  BANANAJUICE_ID,
-  MUSHROOM_ITEM_IDS,
-  FOOD_EFFECTS,
-  PERISHABLE_FOODS,
-  getFoodEffects,
-  type FoodEffects,
-} from './food';
+export { BANANAJUICE_ID, FOOD_EFFECTS, PERISHABLE_FOODS, getFoodEffects, type FoodEffects } from './food';
 
 export { lightflierFlowerPrefabs, LightFlierFlowerInstance, LIGHTFLIER_FLOWER_ID } from './lightflier_flower';
 export {

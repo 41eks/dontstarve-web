@@ -128,6 +128,12 @@ function unreadableFields(node) {
 const optionalProperties = node =>
   new Set(node.members.filter(m => ts.isPropertyDeclaration(m) && m.questionToken).map(m => m.name.getText()));
 
+/** A type parameter, and what any argument for it is: its default, or else its constraint. */
+const boundOf = type => ({
+  name: type.name.text,
+  bound: type.default?.getText() ?? type.constraint?.getText(),
+});
+
 /** Each public, non-static method: the arguments it requires and accepts (Infinity after a rest parameter). */
 function classMethods(node, overloads) {
   const methods = new Map();
@@ -161,10 +167,7 @@ function classMethods(node, overloads) {
       private: (modifiers & ts.ModifierFlags.Private) !== 0,
       returnType: member.type?.getText(),
       // The method's and its class's type parameters: a return type that names one depends on the call.
-      typeParameters: [...(node.typeParameters ?? []), ...(member.typeParameters ?? [])].map(type => ({
-        name: type.name.text,
-        bound: type.default?.getText() ?? type.constraint?.getText(),
-      })),
+      typeParameters: [...(node.typeParameters ?? []), ...(member.typeParameters ?? [])].map(boundOf),
       types: params.map(p => p.type && typeText(p.type) + (p.questionToken ? ' | nil' : '')),
       signature,
     });
@@ -531,7 +534,8 @@ function typeMembers(path, type) {
 
 const members = new Map();
 /**
- * A public member of a component's class: `{ parameters }` of a method, or `{ types, readonly }` of a field or accessor.
+ * A public member of a component's class: `{ parameters }` of a method, or `{ types, readonly, typeParameters }` of a
+ * field, with the type parameters of the class (see boundOf), and `{ types }` of an accessor.
  * Each parameter and field has its `name`, the members of its declared `types` (`undefined` for an optional one) and, when
  * it takes a function, the `callback` (callbackType). Undefined for a private or overloaded one, and for a signal.
  */
@@ -645,7 +649,12 @@ function readMember(entry, name) {
     return undefined;
   }
   const isReadonly = (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Readonly) !== 0;
-  return { ...describe(member, !!member.questionToken), readonly: isReadonly };
+  // One without a bound is the entity type where a scaffold writes that for it (typeArguments), as Follower's leader is.
+  const [open] = typeArguments(node);
+  const typeParameters = entityBounds(entry.className, (node.typeParameters ?? []).map(boundOf)).map(
+    ({ name, bound }) => ({ name, bound: bound ?? (open === 'PrefabInstance' ? open : undefined) }),
+  );
+  return { ...describe(member, !!member.questionToken), readonly: isReadonly, typeParameters };
 }
 
 /**
@@ -805,7 +814,39 @@ function reexportedClass(owner) {
 export function componentMethod(owner, method) {
   const entry = componentClass(owner) ?? reexportedClass(owner);
   const found = entry?.methods.get(method);
-  return found && { className: entry.className, path: entry.path, ...found };
+  return (
+    found && {
+      className: entry.className,
+      path: entry.path,
+      ...found,
+      typeParameters: entityBounds(entry.className, found.typeParameters),
+    }
+  );
+}
+
+/**
+ * The type parameters of a component's class, or of its method, where `inst.components` of a PrefabInstance declares the
+ * component: one it gives PrefabInstance is bound by that instead of the less that the class asks for, as `HomeSeeker<T
+ * extends Home>` is by `homeseeker?: Pick<HomeSeeker<PrefabInstance>, …>`.
+ */
+function entityBounds(className, typeParameters) {
+  const id = className.toLowerCase();
+  const given = [...entityComponents('PrefabInstance')].find(([name]) => name.toLowerCase() === id)?.[1].typeArguments;
+  // The class's own come first.
+  return typeParameters.map((parameter, index) =>
+    given?.[index]?.name === 'PrefabInstance' ? { ...parameter, bound: 'PrefabInstance' } : parameter,
+  );
+}
+
+/**
+ * Whether a component's field holds an entity by a type parameter of the class, as HomeSeeker's `home?: T` and
+ * Follower's `leader?: Target` do: its declared type alone does not say so.
+ */
+export function holdsEntity(owner, name) {
+  const { types, typeParameters } = (componentClass(owner) && componentMember(owner, name)) ?? {};
+  const held = types?.filter(type => type !== 'undefined' && type !== 'null') ?? [];
+  const parameter = typeParameters?.find(each => each.name === held[0]);
+  return held.length === 1 && parameter?.bound === 'PrefabInstance';
 }
 
 /**
@@ -854,6 +895,8 @@ const OWNER_FILES = {
   StateGraphInstance: 'packages/stategraphs/src/stategraph.ts',
   CollapseFxInstance: 'packages/prefab/src/world_fx.ts',
   ShatterFxInstance: 'packages/prefab/src/world_fx.ts',
+  World: 'packages/prefab/src/TheWorld.ts',
+  TurfMap: 'packages/prefab/src/turfMap.ts',
 };
 const owners = new Map();
 function ownerClass(name) {
@@ -904,6 +947,15 @@ export function subclassMethod(className, name) {
   const signature =
     entry.methods.get(name)?.signature ?? entry.properties.get(name)?.replace(/^(\([^()]*\)) => /, '$1: ');
   return signature?.startsWith('(') ? { tsOwner: `${className}.${name}`, signature } : undefined;
+}
+
+/**
+ * The class of what the global `TheWorld` has as `name`, such as TurfMap of `Map` and Pathfinder; undefined for a name in
+ * lower case, which is TS's own there or has no Lua type to give (`components`, `state`).
+ */
+export function worldFieldClass(name) {
+  const type = /^[A-Z]/.test(name) ? ownerClass('World').properties.get(name) : undefined;
+  return /^\w+$/.test(type ?? '') ? type : undefined;
 }
 
 let memberNames;

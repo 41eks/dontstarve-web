@@ -1,12 +1,15 @@
 import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { LUNARTHRALL_PLANT_CONFIG } from '../packages/prefab/src/generated/lunarthrall_plant.schema';
+import { MERM_CONFIG } from '../packages/prefab/src/generated/merm.schema';
 import { ROCKY_CONFIG } from '../packages/prefab/src/generated/rocky.schema';
 import { BEEQUEENHIVEGROWN_CONFIG } from '../packages/prefab/src/generated/beequeenhivegrown.schema';
 import { BEEQUEENHIVE_CONFIG } from '../packages/prefab/src/generated/beequeenhive.schema';
+import { mermRegistration } from '@dontstarve-web/prefab/merm';
 import { ROCKY_ART, rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { BUNNYMAN_CONFIG } from '../packages/prefab/src/generated/bunnyman.schema';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
 import { PIGMAN_CONFIG } from '../packages/prefab/src/generated/pigman.schema';
+import { MOONPIG_CONFIG } from '../packages/prefab/src/generated/moonpig.schema';
 import { monkeyRegistration } from '@dontstarve-web/prefab/monkey';
 import { SLURTLE_ART, slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
 import { WORM_ART, wormRegistration } from '@dontstarve-web/prefab/worm';
@@ -378,6 +381,7 @@ import { COOK_POT_ID } from '@dontstarve-web/prefab/cook_pot';
 import { TREASURE_CHEST_ID } from '@dontstarve-web/prefab/treasurechest';
 import { OCEAN_TRAWLER_ID } from '../packages/prefab/src/ocean_trawler';
 import { MUSHROOM_LIGHT_IDS } from '@dontstarve-web/prefab/mushroom_light';
+import { ICE_BOX_ID } from '@dontstarve-web/prefab/icebox';
 import { SALT_BOX_ID } from '@dontstarve-web/prefab/saltbox';
 import { BOOKSTATION_ID } from '@dontstarve-web/prefab/bookstation';
 import { WARDROBE_ID } from '@dontstarve-web/prefab/wardrobe';
@@ -392,6 +396,7 @@ import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
 import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
+import { COOKPOT_CONFIG } from '../packages/prefab/src/generated/cookpot.schema';
 import { SALTBOX_CONFIG } from '../packages/prefab/src/generated/saltbox.schema';
 import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
@@ -1910,6 +1915,11 @@ const building = componentParser({ keys: ['building'] });
 const storage = componentParser({ keys: ['building', 'container'] });
 const burntBuilding = componentParser({ keys: ['building'], burntStructure: true });
 const burntStorage = componentParser({ keys: ['building', 'container'], burntStructure: true });
+/** icebox.lua has no OnSave: the container and MakeSnowCovered's hail buildup save their own records. */
+const iceBox = componentParser({
+  keys: ['building', 'container', 'lunarhailbuildup'],
+  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+});
 /** saltbox.lua has no OnSave: the container and MakeSnowCovered's hail buildup save their own records. */
 const saltBox = componentParser({
   keys: ['building', 'container', 'lunarhailbuildup'],
@@ -2065,7 +2075,12 @@ const tent = (finiteUses: number) =>
     burntStructure: true,
     lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
   });
-const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
+/** cookpot.lua onsave writes burnt; the stewer, the container and MakeSnowCovered's hail save their own records. */
+const cookPot = componentParser({
+  keys: ['building', 'container', 'stewer', 'lunarhailbuildup'],
+  burntStructure: true,
+  lunarHailWork: COOKPOT_CONFIG.lunarHail.totalWork,
+});
 const wall = componentParser({ keys: ['health'] });
 const fence = componentParser({ keys: ['fence'] });
 const bulbSingle = componentParser({ keys: ['bulbPlant'], bulbVariants: ['single', 'springy'] });
@@ -2829,6 +2844,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     perPrefab(BUILDING_PREFAB_IDS.prefabIds, catalogBuilding(false), {
       ...mapPrefabs(BURNABLE_CATALOG_BUILDINGS, () => catalogBuilding(true)),
       [COOK_POT_ID]: cookPot,
+      [ICE_BOX_ID]: iceBox,
       [SALT_BOX_ID]: saltBox,
       ...mapPrefabs(MUSHROOM_LIGHT_IDS, () => mushroomLight),
       [OCEAN_TRAWLER_ID]: oceanTrawler,
@@ -2996,6 +3012,53 @@ const WORLD_PREFAB_DEFINITIONS = {
     },
     [{ animation: ROCKY_ART.animationArchive, build: ROCKY_ART.buildArchives[0] }],
   ),
+  // merm.lua OnSave (wantstoteleport, mummy), mermcandidate.lua and the other components' OnSaves.
+  merms: describePrefabs(
+    mermRegistration.families.merms,
+    (value, path, context) => {
+      const { wantstoteleport, mummy, mermcandidate, ...rest } = object(value, path, [
+        'health',
+        'inventory',
+        'named',
+        'knownlocations',
+        'eater',
+        'timer',
+        'wantstoteleport',
+        'mummy',
+        'mermcandidate',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'inventory', 'named', 'knownlocations', 'eater', 'timer'],
+        componentHealth: true,
+        inventorySlots: 15,
+        headEquipment: true,
+        // mermbrain.lua's facetime, merm.lua's dontfacetime and yotb_stager.lua's contest_panic.
+        timers: {
+          facetime: MERM_CONFIG.brain.FACETIME_BASE + MERM_CONFIG.brain.FACETIME_RAND,
+          dontfacetime: 10,
+          contest_panic: 8,
+        },
+      })(rest, path, context);
+      for (const [key, flag] of Object.entries({ wantstoteleport, mummy })) {
+        if (flag !== undefined) {
+          if (flag !== true) {
+            fail(`${path}.${key}`, 'expected true');
+          }
+          components[key as 'wantstoteleport' | 'mummy'] = true;
+        }
+      }
+      if (mermcandidate !== undefined) {
+        const p = `${path}.mermcandidate`;
+        const saved = object(mermcandidate, p, ['calories', 'transformation_calories']);
+        components.mermcandidate = {
+          calories: number(saved.calories, `${p}.calories`, -Number.MAX_SAFE_INTEGER),
+          transformation_calories: number(saved.transformation_calories, `${p}.transformation_calories`, 0),
+        };
+      }
+      return components;
+    },
+    MERM_CONFIG.buildArchives.map(build => ({ animation: MERM_CONFIG.animationArchives[0], build })),
+  ),
   bunnymen: describePrefabs(
     bunnymanRegistration.families.bunnymen,
     componentParser({
@@ -3034,6 +3097,31 @@ const WORLD_PREFAB_DEFINITIONS = {
       animation: PIGMAN_CONFIG.animations[0],
       build,
     })),
+  ),
+  // pigman.lua's moon has no OnSave: the components save, with the moon base entitytracker holds.
+  moonpigs: describePrefabs(
+    pigmanRegistration.families.moonpigs,
+    (value, path, context) => {
+      const { entitytracker, ...rest } = object(value, path, [
+        'health',
+        'inventory',
+        'named',
+        'knownlocations',
+        'eater',
+        'entitytracker',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'inventory', 'named', 'knownlocations', 'eater'],
+        componentHealth: true,
+        inventorySlots: 15,
+        headEquipment: true,
+      })(rest, path, context);
+      if (entitytracker !== undefined) {
+        components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['moonbase']);
+      }
+      return components;
+    },
+    [{ animation: MOONPIG_CONFIG.animations[0], build: MOONPIG_CONFIG.buildArchive }],
   ),
   // slurtle.lua has no OnSave of its own: the components save, and lastmeal and stomach do not.
   slurtles: describePrefabs(

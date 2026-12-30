@@ -14,6 +14,7 @@ import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import type { Vector3 } from 'three';
 import { DiffAngle } from '../../prefab/src/simutil';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import {
@@ -1621,7 +1622,7 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
         fns?.knockback_onenter?.(inst, data);
       },
       // Lua 3298-3322
-      onupdate: inst =>
+      onupdate: luaFunction('knockback.onupdate', (inst: Inst): void =>
         KnockbackUpdate(inst, 0.075, speedmult, ({ sg, physics }) => {
           if (sg.statemem.landed) {
             sg.removeStateTag('jumping');
@@ -1631,6 +1632,7 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
             sg.statemem.limitmask = undefined;
           }
         }),
+      ),
       // Lua 3164-3206, 3324-3327
       timeline: [
         ...(timelines?.knockback ?? []),
@@ -1808,17 +1810,88 @@ function AddIdle<I extends IdleHost, N extends string, Spec extends StateGraphSp
     ],
   });
 }
+/** CommonStates.AddSimpleState's fns; only onenter is ported, the one a ported graph passes. */
+export interface SimpleStateFns<I> {
+  readonly onenter?: (inst: I, params?: unknown) => void;
+}
+// Lua 457-484
+function AddSimpleState<I extends IdleHost, N extends string>(
+  states: StateDefinition<I, N>[],
+  name: N,
+  anim: string,
+  tags?: string[],
+  finishstate?: N,
+  timeline?: TimelineEvent<I, N>[],
+  fns?: SimpleStateFns<I>,
+) {
+  states.push({
+    name,
+    tags: tags ?? [],
+    onenter(inst, params) {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation(anim, false);
+      fns?.onenter?.(inst, params);
+    },
+    timeline,
+    events: [
+      {
+        name: 'animover',
+        fn: inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState(finishstate ?? 'idle');
+          }
+        },
+      },
+    ],
+  });
+}
+
+/** Lua 2464-2485: the spark and the sound of a pick on `target`. */
+export const PlayMiningFX = luaFunction(
+  'PlayMiningFX',
+  (
+    inst: { readonly SoundEmitter?: { PlaySound(sound: SoundEventPath): void } },
+    target:
+      | {
+          isValid(): boolean;
+          hasTag(tag: string): boolean;
+          HasOneOfTags(tags: readonly string[]): boolean;
+          getPosition(): Vector3;
+        }
+      | undefined,
+    nosound?: boolean,
+  ): void => {
+    if (target !== undefined && target.isValid()) {
+      const frozen = target.hasTag('frozen');
+      const moonglass = target.HasOneOfTags(['moonglass', 'LunarBuildup']);
+      const crystal = target.hasTag('crystal');
+      SpawnPrefab(
+        (frozen && 'mining_ice_fx') ||
+          (moonglass && 'mining_moonglass_fx') ||
+          (crystal && 'mining_crystal_fx') ||
+          'mining_fx',
+        target.getPosition(),
+      );
+      if (!nosound && inst.SoundEmitter !== undefined) {
+        inst.SoundEmitter.PlaySound(
+          (frozen && 'dontstarve_DLC001/common/iceboulder_hit') ||
+            ((moonglass || crystal) && 'turnoftides/common/together/moon_glass/mine') ||
+            'dontstarve/wilson/use_pick_rock',
+        );
+      }
+    }
+  },
+);
+
 // Lua 487-521
 const performbufferedaction = luaFunction('performbufferedaction', (inst: { PerformBufferedAction(): unknown }) => {
   inst.PerformBufferedAction();
 });
-function AddSimpleActionState<I extends IdleHost & { PerformBufferedAction(): unknown }, N extends string>(
-  states: StateDefinition<I, N>[],
-  name: N,
-  anim: string,
-  time: number,
-  tags: string[],
-) {
+function AddSimpleActionState<
+  I extends IdleHost & { PerformBufferedAction(): unknown },
+  N extends string,
+  Spec extends StateGraphSpec = DefaultStateGraphSpec,
+>(states: StateDefinition<I, N, Spec>[], name: N, anim: string, time: number, tags: string[]) {
   states.push({
     name,
     tags,
@@ -2132,6 +2205,7 @@ function AddAmphibiousCreatureHopStates<
 export const CommonStates = {
   AddAmphibiousCreatureHopStates,
   AddIdle,
+  AddSimpleState,
   AddSimpleActionState,
   AddWalkStates,
   AddRunStates,

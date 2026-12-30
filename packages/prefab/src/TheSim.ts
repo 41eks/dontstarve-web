@@ -78,6 +78,19 @@ class Sim {
     return this.Ents.FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags) as Found[];
   }
 
+  /** TheSim:CountEntities(x, y, z, radius, musttags, canttags, mustoneoftags): how many FindEntities gives. */
+  CountEntities(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    musttags?: readonly string[],
+    canttags?: readonly string[],
+    mustoneoftags?: readonly string[],
+  ): number {
+    return this.Ents.FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags).length;
+  }
+
   /** TheSim:FindFirstEntityWithTag: an entity anywhere in the world, awake or asleep. */
   FindFirstEntityWithTag(tag: string): PrefabInstance | undefined {
     return this.Ents.FindFirstEntityWithTag(tag);

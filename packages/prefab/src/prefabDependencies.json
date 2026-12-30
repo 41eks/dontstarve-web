@@ -535,6 +535,9 @@
  "armor_voidcloth": [
   "armor_voidcloth_fx"
  ],
+ "armor_wintersfeastbug": [
+  "armor_wintersfeastbug_hit"
+ ],
  "armorskeleton": [
   "shadow_shield1",
   "shadow_shield2",
@@ -592,7 +595,14 @@
   "atrium_gate_explodesfx",
   "atrium_gate_pulsesfx",
   "atrium_key",
-  "charlie_hand"
+  "atrium_ritual_marking",
+  "charlie_circle_spawn_fx",
+  "charlie_circle_spawn_ground_fx",
+  "charlie_hand",
+  "charlie_hand_keystone",
+  "king_cane",
+  "mask_charlie_bosshat",
+  "queen_torch"
  ],
  "atrium_key": [
   "atrium_key_icon"
@@ -603,6 +613,13 @@
  "atrium_light": [
   "atrium_light_back",
   "atrium_light_light"
+ ],
+ "atrium_ritual_marking": [
+  "collapse_small"
+ ],
+ "atriummarker_gate_center": [
+  "atrium_portal_fx",
+  "charlie_boss_trial"
  ],
  "babybeefalo": [
   "beefalo",
@@ -777,11 +794,37 @@
   "batcorpse",
   "batwing",
   "guano",
+  "monstermeat",
+  "nitre",
+  "splash",
   "teamleader"
+ ],
+ "bat_boss": [
+  "bat",
+  "bat_boss_shadow",
+  "bat_bosscorpsehat",
+  "bat_bosshat_fx",
+  "guano",
+  "splash"
+ ],
+ "bat_boss_shadow": [
+  "atrium_ritual_organ_bat",
+  "bat_boss_shadow_split_fx",
+  "bat_bosshat_fx",
+  "chesspiece_batboss_shadow_sketch",
+  "horrorfuel",
+  "nightmarefuel",
+  "winter_ornament_boss_shadow_houndbat"
+ ],
+ "bat_bosscorpsehat": [
+  "bat_bosscorpsehat_fx"
  ],
  "batbat": [
   "batbat_bats",
   "batbat_fantasy_fx"
+ ],
+ "batbosscave": [
+  "bat_boss"
  ],
  "batcave": [
   "bat"
@@ -1661,10 +1704,26 @@
   "beardhair",
   "bunnymancorpse",
   "carrot",
+  "halloween_ornament_9",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "manrabbit_tail",
   "meat",
   "monstermeat",
   "nightmarefuel",
+  "pumpkin_bomb",
   "shadow_despawn",
   "statue_transition_2"
  ],
@@ -1793,6 +1852,7 @@
  "cane": [
   "cane_ancient_fx",
   "cane_candy_fx",
+  "cane_chess_fx",
   "cane_harlequin_fx",
   "cane_rose_fx",
   "cane_sharp_fx",
@@ -1802,6 +1862,20 @@
   "cane_ancient_fx1",
   "cane_ancient_fx2",
   "cane_ancient_fx3"
+ ],
+ "cane_chess_fx": [
+  "cane_chess_fx_bishop_b",
+  "cane_chess_fx_bishop_w",
+  "cane_chess_fx_king_b",
+  "cane_chess_fx_king_w",
+  "cane_chess_fx_knight_b",
+  "cane_chess_fx_knight_w",
+  "cane_chess_fx_pawn_b",
+  "cane_chess_fx_pawn_w",
+  "cane_chess_fx_queen_b",
+  "cane_chess_fx_queen_w",
+  "cane_chess_fx_rook_b",
+  "cane_chess_fx_rook_w"
  ],
  "cannonball_rock": [
   "bullkelp_root",
@@ -2023,10 +2097,14 @@
   "splash_green",
   "spoiled_food"
  ],
+ "carrot_planted": [
+  "carrot"
+ ],
  "carrot_seeds": [
   "farm_plant_carrot"
  ],
  "cartographydesk": [
+  "cartographydesk_advent_glow_fx",
   "collapse_small"
  ],
  "catcoon": [
@@ -2200,11 +2278,51 @@
  "character_fire_flicker": [
   "firefx_light"
  ],
+ "charlie_boss": [
+  "charlie_boss_aoe_flame_fx",
+  "charlie_boss_minion1",
+  "charlie_boss_minion2",
+  "charlie_boss_projectile",
+  "charlie_boss_reflect_projectile_fx",
+  "charlie_boss_vines",
+  "chesspiece_charlie_boss_sketch",
+  "horrorfuel",
+  "nightmarefuel",
+  "shrouden",
+  "temp_beta_msg",
+  "winter_ornament_boss_charlie"
+ ],
+ "charlie_boss_minion1": [
+  "charlie_boss_aoe_flame_fx",
+  "charlie_boss_minion_hit_fx"
+ ],
+ "charlie_boss_minion2": [
+  "charlie_boss_aoe_flame_fx",
+  "charlie_boss_minion_hit_fx"
+ ],
+ "charlie_boss_projectile": [
+  "charlie_boss_projectile_hit_fx"
+ ],
+ "charlie_boss_runner": [
+  "nightmarefuel"
+ ],
+ "charlie_boss_trial": [
+  "charlie_boss",
+  "charlie_boss_runner",
+  "charliearena_lightray",
+  "charliearena_spike",
+  "charliearena_teleporter",
+  "miasma_cloud_visual",
+  "shadowhand_shrouded"
+ ],
+ "charlie_boss_vines": [
+  "goo_vines_break_fx"
+ ],
  "charlie_hand": [
   "enable_shadow_rift_construction_container"
  ],
  "charlie_hand_keystone": [
-  "enable_shadow_rift_construction_container"
+  "socket_keystone_construction_container"
  ],
  "charlie_heckler": [
   "playbill_the_princess_yoth"
@@ -2295,6 +2413,13 @@
   "redpouch_yoth_small",
   "sewing_mannequin",
   "shadow_puff_solid"
+ ],
+ "charliearena_spike": [
+  "charliearena_spike_explode_fx",
+  "dreadstone"
+ ],
+ "charliearena_teleporter": [
+  "atrium_portal_fx"
  ],
  "charlieresidue": [
   "charlie_snap",
@@ -2420,6 +2545,35 @@
   "underwater_salvageable"
  ],
  "chesspiece_antlion_stone": [
+  "collapse_small",
+  "cutstone",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_batboss_shadow": [
+  "chesspiece_batboss_shadow_marble",
+  "chesspiece_batboss_shadow_moonglass",
+  "chesspiece_batboss_shadow_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_batboss_shadow_builder": [
+  "chesspiece_batboss_shadow"
+ ],
+ "chesspiece_batboss_shadow_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_batboss_shadow_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_batboss_shadow_stone": [
   "collapse_small",
   "cutstone",
   "splash_green",
@@ -2655,6 +2809,35 @@
   "underwater_salvageable"
  ],
  "chesspiece_catcoon_stone": [
+  "collapse_small",
+  "cutstone",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_charlie_boss": [
+  "chesspiece_charlie_boss_marble",
+  "chesspiece_charlie_boss_moonglass",
+  "chesspiece_charlie_boss_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_charlie_boss_builder": [
+  "chesspiece_charlie_boss"
+ ],
+ "chesspiece_charlie_boss_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_charlie_boss_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_charlie_boss_stone": [
   "collapse_small",
   "cutstone",
   "splash_green",
@@ -3330,6 +3513,35 @@
   "splash_green",
   "underwater_salvageable"
  ],
+ "chesspiece_rockyboss_shadow": [
+  "chesspiece_rockyboss_shadow_marble",
+  "chesspiece_rockyboss_shadow_moonglass",
+  "chesspiece_rockyboss_shadow_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_rockyboss_shadow_builder": [
+  "chesspiece_rockyboss_shadow"
+ ],
+ "chesspiece_rockyboss_shadow_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_rockyboss_shadow_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_rockyboss_shadow_stone": [
+  "collapse_small",
+  "cutstone",
+  "splash_green",
+  "underwater_salvageable"
+ ],
  "chesspiece_rook": [
   "chesspiece_rook_marble",
   "chesspiece_rook_moonglass",
@@ -3389,6 +3601,35 @@
   "underwater_salvageable"
  ],
  "chesspiece_sharkboi_stone": [
+  "collapse_small",
+  "cutstone",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_shrouden": [
+  "chesspiece_shrouden_marble",
+  "chesspiece_shrouden_moonglass",
+  "chesspiece_shrouden_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_shrouden_builder": [
+  "chesspiece_shrouden"
+ ],
+ "chesspiece_shrouden_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_shrouden_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_shrouden_stone": [
   "collapse_small",
   "cutstone",
   "splash_green",
@@ -3597,6 +3838,35 @@
   "splash_green",
   "underwater_salvageable"
  ],
+ "chesspiece_wintersfeastbug": [
+  "chesspiece_wintersfeastbug_marble",
+  "chesspiece_wintersfeastbug_moonglass",
+  "chesspiece_wintersfeastbug_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wintersfeastbug_builder": [
+  "chesspiece_wintersfeastbug"
+ ],
+ "chesspiece_wintersfeastbug_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wintersfeastbug_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wintersfeastbug_stone": [
+  "collapse_small",
+  "cutstone",
+  "splash_green",
+  "underwater_salvageable"
+ ],
  "chesspiece_wormboss": [
   "chesspiece_wormboss_marble",
   "chesspiece_wormboss_moonglass",
@@ -3617,6 +3887,35 @@
  "chesspiece_wormboss_moonglass": [
   "collapse_small",
   "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wormboss_shadow": [
+  "chesspiece_wormboss_shadow_marble",
+  "chesspiece_wormboss_shadow_moonglass",
+  "chesspiece_wormboss_shadow_stone",
+  "collapse_small",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wormboss_shadow_builder": [
+  "chesspiece_wormboss_shadow"
+ ],
+ "chesspiece_wormboss_shadow_marble": [
+  "collapse_small",
+  "marble",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wormboss_shadow_moonglass": [
+  "collapse_small",
+  "moonglass",
+  "splash_green",
+  "underwater_salvageable"
+ ],
+ "chesspiece_wormboss_shadow_stone": [
+  "collapse_small",
+  "cutstone",
   "splash_green",
   "underwater_salvageable"
  ],
@@ -3919,6 +4218,7 @@
   "crabking_mob_knight",
   "crabking_ring_fx",
   "hermit_cracked_pearl",
+  "mapscroll_crabking",
   "meat",
   "messagebottle",
   "moon_altar_cosmic",
@@ -5979,30 +6279,41 @@
   "hermitcrabtea_petals",
   "hermitcrabtea_petals_evil",
   "hermitcrabtea_succulent_picked",
-  "hermitcrabtea_tillweed"
+  "hermitcrabtea_tillweed",
+  "hermitcrabtea_wintersfeast"
  ],
  "hermitcrabtea_firenettles": [
   "messagebottleempty"
  ],
  "hermitcrabtea_foliage": [
+  "hermitcrabtea_foliage_buff",
   "messagebottleempty"
  ],
  "hermitcrabtea_forgetmelots": [
+  "hermitcrabtea_forgetmelots_buff",
   "messagebottleempty"
  ],
  "hermitcrabtea_moon_tree_blossom": [
+  "hermitcrabtea_moon_tree_blossom_buff",
   "messagebottleempty"
  ],
  "hermitcrabtea_petals": [
+  "hermitcrabtea_petals_buff",
   "messagebottleempty"
  ],
  "hermitcrabtea_petals_evil": [
+  "hermitcrabtea_petals_evil_buff",
   "messagebottleempty"
  ],
  "hermitcrabtea_succulent_picked": [
   "messagebottleempty"
  ],
  "hermitcrabtea_tillweed": [
+  "hermitcrabtea_tillweed_buff",
+  "messagebottleempty"
+ ],
+ "hermitcrabtea_wintersfeast": [
+  "hermitcrabtea_wintersfeast_buff",
   "messagebottleempty"
  ],
  "hermithotspring": [
@@ -6202,6 +6513,7 @@
  ],
  "icebox": [
   "collapse_small",
+  "icebox_advent_fx",
   "icebox_coffin_bat_fx",
   "icebox_crystal_fx",
   "icebox_kitchen_fx",
@@ -6236,6 +6548,14 @@
   "monstermeat",
   "redgem",
   "splash_green"
+ ],
+ "iceskater_wfhat": [
+  "iceskater_fx",
+  "iceskater_wfhat_fx"
+ ],
+ "iceskaterhat": [
+  "iceskater_fx",
+  "iceskaterhat_fx"
  ],
  "icestaff": [
   "ice_projectile"
@@ -6411,6 +6731,18 @@
   "honey",
   "stinger"
  ],
+ "king_cane": [
+  "collapse_small",
+  "cutgrass",
+  "fire_projectile",
+  "ice_projectile",
+  "king_cane_fx",
+  "reticule",
+  "sand_puff_large_back",
+  "sand_puff_large_front",
+  "splash_ocean",
+  "stafflight"
+ ],
  "kitcoon_deciduous": [
   "kitcoon_hide_fx",
   "kitcoon_hider_prop"
@@ -6497,6 +6829,8 @@
  ],
  "klaus_sack": [
   "amulet",
+  "armor_rocky",
+  "bat_bosscorpsehat",
   "bearger_fur",
   "blue_mushroomhat_blueprint",
   "boneshard",
@@ -6516,7 +6850,6 @@
   "krampus_sack",
   "lavae_egg",
   "malbatross_beak",
-  "mandrake",
   "mushroom_light2_blueprint",
   "mushroom_light_blueprint",
   "red_mushroomhat_blueprint",
@@ -6524,7 +6857,6 @@
   "shroom_skin",
   "spiderhat",
   "steelwool",
-  "tallbirdegg",
   "townportal_blueprint",
   "townportaltalisman",
   "trident_blueprint",
@@ -6539,6 +6871,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -6560,9 +6893,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -6667,6 +7005,8 @@
  "lantern": [
   "lantern_crystal_fx_ground",
   "lantern_crystal_fx_held",
+  "lantern_dessert_fx_ground",
+  "lantern_dessert_fx_held",
   "lantern_flower_fx_ground",
   "lantern_flower_fx_held",
   "lantern_gothic_fx_ground",
@@ -6906,6 +7246,68 @@
  "leafloaf_spice_sugar": [
   "buff_workeffectiveness",
   "spoiled_food"
+ ],
+ "leafpile": [
+  "acorn",
+  "ash",
+  "blue_cap",
+  "cutgrass",
+  "feather_crow",
+  "fire",
+  "frog",
+  "green_cap",
+  "halloween_ornament_1",
+  "halloween_ornament_10",
+  "halloween_ornament_2",
+  "halloween_ornament_3",
+  "halloween_ornament_4",
+  "halloween_ornament_5",
+  "halloween_ornament_6",
+  "halloween_ornament_7",
+  "halloween_ornament_8",
+  "halloween_ornament_9",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
+  "leafpile_red_shatter_fx",
+  "leafpile_red_spawn_fx",
+  "leafpile_shatter_fx",
+  "leafpile_spawn_fx",
+  "leafpile_yellow_shatter_fx",
+  "leafpile_yellow_spawn_fx",
+  "petals",
+  "poop",
+  "pumpkin_bomb",
+  "red_cap",
+  "spider",
+  "spooked_worms_fx",
+  "trinket_32",
+  "trinket_33",
+  "trinket_34",
+  "trinket_35",
+  "trinket_36",
+  "trinket_37",
+  "trinket_38",
+  "trinket_39",
+  "trinket_40",
+  "trinket_41",
+  "trinket_42",
+  "trinket_43",
+  "trinket_44",
+  "trinket_45",
+  "trinket_46",
+  "twigs"
  ],
  "leafymeatburger": [
   "spoiled_food"
@@ -7426,6 +7828,21 @@
  ],
  "merm": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7437,6 +7854,7 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
@@ -7450,6 +7868,21 @@
  ],
  "merm_lunar": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7461,11 +7894,27 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
  "merm_shadow": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7477,6 +7926,7 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
@@ -7494,6 +7944,21 @@
  ],
  "mermguard": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7505,11 +7970,27 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
  "mermguard_lunar": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7521,11 +8002,27 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
  "mermguard_shadow": [
   "froglegs",
+  "halloween_ornament_8",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "lunarmerm_thorns_fx",
   "merm_shadow",
   "merm_soil_marker",
@@ -7537,6 +8034,7 @@
   "mermking_buff_pauldron",
   "mermking_buff_trident",
   "pondfish",
+  "pumpkin_bomb",
   "shadow_merm_smacked_poof_fx",
   "shadow_merm_spawn_poof_fx"
  ],
@@ -7562,6 +8060,19 @@
  ],
  "mermking": [
   "froglegs",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "kelp",
   "merm_king_splash",
   "mermkingcorpse",
@@ -7641,6 +8152,16 @@
   "gelblob_bottle"
  ],
  "miasma_cloud": [
+  "miasma_cloud_fx",
+  "miasma_ember_fx",
+  "miasmadebuff"
+ ],
+ "miasma_cloud_arenabordervisual": [
+  "miasma_cloud_fx",
+  "miasma_ember_fx",
+  "miasmadebuff"
+ ],
+ "miasma_cloud_visual": [
   "miasma_cloud_fx",
   "miasma_ember_fx",
   "miasmadebuff"
@@ -7801,7 +8322,12 @@
   "splash_ocean"
  ],
  "monkeyqueen": [
-  "dock_kit"
+  "boat_cannon_kit_blueprint",
+  "cannonball_rock_item_blueprint",
+  "dock_kit_blueprint",
+  "dock_woodposts_item_blueprint",
+  "mapscroll_pirate",
+  "turf_monkey_ground_blueprint"
  ],
  "monkeytail": [
   "cutreeds",
@@ -8120,11 +8646,27 @@
   "gargoyle_werepigatk",
   "gargoyle_werepigdeath",
   "gargoyle_werepighowl",
+  "halloween_ornament_7",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "meat",
   "monstermeat",
   "pig_token",
   "pigskin",
   "poop",
+  "pumpkin_bomb",
   "strawhat",
   "tophat"
  ],
@@ -8259,11 +8801,15 @@
   "gears",
   "ghost",
   "halloween_ornament_1",
+  "halloween_ornament_10",
   "halloween_ornament_2",
   "halloween_ornament_3",
   "halloween_ornament_4",
   "halloween_ornament_5",
   "halloween_ornament_6",
+  "halloween_ornament_7",
+  "halloween_ornament_8",
+  "halloween_ornament_9",
   "nightmarefuel",
   "pumpkincarver1",
   "pumpkincarver2",
@@ -8517,7 +9063,6 @@
   "lunarflame_puff_tiny",
   "lunarflame_puff_tiny_high",
   "lunarflame_puff_tiny_low",
-  "smallmeat",
   "spoiled_food",
   "warg_mutated_breath_fx",
   "warg_mutated_ember_fx"
@@ -8681,6 +9226,7 @@
  "nightsword": [
   "nightsword_cotl_fx",
   "nightsword_curve_fx",
+  "nightsword_dessert_fx",
   "nightsword_lightsbane_fx",
   "nightsword_sharp_fx",
   "nightsword_wizard_fx"
@@ -9451,6 +9997,7 @@
  "orangestaff": [
   "cane_ancient_fx",
   "cane_candy_fx",
+  "cane_chess_fx",
   "cane_harlequin_fx",
   "cane_rose_fx",
   "cane_sharp_fx",
@@ -9670,11 +10217,27 @@
   "slide_puff"
  ],
  "pigguard": [
+  "halloween_ornament_7",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "meat",
   "monstermeat",
   "pig_token",
   "pigskin",
   "poop",
+  "pumpkin_bomb",
   "strawhat",
   "tophat"
  ],
@@ -9718,11 +10281,27 @@
   "redpouch_yotp"
  ],
  "pigman": [
+  "halloween_ornament_7",
+  "halloweencandy_1",
+  "halloweencandy_10",
+  "halloweencandy_11",
+  "halloweencandy_12",
+  "halloweencandy_13",
+  "halloweencandy_14",
+  "halloweencandy_2",
+  "halloweencandy_3",
+  "halloweencandy_4",
+  "halloweencandy_5",
+  "halloweencandy_6",
+  "halloweencandy_7",
+  "halloweencandy_8",
+  "halloweencandy_9",
   "meat",
   "monstermeat",
   "pig_token",
   "pigskin",
   "poop",
+  "pumpkin_bomb",
   "strawhat",
   "tophat"
  ],
@@ -10510,6 +11089,13 @@
   "pumpkin_seeds",
   "splash_green",
   "spoiled_food"
+ ],
+ "pumpkin_bomb": [
+  "pumpkin_bomb_explode_fx",
+  "pumpkin_seeds",
+  "reticule",
+  "reticuleaoe",
+  "reticuleaoeping"
  ],
  "pumpkin_lantern": [
   "fireflies"
@@ -11642,6 +12228,10 @@
   "quagmire_wheat_leaf",
   "spoiled_food"
  ],
+ "queen_torch": [
+  "queen_torch_fx",
+  "torchfire"
+ ],
  "rabbit": [
   "beardhair",
   "cookedmonstermeat",
@@ -12063,6 +12653,25 @@
   "meat",
   "rocks",
   "rockycorpse"
+ ],
+ "rocky_boss": [
+  "armor_rocky",
+  "flint",
+  "meat",
+  "rocks",
+  "rocky_boss_shadow",
+  "rocky_dash_fx",
+  "rocky_snip_fx",
+  "rockycorpse"
+ ],
+ "rocky_boss_shadow": [
+  "atrium_ritual_organ_rocky",
+  "chesspiece_rockyboss_shadow_sketch",
+  "horrorfuel",
+  "nightmarefuel",
+  "rocky_dash_fx",
+  "rocky_snip_fx",
+  "winter_ornament_boss_shadow_rocky"
  ],
  "rockyherd": [
   "rocky"
@@ -12864,6 +13473,9 @@
  "shadowhand": [
   "shadowhand_arm"
  ],
+ "shadowhand_shrouded": [
+  "shadowhand_arm_shrouded"
+ ],
  "shadowlumber": [
   "nightmarefuel",
   "ocean_splash_med1",
@@ -13023,6 +13635,7 @@
  "sharkboi": [
   "bootleg",
   "chesspiece_sharkboi_sketch",
+  "iceskaterhat",
   "sharkboi_icehole_fx",
   "sharkboi_iceimpact_fx",
   "sharkboi_iceplow_fx",
@@ -13033,6 +13646,28 @@
   "sharkboi_water",
   "splash_green_large",
   "winter_ornament_boss_sharkboi"
+ ],
+ "sharkboi_arena_shadow": [
+  "bullkelp_root",
+  "driftwood_log",
+  "dug_trap_starfish",
+  "ice",
+  "mapscroll_sharkboi",
+  "messagebottle_throwable",
+  "oceanfish_medium_1",
+  "oceanfish_medium_2",
+  "oceanfish_medium_4",
+  "oceanfish_medium_8",
+  "oceanfish_small_1",
+  "oceanfish_small_2",
+  "oceanfish_small_3",
+  "oceanfish_small_4",
+  "oceanfishableflotsam_water",
+  "palmcone_seed",
+  "spoiled_fish",
+  "spoiled_fish_small",
+  "squid",
+  "waterplant_planter"
  ],
  "sharkboi_ice_hazard": [
   "ice",
@@ -13107,6 +13742,25 @@
   "buff_workeffectiveness",
   "spoiled_food"
  ],
+ "shrouden": [
+  "chesspiece_shrouden_sketch",
+  "collapse_small",
+  "dreadstone",
+  "gelblob_attach_fx",
+  "honey_trail_shrouden_fx",
+  "horrorfuel",
+  "nightmarefuel",
+  "ocean_splash_ripple1",
+  "ocean_splash_ripple2",
+  "shadowthrall_hands",
+  "shadowthrall_horns",
+  "shadowthrall_mouth",
+  "shadowthrall_wings",
+  "shrouden_eye_fx",
+  "shrouden_optic_blast_fx",
+  "voidcloth",
+  "winter_ornament_boss_shrouden"
+ ],
  "siestahut": [
   "carnival_sparkle_bush"
  ],
@@ -13127,6 +13781,12 @@
   "singingshell_creature_woodfx",
   "singingshell_critterfx",
   "slurtle_shellpieces"
+ ],
+ "singingshell_wintersfeastbug": [
+  "wintersfeastbug_shell"
+ ],
+ "singingshell_wintersfeastbug_item": [
+  "singingshell_wintersfeastbug"
  ],
  "sisturn": [
   "collapse_small",
@@ -13860,7 +14520,7 @@
  ],
  "stalker_npc": [
   "fossil_piece",
-  "shadowheart"
+  "shadowheart_infused"
  ],
  "stalker_shield": [
   "stalker_shield1",
@@ -14245,6 +14905,7 @@
  ],
  "torch": [
   "torchfire",
+  "torchfire_advent",
   "torchfire_barber",
   "torchfire_carrat",
   "torchfire_cawnival",
@@ -14828,7 +15489,8 @@
   "vault_pillar_guard_piece_2",
   "vault_pillar_guard_piece_3",
   "vault_pillar_guard_smash_fx",
-  "vault_pillar_guard_swipe_fx"
+  "vault_pillar_guard_swipe_fx",
+  "winter_ornament_boss_vault_guard"
  ],
  "vault_pillar_guard_constr": [
   "collapse_big",
@@ -15323,10 +15985,13 @@
   "cutreeds",
   "flint",
   "gears",
+  "goldnugget",
   "livinglog",
+  "mandrake",
   "moonglass",
   "pigskin",
   "redgem",
+  "tallbirdegg",
   "twigs"
  ],
  "war_blueprint": [
@@ -15885,6 +16550,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -15906,9 +16572,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -16224,6 +16895,7 @@
   "acorn",
   "ash",
   "beefalohat",
+  "beeswax",
   "bluegem",
   "cane",
   "catcoonhat",
@@ -16248,6 +16920,7 @@
   "sewing_kit",
   "walrushat",
   "winter_food1",
+  "winter_food10",
   "winter_food2",
   "winter_food3",
   "winter_food4",
@@ -16265,6 +16938,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -16286,9 +16960,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -16334,6 +17013,7 @@
  "winter_palmconetree": [
   "ash",
   "beefalohat",
+  "beeswax",
   "bluegem",
   "cane",
   "catcoonhat",
@@ -16356,6 +17036,7 @@
   "sewing_kit",
   "walrushat",
   "winter_food1",
+  "winter_food10",
   "winter_food2",
   "winter_food3",
   "winter_food4",
@@ -16373,6 +17054,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -16394,9 +17076,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -16440,6 +17127,7 @@
  "winter_tree": [
   "ash",
   "beefalohat",
+  "beeswax",
   "bluegem",
   "cane",
   "catcoonhat",
@@ -16461,6 +17149,7 @@
   "sewing_kit",
   "walrushat",
   "winter_food1",
+  "winter_food10",
   "winter_food2",
   "winter_food3",
   "winter_food4",
@@ -16478,6 +17167,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -16499,9 +17189,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -16548,6 +17243,7 @@
  "winter_twiggytree": [
   "ash",
   "beefalohat",
+  "beeswax",
   "bluegem",
   "cane",
   "catcoonhat",
@@ -16567,6 +17263,7 @@
   "twiggy_nut",
   "walrushat",
   "winter_food1",
+  "winter_food10",
   "winter_food2",
   "winter_food3",
   "winter_food4",
@@ -16584,6 +17281,7 @@
   "winter_ornament_boss_celestialchampion4",
   "winter_ornament_boss_celestialrevenant",
   "winter_ornament_boss_celestialscion",
+  "winter_ornament_boss_charlie",
   "winter_ornament_boss_crabking",
   "winter_ornament_boss_crabkingpearl",
   "winter_ornament_boss_daywalker",
@@ -16605,9 +17303,14 @@
   "winter_ornament_boss_noeyeblue",
   "winter_ornament_boss_noeyered",
   "winter_ornament_boss_pearl",
+  "winter_ornament_boss_shadow_houndbat",
+  "winter_ornament_boss_shadow_rocky",
+  "winter_ornament_boss_shadow_worm",
   "winter_ornament_boss_sharkboi",
+  "winter_ornament_boss_shrouden",
   "winter_ornament_boss_toadstool",
   "winter_ornament_boss_toadstool_misery",
+  "winter_ornament_boss_vault_guard",
   "winter_ornament_boss_wagstaff",
   "winter_ornament_boss_warbot",
   "winter_ornament_boss_wormboss",
@@ -16654,6 +17357,29 @@
  "wintersfeastbuff": [
   "wintersfeastbuff_fx"
  ],
+ "wintersfeastbug": [
+  "monstermeat",
+  "wintersfeastbug_shell",
+  "wintersfeastfuel"
+ ],
+ "wintersfeastbug_ornament": [
+  "hermithouse_ornament_fx"
+ ],
+ "wintersfeastcandle": [
+  "armor_wintersfeastbug_blueprint",
+  "ash",
+  "chesspiece_wintersfeastbug_sketch",
+  "collapse_small",
+  "gift",
+  "giftsurprisenojiggle",
+  "iceskater_wfhat",
+  "singingshell_wintersfeastbug_item_blueprint",
+  "wintersfeastbug",
+  "wintersfeastbug_bugbell_blueprint",
+  "wintersfeastbug_ornament_blueprint",
+  "wintersfeastfuel",
+  "wintersfeaststocking_blueprint"
+ ],
  "wintersfeastoven": [
   "berrysauce",
   "bibingka",
@@ -16693,6 +17419,9 @@
   "wintercooking_tamales",
   "wintercooking_tourtiere",
   "wintersfeastoven_fire"
+ ],
+ "witchbroom": [
+  "witchbroom_fx"
  ],
  "wobster_den": [
   "moonglass_wobster_den",
@@ -16932,47 +17661,21 @@
   "worm_boss_dirt",
   "worm_boss_dirt_ground_fx",
   "worm_boss_head",
-  "worm_boss_segment"
+  "worm_boss_segment",
+  "worm_boss_shadow",
+  "worm_boss_tail"
  ],
- "worm_boss_dirt": [
-  "chesspiece_wormboss_sketch",
-  "winter_ornament_boss_wormboss",
-  "worm_boss_dirt",
+ "worm_boss_shadow": [
+  "atrium_ritual_organ_worm",
+  "chesspiece_wormboss_shadow_sketch",
+  "horrorfuel",
+  "nightmarefuel",
+  "winter_ornament_boss_shadow_worm",
   "worm_boss_dirt_ground_fx",
-  "worm_boss_head",
-  "worm_boss_segment"
- ],
- "worm_boss_dirt_ground_fx": [
-  "chesspiece_wormboss_sketch",
-  "winter_ornament_boss_wormboss",
-  "worm_boss_dirt",
-  "worm_boss_dirt_ground_fx",
-  "worm_boss_head",
-  "worm_boss_segment"
- ],
- "worm_boss_head": [
-  "chesspiece_wormboss_sketch",
-  "winter_ornament_boss_wormboss",
-  "worm_boss_dirt",
-  "worm_boss_dirt_ground_fx",
-  "worm_boss_head",
-  "worm_boss_segment"
- ],
- "worm_boss_segment": [
-  "chesspiece_wormboss_sketch",
-  "winter_ornament_boss_wormboss",
-  "worm_boss_dirt",
-  "worm_boss_dirt_ground_fx",
-  "worm_boss_head",
-  "worm_boss_segment"
- ],
- "worm_boss_tail": [
-  "chesspiece_wormboss_sketch",
-  "winter_ornament_boss_wormboss",
-  "worm_boss_dirt",
-  "worm_boss_dirt_ground_fx",
-  "worm_boss_head",
-  "worm_boss_segment"
+  "worm_boss_shadow_dirt",
+  "worm_boss_shadow_head",
+  "worm_boss_shadow_segment",
+  "worm_boss_shadow_tail"
  ],
  "worm_ruinsrespawner_inst": [
   "worm",

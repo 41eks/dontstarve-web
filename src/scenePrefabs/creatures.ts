@@ -23,6 +23,7 @@ import { mandrakeActiveRegistration } from '@dontstarve-web/prefab/mandrake_acti
 import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
 import { houndRegistration, type HoundWorld } from '@dontstarve-web/prefab/hound';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
+import { mermRegistration } from '@dontstarve-web/prefab/merm';
 import { rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { slurtleholeRegistration } from '@dontstarve-web/prefab/slurtlehole';
 import { slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
@@ -261,6 +262,17 @@ export function registerBunnymen(
   registerPrefabFamily(target, bunnymanRegistration, {
     groundCreep,
 
+    physics: world,
+  });
+}
+
+/** merm.lua: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerMerms(
+  target: ScenePrefabTarget,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
+) {
+  registerPrefabFamily(target, mermRegistration, {
+    groundCreep,
     physics: world,
   });
 }

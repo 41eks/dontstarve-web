@@ -766,6 +766,10 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         this.freshnessState.set(undefined);
         perishable.onperishreplacement = spec.perishReplacement;
         perishable.StartPerishing();
+      } else if (perishable.perishtime.value !== undefined && this.freshnessState.value !== undefined) {
+        // The prefab's fn called SetPerishTime itself: the stack's percent loads after it, as perishable:OnLoad does.
+        perishable.SetPercent(this.freshnessState.value);
+        this.freshnessState.set(undefined);
       }
     });
     spec.configureEntity?.(this);

@@ -18,18 +18,14 @@ interface MoonBeastBrainLike {
 type CrowdControl = Map<PrefabInstance, 'sleeping' | 'frozen'>;
 
 // Lua 19-23
-const MOONBEASTS = [
-  'moonhound',
-  // Not ported (Lua 22): "moonpig", prefabs/pigman.lua's moon_fn; the prefab is not ported.
-] as const;
+const MOONBEASTS = ['moonhound', 'moonpig'] as const;
 
 // Lua 25-41
 const MorphMoonBeast = luaFunction('MorphMoonBeast', (old: PrefabInstance, moonbase: PrefabInstance): void => {
   if (!(old.components.health !== undefined && old.components.health.IsDead())) {
     const rot = old.rotation;
     // Not ported (Lua 29): local oldprefab, which nothing reads.
-    // Not ported (Lua 30): a werepig becomes "moonpig", which is not ported; DoSpawn does not claim werepigs.
-    const newprefab = 'moonhound';
+    const newprefab = old.hasTag('werepig') ? 'moonpig' : 'moonhound';
     const _new = SpawnPrefab(newprefab, old.getPosition())!;
     _new.components.entitytracker!.TrackEntity('moonbase', moonbase);
     _new.setRotation(rot);
@@ -90,10 +86,7 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
   for (const v of ents) {
     if (!(v.hasTag('moonbeast') || v.hasTag('gargoyle') || v.hasTag('clay'))) {
       //claim regular werepigs and hounds
-      if (v.hasTag('werepig')) {
-        // Not ported (Lua 81-95): claiming a werepig as "moonpig" (prefabs/pigman.lua moon_fn), which is not ported. It
-        // still counts towards maxspawns, as every found entity does.
-      } else if (!v.sg!.hasStateTag('busy')) {
+      if (!v.sg!.hasStateTag('busy')) {
         MorphMoonBeast(v, inst);
       } else {
         if (!v._morphmoonbeast) {
@@ -216,8 +209,9 @@ const PETRIFY_MUST_TAGS = ['moonbeast'];
 const PETRIFY_CANT_TAGS = ['INLIMBO'];
 
 /**
- * components/moonbeastspawner.lua: while a moon base charges, morphs the hounds around it into moonhounds, frees them
- * from sleep and ice, spawns more at its edge, and works the base for them off screen. `range` is world units.
+ * components/moonbeastspawner.lua: while a moon base charges, morphs the hounds and werepigs around it into moon beasts,
+ * frees them from sleep and ice, spawns more at its edge, and works the base for them off screen. `range` is world
+ * units.
  */
 export class MoonBeastSpawner {
   private readonly inst: PrefabInstance;

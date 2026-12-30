@@ -342,7 +342,11 @@ it('charges through three source stages, restores the remaining timers and morph
   scheduler.advance(5);
   // The raid comes with the charge, moonbeastspawner.period seconds in.
   expect(moonbeastspawner.started).toBe(true);
-  expect(TheSim.SpawnPrefab).toHaveBeenCalledWith('moonhound', expect.anything(), undefined);
+  expect(TheSim.SpawnPrefab).toHaveBeenCalledWith(
+    expect.stringMatching(/^moon(hound|pig)$/),
+    expect.anything(),
+    undefined,
+  );
   expect(state.timers.mooncharge.value).toBe(deadline);
   expect(changed).toHaveBeenCalledTimes(1);
   scheduler.advanceTo(start + 18.7);

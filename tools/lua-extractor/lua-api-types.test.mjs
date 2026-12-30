@@ -71,7 +71,7 @@ test('notes the API map form under a scaffold hole that registers a shared callb
 
   assert.match(
     output,
-    /\/\/ Lua 2: .*\n\/\/ API map: WatchWorldState\("isnight", fn\) calls fn\(inst, boolean\); port it as a createMemo on the world Cycle signal/,
+    /\/\/ Lua 2: .*\n\/\/ API map: WatchWorldState\("isnight", fn\) calls fn\(inst, boolean\); port it as watchSignal\(TheWorld\.state\.isnight, /,
   );
   assert.match(output, /\/\/ API map: WatchWorldState\("stopday", fn\) calls fn\(inst\) as isday turns false;/);
   assert.match(

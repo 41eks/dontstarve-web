@@ -61,6 +61,8 @@ export interface HatDefinition extends HatArtDefinition {
       readonly animation: string;
       /** PlayAnimation's loop, true unless it is false. */
       readonly loop?: boolean;
+      /** onequip clears the worn symbol instead of overriding it, and pushes no equipskinneditem. */
+      readonly clearOverrideSymbol?: boolean;
       readonly extraBuilds?: readonly string[];
       /** The follow frame's SetLightOverride, SetSymbolLightOverride and SetSymbolBloom in hats.lua. */
       readonly lightOverride?: number;
@@ -470,6 +472,41 @@ function configureHatTemperature(entity: ItemEntity): void {
   }
 }
 
+/** Lua 1659-1669: `local function ice_custom_init`. */
+function ice_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('frozen');
+  inst.addTag('icebox_valid');
+  inst.addTag('HASHEATER');
+  inst.addTag('waterproofer');
+}
+
+/** Lua 1738-1747: `fns.watermelon_custom_init`. */
+function watermelon_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('icebox_valid');
+  inst.addTag('HASHEATER');
+  inst.addTag('waterproofer');
+}
+
+/** `fns.pumpkin_custom_init`. Not ported: waxing and carving, which take the tags away again. */
+function pumpkin_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('icebox_valid');
+  inst.addTag('goggles');
+  inst.addTag('spook_protection');
+  inst.addTag('fullhelm_hat');
+  inst.addTag('waterproofer');
+  inst.addTag('waxable');
+}
+
+/** hats.lua simple()'s custom_init of the hats that spoil. Not ported: their perishable component. */
+const HAT_CUSTOM_INITS: Readonly<Record<string, (inst: ItemEntity) => void>> = {
+  icehat: ice_custom_init,
+  watermelonhat: watermelon_custom_init,
+  pumpkinhat: pumpkin_custom_init,
+};
+
 /** hats.lua simple(): the head equippable and its onequip/onunequip; dreadstone's wrap them as fns.dreadstone does. */
 export function configureHatEntity(entity: ItemEntity): void {
   if (entity.prefab === DREADSTONEHAT_ID) {
@@ -488,6 +525,7 @@ export function configureHatEntity(entity: ItemEntity): void {
   const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'head');
   equippable.SetOnEquip((_inst, owner) => hat.onequip(owner));
   equippable.SetOnUnequip((_inst, owner) => hat.onunequip(owner));
+  HAT_CUSTOM_INITS[entity.prefab]?.(entity);
   configureHatTemperature(entity);
   if (entity.prefab === EYEBRELLAHAT_ID) {
     configureEyebrellaHatEntity(entity);
@@ -664,7 +702,9 @@ export function hatVisual(
     onequip(equipper) {
       owner = equipper;
       const anim = owner.AnimState;
-      if (skin && item.skinId) {
+      if (follow?.clearOverrideSymbol) {
+        anim.ClearOverrideSymbol(symbol);
+      } else if (skin && item.skinId) {
         owner.PushEvent('equipskinneditem', item.skinId);
         anim.OverrideItemSkinSymbol(symbol, skin, definition.equip.symbol, item.id, fname);
       } else {

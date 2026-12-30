@@ -1,5 +1,6 @@
 {
  "global": [
+  "dontstarve_DLC001/common/iceboulder_hit",
   "dontstarve/beefalo/chew",
   "dontstarve/creatures/monkey/throw",
   "dontstarve/creatures/monkey_nightmare/throw",
@@ -20,6 +21,14 @@
   "aqol/new_test/paper",
   "dontstarve_DLC001/common/HUD_wet_open",
   "dontstarve_DLC001/common/HUD_wet_close",
+  "dontstarve/winter/freeze_1st",
+  "dontstarve/winter/freeze_2nd",
+  "dontstarve/winter/freeze_3rd",
+  "dontstarve/winter/freeze_4th",
+  "dontstarve_DLC001/common/HUD_hot_level1",
+  "dontstarve_DLC001/common/HUD_hot_level2",
+  "dontstarve_DLC001/common/HUD_hot_level3",
+  "dontstarve_DLC001/common/HUD_hot_level4",
   "dontstarve/HUD/click_move",
   "dontstarve/HUD/click_negative",
   "dontstarve/HUD/health_up",
@@ -32,7 +41,6 @@
   "dontstarve/characters/woodie/beaver_chop_tree",
   "dontstarve/common/shadowTentacleAttack_1",
   "dontstarve/common/shadowTentacleAttack_2",
-  "dontstarve/common/stone_drop",
   "turnoftides/creatures/together/spider_moon/eat",
   "turnoftides/creatures/together/spider_moon/hit_response",
   "turnoftides/creatures/together/spider_moon/fallAsleep",
@@ -65,10 +73,10 @@
   "dontstarve/common/fireBurstSmall",
   "dontstarve/common/fireBurstLarge",
   "dontstarve/common/campfire",
-  "dontstarve/common/forestfire",
   "dontstarve/movement/iceslab_slipping",
   "dontstarve/movement/slip_fall_whoop",
   "dontstarve/movement/slip_fall_thud",
+  "wanda2/characters/wanda/yawn",
   "dontstarve/characters/wilson/hurt",
   "dontstarve/wilson/death",
   "dontstarve/characters/maxwell/death_voice",
@@ -99,14 +107,21 @@
   "farming/common/farm/pumpkin/grow_oversized",
   "farming/common/farm/tomato/grow_oversized",
   "dontstarve/wilson/use_gemstaff",
+  "dontstarve/common/staffteleport",
   "dontstarve/common/freezecreature",
   "dontstarve/common/freezethaw",
   "dontstarve/wilson/attack_icestaff",
   "wanda1/wanda/jump_whoosh",
   "dontstarve/common/staff_blink",
   "hookline_2/characters/trident_attack",
+  "dontstarve/common/staff_dissassemble",
+  "dontstarve/common/destroy_magic",
+  "dontstarve/common/destroy_clothing",
+  "dontstarve/common/destroy_tool",
+  "dontstarve/common/gem_shatter",
   "dontstarve/wilson/hit",
   "dontstarve/movement/foley/hideshell",
+  "dontstarve/common/destroy_wood",
   "dontstarve/wilson/use_axe_tree",
   "dontstarve/forest/treefall",
   "dontstarve/common/together/marble_shrub/grow",
@@ -117,6 +132,8 @@
   "turnoftides/common/together/boat/jump_on",
   "dontstarve/common/nightmareAddFuel",
   "dontstarve/common/destroy_metal",
+  "dontstarve/common/destroy_stone",
+  "dontstarve/common/destroy_straw",
   "dontstarve/birds/chirp_robin",
   "dontstarve/birds/chirp_junco",
   "dontstarve/birds/death_crow",
@@ -126,10 +143,12 @@
   "dontstarve/wilson/shave_LP",
   "dontstarve/wilson/use_break",
   "dontstarve/wilson/use_pick_rock",
+  "dontstarve/creatures/bat/flap",
   "dontstarve/wilson/chest_open",
   "dontstarve/wilson/chest_close",
   "dontstarve/wilson/attack_weapon",
   "dontstarve/wilson/attack_firestaff",
+  "dontstarve/wilson/fireball_explo",
   "dontstarve/wilson/attack_whoosh",
   "dontstarve/wilson/attack_nightsword",
   "dontstarve/common/together/spawn_vines/spawnportal_idle",
@@ -272,6 +291,7 @@
   "dontstarve/impacts/impact_flesh_sml_dull",
   "dontstarve/impacts/impact_flesh_sml_sharp",
   "dontstarve/impacts/impact_flesh_wet_dull",
+  "dontstarve/impacts/impact_flesh_wet_sharp",
   "dontstarve/impacts/impact_forcefield_armour_dull",
   "dontstarve/impacts/impact_forcefield_armour_sharp",
   "dontstarve/impacts/impact_fur_armour_dull",
@@ -279,7 +299,9 @@
   "dontstarve/impacts/impact_ghost_med_dull",
   "dontstarve/impacts/impact_ghost_med_sharp",
   "dontstarve/impacts/impact_hive_lrg_dull",
+  "dontstarve/impacts/impact_hive_lrg_sharp",
   "dontstarve/impacts/impact_hive_med_dull",
+  "dontstarve/impacts/impact_hive_med_sharp",
   "dontstarve/impacts/impact_insect_lrg_dull",
   "dontstarve/impacts/impact_insect_lrg_sharp",
   "dontstarve/impacts/impact_insect_med_dull",
@@ -303,6 +325,7 @@
   "dontstarve/impacts/impact_sanity_armour_dull",
   "dontstarve/impacts/impact_sanity_armour_sharp",
   "dontstarve/impacts/impact_shadow_med_dull",
+  "dontstarve/impacts/impact_shadow_med_sharp",
   "dontstarve/impacts/impact_shadowcloth_armour_dull",
   "dontstarve/impacts/impact_shadowcloth_armour_sharp",
   "dontstarve/impacts/impact_shell_armour_dull",
@@ -319,6 +342,8 @@
   "dontstarve/impacts/impact_stone_object_sharp",
   "dontstarve/impacts/impact_stone_sml_dull",
   "dontstarve/impacts/impact_stone_sml_sharp",
+  "dontstarve/impacts/impact_stone_wall_dull",
+  "dontstarve/impacts/impact_stone_wall_sharp",
   "dontstarve/impacts/impact_straw_armour_dull",
   "dontstarve/impacts/impact_straw_armour_sharp",
   "dontstarve/impacts/impact_straw_wall_dull",
@@ -358,6 +383,11 @@
   "dontstarve/wilson/hungry",
   "moonstorm/characters/wagstaff/thumper/steam",
   "dontstarve/common/spawn/spawnportal_spawnplayer",
+  "dontstarve/characters/wendy/abigail/buff/shield",
+  "dontstarve/characters/wendy/abigail/buff/attack",
+  "dontstarve/characters/wendy/abigail/buff/speed",
+  "meta5/abigail/abigail_shadow_buff",
+  "meta5/abigail/abigail_lunar_buff",
   "turnoftides/common/together/water/splash/small",
   "dontstarve/creatures/monkey/poopsplat",
   "turnoftides/common/together/moon_glass/mine",
@@ -369,7 +399,8 @@
   "dontstarve/characters/woodie/lucy_warn_3",
   "dontstarve/characters/woodie/moose/footstep",
   "dontstarve/characters/woodie/moose/punch",
-  "dontstarve/characters/woodie/moose/slide"
+  "dontstarve/characters/woodie/moose/slide",
+  "wolfgang1/mightygym/item_removed"
  ],
  "prefabs": {
   "acorn": [
@@ -384,6 +415,9 @@
   "alterguardian_contained": [
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink"
+  ],
+  "alterguardian_phase2": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "amulet": [
    "dontstarve/wilson/hit_armour"
@@ -442,9 +476,6 @@
   "ancienttree_seed_placer": [
    "dontstarve/wilson/plant_tree"
   ],
-  "archive_ambient_sfx": [
-   "dontstarve/common/gem_shatter"
-  ],
   "archive_centipede": [
    "dontstarve/creatures/rook/explo",
    "grotto/creatures/centipede/electricity/idle2",
@@ -459,50 +490,11 @@
   ],
   "archive_cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
-  ],
-  "archive_moon_statue": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_portal": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_resonator": [
-   "dontstarve/common/destroy_stone"
-  ],
-  "archive_resonator_base": [
-   "dontstarve/common/destroy_stone"
-  ],
-  "archive_resonator_item": [
-   "dontstarve/common/destroy_stone"
-  ],
-  "archive_resonator_item_placer": [
-   "dontstarve/common/destroy_stone"
-  ],
-  "archive_rune_statue": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_security_desk": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_security_pulse": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_security_pulse_sfx": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_security_waypoint": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_switch": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_switch_base": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "archive_switch_pad": [
-   "dontstarve/common/gem_shatter"
   ],
   "armor_yoth_knight": [
    "dontstarve/wilson/hit_armour"
@@ -586,6 +578,9 @@
   "bananabush": [
    "dontstarve/wilson/harvest_berries"
   ],
+  "bearger": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
+  ],
   "bee": [
    "dontstarve/bee/bee_fly_LP",
    "dontstarve/bee/bee_attack",
@@ -597,9 +592,7 @@
    "dontstarve/bee/killerbee_hurt",
    "dontstarve/bee/killerbee_death",
    "dontstarve/bee/killerbee_takeoff",
-   "dontstarve/bee/bee_tired_LP",
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
+   "dontstarve/bee/bee_tired_LP"
   ],
   "bee_poof_big": [
    "dontstarve/creatures/together/bee_queen/beeguard/puff"
@@ -633,17 +626,7 @@
   "beehive": [
    "dontstarve/bee/bee_hive_LP",
    "dontstarve/bee/beehive_hit",
-   "dontstarve/bee/beehive_destroy",
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
-  ],
-  "beemine": [
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
-  ],
-  "beemine_maxwell": [
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
+   "dontstarve/bee/beehive_destroy"
   ],
   "beequeen": [
    "dontstarve/creatures/together/bee_queen/enter",
@@ -1206,7 +1189,8 @@
    "dontstarve/creatures/bunnyman/eat",
    "dontstarve/creatures/bunnyman/hurt",
    "dontstarve/creatures/bunnyman/hop",
-   "dontstarve/creatures/bunnyman/sleep"
+   "dontstarve/creatures/bunnyman/sleep",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "burnt_marsh_bush": [
    "dontstarve/forest/treeCrumble"
@@ -1402,6 +1386,52 @@
   "cavehole_flick": [
    "dontstarve/maxwell/shadowmax_despawn"
   ],
+  "character_fire": [
+   "dontstarve/common/forestfire"
+  ],
+  "character_fire_flicker": [
+   "dontstarve/common/forestfire"
+  ],
+  "charlie_boss": [
+   "dontstarve/sanity/creature1/attack_grunt",
+   "dontstarve/sanity/creature1/die",
+   "dontstarve/sanity/creature2/attack",
+   "dontstarve/sanity/creature2/die",
+   "dontstarve/sanity/creature3/die",
+   "dontstarve/sanity/creature3/dissappear",
+   "dontstarve/sanity/creature3/movement_pst",
+   "rifts4/mimic/item_become_poof",
+   "rifts2/thrall_generic/death_cloth"
+  ],
+  "charlie_boss_aoe_flame_fx": [
+   "dontstarve/sanity/creature1/attack_grunt",
+   "dontstarve/sanity/creature1/die",
+   "dontstarve/sanity/creature2/attack",
+   "dontstarve/sanity/creature2/die",
+   "dontstarve/sanity/creature3/die",
+   "dontstarve/sanity/creature3/dissappear",
+   "dontstarve/sanity/creature3/movement_pst",
+   "rifts4/mimic/item_become_poof",
+   "rifts2/thrall_generic/death_cloth"
+  ],
+  "charlie_boss_vines": [
+   "rifts/lunarthrall/vine_spawn"
+  ],
+  "charlie_snap": [
+   "meta4/shadow_snap/snap"
+  ],
+  "charlie_snap_solid": [
+   "meta4/shadow_snap/snap"
+  ],
+  "charliearena_spike": [
+   "dontstarve/impacts/lava_arena/fossilized_break"
+  ],
+  "charliearena_spike_explode_fx": [
+   "dontstarve/impacts/lava_arena/fossilized_break"
+  ],
+  "charliearena_teleporter": [
+   "dontstarve/tentacle/tentacle_rumble_LP"
+  ],
   "chessjunk": [
    "dontstarve/common/lightningrod",
    "dontstarve/common/chesspile_repair",
@@ -1469,6 +1499,26 @@
    "dontstarve/wilson/rock_break"
   ],
   "chesspiece_antlion_stone": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_batboss_shadow": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_batboss_shadow_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_batboss_shadow_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_batboss_shadow_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_batboss_shadow_stone": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
@@ -1629,6 +1679,26 @@
    "dontstarve/wilson/rock_break"
   ],
   "chesspiece_catcoon_stone": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_charlie_boss": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_charlie_boss_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_charlie_boss_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_charlie_boss_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_charlie_boss_stone": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
@@ -2092,6 +2162,26 @@
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
+  "chesspiece_rockyboss_shadow": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_rockyboss_shadow_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_rockyboss_shadow_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_rockyboss_shadow_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_rockyboss_shadow_stone": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
   "chesspiece_rook": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
@@ -2129,6 +2219,26 @@
    "dontstarve/wilson/rock_break"
   ],
   "chesspiece_sharkboi_stone": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_shrouden": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_shrouden_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_shrouden_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_shrouden_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_shrouden_stone": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
@@ -2272,6 +2382,26 @@
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
+  "chesspiece_wintersfeastbug": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wintersfeastbug_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wintersfeastbug_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wintersfeastbug_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wintersfeastbug_stone": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
   "chesspiece_wormboss": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
@@ -2285,6 +2415,26 @@
    "dontstarve/wilson/rock_break"
   ],
   "chesspiece_wormboss_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wormboss_shadow": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wormboss_shadow_builder": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wormboss_shadow_marble": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wormboss_shadow_moonglass": [
+   "dontstarve/common/together/sculptures/shake",
+   "dontstarve/wilson/rock_break"
+  ],
+  "chesspiece_wormboss_shadow_stone": [
    "dontstarve/common/together/sculptures/shake",
    "dontstarve/wilson/rock_break"
   ],
@@ -2391,8 +2541,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "claywarg": [
    "dontstarve/common/destroy_pot"
@@ -2434,11 +2583,17 @@
   ],
   "cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "cookpot_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -2492,9 +2647,6 @@
   ],
   "crab_king_waterspout": [
    "hookline_2/creatures/boss/crabking/waterspout"
-  ],
-  "crabking_cannontower": [
-   "dontstarve/common/destroy_stone"
   ],
   "crabking_icewall": [
    "dontstarve_DLC001/common/iceboulder_smash"
@@ -2878,6 +3030,17 @@
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
   ],
+  "electricchargedfx": [
+   "dontstarve/characters/wx78/spark"
+  ],
+  "electrichitsparks": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
+  ],
+  "electrichitsparks_electricimmune": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
+  ],
   "emberlight": [
    "dontstarve/common/staff_star_create",
    "dontstarve/common/staff_star_LP",
@@ -2994,10 +3157,6 @@
   "explosivehit": [
    "dontstarve/common/blackpowder_explo"
   ],
-  "eyeofterror_mini": [
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
-  ],
   "eyeturret": [
    "dontstarve/common/place_structure_stone"
   ],
@@ -3104,6 +3263,9 @@
    "dontstarve/common/farm_improved_craft",
    "dontstarve/wilson/plant_seeds"
   ],
+  "fastregen": [
+   "dontstarve/characters/wendy/abigail/buff/gen"
+  ],
   "fence": [
    "dontstarve/common/place_structure_wood"
   ],
@@ -3139,6 +3301,9 @@
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
   ],
+  "fire": [
+   "dontstarve/common/forestfire"
+  ],
   "firecrackers": [
    "dontstarve/common/blackpowder_fuse_LP"
   ],
@@ -3162,26 +3327,13 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "firepit": [
    "dontstarve/common/fireAddFuel"
   ],
   "firepit_placer": [
    "dontstarve/common/fireAddFuel"
-  ],
-  "firestaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
   ],
   "fissure": [
    "dontstarve/sanity/shadowrock_up",
@@ -3548,62 +3700,11 @@
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
   ],
-  "gemsocket": [
-   "dontstarve/common/gem_shatter"
-  ],
   "ghostflower_spirit1_fx": [
    "dontstarve/characters/wendy/small_ghost/wisp"
   ],
   "ghostflower_spirit2_fx": [
    "dontstarve/characters/wendy/small_ghost/wisp"
-  ],
-  "ghostlyelixir_attack_fx": [
-   "dontstarve/characters/wendy/abigail/buff/attack"
-  ],
-  "ghostlyelixir_fastregen_fx": [
-   "dontstarve/characters/wendy/abigail/buff/gen"
-  ],
-  "ghostlyelixir_lunar_fx": [
-   "meta5/abigail/abigail_lunar_buff"
-  ],
-  "ghostlyelixir_player_attack_fx": [
-   "dontstarve/characters/wendy/abigail/buff/attack"
-  ],
-  "ghostlyelixir_player_fastregen_fx": [
-   "dontstarve/characters/wendy/abigail/buff/gen"
-  ],
-  "ghostlyelixir_player_retaliation_fx": [
-   "dontstarve/characters/wendy/abigail/buff/retaliation"
-  ],
-  "ghostlyelixir_player_revive_fx": [
-   "dontstarve/characters/wendy/abigail/buff/retaliation"
-  ],
-  "ghostlyelixir_player_shield_fx": [
-   "dontstarve/characters/wendy/abigail/buff/shield"
-  ],
-  "ghostlyelixir_player_slowregen_fx": [
-   "dontstarve/characters/wendy/abigail/buff/gen"
-  ],
-  "ghostlyelixir_player_speed_fx": [
-   "dontstarve/characters/wendy/abigail/buff/speed"
-  ],
-  "ghostlyelixir_retaliation_fx": [
-   "dontstarve/characters/wendy/abigail/buff/retaliation"
-  ],
-  "ghostlyelixir_revive_fx": [
-   "dontstarve/characters/wendy/abigail/buff/retaliation"
-  ],
-  "ghostlyelixir_shadow_fx": [
-   "meta5/abigail/abigail_shadow_buff"
-  ],
-  "ghostlyelixir_shield_fx": [
-   "dontstarve/characters/wendy/abigail/buff/shield"
-  ],
-  "ghostlyelixir_slowregen_fx": [
-   "dontstarve/characters/wendy/abigail/buff/gen"
-  ],
-  "ghostlyelixir_speed_fx": [
-   "dontstarve/characters/wendy/abigail/buff/speed"
   ],
   "gift": [
    "dontstarve/common/together/packaged"
@@ -3656,6 +3757,9 @@
   "goldenshovel": [
    "dontstarve/wilson/equip_item_gold"
   ],
+  "goo_vines_break_fx": [
+   "rifts/lunarthrall/vine_death"
+  ],
   "grass": [
    "dontstarve/wilson/pickup_reeds"
   ],
@@ -3701,17 +3805,8 @@
   "greenamulet": [
    "dontstarve/wilson/hit_armour"
   ],
-  "greenstaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
+  "ground_chunks_breaking": [
+   "dontstarve/common/stone_drop"
   ],
   "groundpound_fx": [
    "dontstarve_DLC001/creatures/bearger/dustpoof"
@@ -3760,8 +3855,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "hermit_bundle": [
    "dontstarve/common/together/packaged"
@@ -3805,6 +3899,9 @@
   "honey_trail": [
    "dontstarve/creatures/together/bee_queen/honey_drip"
   ],
+  "honey_trail_shrouden_fx": [
+   "dontstarve/creatures/together/bee_queen/honey_drip"
+  ],
   "hotspring": [
    "turnoftides/common/together/water/hotspring/refill",
    "turnoftides/common/together/water/hotspring/glassify",
@@ -3831,8 +3928,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "houndfire": [
    "dontstarve/creatures/hound/pant",
@@ -3854,8 +3950,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "hutch": [
    "dontstarve/creatures/chester/raise",
@@ -3894,10 +3989,14 @@
    "dontstarve/creatures/together/hutch/light_off"
   ],
   "icebox": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],
   "icebox_placer": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],
@@ -3921,8 +4020,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "icespike_fx_1": [
    "dontstarve/creatures/deerclops/ice_small"
@@ -3935,42 +4033,6 @@
   ],
   "icespike_fx_4": [
    "dontstarve/creatures/deerclops/ice_small"
-  ],
-  "icestaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
-  ],
-  "icestaff2": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
-  ],
-  "icestaff3": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
   ],
   "insanityrock": [
    "dontstarve/sanity/shadowrock_up",
@@ -4019,9 +4081,7 @@
    "dontstarve/bee/killerbee_hurt",
    "dontstarve/bee/killerbee_death",
    "dontstarve/bee/killerbee_takeoff",
-   "dontstarve/bee/bee_tired_LP",
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
+   "dontstarve/bee/bee_tired_LP"
   ],
   "klaus": [
    "dontstarve/creatures/together/klaus/chain_foley",
@@ -4150,6 +4210,27 @@
    "dontstarve/creatures/together/lavae/frozen",
    "dontstarve/creatures/together/lavae/shatter",
    "dontstarve/creatures/together/lavae/sleep"
+  ],
+  "lavalight": [
+   "dontstarve/common/forestfire"
+  ],
+  "leafpile_red_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_red_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
+  ],
+  "leafpile_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
+  ],
+  "leafpile_yellow_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_yellow_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
   ],
   "leif": [
    "dontstarve/pig/grunt",
@@ -4402,22 +4483,88 @@
    "dontstarve/common/lightningrod"
   ],
   "merm": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_lunar": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_shadow": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_lunar": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_shadow": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/creatures/merm/attack",
+   "dontstarve/creatures/merm/death",
+   "dontstarve/creatures/merm/hurt",
+   "dontstarve/creatures/merm/sleep",
+   "dontstarve/creatures/merm/eat",
+   "dontstarve/creatures/merm/mermummy_attack",
+   "dontstarve/creatures/merm/mermummy_idle",
+   "dontstarve/characters/wurt/merm/warrior/yell",
+   "dontstarve/characters/wurt/merm/buff",
+   "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "minotaur": [
    "dontstarve/creatures/rook/idle",
@@ -4659,8 +4806,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "moonpig": [
    "dontstarve/pig/attack",
@@ -4669,11 +4815,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
    "dontstarve/creatures/werepig/transformToWere",
-   "dontstarve/impacts/impact_stone_wall_dull"
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "moonspider_spike": [
    "turnoftides/creatures/together/spider_moon/spike",
@@ -4863,6 +5012,9 @@
    "dontstarve/creatures/slurtle/bite",
    "dontstarve/creatures/pengull/splash"
   ],
+  "mutatedbearger": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
+  ],
   "mutatedbird": [
    "dontstarve/birds/wingflap_cage",
    "dontstarve/birds/flyin",
@@ -4894,8 +5046,7 @@
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "mutatedwarg": [
    "dontstarve/common/destroy_pot"
@@ -5091,18 +5242,6 @@
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
   ],
-  "opalstaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
-  ],
   "orange_leaves": [
    "dontstarve_DLC001/fall/leaf_rustle"
   ],
@@ -5111,18 +5250,6 @@
   ],
   "orangeamulet": [
    "dontstarve/wilson/hit_armour"
-  ],
-  "orangestaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
   ],
   "otterden": [
    "dontstarve/creatures/spider/spiderLair_hit"
@@ -5250,11 +5377,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
    "dontstarve/creatures/werepig/transformToWere",
-   "dontstarve/impacts/impact_stone_wall_dull"
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pigking": [
    "dontstarve/pig/PigKingThrowGold",
@@ -5269,11 +5399,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
    "dontstarve/creatures/werepig/transformToWere",
-   "dontstarve/impacts/impact_stone_wall_dull"
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pillowfight_confetti_fx": [
    "summerevent/cannon/fire1"
@@ -5369,16 +5502,22 @@
   ],
   "portablecookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -5390,6 +5529,15 @@
   ],
   "portablefirepit_item_placer": [
    "dontstarve/common/fireAddFuel"
+  ],
+  "portablespicer": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "portabletent": [
    "dontstarve/common/tent_sleep",
@@ -5484,12 +5632,6 @@
    "dontstarve/creatures/monkey_nightmare/hurt",
    "dontstarve/creatures/monkey_nightmare/death"
   ],
-  "propsign": [
-   "dontstarve/common/destroy_wood"
-  ],
-  "propsignshatterfx": [
-   "dontstarve/common/destroy_wood"
-  ],
   "puffin": [
    "dontstarve/birds/wingflap_cage",
    "dontstarve/birds/flyin",
@@ -5501,6 +5643,12 @@
   "pumpkin": [
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
+  ],
+  "pumpkin_bomb": [
+   "dontstarve/common/blackpowder_explo"
+  ],
+  "pumpkin_bomb_explode_fx": [
+   "dontstarve/common/blackpowder_explo"
   ],
   "pumpkin_cooked": [
    "dontstarve/wilson/harvest_berries",
@@ -5535,24 +5683,31 @@
    "dontstarve/common/fireAddFuel"
   ],
   "quagmire_grill": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_back": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_park_gate": [
@@ -5573,9 +5728,11 @@
    "dontstarve/creatures/pengull/splash"
   ],
   "quagmire_pot_hanger": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_pot_hanger_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_salting_bowl_fx": [
@@ -5639,6 +5796,7 @@
    "dontstarve/music/gramaphone_creepyforest",
    "dontstarve/music/gramaphone_drstyle",
    "dontstarve/music/gramaphone_efs",
+   "dontstarve/music/gramaphone_wintersfeast2026",
    "dontstarve/music/gramaphone_hallowednights"
   ],
   "red_cap": [
@@ -5728,6 +5886,9 @@
    "grotto/common/nightmare_growth/crack",
    "grotto/common/nightmare_growth/grow"
   ],
+  "revive": [
+   "dontstarve/characters/wendy/abigail/buff/retaliation"
+  ],
   "robin": [
    "dontstarve/birds/wingflap_cage",
    "dontstarve/birds/flyin",
@@ -5775,10 +5936,69 @@
    "dontstarve_DLC001/common/iceboulder_smash"
   ],
   "rock_light": [
-   "dontstarve/common/fireAddFuel",
-   "dontstarve/common/destroy_stone"
+   "dontstarve/common/fireAddFuel"
   ],
   "rocky": [
+   "dontstarve/creatures/rocklobster/idle",
+   "dontstarve/creatures/rocklobster/foley",
+   "dontstarve/creatures/rocklobster/taunt",
+   "dontstarve/creatures/rocklobster/attack",
+   "dontstarve/creatures/rocklobster/hide",
+   "dontstarve/creatures/rocklobster/sleep",
+   "dontstarve/creatures/rocklobster/clawsnap_small",
+   "dontstarve/creatures/rocklobster/clawsnap",
+   "dontstarve/creatures/rocklobster/attack_whoosh",
+   "dontstarve/creatures/rocklobster/hurt",
+   "dontstarve/creatures/rocklobster/death",
+   "dontstarve/creatures/rocklobster/explode",
+   "dontstarve/creatures/rocklobster/footstep"
+  ],
+  "rocky_boss": [
+   "dontstarve/creatures/rocklobster/idle",
+   "dontstarve/creatures/rocklobster/foley",
+   "dontstarve/creatures/rocklobster/taunt",
+   "dontstarve/creatures/rocklobster/attack",
+   "dontstarve/creatures/rocklobster/hide",
+   "dontstarve/creatures/rocklobster/sleep",
+   "dontstarve/creatures/rocklobster/clawsnap_small",
+   "dontstarve/creatures/rocklobster/clawsnap",
+   "dontstarve/creatures/rocklobster/attack_whoosh",
+   "dontstarve/creatures/rocklobster/hurt",
+   "dontstarve/creatures/rocklobster/death",
+   "dontstarve/creatures/rocklobster/explode",
+   "dontstarve/creatures/rocklobster/footstep"
+  ],
+  "rocky_boss_shadow": [
+   "dontstarve/creatures/rocklobster/idle",
+   "dontstarve/creatures/rocklobster/foley",
+   "dontstarve/creatures/rocklobster/taunt",
+   "dontstarve/creatures/rocklobster/attack",
+   "dontstarve/creatures/rocklobster/hide",
+   "dontstarve/creatures/rocklobster/sleep",
+   "dontstarve/creatures/rocklobster/clawsnap_small",
+   "dontstarve/creatures/rocklobster/clawsnap",
+   "dontstarve/creatures/rocklobster/attack_whoosh",
+   "dontstarve/creatures/rocklobster/hurt",
+   "dontstarve/creatures/rocklobster/death",
+   "dontstarve/creatures/rocklobster/explode",
+   "dontstarve/creatures/rocklobster/footstep"
+  ],
+  "rocky_dash_fx": [
+   "dontstarve/creatures/rocklobster/idle",
+   "dontstarve/creatures/rocklobster/foley",
+   "dontstarve/creatures/rocklobster/taunt",
+   "dontstarve/creatures/rocklobster/attack",
+   "dontstarve/creatures/rocklobster/hide",
+   "dontstarve/creatures/rocklobster/sleep",
+   "dontstarve/creatures/rocklobster/clawsnap_small",
+   "dontstarve/creatures/rocklobster/clawsnap",
+   "dontstarve/creatures/rocklobster/attack_whoosh",
+   "dontstarve/creatures/rocklobster/hurt",
+   "dontstarve/creatures/rocklobster/death",
+   "dontstarve/creatures/rocklobster/explode",
+   "dontstarve/creatures/rocklobster/footstep"
+  ],
+  "rocky_snip_fx": [
    "dontstarve/creatures/rocklobster/idle",
    "dontstarve/creatures/rocklobster/foley",
    "dontstarve/creatures/rocklobster/taunt",
@@ -5822,7 +6042,8 @@
    "dontstarve/creatures/knight/bounce",
    "dontstarve/creatures/knight/liedown",
    "dontstarve/creatures/knight/sleep",
-   "dontstarve/creatures/knight/death"
+   "dontstarve/creatures/knight/death",
+   "dontstarve/common/stone_drop"
   ],
   "rook_nightmare": [
    "dontstarve/creatures/rook/idle",
@@ -5853,25 +6074,22 @@
    "dontstarve/creatures/knight/bounce",
    "dontstarve/creatures/knight/liedown",
    "dontstarve/creatures/knight/sleep",
-   "dontstarve/creatures/knight/death"
+   "dontstarve/creatures/knight/death",
+   "dontstarve/common/stone_drop"
   ],
   "rook_nightmare_ruinsrespawner_inst": [
-   "dontstarve/creatures/rook/steam"
+   "dontstarve/creatures/rook/steam",
+   "dontstarve/common/stone_drop"
   ],
   "rook_nightmare_spawner": [
-   "dontstarve/creatures/rook/steam"
+   "dontstarve/creatures/rook/steam",
+   "dontstarve/common/stone_drop"
   ],
   "round_puff_fx_lg": [
    "dontstarve/characters/woodie/moose/hit"
   ],
   "round_puff_fx_sm": [
    "dontstarve/characters/woodie/moose/hit"
-  ],
-  "rubble1": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "rubble2": [
-   "dontstarve/common/gem_shatter"
   ],
   "ruins_bowl": [
    "dontstarve/common/repair_stonefurniture"
@@ -5987,12 +6205,14 @@
   "saltbox": [
    "saltydog/common/saltbox/open",
    "saltydog/common/saltbox/close",
-   "saltydog/common/saltbox/place"
+   "saltydog/common/saltbox/place",
+   "dontstarve/common/ice_box_LP"
   ],
   "saltbox_placer": [
    "saltydog/common/saltbox/open",
    "saltydog/common/saltbox/close",
-   "saltydog/common/saltbox/place"
+   "saltydog/common/saltbox/place",
+   "dontstarve/common/ice_box_LP"
   ],
   "saltstack": [
    "dontstarve/forest/treeGrow"
@@ -6070,11 +6290,7 @@
    "dontstarve/creatures/together/hutch/clap"
   ],
   "shadow_despawn": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
-  ],
-  "shadow_heart_vein": [
-   "dontstarve/impacts/impact_flesh_wet_sharp"
   ],
   "shadow_knight": [
    "dontstarve/sanity/death_pop"
@@ -6121,46 +6337,36 @@
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowdancer": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowdigger": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowdigger_builder": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowduelist": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowduelist_builder": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowheart_infused": [
    "dontstarve/creatures/bunnyman/hop"
   ],
   "shadowlumber": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowlumber_builder": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowminer": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowminer_builder": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowprotector": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shadowthrall_centipede_body": [
@@ -6224,7 +6430,6 @@
    "rifts2/thrall_generic/vocalization_big"
   ],
   "shadowworker": [
-   "dontstarve/impacts/impact_shadow_med_sharp",
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "shark": [
@@ -6282,6 +6487,15 @@
   "singingshell_octave5": [
    "dontstarve/common/destroy_pot"
   ],
+  "singingshell_wintersfeastbug": [
+   "dontstarve/common/destroy_pot"
+  ],
+  "singingshell_wintersfeastbug_item": [
+   "dontstarve/common/destroy_pot"
+  ],
+  "singingshell_wintersfeastbug_item_placer": [
+   "dontstarve/common/destroy_pot"
+  ],
   "sleepbomb_burst": [
    "dontstarve/common/together/infection_burst"
   ],
@@ -6301,6 +6515,9 @@
    "dontstarve/common/farm_basic_craft",
    "dontstarve/common/farm_improved_craft",
    "dontstarve/wilson/plant_seeds"
+  ],
+  "slowregen": [
+   "dontstarve/characters/wendy/abigail/buff/gen"
   ],
   "slurtle": [
    "dontstarve/creatures/slurtle/idle",
@@ -6338,6 +6555,10 @@
    "dontstarve/creatures/slurtle/death",
    "dontstarve/creatures/slurtle/rattle",
    "dontstarve/creatures/slurtle/shatter"
+  ],
+  "sparks": [
+   "dontstarve/characters/wx78/spark",
+   "dontstarve/common/together/electricity/electrocute_immune"
   ],
   "spider": [
    "dontstarve/creatures/spider/die",
@@ -6745,21 +6966,6 @@
    "dontstarve/creatures/together/stagehand/awake_pre",
    "wintersfeast2019/winters_feast/table/food"
   ],
-  "tallbirdnest": [
-   "dontstarve/wilson/harvest_berries"
-  ],
-  "telestaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
-  ],
   "tent": [
    "dontstarve/common/tent_craft",
    "dontstarve/common/lean_to_craft",
@@ -6848,24 +7054,9 @@
    "dontstarve/common/trap_close",
    "dontstarve/common/trap_rustle"
   ],
-  "trap_bramble": [
-   "dontstarve/common/destroy_wood"
-  ],
-  "trap_bramble_placer": [
-   "dontstarve/common/destroy_wood"
-  ],
   "trap_starfish": [
    "turnoftides/creatures/together/starfishtrap/idle",
    "turnoftides/creatures/together/starfishtrap/trap"
-  ],
-  "trap_teeth": [
-   "dontstarve/common/destroy_wood"
-  ],
-  "trap_teeth_maxwell": [
-   "dontstarve/common/destroy_wood"
-  ],
-  "trap_teeth_placer": [
-   "dontstarve/common/destroy_wood"
   ],
   "tree_rock": [
    "dontstarve/forest/treeGrow",
@@ -7181,10 +7372,7 @@
   "walls": [
    "dontstarve/common/place_structure_stone",
    "dontstarve/common/place_structure_straw",
-   "dontstarve/common/place_structure_wood",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw"
+   "dontstarve/common/place_structure_wood"
   ],
   "wanda": [
    "wanda2/characters/wanda/talk_old_LP",
@@ -7230,15 +7418,12 @@
    "dontstarve/creatures/hound/hurt",
    "dontstarve/creatures/together/clayhound/howl",
    "rifts3/chewing/hounds",
-   "dontstarve/common/destroy_pot",
-   "dontstarve/impacts/impact_stone_wall_sharp"
+   "dontstarve/common/destroy_pot"
   ],
   "wasphive": [
    "dontstarve/bee/killerbee_hive_LP",
    "dontstarve/bee/beehive_hit",
-   "dontstarve/bee/beehive_destroy",
-   "dontstarve/impacts/impact_hive_lrg_sharp",
-   "dontstarve/impacts/impact_hive_med_sharp"
+   "dontstarve/bee/beehive_destroy"
   ],
   "waterballoon_splash": [
    "dontstarve/creatures/pengull/splash"
@@ -7340,18 +7525,6 @@
   "wetpouch": [
    "dontstarve/common/together/packaged"
   ],
-  "winona_battery_high": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "winona_battery_high_item": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "winona_battery_high_item_placer": [
-   "dontstarve/common/gem_shatter"
-  ],
-  "winona_battery_high_shatterfx": [
-   "dontstarve/common/gem_shatter"
-  ],
   "winter_deciduoustree": [
    "dontstarve/creatures/together/deer/chain",
    "dontstarve/forest/treeCrumble",
@@ -7418,6 +7591,7 @@
    "dontstarve/common/repair_stonefurniture"
   ],
   "woodie": [
+   "dontstarve/characters/woodie/yawn",
    "dontstarve/characters/woodie/hurt",
    "dontstarve/characters/woodie/death_voice",
    "dontstarve/characters/woodie/hurt_beaver",
@@ -7445,6 +7619,39 @@
    "dontstarve/creatures/worm/hurt",
    "dontstarve/creatures/worm/move",
    "dontstarve/creatures/worm/dirt"
+  ],
+  "worm_boss": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_dirt": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_dirt_ground_fx": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_head": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_segment": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_shadow": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_shadow_dirt": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_shadow_head": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_shadow_segment": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_shadow_tail": [
+   "dontstarve/creatures/rocklobster/hurt"
+  ],
+  "worm_boss_tail": [
+   "dontstarve/creatures/rocklobster/hurt"
   ],
   "worm_ruinsrespawner_inst": [
    "dontstarve/creatures/worm/emerge",
@@ -7532,7 +7739,8 @@
   ],
   "wortox": [
    "dontstarve/characters/wortox/talk_LP",
-   "dontstarve/characters/wortox/soul/hop_out"
+   "dontstarve/characters/wortox/soul/hop_out",
+   "dontstarve/characters/wortox/yawn"
   ],
   "wortox_decoy_expire_fx": [
    "dontstarve/characters/wortox/soul/hop_out"
@@ -7579,17 +7787,14 @@
   "yellowamuletlight": [
    "dontstarve/wilson/hit_armour"
   ],
-  "yellowstaff": [
-   "dontstarve/common/staffteleport",
-   "dontstarve/common/staff_dissassemble",
-   "dontstarve/common/destroy_magic",
-   "dontstarve/common/destroy_clothing",
-   "dontstarve/common/destroy_tool",
-   "dontstarve/common/gem_shatter",
-   "dontstarve/common/destroy_wood",
-   "dontstarve/common/destroy_stone",
-   "dontstarve/common/destroy_straw",
-   "dontstarve/wilson/fireball_explo"
+  "yotb_sewingmachine": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "yotc_seedpacket": [
    "dontstarve/common/together/packaged"

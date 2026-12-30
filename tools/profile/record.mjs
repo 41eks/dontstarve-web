@@ -7,6 +7,7 @@ import { LuaFactory } from 'wasmoon';
 import { readBrainDeclarations } from './brain-declarations.mjs';
 import { findClipMethods, scanClipPlays } from './clip-scan.mjs';
 import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
+import { parseLua, stringValue } from '../lua-extractor/lua-eval.mjs';
 import { indexDeclarations } from '../lua-types/declarations.mjs';
 
 import {
@@ -172,6 +173,7 @@ export async function recordPrefab(
     replayAnimationSeconds = {},
     brainConstants = [],
     prefabConstants = [],
+    stringTables = [],
     types = false,
   } = {},
 ) {
@@ -217,6 +219,35 @@ export async function recordPrefab(
         return [name, values[0].value];
       }),
     );
+  }
+
+  /** strings.lua's STRINGS.<name> of each name: a table of lines, or of lines with their variants. */
+  function stringTable(name) {
+    const source = readSource('strings.lua');
+    const start = new RegExp(`^\\s*(?:STRINGS\\.)?${name}\\s*=\\s*(?=\\{)`, 'm').exec(source);
+    if (!start) {
+      throw new Error(`strings.lua has no table ${name}`);
+    }
+    let depth = 0;
+    // Each brace outside a string; the table ends with the one that closes its first.
+    const tokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--[^\n]*|[{}]/g;
+    tokens.lastIndex = start.index + start[0].length;
+    const open = tokens.lastIndex;
+    do {
+      const [token] = tokens.exec(source);
+      depth += token === '{' ? 1 : token === '}' ? -1 : 0;
+    } while (depth);
+    const value = node => {
+      if (node.type === 'TableConstructorExpression') {
+        return node.fields.map(field => value(field.value));
+      }
+      const string = stringValue(node);
+      if (string === undefined) {
+        throw new Error(`Expected plain lines in strings.lua ${name}`);
+      }
+      return string;
+    };
+    return value(parseLua(`return ${source.slice(open, tokens.lastIndex)}`).body[0].arguments[0]);
   }
 
   const factory = new LuaFactory();
@@ -458,6 +489,7 @@ export async function recordPrefab(
       declarations.unexecuted = replayUnexecuted(recordings, declarations.functions, readSource, getNodes);
     }
   }
+  const tables = stringTables.length && Object.fromEntries(stringTables.map(name => [name, stringTable(name)]));
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,
@@ -470,6 +502,7 @@ export async function recordPrefab(
     inputs,
     localFunctions: listLocalFunctions(file, readSource, sourceNodes),
     ...(prefabConstants.length ? { prefabConstants: fileConstants(file, prefabConstants) } : {}),
+    ...(tables ? { stringTables: tables } : {}),
     unexecuted,
     clipPlays,
     ...(declarations ? { declarations } : {}),

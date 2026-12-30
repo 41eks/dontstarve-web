@@ -30,6 +30,7 @@ export const FOODTYPE = [
 /** constants.lua FOODGROUP, for the groups a ported eater's diet uses. */
 export const FOODGROUP: Readonly<Record<string, { readonly name: string; readonly types: readonly string[] }>> = {
   OMNI: { name: 'OMNI', types: ['MEAT', 'VEGGIE', 'INSECT', 'SEEDS', 'GENERIC', 'GOODIES'] },
+  VEGETARIAN: { name: 'VEGETARIAN', types: ['VEGGIE', 'SEEDS', 'GENERIC', 'GOODIES'] },
 };
 
 export interface EaterInstance {

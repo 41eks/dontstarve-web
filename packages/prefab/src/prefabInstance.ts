@@ -120,6 +120,12 @@ export interface PrefabComponents extends ActionComponents {
   explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResist;
   /** age.lua, which every player has. */
   age?: import('../../componets/src/age').Age;
+  /** grogginess.lua, which players have. */
+  grogginess?: import('../../componets/src/grogginess').Grogginess;
+  /** wisecracker.lua, which players have. */
+  wisecracker?: import('../../componets/src/wisecracker').Wisecracker;
+  electricattacks?: import('../../componets/src/electricattacks').ElectricAttacks;
+  moistureimmunity?: import('../../componets/src/moistureimmunity').MoistureImmunity;
   growable?: import('../../componets/src/growable').Growable;
   pickable?: import('./components/pickable').Pickable;
   timer?: import('../../componets/src/timer').Timer;
@@ -252,6 +258,7 @@ export interface PrefabComponents extends ActionComponents {
     | 'StopRegen'
     | 'SpawnChild'
     | 'ReleaseAllChildren'
+    | 'CountChildrenOutside'
   >;
   spawner?: { GoHome(child: never): boolean; TakeOwnership(child: never): void } & Pick<
     import('../../componets/src/spawner').Spawner<import('../../componets/src/spawner').SpawnerChild>,
@@ -1616,6 +1623,12 @@ export class PrefabInstance<
       this,
       this.status,
     );
+  }
+
+  /** EntityScript:GetPositionAdjacentTo: the point `distance` world units from the target, towards this entity. */
+  GetPositionAdjacentTo(target: Pick<PrefabInstance, 'getPosition'>, distance: number): Vector3 {
+    const p2 = target.getPosition();
+    return this.getPosition().clone().sub(p2).normalize().multiplyScalar(distance).add(p2);
   }
 
   /** EntityScript:GetPhysicsRadius(default), in world units. */

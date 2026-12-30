@@ -171,6 +171,8 @@ export interface EntityPersistData {
   /** savedrotation.lua OnSave: Transform:GetRotation in degrees, written when it is not 0. */
   savedrotation?: import('../../componets/src/savedrotation').SavedRotationSaveData;
   stewer?: import('../../componets/src/stewer').StewerSaveData;
+  /** cookpot.lua onloadpostpass: a set piece's ingredients (map/maze_layouts.lua). No onsave writes it. */
+  additems?: readonly string[];
   container?: SlotItemsSave;
   /** unwrappable.lua OnSave: the wrapped items' save records and the session that wrapped them. */
   unwrappable?: import('../../componets/src/unwrappable').UnwrappableSave;
@@ -328,6 +330,10 @@ export interface EntityPersistData {
   /** Legacy bunnyman field present in Cluster_65. */
   _vampireinitialized?: boolean;
   vampire?: boolean;
+  /** merm.lua OnSave: it lost its leader and heads home, and it is or was a Hallowed Nights mummy. */
+  wantstoteleport?: boolean;
+  mummy?: boolean;
+  mermcandidate?: import('../../componets/src/mermcandidate').MermCandidateSave;
   _frankeninitialized?: boolean;
   franken?: boolean;
   werebeast?: { time: number };

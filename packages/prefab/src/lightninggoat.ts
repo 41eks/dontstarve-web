@@ -1,6 +1,6 @@
 import { ConstrainToWorld } from './worldBounds';
 import { definePrefabIds } from './prefabRegistration';
-import { addComponent, removeComponent } from './components';
+import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { type ReadonlySignal, type WorldPhase, GetTime } from '@dontstarve-web/signals';
@@ -174,9 +174,7 @@ function setcharged(inst: LightningGoatInstance, world: LightningGoatWorld, inst
   }
   inst.addTag('charged');
   inst.addTag('electricdamageimmune');
-  const electricattacks =
-    inst.components.electricattacks ??
-    addComponent(inst, 'electricattacks', ElectricAttacks, () => removeComponent(inst, 'electricattacks'));
+  const electricattacks = inst.components.electricattacks ?? addComponent(inst, 'electricattacks', ElectricAttacks);
   electricattacks.AddSource(inst);
   inst.components.lootdropper.SetChanceLootTable('chargedlightninggoat');
   inst.sprite.setBuildArchive(LIGHTNING_GOAT_SHOCKED_BUILD);

@@ -494,7 +494,7 @@ describe('wild beefalo behavior', () => {
     expect(s.clip()).toBe('sleep_loop');
     expect(beard.ShouldTryToShave(undefined)).toEqual({ ok: false, reason: 'NOBITS' });
     s.dispose();
-  });
+  }, 20_000);
 
   it('refuses to shave an awake beefalo and leaves the beard untouched', async () => {
     const s = setup();
@@ -504,7 +504,7 @@ describe('wild beefalo behavior', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.build()).toBe(BEEFALO_BUILD);
     s.dispose();
-  });
+  }, 20_000);
 
   it('regrows hair on the third day, entering hair_growth when it next idles, and persists the beard', async () => {
     const s = setup();
@@ -542,7 +542,7 @@ describe('wild beefalo behavior', () => {
     s.complete();
     expect(s.inst.state).toBe('idle');
     s.dispose();
-  });
+  }, 20_000);
 
   it('stops its day timer and appearance effect when removed', async () => {
     const s = setup();

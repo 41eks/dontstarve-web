@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PlayerController } from '../src/playercontroller';
 import { scheduler } from '../../signals/src';
+import { addComponent } from '../../prefab/src/components';
 import { Stewer } from '../../componets/src/stewer';
 import { Locomotor } from '../../prefab/src/locomotor';
 import { WORLD_SCALE } from '../../prefab/src/tile';
@@ -37,17 +38,8 @@ it('walks to a finished pot, gives its product to the doer at the hit frame, and
     TrackContents() {},
     openCount: { get: () => 0, value: 0 },
   };
-  const stewer = new Stewer({
-    prefab: 'cookpot',
-    components: { container },
-    get position() {
-      return instance.position;
-    },
-    getPosition: () => instance.getPosition(),
-    addTag: tag => instance.addTag(tag),
-    removeTag: tag => instance.removeTag(tag),
-  });
-  instance.components.stewer = stewer;
+  instance.components.container = container as never;
+  const stewer = addComponent(instance, 'stewer', Stewer);
   registerActionEntity(prefabInstance(model)!);
   stewer.OnLoad({ product: 'kabobs', done: true });
   const inst = wilsonPlayer(() => 0.2);

@@ -543,20 +543,23 @@ function DoRipple(inst: PlayerInstance): void {
   }
 }
 
-/** Lua 992-1013: `local function OnNewGooseState`. Not ported: groggy. */
+/** Lua 992-1019: `local function OnNewGooseState`. */
 function OnNewGooseState(inst: PlayerInstance, data: { readonly statename?: string }): void {
-  if (!GOOSE_STATES.has(data.statename ?? '')) {
+  const statename = data.statename ?? '';
+  // Lua 999
+  if (!GOOSE_STATES.has(statename) || inst.components.grogginess?.isgroggy) {
     inst.SoundEmitter.KillSound('flap');
     inst.gooserippletask ??= inst.DoPeriodicTask(0.7, () => DoRipple(inst), FRAMES);
+  } else {
+    if (!inst.SoundEmitter.PlayingSound('flap')) {
+      inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/goose/flap', 'flap');
+    }
+    inst.gooserippletask?.Cancel();
+    inst.gooserippletask = undefined;
+  }
+  if (!GOOSE_STATES.has(statename)) {
     inst.SoundEmitter.KillSound('honk');
-    return;
-  }
-  if (!inst.SoundEmitter.PlayingSound('flap')) {
-    inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/goose/flap', 'flap');
-  }
-  inst.gooserippletask?.Cancel();
-  inst.gooserippletask = undefined;
-  if (!inst.SoundEmitter.PlayingSound('honk')) {
+  } else if (!inst.SoundEmitter.PlayingSound('honk')) {
     inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/goose/honk_LP', 'honk');
   }
 }
@@ -912,7 +915,7 @@ function OnTackleStart(inst: PlayerInstance): boolean | undefined {
   return undefined;
 }
 
-/** Lua 1546-1560: `local function OnTackleCollide`. Not ported: grogginess, which players lack. */
+/** Lua 1546-1566: `local function OnTackleCollide`. */
 function OnTackleCollide(inst: PlayerInstance, other: PrefabInstance): void {
   const pos = inst.getPosition();
   const pos1 = other.getPosition();
@@ -922,6 +925,8 @@ function OnTackleCollide(inst: PlayerInstance, other: PrefabInstance): void {
   SpawnPrefab('round_puff_fx_hi', new Vector3(pos1.x + (pos.x - pos1.x) * r, 0, pos1.z + (pos.z - pos1.z) * r));
   inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/moose/bounce');
   inst.ShakeCamera('FULL', 0.6, 0.025, 0.4, other, dstUnitsToWorld(20));
+  // Lua 1561-1564. Not ported: the woodie_curse_moose_1 skill, with which it is MOOSE_REDUCED_GROGGINESS.
+  inst.components.grogginess?.SetPercent(0.99);
 }
 
 /** Lua 1562-1564: `local function OnTackleTrample`. */

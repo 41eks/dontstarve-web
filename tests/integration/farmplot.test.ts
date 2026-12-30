@@ -226,7 +226,16 @@ it('burns a planted plot and its crop into burnt decor and seeds_cooked, and sav
     const [crop] = world.crops();
 
     plot.components.burnable!.Ignite();
-    scheduler.advance(CONFIG.burnfx.burnTime + 1);
+    let elapsed = 0;
+    while (!crop.isRemoved && elapsed < CONFIG.burnfx.burnTime) {
+      scheduler.advance(0.1);
+      elapsed += 0.1;
+    }
+    // The dropped seeds_cooked are a burnable item beside a burning plot, whose fire takes them too (seeds.lua 115-116).
+    expect((await world.save()).world.entities.seeds_cooked).toEqual([
+      expect.objectContaining({ transform: expect.objectContaining({ position: plot.position.toArray() }) }),
+    ]);
+    scheduler.advance(CONFIG.burnfx.burnTime + 1 - elapsed);
     expect(plot.hasTag('burnt')).toBe(true);
     expect(plot.components.grower).toBeUndefined();
     // The fire spreads to the crop, which burns out first: its onburnt leaves seeds_cooked for the unripe crop and
@@ -239,9 +248,6 @@ it('burns a planted plot and its crop into burnt decor and seeds_cooked, and sav
     const saved = await world.save();
     const [record] = saved.world.entities[PLOT];
     expect(record.components).toEqual({ burnt: true });
-    expect(saved.world.entities.seeds_cooked).toEqual([
-      expect.objectContaining({ transform: expect.objectContaining({ position: plot.position.toArray() }) }),
-    ]);
     restored = await setup();
     await restored.registry.restoreAll({ [PLOT]: saved.world.entities[PLOT] });
     const reloaded = restored.plot();

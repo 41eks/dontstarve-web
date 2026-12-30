@@ -180,8 +180,8 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `grotto_pool_big`、`grotto_pool_small`：子物件源 GUID 转为项目实体 ID，写入 `grottoPool.children`，仅链接已导入的子物件。`grotto_moonglass_1/3/4`、`grotto_waterfall_small1/2` 保留 `workable.workleft`（`maxwork = -1`）；`grotto_waterfall_big` 不接受状态。
 - `treasurechest`：源 `container.items`（一基槽位，表或带空洞的字典）→ `container.items`（9 格，同样一基槽位），物品经与玩家背包相同的转换，ID 为 `<箱子 ID>_<槽位>`；未知物品、不能放入容器的物品及无对应字段的组件记入来源报告 `containerItems`。`skinname` 保留在导入记录上（拒绝运行时派生的 `treasurechest_upgraded_*`），`burnt` → `building.burnt`，烧毁箱子不得带内容物。只接受未升级的 `upgradeable`（`numupgrades = 0`）与已运行的 `scenariorunner`；`smart_minisign` 晚于本地源 Lua，附带的 `minisign` 未移植，校验后丢弃。箱子按 `MakeChest` 带 `chest` 标签和 `treasurechest.png` 小地图图标。当前地表快照导入 2 个箱子。
 - `magician_chest`：`prefabs/magician_chest.lua:107–120` 的 `burnt` 转为 `building.burnt`，保留皮肤与 `lunarhailbuildup.{workleft,buildupcurrent}`。储物槽位只保存在当前分片的 `shadow_container` 中，箱体在读档后阶段重新附接。默认 Master 与 Caves 的源与导入箱子计数均为 0／0，共享储物空间均为 1／1。
-- `icebox`、`saltbox`：两个 prefab 都没有自己的 `OnSave`，`preserver` 也不存档，只迁移 `container.items`（9 格，同样一基槽位，与箱子相同的物品转换）和 `skinname`；`saltbox` 另有 `lunarhailbuildup`（`workleft` ≤ 2、`buildupcurrent` ≤ 1）；其他字段报错。`Cluster_65` 最新地表快照 `0000000315` 导入 1 个冰箱、1 个盐盒，最新洞穴快照 `0000000145` 导入 2 个冰箱。
-- `cookpot`：迁移 `container.items`（4 格，`PreparedFoodSlot`）、`stewer.lua` 的 `OnSave` 字段和 `burnt`。有产物时保留 `product`、`done`、`remainingtime`、`ingredient_prefabs`、`chef_id`；`product_spoilage`、`spoiltime` 属于未移植的腐坏，校验后丢弃；没有产物时按源 `OnLoad` 忽略其余字段（收获后的锅只留 `ingredient_prefabs`）。`burnt` → `building.burnt`，烧毁的锅按源没有容器与 stewer。`skinname` 保留在导入记录上（限 `definitions.json` 中的 8 个皮肤）。`Cluster_65` 最新地表快照 `0000000315` 的 4 个锅为 `cookpot_kitchen` 皮肤，其中 1 个保存了已完成的 `jellybean`；最新洞穴快照 `0000000145` 导入 1 个锅。
+- `icebox`、`saltbox`：两个 prefab 都没有自己的 `OnSave`，`preserver` 也不存档，只迁移 `container.items`（9 格，同样一基槽位，与箱子相同的物品转换）和 `skinname`；两者另有 `lunarhailbuildup`（`workleft` 冰箱 ≤ 3、盐盒 ≤ 2，`buildupcurrent` ≤ 1）；其他字段报错。`Cluster_65` 最新地表快照 `0000000315` 导入 1 个冰箱、1 个盐盒，最新洞穴快照 `0000000145` 导入 2 个冰箱。
+- `cookpot`：迁移 `container.items`（4 格，`PreparedFoodSlot`）、`stewer.lua` 的 `OnSave` 字段和 `burnt`。有产物时保留 `product`、`done`、`product_spoilage`（0～1）、`spoiltime`、`remainingtime`（烹饪或腐坏的剩余秒数）、`ingredient_prefabs`、`chef_id`（字符串或 `false`）；没有产物时按源 `OnLoad` 忽略其余字段（收获后的锅只留 `ingredient_prefabs`）。`burnt` → `building.burnt`，烧毁的锅按源没有容器与 stewer。`lunarhailbuildup` 保留（`workleft` ≤ 2，`buildupcurrent` ≤ 1），其他字段报错。`skinname` 保留在导入记录上（限 `definitions.json` 中的 8 个皮肤）。`Cluster_65` 最新地表快照 `0000000333` 的 4 个锅和最新洞穴快照 `0000000154` 的 1 个锅都是空的 `cookpot_kitchen`，地表的 4 个带月雹堆积。
 - `dragonflychest`：`dragonfly_chest.lua` 没有自己的 `OnSave` 且不能燃烧，迁移 `container.items`（12 格，与箱子相同的物品转换）与未升级的 `upgradeable`（`numupgrades = 0`）；已升级的箱子支持超上限堆叠，转换时将该箱子记入 `skippedEntities`。导入保留未升级箱子的 `skinname`，遇到运行时派生的 `dragonflychest_upgraded_*` 皮肤则报错。
 - `dragonfly`：迁移 `playercombat`、`health`（含 `penalty`）、`moisture`、`rampingspawner`（`spawns` 换成已导入熔岩虫的实体 ID）、`knownlocations` 的 `home` 与 `spawnpoint`、`timer.groundpound_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性；物品栏必须为空，未知字段报错。
 - `beequeen`：迁移 `boost`、`health`、`knownlocations.spawnpoint`、`timer` 的 `spawnguards_cd`／`focustarget_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性。`beeguard`：迁移 `health`、`knownlocations.queenoffset`、`entitytracker.queen`（换成已导入蜂后的实体 ID）及两种抗性；带 `friendid` 的友方蜂卫未移植，遇到时报错。
@@ -282,6 +282,10 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 地表猪人保留 build、named.name、_pigtokeninitialized、_frankeninitialized、franken、health、knownlocations、eater、inventory 和可选的 werebeast.time。普通外观仅接受 pig_build 和 pigspotted_build。旧档未给 maxhealth，导入时普通记录取 250，带变身时间或生命超过 250 的取 525，franken 记录取 600。旧档较高的生命值本身不会触发变身。金腰带作为 inventory.items 中的 pig_token 导入。空物品栏再次导出时按 CreatureInventory 的规则省略。
 
+### moonpig
+
+`prefabs/pigman.lua` 的 `moon` 没有 `OnSave`，只有组件存档：`health`（上限 `WEREPIG_HEALTH` 525，缺省为满血）、`named`、`inventory`、`knownlocations`、`eater` 和 `entitytracker`（只限 `moonbase`，GUID 在整个世界读入后解析）。未知字段报错。`Cluster_1` 的 Master 与 Caves 源与导入均为 0。
+
 ### carrat
 
 `prefabs/carrat.lua:113–146` 的活体以物品 ID `carrat` 存取。导入器接受 `health`（上限 25）、`perishable`（最长 2400 秒）、`inventoryitemmoisture`、`eater.time_since_eat`、`color`（blue、brown、green、pink、purple、white、yellow）、布尔值 `is_burrowed`、`has_trained` 和只在为真时写出的 `beefalo_carrat`。未知字段报错。颜色缺省时不替换符号。普通世界按 Lua 仅在鼠年活动开启时才恢复训练与牛伴生标记。`is_burrowed=true` 令同一实体进入 `submerged`，世界生成专用的 `carrat_planted` 未加入白名单。Cluster_1 最新 Master 源与导入均为 0，Caves 均为 1。
@@ -305,6 +309,10 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 ### spider_hider
 
 `prefabs/spider.lua:813–840`（`create_hider`）的活体以物品 ID `spider_hider` 存取，字段与 `spider` 相同（`create_common`），生命上限为 `SPIDER_HIDER_HEALTH` 225；壳盾的减伤与 `halloweenmoonmutable` 不存档，读档后从 `idle` 开始。未知字段报错。Cluster_1 最新 Master 与 Caves 源与导入均为 0。
+
+### merm
+
+`prefabs/merm.lua` 的 `OnSave` 写 `wantstoteleport` 与 `mummy`（只写 `true`）。组件存档为 `health`、`named`、`mermcandidate`（`calories`、`transformation_calories`）、`knownlocations.home`、`inventory`、`eater` 和 `timer`（`facetime` 4 秒、`dontfacetime` 10 秒、`contest_panic` 8 秒）。生命上限按 `MERM_HEALTH` 写入；源存档的生命超过它时，按鱼人王加成或万圣夜木乃伊的上限写入。没有万圣夜活动时 `mummy` 记为曾是木乃伊，再次保存时保留。未知字段报错。Cluster_1 最新 Master 源与导入均为 21（9 只带 `mummy`），Caves 均为 0。
 
 ### rocky
 

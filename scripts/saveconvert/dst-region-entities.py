@@ -794,6 +794,22 @@ def rocky_scaler(value, context):
     context.write('scaler', {'scale': state['scale']})
 
 
+def merm_health_limit(context):
+    if context.data['health']['health'] <= 500:
+        return 500
+    return 600 if context.data.get('mummy') else 560
+
+
+def merm_candidate(value, context):
+    """mermcandidate.lua OnSave: the calories eaten on the throne, and how many make a king."""
+    fields = ('calories', 'transformation_calories')
+    state = table(value, context, 'mermcandidate', fields, fields)
+    if not in_range(state['calories'], -math.inf, math.inf) \
+            or not in_range(state['transformation_calories'], 0, math.inf):
+        context.fail('mermcandidate', state)
+    context.write('mermcandidate', state)
+
+
 @needs_items
 def den_inventory(value, context):
     """catcoonden.lua inventory: cached items by one-based slot; nothing is equipped."""
@@ -1589,9 +1605,12 @@ ENTITIES = {
     'pandoraschest': entity({'container': container(9), 'scenariorunner': scenario_runner('chest_labyrinth')},
                             defaults={'container': {}}, base={'building': {'state': 'closed'}},
                             order=('container', 'building')),
-    # cookpot.lua onsave writes burnt; container.lua and stewer.lua OnSave write the pot's contents and cooking state.
-    'cookpot': entity({'container': container(4), 'stewer': stewer, 'burnt': flag(('building', 'burnt'))},
-                      defaults={'container': {}}, base={'building': {}}, order=('container', 'building', 'stewer'),
+    # cookpot.lua onsave writes burnt; container.lua and stewer.lua OnSave write the pot's contents and cooking state, and
+    # MakeSnowCovered's hail its own record (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL).
+    'cookpot': entity({'container': container(4), 'stewer': stewer, 'burnt': flag(('building', 'burnt')),
+                       'lunarhailbuildup': lunar_hail_buildup(2, keep=True)},
+                      defaults={'container': {}}, base={'building': {}},
+                      order=('container', 'building', 'stewer', 'lunarhailbuildup'),
                       onload=(burnt_structure('container', 'stewer'),), skins=building_skins()),
     # mushroom_light.lua onsave writes burnt, which drops the container; MakeSnowCovered's hail saves its own record
     # (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM). Both containers.lua widgets have four slots.
@@ -1609,8 +1628,8 @@ ENTITIES = {
                             order=('container', 'building', 'lunarhailbuildup', 'oceantrawler'),
                             onload=(burnt_structure('container'),), skins=building_skins()),
     # icebox.lua / saltbox.lua: neither has its own OnSave, and preserver.lua saves nothing. MakeSnowCovered's hail saves
-    # its own record (saltbox: TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL).
-    'icebox': storage(9),
+    # its own record (icebox: TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM, saltbox: _SMALL).
+    'icebox': storage(9, lunarhailbuildup=lunar_hail_buildup(3, keep=True)),
     'saltbox': storage(9, lunarhailbuildup=lunar_hail_buildup(2, keep=True)),
     # dragonfly_chest.lua has no OnSave of its own and cannot burn. Its upgrade permits oversized stacks that the current
     # container cannot restore: an upgraded chest is not imported (skippedEntities), preserving the source save.
@@ -1710,6 +1729,12 @@ ENTITIES = {
                       'health': health(pig_health_limit, shape='max', positive=True), 'werebeast': werebeast,
                       'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
                       'eater': creature_eater, 'inventory': creature_inventory}),
+    # pigman.lua moon: no OnSave of its own; TUNING.WEREPIG_HEALTH and the moon base entitytracker holds.
+    'moonpig': entity({'named': pig_name, 'health': health(350 * 1.5, shape='max', positive=True),
+                       'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                       'entitytracker': entity_tracker(('moonbase',), keep=True),
+                       'eater': creature_eater, 'inventory': creature_inventory},
+                      defaults={'health': {'health': 350 * 1.5}}),
     # rocky.lua onsave (colour) plus the component OnSaves; its health is out of TUNING.ROCKY_HEALTH times the scale. The
     # acidlevel and the bouldercd timer some of the source's rockies hold belong to components this rocky.lua does not
     # add, so its load drops them.
@@ -1719,6 +1744,16 @@ ENTITIES = {
                      'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
                      'eater': creature_eater, 'inventory': creature_inventory, 'acidlevel': ignored,
                      'timer': timers({'bouldercd': anything})}),
+    # merm.lua OnSave (wantstoteleport, mummy) plus the component OnSaves. merm.lua loads into MERM_HEALTH: the
+    # port has no king and no Hallowed Nights to raise it. More than that was saved with a king (MERM_HEALTH_KINGBONUS)
+    # or as a mummy (HN_MONSTER_HEALTH).
+    'merm': entity({'wantstoteleport': flag('wantstoteleport'), 'mummy': flag('mummy'), 'named': pig_name,
+                    'health': health(merm_health_limit, shape='max', positive=True),
+                    'mermcandidate': merm_candidate,
+                    'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                    'eater': creature_eater, 'inventory': creature_inventory,
+                    'timer': timers({'facetime': ordered(4), 'dontfacetime': ordered(10), 'contest_panic': ordered(8)},
+                                    into='timer', write_empty=False)}),
     'bunnyman': entity({'vampire': boolean('vampire'), '_vampireinitialized': boolean('_vampireinitialized'), 'named': pig_name,
                         'health': health(lambda ctx: 600 if ctx.data.get('vampire') else 200, shape='max', positive=True),
                         'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),

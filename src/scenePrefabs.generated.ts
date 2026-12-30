@@ -78,6 +78,7 @@ import {
   registerPigmen,
   registerBunnymen,
   registerRockies,
+  registerMerms,
   registerSlurtles,
   registerWorms,
   registerMonkeys,
@@ -259,6 +260,7 @@ export function registerScenePrefabs(
   registerPigmen(target, services);
   registerBunnymen(target, services);
   registerRockies(target);
+  registerMerms(target, services);
   registerSlurtles(target, services);
   registerWorms(target);
   registerMonkeys(target, services);

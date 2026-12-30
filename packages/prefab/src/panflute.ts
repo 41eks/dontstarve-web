@@ -1,6 +1,7 @@
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { FarmPlantTendable } from '../../componets/src/farmplanttendable';
+import type { Grogginess } from '../../componets/src/grogginess';
 import { Instrument } from '../../componets/src/instrument';
 import { Tool } from '../../componets/src/tool';
 import { itemSkinBuild } from './itemSkinBuild';
@@ -18,7 +19,9 @@ export interface PanfluteListener {
   readonly components: {
     farmplanttendable?: Pick<FarmPlantTendable, 'TendTo'>;
     sleeper?: { AddSleepiness(sleepiness: number, sleeptime: number): void };
+    grogginess?: Pick<Grogginess, 'AddGrogginess'>;
   };
+  PushEvent(event: 'knockedout'): void;
 }
 
 /** The player playing the flute: instrument:Play finds the listeners around it. */
@@ -29,7 +32,7 @@ export type PanfluteInstrument = Instrument<PanfluteMusician, PanfluteListener>;
 
 /**
  * panflute.lua HearPanFlute for the ported branches: farm plants are tended, and sleepers that are not players fall
- * asleep. Rider mounts, grogginess, knockedout and the Wortox buff/skills need unported components.
+ * asleep. Rider mounts and the Wortox buff/skills need unported components.
  */
 function HearPanFlute(listener: PanfluteListener, musician: unknown): void {
   if (
@@ -43,7 +46,15 @@ function HearPanFlute(listener: PanfluteListener, musician: unknown): void {
     listener.components.farmplanttendable.TendTo(musician);
     return;
   }
-  listener.components.sleeper?.AddSleepiness(PANFLUTE_SLEEPINESS, PANFLUTE_SLEEPTIME);
+  if (listener.components.sleeper) {
+    listener.components.sleeper.AddSleepiness(PANFLUTE_SLEEPINESS, PANFLUTE_SLEEPTIME);
+  } else if (listener.components.grogginess) {
+    // Lua 50-51
+    listener.components.grogginess.AddGrogginess(PANFLUTE_SLEEPINESS, PANFLUTE_SLEEPTIME);
+  } else {
+    // Lua 53
+    listener.PushEvent('knockedout');
+  }
 }
 
 /** panflute.lua: a finite-use `flute` instrument whose PLAY tool action costs one use. */

@@ -259,7 +259,7 @@ it('preserves a loaded skinned record across reskin, pickup, inventory transfer,
     expect(prefabInstance(model)!.components.phonograph!.isPlaying).toBe(false);
     const item = inventory.get(from)!;
     expect(item.phonographRecord).toBe('record_creepyforest');
-    expect(item.skinId).toBe('decor_phonograph_cawnival');
+    expect(item.skinId).toBe('decor_phonograph_advent');
     expect(
       inventory.applySlotChanges([
         { slot: from, itemId: item.itemId, skinId: item.skinId, delta: -1 },

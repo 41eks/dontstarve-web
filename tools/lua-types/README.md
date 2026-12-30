@@ -99,6 +99,12 @@ from its own read) and outlive the evidence that came later, and the result does
 `--order <seed>` of `baseline.mjs` checks that. Tables nest at most three deep in a fact, so a recursive structure
 settles. A unit walked more than 500 times is an error naming its function and the slot it last changed.
 
+A field of the global `TheWorld` has the class that TheWorld.ts declares (`TheWorld.Map` is a `TurfMap`), also through a
+local that holds the world, and a method of it that the class has under its Lua name gives what TS declares, a tuple as
+several results. A field of a generic component reads its type parameters as `PrefabInstance` where `inst.components` of
+a PrefabInstance gives them that (`homeseeker?: Pick<HomeSeeker<PrefabInstance>, …>`), else as their default or
+constraint, and as `PrefabInstance` where they have neither.
+
 A call of an overloaded TS function gives what the first overload that takes the string it passes first returns:
 `SpawnPrefab("shatter")` is a `ShatterFxInstance | undefined`. A string that is not known gives what the implementation
 returns, which covers every overload.

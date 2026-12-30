@@ -1,4 +1,5 @@
 import { createSignal, readonlySignal } from '../../signals/src';
+import { STRINGS } from '../../prefab/src/strings';
 import { ComponentTimer } from './timer';
 
 /** tuning.lua DEFAULT_TALKER_DURATION / MAX_TALKER_DURATION. */
@@ -10,11 +11,48 @@ export interface TalkerInst {
   addTag?(tag: string): void;
   removeTag?(tag: string): void;
   readonly components?: object;
+  /** inst:DoTaskInTime, for the end of a Chatter. */
+  DoTaskInTime?(delay: number, fn: () => void): { Cancel(): void };
+}
+
+/** Lua 97-104: what MakeChatter networks of a line; there is one simulation, so plain values. */
+interface TalkerChatter {
+  strtbl: string;
+  strid: number;
+  strtime: number;
+  forcetext: boolean;
+  task?: { Cancel(): void };
+}
+
+/** talker.resolvechatterfn(inst, strid, strtbl): the line, which a prefab may word for the player who hears it. */
+export type ResolveChatterFn = (inst: TalkerInst, strid: number, strtbl: string) => string | undefined;
+
+/** Lua 26-46. Not ported (Lua 32): a dotted path into STRINGS, which no ported speaker passes. */
+function ResolveChatterString(self: Talker, strid: number, strtbl: string): string | undefined {
+  if (self.resolvechatterfn) {
+    return self.resolvechatterfn(self.inst, strid, strtbl);
+  }
+  const line = STRINGS[strtbl]?.[strid - 1];
+  return typeof line === 'string' ? line : undefined;
+}
+
+/** Lua 49-86. Not ported (Lua 60-79): the line echoed to the chat history, which the port has none of. */
+function OnChatterDirty(self: Talker, chatter: TalkerChatter): void {
+  if (chatter.strtbl.length > 0) {
+    const str = ResolveChatterString(self, chatter.strid, chatter.strtbl);
+    if (str !== undefined) {
+      const t = chatter.strtime;
+      const { forcetext } = chatter;
+      self.Say(str, t > 0 ? t : undefined, forcetext, forcetext);
+      return;
+    }
+  }
+  self.ShutUp();
 }
 
 /** components/talker.lua for one line at a time: the text the HUD shows, and the ontalk / donetalking events. */
 export class Talker {
-  private readonly inst: TalkerInst;
+  readonly inst: TalkerInst;
   private readonly lineState = createSignal<string | undefined>(undefined);
   /** The widget's string while the line is said. */
   readonly line = readonlySignal(this.lineState);
@@ -27,6 +65,9 @@ export class Talker {
   font?: string;
   colour?: readonly [number, number, number];
   offset?: readonly [number, number, number];
+  /** talker.lua resolvechatterfn. */
+  resolvechatterfn?: ResolveChatterFn;
+  private chatter?: TalkerChatter;
 
   constructor(inst: TalkerInst) {
     this.inst = inst;
@@ -63,6 +104,38 @@ export class Talker {
     return this.lineState.value !== undefined;
   }
 
+  /** Lua 91-109: the inst says lines of STRINGS through Chatter. */
+  MakeChatter(): void {
+    if (this.chatter === undefined) {
+      this.chatter = { strtbl: '', strid: 0, strtime: 0, forcetext: false };
+    }
+  }
+
+  /** Lua 111-114: `local function OnCancelChatter`. */
+  private OnCancelChatter(chatter: TalkerChatter): void {
+    chatter.task = undefined;
+    chatter.strtbl = '';
+  }
+
+  /**
+   * Lua 118-137: line `strid` of STRINGS[strtbl]. NOTE: forcetext chatter translates to noanim + force say. Not ported:
+   * echotochatpriority, as OnChatterDirty's.
+   */
+  Chatter(strtbl: string, strid?: number, time?: number, forcetext?: boolean): void {
+    const { chatter } = this;
+    if (chatter !== undefined) {
+      chatter.strtbl = strtbl;
+      chatter.strid = strid ?? 0;
+      chatter.strtime = time ?? 0;
+      chatter.forcetext = forcetext === true;
+      if (chatter.task !== undefined) {
+        chatter.task.Cancel();
+      }
+      chatter.task = this.inst.DoTaskInTime?.(1, () => this.OnCancelChatter(chatter));
+      OnChatterDirty(this, chatter);
+    }
+  }
+
   /** Talker:Say(script, time, noanim, force); a script of several lines is not used by anything ported. */
   Say(script: string, time?: number, noanim?: boolean, force?: boolean): void {
     const { health, sleeper } = (this.inst.components ?? {}) as {
@@ -72,7 +145,7 @@ export class Talker {
     if (!force && (this.ignoring !== undefined || health?.IsDead() || sleeper?.IsAsleep())) {
       return;
     }
-    this.ShutUp();
+    this.CancelSay();
     const duration = Math.min(time ?? DEFAULT_TALKER_DURATION, MAX_TALKER_DURATION);
     this.lineState.set(script);
     this.pending = { noanim, duration };
@@ -80,8 +153,20 @@ export class Talker {
     this.task.start(duration);
   }
 
-  /** CancelSay: a line in progress ends now, with its donetalking. */
+  /** Lua 309-319: `function Talker:ShutUp`. */
   ShutUp(): void {
+    this.CancelSay();
+    if (this.chatter !== undefined) {
+      this.chatter.strtbl = '';
+      if (this.chatter.task !== undefined) {
+        this.chatter.task.Cancel();
+        this.chatter.task = undefined;
+      }
+    }
+  }
+
+  /** `local function CancelSay`: a line in progress ends now, with its donetalking. */
+  private CancelSay(): void {
     if (!this.IsTalking()) {
       return;
     }
@@ -96,6 +181,6 @@ export class Talker {
   }
 
   OnRemoveEntity(): void {
-    this.ShutUp();
+    this.CancelSay();
   }
 }

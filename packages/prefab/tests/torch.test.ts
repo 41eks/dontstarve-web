@@ -236,7 +236,7 @@ describe('torch prefab burning lifecycle', () => {
       ],
       specs,
       {
-        torch_barber: { itemId: 'torch', name: 'torch', icon: 'torch_barber.tex', atlas: 'images/inventoryimages.xml' },
+        torch_advent: { itemId: 'torch', name: 'torch', icon: 'torch_advent.tex', atlas: 'images/inventoryimages.xml' },
       },
     );
     const world = createPerishWorld();
@@ -288,7 +288,7 @@ describe('torch prefab burning lifecycle', () => {
       world.advance(0.375);
       expect(reskinEntity(manager.reskinTargets[0])).toBe(true);
       model = scene.children[0] as THREE.Group;
-      expect(entity.skinId).toBe('torch_barber');
+      expect(entity.skinId).toBe('torch_advent');
       expect(prefabInstance(model)).toBe(entity);
       expect(burning(entity)).toBe(true);
       const [record] = manager.exportRecords();

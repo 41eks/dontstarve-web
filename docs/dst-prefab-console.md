@@ -180,7 +180,7 @@
 
 源码根目录：`/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts/`。下文 `prefabs/*.lua`、`components/*.lua` 等路径均相对于该目录，行号对应本次读取的源码版本。
 
-清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 82 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
+清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
 
 ## 分类汇总
 
@@ -569,7 +569,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `beefalotreat` | 可生成 | 可入栏 | `prefabs/preparedfoods.lua:128` |
 | `shroombait` | 可生成 | 可入栏 | `prefabs/preparedfoods.lua:128` |
 
-## 玩家帽子目录：82 个 ID
+## 玩家帽子目录：86 个 ID
 
 `prefabs/hats.lua:219` 的共用构造添加 inventoryitem。这里保留项目已纳入的玩家帽子，排除 NPC 专用 `shadow_thrall_parasitehat`。皮肤 ID 不作为单独的普通 prefab ID。
 
@@ -658,6 +658,10 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `pumpkinhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `mask_princesshat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `yoth_knighthat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `bat_bosscorpsehat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `mask_charlie_bosshat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `iceskaterhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `iceskater_wfhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 
 ## 世界实体
 
@@ -670,8 +674,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `coldfirepit` | 可生成 | 不能入栏 | `prefabs/coldfirepit.lua` |
 | `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua`：`fueled` 4 段、`campfirefire`、雨天加速消耗、作祟加燃料，燃尽留下灰烬或木炭后消散；项目存档 `fueled.fuel`（满燃料时省略）、`queued_charcoal` |
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
-| `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua` |
+| `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
+| `cookpot` | 可生成 | 不能入栏 | `prefabs/cookpot.lua`：`c_save()` 保留皮肤、4 格食材、烹饪与腐坏进度、月雹堆积；`archive_cookpot` 未移植 |
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
@@ -699,11 +704,12 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
-| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复 |
+| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复；疯猪形态由 `SGwerepig` 和 `werepigbrain` 驱动 |
 | `bunnyman` | 可生成 | 不能入栏 | `prefabs/bunnyman.lua:521`，支持名字、生命、库存、强制噩梦计时器与外观的存档恢复 |
+| `merm` | 可生成 | 不能入栏 | `prefabs/merm.lua`、`stategraphs/SGmerm.lua` 与 `brains/mermbrain.lua`，技能树除外。没有 inventoryitem，`c_give` 拒绝。用 `c_spawn("merm")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、携带物与帽子、计时器、`mermcandidate`、`wantstoteleport`、`mummy`） |
 | `pig_token` | 可生成 | 可入栏 | `prefabs/pig_token.lua`，猪人的腰带，最多堆叠 40 |
 | `pigguard` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
-| `moonpig` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
+| `moonpig` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/pigman.lua:748–914,1007–1045`（`common(true)`、`moon`）。没有月台时 5 秒后死亡（`moonbeastbrain.lua` 的 `LostMoonBase`）。用 `c_spawn("moonpig")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、物品栏、记住的月台）；`c_give("moonpig")` 被拒绝 |
 | `hound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
 | `firehound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
 | `icehound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
@@ -1025,3 +1031,15 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-29 新增 `siestahut`（遮阳篷）。`prefabs/tent.lua` 以 `Prefab("siestahut", siestahut, siestahut_assets)` 注册，没有 `inventoryitem`，原版可 `c_spawn("siestahut")`，不能放入物品栏；`c_give("siestahut")` 拒绝。存档字段与 `tent` 相同：`building.burnt`、`finiteuses.uses`、`lunarhailbuildup`；`skinname` 限三个 `siestahut_*` 皮肤。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。`siestahut_cawnival` 的特效 `carnival_sparkle_bush` 随皮肤生成，不单独注册，不能 `c_spawn`。验证见 `packages/prefab/tests/tent.test.ts`。
 
 2026-12-29 按 schema 重写 `saltbox`（盐盒）。`prefabs/saltbox.lua` 以 `Prefab("saltbox", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("saltbox")`，不能放入物品栏；`c_give("saltbox")` 拒绝。命令语法不变。存档字段新增 `lunarhailbuildup`，`container.items` 不变；`skinname` 限四个 `saltbox_*` 皮肤。槽位按 `containers.lua` 的 `params.saltbox.itemtestfn` 只收可烹饪的易腐生食和腐烂食物，本项目旧存档的盐盒里若有其他物品会读档报错。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。验证见 `packages/prefab/tests/saltbox.test.ts`。
+
+2026-12-30 按 schema 重写 `icebox`（冰箱）。`prefabs/icebox.lua` 以 `Prefab("icebox", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("icebox")`，不能放入物品栏；`c_give("icebox")` 拒绝。命令语法不变。存档字段新增 `lunarhailbuildup`，`container.items` 不变；`skinname` 限六个 `icebox_*` 皮肤（新增 `icebox_advent`）。槽位按 `containers.lua` 的 `params.icebox.itemtestfn` 读物品实例的标签，本项目旧存档的冰箱里若有不符合的物品会读档报错；原版接受的物品都带有对应标签，见下一条。皮肤特效 `icebox_*_fx`、`icebox_coffin_bat_fx` 随开箱生成，不存档，不是 `c_spawn` 命令支持的 ID。`Cluster_65` 最新快照 Master 1 条、Caves 2 条，全部导入。验证见 `packages/prefab/tests/icebox.test.ts` 和 `iceboxReplay.test.ts`。
+
+2026-12-30 按 scaffold 重写冰箱接受的物品，命令语法不变。`meats.lua`、`mushrooms.lua`（菌盖）、`seeds.lua`、`petals.lua`、`petals_evil.lua`、`honey.lua`、`egg.lua`、`spoiledfood.lua`、`trunk.lua`、`wormlight.lua` 等文件的物品由 `packages/prefab/src` 下的同名模块在 `fn` 中添加 `edible`、`perishable`、标签和作祟反应；`hambat`、`dumbbell_heat`、烟孔工具、`trap_fumarole` 和 `icehat`、`watermelonhat`、`pumpkinhat` 只补标签（`hambat` 另有 `perishable`）。这些物品都可 `c_give("<ID>", 数量)`，存档新增 `perishable.time`，旧存档没有该字段时按全新鲜载入。`c_spawn` 新增支持 `petals_evil`、`seeds_cooked`。`froglegs`、`moon_cap`、`trunk_summer`、`trunk_winter`、`bird_egg` 的熟食见下一条。验证见 `packages/prefab/tests/iceboxItems.test.ts`。
+
+2026-12-30 补齐四种熟食：`bird_egg_cooked`（`egg.lua`）、`froglegs_cooked`（`froglegs.lua`）、`trunk_cooked`（`trunk.lua`）和 `moon_cap_cooked`（`moon_mushroom.lua`）。鸟蛋、蛙腿、夏／冬象鼻和月亮蘑菇现在带 `cookable` 组件，可在火上烤成对应熟食，按 `cookable.lua` 找回一半损失的新鲜度。四种熟食以及 `froglegs`、`trunk_summer`、`trunk_winter`、`moon_cap` 都有地面美术，支持 `c_spawn("<ID>")` 和 `c_give("<ID>", 数量)`，存档字段与其他食物相同（`stackable`、`perishable.time`）。`moon_cap_cooked` 食用后清除昏沉（`grogginess`）。验证见 `packages/prefab/tests/cookedFoods.test.ts`。
+
+2026-12-30 移植 `components/grogginess.lua`：玩家带 `grogginess` 组件（抗性 3），变成幽灵时移除，复活时重新添加；不写入存档。没有新增调试命令或 prefab ID，可用现有物品验证：`c_give("moon_cap", 2)` 连吃两个会昏倒，`moon_cap_cooked` 和 `shroomcake` 清除昏沉，`shroombait` 直接昏倒，`mandrake` 先打哈欠再昏倒。未移植：骑乘分支、薇克巴顿和韦斯的专属参数、威尔逊的哈欠声（项目的 `wilson` 音频包比原版旧，流编号不同）。验证见 `packages/componets/tests/grogginess.test.ts` 和 `tests/integration/grogginess.test.ts`。
+
+2026-12-30 移植 `prefabs/foodbuffs.lua` 的七种食物增益：`buff_attack`、`buff_playerabsorption`、`buff_workeffectiveness`（各 240 秒）、`buff_moistureimmunity`、`buff_electricattack`（各 300 秒）、`buff_sleepresistance`（480 秒）和 `buff_sleepimmunity`（30 秒）。它们是不联网、不显示的增益实体，由 `AddDebuff` 挂到食用者身上，没有 `c_spawn`／`c_give` 形态；剩余时间写在玩家存档的 `debuffable.debuffs.<名字>.components.timer`。可用现有物品验证：`c_give("shroomcake")` 食用后 30 秒内免疫昏沉，480 秒内抗性从 3 升到 13，中途 `c_save()` 再读档会接着计时。其余五种增益的来源（沃利的 `voltgoatjelly`、`frogfishbowl` 和 `spicedfoods.lua` 的调味食物）还不是物品，目前只能由代码添加。同时移植 `electricchargedfx`、`electrichitsparks`、`electrichitsparks_electricimmune` 特效和 `wisecracker` 组件的增益台词。验证见 `tests/integration/foodbuffs.test.ts`。
+
+2026-12-30 按 schema 重写 `cookpot`（烹饪锅）。`prefabs/cookpot.lua` 以 `MakeCookPot("cookpot", …)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("cookpot")`，不能放入物品栏；`c_give("cookpot")` 拒绝。命令语法不变。存档的 `stewer` 新增 `product_spoilage`、`spoiltime`，完成后的 `remainingtime` 是锅内腐坏的剩余时间，另新增 `lunarhailbuildup`；旧存档正在烹饪的易腐产物按全新鲜载入。`skinname` 限八个 `cookpot_*` 皮肤。`Cluster_65` 最新快照 Master 4 条、Caves 1 条，全部导入。同文件的 `archive_cookpot` 未移植。验证见 `packages/prefab/tests/cookPot.test.ts` 和 `cookPotReplay.test.ts`。

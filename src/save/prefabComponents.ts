@@ -23,7 +23,7 @@ import { MOONBASE_KEY_STAFF, MOONBASE_MORPHED_STAFF, MOONBASE_TIMER_LIMITS } fro
 const MOONBASE_TIMER_LIMITS_BY_NAME: Readonly<Partial<Record<string, number>>> = MOONBASE_TIMER_LIMITS;
 import { LAVA_POND_ROCK_TYPES } from '@dontstarve-web/prefab/lava_pond';
 import { PLANT_NORMAL_ID } from '@dontstarve-web/prefab/plant_normal';
-import { BASE_COOK_TIME, GetRecipe } from '../../packages/componets/src/cooking';
+import { GetRecipe } from '../../packages/componets/src/cooking';
 import { array, choice, fail, integer, number, object, string } from './validation';
 import type {
   EntityPersistData,
@@ -1069,11 +1069,13 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
     }
     if (keys.includes('stewer') && c.stewer !== undefined) {
       const p = `${path}.stewer`;
-      // stewer.lua OnSave: the product, done, and the time left while it cooks; a harvested pot keeps only what was cooked
-      // last, which OnLoad ignores.
+      // stewer.lua OnSave: the product, done, and the time left while it cooks, then while the product keeps in the pot; a
+      // harvested pot keeps only what was cooked last, which OnLoad ignores.
       const saved = object(c.stewer, p, [
         'product',
         'done',
+        'product_spoilage',
+        'spoiltime',
         'remainingtime',
         'phase',
         'remainingSeconds',
@@ -1091,32 +1093,48 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         stewer.remainingtime = done ? undefined : saved.remainingSeconds;
       }
       if (stewer.product === undefined) {
-        if (stewer.done !== undefined || stewer.remainingtime !== undefined) {
-          fail(p, 'cooking state requires a product');
+        for (const field of ['done', 'product_spoilage', 'spoiltime', 'remainingtime']) {
+          if (stewer[field] !== undefined) {
+            fail(`${p}.${field}`, 'cooking state requires a product');
+          }
         }
         components.stewer = {};
       } else {
         const product = string(stewer.product, `${p}.product`);
         const recipe = GetRecipe(COOK_POT_ID, product);
-        if (!recipe) {
+        // cookpot.lua spoilfn: what spoiled in the pot is no recipe.
+        if (!recipe && product !== 'spoiled_food') {
           fail(`${p}.product`, 'unknown cooking product');
         }
         if (stewer.done !== undefined && stewer.done !== true) {
           fail(`${p}.done`, 'expected true');
         }
         const done = stewer.done === true;
-        if (done === (stewer.remainingtime !== undefined)) {
-          fail(p, 'cooking needs remaining time; done has none');
+        if (!done && stewer.remainingtime === undefined) {
+          fail(p, 'cooking needs remaining time');
         }
         if (Object.keys(components.container?.items ?? {}).length) {
           fail(p, 'cooking and full pots must have no ingredients');
         }
-        components.stewer = done
-          ? { product, done: true }
-          : {
-              product,
-              remainingtime: number(stewer.remainingtime, `${p}.remainingtime`, 0, BASE_COOK_TIME * recipe!.cooktime),
-            };
+        components.stewer = { product, ...(done ? { done: true } : {}) };
+        if (stewer.product_spoilage !== undefined) {
+          components.stewer.product_spoilage = number(stewer.product_spoilage, `${p}.product_spoilage`, 0, 1);
+        } else if (!done && (recipe?.perishtime ?? 0) > 0) {
+          // A pot saved before its product could spoil: StartCooking gives every product that perishes its spoilage.
+          components.stewer.product_spoilage = 1;
+        }
+        if (stewer.spoiltime !== undefined) {
+          if (!done) {
+            fail(`${p}.spoiltime`, 'only a finished product spoils');
+          }
+          components.stewer.spoiltime = number(stewer.spoiltime, `${p}.spoiltime`, 0);
+        }
+        if (stewer.remainingtime !== undefined) {
+          components.stewer.remainingtime = number(stewer.remainingtime, `${p}.remainingtime`, 0);
+          if (done && (stewer.spoiltime === undefined || stewer.product_spoilage === undefined)) {
+            fail(p, 'a spoiling product needs its spoilage and spoil time');
+          }
+        }
       }
       if (stewer.ingredient_prefabs !== undefined) {
         if (
@@ -1130,7 +1148,8 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         );
       }
       if (stewer.chef_id !== undefined) {
-        components.stewer.chef_id = string(stewer.chef_id, `${p}.chef_id`);
+        // False when no player lit the pot.
+        components.stewer.chef_id = stewer.chef_id === false ? false : string(stewer.chef_id, `${p}.chef_id`);
       }
     }
     const locations = (value: unknown, locationsPath: string) => {

@@ -4,6 +4,8 @@ export type { CharacterTuning, CharacterTunings } from './characterutil';
 export { LobbyScreen, type LobbyCallback } from './lobbyscreen';
 export { Widget } from './widget';
 export { Image } from './image';
+export { IceOver, type IceOverSound } from './iceover';
+export { HeatOver, type HeatOverSound } from './heatover';
 export { ImageButton } from './imagebutton';
 export { ScrollingGrid, scrollingGridLayout } from './scrollinggrid';
 export {

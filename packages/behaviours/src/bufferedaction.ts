@@ -1,5 +1,7 @@
 import type { Vector3 } from 'three';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
+import { performToolWork, type ComponentActionEntity } from '../../stategraphs/src/componentactions';
+import type { WorkInst } from '../../componets/src/workable';
 import { weighted_random_choice } from '../../prefab/src/util';
 import type { BrainEntity, BrainInst, Vec3 } from './types';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
@@ -78,6 +80,18 @@ const ACTION_FNS: Readonly<
     }
     return undefined;
   },
+  // actions.lua Lua 2774-2795. Not ported (Lua 2780-2782): markable_proxy, of the YOTB stage.
+  MARK: (doer, target) => {
+    const [can] = target?.components.markable?.Mark(doer) ?? [false];
+    if (can) {
+      const contestant = doer as BrainInst & { yotb_post_to_mark?: BrainEntity };
+      if (contestant.yotb_post_to_mark) {
+        contestant.yotb_post_to_mark = undefined;
+      }
+      return true;
+    }
+    return false;
+  },
   // actions.lua ACTIONS.WALKTO.fn: walking there was the action.
   WALKTO: () => true,
   // actions.lua Lua 2896-2906
@@ -102,7 +116,16 @@ const ACTION_FNS: Readonly<
 export function CreateBufferedAction<Target extends BrainEntity>(
   doer: BrainInst,
   target: Target | undefined,
-  action: 'POLLINATE' | 'GOHOME' | 'EAT' | 'INVESTIGATE' | 'WALKTO' | 'INTERACT_WITH' | 'ATTACKPLANT' | 'PLANTWEED',
+  action:
+    | 'POLLINATE'
+    | 'GOHOME'
+    | 'EAT'
+    | 'INVESTIGATE'
+    | 'WALKTO'
+    | 'INTERACT_WITH'
+    | 'ATTACKPLANT'
+    | 'PLANTWEED'
+    | 'MARK',
   pos?: Vec3,
   distance?: number,
   /** bufferedaction.lua act.validfn. */
@@ -113,5 +136,29 @@ export function CreateBufferedAction<Target extends BrainEntity>(
     () => ACTION_FNS[action](doer, target, pos),
     () => doer.isValid() && (target === undefined || target.isValid()) && (validfn?.() ?? true),
     { target, pos, distance },
+  );
+}
+
+/** The actions a follower works beside its leader with (actions.lua DoToolWork). */
+export type AssistWorkAction = 'MINE' | 'CHOP' | 'DIG';
+
+/**
+ * BufferedAction(doer, target, ACTIONS.<work>) without an invobject: the doer works as its worker component says, or
+ * for 1. ValidToolWork (Lua 1741-1747) is the action's validfn.
+ */
+export function CreateWorkAction(
+  doer: BrainInst,
+  target: BrainEntity,
+  action: AssistWorkAction,
+): BufferedAction<AssistWorkAction, BrainEntity> {
+  return new BufferedAction(
+    action,
+    () => performToolWork(action, target as unknown as ComponentActionEntity, doer as unknown as WorkInst),
+    () =>
+      doer.isValid() &&
+      target.isValid() &&
+      target.components.workable?.CanBeWorked() === true &&
+      target.components.workable.GetWorkAction() === action,
+    { target },
   );
 }

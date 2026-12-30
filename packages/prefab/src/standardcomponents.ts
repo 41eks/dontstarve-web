@@ -1557,3 +1557,11 @@ export function MakeFeedableSmallLivestock(
   // Lua 1032
   MakeSmallPerishableCreature(inst, starvetime, oninventory, ondropped);
 }
+
+/** Lua 1850-1857: the tags of a fumarole tool. Not ported: MakeFumaroleTool, its temperature and breaking. */
+export function MakeFumaroleToolPristine(inst: PrefabInstance): void {
+  inst.addTag('heatrock');
+  inst.addTag('HASHEATER');
+  inst.addTag('inventoryitemtemperature');
+  inst.addTag('show_broken_ui');
+}

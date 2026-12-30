@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { droppedContents } from '../../../tests/fixtures/droppedContents';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
@@ -329,6 +330,7 @@ it('takes only light batteries, one a slot, and slows what it holds to its prese
   const world = createPerishWorld();
   inventory.entities.bindPerishWorld(world);
   cleanups.push(() => world.dispose());
+  inventoryItemWorld(inventory);
   const inst = load('mushroom_light2');
   inventory.add('cutgrass', 1);
   expect(inventory.transfer(held, slot('mushroom_light2', 0), 1)).toBe(false);

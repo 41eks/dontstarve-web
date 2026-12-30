@@ -65,6 +65,7 @@
       "skinArchives": {
         "beefalohat_fantasy": "dynamic/beefalohat_fantasy.zip",
         "beefalohat_klaus": "dynamic/beefalohat_klaus.zip",
+        "beefalohat_moosegoose": "dynamic/beefalohat_moosegoose.zip",
         "beefalohat_mystical": "dynamic/beefalohat_mystical.zip",
         "beefalohat_pigking": "dynamic/beefalohat_pigking.zip",
         "beefalohat_pigking_alt": "dynamic/beefalohat_pigking.zip"
@@ -146,6 +147,7 @@
         "footballhat_adventure": "dynamic/footballhat_adventure.zip",
         "footballhat_combathelm": "dynamic/footballhat_combathelm.zip",
         "footballhat_combathelm2": "dynamic/footballhat_combathelm2.zip",
+        "footballhat_dessert": "dynamic/footballhat_dessert.zip",
         "footballhat_hockey": "dynamic/footballhat_hockey.zip",
         "footballhat_rw_gustree": "dynamic/footballhat_rw_gustree.zip",
         "footballhat_western": "dynamic/footballhat_western.zip",
@@ -181,6 +183,8 @@
         "symbol": "swap_hat"
       },
       "skinArchives": {
+        "winterhat_advent": "dynamic/winterhat_advent.zip",
+        "winterhat_bearger": "dynamic/winterhat_bearger.zip",
         "winterhat_black_davys": "dynamic/winterhat_black_davys.zip",
         "winterhat_fancy_puppy": "dynamic/winterhat_fancy_puppy.zip",
         "winterhat_fancy_puppyalt": "dynamic/winterhat_fancy_puppy.zip",
@@ -237,6 +241,7 @@
         "symbol": "swap_hat"
       },
       "skinArchives": {
+        "walrushat_advent": "dynamic/walrushat_advent.zip",
         "walrushat_blue": "dynamic/walrushat_blue.zip",
         "walrushat_cawnival": "dynamic/walrushat_cawnival.zip",
         "walrushat_ceremonial": "dynamic/walrushat_ceremonial.zip",
@@ -270,7 +275,8 @@
       },
       "skinArchives": {
         "ruinshat_an": "dynamic/ruinshat_an.zip",
-        "ruinshat_arcane": "dynamic/ruinshat_arcane.zip"
+        "ruinshat_arcane": "dynamic/ruinshat_arcane.zip",
+        "ruinshat_chess": "dynamic/ruinshat_chess.zip"
       },
       "skinEquipModes": {}
     },
@@ -354,6 +360,7 @@
         "walterhat_ice": "dynamic/walterhat_ice.zip",
         "walterhat_lunar": "dynamic/walterhat_lunar.zip",
         "walterhat_nature": "dynamic/walterhat_nature.zip",
+        "walterhat_pirate": "dynamic/walterhat_pirate.zip",
         "walterhat_rose": "dynamic/walterhat_rose.zip",
         "walterhat_shadow": "dynamic/walterhat_shadow.zip",
         "walterhat_survivor": "dynamic/walterhat_survivor.zip",
@@ -405,6 +412,7 @@
         "symbol": "swap_hat"
       },
       "skinArchives": {
+        "catcoonhat_advent": "dynamic/catcoonhat_advent.zip",
         "catcoonhat_clown": "dynamic/catcoonhat_clown.zip",
         "catcoonhat_trapper_rooster": "dynamic/catcoonhat_trapper_rooster.zip",
         "catcoonhat_trapperup_rooster": "dynamic/catcoonhat_trapperup_rooster.zip",
@@ -495,7 +503,8 @@
       "skinArchives": {
         "hivehat_an": "dynamic/hivehat_an.zip",
         "hivehat_cawnival": "dynamic/hivehat_cawnival.zip",
-        "hivehat_joker": "dynamic/hivehat_joker.zip"
+        "hivehat_joker": "dynamic/hivehat_joker.zip",
+        "hivehat_shadow": "dynamic/hivehat_shadow.zip"
       },
       "skinEquipModes": {}
     },
@@ -1053,7 +1062,10 @@
           "animation": "idle"
         }
       },
-      "skinArchives": {},
+      "skinArchives": {
+        "voidclothhat_ribbon": "dynamic/voidclothhat_ribbon.zip",
+        "voidclothhat_spooky": "dynamic/voidclothhat_spooky.zip"
+      },
       "skinEquipModes": {}
     },
     "wagpunkhat": {
@@ -1233,6 +1245,69 @@
       },
       "skinArchives": {},
       "skinEquipModes": {}
+    },
+    "bat_bosscorpsehat": {
+      "name": "蝙蝠帽",
+      "icon": "bat_bosscorpsehat.tex",
+      "atlas": "images/inventoryimages1.xml",
+      "archive": "hat_bat_bosscorpse.zip",
+      "equip": {
+        "mode": "normal",
+        "symbol": "swap_hat",
+        "follow": {
+          "animation": "idle",
+          "loop": false,
+          "clearOverrideSymbol": true
+        }
+      },
+      "skinArchives": {
+        "hatbat_bosscorpse_vampire": "dynamic/hatbat_bosscorpse_vampire.zip"
+      },
+      "skinEquipModes": {}
+    },
+    "mask_charlie_bosshat": {
+      "name": "女王面容",
+      "icon": "mask_charlie_bosshat.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "archive": "hat_mask_charlie_boss.zip",
+      "equip": {
+        "mode": "normal",
+        "symbol": "swap_hat"
+      },
+      "skinArchives": {},
+      "skinEquipModes": {}
+    },
+    "iceskaterhat": {
+      "name": "霜鳍帽",
+      "icon": "iceskaterhat.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "archive": "hat_iceskater.zip",
+      "equip": {
+        "mode": "normal",
+        "symbol": "swap_hat",
+        "follow": {
+          "animation": "idle",
+          "loop": false
+        }
+      },
+      "skinArchives": {},
+      "skinEquipModes": {}
+    },
+    "iceskater_wfhat": {
+      "name": "小精灵帽",
+      "icon": "iceskater_wfhat.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "archive": "hat_iceskater_wf.zip",
+      "equip": {
+        "mode": "normal",
+        "symbol": "swap_hat",
+        "follow": {
+          "animation": "idle",
+          "loop": false
+        }
+      },
+      "skinArchives": {},
+      "skinEquipModes": {}
     }
   },
   "skinSpecs": {
@@ -1252,6 +1327,12 @@
       "itemId": "beefalohat",
       "name": "克劳斯帽",
       "icon": "beefalohat_klaus.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "beefalohat_moosegoose": {
+      "itemId": "beefalohat",
+      "name": "麋鹿鹅帽",
+      "icon": "beefalohat_moosegoose.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "beefalohat_mystical": {
@@ -1312,6 +1393,12 @@
       "itemId": "bushhat",
       "name": "苔藓浆果帽",
       "icon": "bushhat_swamp.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "catcoonhat_advent": {
+      "itemId": "catcoonhat",
+      "name": "节庆绒毛猫帽",
+      "icon": "catcoonhat_advent.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "catcoonhat_clown": {
@@ -1452,6 +1539,12 @@
       "icon": "footballhat_combathelm2.tex",
       "atlas": "images/inventoryimages.xml"
     },
+    "footballhat_dessert": {
+      "itemId": "footballhat",
+      "name": "纸杯蛋糕防撞头盔",
+      "icon": "footballhat_dessert.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "footballhat_hockey": {
       "itemId": "footballhat",
       "name": "曲棍球头盔",
@@ -1566,6 +1659,12 @@
       "icon": "hat_woodcarved_swamp.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "hatbat_bosscorpse_vampire": {
+      "itemId": "bat_bosscorpsehat",
+      "name": "吸血蝙蝠帽",
+      "icon": "hatbat_bosscorpse_vampire.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "hivehat_an": {
       "itemId": "hivehat",
       "name": "新皇冠",
@@ -1582,6 +1681,12 @@
       "itemId": "hivehat",
       "name": "小丑王冠",
       "icon": "hivehat_joker.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "hivehat_shadow": {
+      "itemId": "hivehat",
+      "name": "血色女王冠",
+      "icon": "hivehat_shadow.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "lunarplanthat_brave": {
@@ -1710,6 +1815,12 @@
       "icon": "ruinshat_arcane.tex",
       "atlas": "images/inventoryimages3.xml"
     },
+    "ruinshat_chess": {
+      "itemId": "ruinshat",
+      "name": "骑士王冠",
+      "icon": "ruinshat_chess.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
     "skeletonhat_mythical": {
       "itemId": "skeletonhat",
       "name": "神话骨头头盔",
@@ -1836,6 +1947,24 @@
       "icon": "tophat_wizard.tex",
       "atlas": "images/inventoryimages3.xml"
     },
+    "voidclothhat_ribbon": {
+      "itemId": "voidclothhat",
+      "name": "地狱软帽",
+      "icon": "voidclothhat_ribbon.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "voidclothhat_spooky": {
+      "itemId": "voidclothhat",
+      "name": "诅咒兜帽",
+      "icon": "voidclothhat_spooky.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "walrushat_advent": {
+      "itemId": "walrushat",
+      "name": "冬青果贝雷帽",
+      "icon": "walrushat_advent.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
     "walrushat_blue": {
       "itemId": "walrushat",
       "name": "海风贝雷帽",
@@ -1930,6 +2059,12 @@
       "itemId": "walterhat",
       "name": "冒险家头巾",
       "icon": "walterhat_nature.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "walterhat_pirate": {
+      "itemId": "walterhat",
+      "name": "海盗三角帽",
+      "icon": "walterhat_pirate.tex",
       "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_rose": {
@@ -2045,6 +2180,18 @@
       "name": "金色头盔",
       "icon": "wathgrithrhat_wrestle.tex",
       "atlas": "images/inventoryimages.xml"
+    },
+    "winterhat_advent": {
+      "itemId": "winterhat",
+      "name": "节庆冷杉帽",
+      "icon": "winterhat_advent.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winterhat_bearger": {
+      "itemId": "winterhat",
+      "name": "熊獾帽",
+      "icon": "winterhat_bearger.tex",
+      "atlas": "images/inventoryimages4.xml"
     },
     "winterhat_black_davys": {
       "itemId": "winterhat",
@@ -2568,17 +2715,6 @@
       "config": {}
     },
     {
-      "name": "pumpkinhat",
-      "ingredients": [
-        {
-          "type": "pumpkin",
-          "amount": 1
-        }
-      ],
-      "tech": "HALLOWED_NIGHTS",
-      "config": {}
-    },
-    {
       "name": "icehat",
       "ingredients": [
         {
@@ -2940,6 +3076,19 @@
       "config": {
         "nounlock": true,
         "actionstr": "PERDOFFERING"
+      }
+    },
+    {
+      "name": "pumpkinhat",
+      "ingredients": [
+        {
+          "type": "pumpkin",
+          "amount": 1
+        }
+      ],
+      "tech": "HALLOWED_NIGHTS",
+      "config": {
+        "hint_msg": "NEEDSHALLOWED_NIGHTS"
       }
     }
   ]

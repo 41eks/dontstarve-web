@@ -261,9 +261,17 @@ export const filterRecipeIds = {
     "wintersfeastoven",
     "table_winters_feast",
     "winter_treestand",
+    "wintersfeastcandle",
     "giftwrap",
+    "wintersfeaststocking",
+    "wintersfeastbug_ornament",
+    "armor_wintersfeastbug",
+    "singingshell_wintersfeastbug_item",
+    "wintersfeastbug_bugbell",
     "madscience_lab",
     "candybag",
+    "pumpkinhat",
+    "witchbroom",
     "perdshrine",
     "wargshrine",
     "pigshrine",
@@ -387,6 +395,7 @@ export const filterRecipeIds = {
     "hermitcrabtea_firenettles_3",
     "hermitcrabtea_tillweed_3",
     "hermitcrabtea_forgetmelots_3",
+    "hermitcrabtea_wintersfeast",
     "shellweaver_messagebottleempty",
     "shellweaver_icestaff2",
     "shellweaver_icestaff3",
@@ -400,14 +409,17 @@ export const filterRecipeIds = {
     "rabbitkingshop_rabbitkinghorn",
     "rabbitkingshop_hat_rabbit",
     "wanderingtradershop_gears",
+    "wanderingtradershop_goldnugget",
     "wanderingtradershop_cutgrass",
     "wanderingtradershop_twigs",
     "wanderingtradershop_flint",
     "wanderingtradershop_cutreeds",
     "wanderingtradershop_pigskin",
     "wanderingtradershop_livinglog",
+    "wanderingtradershop_tallbirdegg",
     "wanderingtradershop_redgem",
     "wanderingtradershop_bluegem",
+    "wanderingtradershop_mandrake",
     "wanderingtradershop_moonglass",
     "wagpunk_workstation_blueprint_moonstorm_goggleshat",
     "wagpunk_workstation_blueprint_moon_device_construction1",
@@ -483,6 +495,12 @@ export const filterRecipeIds = {
     "chesspiece_wagboss_lunar_builder",
     "chesspiece_yoth_builder",
     "chesspiece_vault_pillar_guard_builder",
+    "chesspiece_batboss_shadow_builder",
+    "chesspiece_rockyboss_shadow_builder",
+    "chesspiece_wormboss_shadow_builder",
+    "chesspiece_charlie_boss_builder",
+    "chesspiece_shrouden_builder",
+    "chesspiece_wintersfeastbug_builder",
     "wintercooking_berrysauce",
     "wintercooking_bibingka",
     "wintercooking_cabbagerolls",
@@ -690,8 +708,10 @@ export const filterRecipeIds = {
     "gestalt_cage",
     "razor",
     "compass",
+    "minifan",
     "walking_stick",
     "cane",
+    "witchbroom",
     "fence_rotator",
     "sewing_kit",
     "sewing_tape",
@@ -712,6 +732,7 @@ export const filterRecipeIds = {
     "sentryward",
     "archive_resonator_item",
     "reskin_tool",
+    "wintersfeastbug_bugbell",
     "pocketwatch_dismantler",
     "balloons_empty",
     "spiderden_bedazzler",
@@ -830,6 +851,7 @@ export const filterRecipeIds = {
     "fence_rotator"
   ],
   "ARMOUR": [
+    "armor_wintersfeastbug",
     "wx78module_shielding",
     "armorgrass",
     "armorwood",
@@ -862,7 +884,6 @@ export const filterRecipeIds = {
     "icepack",
     "onemanband",
     "armorslurper",
-    "minifan",
     "grass_umbrella",
     "umbrella",
     "winona_telebrella",
@@ -909,6 +930,7 @@ export const filterRecipeIds = {
     "pocketwatch_revive",
     "spider_healer_item",
     "wx78module_bee",
+    "mosquitomermsalve",
     "bandage_butterflywings",
     "healingsalve",
     "healingsalve_acid",
@@ -948,6 +970,9 @@ export const filterRecipeIds = {
     "dragonflyfurnace"
   ],
   "GARDENING": [
+    "mosquitofertilizer",
+    "compostwrap",
+    "wx78module_music",
     "farm_plow_item",
     "farm_hoe",
     "golden_farm_hoe",
@@ -957,11 +982,9 @@ export const filterRecipeIds = {
     "fertilizer",
     "soil_amender",
     "treegrowthsolution",
-    "compostwrap",
     "compostingbin",
     "plantregistryhat",
     "onemanband",
-    "wx78module_music",
     "seedpouch",
     "mushroom_farm",
     "beebox",
@@ -1057,6 +1080,7 @@ export const filterRecipeIds = {
     "wintersfeastoven",
     "table_winters_feast",
     "winter_treestand",
+    "wintersfeastcandle",
     "madscience_lab",
     "perdshrine",
     "wargshrine",
@@ -1267,6 +1291,9 @@ export const filterRecipeIds = {
   ],
   "DECOR": [
     "winter_treestand",
+    "wintersfeaststocking",
+    "wintersfeastbug_ornament",
+    "singingshell_wintersfeastbug_item",
     "sculptingtable",
     "turfcraftingstation",
     "featherpencil",
@@ -1373,6 +1400,7 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "armor_lunarplant_husk": "荆棘茄甲",
   "armor_sanity": "暗夜甲",
   "armor_voidcloth": "虚空长袍",
+  "armor_wintersfeastbug": "叮当盔甲",
   "armordragonfly": "鳞甲",
   "armordreadstone": "绝望石盔甲",
   "armorgrass": "草甲",
@@ -1547,6 +1575,7 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "chesspiece_anchor_builder": "锚雕塑",
   "chesspiece_anchor_sketch": "锚雕塑草图",
   "chesspiece_antlion_builder": "蚁狮雕塑",
+  "chesspiece_batboss_shadow_builder": "枯萎猎犬蝙蝠雕塑",
   "chesspiece_bearger_builder": "熊獾雕塑",
   "chesspiece_bearger_mutated_builder": "装甲熊獾雕塑",
   "chesspiece_beefalo_builder": "皮弗娄牛雕塑",
@@ -1559,6 +1588,7 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "chesspiece_carrat_sketch": "胡萝卜鼠雕塑草图",
   "chesspiece_catcoon_builder": "浣猫雕塑",
   "chesspiece_catcoon_sketch": "浣猫雕塑草图",
+  "chesspiece_charlie_boss_builder": "藏影女王雕塑",
   "chesspiece_clayhound_builder": "猎犬雕塑",
   "chesspiece_clayhound_sketch": "猎犬雕塑草图",
   "chesspiece_claywarg_builder": "座狼雕塑",
@@ -1587,8 +1617,10 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "chesspiece_muse_builder": "女王雕塑",
   "chesspiece_pawn_builder": "卒子雕塑",
   "chesspiece_pipe_builder": "泡泡烟斗雕塑",
+  "chesspiece_rockyboss_shadow_builder": "枯萎岩石大师雕塑",
   "chesspiece_rook_builder": "战车雕塑",
   "chesspiece_sharkboi_builder": "大霜鲨雕塑",
+  "chesspiece_shrouden_builder": "暗影憎恶雕塑",
   "chesspiece_stalker_builder": "远古织影者雕塑",
   "chesspiece_toadstool_builder": "毒菌蟾蜍雕塑",
   "chesspiece_twinsofterror_builder": "双子魔眼雕塑",
@@ -1596,7 +1628,9 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "chesspiece_wagboss_lunar_builder": "天体后裔雕塑",
   "chesspiece_wagboss_robot_builder": "战争瓦器人雕塑",
   "chesspiece_warg_mutated_builder": "附身座狼雕塑",
+  "chesspiece_wintersfeastbug_builder": "哼哼铃虫雕塑",
   "chesspiece_wormboss_builder": "巨大洞穴蠕虫雕塑",
+  "chesspiece_wormboss_shadow_builder": "枯萎洞穴巨虫雕塑",
   "chesspiece_yotd_builder": "起点塔雕塑",
   "chesspiece_yotd_sketch": "起点塔雕塑草图",
   "chesspiece_yoth_builder": "镀金骑士雕塑",
@@ -1727,6 +1761,7 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "hermitcrab_lightpost": "珍珠的灯柱",
   "hermitcrab_relocation_kit": "隐士迁居套装",
   "hermitcrab_teashop": "珍珠的茶店",
+  "hermitcrabtea_wintersfeast": "节日欢愉茶",
   "hermithotspring_constr": "温泉",
   "hermithouse_ornament": "风铃",
   "homesign": "木牌",
@@ -1933,6 +1968,7 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "shovel": "铲子",
   "shovel_lunarplant": "亮茄锄铲",
   "siestahut": "遮阳篷",
+  "singingshell_wintersfeastbug_item": "翅铃",
   "sisturn": "姐妹骨灰罐",
   "sleepbomb": "睡袋",
   "slingshot": "可靠的弹弓",
@@ -2133,7 +2169,12 @@ export const recipeNames: Readonly<Record<string, string>> = {
   "wintercooking_tourtiere": "饕餮馅饼",
   "winterhat": "冬帽",
   "winterometer": "温度测量仪",
+  "wintersfeastbug_bugbell": "哼哼铃铛",
+  "wintersfeastbug_ornament": "叮丁铃铛",
+  "wintersfeastcandle": "冬季盛宴蜡烛",
   "wintersfeastoven": "砖砌烤炉",
+  "wintersfeaststocking": "长袜",
+  "witchbroom": "女巫扫帚",
   "woby_treat": "沃比零食",
   "wolfgang_whistle": "训练哨",
   "wood_chair": "木椅",
@@ -2234,6 +2275,7 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "armor_lunarplant_husk": "这次下次，浑身带刺。",
   "armor_sanity": "保护你的躯体，但无法保护你的心智。",
   "armor_voidcloth": "一件阻隔光线的噩梦斗篷。",
+  "armor_wintersfeastbug": "穿了它，挨打也不怕！",
   "armordragonfly": "脾气火爆的盔甲。",
   "armordreadstone": "不要怕，黑暗会保护你。",
   "armorgrass": "提供少许防护。",
@@ -2409,6 +2451,7 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "chesspiece_anchor_builder": "拿石锚去打基地的地基。",
   "chesspiece_anchor_sketch": "锚雕塑的草图。",
   "chesspiece_antlion_builder": "这只蚁狮不美吗？",
+  "chesspiece_batboss_shadow_builder": "幸好这张嘴太小，套不住你的脑袋。",
   "chesspiece_bearger_builder": "石头上对灰色秋天的提示。",
   "chesspiece_bearger_mutated_builder": "对凶悍生物的一次直击灵魂的演绎。",
   "chesspiece_beefalo_builder": "牛气的皮弗娄牛雕像。",
@@ -2421,6 +2464,7 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "chesspiece_carrat_sketch": "胜利的胡萝卜鼠雕塑的素描。",
   "chesspiece_catcoon_builder": "奇妙生物的奇妙雕像。",
   "chesspiece_catcoon_sketch": "爱玩的浣猫雕塑的草图。",
+  "chesspiece_charlie_boss_builder": "将她的神韵刻画得栩栩如生。",
   "chesspiece_clayhound_builder": "只不过是一只黏土猎犬。",
   "chesspiece_clayhound_sketch": "黏土雕像的草图。",
   "chesspiece_claywarg_builder": "吓人的黏土座狼雕像。",
@@ -2449,8 +2493,10 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "chesspiece_muse_builder": "棋盘上最强大的一个棋子。",
   "chesspiece_pawn_builder": "养活一支军队需要一个村庄。",
   "chesspiece_pipe_builder": "用这个支撑住你的车轮并进行雕刻。",
+  "chesspiece_rockyboss_shadow_builder": "至少这只会老老实实待在原地。",
   "chesspiece_rook_builder": "通往真正的城堡的下一个最好的东西。",
   "chesspiece_sharkboi_builder": "致敬一位冷血霸凌者。",
+  "chesspiece_shrouden_builder": "有些邪气。",
   "chesspiece_stalker_builder": "刻画了有生命力的骸骨。",
   "chesspiece_toadstool_builder": "真实重现了原物的形态。",
   "chesspiece_twinsofterror_builder": "两只眼球，加倍恐怖。",
@@ -2458,7 +2504,9 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "chesspiece_wagboss_lunar_builder": "可憎之物。",
   "chesspiece_wagboss_robot_builder": "自动化之物。",
   "chesspiece_warg_mutated_builder": "十分抓人的一座雕塑。",
+  "chesspiece_wintersfeastbug_builder": "只见其美，不闻其声。",
   "chesspiece_wormboss_builder": "带回了一些被消化了的记忆。",
+  "chesspiece_wormboss_shadow_builder": "纪念那次被深渊吞噬的经历。",
   "chesspiece_yotd_builder": "向火热的开端致敬。",
   "chesspiece_yotd_sketch": "龙蝇船比赛起点塔雕塑的草图。",
   "chesspiece_yoth_builder": "自带闪亮盔甲。",
@@ -2589,6 +2637,7 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "hermitcrab_lightpost": "为海边庇护所营造氛围！",
   "hermitcrab_relocation_kit": "隐士在哪，家就在哪……搬家。",
   "hermitcrab_teashop": "没有一杯珍珠的茶解决不了的事。",
+  "hermitcrabtea_wintersfeast": "把冬季盛宴的喜气和寒气，一并送给你的敌人！",
   "hermithotspring_constr": "去珍珠的海边小院泡一泡吧。",
   "hermithouse_ornament": "用海边小饰物给珍珠的小窝添点趣味。",
   "homesign": "在世界中留下你的标记。",
@@ -2795,6 +2844,7 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "shovel": "挖掘各种各样的东西。",
   "shovel_lunarplant": "铲子和园艺锄之间交叉授粉的突破性成果。",
   "siestahut": "躲避烈日，回复理智值。",
+  "singingshell_wintersfeastbug_item": "感受甲壳铃声叮叮当当之美！",
   "sisturn": "让你疲倦的灵魂休息的地方。",
   "sleepbomb": "可以扔掉的袋子睡意沉沉。",
   "slingshot": "不带它千万别去冒险！",
@@ -3025,7 +3075,12 @@ export const recipeDescriptions: Readonly<Record<string, string>> = {
   "wintercooking_tourtiere": "美味的时令肉饼。",
   "winterhat": "保持脑袋温暖。",
   "winterometer": "测量环境气温。",
+  "wintersfeastbug_bugbell": "铃儿一响就会有回应！",
+  "wintersfeastbug_ornament": "让这漂亮的装饰品，给所有想破坏冬季盛宴的害虫敲响警钟！",
+  "wintersfeastcandle": "少了喜气洋洋、摇摇曳曳的烛火，冬季盛宴可只剩冷冷清清了。",
   "wintersfeastoven": "燃起了喜庆的火焰。",
+  "wintersfeaststocking": "过节挂长袜、长袜塞惊喜、惊喜有味道。",
+  "witchbroom": "少点怪笑，多多打扫！",
   "woby_treat": "专为沃比制作的耐放怪物肉饼干。",
   "wolfgang_whistle": "释放你心底潜在的教练！",
   "wood_chair": "一把可以坐的木椅。",
@@ -3377,6 +3432,7 @@ export const ingredientNames: Readonly<Record<string, string>> = {
   "wetgoop": "潮湿黏糊",
   "winona_machineparts_1": "小玩意",
   "winona_machineparts_2": "小机械",
+  "wintersfeastbug_shell": "叮丁质",
   "wintersfeastfuel": "节日欢愉",
   "wormlight": "发光浆果",
   "wortox_soul": "灵魂",
@@ -3398,6 +3454,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "abigail_flower_creepy",
       "name": "超自然"
+    },
+    {
+      "id": "abigail_flower_dessert",
+      "name": "甜点"
     },
     {
       "id": "abigail_flower_formal",
@@ -3480,6 +3540,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "amulet_red_rose",
       "name": "玫瑰红护符"
+    },
+    {
+      "id": "amulet_red_shadow",
+      "name": "血色护符"
     }
   ],
   "anchor_item": [
@@ -3532,6 +3596,16 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "armor_sanity_wizard",
       "name": "诅咒斗篷"
+    }
+  ],
+  "armor_voidcloth": [
+    {
+      "id": "armor_voidcloth_ribbon",
+      "name": "拼补虚空长袍"
+    },
+    {
+      "id": "armor_voidcloth_spooky",
+      "name": "虚空破布衫"
     }
   ],
   "armordragonfly": [
@@ -3600,6 +3674,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "华丽稳固盔甲"
     },
     {
+      "id": "armor_ruins_chess",
+      "name": "骑士盛装"
+    },
+    {
       "id": "armor_ruins_leaf",
       "name": "华丽丝带盔甲"
     },
@@ -3609,6 +3687,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "armorwood": [
+    {
+      "id": "armor_wood_advent",
+      "name": "礼品包装木甲"
+    },
     {
       "id": "armor_wood_fangedcollar",
       "name": "锯齿木甲"
@@ -3671,6 +3753,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "backpack": [
+    {
+      "id": "backpack_advent",
+      "name": "圣诞大礼包"
+    },
     {
       "id": "backpack_babybeef",
       "name": "迷你皮弗娄牛旅行包"
@@ -3842,6 +3928,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "玫瑰熊獾背心"
     },
     {
+      "id": "beargervest_shadow",
+      "name": "血色熊獾背心"
+    },
+    {
       "id": "beargervest_yule",
       "name": "冬季熊皮背心"
     }
@@ -3873,6 +3963,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     },
     {
       "id": "bedroll_furry_quilt_orange_honey",
+      "name": "拼接床单"
+    },
+    {
+      "id": "bedroll_furry_quilt_polkadot_blue_agean",
       "name": "拼接床单"
     },
     {
@@ -3928,6 +4022,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "beefalohat_klaus",
       "name": "克劳斯帽"
+    },
+    {
+      "id": "beefalohat_moosegoose",
+      "name": "麋鹿鹅帽"
     },
     {
       "id": "beefalohat_mystical",
@@ -4018,12 +4116,20 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "birdtrap_an",
       "name": "新捕鸟陷阱"
+    },
+    {
+      "id": "birdtrap_insect",
+      "name": "鱼饵捕鸟陷阱"
     }
   ],
   "blueamulet": [
     {
       "id": "amulet_blue_relic",
       "name": "坟墓护符"
+    },
+    {
+      "id": "amulet_blue_shadow",
+      "name": "寒冬护符"
     }
   ],
   "boat_grass_item": [
@@ -4040,6 +4146,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "boat_pirate_skin_item",
       "name": "海盗单桅帆船"
+    },
+    {
+      "id": "boat_shadow_item",
+      "name": "血色小舟"
     },
     {
       "id": "boat_tesla_item",
@@ -4094,6 +4204,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "boomerang": [
     {
+      "id": "boomerang_advent",
+      "name": "槲寄镖"
+    },
+    {
       "id": "boomerang_bananarang",
       "name": "香蕉回旋镖"
     },
@@ -4104,6 +4218,12 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "boomerang_tiger",
       "name": "老虎回旋镖"
+    }
+  ],
+  "brush": [
+    {
+      "id": "brush_advent",
+      "name": "节庆刷子"
     }
   ],
   "bugnet": [
@@ -4170,6 +4290,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "campfire": [
     {
+      "id": "campfire_advent",
+      "name": "拐杖糖营火"
+    },
+    {
       "id": "campfire_cabin",
       "name": "幸存者营火"
     }
@@ -4182,6 +4306,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "cane_candycane",
       "name": "拐杖糖"
+    },
+    {
+      "id": "cane_chess",
+      "name": "城堡手杖"
     },
     {
       "id": "cane_harlequin",
@@ -4200,7 +4328,17 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "山羊头手杖"
     }
   ],
+  "cartographydesk": [
+    {
+      "id": "cartographydesk_advent",
+      "name": "礼尚往来制图桌"
+    }
+  ],
   "catcoonhat": [
+    {
+      "id": "catcoonhat_advent",
+      "name": "节庆绒毛猫帽"
+    },
     {
       "id": "catcoonhat_clown",
       "name": "丝滑帽"
@@ -4222,6 +4360,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "coldfirepit_an",
       "name": "新冻僵火坑"
+    },
+    {
+      "id": "coldfirepit_chess",
+      "name": "寒冰弃兵火坑"
     },
     {
       "id": "coldfirepit_flower",
@@ -4538,6 +4680,30 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "猴柱"
     },
     {
+      "id": "dock_woodposts_chessblack2_item",
+      "name": "黑兵卒立柱"
+    },
+    {
+      "id": "dock_woodposts_chessblack3_item",
+      "name": "黑主教立柱"
+    },
+    {
+      "id": "dock_woodposts_chessblack_item",
+      "name": "黑战车立柱"
+    },
+    {
+      "id": "dock_woodposts_chesswhite2_item",
+      "name": "白兵卒立柱"
+    },
+    {
+      "id": "dock_woodposts_chesswhite3_item",
+      "name": "白主教立柱"
+    },
+    {
+      "id": "dock_woodposts_chesswhite_item",
+      "name": "白战车立柱"
+    },
+    {
       "id": "dock_woodposts_decorated2_item",
       "name": "包裹柱"
     },
@@ -4626,6 +4792,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "endtable": [
     {
+      "id": "endtable_advent",
+      "name": "节日潘趣茶几"
+    },
+    {
       "id": "endtable_carpet",
       "name": "朴实茶几"
     },
@@ -4636,6 +4806,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "endtable_cawnival_alt",
       "name": "鸦年华茶几"
+    },
+    {
+      "id": "endtable_chess",
+      "name": "骑士边桌"
     },
     {
       "id": "endtable_dragonfly",
@@ -4722,6 +4896,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "彩色玻璃门"
     },
     {
+      "id": "fencegate_hallowed_item",
+      "name": "南瓜地大门"
+    },
+    {
       "id": "fencegate_picketbrown_item",
       "name": "胡桃花园门"
     },
@@ -4776,6 +4954,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "哥特栅栏"
     },
     {
+      "id": "fence_hallowed_item",
+      "name": "南瓜地栅栏"
+    },
+    {
       "id": "fence_picketbrown_item",
       "name": "胡桃尖篱笆"
     },
@@ -4809,6 +4991,18 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "firepit": [
+    {
+      "id": "firepit_advent",
+      "name": "节庆壁炉"
+    },
+    {
+      "id": "firepit_baker",
+      "name": "家用炉灶"
+    },
+    {
+      "id": "firepit_chess",
+      "name": "兵卒篝火"
+    },
     {
       "id": "firepit_fanged",
       "name": "尖牙火坑"
@@ -4856,6 +5050,14 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "怒蜂魔杖"
     },
     {
+      "id": "firestaff_chess",
+      "name": "烈焰皇家魔杖"
+    },
+    {
+      "id": "firestaff_dessert",
+      "name": "烈焰莓果甜筒"
+    },
+    {
       "id": "firestaff_flamelash",
       "name": "烈焰火鞭"
     },
@@ -4896,6 +5098,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "firesuppressor_robot",
       "name": "投掷电器4000"
+    },
+    {
+      "id": "firesuppressor_shadow",
+      "name": "血色灭火器"
     }
   ],
   "fish_box": [
@@ -4964,6 +5170,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "司夜女神头盔"
     },
     {
+      "id": "footballhat_dessert",
+      "name": "纸杯蛋糕防撞头盔"
+    },
+    {
       "id": "footballhat_hockey",
       "name": "曲棍球头盔"
     },
@@ -4998,6 +5208,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "golden_farm_hoe": [
     {
+      "id": "golden_farmhoe_advent",
+      "name": "薄荷金园艺锄"
+    },
+    {
       "id": "golden_farmhoe_garden",
       "name": "订制园艺锄"
     },
@@ -5007,6 +5221,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "goldenaxe": [
+    {
+      "id": "goldenaxe_advent",
+      "name": "薄荷金斧头"
+    },
     {
       "id": "goldenaxe_invisible",
       "name": "拟真黄金斧头"
@@ -5018,6 +5236,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "goldenpickaxe": [
     {
+      "id": "goldenpickaxe_advent",
+      "name": "薄荷金鹤嘴锄"
+    },
+    {
       "id": "goldenpickaxe_invisible",
       "name": "拟真黄金鹤嘴锄"
     },
@@ -5028,11 +5250,19 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "goldenpitchfork": [
     {
+      "id": "goldenpitchfork_advent",
+      "name": "薄荷金干草叉"
+    },
+    {
       "id": "goldenpitchfork_invisible",
       "name": "拟真黄金干草叉"
     }
   ],
   "goldenshovel": [
+    {
+      "id": "goldenshovel_advent",
+      "name": "薄荷金铲子"
+    },
     {
       "id": "goldenshovel_invisible",
       "name": "拟真黄金铲子"
@@ -5045,7 +5275,7 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   "grass_umbrella": [
     {
       "id": "parasol_polkadot",
-      "name": "parasol_polkadot"
+      "name": "波点阳伞"
     },
     {
       "id": "parasol_spring",
@@ -5056,12 +5286,20 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "amulet_green_relic",
       "name": "强健护符"
+    },
+    {
+      "id": "amulet_green_shadow",
+      "name": "铜绿护符"
     }
   ],
   "greenstaff": [
     {
       "id": "greenstaff_an",
       "name": "新拆解器"
+    },
+    {
+      "id": "greenstaff_chess",
+      "name": "英勇拆解魔杖"
     },
     {
       "id": "greenstaff_clockwork",
@@ -5073,6 +5311,14 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "hambat": [
+    {
+      "id": "hambat_dessert",
+      "name": "果冻火腿棒"
+    },
+    {
+      "id": "hambat_frozen",
+      "name": "冷冻火腿棒"
+    },
     {
       "id": "hambat_nautical",
       "name": "海鱼棒"
@@ -5212,6 +5458,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "icebox": [
     {
+      "id": "icebox_advent",
+      "name": "糖霜冰箱"
+    },
+    {
       "id": "icebox_coffin",
       "name": "冰冷坟墓"
     },
@@ -5254,6 +5504,14 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "冰蜂魔杖"
     },
     {
+      "id": "icestaff_chess",
+      "name": "寒冰女王魔杖"
+    },
+    {
+      "id": "icestaff_dessert",
+      "name": "冰霜奶油甜筒"
+    },
+    {
       "id": "icestaff_gungnir",
       "name": "冰冷尖刺魔杖"
     },
@@ -5286,6 +5544,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "lantern_crystal",
       "name": "盐灯"
+    },
+    {
+      "id": "lantern_dessert",
+      "name": "小熊软糖灯"
     },
     {
       "id": "lantern_flower",
@@ -5430,6 +5692,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "mast_rose_item",
       "name": "玫瑰风帆"
+    },
+    {
+      "id": "mast_shadow_item",
+      "name": "血色船帆"
     }
   ],
   "mast_malbatross_item": [
@@ -5537,6 +5803,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "minisign_item": [
+    {
+      "id": "minisign_advent_item",
+      "name": "节庆小木牌"
+    },
     {
       "id": "minisign_cawnival_item",
       "name": "鸦年华路牌"
@@ -5660,6 +5930,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "扭曲匕首"
     },
     {
+      "id": "nightsword_dessert",
+      "name": "暗鳞军刀"
+    },
+    {
       "id": "nightsword_lightsbane",
       "name": "魔光剑"
     },
@@ -5724,6 +5998,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "amulet_orange_relic",
       "name": "收割护符"
+    },
+    {
+      "id": "amulet_orange_shadow",
+      "name": "红玉髓护符"
     }
   ],
   "orangestaff": [
@@ -5734,6 +6012,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "orangestaff_candycane",
       "name": "糖果懒人魔杖"
+    },
+    {
+      "id": "orangestaff_chess",
+      "name": "城堡探索者"
     },
     {
       "id": "orangestaff_harlequin",
@@ -5775,6 +6057,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "phonograph": [
+    {
+      "id": "decor_phonograph_advent",
+      "name": "姜饼留声机"
+    },
     {
       "id": "decor_phonograph_cawnival",
       "name": "鸦年华氛围机"
@@ -5838,9 +6124,17 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "piggyback_nose",
       "name": "小猪背包"
+    },
+    {
+      "id": "piggyback_shadow",
+      "name": "血色背包"
     }
   ],
   "pighouse": [
+    {
+      "id": "pighouse_advent",
+      "name": "巨型姜饼猪屋"
+    },
     {
       "id": "pighouse_cabin",
       "name": "茅草村舍"
@@ -5850,6 +6144,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "废弃庄园"
     },
     {
+      "id": "pighouse_hallowed",
+      "name": "闹鬼陋屋"
+    },
+    {
       "id": "pighouse_logcabin",
       "name": "乡村小屋"
     }
@@ -5857,7 +6155,7 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   "pitchfork": [
     {
       "id": "pitchfork_fork",
-      "name": "pitchfork_fork"
+      "name": "巨人餐叉"
     },
     {
       "id": "pitchfork_invisible",
@@ -5924,6 +6222,18 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "pottedfern": [
     {
+      "id": "pottedfern_advent",
+      "name": "迷你树盆栽"
+    },
+    {
+      "id": "pottedfern_advent2",
+      "name": "迷你树盆栽"
+    },
+    {
+      "id": "pottedfern_advent3",
+      "name": "迷你树盆栽"
+    },
+    {
       "id": "pottedfern_cotl",
       "name": "山茶花坛"
     },
@@ -5968,6 +6278,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "amulet_purple_relic",
       "name": "平静护符"
+    },
+    {
+      "id": "amulet_purple_shadow",
+      "name": "堇青石护符"
     }
   ],
   "rabbithouse": [
@@ -6038,6 +6352,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "record": [
     {
+      "id": "record_advent",
+      "name": "冬季盛宴"
+    },
+    {
       "id": "record_creepyforest",
       "name": "惊悚森林"
     },
@@ -6062,6 +6380,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "researchlab": [
     {
+      "id": "researchlab_chess",
+      "name": "国王科学机器"
+    },
+    {
       "id": "researchlab_gothic",
       "name": "哥特科学仪器"
     },
@@ -6082,6 +6404,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "researchlab2_alchemytable",
       "name": "炼药桌"
+    },
+    {
+      "id": "researchlab2_chess",
+      "name": "皇家炼金引擎"
     },
     {
       "id": "researchlab2_crystal",
@@ -6292,6 +6618,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "低语锤矛"
     },
     {
+      "id": "ruins_bat_chess",
+      "name": "棋士球棒"
+    },
+    {
       "id": "ruins_bat_heavy",
       "name": "守门人之锤"
     }
@@ -6304,6 +6634,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "ruinshat_arcane",
       "name": "神秘头饰"
+    },
+    {
+      "id": "ruinshat_chess",
+      "name": "骑士王冠"
     }
   ],
   "ruinsrelic_chair": [
@@ -6330,6 +6664,18 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "喜庆鞍具"
     }
   ],
+  "saddle_race": [
+    {
+      "id": "saddle_race_advent",
+      "name": "猛冲者鞍具"
+    }
+  ],
+  "saddle_war": [
+    {
+      "id": "saddle_war_advent",
+      "name": "节日王座鞍具"
+    }
+  ],
   "saltbox": [
     {
       "id": "saltbox_kitchen",
@@ -6349,6 +6695,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "sculptingtable": [
+    {
+      "id": "sculptingtable_chess",
+      "name": "棋子雕刻台"
+    },
     {
       "id": "sculptingtable_gothic",
       "name": "哥特工匠桌"
@@ -6403,7 +6753,7 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     },
     {
       "id": "shovel_spoon",
-      "name": "shovel_spoon"
+      "name": "巨人汤匙"
     },
     {
       "id": "shovel_victorian",
@@ -6460,6 +6810,14 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "spear_bee",
       "name": "蜂矛"
+    },
+    {
+      "id": "spear_chess",
+      "name": "皇家长矛"
+    },
+    {
+      "id": "spear_dessert",
+      "name": "旋纹甜筒"
     },
     {
       "id": "spear_forge_gungnir",
@@ -6558,6 +6916,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "steeringwheel_nautical_item",
       "name": "鱿鱼方向舵"
+    },
+    {
+      "id": "steeringwheel_shadow_item",
+      "name": "血色船舵"
     },
     {
       "id": "steeringwheel_tesla_item",
@@ -6704,6 +7066,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "telebase": [
     {
+      "id": "telebase_chess",
+      "name": "皇家定位仪"
+    },
+    {
       "id": "telebase_crystal",
       "name": "巫师魔环"
     },
@@ -6717,6 +7083,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "telestaff": [
+    {
+      "id": "telestaff_chess",
+      "name": "皇家进军魔杖"
+    },
     {
       "id": "telestaff_crystal",
       "name": "巫师法杖"
@@ -6742,6 +7112,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "tent_beach",
       "name": "海滩帐篷"
+    },
+    {
+      "id": "tent_chess",
+      "name": "皇家帷帐"
     },
     {
       "id": "tent_circus",
@@ -6851,6 +7225,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     }
   ],
   "torch": [
+    {
+      "id": "torch_advent",
+      "name": "拐杖糖火炬"
+    },
     {
       "id": "torch_barber",
       "name": "油脂火炬"
@@ -7132,6 +7510,16 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "蜘蛛伞"
     }
   ],
+  "voidclothhat": [
+    {
+      "id": "voidclothhat_ribbon",
+      "name": "地狱软帽"
+    },
+    {
+      "id": "voidclothhat_spooky",
+      "name": "诅咒兜帽"
+    }
+  ],
   "w_radio": [
     {
       "id": "w_radio_basic",
@@ -7148,6 +7536,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "wall_hay_cornitem",
       "name": "玉米墙"
+    },
+    {
+      "id": "wall_hay_halloweditem",
+      "name": "南瓜地围墙"
     }
   ],
   "wall_moonrock_item": [
@@ -7252,6 +7644,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
       "name": "冒险家头巾"
     },
     {
+      "id": "walterhat_pirate",
+      "name": "海盗三角帽"
+    },
+    {
       "id": "walterhat_rose",
       "name": "玫瑰毡帽"
     },
@@ -7292,6 +7688,10 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "wardrobe_heart",
       "name": "情人衣柜"
+    },
+    {
+      "id": "wardrobe_insect",
+      "name": "蝴蝶衣柜"
     },
     {
       "id": "wardrobe_vine",
@@ -7470,6 +7870,14 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
   ],
   "winterhat": [
     {
+      "id": "winterhat_advent",
+      "name": "节庆冷杉帽"
+    },
+    {
+      "id": "winterhat_bearger",
+      "name": "熊獾帽"
+    },
+    {
       "id": "winterhat_black_davys",
       "name": "黑色冬帽"
     },
@@ -7514,6 +7922,24 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "winterometer_mystical",
       "name": "装饰温度计"
+    }
+  ],
+  "wintersfeaststocking": [
+    {
+      "id": "wintersfeaststocking_classic",
+      "name": "n/a"
+    },
+    {
+      "id": "wintersfeaststocking_frosty",
+      "name": "n/a"
+    },
+    {
+      "id": "wintersfeaststocking_gingerbread",
+      "name": "n/a"
+    },
+    {
+      "id": "wintersfeaststocking_greenery",
+      "name": "n/a"
     }
   ],
   "wood_chair": [
@@ -7734,9 +8160,17 @@ export const recipeSkins: Readonly<Record<string, readonly { readonly id: string
     {
       "id": "amulet_yellow_relic",
       "name": "微光护符"
+    },
+    {
+      "id": "amulet_yellow_shadow",
+      "name": "雌黄护符"
     }
   ],
   "yellowstaff": [
+    {
+      "id": "starstaff_chess",
+      "name": "烈焰主教魔杖"
+    },
     {
       "id": "starstaff_crystal",
       "name": "光芒唤星者魔杖"

@@ -75,6 +75,7 @@ export interface ContainerItem<TRecord> {
     readonly inventoryitem?: {
       /** What holds the item, when a registered container or an inventory does. */
       readonly slot: unknown;
+      readonly cangoincontainer?: boolean;
       RemoveFromOwner(wholestack?: boolean): unknown;
       OnDropped(randomdir?: boolean): void;
     };
@@ -111,6 +112,8 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   skipopensnd = false;
   skipclosesnd = false;
   openlimit?: number;
+  /** containers.lua params[prefab].itemtestfn, which WidgetSetup sets. */
+  itemtestfn?(container: this, item: TItem, slot?: number): boolean;
   onopenfn?(inst: object, doer?: object): void;
   onclosefn?(inst: object, doer?: object): void;
   /** Set by the prefab's SetNumSlots; each slot's `entity` signal holds its inst. */
@@ -281,16 +284,53 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   }
 
   /**
-   * Lua 415-520, for an item that does not stack and no named slot: it goes into the first empty slot, whose change is
-   * the itemget event. False when there is none.
+   * Lua 269-296. Not ported (Lua 273-275, 278-279, 285-293): canonlygoinpocket, readonlycontainer, the game modes
+   * without item equips and items locked in their slot.
    */
-  GiveItem(item: TItem): boolean {
-    const slot = this.slots.find(v => v.getEntity() === null);
-    if (slot === undefined) {
+  CanTakeItemInSlot(item: TItem, slot?: number): boolean {
+    // Lua 270-277
+    if (!item.components.inventoryitem?.cangoincontainer) {
       return false;
     }
-    slot.setEntity(item);
-    return true;
+    // Lua 280-283
+    if (slot !== undefined && (slot < 1 || slot > this.numslots)) {
+      return false;
+    }
+    // Lua 295
+    return this.itemtestfn === undefined || this.itemtestfn(this, item, slot);
+  }
+
+  /**
+   * Lua 447-567, for a single item. The change of its slot is the itemget event. One that no slot takes is dropped at the
+   * holder, unless `drop_on_fail` is false.
+   * Not ported: `src_pos` in the itemget event, specialized containers (Lua 453-480) and stacking onto the items there
+   * (Lua 483-518).
+   */
+  GiveItem(item: TItem | undefined, slot?: number, _src_pos?: unknown, drop_on_fail?: boolean): boolean {
+    // Lua 448-449
+    if (item === undefined) {
+      return false;
+    }
+    // Lua 450
+    if (this.CanTakeItemInSlot(item, slot)) {
+      // Lua 520-530
+      const in_slot =
+        slot !== undefined && this.GetItemInSlot(slot) === null
+          ? this.slots[slot - 1]
+          : this.slots.find(v => v.getEntity() === null);
+      // Lua 532, 542-553
+      if (in_slot !== undefined) {
+        in_slot.setEntity(item);
+        return true;
+      }
+    }
+    // Lua 558-565
+    if (drop_on_fail !== false) {
+      const { x, y, z } = this.inst.getPosition();
+      item.setPosition?.(x, y, z);
+      item.components.inventoryitem?.OnDropped(true);
+    }
+    return false;
   }
 
   /** StorageSlot changes are GiveItem/RemoveItem's itemget and itemlose in the scene inventory. */

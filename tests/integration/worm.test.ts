@@ -1,3 +1,4 @@
+import { Edible } from '../../packages/componets/src/edible';
 import { addPlayer } from '../fixtures/mockAllPlayers';
 import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
@@ -361,6 +362,8 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
       } else if (e.prefab === 'meat') {
         const item = context.bag.entities.create({ itemId: 'meat', count: 1 });
         context.bag.configureItem(item);
+        // The scene has no item prefabs, whose fn makes the meat edible.
+        addComponent(item, 'edible', Edible).foodtype = 'MEAT';
         entity = item;
         context.prefabs.track(entity);
       } else {

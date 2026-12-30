@@ -71,6 +71,7 @@ export async function recordTypes(sourceRoot, prefab, profile, signatures, { exp
     replayAnimationSeconds: profile.replayAnimationSeconds?.(),
     brainConstants: profile.brainConstants,
     prefabConstants: profile.prefabConstants,
+    stringTables: profile.stringTables,
     types: true,
   };
   const scenarios = profile.scenarios ?? defaultScenarios;

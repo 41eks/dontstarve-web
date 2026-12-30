@@ -1,4 +1,6 @@
 /** Recipe and food declarations from scripts/preparedfoods.lua. */
+import { AddDebuff } from '../../prefab/src/debuffs';
+import type { GrogginessInst } from './grogginess';
 import { PERISH_FAST, PERISH_MED, PERISH_PRESERVED, PERISH_SLOW, PERISH_SUPERFAST } from './perishable';
 
 export type IngredientNames = Readonly<Record<string, number | undefined>>;
@@ -14,6 +16,8 @@ export interface PreparedFoodRecipe {
   readonly stacksize?: number;
   /** Seconds; prefabs/preparedfoods.lua adds perishable with spoiled_food when positive. */
   readonly perishtime?: number;
+  /** In a pot, instead of `perishtime`; 0 never spoils there. Of the sources only preparednonfoods.lua's batnosehat has it. */
+  readonly cookpot_perishtime?: number;
   readonly cookbook_category: 'cookpot';
   readonly foodtype?: string;
   readonly secondaryfoodtype?: string;
@@ -21,6 +25,8 @@ export interface PreparedFoodRecipe {
   readonly overridesymbolname?: string;
   readonly potlevel?: 'low' | 'high';
   readonly tags?: readonly string[];
+  /** prefabs/preparedfoods.lua: edible:SetOnEatenFn(data.oneatenfn). */
+  readonly oneatenfn?: (inst: unknown, eater: unknown) => void;
   readonly card_def?: { readonly ingredients: readonly (readonly [string, number])[] };
 }
 
@@ -32,6 +38,9 @@ interface PreparedFood extends PreparedFoodRecipe {
 
 type PreparedFoodDefinition = Omit<PreparedFood, 'name' | 'cookbook_category' | 'priority' | 'weight' | 'cooktime'> &
   Partial<Pick<PreparedFoodRecipe, 'priority' | 'weight' | 'cooktime'>>;
+
+/** TUNING.PANFLUTE_SLEEPTIME */
+const PANFLUTE_SLEEPTIME = 20;
 
 // Lua treats 0 as true. Missing name/tag entries remain undefined, not zero.
 function present<T extends number | boolean | undefined>(value: T): value is Exclude<T, undefined | false> {
@@ -971,6 +980,20 @@ const definitions = {
     sanity: 10,
     perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food6',
+    oneatenfn: (_inst, eater) => {
+      const inst = eater as GrogginessInst;
+      // Lua 869-873
+      if (
+        inst.components.grogginess !== undefined &&
+        !inst.components.health?.IsDead() &&
+        !inst.hasTag('playerghost')
+      ) {
+        inst.components.grogginess.ResetGrogginess();
+      }
+      // Lua 875-876
+      AddDebuff(inst, 'shroomsleepresist', 'buff_sleepresistance');
+      AddDebuff(inst, 'shroomsleepimmunity', 'buff_sleepimmunity');
+    },
   },
   sweettea: {
     test: (_cooker, names, tags) =>
@@ -1188,6 +1211,16 @@ const definitions = {
     sanity: -15,
     perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food11',
+    oneatenfn: (_inst, eater) => {
+      const inst = eater as GrogginessInst;
+      if (inst.components.sleeper !== undefined) {
+        inst.components.sleeper.AddSleepiness(10, PANFLUTE_SLEEPTIME);
+      } else if (inst.components.grogginess !== undefined) {
+        inst.components.grogginess.AddGrogginess(10, PANFLUTE_SLEEPTIME);
+      } else {
+        inst.PushEvent('knockedout');
+      }
+    },
   },
 } satisfies Record<string, PreparedFoodDefinition>;
 

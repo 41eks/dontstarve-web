@@ -326,3 +326,9 @@ export function itemEntities<Record_>(
       .map(([id, records]) => [id, [...records]]),
   );
 }
+
+/** The item world of an inventory test that needs no scene: its items are made by their prefabs' fn. */
+export function inventoryItemWorld(inventory: InventoryStore): ItemWorldFixture {
+  const camera = new THREE.PerspectiveCamera();
+  return new ItemWorldFixture(new THREE.Scene(), camera, {}, inventory, '', new THREE.Object3D());
+}

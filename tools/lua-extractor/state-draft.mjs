@@ -406,7 +406,10 @@ export function createStateDrafter(
       return namedChoice(node, self);
     }
     const base = syntax.draftReference(node, self);
-    return base && node.type === 'Identifier' && isOptional(node) ? base + '!' : base;
+    // A component's field that holds an entity may hold none: `inst.components.homeseeker!.home!.isValid()`.
+    const { receiver, types: held } = fact(node) ?? {};
+    const isHeld = node.type === 'MemberExpression' && receiver === 'EntityScript' && held?.includes('undefined');
+    return base && (isHeld || (node.type === 'Identifier' && isOptional(node))) ? base + '!' : base;
   }
 
   // Presence checks cannot use the lazy physics getter or the always-present minimap.
@@ -522,7 +525,9 @@ export function createStateDrafter(
     }
     if (adapter === 'entity') {
       const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
-      return draftEntityCall(call, self, syntax, value.receiver === 'EntityScript');
+      const draftReference = (from, names) =>
+        from.type === 'MemberExpression' ? referenceBase(from, names) : syntax.draftReference(from, names);
+      return draftEntityCall(call, self, { ...syntax, draftReference }, value.receiver === 'EntityScript');
     }
     const wanted = parameterTypes(value, template);
     const parts = args.map((arg, index) => {
@@ -751,14 +756,15 @@ export function createStateDrafter(
   /**
    * `TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags)` as
    * `TheSim.FindEntities(x, y, z, dstUnitsToWorld(radius), ...)`, the coordinates in world units and nil tag lists
-   * undefined. Null when an argument has no draft; undefined for another call.
+   * undefined, and `TheSim:CountEntities(...)`, which takes the same, alike. Null when an argument has no draft;
+   * undefined for another call.
    */
   function findEntities(node, self) {
     const { base } = node;
     if (
       base.type !== 'MemberExpression' ||
       base.indexer !== ':' ||
-      base.identifier.name !== 'FindEntities' ||
+      !['FindEntities', 'CountEntities'].includes(base.identifier.name) ||
       !isGlobal(base.base, 'TheSim')
     ) {
       return undefined;
@@ -781,7 +787,7 @@ export function createStateDrafter(
     while (lists.at(-1) === 'undefined') {
       lists.pop();
     }
-    return `TheSim.FindEntities(${[...at, worldRange, ...lists].join(', ')})`;
+    return `TheSim.${base.identifier.name}(${[...at, worldRange, ...lists].join(', ')})`;
   }
 
   /**

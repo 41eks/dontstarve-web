@@ -105,17 +105,26 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 
 火把的 `onequip` 点燃并在持有者的 `swap_object` 上生成 torchfire 与 `AttachLightTo(owner)` 的光源，`onunequip` 移除它们并熄灭；被外部熄灭时，持有中的火把保留 `inst.fires`，与源码一致。`OnPutInInventory` 恢复闲置状态并停止火焰，保留 fuel；`OnExtinguish` 只处理未持有且未耗尽的地面火把并按源弹起（`inventoryphysics.Launch`）；`IgniteTossed` 在实例自己的 `swap_torch` 上生成 torchfire 与光源。`torchPrefabs()` 只负责地面 prefab 的存读档：`OnSave` 只在未处于 limbo 且燃烧时写 `torch.lit`，读档时按源 `OnLoad` 播放 `land` 并 `IgniteTossed`。声音通过共享 `PlaySound()` / `PreloadSounds()` 播放，地面声音在拾取或移除时释放，玩家拥有的一次性音效允许自然播放结束。地面 lit 状态及 fuel 可保存和恢复，换肤保持状态，恢复不重播点燃声。
 
-烹饪锅 `cookpot` 按 `cookpot.lua` 的 `MakeCookPot` 组装（`anim/cook_pot.zip`，`MakeObstaclePhysics(inst, .5)`，
-小地图图标 `cookpot.png`），默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。`stewer` 经
-`addComponent` 加在容器之后，`startcookfn`／`donecookfn`／`harvestfn` 等回调以 `inst` 为参数，`SetProductSymbol`
-写入 `inst.AnimState`，`cookingpot_rattle` 走实例 `SoundEmitter` 的 `snd`。存档由 `GetPersistData` 写
-`stewer.lua` 的 `OnSave` 形状：`stewer.product`、`done: true` 或 `remainingtime`，以及 `ingredient_prefabs`／`chef_id`；
-收获后的锅只留 `ingredient_prefabs`，读档时忽略。Light、腐坏、`cookingpot_open`／`cookpot` 循环／`cook_pot_craft` 声音未移植。
+烹饪锅 `cookpot` 按 `cookpot.lua` 的 scaffold 实现（`cook_pot.ts`），clip、声音、灯光、物理半径、标签、皮肤和敲击次数取自
+`generated/cookpot.schema.ts`，回调用其中的生成签名。默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。
+烹饪时亮灯并播放 `cooking_loop` 和 `cookingpot_rattle`，完成后 `SetProductSymbol` 按配方的 build、符号和 `potlevel` 显示产物。
+易腐的产物在锅里继续腐坏：初始新鲜度是食材损失的一半，到期后变成 `spoiled_food`；收获时按剩余时间设置新鲜度，厨师本人收获时推送
+`learncookbookrecipe`。敲毁时产物弹出锅外，烧毁时按 `StopCooking("fire")` 生成产物。检查状态、作祟（`HAUNT_TINY`）、积雪和月雹
+（工作量 2）、燃烧与引燃都已接入。存档由 `GetPersistData` 写 `stewer.lua` 的 `OnSave` 形状：`product`、`done`、`product_spoilage`、
+`spoiltime`、`remainingtime`、`ingredient_prefabs`、`chef_id`（没有玩家点火时为 `false`），以及 `lunarhailbuildup`；收获后的锅只留
+`ingredient_prefabs`／`chef_id`，读档时忽略。未移植：`archive_cookpot`、模组食谱（`IsModCookingProduct`）和
+`preparednonfoods.lua` 的 `batnosehat`。
 应用已接入制作放置、`c_spawn("cookpot")` 和存档恢复；支持 8 个皮肤 ID。靠近后点击锅会播放
 `cooking_pre_loop`，面板的动画原点位于 HUD 中心右侧 200 个 UI 单位，随 HUD 比例缩放。面板内有 4 个竖向的
 `PreparedFoodSlot`，每格最多 1 个物品，背景取自 `images/hud2.xml` 的 `preparedfood_slot.tex`。再次点击或走远会关闭
 面板并回到 `idle_empty`；槽位内容随存档保存和恢复。面板的烹饪按钮经
 `PlaceableBuildingPlacement.performContainerAction()` 对打开的实体执行 `ACTIONS.COOK`。
+
+冰箱 `icebox`（`icebox.ts`）按 `icebox.lua` 组装，数据来自 `generated/icebox.schema.ts`。`c_spawn("icebox")` 在鼠标位置生成空冰箱，无额外参数；
+`c_give("icebox")` 被拒绝。`c_save()` 保存位置、皮肤（`icebox_advent`、`_coffin`、`_crystal`、`_kitchen`、`_porcelain`、`_victorian`）、
+`container.items`（9 格）和 `lunarhailbuildup`。槽位按 `params.icebox.itemtestfn` 读物品标签。冷气皮肤打开后播放 `icebox_frost_fx.ts` 的特效直到关闭，
+`icebox_coffin` 每 1.3 秒最多放出一次蝙蝠（`icebox_coffin_bat_fx.ts`）；这些特效不存档。
+冰箱接受的食物（肉类、菌盖、种子、花瓣、蜂蜜等）由各自 Lua 文件的同名模块组装，都支持 `c_give`，例如 `c_give("blue_cap", 5)`；`petals_evil`、`seeds_cooked` 也支持 `c_spawn`。鸟蛋、蛙腿、象鼻和月亮蘑菇可以烤成 `bird_egg_cooked`、`froglegs_cooked`、`trunk_cooked`、`moon_cap_cooked`；这些熟食及 `froglegs`、`trunk_summer`、`trunk_winter`、`moon_cap` 都支持 `c_give` 和 `c_spawn`，例如 `c_spawn("trunk_cooked")`。连吃两个 `moon_cap` 会昏倒，`moon_cap_cooked` 清除昏沉。
 
 盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
 `c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和
@@ -132,7 +141,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 保存。低于 0 度每秒扣 1.25 点生命（死因 `cold`），高于 70 度同样（`hot`）；低于 5 度或高于 60 度时待机动作换成发抖或擦汗。热源是 10 单位内带
 `HASHEATER` 的实体：营火和火坑的 `campfirefire`（70～115）、燃烧物的 `fire`（30～240）、龙鳞火炉、岩浆池、温泉、矮星和暖石；暖石放在物品栏、
 背包或拿在手上时按 2.1 倍生效。冬帽、牛角帽等帽子、虚空布伞、伍迪的胡子和变身形态提供隔热，冰帽和西瓜帽降温。鬼魂的体温固定在 35 度。
-没有 HUD 冰霜／过热边框和角色台词；食物的温度、树荫（`sheltered`）未移植。
+屏幕边缘的冰霜（低于 5、0、-5、-10 度）和热浪（高于 65、70、75、80 度）各分四级，每升一级播放一次声音，见 `packages/widget` 的 `IceOver`、`HeatOver`。
+没有角色台词；食物的温度、树荫（`sheltered`）未移植。
 
 遮阳篷 `siestahut`（同在 `tent.ts`，数据来自 `generated/siestahut.schema.ts`）：`c_spawn("siestahut")` 在鼠标位置生成满耐久（15）的遮阳篷，
 无额外参数；`c_give("siestahut")` 被拒绝。存档字段与 `tent` 相同，皮肤为 `siestahut_cawnival`、`_mystical`、`_swamp`。它只能白天睡，
@@ -229,8 +239,8 @@ worldgen 写好的地皮；手写的初始存档由 `scripts/import-static-layou
 `exclusionRadiusSquared` 和 `random`；Prefab 会复制坐标，避免修改调用方的数据。
 
 帽子由 `@dontstarve-web/prefab/hats` 提供：`HAT_DEFINITIONS` 包含 `hats.lua`
-返回的 82 种可用帽子，`HAT_ITEM_SPECS` 指定头部装备、单件上限、中文名称和真实
-inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮肤 ID；
+返回的 86 种可用帽子，`HAT_ITEM_SPECS` 指定头部装备、单件上限、中文名称和真实
+inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 156 个皮肤 ID；
 皮肤别名沿用 DST 的 `build_name_override`，露顶皮肤保留原始头发显示规则。
 资源仍位于 `public/dst/data/anim/hat_*.zip` 和 `anim/dynamic/`，物品图标读取
 `databundles/images.zip` 内对应的 `images/inventoryimages*.xml`。
@@ -252,10 +262,11 @@ inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮�
 `WilsonAnimationController.setHat(itemId, skinId?)` 同步声明装备贴图，由 display 按需加载；传入 `null`
 卸下帽子。普通帽、露顶帽、全头盔分别切换头发与脸部；Walter 帽使用 Wilson 的
 `swap_hat_large`，矿工帽使用不发光的 `swap_hat_off`。月亮头盔、虚空兜帽、
-W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合入玩家
+W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat`、霜鳍帽 `iceskaterhat` 和小精灵帽 `iceskater_wfhat` 的主体跟随部件直接合入玩家
 同一帧的 `BufferGeometry`，保持原始层序及连续材质组。亮茄头盔保留 `glow01` 和 `float_top` 的光照覆盖与光晕，
 其中 `float_top` 按 Lua 的 `SetSymbolMultColour` 声明 0.6 的不透明度。检查镜的 `led_on` 也保留光照覆盖与光晕，
-其余尚未移植的发光和粒子特效仍待补齐。
+其余尚未移植的发光和粒子特效仍待补齐。后三顶和女王面容 `mask_charlie_bosshat` 只有外观：晃动动画（`autojiggle`）、
+吸血、滑冰和镜头聚焦等专属逻辑尚未移植。
 
 启迪之冠激活时按 `hats.lua` 的 `alterguardian_activate` 生成两个
 `alterguardian_hat_equipped` FX 实体（`alterguardian_hat_equipped.ts`，`FX`、`DECOR`、
@@ -501,7 +512,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("mandrake_active")` 在鼠标位置生成活曼德拉草，无额外参数；`c_give("mandrake_active")` 会被拒绝。它由 `mandrake_active.ts` 按 `generated/mandrake_active.schema.ts` 组装：`mandrake.zip` 的 bank 与 build `mandrake` 和冰冻用的 `frozen.zip`，四向，从 `idle_loop` 开始。`SGMandrake` 驱动 `idle`、`picked`、`plant`、`ground`、`hit`、`death` 及共用的行走、冰冻、触电状态；`mandrakebrain` 先检查恐慌和电栅栏，再跟随领队（2～8 码）、面向领队，否则游荡。没有领队时每秒在 5 码内找最近的活着的玩家作领队，开始跟随后停止寻找、停止跟随后恢复。被采摘（`onpicked`）后进入 `picked` 并立即找领队，0.87 秒后若是白天则死亡；每天开始时尝试重新种下（`mandrake_planted` 未移植，所以只在燃烧或冰冻重试超过 5 次后按白天检查死亡）。死亡动画结束时在原地生成生曼德拉草并保持死亡动画的最后一帧（`AnimState:SetTime` 移植为 `SetPercent("death", 1)`）。燃烧中死亡时第 21 帧熄火并移除自身（`cookedmandrake` 未移植，不生成熟曼德拉草也不催眠）。`c_save()` 保存 ID、位置和 `health`；默认 `Cluster_1` 的地表与洞穴都没有活曼德拉草。未接入：角色燃烧特效和触电特效。
 
-`c_spawn("mandrake")` 在鼠标位置生成生曼德拉草（地面动画 `object`），`c_give("mandrake", count)` 给出最多 40 个的堆叠。它可食用（`VEGGIE`，生命 60，饥饿 75），可交易，放入物品栏时播放 `object`。吃下后，吃的人播放 `dontstarve/creatures/mandrake/death`，0.5 秒后让 15 码内的目标入睡：玩家收到 `yawn`（不开 PVP 时只影响吃的人自己），有 `sleeper` 的生物 `AddSleepiness(7, 10 + random)`，冰冻的跳过，其余带 `sleeper` 标签的收到 `knockedout`。`c_save()` 保留位置、ID 和堆叠数。未接入：`cookable`（产物 `cookedmandrake` 未移植），以及 `pinnable`、`fossilizable`、骑乘和 `grogginess` 的分支；`yawn` 与 `knockedout` 目前没有状态图响应。
+`c_spawn("mandrake")` 在鼠标位置生成生曼德拉草（地面动画 `object`），`c_give("mandrake", count)` 给出最多 40 个的堆叠。它可食用（`VEGGIE`，生命 60，饥饿 75），可交易，放入物品栏时播放 `object`。吃下后，吃的人播放 `dontstarve/creatures/mandrake/death`，0.5 秒后让 15 码内的目标入睡：玩家收到 `yawn`（不开 PVP 时只影响吃的人自己），先打哈欠，再昏倒，有 `sleeper` 的生物 `AddSleepiness(7, 10 + random)`，冰冻的跳过，其余带 `sleeper` 标签的收到 `knockedout`。`c_save()` 保留位置、ID 和堆叠数。未接入：`cookable`（产物 `cookedmandrake` 未移植），以及 `pinnable`、`fossilizable` 和骑乘的分支。
 
 `c_spawn("fruitdragon")` 在鼠标位置生成沙拉蝾螈
 `c_spawn("fruitdragon")` 在鼠标位置生成沙拉蝾螈，无额外参数；`c_give("fruitdragon")` 会被拒绝。沙拉蝾螈由 `fruitdragon.ts` 按 `generated/fruitdragon.schema.ts` 组装（从 `prefabs/fruitdragon.lua` 的 prefab scaffold 移植）：`fruit_dragon.zip` 的 bank `fruit_dragon`，build `fruit_dragon_build`、成熟后的 `fruit_dragon_ripe_build` 与冰冻用的 `frozen.zip`，四向，从 `idle_loop` 开始；成熟时换 build 并把攻击力从 30 提到 50。`SGfruitdragon` 驱动动画，行走、奔跑、受击、死亡、睡眠、冰冻、触电等共用状态来自 `stategraphs/src/commonstates.ts`。`fruitdragonbrain` 先检查恐慌和电栅栏；输掉挑战后逃离其他沙拉蝾螈；有战斗目标时追打（12 码内）；有家（`entitytracker.home`，附近放热且不是怪物的 `HASHEATER` 实体，每 3 秒按 Lua `FindNewHome` 重选）时，家可被拿起就跟随，否则在家附近游荡，夜间靠得更近；没有家时随意游荡。有家的沙拉蝾螈会挑战 6 码内没有恐慌、没有目标的其他沙拉蝾螈：`challenge_attack` 循环 2～4 次不造成伤害，按 `CHALLENGE_WIN_CHANCE` 决出胜负，输家恐慌 6 秒、忘记家并推送 `lostfruitdragonchallenge`。成熟且 `fire_cd` 计时结束时用 `attack_fire`：第 16 帧点亮自身光源，第 20 帧对 3 码内（加对方物理半径）有生命或可点燃的实体造成 25 点火焰伤害（`Health:DoFireDamage`）并点燃无燃料的可燃物，第 37 帧熄灭，6 秒冷却。夜间在家附近小睡：入睡时转为未成熟，睡眠中每秒回复 5 点生命，醒来后重新成熟。`c_save()` 保存 ID、位置、`health`、`_is_ripe`、进行中的 `timer.panicing` / `timer.fire_cd` 和 `entitytracker.home`；读回时按 `_is_ripe` 恢复 build。默认 `Cluster_1` 地表有 14 只，洞穴没有。未接入：落水（`drownable`）与虚空状态、`GOHOME` 动作、脚步声、尸体状态和调试字符串。
@@ -620,6 +631,10 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 用 `c_spawn("pigman", 1)` 在鼠标位置创建普通猪人，第二个参数指定数量。新实例从两套普通外观中随机选择。`c_give("pigman")` 会被拒绝。猪人携带的金腰带也能用 `c_give("pig_token", 2)` 放入玩家物品栏。`c_save()` 导出世界和玩家数据，重载可恢复猪人位置、名字、外观、物品栏和变身剩余时间。
 
+满月、累计进食怪物肉或作祟会让猪人变成疯猪（`SetWerePig`，状态图 `SGwerepig`，大脑 `werepigbrain.lua`）：生命 525、伤害 40，吃地上的肉，追击 `werepig` 以外的可攻击实体，被击中时叫 30 单位内的其他疯猪帮忙。死亡掉 2 个 `meat`、1 个 `pigskin`。
+
+用 `c_spawn("moonpig")` 在鼠标位置生成一只月台疯猪（`pigman.lua` 的 `moon`），第二个参数是数量，`c_give("moonpig")` 会被拒绝。它用 build `werepig_build`，由充能中的 `moonbase` 生成，或由月台 30 单位内的疯猪变成（保留名字和物品栏），并记住该月台：近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内离开月台追击；离月台 15 单位内才主动索敌，超过 30 单位就放弃目标。单独生成的个体没有月台，5 秒后按 `LOST_TIME` 死亡。充能结束后收到 `moonpetrify`，丢下物品并移除。`c_save()` 导出后重载可恢复 ID、位置、名字、生命、物品栏、进食间隔和记住的月台。默认 `Cluster_1` 的 Master 和 Caves 都没有 `moonpig`。未接入：石像 `gargoyle_*`（石化时直接移除，也不会从石像复活）、跳船、溺水与坠入虚空、吐根糖浆、万圣节外观。
+
 ### 调试胡萝卜鼠
 
 `c_spawn("carrat")` 在鼠标位置生成一只出土的胡萝卜鼠。`c_give("carrat", 2)` 向物品栏放入两只活体，每只一格，数量默认 1。两条命令都不接受颜色或赛事参数。地面暂停腐败，入栏后开始计时，丢下时进入眩晕。用 `c_save()` 导出后重载可恢复位置、颜色、生命、进食与腐败计时。钻地个体从 `planted` 恢复，采摘或挖掘可令其出土。当前世界没有鼠年赛事管理器，比赛报名、训练和领奖流程尚未接通。详见[回放与移植记录](../../tools/lua-extractor/carrat-port.md)。
@@ -662,6 +677,12 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 游戏里的来源是砍树：存活满 3 天的角色砍倒常青树（含粗壮常青树）时，有 1/75 概率（带 `woodcutter` 标签乘 1.5）让 15 单位内另一棵树在 1～4 秒后变成树精守卫，存活超过 30 天可能同时变多棵；小、中、大树的体型为 0.7、1、1.25。砍树会吵醒 20 单位内睡着的树精守卫并让它攻击砍树的人。在 16 单位内种松果可能让它睡 1000 秒（5 单位内 33%，更远 15%），没睡着则出声；催生树木的书对它使用时也会让它睡 1000 秒。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、体型、`houndfriend` 标签和睡眠；灰度按原版不存档，读档后重新随机。默认 `Cluster_1` 最新的地表快照有 3 只 `leif` 和 2 只 `leif_sparse`，洞穴没有。未接入：冬季盛宴树变身（`spawn_from_wintertree`）、`leif_idol`、常青树被作祟时变身、落水与坠入虚空、动态阴影。
+
+### 调试鱼人
+
+`c_spawn("merm")` 在鼠标位置生成一只鱼人（`merm.lua`），第二个参数指定数量；没有物品形态，`c_give("merm")` 被拒绝。生命 500、伤害 30 等数值取自生成的 `MERM_CONFIG.tuning`。它攻击靠近的非鱼人玩家和其他目标，附近的鱼人会来帮忙；白天有同伴在外时回 `mermhouse`，着火或受惊时恐慌。带 `merm` 标签的玩家可以把它的食物交给它来雇佣，附近没有领队的鱼人会一起跟随；雇佣后跟着玩家战斗、砍树、挖矿，忠诚耗尽后回家。它会戴上交给它的帽子。`c_save()` 导出后重载可恢复 ID、位置、名字、生命、携带物和装备、家的位置、计时器、`mermcandidate` 的卡路里，以及 `wantstoteleport`、`mummy`；跟随关系的剩余时间不存档。默认 `Cluster_1` 最新 Master 快照含 21 只鱼人，Caves 不含。
+
+鱼人王（`mermkingmanager`）未移植，王座、变身和国王加成的分支按 Lua 写好，但游戏中不会触发。万圣夜和牛年活动系统也没有接入，读档的 `mummy` 只作为记录保留。未接入：技能树相关分支、跳船、落水、坠入虚空、寄生复活。
 
 ### 调试石虾
 
@@ -796,9 +817,9 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 - 作祟：`hound`、`firehound`、`icehound` 有 50% 概率变成另外两种之一（各 25%），变出的个体恐慌 3 秒；失败时进入冷却。
 - `moonhound`：由充能中的 `moonbase` 生成并记住该月台。近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内追击攻击者。用 `c_spawn("moonhound")` 单独生成的月犬没有月台，5 秒后按 `LOST_TIME` 死亡。
 
-袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬，把普通猎犬变成月犬并唤醒／解冻被控制的个体，再在边缘补 1–2 只，最多 6 只。充能结束后月犬收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
+袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬和疯猪，把普通猎犬变成月犬、疯猪变成 `moonpig`，并唤醒／解冻被控制的个体，再在边缘补 1–2 只月犬或 `moonpig`，最多 6 只。充能结束后它们收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、疯猪变月猪 `moonpig`、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
 
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 

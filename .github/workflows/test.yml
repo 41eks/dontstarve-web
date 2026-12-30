@@ -1,0 +1,140 @@
+name: Tests
+
+# The full checks run here, so that a development machine only has to run the tests of what it changes.
+# Of Playwright, only the load of the default save runs here, on software WebGL. The other browser tests and the
+# performance measurements are not included: standard runners have no GPU.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vitest:
+    name: Vitest ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
+
+  static:
+    name: Types, lint and conventions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile
+      # Each check runs even if an earlier one failed, so that one run reports all of them.
+      - run: pnpm exec tsc
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm typecheck:tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm format:check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm check:conventions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm check:scene-prefabs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+  tools:
+    name: Lua tool tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    permissions:
+      contents: read
+      packages: read
+    env:
+      # The private package of the DST Lua scripts, as in lua-tools.yml.
+      SCRIPTS_PACKAGE: ghcr.io/41eks/dst-lua-scripts
+      SCRIPTS_SHA256: fd918a5b4055b30a0e1da3872f67141b3a56983e242ee21e9485411313318125
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: oras-project/setup-oras@v1
+      - name: Fetch the DST Lua scripts
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/dst"
+          mkdir -p "$dir"
+          echo "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras pull "$SCRIPTS_PACKAGE:${SCRIPTS_SHA256:0:12}" -o "$dir"
+          echo "$SCRIPTS_SHA256  $dir/scripts.zip" | sha256sum --check
+          unzip -q "$dir/scripts.zip" -d "$dir"
+          test -d "$dir/scripts/prefabs"
+          echo "DST_LUA_ROOT=$dir/scripts" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      # Two files at a time: some of these tests load the whole Lua source and the TypeScript program.
+      - shell: bash
+        run: >-
+          node --test --test-concurrency=2 --test-shard=${{ matrix.shard }}/4
+          tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-types/*.test.mjs
+
+  browser:
+    name: Load the default save (${{ matrix.save }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        save: [Master, Caves]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser default-save-load --grep "${{ matrix.save }} save"

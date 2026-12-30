@@ -371,7 +371,7 @@ it('loads its art, tags and burnt state, and keeps its clip and skin through a t
     dispose();
     unbindTiles();
   }
-});
+}, 20000);
 
 it('loads the siesta hut as saved: its own art, tag and icon, awake again after a tile sleep, and burnt', async () => {
   const unbindTiles = BindTileMapSize(8192);

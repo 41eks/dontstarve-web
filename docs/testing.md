@@ -11,6 +11,15 @@ pnpm test tests/integration
 pnpm typecheck:tests
 ```
 
+On a development machine, run only the files that a change affects. The [Tests workflow](../.github/workflows/test.yml) runs the full checks on GitHub runners for every pushed branch, or on demand with `workflow_dispatch`:
+
+- Vitest, in four shards.
+- `tsc`, `typecheck:tests`, `lint`, `format:check`, `check:conventions` and `check:scene-prefabs`.
+- The `node --test` suites under `tools/`, in four shards, with the DST Lua scripts from the private GHCR package.
+- `tests/browser/default-save-load.spec.ts`, with one job for Master and one for Caves, on software WebGL.
+
+A new push to a branch cancels its earlier run. The repository is public, so pushing a branch publishes all its commits and the logs of its runs. The other Playwright tests and the performance measurements are not in this workflow, because standard runners have no GPU.
+
 Vitest keeps transformed modules in `node_modules/.vitest-cache` (`fsModuleCache`), keyed by each file's contents. The first run of a fresh checkout or worktree fills it; later runs skip most of the transform. `pnpm exec vitest --clearCache` empties it.
 
 Playwright's game suite and its Vite fixtures live in `tests/browser`. For new coverage, use Playwright for startup, loading and performance. Drive input, game actions, UI events, debug commands and save/load directly in Vitest. The production asset-cache suite lives in `tests/asset-cache` and runs against a fresh build.

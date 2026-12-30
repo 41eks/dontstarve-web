@@ -46,6 +46,7 @@
 | `prototyper.onactivate`、`builder:ActivateCurrentResearchMachine(recipe)`、`TryLuckRoll(inst, chance, formula)` | `prototyper.onactivate = onactivate`；制作成功处调用 `builder.TryActivateCurrentResearchMachineOnFreeBuild({ name, tech })`（free-build 分支，等级为 `TECH[tech]` 与 `CanPrototypeRecipe`）；`TryLuckRoll` 写成 `Math.random() <= chance` | `magicprototyper.ts`（`spawnrabbits`）、`torch.ts`、`marbleshrub.ts` | 项目不学习配方，所以只走 free-build 分支；`craftingstation` 未移植。没有幸运值，`LuckFormulas` 不影响概率 |
 | `inst:IsAsleep()` | `inst.IsAsleep()` | `entityScript.test.ts` | 与 `status` 的 `asleep` 一致：tile 不在活动区或处于 limbo |
 | `TheSim:FindEntities(x, y, z, r, must, cant, oneof)` | `TheSim.FindEntities(x, y, z, r, must?, cant?, oneof?)`（`TheSim.ts`），由最近构造的 `PrefabEntityManager`（当前世界的 `Ents`）回答；坐标和半径是 world 单位；manager 之外生成的实体（玩家、placer）用 `track(inst)` 加入 | `fence.ts`、`burnableItems.ts`、`prefabEntityFind.test.ts` | 查全部有效实体（含休眠），按距离升序（同距离的顺序不定）；manager 用 16 单位的空间网格（`entityGrid.ts`），由 `Transform.setPosition` 同步更新，位置只能经 `setPosition` 写入；不自动排除自身和 `INLIMBO`，按 Lua 写 `v ~= inst` 和 cant 标签。还没有世界时调用会抛错。调用方只读部分成员时用类型参数 `TheSim.FindEntities<Found>(...)` |
+| `TheSim:CountEntities(x, y, z, r, must, cant, oneof)` | `TheSim.CountEntities(x, y, z, r, must?, cant?, oneof?)`（`TheSim.ts`） | `tallbird.ts`（`CanMakeNewHome`）、`weed_defs.ts` | 与 `FindEntities` 相同的查询，只返回数量；坐标和半径是 world 单位，查询者自己和 INLIMBO 的实体也计入，除非标签排除 |
 | `locomotor:RunInDirection`、`WantsToMoveForward` | `locomotor.RunInDirection(direction)`、`locomotor.WantsToMoveForward()` | `locomotor.ts` | 方向用 `Vector3`。接管点寻路后持续更新转向，释放拖走用 `StopRunningInDirection()` 结束方向移动 |
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
 | `Builder:CanLearn(recname)`、`KnowsRecipe(recname)`、`UnlockRecipe(recname)`、`AllRecipes`／`GetValidRecipe` | `Builder` 的同名方法，参数是配方名；配方数据来自 `recipes.ts` 的 `AllRecipes` | `builder.ts`、`src/main.ts`、`blueprint.ts` | `freebuildmode` 默认开启，所有配方都算已知；技能条件、科技加成和已学配方存档未移植 |
@@ -174,7 +175,9 @@
 | `TheWorld.components.klaussackloot:GetLoot()` | `KlausSackLoot`（`componets/src/klaussackloot.ts`），`TheWorld.components.klaussackloot`，由 `src/scene.ts` 创建 | `klaus_sack.ts` | 存在 `world.systems.klaussackloot`；冬季盛宴的掉落未移植 |
 | `TheWorld.components.deerherding`、`TheWorld.components.deerherdspawner` | `DeerHerding`、`DeerHerdSpawner`（`componets/src/deerherding.ts`、`deerherdspawner.ts`），森林世界由 `createDeerHerd`（`src/scenePrefabs/creatures.ts`）创建；直接读 `TheWorld.components` | `deer.ts`、`deerbrain.ts` | 洞穴中为 `undefined`，同 Lua 的 nil 判断；存在 `world.systems`；`deerspawningground` 未移植，没有鹿群时不会召来新的 |
 | `container:FindItems(fn)` | `Container.FindItems(fn)`（`componets/src/container.ts`） | `mushroom_light.ts` | 按格子顺序返回满足条件的物品 |
-| `container:GiveItem(item)`（不可堆叠、不指定格子） | `Container.GiveItem(item)`（`componets/src/container.ts`） | `componets/src/oceantrawler.ts` | 放进第一个空格，没有空格时返回 `false`；`itemget` 由 `ListenForItemEvents` 推送 |
+| `container:GiveItem(item, slot, src_pos, drop_on_fail)`、`CanTakeItemInSlot` | `Container` 的同名方法（`componets/src/container.ts`） | `oceantrawler.ts`、`cook_pot.ts` 的 `onloadpostpass` | 先用 `itemtestfn` 检查；放进指定的空格或第一个空格，否则在容器位置 `OnDropped(true)` 并返回 `false`，`drop_on_fail` 为 `false` 时不丢；未移植与已有物品堆叠；`itemget` 由 `ListenForItemEvents` 推送 |
+| `stewer:Harvest(harvester)`、`StopCooking("fire")`（stewer.lua） | `Stewer` 的同名方法（`componets/src/stewer.ts`），参数是收获者实体 | `cook_pot.ts`、`actionfns.ts` 的 HARVEST、`staff.ts` | 产物由 `SpawnPrefab` 生成后交给 `inventory.GiveItem`，没有收获者时 `LaunchAt`；厨师本人收获时推送 `learncookbookrecipe`，食谱界面未移植 |
+| `cooking.cookbook_recipes`（cooking.lua） | `cooking.ts` 的同名导出，由 `AddCookerRecipe` 登记 | `stewer.ts` | 跳过 `portablespicer`；`no_cookbook` 未移植 |
 | `pickable:SetUp(nil)`、`use_lootdropper_for_product`（pickable.lua 450–491） | `pickable.SetUp(undefined)`、`pickable.use_lootdropper_for_product = true`（`components/pickable.ts`） | `farm_plants.ts`、`weed_plants.ts`（`MakePickable`） | 产物由 `lootdropper` 生成，交给采摘者或落地 |
 | `pickable:Pick(picker)`、`SpawnProductLoot`（pickable.lua） | `pickable.Pick(picker)`：产物用全局 `SpawnPrefab` 生成，再交给 `picker.components.inventory.GiveItem` | `actionfns.ts` 的 PICK、`monkeybrain.ts` | 没有 inventory 的采摘者把产物留在原地 |
 | `GetRandomMinMax(min, max)`（util.lua 549–551） | 同名函数（`util.ts`） | `farm_plants.ts`、`weed_plants.ts`（`GetGrowTime`） | 经 `LuaMath.random` |
@@ -214,6 +217,7 @@
 | `TheWorld.components.riftspawner:IsShadowPortalActive()`、`ms_riftaddedtopool`／`ms_riftremovedfrompool` | `TheWorld.components.riftspawner`（可缺省）、`TheWorld.ListenForEvent` | `nightmarecreature.ts` | `riftspawner.lua` 未移植，应用不提供它，等同于 Lua 里 `riftspawner == nil` |
 | `CommonStates.AddRunStates(states, timelines, anims, softstop, delaystart, fns)` | `AddRunStates` 的同名参数，`fns` 含 `startonenter`、`runonenter`、`endonenter` 及对应的 `onexit` | `SGshadow_leech.ts` | 函数形式的 `softstop` 和 `onupdate` 钩子未移植 |
 | `inst.ToggleBrain = fn`、`inst:ToggleBrain(enable)` 等 prefab 实例函数 | 实例子类上用 `Lua.<名字>` 声明的字段，按 Lua 写成 `inst.ToggleBrain(inst, enable)` | `shadow_leech.ts`、`SGshadow_leech.ts` | 其他实体调用的实例函数（如 `daywalker.AttachLeech`）在宿主类型上声明为可选字段 |
+| `inst.CanMakeNewHome = CanMakeNewHome`、`inst:CanMakeNewHome()`（`tallbird.lua` 126–132、135、244） | 实例类型上的可选字段 `CanMakeNewHome?(inst)`，写成 `inst.CanMakeNewHome!(inst)`；scaffold 对同文件赋给 `inst` 的函数直接生成这种调用 | `tallbird.ts` | 判断逻辑同 Lua；没有值的分支返回 `undefined`。`tallbird` prefab、`MakeNewHome`（依赖 `tallbirdnest`）和 `tallbirdbrain.lua` 尚未移植，因此还没有运行时调用者 |
 | `CommonStates.AddWalkStates(states, timelines, anims, softstop, delaystart, fns)` | `AddWalkStates` 的同名参数，`fns` 含 `startonenter`、`walkonenter`、`endonenter` 及对应的 `onexit` | `SGruinsnightmare.ts` | `onupdate` 钩子未移植 |
 | `MakeForgeRepairable(inst, material, onbroken, onrepaired)`、`forgerepairable:Repair(doer, item)` | `MakeForgeRepairable`（`standardcomponents.ts`）、`ForgeRepairable` | `pickaxe_lunarplant.ts` | armor（`keeponfinished`）、finiteuses、fueled 三个分支按 Lua 顺序取第一个存在的组件；`_onbroken` 把装备中的物品卸回物品栏后调用 onbroken，物品保留。`repairable` 由 armor／finiteuses／fueled 的百分比派生（低于 1 即可修复），代替 Lua 各组件对 `SetRepairable` 的调用，并派生 `forgerepairable_<material>` 标签；这三个组件要先于 `MakeForgeRepairable` 添加，没有设最大耐久的 finiteuses 视为不存在 |
 | `forgerepair:SetRepairMaterial(material)`、`SetOnRepaired(fn)`、`OnRepair(target, doer)` | `ForgeRepair` 的同名方法（`componets/src/forgerepair.ts`） | `lunarplant_kit.ts` | 材料派生 `forgerepair_<material>` 标签；目标按 armor、finiteuses、fueled 的顺序取第一个存在的组件修满。套件先消耗自己（有最大耐久时 `use(1)`，否则堆叠减一），再调用 onrepaired，最后一个套件被移除后回调仍会执行 |
@@ -235,7 +239,7 @@
 | `inst.components.workable.workleft = n`（直接写字段） | `workable.WriteWorkLeft(n)` | `moon_fissure.ts` | 不钳制、不改 `workable` 开关；`SetWorkLeft` 至少为 1 |
 | `finiteuses:SetModifyUseConsumption(fn)`、`OnUsedAsItem(action, doer, target)` | `FiniteUses`／`FiniteUsesComponent` 同名方法，动作键用 TS 字符串；成功使用后先应用效率倍率，再调用 prefab 注册的倍率回调 | `oar.ts` | 木桨由 `ROW`、`ROW_FAIL` 磨损；`ROW_CONTROLLER` 需要手柄，未移植 |
 | `sleepingbag.dryingrate`、`moisture:GetSleepingBagDryingRate()` | `SleepingBag.dryingrate`、`Moisture.GetSleepingBagDryingRate()`（读睡眠者 `sleepingbaguser.bed`，即 Lua 的 `inst.sleepingbag`） | `tent.ts` | 睡在床上时 `rate` 只取 `-dryingrate`，不再计降雨和自然干燥 |
-| `containers.lua` 的 `params.<prefab>.itemtestfn` | `containers.ts` 的 `storageItemTest(prefab)`，按物品 ID 判断 | `saltbox`（`isSaltBoxItem`）、`bookstation`、`dragonflyfurnace` | 槽位的 `accepts` 只有物品 ID，没有实例标签；读档时不符合的物品会报错 |
+| `containers.lua` 的 `params.<prefab>.itemtestfn` | `containers.ts` 的 `storageItemTest(prefab)`，`item:HasTag` 读槽位 `accepts` 传入的物品实例 | `icebox`（`isIceBoxItem`） | `saltbox`、`bookstation`、`dragonflyfurnace` 仍按物品 ID 判断；没有实例时（如制作产物）按标签判断的槽位拒绝；读档时不符合的物品会报错 |
 | `inventoryitem:RemoveFromOwner(wholestack)` | `inst.components.inventoryitem.RemoveFromOwner(wholestack)` | `furnituredecortaker.ts` | 由持有者绑定的槽位（`HeldSlot.RemoveItem`）取出，玩家、容器和生物的库存相同；没有持有者时返回 `undefined`。`keepoverstacked` 未移植 |
 | `inst:AddComponent("furnituredecortaker")`、`AbleToAcceptDecor`／`AcceptDecor`／`TakeItem`／`SetEnabled` | `addComponent(inst, 'furnituredecortaker', FurnitureDecorTaker)`（`componets/src/furnituredecortaker.ts`），`abletoaccepttest`／`ondecorgiven`／`ondecortaken` 字段同名 | — | `AbleToAcceptDecor` 和 `abletoaccepttest` 返回 `[able, reason]`；存档的 `item_guid` 是装饰物的实体 ID。`GIVE` 的装饰分支（`componentactions.lua` 1322、`actions.lua` 2320）已接入，动作文字用 `stroverridefn` 的 `PLACE_ITEM`。用例见 `furniture_tables.ts` |
 | `inventoryitem:MakeMoistureAtLeast(min)` | `InventoryItem.MakeMoistureAtLeast(min)` 调实体的同名接口；木桨把它转发给 `InventoryItemMoisture` | `oar.ts`、`floater.ts` | 海面着水走常规落地事件。湿度与湿润状态由组件存档 |
@@ -412,6 +416,11 @@
 | `lunarhailbuildup:OnLoad` 与源构造的首帧积层初始化 | `LunarHailBuildup.OnLoad` 恢复存档字段，`LoadPostPass(newents, data)` 启动现有积层的退化任务 | `stagehand.ts` | 主动月雹天气和清理动作尚未接入 |
 | `sleeper:SetSleepTest(fn)`、`SetWakeTest(fn, time)`、`sleeper.testperiod` | `Sleeper` 的同名方法，设置后按 Lua 重新 `StartTesting` | `grassgekko.ts` | 测试函数写成模块顶层函数 |
 | `sleeper:GoToSleep(sleeptime)`、`sleeper.testtime` | `Sleeper.GoToSleep(sleeptime)`、`Sleeper.testtime` | `leif.ts`、`pinecone_sapling.ts` | 指定时长的睡眠不会被昼夜变化提前打断 |
+| `inst:AddComponent("grogginess")`、`grogginess:AddGrogginess(amount, knockoutduration)`、`SetPercent`、`ResetGrogginess`、`SetKnockOutTest(fn)` | `addComponent(inst, 'grogginess', Grogginess)` 及 `Grogginess` 的同名方法 | `player_common.ts`、`moon_mushroom.ts`、`woodie.ts` | 只有玩家有这个组件；没有时按 Lua `PushEvent('knockedout')`。衰减按每次 `OnUpdate` 计，不乘 `dt`；减速写入 `LocoMotor` 的外部倍率，玩家的 `GetSpeedMultiplier` 会乘上它 |
+| `eater:AddDebuff(name, "buff_attack")` 等 `foodbuffs.lua` 增益 | `AddDebuff(eater, name, 'buff_attack')`（`debuffs.ts`），增益由 `foodbuffs.ts` 的 `MakeBuff` 生成 | `preparedfoods.ts` 的 `shroomcake` | 增益名与 prefab 名不同时，在 `FOOD_DEBUFF_NAMES` 登记，存档解析按它核对 |
+| `target:PushEvent("foodbuffattached", { buff, priority })` | `target.PushEvent('foodbuffattached', { buff, priority })`，由玩家的 `Wisecracker` 在下一次 `OnUpdate` 说出 | `foodbuffs.ts` | `Wisecracker` 只移植了增益台词；台词键在 `import-speech.py` 的 `FOOD_BUFFS` 登记 |
+| `inst:AddComponent("electricattacks")`、`AddSource`、`RemoveSource` | `addComponent(inst, 'electricattacks', ElectricAttacks)` 及同名方法；最后一个来源移除时组件自行移除 | `lightninggoat.ts`、`foodbuffs.ts` | `Combat.DoAttack` 据此把攻击当作 `electric` |
+| `SpawnElectricHitSparks(inst, target, flash)` | `componentutil.ts` 的同名函数 | `foodbuffs.ts` | |
 | `CommonHandlers.HitRecoveryDelay(inst, delay, max_hitreacts, skip_cooldown_fn)` | 同名函数（`commonstates.ts`） | `SGLeif.ts` | `SGLeif` 的 `attacked` 自己判断硬直间隔 |
 | `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |
 | `inst.components.inspectable`、`GetDescription(viewer, inst, status)` | `addComponent(inst, 'inspectable', Inspectable)`；`getstatus` 返回 Lua 的状态键 | `archive_props.ts` | 物品默认都有；文本来自 `componets/src/strings.json`（`import-speech.py` 由 `chinese_s.po` 生成），只含 GENERIC 和 WORTOX |
@@ -463,6 +472,15 @@
 ### pigman
 
 - `components.named` 由 Named 持有随机名字并保存和加载。possiblenames 来自快照中的 STRINGS.PIGNAMES。
-- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换。保存的 time 取剩余整秒。
+- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换，状态图分别是 `SGpig.ts` 和 `SGwerepig.ts`；`moonpig` 用 `SGmoonpig.ts` 和 `MoonBeastBrain`，没有 werebeast 和 trader。保存的 time 取剩余整秒。
 - CreatureInventory 在 PutInSlot 和 RemoveItem 后分别向宿主发送 itemget 和 itemlose。腰带由猪人的回调用 AnimState.OverrideSymbol / ClearOverrideSymbol 声明。
 - CommonStates.AddIdle 查询已有 clip 的时长并维护超时。AddSimpleActionState 在 timeline 指定时间调用 performbufferedaction，animover 以 AnimDone 为条件。
+
+### merm
+
+- `talker:MakeChatter()`、`talker.resolvechatterfn`、`talker:Chatter(strtbl, strid, time, forcetext)` 用 `Talker` 的同名成员，台词表在 `strings.ts` 的 `STRINGS`；没有聊天记录，`echotochatpriority` 不实现。`combat.GetBattleCryString` 返回 `[台词表, strid]`，有 `strid` 时 `BattleCry` 经 `Chatter` 说出。
+- `ChattyNode`（`behaviours/src/chattynode.ts`）、`IfThenDoWhileNode`、`MultiConditionNode`（`behaviourtree.ts`）和 `BrainCommon.NodeAssistLeaderDoAction`、`PanicWhenScared(inst, loseloyaltychance, chatty)` 与 Lua 同名同参。`NodeAssistLeaderDoAction` 的 `TILL` 未移植。
+- `combat:SetHitArc(arc)`、`follower:SetCanBeRollCalledFn(fn)`、`homeseeker:GetHomeDirectTravelTime()`、`foodaffinity`、`mermcandidate` 是同名组件方法和组件。`FOODGROUP.VEGETARIAN` 在 `eater.ts`。
+- `inst:GetPositionAdjacentTo(target, distance)` 用 `PrefabInstance` 的同名方法，距离为世界单位；`inventory:DropEquipped()` 用 `CreatureInventory` 的同名方法。
+- `CommonStates.AddSimpleState(states, name, anim, …)` 与 `PlayMiningFX` 在 `commonstates.ts`。
+- `TheWorld.components.mermkingmanager` 只有 `worldContext.ts` 的 `MermKingManager` 接口，尚无实现，读它的位置都判空。

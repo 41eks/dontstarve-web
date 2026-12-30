@@ -186,7 +186,10 @@ it('c_spawn then c_save exports a lichen and a given cutlichen stack, and the ex
   }
   const saved = deserializeSave(json, SAVE_CATALOG);
   expect(Object.values(saved.players.local.inventory.items)).toContainEqual(
-    expect.objectContaining({ prefab: 'cutlichen', components: { stackable: { stack: 3 } } }),
+    expect.objectContaining({
+      prefab: 'cutlichen',
+      components: { stackable: { stack: 3 }, perishable: { time: 960 } },
+    }),
   );
   const records = saved.world.entities[LICHEN_ID];
   expect(records).toHaveLength(1);

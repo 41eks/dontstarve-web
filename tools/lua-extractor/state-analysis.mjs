@@ -11,12 +11,14 @@ import {
   componentClass,
   componentMethod,
   entityField,
+  holdsEntity,
   isPortedComponent,
   lacksComponentMethod,
   ownerMember,
   subclassMethod,
 } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
+import { worldStateRead } from './scaffold-js-api.mjs';
 import {
   componentName,
   derivedRead,
@@ -504,6 +506,17 @@ export function analyzeState(
     if (known) {
       return known;
     }
+    const state = access === 'read' ? worldStateRead(node) : undefined;
+    if (state) {
+      record(node, scope, {
+        kind: 'world-state',
+        access,
+        owner: `TheWorld.state.${state.name}`,
+        type: state.type ?? 'unknown',
+        ...(state.code ? { tsOwner: state.code } : { note: 'TheWorld.state has no signal of it yet' }),
+      });
+      return state.type ? { ...temporary, valueType: state.type } : unknown;
+    }
     const base = expression(node.base, scope);
     const name = node.identifier?.name ?? stringValue(node.index);
     if (name === undefined) {
@@ -547,8 +560,14 @@ export function analyzeState(
       base.receiver === 'component' || inherited
         ? undefined
         : declaredField(base, name, !collecting && handles.get(owner)?.receiver === 'Task');
-    const fullType =
-      base.receiver === 'component' ? componentClass(base.owner)?.properties.get(name) : (inherited ?? declared?.type);
+    // In the component's own file its Lua says what the field holds.
+    const isOwnFile = className && base.owner?.toLowerCase() === className.toLowerCase();
+    const isEntity = base.receiver === 'component' && !isOwnFile && holdsEntity(base.owner, name);
+    const fullType = isEntity
+      ? 'PrefabInstance'
+      : base.receiver === 'component'
+        ? componentClass(base.owner)?.properties.get(name)
+        : (inherited ?? declared?.type);
     // An alias is spelled out only where the field is called.
     const ts = fullType?.split(' = ')[0];
     const optional =
@@ -620,6 +639,9 @@ export function analyzeState(
       return { ...handle, ...held };
     }
     const tsType = fullType;
+    if (isEntity) {
+      return { ...snapshot(owner), ...entity, typeSource: 'ts', types: ['EntityScript', 'undefined'] };
+    }
     return {
       ...snapshot(owner),
       ...held,
@@ -829,11 +851,24 @@ export function analyzeState(
       }
       return { receiver: 'entities', found };
     }
+    if (base.receiver === 'TheSim' && method === 'CountEntities') {
+      record(node, scope, {
+        kind: 'query',
+        access: 'read',
+        owner: 'TheSim.CountEntities',
+        ...typeOf(numeric),
+        ...argumentsOf(args, values),
+      });
+      return { ...temporary, ...numeric };
+    }
     const info = receiverAPI(base, method);
     const api =
       (base.receiver === 'component' ? base.owner : (base.receiver ?? luaText(source, node.base.base))) + ':' + method;
 
     const { result, kind, owner, access, tsOwner, note } = info ?? unknown;
+    // `inst.MakeNewHome = MakeNewHome` in this file: no method of EntityScript.
+    const prefabFunction =
+      !info && base.receiver === 'EntityScript' && fieldTypes.get(`EntityScript.${method}`)?.startsWith('function');
     const isMissing = !info && base.receiver === 'component' && lacksComponentMethod(base.owner, method);
     // An entity of a class of its own, as SpawnPrefab("collapse_small") gives, has the methods that class declares.
     const [held, ...rest] = nodeType(node.base.base)?.atoms.filter(atom => atom !== 'nil') ?? [];
@@ -850,6 +885,9 @@ export function analyzeState(
       ...argumentsOf(args, values),
       ...calleeOf(base, method, tsOwner, args.length),
       ...(own ? { kind: 'function', ...own } : {}),
+      ...(prefabFunction
+        ? { kind: 'function', owner: `EntityScript.${method}`, note: 'the function the prefab gives inst' }
+        : {}),
       access: access ?? 'call',
       api,
       ...inputs(values),

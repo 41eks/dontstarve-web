@@ -3,7 +3,8 @@
 // stategraphs and brains those files name) or when a profile recorded the prefab playing it and no shared Lua names it.
 // A skin's Lua (skinprefabs.lua) names events for the prefab it skins. What only the player's shared Lua plays from a
 // bank only characters declare belongs to those characters. An event whose path no Lua spells out, as one
-// SGmonkey builds from inst.soundtype, belongs to the prefabs whose assets declare its sound bank. A shard's world
+// SGmonkey builds from inst.soundtype, belongs to the prefabs whose assets declare its sound bank; under a prefix shared
+// Lua appends to (componentutil.lua's "dontstarve/impacts/impact_") it is global. A shard's world
 // (forest or cave) owns what only its own prefab files and the components only they add name, and the banks they
 // declare: it is loaded with that world. Anything else (shared components, commonstates, the player, world.lua,
 // widgets, or a bank the player declares) stays global.
@@ -152,9 +153,21 @@ const ownerNames = (file, event) => {
   return users.length ? users : undefined;
 };
 
+// Shared Lua also builds paths from a prefix: componentutil.lua's GetCreatureImpactSound appends the target's kind and
+// size to "dontstarve/impacts/impact_". Every event under such a prefix is global, whichever prefab spells it out.
+const sharedPrefixes = [...files]
+  .filter(
+    ([file]) => !IGNORED_FILES.has(file) && file !== 'fx.lua' && !file.startsWith('prefabs/') && !ownerNames(file),
+  )
+  .flatMap(([, { literals }]) => [...literals].filter(literal => /^\w+\/.*_$/.test(literal)));
+
 const owners = new Map();
 const global = new Set();
 for (const event of events) {
+  if (sharedPrefixes.some(prefix => event.startsWith(prefix))) {
+    global.add(event);
+    continue;
+  }
   const named = [...files]
     .filter(([file, { literals }]) => !IGNORED_FILES.has(file) && literals.has(event))
     .map(([file]) => file);

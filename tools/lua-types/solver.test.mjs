@@ -355,6 +355,38 @@ end`);
   assert.equal(fns.near.locals.key, 'unknown');
 });
 
+test('what TheWorld.ts and TurfMap declare types the fields of TheWorld and the methods of its map', () => {
+  const { locals } = solve(`local _world = TheWorld
+local function f(pt)
+  local map = TheWorld.Map
+  local aliased = _world.Map
+  local pathfinder = TheWorld.Pathfinder
+  local col, row = map:GetTileCoordsAtPoint(pt:Get())
+  local tile = _world.Map:GetTileAtPoint(pt:Get())
+  local missing = map:NoSuchMethod()
+  local lower = TheWorld.map
+end`).f;
+  assert.equal(locals.map, 'TurfMap');
+  assert.equal(locals.aliased, 'TurfMap');
+  assert.equal(locals.pathfinder, 'Pathfinder');
+  assert.deepEqual([locals.col, locals.row, locals.tile], ['number', 'number', 'number']);
+  // One the port lacks, and a private field of the TS class.
+  assert.deepEqual([locals.missing, locals.lower], ['unknown', 'unknown']);
+});
+
+test('a field of a generic component reads as what bounds its type parameter', () => {
+  const { locals } = solve(`local function f(inst)
+  local home = inst.components.homeseeker.home
+  local method = inst.components.homeseeker:GetHome()
+  local leader = inst.components.follower.leader
+end`).f;
+  // HomeSeeker<T extends Home>, of which PrefabInstance declares HomeSeeker<PrefabInstance>.
+  assert.equal(locals.home, 'PrefabInstance | undefined');
+  assert.equal(locals.method, 'PrefabInstance | undefined');
+  // Follower<Target> bounds it by nothing: an entity, as scaffolds write its argument.
+  assert.equal(locals.leader, 'PrefabInstance | undefined');
+});
+
 test('a call of an overloaded function returns what the overload its string picks does', () => {
   const { functions } = indexDeclarations(
     'prefabs/x.lua',

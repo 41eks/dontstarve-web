@@ -184,6 +184,12 @@ setter only copies to the replica, the TS class has an accessor, or the setter o
 With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
 state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
 
+A component field that TS types with a parameter of the class, such as HomeSeeker's `home?: T`, holds an entity when
+`inst.components` of a PrefabInstance gives that parameter `PrefabInstance` (`homeseeker?: Pick<HomeSeeker<PrefabInstance>,
+…>`), or when it has no default or constraint. The components of the entity it holds are then read and called as those of
+`inst` are, `home.components.pickable!.CanBePicked()`, also through a local. A field that only one prefab's class declares,
+such as the `thief` of a nest, stays unknown there. In the component's own file its Lua decides.
+
 A `not`, `and` or `or` gets a state draft when the types of its operands say when they are true. `a or b` as a value is `a ?? b`,
 or `a || b` for an `a` that is only a boolean or nil, and `c and v or d` is `c ? v : d`, with `??` for a `v` that may be nil. A `v`
 that may be false, a default in another unit and an argument that the TS parameter cannot take keep the hole. The uses of a
@@ -710,6 +716,11 @@ A field that holds a function is code as well ([function-fields.mjs](function-fi
 - `inst._onremove = _onremove;` of a prefab without a TS class, when every assignment to the field in the file is a function
   of the file or nil. The interface declares it, `_onremove?(source: unknown): void;`. A read such as a listener is
   `inst._onremove!`.
+- `inst:CanMakeNewHome()` of such a field is `inst.CanMakeNewHome!(inst)`: as a statement, and as a condition or a value when the
+  function gives only true, false or nil. Where the Lua scripts only ever call the field as a method, the function's first
+  parameter is the entity that holds it, `CanMakeNewHome(inst: TallbirdInstance)`. The state comment says
+  `function call EntityScript.CanMakeNewHome() (the function the prefab gives inst)`. A function that another file's prefab
+  gives its entity, `nest:StartNesting()`, keeps its hole.
 - A field that a ported class or `PrefabInstance` would have to declare, and one that also holds other values, keeps its hole.
 
 `// API map: entityscript.lua reads inst.displaynamefn. No TS code does yet.` marks a field that Lua files outside the prefab
@@ -731,8 +742,12 @@ same functions. Drafts call them too, without an import.
 [scaffold-js-api.mjs](scaffold-js-api.mjs)). A lone `pt:Get()` is `pt.x, pt.y, pt.z`. The arguments have to be literals,
 the coordinates of a position or numbers in scope; `x + 4`, whose length is in DST units, leaves the call a hole.
 
+`TheWorld.state.isnight` is `TheWorld.state.isnight.value`, as code and in drafts, with the same import. So are the other
+variables of worldstate.lua that `TheWorld.state` has as a signal (`WORLD_STATE_SIGNALS` of scaffold-js-api.mjs); one
+without a signal, such as `cycles`, keeps its hole and gets a hint that says so.
+
 `TheSim:FindEntities(x, y, z, 4, { "_combat" })` drafts as the call of the global `TheSim` of `packages/prefab/src/TheSim.ts`,
-`TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`. The code keeps its hole, as its radius is a length.
+`TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`, and `TheSim:CountEntities(...)` alike. The code keeps its hole, as its radius is a length.
 
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
 ([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'herdmember', HerdMember, TODO<HerdSpawn>(12));`,
@@ -5301,6 +5316,91 @@ while dodging (`hit_recovery` set, the brain and the hit together), and ChaseAnd
 give-up branches. The hop, sink and void fall states need a boat platform or `drownable` over water and are not
 replayed. `--unexecuted` covers the construction phase only, so it still lists `Retarget`, which the replays run.
 
+## Werepig and moonpig
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab pigman --check
+for prefab in pigman moonpig; do
+  pnpm extract:lua --prefab "$prefab"
+  pnpm extract:lua --prefab "$prefab" --unexecuted
+  pnpm extract:lua --prefab "$prefab" --declarations
+  pnpm extract:lua --prefab "$prefab" --replay
+  pnpm extract:lua --prefab "$prefab" --check
+done
+for fn in SetWerePig WerepigRetargetFn WerepigKeepTargetFn OnAttacked OnNewTarget; do
+  pnpm extract:lua --prefab pigman --scaffold "$fn" --state-drafts
+done
+for fn in moon IsNearMoonBase MoonpigRetargetFn MoonpigKeepTargetFn OnMoonPetrify OnMoonTransformed; do
+  pnpm extract:lua --prefab moonpig --scaffold "$fn" --state-drafts
+done
+for state in death howl transformWere idle attack run_start run run_stop walk_start walk walk_stop hit; do
+  pnpm extract:lua --scaffold "stategraphs/SGwerepig.lua#State:$state" --state-drafts
+done
+for state in death howl idle attack run_start run run_stop hit workmoonbase reanimate; do
+  pnpm extract:lua --scaffold "stategraphs/SGmoonpig.lua#State:$state" --state-drafts
+done
+pnpm extract:lua --scaffold brains/werepigbrain.lua --state-drafts
+pnpm extract:lua --scaffold brains/moonbeastbrain.lua --state-drafts
+```
+
+`prefabs/pigman.lua` registers `pigman` as `normal` and `moonpig` as `moon`, over `common(false)` and `common(true)`.
+A pigman becomes a werepig in place: `werebeast` calls `SetWerePig`, which attaches `SGwerepig` and `werepigbrain`. The
+moonpig is a werepig from the start, with `SGmoonpig` and `moonbeastbrain`, and has no `werebeast`, `trader`, `talker`
+or `OnSave`. `werepig-profile.mjs` holds what both profiles share. Neither has a skin or a child entity. The normal pig's
+scenarios, every declared function and the regions no scenario ran are in [pigman-port.md](pigman-port.md). `pigguard` and
+the Halloween branches (`franken`) are not applicable.
+
+Replay options added for these profiles:
+
+- `switchGraph: true` lets the prefab attach another graph and brain during the replay, and traces the new graph;
+- `named` on an entity gives it that name and an inventory whose `TransferInventory` is recorded;
+- `combat: { target: 'self', defaultdamage }` on an entity points its combat at the replayed one;
+- `uiStrings` works beside `stringTable`, and a source component's `WatchWorldState` runs its watcher on the component.
+
+Both graphs share these scenarios. Numbers are seeds for either prefab, and ticks count from the start of the replay.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `replay-run` (80) | Run, then stop | `run_start` 2 → `run` 5, again at its 17-tick timeout → `run_stop` 37 → `idle` 45. |
+| `replay-attack` (81) / `-attack-howl` (82) | `doattack` / with random .8 | `attack` 2 plays `were_atk_pre`, pushes `were_atk` and `were_atk_pst`; the swhoosh at 13, the bite at 19; `idle` / `howl` at 32. |
+| `replay-attack-interrupted` (90) | Death 10 ticks into `attack` | `onexit` clears the lunge while the state is `jumping`. |
+| `replay-target-howl` (83) | `newcombattarget`, `giveuptarget` | The idle grunt, or `howl` below .3; giving up always howls. |
+| `replay-hit` (84) | `attacked` | Two `ShareTarget(30, 5)`; `hit` 2 → `idle` 15. |
+| `replay-sleep` (85), `-freeze` (86), `-electrocute` (87) | `gotosleep` … `onwakeup`, `freeze` … `unfreeze`, `electrocute` | The commonstates paths; the snore 36 ticks into `sleeping`. |
+| `replay-knockback` (89) | `knockback` from a player at 2, radius 3 | `knockback` 2 plays `smacked` (`ds_pig_elite.zip`); `idle` 22. |
+| `replay-death` (88) | `death` | The grunt, `death`, `DropDeathLoot`. |
+
+| Werepig scenario | Input | Expected result |
+| --- | --- | --- |
+| `replay-transform` (60) | `transformwere` | `transformWere` 2 with the pig build and `hostile` → `howl` 62 → `idle` 90; `onexit` sets `werepig_build`. |
+| `replay-transform-attacked` (61) / `-electrocuted` (69) | A hit 5 ticks into it / from an `electricattacks` attacker | `hit` 7 → `idle` 20 / `electrocute` 7. |
+| `replay-cycle` (62) | `werebeast:TriggerDelta(3)`, `(1)`, `SetNormal()` | `SetWerePig` and `transformWere`, `howl`, `idle`; then `SetNormalPig`, `transformNormal` 94, `sleeping` 134. |
+| `replay-wander` (63) | A home at 30 | `walk_start` toward it. |
+| `replay-eat` (64) / `-eat-gone` (65) | Meat at 3 / removed before the bite | `EAT` commits at frame 20 and succeeds / fails; `idle` either way. |
+| `replay-chase` (66) | A player at 8, then at 2 | The retarget after 1.5 s, `run_start`, `attack` 62, the bite at 79. |
+| `replay-aggressive` (67) | Attacked by a player whose target is the werepig, beside meat | `TargetIsAggressive`: `hit`, then `attack` and no `EAT`. |
+| `replay-walk` (68) | Walk, then stop | `walk_start` 2 → `walk` 6, 26 → `walk_stop` 28 → `idle` 32. |
+
+`SGwerepig` declares `eat` twice. `AddSimpleActionState` comes second and wins, so eating ends in `idle` and never howls.
+
+| Moonpig scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42) | Construction | Bank `pigman`, build `werepig_build`, `werepig`, `moonbeast` and `hostile`; health 525, damage 40, period 2, run 7, freeze wear-off 3. |
+| `replay-charge` (60) / `-charge-howl` (61) | A charging moonbase at 10, then 2 / at 2 with random .2 | `run_start` 3 → `workmoonbase` 9; `WorkedBy(1)`, `mining_fx` and the impact at 26; `idle` / `howl`. |
+| `replay-chase` (62) / `-attacked` (63) | Recently attacked near a player / `attacked` | The base is left for `AGGRO_TIME`; the bite at 69 / `hit`, two `ShareTarget`, `attack`. |
+| `replay-aggro-dist` (64) | The base at 16, a player at 5 | No target: further than `MOONPIG_AGGRO_DIST` from the base. |
+| `replay-lost` (65) | No moonbase | `health:Kill` at 153, once `LOST_TIME` has passed. |
+| `replay-petrify` (66) / `-petrify-busy` (67) | The charge ended / while howling | `moonpetrify` drops the inventory, removes the pig and spawns a named, petrified gargoyle / ignored until `idle`. |
+| `replay-wall` (68) | A wall at 1, player bones at 1 | `WorkedBy(1)` on the bones, then an `attack` on the wall. |
+| `replay-reanimate` (69) / `-howl` (70) / `-dead` (71) | `GoToState("reanimate", …)` | Paused until `GARGOYLE_REANIMATE_DELAY`, then `howl` / `idle` / `death`. |
+| `replay-moontransformed` (72) | `moontransformed` from a named werepig | `SetName`, `TransferInventory`, `howl` 1. |
+
+`clipsNotInBank` holds only Halloween clips. The dynamic clips are `pushanim`, which nothing in either graph
+passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl`), which `prefabs/gargoyles.lua` passes.
+
+Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
+`WerepigKeepTargetFn` (combat's own update), and `prefabs/gargoyles.lua`, which has no profile.
+
 ## Hound and moonhound
 
 ```sh
@@ -6790,3 +6890,83 @@ the steps of the MasterSim scenarios are its replays. Every component is a stand
   instead of `closed`; the TS test covers it with the real component.
 - `containers.lua`'s `params.saltbox.itemtestfn` (1049-1055) is outside the prefab file and `--scaffold` does not take
   `containers.lua`; the port writes it by hand from the source.
+
+## Ice box (`icebox`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab icebox --check
+pnpm extract:lua --prefab icebox
+pnpm extract:lua --prefab icebox --unexecuted
+pnpm extract:lua --prefab icebox --check
+for fn in onopen onclose onhammered onhit onbuilt fn; do
+  pnpm extract:lua --prefab icebox --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --state-drafts --scaffold prefabs/icebox_crystal_fx.lua
+pnpm extract:lua --state-drafts --scaffold prefabs/icebox_coffin_bat_fx.lua
+```
+
+`prefabs/icebox.lua` sets no stategraph and no brain, so `--declarations` and `--replay` do not apply: the steps of the MasterSim
+scenarios are its replays. The components are stand-ins; the skins' `icebox_init_fn` and `icebox_clear_fn` and the FX prefabs are
+the original Lua. `taskHandles` keeps `_killtask`, and `animationLengths` gives `GetCurrentAnimationLength` the seconds of each clip.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank `icebox`, build `ice_box`, `closed` without a loop, one facing; tags `fridge`, `structure`; icon `icebox.png`; `ice_box_LP` as `idlesound`; no physics |
+| `placer` | `icebox_placer` | bank `icebox`, build `ice_box`, `closed` |
+| `master` | the six skins and `HAUNT_COOLDOWN_SMALL` | hammer 2, both container sounds skipped; five skins set `frost_fx`, `icebox_coffin` sets `open_fx` |
+| `master-use` | `onbuilt`; open, close, open; `onwork` with 1 and 0 left; `onfinish` | Play `place`, Push `closed`, `icebox_craft`; Play `open`, `icebox_open`; Play `close`, `icebox_close`; Play `open`, `icebox_open`; twice Play `hit`, `DropEverything`, Push `closed`, `Close`; `DropLoot`, `DropEverything`, `collapse_small` of `metal`, `Remove` |
+| `master-haunt` | the hauntable's callback | `false`, and no other call |
+| `master-snow`, `master-hail` | workable hail with and without snow cover | the snow symbol from `lunarhail_snow_buildup` and `lunarhail_buildup` |
+| `master-icebox_<skin>` (advent, crystal, kitchen, porcelain, victorian) | worn; `onopen` twice, `onclose` 0.5 s into `loop`, `Kill` again, its task, `onclose`, `onopen`, taken off | one FX: Play `pre`, Push `loop`, `cold_air` and `blink_dot` from the skin; `Kill` waits for the rest of the clip once, then Play `pst` and removal after its length and two frames; the second FX is killed by `icebox_clear_fn` |
+| `master-reskin-open` | open, then worn | the frost starts at once |
+| `master-icebox_coffin-42` to `-46` | worn; `onopen` at 0, 1.2 and 1.3 s | two `icebox_coffin_bat_fx`; `bat1`, `bat2` or `bat3` by seed, nine flaps 5 or 6 frames apart with falling volume; the proxy goes after 1 s, the bats with `animover` |
+
+- `--unexecuted` lists nothing. `clipsNotInBank` and `dynamicClips` are empty for the box and for each FX bank.
+- The recorded container is a stand-in, so its `Close` does not run `onclose`: in the game, hitting an open box ends on `close`.
+- `--scaffold` takes neither `prefabskin.lua` (`icebox_opened`, `icebox_closed`, `icebox_init_fn`, `icebox_clear_fn`, 3735-3797)
+  nor `containers.lua` (`params.icebox.itemtestfn`, 1019-1041); the port writes them by hand from the source.
+
+## Crock pot (`cookpot`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab cookpot --check
+pnpm extract:lua --prefab cookpot
+pnpm extract:lua --prefab cookpot --unexecuted
+pnpm extract:lua --prefab cookpot --check
+for fn in onhammered onhit startcookfn onopen onclose SetProductSymbol spoilfn ShowProduct donecookfn continuedonefn \
+  continuecookfn harvestfn getstatus onbuilt onsave onload onloadpostpass cookpot_common cookpot_common_master \
+  MakeCookPot fn; do
+  pnpm extract:lua --prefab cookpot --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --state-drafts --scaffold components/stewer.lua
+```
+
+`prefabs/cookpot.lua` sets no stategraph and no brain, so `--declarations` and `--replay` do not apply: the steps of the MasterSim
+scenarios are its replays. In them `stewer.lua`, `container.lua`, `containers.lua` and `cooking.lua` are the original Lua, and
+`dispatchEvents` lets the stewer hear the container. The burnable, workable, lootdropper and the items are stand-ins. A cook
+opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` runs the stewer's task at its delay.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `cook_pot`, `idle_empty`, one facing; tags `structure`, `stewer`; `cookpot.png`; obstacle radius 0.5; Light off, radius 0.6, falloff 1, intensity 0.5 |
+| `placer` | `cookpot_placer` | bank and build `cook_pot`, `idle_empty` |
+| `master`, `master-seed-43` | eight skins; two draws of the propagator | hammer 4, `HAUNT_TINY`, small hail, medium burnable of 20 s, small propagator; `cookpot_cauldronp` wears `cookpot_cauldron` |
+| `master-cook` | `onbuilt`; open, four ingredients half fresh, close, `StartCooking`; hit while cooking and when done; harvested by its chef at 1000 s | Play `place`, Push `idle_empty`; Play `cooking_pre_loop`; Play `idle_empty`; Play `cooking_loop`, Light on; Play `hit_cooking`, Push `cooking_loop`; after 14.9985 s Play `cooking_pst`, Push `idle_full`, Light off; Play `hit_full`, Push `idle_full`; `learncookbookrecipe`, 0.75 of the time left as the percent, `GiveItem`; Play `idle_empty`; status `EMPTY`, `COOKING_SHORT`, `DONE`, `EMPTY`; the second `Harvest` returns nothing |
+| `master-spoil` | lit while open, by nobody; the product's task falls due; harvested by nobody | `onstartcooking` before `Close`, so `onclose` only plays its sound; `chef_id` is `false`; `spoiled_food` shows in `swap_mid` with no new clip; `LaunchAt` |
+| `master-low`, `master-mid`, `master-hat` | `icecream`, `wetgoop`, `batnosehat` | `swap_low`; `swap_mid`; `swap_mid` from `hat_batnose`'s `swap_cookpot`, `COOKING_LONG` above 15 s, no spoil task |
+| `master-hit` | `onhit` while closed, open and closed; `onfinish` | Play `hit_empty`, Push `idle_empty`; the open pot closes first, with one close sound; the ingredient drops, `DropLoot`, `collapse_small` of `metal` |
+| `master-hammer-done`, `-cooking`, `-burning` | `onfinish` | the product is launched; nothing of what still cooks; `Extinguish` first, and `burnt` in the save |
+| `master-burnt-cooking`, `-open`, `-done` | `onburnt`; then status, save, hit, hammer | Play `burnt` looping; `DropEverything`, `Close`, no container; `StopCooking("fire")` spawns the product, no stewer; Light off; `BURNT` |
+| `master-load` | `OnLoad` of nothing, `{}` and `burnt` | nothing twice, then `burnt` |
+| `master-load-cooking`, `-done`, `-spoiled`, `-restart`, `-empty` | `stewer:OnLoad` | `cooking_loop` and the rest of the time; `idle_full` and its spoil task; `idle_full` of `spoiled_food`; `cooking_loop`, then `dostew` at once; nothing |
+| `master-long-update` | `LongUpdate` of 5, 100, 1000 and 4800 s | 9.9985 s left; done with 4709.9985 s left; 3709.9985 s left; spoiled |
+| `master-additems` | `OnLoadPostPass` without data, with `{}`, with `carrot` and `log` | `GiveItem` keeps the carrot and drops the log beside the pot |
+| `master-snow`, `master-hail` | workable hail with and without snow cover | the snow symbol from `lunarhail_snow_buildup` and `lunarhail_buildup` |
+
+- `--unexecuted` lists `cookpot_archive` (255-261) and `cookpot_archive_master` (263-265), which belong to `archive_cookpot`, and the
+  `CREATING_SCRAPBOOK_DATA` branch (305-307), which only the scrapbook export runs. None is in scope.
+- `clipsNotInBank` and `dynamicClips` are empty. The bank's `cook_pot` clip is not played.
+- `ShowProduct`'s `overridebuild` is only set for a mod's product (`IsModCookingProduct`, 138); the recording has no mods.
+- `packages/prefab/tests/cookPotReplay.test.ts` runs every scenario with steps on the TS pot and compares the calls, but `master-hat`: the
+  hat of `preparednonfoods.lua` is not ported. The TS stewer's tasks run at the first tick at or after their time, up to a tick late.
+- `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).

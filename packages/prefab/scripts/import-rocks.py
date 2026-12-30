@@ -99,7 +99,13 @@ ASSETS = {
     'sculptures': ['sculpture_knight.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
     'bunnyman': ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip', 'manrabbit_build.zip', 'manrabbit_boat_jump.zip', 'manrabbit_parasite_death.zip', 'manrabbit_beard_build.zip', 'manrabbit_beard_basic.zip', 'manrabbit_beard_actions.zip'],
-    'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
+    'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_elite.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
+    # merm.lua: the pigman bank's archives and the builds the merm wears outside the skill tree. The guard, lunar and
+    # shadow builds are not mirrored.
+    'merm': ['merm_build.zip', 'merm_actions.zip', 'merm_actions_skills.zip', 'merm_guard_transformation.zip',
+             'ds_pig_boat_jump.zip', 'pigman_yotb.zip', 'ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip',
+             'ds_pig_elite.zip', 'ds_pig_parasite_death.zip', 'ds_pig_halloween.zip', 'werepig_actions.zip',
+             'merm_mummy_build.zip'],
     'grassgekko': ['grassgecko.zip'],
     # tentacle.lua: one archive holds the tentacle bank and build.
     'tentacle': ['tentacle.zip'],
@@ -258,7 +264,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'rock_ice', 'ice_puddle', 'ice_splash', 'shadow_leech', 'carpentry_station', 'lunar_forge', 'dead_sea_bones', 'driftwood_trees', 'hambat', 'beequeen', 'beeguard', 'honey_trail'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'merm', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'rock_ice', 'ice_puddle', 'ice_splash', 'shadow_leech', 'carpentry_station', 'lunar_forge', 'dead_sea_bones', 'driftwood_trees', 'hambat', 'beequeen', 'beeguard', 'honey_trail'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

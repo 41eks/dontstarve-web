@@ -52,7 +52,10 @@ def main():
         EVENTS.clear()
         EVENTS['dontstarve'] = ('pig/attack', 'pig/eat', 'pig/grunt', 'pig/oink', 'pig/sleep', 'beefalo/chew',
                                'creatures/werepig/attack', 'creatures/werepig/howl', 'creatures/werepig/sleep',
-                               'creatures/werepig/transformToPig', 'creatures/werepig/transformToWere')
+                               'creatures/werepig/transformToPig', 'creatures/werepig/transformToWere',
+                               'creatures/werepig/grunt', 'creatures/werepig/hurt', 'creatures/werepig/idle')
+        # SGwerepig.lua 174 and SGmoonpig.lua: the lunge.
+        EVENTS['dontstarve_DLC001'] = ('creatures/bearger/swhoosh',)
     if args.monkey:
         EVENTS.clear()
         EVENTS['dontstarve'] = tuple(
