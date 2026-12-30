@@ -293,7 +293,8 @@ it('keeps a saved herd together, shares its attackers, grazes and roams, and lea
     spawner.dispose();
     context.current.dispose();
   }
-});
+  // It simulates every tick until the herd migrates, which a CI runner takes over 5 s for.
+}, 20000);
 
 type Triple = [number, number, number];
 type Actor = PrefabInstance & {
