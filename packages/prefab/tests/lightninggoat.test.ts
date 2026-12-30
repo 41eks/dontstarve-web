@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { TheSim } from '../src/TheSim';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { HerdInstance, herdPrefabs } from '../src/herds';
@@ -15,12 +16,7 @@ import {
   type LightningGoatWorld,
 } from '../src/lightninggoat';
 import { SendLightningStrike } from '../src/lightning';
-import {
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-} from '@dontstarve-web/signals';
+import { createSignal, type WorldPhase, type WorldContentEnvironment } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
 import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
@@ -70,10 +66,10 @@ function setup(random: () => number = () => 0) {
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world: LightningGoatWorld = {
     clock,
     random,
-    getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     secondsUntilNextDay: now => DAY - (now % DAY),
     pathfinder: new Pathfinder(OPEN_GROUND),
     isWalkable: () => true,

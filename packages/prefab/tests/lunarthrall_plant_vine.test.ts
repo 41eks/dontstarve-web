@@ -63,7 +63,6 @@ async function setup() {
     prefabs.has(prefab) ? prefabs.spawn(prefab, at) : undefined,
   );
   const context = {
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
     fire: { spawn: vi.fn() } as never,
     spawnGroundItem: vi.fn(),

@@ -7,7 +7,6 @@ import {
   showlight,
   WatchLightState,
   type CavelightInstance,
-  type CavelightWorld,
 } from './cavelight';
 import { definePrefabIds } from './prefabRegistration';
 import type { PrefabEntityDefinition } from './prefabInstance';
@@ -113,13 +112,8 @@ function OnInit(inst: CavelightInstance): void {
 // }
 
 /** Lua 210-270. SetMultColour (Lua 224) never shows: pushparams' OverrideMultColour replaces it. */
-function common_fn(prefab: CavelightmoonId, world: CavelightWorld, widthscale: number): CavelightInstance {
-  const inst = CreateCavelight(
-    prefab,
-    world,
-    widthscale,
-    widthscale > 0.5 ? moonlight_params.day : moonlight_params.off,
-  );
+function common_fn(prefab: CavelightmoonId, widthscale: number): CavelightInstance {
+  const inst = CreateCavelight(prefab, widthscale, widthscale > 0.5 ? moonlight_params.day : moonlight_params.off);
   inst.addTag('daylight');
   inst.addTag('FX');
   inst.addTag('NOCLICK');
@@ -140,13 +134,11 @@ function common_fn(prefab: CavelightmoonId, world: CavelightWorld, widthscale: n
 }
 
 /** The Prefabs cavelightmoon.lua returns. None saves anything the project keeps. */
-export function cavelightmoonPrefabs(
-  world: CavelightWorld,
-): Readonly<Record<CavelightmoonId, PrefabEntityDefinition<CavelightInstance>>> {
+export function cavelightmoonPrefabs(): Readonly<Record<CavelightmoonId, PrefabEntityDefinition<CavelightInstance>>> {
   return {
-    cavelightmoon: cavelightDefinition(() => common_fn('cavelightmoon', world, 0.7)),
-    cavelightmoon_small: cavelightDefinition(() => common_fn('cavelightmoon_small', world, 0.4)),
-    cavelightmoon_tiny: cavelightDefinition(() => common_fn('cavelightmoon_tiny', world, 0.2)),
+    cavelightmoon: cavelightDefinition(() => common_fn('cavelightmoon', 0.7)),
+    cavelightmoon_small: cavelightDefinition(() => common_fn('cavelightmoon_small', 0.4)),
+    cavelightmoon_tiny: cavelightDefinition(() => common_fn('cavelightmoon_tiny', 0.2)),
   };
 }
 

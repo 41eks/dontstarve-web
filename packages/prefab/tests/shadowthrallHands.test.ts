@@ -59,7 +59,6 @@ async function setup() {
   });
   prefabs.register(
     shadowThrallHandsPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       player: playerDisplay.model,
       isWalkable: () => true,
       spawnLoot,

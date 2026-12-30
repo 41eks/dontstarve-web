@@ -20,7 +20,6 @@ export function poopPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
 /** The manure's flies: one child declared once, shown while the manure has its swarm. */
 export class PoopFlies {
   private readonly inst: ItemEntity;
-  private readonly world: ItemPrefabWorld;
   /** The flies entity, which persists for the manure's life; its controller runs while it swarms. */
   readonly fliesInstance: PrefabInstance<SpriteState>;
   private controller?: FliesController;
@@ -30,7 +29,6 @@ export class PoopFlies {
 
   constructor(inst: ItemEntity, world: ItemPrefabWorld) {
     this.inst = inst;
-    this.world = world;
     // It only plays clips: the manure draws it from the swarm's shared frames, with no display or pickable art.
     const flies = new PrefabInstance(
       'flies',
@@ -61,11 +59,7 @@ export class PoopFlies {
     if (this.controller || this.inst.isRemoved || this.inst.components.inventoryitem.owner) {
       return;
     }
-    this.controller = new FliesController(
-      this.fliesInstance,
-      this.inst.transform.position,
-      this.world.firefliesWorld.getWatchWorldContent,
-    );
+    this.controller = new FliesController(this.fliesInstance, this.inst.transform.position);
     this.swarming.set(true);
   }
 

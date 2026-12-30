@@ -68,7 +68,7 @@ async function voyage() {
   prefabs.register({
     ...boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }),
     ...seastackPrefabs(),
-    ...mastMalbatrossPrefabs({}),
+    ...mastMalbatrossPrefabs(),
   });
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(CENTER, 0, 0)) as BoatInstance;
   /** Puts the player `x` DST units east of the boat's centre, aboard from the next frame. */

@@ -1,12 +1,7 @@
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import {
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-  type WorldMoonPhase,
-} from '@dontstarve-web/signals';
+import { WorldContentKey, type ReadonlySignal, type WorldMoonPhase } from '@dontstarve-web/signals';
 import type { InventoryItemSpec, ItemEntity } from '@dontstarve-web/inventory';
 import type { BookDef } from '@dontstarve-web/stategraphs';
 import { Book, type BookFxWorld, type BookReaderInst, type BookResult } from '../../componets/src/book';
@@ -19,6 +14,7 @@ import catalog from './groundItems.json' with { type: 'json' };
 import { TILE_SIZE } from './tile';
 import { itemSkinBuild } from './itemSkinBuild';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const BOOK_SILVICULTURE_ID = 'book_silviculture';
 export const BOOK_RAIN_ID = 'book_rain';
@@ -33,7 +29,6 @@ export type BookId =
 /** Services books.lua reaches through TheSim, TheWorld and inst:DoTaskInTime. */
 export interface BookWorld extends BookFxWorld<BookReader> {
   readonly root: THREE.Object3D;
-  readonly getWatchWorldContent: GetWatchWorldContent;
   /** TheWorld.state.precipitation and the `ms_forceprecipitation` event. */
   readonly weather: {
     readonly preciptype: ReadonlySignal<string>;
@@ -156,7 +151,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
     fn(_inst, _reader, world) {
       const cleanups: (() => void)[] = [];
       try {
-        const moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => cleanups.push(stop));
+        const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => cleanups.push(stop));
         if (moon.value.phase === 'full') {
           return [false, 'ALREADYFULLMOON'];
         }

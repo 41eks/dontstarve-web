@@ -83,11 +83,9 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    worldContent.getWatchWorldContent,
   );
   world.prefabs.register(
     lordFruitFlyPrefabs({
-      getWatchWorldContent: worldContent.getWatchWorldContent,
       player: new Group(),
       fx: { spawn: () => {}, shatter: () => {}, collapse: () => {} } as never,
       isPassableAtPoint: () => true,

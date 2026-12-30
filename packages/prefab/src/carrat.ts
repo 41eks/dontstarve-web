@@ -249,10 +249,7 @@ function addLoot(inst: CarratInstance) {
   ).SetChanceLootTable(CONFIG.prefab);
 }
 function addSleeper(inst: CarratInstance) {
-  const watch = inst.itemWorld.getWatchWorldContent;
-  if (watch) {
-    addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-  }
+  addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
 }
 // Lua 445-506
 const go_to_emerged: Lua.go_to_emerged = luaFunction('go_to_emerged', (inst: CarratInstance) => {

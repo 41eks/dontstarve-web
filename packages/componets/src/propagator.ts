@@ -5,7 +5,6 @@ import {
   readonlySignal,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type SeasonState,
 } from '../../signals/src';
@@ -13,6 +12,7 @@ import { ComponentTimer } from './timer';
 import type { BurnableInst } from './burnable';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from '../../prefab/src/TheSim';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** propagator.lua TARGET_CANT_TAGS: what OnUpdate's TheSim:FindEntities leaves out when the fire spreads. */
 const TARGET_CANT_TAGS: readonly string[] = ['INLIMBO'];
@@ -121,7 +121,6 @@ export class Propagator {
   constructor(
     inst: HeatTarget,
     size: keyof typeof PROPAGATOR_SETTINGS,
-    getWatchWorldContent?: GetWatchWorldContent,
     fixed?: { flashpoint?: number; propagaterange?: number; heatoutput?: number },
   ) {
     // Lua 9-27: the first cap is calculated on the bare component before
@@ -129,7 +128,7 @@ export class Propagator {
     this.inst = inst;
     this.flashpoint = PROPAGATOR_SETTINGS.default.flashpoint[0];
     this.CalculateHeatCap();
-    this.watchSeason(getWatchWorldContent);
+    this.watchSeason();
     this.updateTimer = new ComponentTimer(() => {
       if (!this.removed && !this.inst.isRemoved) {
         this.updateTimer.start(PROPAGATOR_DT);
@@ -179,24 +178,12 @@ export class Propagator {
   set propagaterange(value: number) {
     this.propagaterangeState.set(value);
   }
-  /** Bind world content when an inventory inst first enters the ground prefab system. */
-  setWorldContent(getWatchWorldContent: GetWatchWorldContent | undefined): void {
-    if (this.removed) {
-      return;
-    }
-    this.stopSeason?.();
-    this.stopSeason = undefined;
-    this.seasonSignal.set(undefined);
-    this.watchSeason(getWatchWorldContent);
-  }
-  private watchSeason(getWatchWorldContent?: GetWatchWorldContent): void {
-    const season = getWatchWorldContent?.(WorldContentKey.Season, stop => {
+  private watchSeason(): void {
+    const season = TheWorld.state.watch(WorldContentKey.Season, stop => {
       this.stopSeason = stop;
     });
-    if (season) {
-      // Owned by the watched season, so stopSeason releases it.
-      createRenderEffect(() => this.seasonSignal.set(season.get()));
-    }
+    // Owned by the watched season, so stopSeason releases it.
+    createRenderEffect(() => this.seasonSignal.set(season.get()));
   }
   /** Lua 33-36. */
   CalculateHeatCap(): void {

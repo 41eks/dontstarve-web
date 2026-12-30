@@ -244,7 +244,9 @@ it('burns an open chest through DefaultBurntStructureFn, drops its contents at i
     const instance = prefabInstance(model)!,
       burntup = vi.fn();
     instance.ListenForEvent('burntup', burntup);
-    instance.components.container!.Open({});
+    const opener = prefabInstance(withEntity(new THREE.Group(), 'wilson'))!;
+    opener.setPosition(3, 0, -6);
+    instance.components.container!.Open(opener);
     expect(changes).toHaveBeenLastCalledWith({ buildId: 'treasurechest', isOpen: true, model });
     instance.components.burnable!.Ignite();
     placement.update(10);

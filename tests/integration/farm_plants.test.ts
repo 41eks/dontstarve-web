@@ -297,7 +297,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   });
   prefabs.register(
     farmPlantPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
       farming_manager: {
         CycleNutrientsAtPoint: (_position: unknown, consume: unknown, restore: boolean[], test_only: boolean) => {
           trace.push([

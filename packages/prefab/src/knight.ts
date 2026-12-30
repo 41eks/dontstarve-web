@@ -49,7 +49,7 @@ export const KNIGHT_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
 export type KnightWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
+  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain's RunAway. */
@@ -148,7 +148,6 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   const inst = new KnightInstance(KNIGHT_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -208,7 +207,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
 
   // Lua 147-150
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetWakeTest(() => clockwork_common.ShouldWake(inst));
   sleeper.SetSleepTest(() => clockwork_common.ShouldSleep(inst));
   sleeper.SetResistance(CONFIG.sleeper.resistance);

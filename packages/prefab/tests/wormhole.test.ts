@@ -72,7 +72,7 @@ function setup() {
   const content = bindTestWorld();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(wormholePrefabs({ getWatchWorldContent: content.getWatchWorldContent }));
+  prefabs.register(wormholePrefabs());
   const spawn = (position: THREE.Vector3, record?: EntitySaveRecord) =>
     prefabs.spawnAs(WormholeInstance, WORMHOLE_ID, position, record);
   /** A wormhole at `position` and its pair at `exit`, each the other's target, as world generation links them. */

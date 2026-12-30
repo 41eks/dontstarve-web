@@ -12,7 +12,6 @@ import { Burnable } from '../../componets/src/burnable';
 import { Propagator } from '../../componets/src/propagator';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
@@ -27,7 +26,6 @@ export type HiveChild = ChildSpawnerChild<PrefabInstance>;
 export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, HiveChild>;
 
 export interface HiveWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   fx?: Pick<WorldFx, 'spawn' | 'shatter'>;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
@@ -153,8 +151,8 @@ export function addHiveBurnable(
   return burnable;
 }
 
-export function addHivePropagator(inst: PrefabInstance, world: HiveWorld, preset: 'medium' | 'large'): void {
-  addComponent(inst, 'propagator', Propagator, preset, world.getWatchWorldContent);
+export function addHivePropagator(inst: PrefabInstance, preset: 'medium' | 'large'): void {
+  addComponent(inst, 'propagator', Propagator, preset);
 }
 
 export function findHiveHauntTarget(

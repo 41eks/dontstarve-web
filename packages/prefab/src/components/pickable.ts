@@ -1,12 +1,5 @@
 import type { Vector3 } from 'three';
-import {
-  createMemo,
-  createSignal,
-  getBoundWatchWorldContent,
-  readonlySignal,
-  type Memo,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, createSignal, readonlySignal, type Memo, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { PickActor, PickableComponent } from '@dontstarve-web/stategraphs/pick';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { Burnable } from '../../../componets/src/burnable';
@@ -30,7 +23,7 @@ export interface PickableInst {
     lootdropper?: Pick<LootDropper, 'GenerateLoot' | 'SpawnLootPrefab'>;
     readonly rainimmunity?: unknown;
   };
-  readonly worldServices?: Pick<Partial<PrefabWorldContext>, 'getWatchWorldContent' | 'spawnGroundItem'>;
+  readonly worldServices?: Pick<Partial<PrefabWorldContext>, 'spawnGroundItem'>;
   getPosition(): Vector3;
   hasTag(tag: string): boolean;
   onRemove(remove: () => void): () => void;
@@ -609,11 +602,8 @@ export class Pickable implements PickableComponent, DerivedTags {
 
   /** simutil.lua SpringGrowthMod, which reads TheWorld.state.isspring. */
   private SpringGrowthMod(amount: number): number {
-    const watch = this.inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent();
-    if (watch !== undefined) {
-      this.springGrowthMod ??= SpringGrowthMod(this.inst, watch);
-    }
-    return this.springGrowthMod?.(amount) ?? amount;
+    this.springGrowthMod ??= SpringGrowthMod(this.inst);
+    return this.springGrowthMod(amount);
   }
 
   /** Lua 450-518. Returns the loot as Lua does: one inst for `product`, a list for the lootdropper's. */

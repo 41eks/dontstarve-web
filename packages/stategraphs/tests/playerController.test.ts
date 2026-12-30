@@ -647,9 +647,6 @@ describe('PlayerController with the Wilson stategraph', () => {
     const ForcePrecipitation = vi.fn();
     const bookWorld = {
       root: world.scene,
-      getWatchWorldContent: () => {
-        throw new Error('unused');
-      },
       weather: { preciptype: createSignal('none'), ForcePrecipitation },
       moon: { SetMoonPhase: vi.fn() },
       farming_manager: { AddSoilMoistureAtPoint: vi.fn() },

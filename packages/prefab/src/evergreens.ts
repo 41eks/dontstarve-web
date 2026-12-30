@@ -1,5 +1,5 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { GetTime, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { GetTime } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -100,7 +100,6 @@ export interface EvergreenWorld {
   readonly camera: THREE.Camera;
   /** SpawnPrefab for the needles a chop throws off, and the leif a tree becomes. */
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  getWatchWorldContent?: GetWatchWorldContent;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -162,7 +161,7 @@ export class EvergreenInstance extends PrefabInstance {
       world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
       return undefined;
     });
-    const growable = addComponent(this, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(this, 'growable', Growable);
     growable.stages = EVERGREEN_GROW_TIME.map(time => ({
       time: () => time.base + (random() * 2 - 1) * time.random,
       fn: () => setStage(this),

@@ -7,7 +7,6 @@ import {
   GetTime,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type SeasonState,
 } from '@dontstarve-web/signals';
@@ -117,7 +116,6 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  getWatchWorldContent: GetWatchWorldContent;
   farming_manager?: FarmingManager;
   fx?: WorldFx;
   fire?: FireFxHost;
@@ -1007,18 +1005,17 @@ const MakePlant =
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
       farming_manager: world.farming_manager,
       fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
     });
-    const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
     inst.onRemove(() => isnight.dispose());
     inst.state = {
       isnight,
-      season: world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop)),
+      season: TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop)),
     };
     inst.AddSoundEmitter();
 
@@ -1090,7 +1087,7 @@ const MakePlant =
     addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(SetupLoot);
 
     // Lua 876-885
-    const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(inst, 'growable', Growable);
     growable.growoffscreen = true;
     growable.stages = (plant_def.isRandomseed ? GROWTH_STAGES_RANDOMSEED : GROWTH_STAGES)(inst);
     growable.SetStage(1);

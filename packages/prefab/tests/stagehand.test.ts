@@ -49,7 +49,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
       fire,
       getLightLevel,
       spawnLoot,
-      getWatchWorldContent: world.getWatchWorldContent,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

@@ -89,7 +89,6 @@ async function setup({ ocean = false } = {}) {
     area.query,
     undefined,
     undefined,
-    content.getWatchWorldContent,
   );
   const temperature = { value: 20 };
   const services = {

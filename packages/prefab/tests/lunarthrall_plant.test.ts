@@ -69,7 +69,6 @@ async function setup() {
   });
   prefabs.register(
     lunarThrallPlantPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
       fire: { spawn: vi.fn() } as never,
       spawnGroundItem: vi.fn(),
@@ -79,7 +78,6 @@ async function setup() {
   // The plants to infest.
   prefabs.register(
     grassPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fire: { spawn: vi.fn() } as never,
       spawnGroundItem: vi.fn(),
     }),

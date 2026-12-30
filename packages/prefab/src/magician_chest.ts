@@ -132,7 +132,7 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
     }
     inst.AnimState.PlayAnimation(CLIPS[CONFIG.idleAnimation].name, false);
     MakeSnowCoveredPristine(inst);
-    const proxy = addComponent(inst, 'container_proxy', ContainerProxy<ShadowStorage>, world.getWatchWorldContent);
+    const proxy = addComponent(inst, 'container_proxy', ContainerProxy<ShadowStorage>);
 
     addComponent(inst, 'inspectable', Inspectable);
     proxy.SetCanBeOpened(true);

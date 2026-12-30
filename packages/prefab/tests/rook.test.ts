@@ -59,7 +59,6 @@ async function setup() {
   });
   prefabs.register(
     rookPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       physics,
       player: playerDisplay.model,

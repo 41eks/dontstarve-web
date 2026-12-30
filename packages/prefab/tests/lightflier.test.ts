@@ -73,7 +73,6 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
     prefabs.track(inst);
   }
   const habitat = new LightFlierHabitat({
-    getWatchWorldContent: world?.getWatchWorldContent,
     getPlayers: () => players,
     spawnItem: state => {
       const entity = new LightFlier(state, undefined, testSavedItem);
@@ -94,7 +93,6 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
     lightflierFlowerPrefabs({
       habitat,
       dropLoot,
-      getWatchWorldContent: world?.getWatchWorldContent,
       getLightLevel: () => 1,
     }),
   );

@@ -216,7 +216,7 @@ function fn(
   // Lua 200
   inst.AddDynamicShadow().SetSize(1 * 2, 0.375 * 2);
   inst.TheWorld = world;
-  inst.season = world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
 
   // Lua 200. Not ported: DynamicShadow:SetSize(1 * 2, 0.375 * 2).
   // Lua 202-205: the sounds are the class's; SetBuild is the definition's.

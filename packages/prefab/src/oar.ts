@@ -184,7 +184,6 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
     },
     { fire },
   );
-  inst.components.propagator.setWorldContent(world.getWatchWorldContent);
   inst.components.propagator.damagerange = CONFIG.propagator.damageRange;
   inst.components.propagator.damages = CONFIG.propagator.damages;
   addComponent(inst, 'fuel', Fuel).fuelvalue = CONFIG.fuel;

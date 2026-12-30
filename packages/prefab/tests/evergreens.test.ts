@@ -63,14 +63,7 @@ afterEach(() => {
 
 async function setup() {
   const content = bindTestWorld();
-  const world = treeWorld(
-    area.query,
-    world => evergreenPrefabs(world, () => 0.5),
-    {
-      getWatchWorldContent: content.getWatchWorldContent,
-    },
-    {},
-  );
+  const world = treeWorld(area.query, world => evergreenPrefabs(world, () => 0.5), {}, {});
   await area.visit(new THREE.Vector3());
   return {
     ...world,

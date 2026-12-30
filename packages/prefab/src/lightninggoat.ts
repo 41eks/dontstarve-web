@@ -3,7 +3,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { type ReadonlySignal, type WorldContentContext, type WorldPhase, GetTime } from '@dontstarve-web/signals';
+import { type ReadonlySignal, type WorldPhase, GetTime } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
@@ -52,7 +52,7 @@ SetSharedLootTable('chargedlightninggoat', [
   ['lightninggoathorn', 0.25],
 ]);
 
-export interface LightningGoatWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
+export interface LightningGoatWorld {
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
@@ -244,7 +244,6 @@ function CreateBrainWorld(world: LightningGoatWorld): BrainWorld {
 function fn(world: LightningGoatWorld): LightningGoatInstance {
   const random = world.random ?? Math.random;
   const inst = new LightningGoatInstance();
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent });
   inst.AddSoundEmitter();
   // Lua 193, 197
   inst.AddDynamicShadow().SetSize(1.75, 0.75);
@@ -257,7 +256,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(LIGHTNING_GOAT_HEALTH);
 
-  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random, WORLD_SCALE).SetResistance(4);
+  addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE).SetResistance(4);
 
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('lightninggoat');
 

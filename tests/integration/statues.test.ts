@@ -116,7 +116,6 @@ async function setup() {
   registerStatues(
     { prefabs: world.prefabs, registry },
     {
-      worldState: { getWatchWorldContent: content.getWatchWorldContent },
       groundItems: {
         spawnGroundItem: (definition, point, options) => {
           dropped.push(definition.itemId);

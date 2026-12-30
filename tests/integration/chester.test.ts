@@ -99,7 +99,6 @@ function setup() {
   };
   prefabs.register(
     chesterPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
       random: () => 0.5,

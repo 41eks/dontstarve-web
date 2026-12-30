@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 
-import {
-  createSignal,
-  getWatchWorldContent,
-  type GetWatchWorldContent,
-  type WorldContentEnvironment,
-} from '@dontstarve-web/signals';
 import { createEmptyEntity, prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { buildingContainerId, createBuildingContainer } from '../../packages/prefab/src/containers';
 import { MakeBuildingContainer } from '../../packages/prefab/src/building';
@@ -123,19 +117,12 @@ it('uses the cook pot HUD offset and dispatches its button as the opener', async
 
 it('closes the panel of a burnt building through its container, after dropping the contents', () => {
   const onContainerInteraction = vi.fn();
-  const world = {
-    playerpositions: createSignal<THREE.Vector3[]>([]),
-    scheduler: {},
-  } as unknown as WorldContentEnvironment;
   const { instance, display } = createEmptyEntity('treasurechest');
   instance.entityId = 'chest';
   const burnable = { canlight: true };
   (instance.components as { burnable?: unknown }).burnable = burnable;
-  const watch: GetWatchWorldContent = (key, registerCleanup, options) =>
-    getWatchWorldContent(key, registerCleanup, world, options);
   const container = MakeBuildingContainer(instance, 'treasurechest', {
     onContainerInteraction,
-    getWatchWorldContent: watch,
   } as unknown as PrefabWorldContext);
   const opener = prefabInstance(withEntity(new THREE.Group(), 'waxwell'))!;
   container.Open(opener);

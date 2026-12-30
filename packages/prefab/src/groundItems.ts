@@ -318,7 +318,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       reskinEffects: world.reskinEffects,
       fx: world.fx,
       fire: world.fire,
-      getWatchWorldContent: world.getWatchWorldContent,
       spawnGroundItem: world.spawnGroundItem,
       spawnItem: state => world.spawnItem(state),
       restoreItem: record => world.restoreItem(record),

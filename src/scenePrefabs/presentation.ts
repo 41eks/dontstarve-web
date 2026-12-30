@@ -116,11 +116,8 @@ export function registerOceanWaves(
   retain(() => forest.remove());
 }
 
-export function registerStaffLights(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  registerPrefabFamily(target, staffLightRegistration, {
-    tickingarea: worldState.tickingarea,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-  });
+export function registerStaffLights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, staffLightRegistration);
 }
 
 /** No renderEntities: these prefabs have nothing to draw, only a light their displays list. */

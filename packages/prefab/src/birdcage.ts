@@ -362,13 +362,11 @@ const WakeUp: WakeUpFn = inst => {
 const OnOccupied: OnOccupiedFn = (inst, bird) => {
   BindPerishWorld(inst, bird);
   SetCageState(inst, CAGE_STATES.FULL);
-  // Only if the bird can actually sleep: every ported bird has a sleeper in birds.lua.
-  const getWatchWorldContent = inst.worldServices?.getWatchWorldContent;
-  if (getWatchWorldContent) {
-    const sleeper = addComponent(inst, 'sleeper', Sleeper, getWatchWorldContent, undefined, dstUnitsToWorld(1));
-    sleeper.sleeptestfn = ShouldSleep;
-    sleeper.waketestfn = ShouldWake;
-  }
+
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, undefined, dstUnitsToWorld(1));
+  sleeper.sleeptestfn = ShouldSleep;
+  sleeper.waketestfn = ShouldWake;
+
   inst.components.trader.Enable();
   SetBirdType(inst, bird.prefab);
   inst.chirpsound = isBirdId(bird.prefab) ? BIRD_SOUNDS[bird.prefab].chirp : undefined;

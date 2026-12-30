@@ -21,6 +21,7 @@ import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
 import type { EntityPersistData } from './saveRecord';
+import { TheWorld } from './TheWorld';
 
 export const BLUE_MUSHROOM_ID = 'blue_mushroom' as const;
 export const RED_MUSHROOM_ID = 'red_mushroom' as const;
@@ -203,27 +204,25 @@ function mushcommonfn(
 
   // WatchWorldState("iscave"..open_time, OnIsOpenPhase): only changes notify, not the initial phase. Outside the
   // tickingarea the mushroom's tile holds the phase it last saw.
-  const cavephase = (inst.cavephase = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop), {
+  const cavephase = (inst.cavephase = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop), {
     tile: inst.tileTracker.tile,
   }));
-  if (cavephase) {
-    let previous: boolean | undefined;
-    inst.onRemove(
-      createEffect(() => {
-        const isopen = cavephase.get() === data.open_time;
-        const changed = previous !== undefined && previous !== isopen;
-        previous = isopen;
-        if (changed) {
-          OnIsOpenPhase(inst, isopen);
-        }
-      }),
-    );
-  }
+  let previous: boolean | undefined;
+  inst.onRemove(
+    createEffect(() => {
+      const isopen = cavephase.get() === data.open_time;
+      const changed = previous !== undefined && previous !== isopen;
+      previous = isopen;
+      if (changed) {
+        OnIsOpenPhase(inst, isopen);
+      }
+    }),
+  );
   inst.raining = world.rain ? watchSignal(world.rain, stop => inst.onRemove(stop)) : undefined;
 
   inst.DoPeriodicTask(SEG_TIME, checkregrow, SEG_TIME + Math.random() * SEG_TIME);
 
-  if (data.open_time === cavephase?.value) {
+  if (data.open_time === cavephase.value) {
     inst.AnimState.PlayAnimation(data.animname);
     pickable.caninteractwith = true;
   } else {

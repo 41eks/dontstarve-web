@@ -1,7 +1,6 @@
 import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import { Growable } from '../../componets/src/growable';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -82,7 +81,6 @@ export interface OceanTreeSaveState {
 }
 
 export interface OceanTreeWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** growable.springgrowth's spring modifier. */
   /** LootDropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
@@ -240,13 +238,13 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(TREE_BURN_TIME);
-  addComponent(inst, 'propagator', Propagator, 'medium', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'medium');
   burnable.SetFXLevel(5);
   addComponent(inst, 'inspectable', Inspectable);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('CHOP');
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
-  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  const growable = addComponent(inst, 'growable', Growable);
   growable.stages = [
     {
       time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[0].base, EVERGREEN_GROW_TIME[0].random),

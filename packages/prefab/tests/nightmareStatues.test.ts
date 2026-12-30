@@ -1,14 +1,9 @@
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createSignal,
-  getWatchWorldContent,
-  type GetWatchWorldContent,
-  type WorldContentEnvironment,
-  type WorldNightmarePhase,
-} from '@dontstarve-web/signals';
+import { createMemo, createSignal, type WorldNightmarePhase } from '@dontstarve-web/signals';
 import { atriumStatuePrefabs, AtriumStatueInstance } from '../src/atrium_statue';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { ruinsStatuePrefabs, RuinsStatueInstance } from '../src/ruins_statue_mage';
@@ -35,9 +30,8 @@ function setup(initial: WorldNightmarePhase) {
     prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
       tickingarea: () => createMemo(() => awake.get()),
     });
-  const sources = { nightmarephase: phase } as unknown as WorldContentEnvironment;
-  const watch: GetWatchWorldContent = (key, stop, options) => getWatchWorldContent(key, stop, sources, options);
-  const world = { getWatchWorldContent: watch, fx: { spawn } };
+  bindWorldContent({ ...createTestWorldSources(), nightmarephase: phase });
+  const world = { fx: { spawn } };
   prefabs.register(ruinsStatuePrefabs(world));
   prefabs.register(atriumStatuePrefabs(world));
   const position = new THREE.Vector3(1, 0, 2);

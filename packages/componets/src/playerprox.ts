@@ -7,14 +7,13 @@ import {
   createMemo,
   watchSignal,
   WorldContentKey,
-  getBoundWatchWorldContent,
-  type GetWatchWorldContent,
   type Memo,
   type PlayerPositionsSignal,
   type ReadonlySignal,
 } from '../../signals/src';
 import { GetTileCoordsAtPoint, TileTracker } from './tileManager';
 import { TILE_SIZE } from '../../prefab/src/tile';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 export interface PlayerProxInst {
   isValid(): boolean;
@@ -62,8 +61,8 @@ export class PlayerProx<
   private near = 2;
   private far = 3;
   private readonly inst: Inst;
-  private readonly playerpositions?: PlayerPositionsSignal;
-  private readonly playerTiles?: Memo<readonly [number, number][]>;
+  private readonly playerpositions: PlayerPositionsSignal;
+  private readonly playerTiles: Memo<readonly [number, number][]>;
   private stopPlayers?: () => void;
   private stopArea?: () => void;
   /** Tickingarea suspension must not undo an explicit Stop(). */
@@ -73,29 +72,25 @@ export class PlayerProx<
   private findPlayers?: (radius: number) => readonly Target[];
   private onfar?: PlayerProxOnFarFn<Inst>;
 
-  constructor(inst: Inst, getWatchWorldContent: GetWatchWorldContent | undefined = getBoundWatchWorldContent()) {
+  constructor(inst: Inst) {
     this.inst = inst;
     // The tile key gates the player positions by tickingarea: the entity's own, or else a private key read once, for
     // an inst without a transform that must not move.
     const tile = inst.tileTracker?.tile ?? new TileTracker(() => inst.getPosition()).tile;
-    this.playerpositions = getWatchWorldContent?.(
+    this.playerpositions = TheWorld.state.watch(
       WorldContentKey.PlayerPositions,
       stop => {
         this.stopPlayers = stop;
       },
       { tile },
     );
-    if (this.playerpositions) {
-      this.playerTiles = createMemo(() => this.playerpositions!.get().map(GetTileCoordsAtPoint));
-    }
-    if (this.playerpositions) {
-      createEffect(() => {
-        this.playerpositions!.get();
-        this.ForceUpdate();
-      });
-    }
+    this.playerTiles = createMemo(() => this.playerpositions.get().map(GetTileCoordsAtPoint));
+    createEffect(() => {
+      this.playerpositions.get();
+      this.ForceUpdate();
+    });
     this.Schedule();
-    const area = this.playerpositions?.area;
+    const area = this.playerpositions.area;
     if (area) {
       // The private position bridge resyncs when this tile becomes active again.
       const active = watchSignal(area, stop => {

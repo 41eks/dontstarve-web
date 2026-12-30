@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
 import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -29,6 +29,7 @@ import {
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export { SCULPTURE_KNIGHTBODY_CONFIG } from './generated/sculpture_knightbody.schema';
 export const SCULPTURE_KNIGHTBODY_ID = 'sculpture_knightbody' as const;
@@ -41,8 +42,6 @@ const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
 export interface SculptureWorld {
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
   readonly spawnLoot: LootSpawn;
-  /** TheWorld.state.isfullmoon and isnewmoon. Standalone contexts without world content never see a moon. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
   /**
    * SpawnPrefab for the head piece and the reanimated creature. Neither sculpture_knighthead nor knight / shadow_knight
    * is registered in the project, so the scene's spawner returns undefined for them.
@@ -252,12 +251,8 @@ const Reanimate: ReanimateSignature = (inst, forceshadow) => {
 
 /** WatchWorldState("isfullmoon") and ("isnewmoon"), each running CheckMorph when it changes: night and the moon phase. */
 function watchMoon(inst: SculptureInstance): void {
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    return;
-  }
-  const moon = watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isfullmoon = createMemo(() => cycle.get() === 'night' && moon.get().phase === 'full');
   const isnewmoon = createMemo(() => cycle.get() === 'night' && moon.get().phase === 'new');
   inst.ismoon = () => isfullmoon.value || isnewmoon.value;

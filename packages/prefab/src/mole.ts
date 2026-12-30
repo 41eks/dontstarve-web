@@ -7,7 +7,6 @@ import {
   WorldContentKey,
   watchSignal,
   type ReadonlySignal,
-  type WorldContentContext,
   GetTime,
 } from '@dontstarve-web/signals';
 import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
@@ -36,6 +35,7 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
+import { TheWorld } from './TheWorld';
 
 export const MOLE_ID = 'mole' as const;
 export const MOLE_PERISH_TIME = 960;
@@ -45,7 +45,7 @@ const SOUND_PREFIX = 'dontstarve_DLC001/creatures/mole/';
 export const MOLE_SOUNDS: SoundEventPath[] = (
   ['death', 'emerge', 'emerge_voice', 'hurt', 'move', 'retract', 'jump', 'pickup', 'sniff', 'sleep'] as const
 ).map(name => `${SOUND_PREFIX}${name}` as const);
-export interface MoleWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
+export interface MoleWorld {
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
   isWalkable(position: Vector3): boolean;
@@ -256,8 +256,7 @@ export function BindMoleWorld(
   }
   inst.moleWorld = services;
   inst.cleanups.push(services.registerMole(inst));
-  const { getWatchWorldContent } = services;
-  const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   inst.bornAt = GetTime();
   inst.world = {
     get isDay() {
@@ -289,7 +288,7 @@ export function BindMoleWorld(
   }
   inst.saved = undefined;
   inst.loadedNeedsHomeElapsed = undefined;
-  addComponent(inst, 'sleeper', Sleeper, getWatchWorldContent, inst.randomSource, WORLD_SCALE).SetNocturnal(true);
+  addComponent(inst, 'sleeper', Sleeper, inst.randomSource, WORLD_SCALE).SetNocturnal(true);
   inst.addTag('sleeper');
   if (inWorld(inst) && inst.dropPending) {
     ondrop(inst);

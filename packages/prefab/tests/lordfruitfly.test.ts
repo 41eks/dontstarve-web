@@ -76,7 +76,6 @@ async function setup() {
   });
   prefabs.register(
     lordFruitFlyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
       spawnPrefab: spawnPrefab as never,

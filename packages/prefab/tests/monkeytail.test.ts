@@ -52,7 +52,7 @@ function setup() {
   const camera = new THREE.PerspectiveCamera(),
     renderer = { domElement: new EventTarget() } as THREE.WebGLRenderer;
   const ground = new ItemWorldFixture(scene, camera, renderer, inventory, '/dst/data/anim', player);
-  const { season } = bindTestWorld();
+  const { season, bind } = bindTestWorld();
   const rain = createSignal<'none' | 'rain' | 'snow'>('none');
   let temperature = 20;
   const monkeytails = plantManager(monkeytailPrefabs, scene, {
@@ -95,6 +95,7 @@ function setup() {
     monkeytails,
     registry,
     season,
+    bind,
     rain,
     save,
     advance,
@@ -126,6 +127,7 @@ function actor() {
 it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discrete regrowth task', async () => {
   const s = setup(),
     restored = setup();
+  s.bind();
   try {
     s.player.position.set(3, 0, 6);
     expect((await executeDebugCommand('c_spawn("monkeytail")', s.inventory, id => s.registry.spawn(id))).ok).toBe(true);
@@ -158,11 +160,13 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG),
       record = saved.world.entities.monkeytail[0];
+    restored.bind();
     restored.season.set({ season: 'winter', progress: 0 });
     await drawn(restored.monkeytails.restore('monkeytail', record).transform.model);
     loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
     expect(restored.monkeytails.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
+    s.bind();
     s.advance(1000);
     expect(pickable.canbepicked).toBe(false);
     s.season.set({ season: 'spring', progress: 0 });

@@ -57,6 +57,7 @@ import {
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const RABBITHOUSE_ID = 'rabbithouse' as const;
 const CONFIG = RABBITHOUSE_CONFIG;
@@ -446,13 +447,11 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
     inst.inittask = inst.DoTaskInTime(0, oninit);
     // TheWorld.state.iscaveday (the cave phase is the clock's) and isacidraining, for SpawnCheckCaveDay.
     const cleanup = (stop: () => void) => inst.onRemove(stop);
-    const cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
-    if (cycle) {
-      const iscaveday = createMemo(() => cycle.get() === 'day');
-      inst.onRemove(() => iscaveday.dispose());
-      inst.iscaveday = iscaveday;
-    }
-    inst.isacidraining = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, cleanup);
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, cleanup);
+    const iscaveday = createMemo(() => cycle.get() === 'day');
+    inst.onRemove(() => iscaveday.dispose());
+    inst.iscaveday = iscaveday;
+    inst.isacidraining = TheWorld.state.watch(WorldContentKey.IsAcidRaining, cleanup);
 
     // MakeHauntableWork(inst): its work callback is commented out in Lua, so the haunt returns false.
     const hauntable = addComponent(inst, 'hauntable', Hauntable);

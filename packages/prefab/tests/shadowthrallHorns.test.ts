@@ -62,7 +62,6 @@ async function setup() {
   });
   prefabs.register(
     shadowThrallHornsPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       player: playerDisplay.model,
       isWalkable: () => ground.passable,
       shakeCamera,

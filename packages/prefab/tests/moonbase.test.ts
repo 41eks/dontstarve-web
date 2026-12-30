@@ -318,8 +318,8 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
 });
 
 it('charges through three source stages, restores the remaining timers and morphs a skinned staff at full durability', async () => {
-  const { moon, getWatchWorldContent } = moonWorld(false);
-  const { placement, model, world } = await createMoonbase({ getWatchWorldContent });
+  const { moon } = moonWorld(false);
+  const { placement, model, world } = await createMoonbase({});
   const { moonbeastspawner } = (prefabInstance(model) as MoonbaseInstance).components;
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
@@ -372,11 +372,8 @@ it('charges through three source stages, restores the remaining timers and morph
 
   // The save loads into a fresh world session.
   scheduler.Reset(1000);
-  const restoredWorld = moonWorld(true);
-  const restored = await createMoonbase(
-    { getWatchWorldContent: restoredWorld.getWatchWorldContent },
-    parsed.world.entities.moonbase[0],
-  );
+  moonWorld(true);
+  const restored = await createMoonbase({}, parsed.world.entities.moonbase[0]);
   const next = getMoonbaseState(restored.model);
   const raid = (prefabInstance(restored.model) as MoonbaseInstance).components.moonbeastspawner;
   const petrify = vi.spyOn(raid, 'ForcePetrify');
@@ -429,8 +426,8 @@ it('charges through three source stages, restores the remaining timers and morph
 });
 
 it('cancels charge on early retrieval or moonset, then starts fresh and releases pending tasks on removal', async () => {
-  const { cycle, getWatchWorldContent } = moonWorld(true);
-  const { placement, model } = await createMoonbase({ getWatchWorldContent });
+  const { cycle } = moonWorld(true);
+  const { placement, model } = await createMoonbase({});
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);

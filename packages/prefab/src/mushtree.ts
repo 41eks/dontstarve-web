@@ -8,7 +8,6 @@ import {
   createSignal,
   readonlySignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type HandEquipment,
   type ReadonlySignal,
   type WorldContentSignal,
@@ -148,8 +147,6 @@ export interface MushtreeWorld {
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   /** The world's fire art owner; it updates the fires it spawns. */
   fire: FireFxHost;
-  /** Season is watched per tree through its transform's activity, so trees outside the tickingarea stop following it. */
-  getWatchWorldContent?: GetWatchWorldContent;
   tickingarea?: TileStateQuery;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
@@ -256,7 +253,7 @@ export class MushtreeInstance extends PrefabInstance {
     this.components.lootdropper.SetLoot(data.loot);
     this.watchSeason();
     this.bindBurn();
-    const acidinfusible = addComponent(this, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+    const acidinfusible = addComponent(this, 'acidinfusible', AcidInfusible);
     acidinfusible.SetFXLevel();
     acidinfusible.SetOnInfuseFn(OnAcidInfused);
     acidinfusible.SetOnUninfuseFn(OnAcidUninfused);
@@ -282,7 +279,7 @@ export class MushtreeInstance extends PrefabInstance {
 
   private watchSeason(): void {
     const { data, world } = this;
-    if (!data.season || !world.getWatchWorldContent) {
+    if (!data.season) {
       return;
     }
     const cleanups: (() => void)[] = [];
@@ -293,7 +290,7 @@ export class MushtreeInstance extends PrefabInstance {
         .forEach(stop => stop());
     // The transform's shared activity: a stump stops following the season, not its own ticking area.
     const area = this.transform.getTileActivity(world.tickingarea, stop => cleanups.push(stop));
-    const season = (this.season = world.getWatchWorldContent(
+    const season = (this.season = TheWorld.state.watch(
       WorldContentKey.Season,
       stop => cleanups.push(stop),
       area ? { active: area } : undefined,

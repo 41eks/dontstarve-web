@@ -1,12 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createRenderEffect,
-  untrack,
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, createRenderEffect, untrack, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { Bedazzlement } from '../../componets/src/bedazzlement';
@@ -60,6 +53,7 @@ import {
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const SPIDERDEN_ID = 'spiderden' as const;
 export const SPIDERDEN_ARCHIVES = [CONFIG.archive, `${CONFIG.frozen.build}.zip`];
@@ -81,7 +75,6 @@ type SpiderdenStage = 1 | 2 | 3;
 
 /** What the scene injects into every spider den. */
 export interface SpiderdenWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
   spawnGroundItem?: SpawnGroundItem;
@@ -857,7 +850,6 @@ const MakeSpiderDenFn =
     const inst = new SpiderdenInstance(SPIDERDEN_ID, new SpriteState({ name: CONFIG.idleAnimation, billboard: true }));
     inst.den = world;
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: world.fx,
       fire: world.fire,
       player: world.player,
@@ -938,12 +930,10 @@ const MakeSpiderDenFn =
     inst.ListenForEvent('unfreeze', OnUnFreeze);
 
     // Lua 776
-    const cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-    if (cycle) {
-      const iscaveday = createMemo(() => cycle.get() === 'day');
-      inst.onRemove(() => iscaveday.dispose());
-      inst.iscaveday = iscaveday;
-    }
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+    const iscaveday = createMemo(() => cycle.get() === 'day');
+    inst.onRemove(() => iscaveday.dispose());
+    inst.iscaveday = iscaveday;
     inst.DoTaskInTime(0, OnInit);
 
     // Lua 780-782
@@ -963,7 +953,7 @@ const MakeSpiderDenFn =
     MakeMediumPropagator(inst);
 
     // Lua 796-800
-    const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(inst, 'growable', Growable);
     growable.springgrowth = true;
     growable.stages = growth_stages(inst);
     growable.SetStage(den_level);

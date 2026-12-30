@@ -1,7 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Workable } from '../../componets/src/workable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -33,8 +33,6 @@ export type RuinsStatueId =
   | typeof RUINS_STATUE_HEAD_NOGEM_ID;
 
 export interface RuinsStatueWorld {
-  /** Standalone contexts without world content have no nightmare phase. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
   readonly fx?: Pick<WorldFx, 'spawn'>;
 }
 
@@ -202,7 +200,7 @@ function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVe
   workable.SetWorkLeft(MARBLEPILLAR_MINE);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => ShowWorkState(inst, workleft));
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
-  inst._nightmarephase = watchNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
+  inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetOnHauntFn(() => false);

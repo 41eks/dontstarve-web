@@ -69,10 +69,9 @@ function world() {
   });
   const spawnPrefab = (prefab: string, position: Vector3) => prefabs.spawn(prefab, position);
   prefabs.register(bookHorticultureSpellPrefabs());
-  prefabs.register(herdPrefabs({ getWatchWorldContent: content.getWatchWorldContent, spawnPrefab } as never));
+  prefabs.register(herdPrefabs({ spawnPrefab } as never));
   prefabs.register(
     farmPlantPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
       // Dry, barren soil.
       farming_manager: new Proxy({}, { get: () => () => false }),
       spawnLoot: () => undefined,

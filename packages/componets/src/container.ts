@@ -7,12 +7,12 @@ import {
   readonlySignal,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
 } from '../../signals/src';
 import type { Vector3 } from 'three';
 import type { EventListening } from './entityEvents';
 import type { HeldEntityRecord, SlotItemsSave } from '../../prefab/src/saveRecord';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** Logical scene-container hosts/openers. Bare transform holders remain supported by detached inventories. */
 interface ContainerEntity {
@@ -108,16 +108,15 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   private readonly createSlot: () => TSlot;
   private readonly loadItem: (record: TRecord) => TItem;
   private readonly restoreItem: (record: HeldEntityRecord) => TItem;
-  private autoCloseWorld?: GetWatchWorldContent;
-  private autoCloseDistance = 3;
+  /** Set by SetAutoClose; without it the container never closes by distance on its own. */
+  private autoCloseDistance?: number;
   private stopPositions?: () => void;
   private readonly openerCleanups = new Map<object, () => void>();
 
   /** container.lua's scene-container autoclose branch, driven by world position snapshots. */
-  SetAutoClose(getWatchWorldContent: GetWatchWorldContent | undefined, distance = 3): void {
+  SetAutoClose(distance = 3): void {
     this.stopPositions?.();
     this.stopPositions = undefined;
-    this.autoCloseWorld = getWatchWorldContent;
     this.autoCloseDistance = distance;
     if (this.IsOpen()) {
       this.watchOpeners();
@@ -125,10 +124,10 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   }
 
   private watchOpeners(): void {
-    if (!this.autoCloseWorld || this.stopPositions) {
+    if (this.autoCloseDistance === undefined || this.stopPositions) {
       return;
     }
-    const positions = this.autoCloseWorld(WorldContentKey.PlayerPositions, stop => {
+    const positions = TheWorld.state.watch(WorldContentKey.PlayerPositions, stop => {
       this.stopPositions = stop;
     });
     createEffect(() => {
@@ -139,7 +138,7 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
 
   CheckOpeners(): void {
     for (const opener of this.openlist) {
-      if (!CanStayOpen(this.inst, opener, this.autoCloseDistance)) {
+      if (!CanStayOpen(this.inst, opener, this.autoCloseDistance ?? 3)) {
         this.Close(opener);
       }
     }

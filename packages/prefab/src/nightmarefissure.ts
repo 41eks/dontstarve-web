@@ -2,7 +2,6 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import {
   createRenderEffect,
   untrack,
-  type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
@@ -73,8 +72,6 @@ export interface ShadowThrallManager {
 }
 
 export interface FissureWorld extends NightmareChildWorld<FissureChild> {
-  /** Standalone contexts without world content have no nightmare phase. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
   readonly shadowthrallmanager?: ShadowThrallManager;
   /** TheWorld.components.riftspawner, which is not ported. */
   readonly riftspawner?: { IsShadowPortalActive(): boolean };
@@ -655,7 +652,7 @@ function fn(
 
   // Lua 551-553
   inst.OnNightmarePhaseChanged = OnNightmarePhaseChanged;
-  const watch = followNightmarePhase(inst, world.getWatchWorldContent, (inst, phase, instant) =>
+  const watch = followNightmarePhase(inst, (inst, phase, instant) =>
     OnNightmarePhaseChanged(inst, phase, instant, undefined),
   );
   inst._nightmarephase = watch?.phase;

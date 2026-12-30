@@ -51,7 +51,6 @@ async function setup() {
   prefabs.register(
     pigKingPrefabs({
       TheCamera: fixedCamera(45),
-      getWatchWorldContent: world.getWatchWorldContent,
       dropLoot,
     }),
   );

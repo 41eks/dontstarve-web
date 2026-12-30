@@ -56,7 +56,6 @@ async function setup() {
   });
   prefabs.register(
     glommerPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       isPassableAtPoint: () => true,
       spawnGroundItem,

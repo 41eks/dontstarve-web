@@ -34,7 +34,7 @@ import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
 export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'spawnPrefab'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
@@ -122,7 +122,6 @@ export function common<Inst extends FruitFlyEntity>(
   const inst = create(new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -160,7 +159,7 @@ export function PlayInitialAnimation(inst: FruitFlyEntity, sprites: { readonly a
 export function common_server(inst: FruitFlyEntity, world: FruitFlyWorld): FruitFlyEntity {
   addComponent(inst, 'inspectable', Inspectable);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {

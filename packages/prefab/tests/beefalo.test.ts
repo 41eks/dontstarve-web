@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { herdPrefabs } from '../src/herds';
 import { findActionEntity } from '../src/actionEntity';
@@ -17,13 +18,7 @@ import {
   BeefaloInstance,
   type BeefaloWorld,
 } from '../src/beefalo';
-import {
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-  scheduler,
-} from '@dontstarve-web/signals';
+import { createSignal, type WorldPhase, type WorldContentEnvironment, scheduler } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
@@ -81,10 +76,10 @@ function beefaloWorld({
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world: BeefaloWorld = {
     clock,
     random,
-    getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     secondsUntilNextDay: now => DAY - (now % DAY),
     spawnPrize: vi.fn(),
     pathfinder: new Pathfinder(OPEN_GROUND),

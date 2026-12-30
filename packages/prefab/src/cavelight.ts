@@ -2,7 +2,6 @@ import {
   createEffect,
   createMemo,
   WorldContentKey,
-  type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldMoonState,
   type WorldPhase,
@@ -12,13 +11,10 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { TheWorld } from './TheWorld';
 
 export const CAVELIGHT_IDS = ['cavelight', 'cavelight_small', 'cavelight_tiny', 'cavelight_atrium'] as const;
 export type CavelightId = (typeof CAVELIGHT_IDS)[number];
-
-export interface CavelightWorld {
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-}
 
 type Rgb = [number, number, number];
 /** One row of light_params: the radius is in DST units, `time` the seconds the fade to the row takes. */
@@ -235,18 +231,16 @@ function OnInit(inst: CavelightInstance): void {
 /** The entity both files' common_fn start from: the light shaft's art, its light and the world state it follows. */
 export function CreateCavelight(
   prefab: string,
-  world: CavelightWorld,
   widthscale: number,
   endlight: Readonly<LightParams>,
 ): CavelightInstance {
   const inst = new CavelightInstance(prefab, new SpriteState({ name: '', none: true, billboard: true }));
   inst.AnimState.PlayAnimation('idle_loop', false);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent });
   inst.sprite.setLightOverride(1);
   // Art is made small coz of flash weirdness, the giant stage was exporting strangely.
   inst.setScale(2 * widthscale, 2, 2 * widthscale);
-  inst._cavephase = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst._moon = world.getWatchWorldContent?.(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  inst._cavephase = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst._moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
   inst.widthscale = widthscale;
   inst._endlight = endlight;
   inst._startlight = copyparams(inst._endlight);
@@ -256,8 +250,8 @@ export function CreateCavelight(
 }
 
 /** Lua 192-247. */
-function common_fn(prefab: CavelightId, world: CavelightWorld, widthscale: number): CavelightInstance {
-  const inst = CreateCavelight(prefab, world, widthscale, light_params.day);
+function common_fn(prefab: CavelightId, widthscale: number): CavelightInstance {
+  const inst = CreateCavelight(prefab, widthscale, light_params.day);
   inst.addTag('NOCLICK');
   inst.addTag('FX');
   inst.addTag('daylight');
@@ -277,11 +271,11 @@ function common_fn(prefab: CavelightId, world: CavelightWorld, widthscale: numbe
   return inst;
 }
 
-const normalfn = (world: CavelightWorld) => common_fn('cavelight', world, 1);
-const smallfn = (world: CavelightWorld) => common_fn('cavelight_small', world, 0.5);
-const tinyfn = (world: CavelightWorld) => common_fn('cavelight_tiny', world, 0.2);
+const normalfn = () => common_fn('cavelight', 1);
+const smallfn = () => common_fn('cavelight_small', 0.5);
+const tinyfn = () => common_fn('cavelight_tiny', 0.2);
 /** Lua 261-269. Not ported (Lua 265): inst:ListenForEvent("charliecutscene", ..., TheWorld). */
-const atriumfn = (world: CavelightWorld) => common_fn('cavelight_atrium', world, 0.6);
+const atriumfn = () => common_fn('cavelight_atrium', 0.6);
 
 /** SetBank("cavelight"), SetBuild("cave_exit_lightsource"); NOCLICK keeps the mouse off it. */
 export function cavelightDefinition(fn: () => CavelightInstance): PrefabEntityDefinition<CavelightInstance> {
@@ -299,14 +293,12 @@ export function cavelightDefinition(fn: () => CavelightInstance): PrefabEntityDe
 }
 
 /** The Prefabs cavelight.lua returns. None saves anything the project keeps. */
-export function cavelightPrefabs(
-  world: CavelightWorld,
-): Readonly<Record<CavelightId, PrefabEntityDefinition<CavelightInstance>>> {
+export function cavelightPrefabs(): Readonly<Record<CavelightId, PrefabEntityDefinition<CavelightInstance>>> {
   return {
-    cavelight: cavelightDefinition(() => normalfn(world)),
-    cavelight_small: cavelightDefinition(() => smallfn(world)),
-    cavelight_tiny: cavelightDefinition(() => tinyfn(world)),
-    cavelight_atrium: cavelightDefinition(() => atriumfn(world)),
+    cavelight: cavelightDefinition(() => normalfn()),
+    cavelight_small: cavelightDefinition(() => smallfn()),
+    cavelight_tiny: cavelightDefinition(() => tinyfn()),
+    cavelight_atrium: cavelightDefinition(() => atriumfn()),
   };
 }
 

@@ -45,6 +45,7 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
 
 export type { HiveWorld } from './hive';
 export const BEEHIVE_ID = 'beehive' as const;
@@ -210,7 +211,6 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     spawnGroundItem: world.spawnGroundItem,
@@ -228,21 +228,18 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   const spawner = addComponent(inst, 'childspawner', ChildSpawner<BeehiveInstance, HiveChild>);
   const child = CONFIG.childSpawner;
   spawner.childname = child.child;
-  inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  let season = inst.season?.value.season;
+  const watch = (inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop)));
+  let season = watch.value.season;
   SeasonalSpawnChanges(inst, season);
-  if (inst.season) {
-    const watch = inst.season;
-    inst.onRemove(
-      createRenderEffect(() => {
-        const next = watch.get().season;
-        if (next !== season) {
-          season = next;
-          untrack(() => SeasonalSpawnChanges(inst, next));
-        }
-      }),
-    );
-  }
+  inst.onRemove(
+    createRenderEffect(() => {
+      const next = watch.get().season;
+      if (next !== season) {
+        season = next;
+        untrack(() => SeasonalSpawnChanges(inst, next));
+      }
+    }),
+  );
   spawner.emergencychildname = child.emergencyChild;
   spawner.emergencychildrenperplayer = child.emergencyPerPlayer;
   spawner.canemergencyspawn = child.emergencyEnabled;
@@ -262,7 +259,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   if (!child.emergencyEnabled) {
     spawner.childreninside = 0;
   }
-  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.DoTaskInTime(0, OnInit);
 
   addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
@@ -275,7 +272,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);
-  addHivePropagator(inst, world, CONFIG.propagator);
+  addHivePropagator(inst, CONFIG.propagator);
   MakeSnowCovered(inst);
   SetLunarHailBuildupAmountSmall(inst);
 

@@ -63,7 +63,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     mandrakeActivePrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
       isWalkable: () => true,
       spawnPrefab,

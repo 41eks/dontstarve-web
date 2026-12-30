@@ -36,7 +36,6 @@ async function prestihatitator() {
     camera: new PerspectiveCamera(),
     ground: new Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: sources.getWatchWorldContent,
     spawnPrefab,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
@@ -50,7 +49,6 @@ async function prestihatitator() {
   const doer = registerActionEntity(prefabInstance(player)!);
   const builder = new Builder(doer, {
     entitiesChanged: placement.prefabs.entitiesChanged,
-    getWatchWorldContent: sources.getWatchWorldContent,
   });
   return {
     lab,

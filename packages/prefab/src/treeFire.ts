@@ -1,4 +1,3 @@
-import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import type * as THREE from 'three';
 import { prefabInstance, PrefabInstance } from './prefabInstance';
 import { SpriteResources, type ArchiveSpriteSource } from '@dontstarve-web/display';
@@ -126,9 +125,7 @@ export class BurnableBinding {
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
     this.burnable.SetOnBurntFn(() => spec.onBurnt());
-    this.propagator = addPropagator(owner, spec.propagator, spec.propagatorValues, {
-      getWatchWorldContent: getBoundWatchWorldContent(),
-    });
+    this.propagator = addPropagator(owner, spec.propagator, spec.propagatorValues);
   }
 
   /** StartUpdatingComponent of the fire's firefx: its light flickers each frame. */

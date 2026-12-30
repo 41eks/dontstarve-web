@@ -82,7 +82,6 @@ export interface ItemPrefabWorld
   /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */
   map?: import('./ocean_util').OceanMap;
   fire?: import('./treeFire').FireFxHost;
-  getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
   /** TheSim:GetLightAtPoint: the light at a ground point, which EntityScript:IsLightGreaterThan compares. */
   getLightLevel?: (point: import('three').Vector3) => number;
   physics?: import('cannon-es').World;

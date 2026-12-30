@@ -61,7 +61,7 @@ export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
 export type BishopWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
+  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
@@ -402,7 +402,6 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   const inst = new BishopInstance(BISHOP_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -477,7 +476,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
 
   // Lua 268-271
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetWakeTest(() => clockwork_common.ShouldWake(inst));
   sleeper.SetSleepTest(() => clockwork_common.ShouldSleep(inst));
   sleeper.SetResistance(CONFIG.sleeper.resistance);

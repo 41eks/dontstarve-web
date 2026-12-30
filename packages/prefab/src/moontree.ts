@@ -1,4 +1,3 @@
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -73,7 +72,6 @@ export interface MoonTreeWorld {
   readonly camera: THREE.Camera;
   /** SpawnPrefab for the petals a chop throws off and the tree a sapling grows into. */
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  getWatchWorldContent?: GetWatchWorldContent;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -121,7 +119,7 @@ export class MoonTreeInstance extends PrefabInstance {
       world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
       return undefined;
     });
-    const growable = addComponent(this, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(this, 'growable', Growable);
     growable.stages = MOON_TREE_SIZES.map((size, index) => ({
       time: () => MOON_TREE_GROWTH_TIME[index].base + (random() * 2 - 1) * MOON_TREE_GROWTH_TIME[index].random,
       fn: () => setStage(this, size, index),

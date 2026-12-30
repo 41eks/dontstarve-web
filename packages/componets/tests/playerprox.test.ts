@@ -7,12 +7,12 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import * as tileManager from '../src/tileManager';
 
 it('shares tile-pair distances across prefabs, reversed pairs and snapshots while keeping exact entity distances', async () => {
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
+  const { playerpositions, unbind } = bindTestWorld();
   // Unique out-of-map tiles keep this cache assertion independent of other tests.
   const origin = new THREE.Vector3(1200.1, 0, 2400.1),
     otherOrigin = new THREE.Vector3(1211.9, 0, 2400.1);
-  const first = new PlayerProx({ isValid: () => true, getPosition: () => origin }, getWatchWorldContent);
-  const second = new PlayerProx({ isValid: () => true, getPosition: () => otherOrigin }, getWatchWorldContent);
+  const first = new PlayerProx({ isValid: () => true, getPosition: () => origin });
+  const second = new PlayerProx({ isValid: () => true, getPosition: () => otherOrigin });
   first.SetDist(3, 15);
   second.SetDist(3, 15);
   const max = vi.spyOn(Math, 'max');
@@ -53,7 +53,7 @@ it('shares tile-pair distances across prefabs, reversed pairs and snapshots whil
 });
 
 it('caches player tiles between position snapshots and skips far players without missing adjacent players or the far transition', async () => {
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
+  const { playerpositions, unbind } = bindTestWorld();
   const origin = new THREE.Vector3(11.9, 0, -0.1),
     onnear = vi.fn(),
     onfar = vi.fn();
@@ -62,7 +62,7 @@ it('caches player tiles between position snapshots and skips far players without
   const distanceX = vi.spyOn(farX, 'distanceToSquared'),
     distanceZ = vi.spyOn(farZ, 'distanceToSquared');
   const tiles = vi.spyOn(tileManager, 'GetTileCoordsAtPoint');
-  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin }, getWatchWorldContent);
+  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin });
   prox.SetDist(3, 15);
   prox.SetOnPlayerNear(onnear);
   prox.SetOnPlayerFar(onfar);
@@ -101,9 +101,9 @@ it('caches player tiles between position snapshots and skips far players without
 });
 
 it('keeps large radii, negative and out-of-map coordinates, and strict 3D distance boundaries', async () => {
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
+  const { playerpositions, unbind } = bindTestWorld();
   const origin = new THREE.Vector3(-0.1, 0, -0.1);
-  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin }, getWatchWorldContent);
+  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin });
   prox.SetDist(24, 30);
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {
@@ -132,11 +132,11 @@ it('keeps large radii, negative and out-of-map coordinates, and strict 3D distan
 it('suspends detection outside the tickingarea and resyncs when it becomes active again', async () => {
   const awake = createSignal(true),
     area = createMemo(() => awake.get());
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(() => area);
+  const { playerpositions, unbind } = bindTestWorld(() => area);
   const origin = new THREE.Vector3(0, 0, 0),
     near = vi_fn(),
     far = vi_fn();
-  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin }, getWatchWorldContent);
+  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin });
   prox.SetDist(2, 3);
   prox.SetOnPlayerNear(near.fn);
   prox.SetOnPlayerFar(far.fn);
@@ -171,15 +171,10 @@ it('suspends detection outside the tickingarea and resyncs when it becomes activ
 
 it("gates the player positions by the tile of an inst that moves, as its transform's tracker follows it", async () => {
   const awakeTile = 2;
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(tile =>
-    createMemo(() => tile.get() === awakeTile),
-  );
+  const { playerpositions, unbind } = bindTestWorld(tile => createMemo(() => tile.get() === awakeTile));
   const tile = createSignal(1);
   const origin = new THREE.Vector3();
-  const prox = new PlayerProx(
-    { isValid: () => true, getPosition: () => origin, tileTracker: { tile } },
-    getWatchWorldContent,
-  );
+  const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin, tileTracker: { tile } });
   prox.SetDist(3, 5);
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {

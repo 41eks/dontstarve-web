@@ -30,14 +30,13 @@ async function createPlacement() {
   );
   const stop = vi.fn();
   const play = vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop, isPlaying: () => true, setVolume: vi.fn() });
-  const { moon, getWatchWorldContent, unbind } = bindTestWorld();
+  const { moon, unbind } = bindTestWorld();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   return {

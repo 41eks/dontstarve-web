@@ -1,5 +1,7 @@
 import { beforeEach } from 'vitest';
 import { TILE_SIZE } from '../../packages/animation/src/units';
+import { bindWorldContent } from '../../packages/signals/src';
+import { createTestWorldSources } from './worldSources';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
@@ -27,11 +29,12 @@ const LAND = {
 } satisfies Partial<TurfMap> as unknown as TurfMap;
 
 // TheWorld is global, as in the Lua: each test starts in a world of its own. A test of other ground binds its map with
-// TheWorld.BindMap or `worldMap`.
+// TheWorld.BindMap or `worldMap`, and one of another season or phase binds its sources with bindWorldContent.
 // So is TheSim: each test starts without entities, until it builds a PrefabEntityManager.
 const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefined };
 beforeEach(() => {
   TheSim.BindEnts(NO_ENTS);
   TheWorld.Reset();
+  bindWorldContent(createTestWorldSources());
   TheWorld.BindMap(LAND);
 });

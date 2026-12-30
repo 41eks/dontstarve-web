@@ -67,7 +67,6 @@ async function setup() {
   });
   prefabs.register(
     bishopPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       physics,
       player: playerDisplay.model,

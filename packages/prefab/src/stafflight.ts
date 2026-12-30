@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import type { GetWatchWorldContent, TileStateQuery } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { type PrefabLocalLight } from './localLight';
@@ -76,12 +75,6 @@ export function polarLight(ageSeconds: number): PrefabLocalLight {
   return { ...dwarfStarLight(ageSeconds), colour: OPALSTAFF_COLOUR };
 }
 
-/** What the scene injects into every star. */
-export interface StaffLightWorld {
-  tickingarea?: TileStateQuery;
-  getWatchWorldContent?: GetWatchWorldContent;
-}
-
 /**
  * stafflight.lua's fn() for `stafflight` and `staffcoldlight`. Like the source, a load runs the same constructor and
  * then the timer's OnLoad, and nothing here depends on the entity being awake: sleep only stops the sprite being drawn.
@@ -95,7 +88,7 @@ export class StaffLightInstance extends PrefabInstance {
   /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
   readonly animstate: AnimPlayback;
 
-  constructor(prefab: StaffLightId, world: StaffLightWorld) {
+  constructor(prefab: StaffLightId) {
     super(prefab, new SpriteState({ name: 'appear', billboard: true }));
     const settings = STAFF_LIGHTS[prefab];
     this.settings = settings;
@@ -144,7 +137,7 @@ export class StaffLightInstance extends PrefabInstance {
     if (settings.is_hot) {
       // The is_fx variant, which has no cooker, is not ported.
       addComponent(this, 'cooker', Cooker);
-      propagator = addComponent(this, 'propagator', Propagator, 'default', world.getWatchWorldContent);
+      propagator = addComponent(this, 'propagator', Propagator, 'default');
       propagator.heatoutput = 15;
       propagator.spreading.set(true);
     }
@@ -203,14 +196,12 @@ function onhaunt(inst: StaffLightInstance): boolean {
 }
 
 /** The Prefab table stafflight.lua returns for the two world stars. */
-export function staffLightPrefabs(
-  world: StaffLightWorld,
-): Readonly<Record<StaffLightId, PrefabEntityDefinition<StaffLightInstance>>> {
+export function staffLightPrefabs(): Readonly<Record<StaffLightId, PrefabEntityDefinition<StaffLightInstance>>> {
   const define = (prefabId: StaffLightId): PrefabEntityDefinition<StaffLightInstance> => {
     const { anim } = STAFF_LIGHTS[prefabId],
       archive = `${anim}.zip`;
     return {
-      fn: () => new StaffLightInstance(prefabId, world),
+      fn: () => new StaffLightInstance(prefabId),
       assets: { animationArchive: archive, buildArchives: [archive], bank: anim },
       // A staff casts it: its art loads with the staff, so its appear is drawn.
       loadsWithDependents: true,

@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { findActionEntity } from '../src/actionEntity';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -7,7 +8,7 @@ import * as CANNON from 'cannon-es';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal, getWatchWorldContent, type WorldContentEnvironment } from '../../signals/src';
+import { createMemo, createSignal, type WorldContentEnvironment } from '../../signals/src';
 import { prefabDisplay } from '../../display/src';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -141,11 +142,10 @@ function fixture() {
     cycle: createSignal('day'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const state = { ground: true };
   const world = {
     wind,
-    getWatchWorldContent: ((key, register) =>
-      getWatchWorldContent(key, register, sources)) as TumbleweedWorld['getWatchWorldContent'],
     random: () => 0.5,
     isOnValidGround: () => state.ground,
     constrainPosition: () => undefined,
@@ -187,7 +187,6 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
   const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), {
     ...world,
     wind: undefined,
-    getWatchWorldContent: undefined,
   });
   try {
     // SpawnPrefab is synchronous: the entity rolls and is pickable before its art arrives.

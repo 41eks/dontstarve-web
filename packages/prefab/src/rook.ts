@@ -51,7 +51,7 @@ export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
 export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
+  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
@@ -256,7 +256,6 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   const inst = new RookInstance(ROOK_ID, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -324,7 +323,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
 
   // Lua 216-219
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetWakeTest(() => clockwork_common.ShouldWake(inst));
   sleeper.SetSleepTest(() => clockwork_common.ShouldSleep(inst));
   sleeper.SetResistance(CONFIG.sleeper.resistance);

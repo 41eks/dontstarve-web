@@ -146,7 +146,6 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
 it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the mined removal deadline', async () => {
   const env = environment();
   const shrubWorld = {
-    getWatchWorldContent: env.sources.getWatchWorldContent,
     spawnGroundItem: env.spawnGroundItem,
   };
   const shrubs = marbleShrubWorld(env.scene, shrubWorld, { physics: env.physics, tickingarea: env.tickingarea });

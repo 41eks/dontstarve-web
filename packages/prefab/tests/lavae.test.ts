@@ -56,7 +56,6 @@ async function setup() {
   });
   prefabs.register(
     lavaePrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
       isWalkable: () => true,

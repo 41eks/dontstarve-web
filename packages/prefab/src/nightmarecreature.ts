@@ -2,7 +2,7 @@ import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { NightmareCreatureBrain } from '../../brains/src/nightmarecreaturebrain';
 import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
@@ -94,8 +94,6 @@ export const NIGHTMARECREATURE_ART = {
 /** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
   pathfinder?: LocoMotorPathfinder;
-  /** TheWorld.state.isnightmaredawn; standalone contexts without world content have no nightmare phase. */
-  getWatchWorldContent?: GetWatchWorldContent;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
   /** TheWorld.Map:IsPassableAtPoint, and the ground the brain's Wander stays on. */
@@ -404,9 +402,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));
 
-  followNightmarePhase(inst, world.getWatchWorldContent, (_inst, phase: WorldNightmarePhase) =>
-    OnNightmareDawn(inst, phase === 'dawn'),
-  );
+  followNightmarePhase(inst, (_inst, phase: WorldNightmarePhase) => OnNightmareDawn(inst, phase === 'dawn'));
 
   addComponent(inst, 'knownlocations', KnownLocations);
 

@@ -15,6 +15,7 @@ import {
 } from '../../packages/signals/src';
 import { GetTileKeyAtPoint, INVALID_TILE_KEY, TileTracker } from '../../packages/componets/src/tileManager';
 import { Vector3 } from 'three';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 function updateClock(state: ReturnType<typeof createWorldState>, elapsedSeconds: number, dt: number) {
   const cycle = getDstCycle(elapsedSeconds);
@@ -157,9 +158,9 @@ describe('session world temperature', () => {
   it('injects component wind and perish signals at init, preserves live queries and stops world tasks on disposal', () => {
     const state = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
     const cleanups: (() => void)[] = [];
-    const wind = state.getWatchWorldContent(WorldContentKey.Wind, stop => cleanups.push(stop));
-    const perish = state.getWatchWorldContent(WorldContentKey.PerishClock, stop => cleanups.push(stop));
-    const moon = state.getWatchWorldContent(WorldContentKey.Moon, stop => cleanups.push(stop));
+    const wind = TheWorld.state.watch(WorldContentKey.Wind, stop => cleanups.push(stop));
+    const perish = TheWorld.state.watch(WorldContentKey.PerishClock, stop => cleanups.push(stop));
+    const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => cleanups.push(stop));
     const windChanged = vi.fn(),
       perishChanged = vi.fn();
     onSignalChange(wind, windChanged);
@@ -207,7 +208,7 @@ describe('session world temperature', () => {
     const initialElapsedSeconds = 10 * 480 - 0.5;
     const state = createWorldState({ map: testMap(), elapsedSeconds: initialElapsedSeconds, systems: {} });
     const cleanups: (() => void)[] = [];
-    const localTemperature = state.getWatchWorldContent(WorldContentKey.Temperature, stop => cleanups.push(stop));
+    const localTemperature = TheWorld.state.watch(WorldContentKey.Temperature, stop => cleanups.push(stop));
     expect(localTemperature.value).toBe(state.temperature.value);
     expect(scheduler.now).toBe(initialElapsedSeconds);
     const observed = vi.fn();
@@ -339,8 +340,8 @@ describe('session world temperature', () => {
     });
     const stops: (() => void)[] = [];
     try {
-      const wetness = state.getWatchWorldContent(WorldContentKey.Wetness, stop => stops.push(stop));
-      const iswet = state.getWatchWorldContent(WorldContentKey.IsWet, stop => stops.push(stop));
+      const wetness = TheWorld.state.watch(WorldContentKey.Wetness, stop => stops.push(stop));
+      const iswet = TheWorld.state.watch(WorldContentKey.IsWet, stop => stops.push(stop));
       expect(wetness.value).toBe(16);
       expect(iswet.value).toBe(true);
       // weather.lua: it dries below MOISTURE_DRY_THRESHOLD and wetchanged clears worldstate iswet.

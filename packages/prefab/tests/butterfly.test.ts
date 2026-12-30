@@ -43,10 +43,8 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
       return current;
     },
   };
-  const { cycle, getWatchWorldContent, unbind } = bindTestWorld();
-  const world: ButterflyWorld = {
-    getWatchWorldContent,
-  };
+  const { cycle, unbind } = bindTestWorld();
+  const world: ButterflyWorld = {};
   // TheSim: the butterfly, its flowers and the player are the entities one manager finds.
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {});

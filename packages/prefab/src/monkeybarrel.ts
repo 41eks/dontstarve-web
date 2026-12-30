@@ -255,20 +255,18 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
   inst.ListenForEvent('monkeydanger', () => ondanger(inst));
   // TheWorld.net's warnquake, which the source listens to as an entity source.
   TheWorld.ListenForEvent('warnquake', () => ondanger(inst));
-  const acid = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  const acid = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.isacidraining = acid;
-  if (acid !== undefined) {
-    let previous = acid.value;
-    inst.onRemove(
-      createEffect(() => {
-        const raining = acid.get();
-        if (raining !== previous) {
-          previous = raining;
-          untrack(() => OnIsAcidRaining(inst));
-        }
-      }),
-    );
-  }
+  let previous = acid.value;
+  inst.onRemove(
+    createEffect(() => {
+      const raining = acid.get();
+      if (raining !== previous) {
+        previous = raining;
+        untrack(() => OnIsAcidRaining(inst));
+      }
+    }),
+  );
   inst.ListenForEvent('safetospawn', () => onsafetospawn(inst));
 
   addComponent(inst, 'inspectable', Inspectable);

@@ -351,7 +351,6 @@ export async function startScene(
       SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
     entitiesChanged: prefabs.entitiesChanged,
-    getWatchWorldContent: worldState.getWatchWorldContent,
   });
   const updateBeforePhysics = (dt: number) => registry.beforePhysics(dt);
   // Billboard displays turn to the world's camera rotation themselves.
@@ -526,7 +525,6 @@ export async function startScene(
     worldFx,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
-    getWatchWorldContent: worldState.getWatchWorldContent,
     moon: { SetMoonPhase: worldState.SetMoonPhase },
     getSaveState,
     disposalEvents,

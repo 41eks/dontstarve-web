@@ -1,15 +1,13 @@
 import type { Vector3 } from 'three';
 import { IsEntityDeadOrGhost } from '../../componets/src/componentutil';
-import { WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { WorldContentKey } from '@dontstarve-web/signals';
 import { prefabInstance, type PrefabInstance } from './prefabInstance';
+import { TheWorld } from './TheWorld';
 
 /** simutil.lua SpringGrowthMod: a growth task set in spring takes TUNING.SPRING_GROWTH_MODIFIER (.75) of its time. */
-export function SpringGrowthMod(
-  inst: Pick<PrefabInstance, 'onRemove'>,
-  watch: GetWatchWorldContent | undefined,
-): (seconds: number) => number {
-  const season = watch?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  return seconds => (season?.value.season === 'spring' ? seconds * 0.75 : seconds);
+export function SpringGrowthMod(inst: Pick<PrefabInstance, 'onRemove'>): (seconds: number) => number {
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
+  return seconds => (season.value.season === 'spring' ? seconds * 0.75 : seconds);
 }
 
 /** simutil.lua 143-153. The world currently has one player. */

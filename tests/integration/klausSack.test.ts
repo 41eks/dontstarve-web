@@ -78,7 +78,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    worldContent.getWatchWorldContent,
   );
   const state = { cycles };
   const loot = new KlausSackLoot();

@@ -15,7 +15,7 @@ afterEach(() => vi.restoreAllMocks());
 function setup() {
   const inst = prefabInstance(withEntity(new Group(), 'log'))!;
   const burn = addComponent(inst, 'burnable', Burnable);
-  const prop = addComponent(inst, 'propagator', Propagator, 'small', undefined, {
+  const prop = addComponent(inst, 'propagator', Propagator, 'small', {
     flashpoint: 10,
   });
   return { inst, burn, prop };

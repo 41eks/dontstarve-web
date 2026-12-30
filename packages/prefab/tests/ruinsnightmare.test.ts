@@ -63,7 +63,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       getPlayers: () => players,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,

@@ -13,6 +13,7 @@ import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
 import { BindMoleWorld, Mole, OnHomeDugUp, configureMoleEntity, type MoleWorld } from './mole';
+import { TheWorld } from './TheWorld';
 
 export const MOLEHILL_ID = 'molehill' as const;
 // tuning.lua: day_time = 10 * 30; MOLE_RESPAWN_TIME = day_time * 4.
@@ -74,7 +75,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
     // LAYER_BACKGROUND, sort order 3: the mound stays upright, above the turf and behind what stands on it.
     this.sprite.setLayer('background');
     this.sprite.setMeshOrder(-0.5);
-    this.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => this.onRemove(stop));
+    this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.onRemove(stop));
     this.BindWorld({ restoreItem: record => world.restoreItem(record) });
     const inventory = addComponent(this, 'inventory', Inventory, 50, world.dropItem);
     const spawner = addComponent(

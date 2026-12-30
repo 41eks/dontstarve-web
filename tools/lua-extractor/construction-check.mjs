@@ -149,7 +149,7 @@ const withoutTypeArguments = code => {
  * Whether `addComponent(<entity>, <component>, <classCode>, ...args)` type-checks in the port of the Lua `file`. The
  * entity named `entityName` is as a port declares it: the base (ItemEntity, PrefabInstance) whose `components` also
  * declare, as the classes `[{ name, className, module }]` that `components` gives, those the Lua adds. `todo` names the
- * scaffold's holes, `world` the world the entity is made in, `imports` the `[name, module]` pairs of the line.
+ * scaffold's holes, `imports` the `[name, module]` pairs of the line.
  */
 export function constructionTypeChecks({
   file,
@@ -161,7 +161,6 @@ export function constructionTypeChecks({
   args,
   imports,
   todo,
-  world,
 }) {
   const directory = portDirectory(file);
   const call = `addComponent(${[entityName, JSON.stringify(component), classCode, ...args].join(', ')});`;
@@ -184,7 +183,6 @@ export function constructionTypeChecks({
         ].join('\n')
       : `declare const ${entityName}: ${base};`,
     todo && `declare function ${todo}<T>(line: number): T;`,
-    world && `declare const ${world}: any;`,
     call,
   ].filter(Boolean);
   const text = lines.join('\n');

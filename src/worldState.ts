@@ -8,7 +8,6 @@ import {
   untrack,
   watchSignal,
   bindWorldContent,
-  getWatchWorldContent,
   clockstate,
   seasonstate,
   moonphasestate,
@@ -189,8 +188,6 @@ export function createWorldState(
     camerarotation,
     tickingarea,
     portalRez,
-    getWatchWorldContent: (key, registerCleanup, options) =>
-      getWatchWorldContent(key, registerCleanup, worldContent, options),
     SetMoonPhase(phase, waxing) {
       const length = MOON_PHASE_CYCLES.length;
       for (let i = waxing ? 1 : length / 2; i <= length; i++) {

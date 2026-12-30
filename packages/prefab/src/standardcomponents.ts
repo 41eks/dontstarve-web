@@ -33,13 +33,7 @@ import type { EntityPersistData } from './saveRecord';
 import type { SpawnGroundItem } from './groundPrefab';
 import type { ReadonlyVector3 } from './transform';
 import catalog from './groundItems.json' with { type: 'json' };
-import {
-  createRenderEffect,
-  getBoundWatchWorldContent,
-  untrack,
-  WorldContentKey,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import type { Pickable } from './components/pickable';
 import {
   LUNARHAIL_BUILDUP_DECAY_RATE,
@@ -397,18 +391,6 @@ export interface TaggedPhysicsEntity extends PhysicsEntity {
 /** The recorded values a prefab assigns after MakeXPropagator, which replace the preset's random ones. */
 export type PropagatorValues = Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
 
-/** The seasons a propagator follows: TheWorld's for the Make* helpers. */
-export interface PropagatorWorld {
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-}
-
-/** TheWorld's seasons, as the inst reaches them. */
-function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
-  return {
-    getWatchWorldContent: inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent(),
-  };
-}
-
 /**
  * inst:AddComponent("propagator") with a MakeXPropagator preset, in `world` (TheWorld by default). `fixed` is for a
  * prefab whose recorded values replace the preset's random ones (treeFire); `world` for one configured outside a world
@@ -418,9 +400,8 @@ export function addPropagator(
   inst: PrefabInstance,
   size: PropagatorSize | 'default',
   fixed?: PropagatorValues,
-  world: PropagatorWorld = propagatorWorld(inst),
 ): Propagator {
-  return addComponent(inst, 'propagator', Propagator, size, world.getWatchWorldContent, fixed);
+  return addComponent(inst, 'propagator', Propagator, size, fixed);
 }
 
 export function MakeSmallPropagator(inst: PrefabInstance): Propagator {
@@ -636,11 +617,7 @@ export function MakeLargeBurnableCharacter(
 
 /** standardcomponents.lua MakeNoGrowInWinter: pickable pauses while TheWorld.state.iswinter. */
 export function MakeNoGrowInWinter(inst: PrefabInstance & { components: { pickable: Pickable } }): void {
-  const watch = inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent();
-  const season = watch?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  if (!season) {
-    return;
-  }
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
   const toggle = (winter: boolean) => {
     if (winter) {
       inst.components.pickable.Pause();

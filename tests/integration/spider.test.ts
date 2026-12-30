@@ -123,7 +123,6 @@ async function setup() {
     area.query,
     undefined,
     map,
-    worldContent.getWatchWorldContent,
     { cameraHeading: createSignal(0), isWalkable: () => true },
     () => light.level,
   );

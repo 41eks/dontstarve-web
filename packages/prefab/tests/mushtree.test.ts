@@ -63,7 +63,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
     mushtreePrefabs({
       fire,
       tickingarea,
-      getWatchWorldContent: bound.getWatchWorldContent,
       sprites: new SpriteResources('/dst/data/anim'),
       dropLoot: items => drops.push(...items),
       spawnPrefab: (id, position) => prefabs.spawn(id, position),

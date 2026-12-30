@@ -1,6 +1,6 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
-import { peekWorldContent, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { peekWorldContent, WorldContentKey } from '@dontstarve-web/signals';
 import type { InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
 import type { Burnable } from '../../componets/src/burnable';
@@ -57,7 +57,6 @@ export interface CatcoonChild extends ChildSpawnerChild<CatcoonDenInstance> {
 }
 
 export interface CatcoonDenWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   spawnGroundItem: SpawnGroundItem;
   fire: import('./treeFire').FireFxHost;
   /** SpawnPrefab of the den's children; undefined while catcoon is not ported, as a missing prefab spawns nothing. */

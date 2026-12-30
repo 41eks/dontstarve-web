@@ -66,7 +66,7 @@ const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
 export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, which takes the ocean for passable when water is allowed. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
@@ -499,7 +499,6 @@ function fn(
   const inst = new BeeQueenInstance(BEEQUEEN_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -535,7 +534,7 @@ function fn(
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(BEEQUEEN_ID);
 
   // Lua 408-412
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeperResistance);
   sleeper.SetSleepTest(() => ShouldSleep(inst));
   sleeper.SetWakeTest(() => ShouldWake(inst));

@@ -27,7 +27,6 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
     camera: new PerspectiveCamera(),
     ground: new Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: sources.getWatchWorldContent,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   let builder: Builder | undefined;
@@ -50,7 +49,6 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
     expect(book.components.prototyper!.on).toBe(false);
     builder = new Builder(registerActionEntity(prefabInstance(player)!), {
       entitiesChanged: placement.prefabs.entitiesChanged,
-      getWatchWorldContent: sources.getWatchWorldContent,
     });
     expect(book.components.prototyper!.on).toBe(true);
     expect(table.components.prototyper!.on).toBe(false);

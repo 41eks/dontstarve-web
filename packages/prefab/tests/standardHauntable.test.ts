@@ -74,7 +74,7 @@ it('launches both item variants, applies the source cooldown, and reports succes
 it('wakes the sleeper before rolling for panic and keeps the combo panic on its own timer', () => {
   const world = bindTestWorld();
   const inst = entityOf(new Group(), 'rabbit');
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper);
   sleeper.SetWakeTest(() => false);
   const ghost = { hasTag: () => true, PushEvent: vi.fn() };
   vi.spyOn(Math, 'random').mockReturnValue(0.5);

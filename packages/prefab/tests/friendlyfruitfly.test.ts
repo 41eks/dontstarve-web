@@ -54,7 +54,6 @@ async function setup() {
   });
   prefabs.register(
     friendlyFruitFlyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
       isPassableAtPoint: () => true,

@@ -135,7 +135,6 @@ function createItemWorld(
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
     fire: prefabFire,
-    getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: point => dstLighting.sampleLightLevel(point),
     map: {
       // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, a platform, and the ocean when allowed.
@@ -163,14 +162,13 @@ function createItemWorld(
     fx: worldFx,
     ...companions,
     butterflyWorld: {
-      getWatchWorldContent: worldState.getWatchWorldContent,
       constrainPosition: position => {
         const edge = mapHalfSize - 0.5;
         position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
         position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
       },
     },
-    firefliesWorld: { getWatchWorldContent: worldState.getWatchWorldContent, tickingarea: worldState.tickingarea },
+    firefliesWorld: { tickingarea: worldState.tickingarea },
     dropLoot: groundItems.flingLoot,
     spawnGroundItem: groundItems.spawnGroundItem,
   };
@@ -179,7 +177,7 @@ function createItemWorld(
 /** AllPlayers and SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
 export function createBernieWorld(
   target: ScenePrefabTarget,
-  { groundItems, playerInstance }: ScenePrefabInputs<'worldState' | 'groundItems' | 'playerInstance'>,
+  { groundItems, playerInstance }: ScenePrefabInputs<'groundItems' | 'playerInstance'>,
 ): BernieWorld {
   const { prefabs } = target;
   return {

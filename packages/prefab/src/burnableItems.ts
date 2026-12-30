@@ -1,12 +1,6 @@
 import { GetFireHeat, FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import {
-  createRenderEffect,
-  createSignal,
-  readonlySignal,
-  getBoundWatchWorldContent,
-  untrack,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, createSignal, readonlySignal, untrack } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { FireInstance } from './fireInstance';
 import { TheSim } from './TheSim';
@@ -166,8 +160,6 @@ export class BurnableItemController {
             entity,
             propagatorSize,
             flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
-            // bind() gives it the world content once the item is in a world.
-            {},
           );
     this.burnable.SetOnBurntFn(() => {
       const world = this.world;
@@ -183,7 +175,6 @@ export class BurnableItemController {
   }
   bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>): void {
     this.world = world;
-    this.propagator?.setWorldContent(getBoundWatchWorldContent());
   }
   dispose(): void {
     if (this.removed) {

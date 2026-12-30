@@ -70,7 +70,6 @@ async function setup() {
   });
   prefabs.register(
     dragonflyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
       isWalkable: () => true,

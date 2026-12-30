@@ -16,7 +16,6 @@ export {
   getWatchWorldContent,
   getBoundWatchWorldContent,
   peekWorldContent,
-  isWorldContentBound,
   GetTileStateAtPoint,
   createIdleWeatherSources,
 } from './worldContent';

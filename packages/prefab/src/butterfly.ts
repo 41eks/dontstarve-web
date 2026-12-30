@@ -2,12 +2,7 @@ import { GetTime } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
-import {
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type WorldContentSignal,
-  type WorldPhase,
-} from '@dontstarve-web/signals';
+import { WorldContentKey, type WorldContentSignal, type WorldPhase } from '@dontstarve-web/signals';
 import type { GroundItemDefinition, ItemPrefabWorld } from './groundPrefab';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
@@ -39,6 +34,7 @@ import { animationLengths } from './animationTimings';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
+import { TheWorld } from './TheWorld';
 
 export const BUTTERFLY_ID = 'butterfly';
 export const MOONBUTTERFLY_ID = 'moonbutterfly';
@@ -135,7 +131,6 @@ export function configureMoonButterflyEntity(entity: ItemEntity): void {
 
 /** TheWorld as the butterflies read it besides TheSim: the day cycle and the world's edge. */
 export interface ButterflyWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** Flying creatures ignore obstacles, but cannot leave the world. */
   constrainPosition?(position: THREE.Vector3): void;
 }
@@ -261,7 +256,7 @@ export function MakeButterflyCreature(
   const { definition } = inst;
   inst.animation = services.animation ?? inst.sprite;
   inst.butterflyWorld = butterflyWorld;
-  inst.cycle = butterflyWorld.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   if (services.random) {
     inst.randomSource = services.random;
   }

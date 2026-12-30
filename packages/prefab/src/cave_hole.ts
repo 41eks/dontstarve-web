@@ -1,7 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, ReadonlySignal } from '@dontstarve-web/signals';
+import type { ReadonlySignal } from '@dontstarve-web/signals';
 import { SetEightFaced } from './eightFaced';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { ObjectSpawner } from '../../componets/src/objectspawner';
@@ -25,7 +25,6 @@ const HOLE_MESH_ORDER = -0.4 + (2 - 3) * 0.01;
 const ASSETS = { animationArchive: 'cave_hole.zip', buildArchives: ['cave_hole.zip'], bank: 'cave_hole' };
 
 export interface CaveHoleWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
   spawnGroundItem?: SpawnGroundItem;
@@ -102,7 +101,7 @@ export class CaveHoleInstance extends PrefabInstance {
         ),
     );
     objectspawner.onnewobjectfn = SetObjectInHole;
-    const playerprox = addComponent(this, 'playerprox', PlayerProx, world.getWatchWorldContent);
+    const playerprox = addComponent(this, 'playerprox', PlayerProx);
     playerprox.SetDist(OUTER_RADIUS * WORLD_SCALE, OUTER_RADIUS * WORLD_SCALE);
 
     this.OnSave = (_inst, data) => {

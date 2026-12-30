@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -35,11 +34,6 @@ const WORMHOLETYPE_WORM = 0;
 
 /** teleporter_worm's clips, from the source anim.bin; the skins swap only the build. */
 const ANIMATION_LENGTHS = animationLengths('teleporter_worm.zip');
-
-export interface WormholeWorld {
-  /** The player positions playerprox follows. */
-  getWatchWorldContent?: GetWatchWorldContent;
-}
 
 /**
  * wormhole.lua fn and its SGwormhole. The trader (giving it an item to swallow), its inventory, roseinspectable, the
@@ -156,9 +150,7 @@ function fn(): WormholeInstance {
 }
 
 /** The Prefab wormhole.lua returns, with its PREFAB_SKINS. */
-export function wormholePrefabs(
-  world: WormholeWorld,
-): Readonly<Record<typeof WORMHOLE_ID, PrefabEntityDefinition<WormholeInstance>>> {
+export function wormholePrefabs(): Readonly<Record<typeof WORMHOLE_ID, PrefabEntityDefinition<WormholeInstance>>> {
   return {
     [WORMHOLE_ID]: {
       fn: () => fn(),
@@ -171,7 +163,7 @@ export function wormholePrefabs(
       minimapIcon: 'wormhole.png',
       onSpawned: inst => {
         // playerprox reads the position once, so it starts where the entity has spawned.
-        const playerprox = addComponent(inst, 'playerprox', PlayerProx, world.getWatchWorldContent);
+        const playerprox = addComponent(inst, 'playerprox', PlayerProx);
         playerprox.SetDist(WORMHOLE_ENTER_DISTANCE, WORMHOLE_EXIT_DISTANCE);
         playerprox.SetOnPlayerNear(() => onnear(inst));
         playerprox.SetOnPlayerFar(() => onfar(inst));

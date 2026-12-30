@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -41,10 +40,6 @@ export interface MastMalbatrossSaveState {
   burnt?: true;
   rotation?: number;
   is_sail_raised?: boolean;
-}
-
-export interface MastMalbatrossWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
 }
 
 /** mast.lua malbatrossfn. */
@@ -117,7 +112,7 @@ function onload(inst: MastMalbatrossInstance, data: EntityPersistData): void {
  * on_hammered / on_hit, upgradeable's OnUpgrade with the lamp and lightning rod, and the mast component's rudder and
  * sail furling.
  */
-function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
+function fn(): MastMalbatrossInstance {
   // SetBank("mast_malbatross"), SetBuild("boat_mast_malbatross_build"), PlayAnimation("closed") without looping.
   const inst = new MastMalbatrossInstance(
     MAST_MALBATROSS_ID,
@@ -137,7 +132,7 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
   burnable.SetBurnTime(LARGE_BURN_TIME);
   burnable.ignorefuel = true;
   // MakeLargePropagator(inst), without SetOnFlashPoint.
-  addComponent(inst, 'propagator', Propagator, 'large', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'large');
 
   addComponent(inst, 'hauntable', Hauntable);
   addComponent(inst, 'inspectable', Inspectable);
@@ -167,12 +162,12 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
 }
 
 /** The mast_malbatross Prefab mast.lua returns, with its PREFAB_SKINS; mast, mast_yotd, the items and placers are not ported. */
-export function mastMalbatrossPrefabs(
-  world: MastMalbatrossWorld,
-): Readonly<Record<typeof MAST_MALBATROSS_ID, PrefabEntityDefinition<MastMalbatrossInstance>>> {
+export function mastMalbatrossPrefabs(): Readonly<
+  Record<typeof MAST_MALBATROSS_ID, PrefabEntityDefinition<MastMalbatrossInstance>>
+> {
   return {
     [MAST_MALBATROSS_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: MAST_MALBATROSS_ANIMATION_ARCHIVES[0],
         extraAnimationArchives: MAST_MALBATROSS_ANIMATION_ARCHIVES.slice(1),

@@ -26,12 +26,11 @@ afterEach(() => {
 });
 
 function bookWorld(root: THREE.Scene, weather: Weather): BookWorld {
-  const { moon, getWatchWorldContent, unbind } = bindTestWorld();
+  const { moon, unbind } = bindTestWorld();
   cleanups.push(unbind);
   return {
     root,
     weather,
-    getWatchWorldContent,
     farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: phase => moon.set({ ...moon.value, phase }) },
     spawnPrefab: vi.fn(),
@@ -183,7 +182,6 @@ it('reads book_moon: forces a full moon through the world clock, refuses when al
   const world = {
     root: new THREE.Scene(),
     weather: newWeather(),
-    getWatchWorldContent: state.getWatchWorldContent,
     farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: state.SetMoonPhase },
     spawnPrefab: vi.fn(),
@@ -204,19 +202,17 @@ it('reads book_moon: forces a full moon through the world clock, refuses when al
     updater.flush();
     expect(state.moonPhase.value).toBe('threequarter');
     expect(state.moonPhaseCycle()).toBe(12);
-    // Reload keeps the shifted cycle.
-    const restored = createWorldState({
-      map: testMap(),
-      elapsedSeconds: 480 * 4 + 11,
-      systems: { moon: { mooomphasecycle: state.moonPhaseCycle() } },
-    });
-    expect(restored.moonPhase.value).toBe('threequarter');
-    restored.dispose();
+    const moon = { mooomphasecycle: state.moonPhaseCycle() };
 
     state.SetMoonPhase('full');
     expect(reader.Read(book)).toEqual([false, 'ALREADYFULLMOON']);
     expect(book.components.finiteuses.uses.value).toBe(2);
     expect(doDelta).toHaveBeenCalledTimes(1);
+
+    // Reload keeps the shifted cycle.
+    const restored = createWorldState({ map: testMap(), elapsedSeconds: 480 * 4 + 11, systems: { moon } });
+    expect(restored.moonPhase.value).toBe('threequarter');
+    restored.dispose();
   } finally {
     state.dispose();
   }

@@ -393,7 +393,6 @@ function fn(
   const inst = new BeeGuardInstance(BEEGUARD_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
@@ -425,7 +424,7 @@ function fn(
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
   lootdropper.AddChanceLoot(...CONFIG.chanceLoot);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeperResistance);
   sleeper.SetSleepTest(() => ShouldSleep(inst));
   sleeper.SetWakeTest(() => ShouldWake(inst));

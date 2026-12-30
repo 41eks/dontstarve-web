@@ -694,7 +694,7 @@ passed as one, as in `onequip(inst, owner: PrefabInstance)`.
 
 - `animover`, `animqueueover` and the `...dirty` events of net variables have no TS pusher of the same name. They keep the
   whole hole, and the `// API map:` line says what to write ([event-ports.mjs](event-ports.mjs)).
-- A source that is `TheWorld` keeps the whole hole: its events go through `worldEvents`.
+- A source that is `TheWorld` keeps the whole hole: its events go through `TheWorld.ListenForEvent`.
 - The `// API map:` line ends with "No TS code pushes it yet." when no source under `packages` or `src` does. The listener
   compiles but waits for the port of the code that pushes the event.
 - An entity of more than one prefab type registers as `(inst as PrefabInstance)`, since TS cannot call the overload on a union.
@@ -744,14 +744,13 @@ with the imports of both.
 - Game time is not a service: the global `scheduler` and `GetTime()` of `packages/signals` are what Lua's globals are,
   and no constructor takes them. Nor are component updates: a component calls `inst.StartUpdatingComponent(self)`, and
   the global tables of `packages/prefab/src/update.ts` visit it.
-- A world service (`getWatchWorldContent`) is `world.<service>` in a function that makes an entity and
-  returns it, also for a parameter that its class leaves optional. Such a function takes `world: PrefabWorld` before its
-  Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in the ports, and
-  `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab` in these
-  functions uses `world` too. `PrefabWorld` requires the services that the code uses, so a world without them is a type
-  error. In any other function the service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity
-  that such a function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a
-  Lua name `world`, or that the Lua stores in a field, takes no `world` and keeps the hole.
+- World state is not a service either: a component reads `TheWorld.state` itself, and no constructor takes a getter for it.
+- A function that makes an entity and returns it takes `world: PrefabWorld` before its Lua parameters when its code or a
+  function that it calls reads it, as for `SpawnPrefab`, and `common(false)` is then `common(world, false)`. The scaffold
+  declares `PrefabWorld`, which requires the services that the code uses, so a world without them is a type error. In any
+  other function a service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity that such a
+  function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a Lua name
+  `world`, or that the Lua stores in a field, takes no `world` and keeps the hole.
 - `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
   `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
 - `Equippable` starts with `'hand'`, as the Lua constructor does; `equipslot = 'body';` follows where the Lua sets it.

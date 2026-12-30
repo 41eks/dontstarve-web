@@ -5,7 +5,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
 } from '@dontstarve-web/signals';
@@ -58,10 +57,10 @@ import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -396,7 +395,6 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   );
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
@@ -430,8 +428,8 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   addComponent(inst, 'spawnfader', SpawnFader);
   inst.removeTag('_named');
   inst.ListenForEvent('ontalk', () => ontalk(inst));
-  const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.acidRain = world.getWatchWorldContent(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(world, cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
@@ -483,11 +481,11 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   trader.SetOnRefuse(() => OnRefuseItem(inst));
   trader.deleteitemonaccept = false;
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_, observer) => CalcSanityAura(inst, observer);
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE);
   sleeper.watchlight = true;
   MakeMediumFreezableCharacter(inst, 'pig_torso');
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
-  const acid = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
   acid.SetFXLevel(CONFIG.acidLevel);
   acid.SetMultipliers(CONFIG.acidMultipliers);
   acid.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));

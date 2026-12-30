@@ -1,5 +1,4 @@
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { World } from 'cannon-es';
 import { Burnable, type BurnableOnBurntFn } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -54,7 +53,6 @@ interface LivingTreeWorld {
   readonly fire: FireFxHost;
   readonly physics?: World;
   readonly TheCamera: TheCamera;
-  readonly getWatchWorldContent?: GetWatchWorldContent;
   readonly spawnGroundItem: SpawnGroundItem;
   readonly supportsOfflineSkins: boolean;
   isOcean?(position: ReadonlyVector3): boolean;
@@ -159,7 +157,7 @@ function makePropagator(
   inst: LivingTreeInstance,
   preset: typeof CONFIG.tree.propagator | typeof CONFIG.stump.propagator,
 ): void {
-  addComponent(inst, 'propagator', Propagator, preset, inst.world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, preset);
 }
 
 const makestump: MakeStump = (inst, instant) => {

@@ -5,12 +5,12 @@ import { InventoryStore, type ItemEntity, type ItemRuntimeComponent } from '@don
 import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import {
   createEffect,
-  getBoundWatchWorldContent,
   WorldContentKey,
   type WorldContentSignal,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
 import catalog from './groundItems.json' with { type: 'json' };
+import { TheWorld } from './TheWorld';
 
 export const NIGHTMARE_TIMEPIECE_ID = 'nightmare_timepiece';
 const IMAGES = catalog.items.nightmare_timepiece.inventoryImageVariants;
@@ -68,13 +68,9 @@ class NightmareTimepiece implements ItemRuntimeComponent {
 
   private bindWorld(): void {
     this.stopWorld.splice(0).forEach(stop => stop());
-    this.phase = getBoundWatchWorldContent()?.(WorldContentKey.NightmarePhase, stop => this.stopWorld.push(stop));
-    const phase = this.phase;
-    if (phase) {
-      this.stopWorld.push(createEffect(() => this.OnNightmarePhaseChanged(phase.get())));
-    } else {
-      this.OnNightmarePhaseChanged('none');
-    }
+    const phase = TheWorld.state.watch(WorldContentKey.NightmarePhase, stop => this.stopWorld.push(stop));
+    this.phase = phase;
+    this.stopWorld.push(createEffect(() => this.OnNightmarePhaseChanged(phase.get())));
   }
 
   private stateOf(phase: WorldNightmarePhase) {
