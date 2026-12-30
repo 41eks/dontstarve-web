@@ -108,6 +108,48 @@ function observation(scenario, entry, declaration) {
   };
 }
 
+/** What the solver asks of the other files of the DST scripts under `sourceRoot`; nothing without it. */
+function otherFiles(sourceRoot, componentDepth) {
+  return sourceRoot
+    ? {
+        globalResult: name => globalResult(sourceRoot, name, slotType),
+        componentResult: (component, method, position) =>
+          componentResult(sourceRoot, component, method, position, { depth: componentDepth, slotType }),
+        // The constants are known once loadLuaConstants has run the scripts.
+        constantType: path => luaSignatures(sourceRoot)?.constant(path)?.type,
+      }
+    : {};
+}
+
+/**
+ * The type text of one slot by the code alone, as the table of mergeTables gives it, solved with only what it depends on:
+ * a parameter without the results of its function, a result without the parameters it does not read. `slot` is
+ * { kind: 'param' | 'local' | 'result', id, key } with the index of a parameter or result, or the key of a local.
+ * Undefined for a result the function does not have.
+ */
+export function slotType(declarations, slot, { sourceRoot, componentDepth = COMPONENT_DEPTH } = {}) {
+  const { kind, id, key } = slot;
+  const fn = declarations.find(declaration => declaration.id === id);
+  const declared =
+    kind === 'param'
+      ? declaredParameter(fn, key)
+      : kind === 'local'
+        ? fn.locals.find(local => local.key === key)?.declaredType
+        : fn.declaredReturns?.[key];
+  if (declared) {
+    return declared;
+  }
+  const code = solveFlow(declarations, new Map(), { ...otherFiles(sourceRoot, componentDepth), only: slot }).get(id);
+  if (kind === 'result') {
+    return code?.returns[key] && summary(withStatic(undefined, code.returns[key])).type;
+  }
+  const [given, usage] =
+    kind === 'param'
+      ? [code?.params[key], code?.usage.params[key]]
+      : [code?.locals.get(key), code?.usage.locals.get(key)];
+  return summary(withStatic(undefined, given), undefined, 0, usage).type;
+}
+
 /** Merge observations into declarations. A missing slot has no evidence, unlike an observed Lua nil. */
 /**
  * `sourceRoot`, the DST scripts, types calls of the globals other files define (globals.mjs) and of the components'
@@ -144,16 +186,7 @@ export function mergeTables(declarations, tables, { sourceRoot, solver, componen
       }
     }
   }
-  const flow = solveFlow(declarations, merged, {
-    globalResult: sourceRoot && (name => globalResult(sourceRoot, name, mergeTables)),
-    componentResult:
-      sourceRoot &&
-      ((component, method, position) =>
-        componentResult(sourceRoot, component, method, position, { depth: componentDepth, merge: mergeTables })),
-    // The constants are known once loadLuaConstants has run the scripts.
-    constantType: sourceRoot && (path => luaSignatures(sourceRoot)?.constant(path)?.type),
-    ...solver,
-  });
+  const flow = solveFlow(declarations, merged, { ...otherFiles(sourceRoot, componentDepth), ...solver });
   return [...merged.values()].map(entry => {
     const { params, locals, selfType: _selfType, declaredReturns = [], flow: _flow, ...fn } = entry.declaration;
     const code = flow.get(fn.id) ?? { params: [], locals: new Map(), returns: [] };
