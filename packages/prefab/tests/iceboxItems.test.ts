@@ -29,7 +29,16 @@ it('stores the foods and icebox_valid items containers.lua accepts, and refuses 
     return moved;
   };
   // A meat, a mushroom, the seeds, an item without ground art, a hat, and a tool with inventoryitemtemperature.
-  for (const id of ['monstermeat', 'blue_cap', 'seeds', 'froglegs', 'icehat', 'fumaroleaxe', 'spoiled_fish']) {
+  for (const id of [
+    'monstermeat',
+    'blue_cap',
+    'seeds',
+    'froglegs',
+    'icehat',
+    'bat_bosscorpsehat',
+    'fumaroleaxe',
+    'spoiled_fish',
+  ]) {
     expect(stored(id), id).toBe(true);
   }
   // Edible without perishing; neither; perishing and not edible.
