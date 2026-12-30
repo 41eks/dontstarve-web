@@ -195,6 +195,18 @@
                     }
                   }
                 },
+                "9": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_8",
+                  "prefab": "froglegs",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    },
+                    "perishable": {
+                      "time": 2695.7328306222
+                    }
+                  }
+                },
                 "10": {
                   "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_9",
                   "prefab": "berries_juicy",

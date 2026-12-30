@@ -142,6 +142,18 @@
               "stack": 2
             }
           }
+        },
+        "15": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_14",
+          "prefab": "froglegs",
+          "components": {
+            "stackable": {
+              "stack": 32
+            },
+            "perishable": {
+              "time": 1564.8797742529
+            }
+          }
         }
       },
       "equip": {

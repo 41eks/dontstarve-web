@@ -25,20 +25,21 @@ export const STACK_SIZES: Readonly<Record<string, number>> = Object.freeze(
       `acorn acorn_cooked ash asparagus asparagus_cooked asparagus_seeds asparagussoup baconeggs bananajuice
        bananapop bandage bandage_butterflywings barnaclepita barnaclestuffedfishhead barnaclesushi
        barnaclinguine beardhair beefalofeed beefalotreat beefalowool beeswax berries berries_cooked
-       berries_juicy berries_juicy_cooked bird_egg blackflag blue_cap blue_cap_cooked bluegem bonestew bunnystew
-       butter butterflymuffin butterflywings cactus_flower cactus_meat cactus_meat_cooked californiaroll
-       carnival_gametoken carnivalfood_corntea carrot carrot_cooked carrot_seeds cave_banana cave_banana_cooked
-       ceviche charcoal compostwrap cookedsmallmeat coolant corn corn_cooked corn_seeds cutgrass cutlichen
-       cutreeds dragonfruit dragonfruit_cooked dragonfruit_seeds dragonpie dreadstone durian_cooked durian_seeds
-       eggplant_cooked eggplant_seeds feather_canary feather_crow feather_robin feather_robin_winter fig
-       fig_cooked figatoni figkabab firecrackers fireflies firenettles_dried fishsticks fishtacos flint
-       flowersalad foliage foliage_dried forgetmelots forgetmelots_dried fossil_piece frogglebunwich froglegs
-       frognewton frozenbananadaiquiri fruitmedley furtuft garlic garlic_cooked garlic_seeds gears ghostflower
-       goatmilk green_cap green_cap_cooked greengem guacamole gunpowder healingsalve healingsalve_acid
-       healingsalve_fumarole hermithouse_ornament honey honeyham honeynuggets horrorfuel hotchili houndstooth
-       ice icecream jammypreserves jellybean justeggs kabobs kelp kelp_cooked kelp_dried koalefig_trunk leafloaf
-       leafymeatburger leafymeatsouffle lifeinjector lightbulb lobsterbisque lobsterdinner mandrake mandrakesoup
-       manrabbit_tail marble marblebean mashedpotatoes meatballs meatysalad milkywhites monsterlasagna moon_cap
+       berries_juicy berries_juicy_cooked bird_egg bird_egg_cooked blackflag blue_cap blue_cap_cooked bluegem
+       bonestew bunnystew butter butterflymuffin butterflywings cactus_flower cactus_meat cactus_meat_cooked
+       californiaroll carnival_gametoken carnivalfood_corntea carrot carrot_cooked carrot_seeds cave_banana
+       cave_banana_cooked ceviche charcoal compostwrap cookedsmallmeat coolant corn corn_cooked corn_seeds
+       cutgrass cutlichen cutreeds dragonfruit dragonfruit_cooked dragonfruit_seeds dragonpie dreadstone
+       durian_cooked durian_seeds eggplant_cooked eggplant_seeds feather_canary feather_crow feather_robin
+       feather_robin_winter fig fig_cooked figatoni figkabab firecrackers fireflies firenettles_dried
+       fishsticks fishtacos flint flowersalad foliage foliage_dried forgetmelots forgetmelots_dried
+       fossil_piece frogglebunwich froglegs froglegs_cooked frognewton frozenbananadaiquiri fruitmedley furtuft
+       garlic garlic_cooked garlic_seeds gears ghostflower goatmilk green_cap green_cap_cooked greengem
+       guacamole gunpowder healingsalve healingsalve_acid healingsalve_fumarole hermithouse_ornament honey
+       honeyham honeynuggets horrorfuel hotchili houndstooth ice icecream jammypreserves jellybean justeggs
+       kabobs kelp kelp_cooked kelp_dried koalefig_trunk leafloaf leafymeatburger leafymeatsouffle lifeinjector
+       lightbulb lobsterbisque lobsterdinner mandrake mandrakesoup manrabbit_tail marble marblebean
+       mashedpotatoes meatballs meatysalad milkywhites monsterlasagna moon_cap moon_cap_cooked
        moon_tree_blossom moon_tree_blossom_dried moonbutterflywings moonglass moonglass_charged moonrocknugget
        mosquitomermsalve nightmarefuel nitre oceanfishingbobber_ball oceanfishingbobber_canary
        oceanfishingbobber_crow oceanfishingbobber_goose oceanfishingbobber_malbatross oceanfishingbobber_oval
@@ -51,21 +52,21 @@ export const STACK_SIZES: Readonly<Record<string, number>> = Object.freeze(
        pomegranate_cooked pomegranate_seeds potato potato_cooked potato_seeds potatotornado powcake
        pumpkin_cooked pumpkin_seeds pumpkincookie purebrilliance purplegem ratatouille red_cap red_cap_cooked
        redgem refined_dust rock_avocado_fruit rock_avocado_fruit_ripe rock_avocado_fruit_ripe_cooked
-       rock_avocado_fruit_sprout rocks rottenegg royal_jelly salsa saltrock scandata scrapbook_page seafoodgumbo
-       seeds seeds_cooked sewing_tape shroombait shroomcake silk slurper_pelt slurtle_shellpieces slurtleslime
-       smallmeat smallmeat_dried spice_chili spice_garlic spice_salt spice_sugar spoiled_fish spoiled_fish_small
-       spoiled_food steelwool stinger stuffedeggplant succulent_picked succulent_picked_dried surfnturf sweettea
-       taffy talleggs tentaclespots thulecite_pieces tillweed tillweed_dried tillweedsalve tomato tomato_cooked
-       tomato_seeds trailmix trinket_1 trinket_10 trinket_11 trinket_12 trinket_13 trinket_14 trinket_15
-       trinket_16 trinket_17 trinket_18 trinket_19 trinket_2 trinket_20 trinket_21 trinket_22 trinket_23
-       trinket_24 trinket_25 trinket_26 trinket_27 trinket_28 trinket_29 trinket_3 trinket_30 trinket_31
-       trinket_32 trinket_33 trinket_34 trinket_35 trinket_36 trinket_37 trinket_38 trinket_39 trinket_4
-       trinket_40 trinket_41 trinket_42 trinket_43 trinket_44 trinket_45 trinket_46 trinket_5 trinket_6
-       trinket_7 trinket_8 trinket_9 turkeydinner twigs unagi veggieomlet vegstinger waffles wagpunk_bits
-       watermelon_cooked watermelon_seeds watermelonicle waxpaper wetgoop winter_ornament_boss_hermithouse
-       winter_ornament_boss_pearl wintersfeastfuel woby_treat wortox_soul yellowgem yotb_pattern_fragment_1
-       yotb_pattern_fragment_2 yotb_pattern_fragment_3 yotp_food1 yotp_food2 yotp_food3 yotr_food1 yotr_food2
-       yotr_food3 yotr_food4 yotr_token`,
+       rock_avocado_fruit_sprout rocks rottenegg royal_jelly salsa saltrock scandata scrapbook_page
+       seafoodgumbo seeds seeds_cooked sewing_tape shroombait shroomcake silk slurper_pelt slurtle_shellpieces
+       slurtleslime smallmeat smallmeat_dried spice_chili spice_garlic spice_salt spice_sugar spoiled_fish
+       spoiled_fish_small spoiled_food steelwool stinger stuffedeggplant succulent_picked
+       succulent_picked_dried surfnturf sweettea taffy talleggs tentaclespots thulecite_pieces tillweed
+       tillweed_dried tillweedsalve tomato tomato_cooked tomato_seeds trailmix trinket_1 trinket_10 trinket_11
+       trinket_12 trinket_13 trinket_14 trinket_15 trinket_16 trinket_17 trinket_18 trinket_19 trinket_2
+       trinket_20 trinket_21 trinket_22 trinket_23 trinket_24 trinket_25 trinket_26 trinket_27 trinket_28
+       trinket_29 trinket_3 trinket_30 trinket_31 trinket_32 trinket_33 trinket_34 trinket_35 trinket_36
+       trinket_37 trinket_38 trinket_39 trinket_4 trinket_40 trinket_41 trinket_42 trinket_43 trinket_44
+       trinket_45 trinket_46 trinket_5 trinket_6 trinket_7 trinket_8 trinket_9 turkeydinner twigs unagi
+       veggieomlet vegstinger waffles wagpunk_bits watermelon_cooked watermelon_seeds watermelonicle waxpaper
+       wetgoop winter_ornament_boss_hermithouse winter_ornament_boss_pearl wintersfeastfuel woby_treat
+       wortox_soul yellowgem yotb_pattern_fragment_1 yotb_pattern_fragment_2 yotb_pattern_fragment_3 yotp_food1
+       yotp_food2 yotp_food3 yotr_food1 yotr_food2 yotr_food3 yotr_food4 yotr_token`,
     ),
     ...sized(
       STACK_SIZE_LARGEITEM,

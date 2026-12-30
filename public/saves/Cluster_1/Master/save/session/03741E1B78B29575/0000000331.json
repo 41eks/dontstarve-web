@@ -837488,6 +837488,18 @@
                     }
                   }
                 },
+                "4": {
+                  "id": "dst_03741E1B78B29575_saltbox_id_115666_3",
+                  "prefab": "froglegs",
+                  "components": {
+                    "stackable": {
+                      "stack": 31
+                    },
+                    "perishable": {
+                      "time": 1260.410457128
+                    }
+                  }
+                },
                 "5": {
                   "id": "dst_03741E1B78B29575_saltbox_id_115666_4",
                   "prefab": "spoiled_food",
@@ -872929,6 +872941,20 @@
           },
           "components": {},
           "skinname": "footballhat_combathelm2"
+        }
+      ],
+      "froglegs": [
+        {
+          "id": "dst_03741E1B78B29575_froglegs_id_172877",
+          "transform": {
+            "position": [
+              -1328.427,
+              0.0,
+              -110.844
+            ],
+            "rotationY": 0
+          },
+          "components": {}
         }
       ],
       "gears": [

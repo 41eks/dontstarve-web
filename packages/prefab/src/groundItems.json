@@ -4946,6 +4946,25 @@
         ]
       }
     },
+    "bird_egg_cooked": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/egg.lua",
+      "name": "熟鸟蛋",
+      "icon": "bird_egg_cooked.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "bird_eggs.zip",
+      "buildArchives": [
+        "bird_eggs.zip"
+      ],
+      "bank": "birdegg",
+      "animation": "cooked",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "med",
+        "scale": 0.65
+      }
+    },
     "rottenegg": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/egg.lua",
       "name": "腐烂鸟蛋",
@@ -4970,6 +4989,137 @@
       "floater": {
         "size": "small",
         "verticalOffset": 0.25
+      }
+    },
+    "froglegs": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/froglegs.lua",
+      "name": "蛙腿",
+      "icon": "froglegs.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "frog_legs.zip",
+      "buildArchives": [
+        "frog_legs.zip"
+      ],
+      "bank": "frog_legs",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "froglegs_cooked": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/froglegs.lua",
+      "name": "熟蛙腿",
+      "icon": "froglegs_cooked.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "frog_legs.zip",
+      "buildArchives": [
+        "frog_legs.zip"
+      ],
+      "bank": "frog_legs",
+      "animation": "cooked",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "trunk_summer": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/trunk.lua",
+      "name": "象鼻",
+      "icon": "trunk_summer.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "koalephant_trunk.zip",
+      "buildArchives": [
+        "koalephant_trunk.zip"
+      ],
+      "bank": "trunk",
+      "animation": "idle_summer",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "trunk_winter": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/trunk.lua",
+      "name": "冬象鼻",
+      "icon": "trunk_winter.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "koalephant_trunk.zip",
+      "buildArchives": [
+        "koalephant_trunk.zip"
+      ],
+      "bank": "trunk",
+      "animation": "idle_winter",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "trunk_cooked": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/trunk.lua",
+      "name": "象鼻排",
+      "icon": "trunk_cooked.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "koalephant_trunk.zip",
+      "buildArchives": [
+        "koalephant_trunk.zip"
+      ],
+      "bank": "trunk",
+      "animation": "cooked",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small"
+      }
+    },
+    "moon_cap": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_mushroom.lua",
+      "name": "月亮蘑菇",
+      "icon": "moon_cap.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_cap.zip",
+      "buildArchives": [
+        "moon_cap.zip"
+      ],
+      "bank": "moon_cap",
+      "animation": "moon_cap",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "pickupSound": "vegetation_firm",
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.0,
+        "scale": 0.7
+      }
+    },
+    "moon_cap_cooked": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moon_mushroom.lua",
+      "name": "熟月亮蘑菇",
+      "icon": "moon_cap_cooked.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "moon_cap.zip",
+      "buildArchives": [
+        "moon_cap.zip"
+      ],
+      "bank": "moon_cap",
+      "animation": "moon_cap_cooked",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": 1.0
       }
     },
     "torch": {

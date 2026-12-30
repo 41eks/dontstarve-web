@@ -125,10 +125,9 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   wereitem_goose: { burnTime: WEREITEM_GOOSE_CONFIG.burnable.burnTime, tags: [] },
   // The foods whose modules port their fn, tags included: MakeSmallBurnable(TINY_BURNTIME) and MakeSmallPropagator.
   ...Object.fromEntries(
-    ['foliage', 'succulent_picked', 'petals', 'petals_evil', 'moon_cap', ...MUSHROOM_CAPS].map(id => [
-      id,
-      { burnTime: 3, tags: [] },
-    ]),
+    ['foliage', 'succulent_picked', 'petals', 'petals_evil', 'moon_cap', 'moon_cap_cooked', ...MUSHROOM_CAPS].map(
+      id => [id, { burnTime: 3, tags: [] }],
+    ),
   ),
   // The same with SMALL_BURNTIME.
   ...Object.fromEntries(
