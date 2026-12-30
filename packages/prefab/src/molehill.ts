@@ -11,7 +11,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
 import { BindMoleWorld, Mole, OnHomeDugUp, configureMoleEntity, type MoleWorld } from './mole';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -25,7 +24,6 @@ export type SpawnerSave = import('../../componets/src/spawner').SpawnerSave<Held
 /** What the scene gives the moles and their hills; hills and move FX are spawned through the shared prefab manager. */
 export interface MoleHabitatServices extends Omit<MoleWorld, 'getMoles' | 'makeHome' | 'registerMole' | 'spawnMoveFx'> {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
-  fx: Pick<WorldFx, 'spawn'>;
 }
 
 export interface MoleHabitat extends MoleWorld {
@@ -34,7 +32,7 @@ export interface MoleHabitat extends MoleWorld {
 
 /** The world the moles share: TheSim's mole query, MAKEMOLEHILL's SpawnPrefab and SGmole's mole_move_fx. */
 export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
-  const { fx, ...world } = services;
+  const { ...world } = services;
   const moles = new Set<Mole>();
   return {
     ...world,
@@ -51,7 +49,7 @@ export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
         moles.delete(mole);
       };
     },
-    spawnMoveFx: position => fx.spawn('mole_move_fx', position),
+    spawnMoveFx: position => SpawnPrefab('mole_move_fx', position),
   };
 }
 

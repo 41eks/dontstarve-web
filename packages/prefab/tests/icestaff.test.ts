@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -41,14 +42,15 @@ function setup() {
   );
   const inventory = createInventoryStore([{ slot_index: 0, id: 'icestaff', num: 1 }]);
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
+  mockWorldFx(fx);
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(
     displays,
     '/dst/data/anim',
     {},
     {
-      ...staffProjectilePrefabs({ fx }),
-      ...beehivePrefabs({ fx }),
+      ...staffProjectilePrefabs(),
+      ...beehivePrefabs({}),
     },
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;

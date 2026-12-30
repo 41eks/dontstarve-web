@@ -42,6 +42,7 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/deer.lua: common_fn without a gem, and growantler_fn. Not ported: deer_red and deer_blue with their spells
@@ -66,7 +67,6 @@ declare module '../../componets/src/entityEvents' {
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
 export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     groundCreep?: PrefabWorldContext['groundCreep'];
     /** Map:IsAboveGroundAtPoint, for the brain's walks. */
     isWalkable(position: Vector3): boolean;
@@ -117,7 +117,6 @@ export class DeerInstance extends PrefabInstance {
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
   deerherding?: DeerHerding;
-  fx!: DeerWorld['fx'];
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
@@ -206,7 +205,7 @@ const OnShedAntler = luaFunction('OnShedAntler', (inst: DeerInstance, other: Pre
     }
     inst.SetAntlered(inst, undefined, false);
 
-    inst.fx.collapse('small', other.position);
+    SpawnPrefab('collapse_small', other.position);
     (other.components.workable as Workable).WorkedBy(inst, 1);
   }
 });
@@ -393,12 +392,10 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   const inst = new DeerInstance(DEER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     groundCreep: world.groundCreep,
     player: world.player,
   });
-  inst.fx = world.fx;
   inst.deerherding = world.deerherding;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

@@ -99,8 +99,7 @@ function setup(random: () => number = () => 0) {
     },
     record: () => prefabs.exportRecords().find(({ record }) => record.id === inst.entityId)!.record,
     restore: (record: EntitySaveRecord) => prefabs.restore('lightninggoat', record) as LightningGoatInstance,
-    strike: (position: THREE.Vector3) =>
-      SendLightningStrike({ root: new THREE.Scene(), fx: { spawn: vi.fn() } }, position),
+    strike: (position: THREE.Vector3) => SendLightningStrike(position),
     endDay: () => {
       scheduler.advance(world.secondsUntilNextDay(scheduler.now));
     },

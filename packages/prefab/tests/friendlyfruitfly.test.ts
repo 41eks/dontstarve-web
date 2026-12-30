@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -45,6 +46,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
   player.setPosition(500, 0, 500);
@@ -54,7 +56,6 @@ async function setup() {
   });
   prefabs.register(
     friendlyFruitFlyPrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,

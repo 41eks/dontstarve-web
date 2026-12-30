@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -28,7 +28,6 @@ import {
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { WORLD_TILES } from '../../packages/prefab/src/turfMap';
-import type { WorldFx } from '../../packages/prefab/src/world_fx';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { worldMap } from '../fixtures/worldMap';
 
@@ -305,6 +304,7 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
     }
     return inst;
   });
+  mockWorldFx({ spawn: spawned });
   prefabs.register(
     farmPlantPrefabs({
       farming_manager: {
@@ -321,7 +321,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
           trace.push(['AddSoilMoistureAtPoint', moisture]);
         },
       } as unknown as FarmingManager,
-      fx: { spawn: spawned } as unknown as WorldFx,
       spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
       spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: () => {

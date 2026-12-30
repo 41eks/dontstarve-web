@@ -87,7 +87,6 @@ function setup() {
   prefabs.track(player);
   const world = {
     player: playerDisplay.model,
-    fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() },
     isWalkable: () => true,
     spawnLoot: vi.fn(),
   } as unknown as LeifWorld;

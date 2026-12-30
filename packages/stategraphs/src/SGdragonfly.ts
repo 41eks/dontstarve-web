@@ -1,3 +1,5 @@
+import { TurnFx } from '../../prefab/src/world_fx';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -15,6 +17,15 @@ import {
   TimeEvent,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+
+/** SpawnPrefab(prefab) at the dragonfly, turned as it is. */
+function SpawnFireFx(inst: PrefabInstance, prefab: 'attackfire_fx' | 'tauntfire_fx'): void {
+  const fx = SpawnPrefab(prefab, inst.getPosition());
+  if (fx) {
+    TurnFx(fx, inst.rotation);
+  }
+}
 
 /**
  * stategraphs/SGdragonfly.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 120) and the corpse prefab's states of
@@ -505,7 +516,7 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
       inst.sg.statemem.target = inst.components.combat.target;
       inst.AnimState.PlayAnimation(clips.atk.name);
       if (inst.enraged) {
-        inst.fx.spawn('attackfire_fx', inst.getPosition(), undefined, inst.rotation);
+        SpawnFireFx(inst, 'attackfire_fx');
       }
     },
     timeline: [
@@ -594,7 +605,7 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
     onenter: inst => {
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.taunt.name);
-      inst.fx.spawn('tauntfire_fx', inst.getPosition(), undefined, inst.rotation);
+      SpawnFireFx(inst, 'tauntfire_fx');
 
       inst.can_ground_pound = false;
       inst.components.timer.StartTimer('groundpound_cd', TUNING.DRAGONFLY_POUND_CD);

@@ -16,13 +16,10 @@ import { SHADOWTENTACLE_CONFIG as CONFIG } from './generated/shadowtentacle.sche
 import type * as Lua from './generated/shadowtentacle.schema';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { MakeLargeFreezableCharacter, type FreezableWorld } from './standardcomponents';
+import { MakeLargeFreezableCharacter } from './standardcomponents';
 
 /** prefabs/shadowtentacle.lua, which ruins_bat.lua's onattack spawns. */
 export const SHADOWTENTACLE_ID = CONFIG.prefab;
-
-/** SpawnPrefab of the shatter fx its freezable has. */
-export type ShadowtentacleWorld = FreezableWorld;
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 
@@ -74,10 +71,9 @@ export class ShadowtentacleInstance extends PrefabInstance {
 const shouldKeepTarget: Lua.shouldKeepTarget = () => true;
 
 /** shadowtentacle.lua fn, in its order. The definition holds the bank, build and cylinder. */
-function fn(world: ShadowtentacleWorld): ShadowtentacleInstance {
+function fn(): ShadowtentacleInstance {
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new ShadowtentacleInstance(SHADOWTENTACLE_ID, new SpriteState({ name: clip, billboard: true }));
-  inst.BindWorld({ fx: world.fx });
   // Only its frozen states play on it.
   inst.AddSoundEmitter();
   inst.setScale(CONFIG.scale);
@@ -135,12 +131,13 @@ function fn(world: ShadowtentacleWorld): ShadowtentacleInstance {
 }
 
 /** Prefab("shadowtentacle", fn, assets). */
-export function shadowtentaclePrefabs(
-  world: ShadowtentacleWorld,
-): Record<typeof SHADOWTENTACLE_ID, PrefabEntityDefinition<ShadowtentacleInstance>> {
+export function shadowtentaclePrefabs(): Record<
+  typeof SHADOWTENTACLE_ID,
+  PrefabEntityDefinition<ShadowtentacleInstance>
+> {
   return {
     [SHADOWTENTACLE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: SHADOWTENTACLE_ART,
       // SetMultColour's half alpha.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },

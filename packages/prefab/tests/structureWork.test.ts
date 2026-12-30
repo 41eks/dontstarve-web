@@ -1,3 +1,5 @@
+import { SpawnPrefab } from '../src/SpawnPrefab';
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { RuinsRelicInstance } from '../src/ruinsrelic';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -19,7 +21,8 @@ afterEach(() => {
 it('runs a prefab’s work callbacks without loaded art and leaves component state on the same instance', () => {
   const dropLoot = vi.fn(),
     collapse = vi.fn();
-  const inst = new IceBoxInstance({ dropLoot, fx: { spawn: vi.fn(), collapse } } as unknown as PrefabWorldContext);
+  mockWorldFx({ spawn: vi.fn(), collapse });
+  const inst = new IceBoxInstance({ dropLoot } as unknown as PrefabWorldContext);
   inst.setPosition(3, 0, -7);
   inst.entityId = 'saved-icebox';
   inst.skinId = 'icebox_crystal';
@@ -58,9 +61,11 @@ it('runs a prefab’s work callbacks without loaded art and leaves component sta
 
 it('checks the lamp’s declared light and skips the final hit before running its finish callback', () => {
   const collapse = vi.fn();
-  const inst = mushroomLightPrefabs({
-    fx: { spawn: vi.fn(), collapse },
-  } as unknown as PrefabWorldContext).mushroom_light.fn(new Vector3(), undefined as never);
+  mockWorldFx({ spawn: vi.fn(), collapse });
+  const inst = mushroomLightPrefabs({} as unknown as PrefabWorldContext).mushroom_light.fn(
+    new Vector3(),
+    undefined as never,
+  );
   const container = inst.components.container!;
   vi.spyOn(container, 'DropEverything');
   const work = inst.components.workable!;
@@ -99,7 +104,7 @@ it('lets collapse effects finish independently and reuses their art after a prev
   try {
     // The hammered structure has loaded its collapse's art, which both sizes share.
     await fx.preload('collapse_small');
-    fx.collapse('small', position, 'wood');
+    SpawnPrefab('collapse_small', position)!.SetMaterial('wood');
     const first = prefabInstance(fx.renderEntities[0].object)!;
     expect([...first.listTags()].sort()).toEqual(['FX', 'NOCLICK']);
     expect(first.persists).toBe(false);
@@ -114,7 +119,7 @@ it('lets collapse effects finish independently and reuses their art after a prev
     expect(fx.renderEntities).toEqual([]);
     expect(scene.children).toEqual([]);
 
-    fx.collapse('big', position, 'stone');
+    SpawnPrefab('collapse_big', position)!.SetMaterial('stone');
     const second = prefabInstance(fx.renderEntities[0].object)!;
     await prefabDisplay(fx.renderEntities[0].object)!.artLoaded();
     expect(second.sprite.loaded).toBe(true);
@@ -136,11 +141,8 @@ it('hammers a replica chair through its real instance, declaring material FX bef
   const dropLoot = vi.fn(() => {
     calls.push('loot');
   });
-  const inst = new RuinsRelicInstance(
-    'ruinsrelic_chair',
-    { fx: { spawn: vi.fn(), collapse }, dropLoot },
-    new Vector3(4, 0, -3),
-  );
+  mockWorldFx({ spawn: vi.fn(), collapse });
+  const inst = new RuinsRelicInstance('ruinsrelic_chair', { dropLoot }, new Vector3(4, 0, -3));
   inst.onRemove(() => {
     calls.push('remove');
   });

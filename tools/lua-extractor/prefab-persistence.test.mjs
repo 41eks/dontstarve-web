@@ -196,15 +196,15 @@ return Prefab("zzhut", fn)`,
     'prefabs/zzhut.lua',
     { luaRoot: process.env.DST_LUA_ROOT },
   );
-  assert.match(text, /inst\.worldServices\?\.fx\?\.collapse\?\.\("small", inst\.getPosition\(\), "wood"\);/);
-  assert.match(text, /Ported: the material fx\.collapse takes \(Lua 2\)/);
+  assert.match(text, /SpawnPrefab\("collapse_small", inst\.getPosition\(\)\)\?\.SetMaterial\("wood"\);/);
+  assert.match(text, /Ported: the material the spawn takes \(Lua 2\)/);
   // fx.lua defines spawn_fx_medium, which world_fx.ts has yet to port: the port adds it to FX_PREFABS.
-  assert.match(text, /inst\.worldServices\?\.fx\?\.spawn\("spawn_fx_medium", inst\.getPosition\(\)\);/);
+  assert.match(text, /SpawnPrefab\("spawn_fx_medium", inst\.getPosition\(\)\);/);
   // impact.lua is a prefab of its own.
   assert.match(text, /SpawnPrefab\("impact", inst\.getPosition\(\)\)/);
 });
 
-test('an effect spawned and scaled spawns through fx.spawn with that scale', () => {
+test('an effect spawned and scaled is one expression', () => {
   const text = emitPrefabScaffold(
     `local function spawn_ground_fx(inst)
   local fx = SpawnPrefab("slide_puff")
@@ -220,14 +220,11 @@ return Prefab("zzpuff", fn)`,
     'prefabs/zzpuff.lua',
     { luaRoot: process.env.DST_LUA_ROOT },
   );
-  assert.match(
-    text,
-    /inst\.worldServices\?\.fx\?\.spawn\("slide_puff", inst\.getPosition\(\), \[1\.3, 1\.3, 1\.3\]\);/,
-  );
-  assert.match(text, /Ported: the scale fx\.spawn takes \(Lua 2\)/);
+  assert.match(text, /SpawnPrefab\("slide_puff", inst\.getPosition\(\)\)\?\.setScale\(1\.3, 1\.3, 1\.3\);/);
+  assert.match(text, /Ported: the scale the spawn takes \(Lua 2\)/);
 });
 
-test('an effect parented to an entity and following its symbol attaches through fx.attach', () => {
+test('an effect parented to an entity and following its symbol keeps what the Lua does to it', () => {
   const text = emitPrefabScaffold(
     `local function splash(inst)
   local fx = SpawnPrefab("splash")
@@ -244,15 +241,12 @@ return Prefab("zzsplash", fn)`,
     'prefabs/zzsplash.lua',
     { luaRoot: process.env.DST_LUA_ROOT },
   );
-  assert.match(
-    text,
-    /inst\.worldServices\?\.fx\?\.attach\?\.\("splash", \{ parent: inst, follow: \{ target: inst, symbol: "swap_object", y: -20 \} \}\);/,
-  );
-  assert.equal(text.match(/Ported: the attachment fx\.attach takes \(Lua 2\)/g)?.length, 3);
+  assert.match(text, /let fx = SpawnPrefab\("splash", inst\.getPosition\(\)\);/);
+  assert.match(text, /\nfx!?\.entityParent = inst;/);
 });
 
 // Needs the original scripts: fx.lua is what tells that ember_short_fx is an effect.
-test('an effect chained to a parent attaches through fx.attach', { skip: !process.env.DST_LUA_ROOT }, () => {
+test('an effect chained to a parent gets it', { skip: !process.env.DST_LUA_ROOT }, () => {
   const text = emitPrefabScaffold(
     `local function ember(inst)
   SpawnPrefab("ember_short_fx").entity:SetParent(inst.entity)
@@ -266,5 +260,5 @@ return Prefab("zzember", fn)`,
     'prefabs/zzember.lua',
     { luaRoot: process.env.DST_LUA_ROOT },
   );
-  assert.match(text, /inst\.worldServices\?\.fx\?\.attach\?\.\("ember_short_fx", \{ parent: inst \}\);/);
+  assert.match(text, /SpawnPrefab\("ember_short_fx"\)!\.entityParent = inst;/);
 });

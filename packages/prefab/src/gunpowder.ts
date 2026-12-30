@@ -7,6 +7,7 @@ import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeHauntableLaunchAndIgnite } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/gunpowder.lua. The ground half of `fn` (Lua 33-44: the entity, physics, bank, build and animation) is the
@@ -38,12 +39,8 @@ export function OnExtinguishFn(inst: ItemEntity): void {
 export function OnExplodeFn(inst: ItemEntity): void {
   // Lua 22
   inst.SoundEmitter!.KillSound('hiss');
-  // Lua 23: SpawnPrefab("explode_small") at the inst, through its world's fx.
-  const fx = inst.worldServices?.fx;
-  if (!fx) {
-    throw new Error('Gunpowder requires the explode_small effect');
-  }
-  fx.spawn('explode_small', inst.getPosition());
+  // Lua 23
+  SpawnPrefab('explode_small', inst.getPosition());
 }
 
 /** Lua 26-30: `local function OnPutInInv`. */

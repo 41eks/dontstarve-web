@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -84,6 +85,7 @@ async function setup() {
   const combat = addComponent(player, 'combat', Combat);
   combat.SetAttackPeriod(0.4);
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const items = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),

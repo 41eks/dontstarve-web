@@ -11,6 +11,7 @@ import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { WorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CHESSJUNK_IDS = ['chessjunk1', 'chessjunk2', 'chessjunk3'] as const;
 /** chessjunk.lua makes each pile with its style number. */
@@ -26,7 +27,6 @@ export interface ChessJunkSaveState {
   repairerchar?: string;
 }
 export interface ChessJunkWorld {
-  fx?: WorldContext['fx'];
   dropLoot?: WorldContext['dropLoot'];
 }
 interface Repairer {
@@ -102,7 +102,7 @@ function OnHammered(inst: ChessJunkInstance, _worker: Worker): void {
   inst.components.lootdropper.DropLoot();
   const position = inst.getPosition();
   inst.remove();
-  inst.worldServices?.fx?.collapse?.('small', position, 'metal');
+  SpawnPrefab('collapse_small', position)?.SetMaterial('metal');
 }
 
 function OnHit(inst: ChessJunkInstance): void {
@@ -137,7 +137,7 @@ function OnLoad(pile: ChessJunkInstance, data: EntityPersistData): void {
 function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance {
   const inst = new ChessJunkInstance(prefab);
   inst.AddSoundEmitter();
-  inst.BindWorld({ fx: world.fx, dropLoot: world.dropLoot });
+  inst.BindWorld({ dropLoot: world.dropLoot });
   inst.addTag('chess');
   inst.addTag('mech');
   // PlayAnimation("idle"..style) has no loop argument.

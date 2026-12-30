@@ -38,7 +38,7 @@ export function fn(): PrefabInstance {
   return inst;
 }
 
-/** Lua 41: Prefab("thunder_far", fn), spawned through WorldFx. */
+/** Lua 41: Prefab("thunder_far", fn). */
 export function thunderFarPrefab(): PrefabEntityDefinition<PrefabInstance> {
   return { fn: () => fn(), targetable: false, alwaysActive: true };
 }

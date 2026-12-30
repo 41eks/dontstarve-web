@@ -18,6 +18,7 @@ import type { ReadonlyVector3 } from './transform';
 import type { WorldContext } from './worldContext';
 import { spawnStructureLoot } from './structureLoot';
 import { LootDropper } from '../../componets/src/lootdropper';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const RELIC_NAMES = ['table', 'chair', 'vase', 'chipbowl', 'bowl', 'plate'] as const;
 type RelicName = (typeof RELIC_NAMES)[number];
@@ -48,7 +49,6 @@ export interface RuinsRelicSaveState {
   rubble?: true;
 }
 export interface RuinsRelicWorld {
-  fx?: WorldContext['fx'];
   dropLoot?: WorldContext['dropLoot'];
 }
 export function relicName(id: RuinsRelicId): RelicName {
@@ -75,7 +75,7 @@ export function isRelicItem(id: string): id is (typeof RUINS_RELIC_ITEM_IDS)[num
 /** ruinsrelic.lua item.OnHammered: collapse material, then recipe salvage and Remove. */
 function onhammered(inst: RuinsRelicInstance | ItemEntity): void {
   const material = inst.prefab === 'ruinsrelic_table' || inst.prefab === 'ruinsrelic_chair' ? 'rock' : 'pot';
-  inst.worldServices?.fx?.collapse?.('small', inst.getPosition(), material);
+  SpawnPrefab('collapse_small', inst.getPosition())?.SetMaterial(material);
   inst.components.lootdropper!.DropLoot();
   inst.remove();
 }

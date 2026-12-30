@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -72,7 +73,6 @@ function setup(world: Partial<WorldContext> = {}) {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    fx: { spawn: vi.fn(), collapse: vi.fn() },
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -417,8 +417,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   };
   let random = [input.random];
   vi.spyOn(Math, 'random').mockImplementation(() => (random.length > 1 ? random.shift()! : random[0]));
+  mockWorldFx({ spawn: vi.fn(), collapse: () => line('collapse') });
   const context = setup({
-    fx: { spawn: vi.fn(), collapse: () => line('collapse') },
     spawnItem: ({ itemId }: { itemId: string }) => {
       line('spawn', itemId);
       return item({ prefab: itemId });

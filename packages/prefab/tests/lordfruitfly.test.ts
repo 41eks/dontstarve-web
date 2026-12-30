@@ -36,7 +36,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { Update } from '../src/update';
 import { TheWorld } from '../src/TheWorld';
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -53,6 +53,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
   addComponent(player, 'health', Health).SetMaxHealth(10000);
@@ -78,7 +79,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     lordFruitFlyPrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),

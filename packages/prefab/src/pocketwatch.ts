@@ -39,7 +39,10 @@ function Heal_DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCa
     // Lua 33
     health.DoDelta(POCKETWATCH_HEAL_HEALING, true, inst.prefab);
     // Lua 35-36. Not ported: "pocketwatch_heal_fx_mount", as no rider is ported.
-    inst.worldServices?.fx?.attach?.('pocketwatch_heal_fx', { parent: doer });
+    const fx = SpawnPrefab('pocketwatch_heal_fx');
+    if (fx) {
+      fx.entityParent = doer;
+    }
     // Lua 38
     inst.components.rechargeable!.Discharge(POCKETWATCH_HEAL_COOLDOWN);
     // Lua 39
@@ -148,7 +151,7 @@ function Revive_OnHaunt(inst: ItemEntity, haunter: { hasTag(tag: string): boolea
     // Lua 138
     inst.components.lootdropper!.DropLoot();
     // Lua 139
-    inst.worldServices?.fx?.spawn('brokentool', inst.getPosition());
+    SpawnPrefab('brokentool', inst.getPosition());
     // Lua 140
     inst.remove();
   } else {

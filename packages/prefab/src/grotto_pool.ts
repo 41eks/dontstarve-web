@@ -16,7 +16,6 @@ import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -115,7 +114,6 @@ export interface GrottoGlassSaveState {
 export interface GrottoPoolWorld {
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
-  fx: Pick<WorldFx, 'spawn'>;
   /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -360,7 +358,7 @@ export class GrottoGlassInstance extends PrefabInstance {
   }
 }
 
-type GrottoGlassWorld = Pick<GrottoPoolWorld, 'fx' | 'spawnGroundItem'>;
+type GrottoGlassWorld = Pick<GrottoPoolWorld, 'spawnGroundItem'>;
 
 function on_mined(inst: GrottoGlassInstance, worker: Worker | undefined, workleft: number): void {
   if (workleft > 0) {
@@ -391,7 +389,7 @@ function set_full(inst: GrottoGlassInstance): void {
   inst.physicsRadiusOverride = MINEABLES[inst.prefab].physicsRadius;
   inst.removeTag('NOCLICK');
   inst.components.workable!.SetWorkLeft(ROCKS_MINE);
-  inst.world.fx.spawn('halloween_moonpuff', inst.transform.model.position);
+  SpawnPrefab('halloween_moonpuff', inst.transform.model.position);
   inst.sprite.start(inst._anim);
 }
 

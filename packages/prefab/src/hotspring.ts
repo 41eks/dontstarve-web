@@ -38,8 +38,8 @@ import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinitio
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakePondPhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const HOTSPRING_ID = CONFIG.prefab;
 /** tuning.lua HOTSPRING_WORK. */
@@ -62,8 +62,6 @@ export interface HotspringSaveState {
 }
 
 export interface HotspringWorld {
-  /** SpawnPrefab for fx.lua's crater_steam_fx1..4 and slow_steam_fx1..5. */
-  fx: Pick<WorldFx, 'spawn'>;
   spawnGroundItem: SpawnGroundItem;
   random?: () => number;
 }
@@ -138,7 +136,7 @@ const push_special_idle: PushSpecialIdle = inst => {
     }
   } else {
     const variants = inst.components.bathbombable.is_bathbombed ? CONFIG.steam.bathed : CONFIG.steam.plain;
-    inst.world.fx.spawn(pick<(typeof variants)[number]>(inst, variants), inst.position);
+    SpawnPrefab(pick<(typeof variants)[number]>(inst, variants), inst.position);
   }
 };
 

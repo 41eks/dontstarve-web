@@ -19,7 +19,7 @@ import {
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldFx } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { FOSSIL_STALKER_CONFIG } from './generated/fossil_stalker.schema';
 export const FOSSIL_STALKER_ID = CONFIG.prefab;
@@ -32,7 +32,6 @@ export interface FossilStalkerSaveState {
 
 interface FossilStalkerWorld {
   spawnLoot: LootSpawn;
-  fx: Pick<WorldFx, 'collapse'>;
 }
 
 export class FossilStalkerInstance extends PrefabInstance {
@@ -71,7 +70,7 @@ const lootsetfn: LootSetFn = lootdropper => {
 
 const onworked: OnWorked = inst => {
   const position = inst.getPosition();
-  inst.world.fx.collapse(CONFIG.collapse.size, position, CONFIG.collapse.material);
+  SpawnPrefab(`collapse_${CONFIG.collapse.size}`, position)?.SetMaterial(CONFIG.collapse.material);
   inst.components.lootdropper.DropLoot(position);
   inst.remove();
 };

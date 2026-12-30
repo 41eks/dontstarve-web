@@ -51,7 +51,6 @@ export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
 export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
@@ -286,7 +285,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ fx: world.fx });
   // Lua 141. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();

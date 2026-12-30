@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -56,7 +57,6 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
       isPassableAtPoint: () => true,
       isVisualGroundAtPoint: () => true,
       has_ocean: true,
-      fx: { spawn: vi.fn() as never },
       spawnLoot,
       ...services,
     }),
@@ -359,15 +359,15 @@ async function replay({ scenario, replay: recorded }: Recording) {
   const targets = new Map<string, PrefabInstance>();
   const idOf = (x: unknown): string | undefined => [...targets].find(([, e]) => e === x)?.[0];
 
+  mockWorldFx({
+    spawn: ((prefab: string, point: Vector3) => {
+      line('SpawnPrefab', prefab);
+      line('SetPosition', local(point));
+    }) as never,
+  });
   const context: Context = await setup({
     isPassableAtPoint: ground,
     isVisualGroundAtPoint: ground,
-    fx: {
-      spawn: ((prefab: string, point: Vector3) => {
-        line('SpawnPrefab', prefab);
-        line('SetPosition', local(point));
-      }) as never,
-    },
     spawnOceanHorror() {
       line('SpawnPrefab', 'oceanhorror');
       return {

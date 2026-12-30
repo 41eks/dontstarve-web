@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -58,6 +58,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _position?: unknown): unknown => undefined);
   const isSurroundedByWater = vi.fn(() => false);
   /** SpawnPrefab of the lavae, which a replay hands its own stand-ins for. */
@@ -72,7 +73,6 @@ async function setup() {
   mockSpawnPrefab((prefab, at) => (prefab === 'lavae' ? spawnLavae(at) : prefabs.spawn(prefab, at)));
   prefabs.register(
     dragonflyPrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isWalkable: () => true,
       isSurroundedByWater,

@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { Vector3 } from 'three';
 import type { WilsonState, WilsonStateInst, WilsonStateName, WilsonStateSpec } from './SGwilson.ts';
 import { State, TimeEvent, EventHandler, FRAMES } from './stategraph.ts';
@@ -36,7 +37,7 @@ export const wortoxStates: WilsonState[] = [
       inst.sg.statemem.dest = data;
       inst.locomotor?.stop();
       inst.sg.playClips(play('jumpin'));
-      inst.soulHopHost?.spawnFx('wortox_portal_jumpin_fx');
+      SpawnPrefab('wortox_portal_jumpin_fx', inst.position);
       inst.sg.setTimeout(11 * FRAMES);
     },
     timeline: [
@@ -76,7 +77,7 @@ export const wortoxStates: WilsonState[] = [
         inst.soulHopHost?.snapCamera?.();
       }
       inst.sg.playClips(play('jumpout'));
-      inst.soulHopHost?.spawnFx('wortox_portal_jumpout_fx');
+      SpawnPrefab('wortox_portal_jumpout_fx', inst.position);
       inst.soulHopHost?.setTint(1);
       inst.components.health?.SetInvincible(true);
       inst.PushEvent('soulhop');

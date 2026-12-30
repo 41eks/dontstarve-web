@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
@@ -39,10 +40,10 @@ function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
   const collapses: unknown[] = [];
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics, tickingarea });
+  mockWorldFx({ collapse: (size, position) => void collapses.push([size, position.x, position.z]) });
   prefabs.register(
     nightmareGrowthPrefabs({
       random,
-      fx: { collapse: (size, position) => void collapses.push([size, position.x, position.z]) },
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(9, 0, -6));

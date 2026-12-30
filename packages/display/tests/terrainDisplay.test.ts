@@ -53,7 +53,6 @@ it('restores portal ground layers, its shadow child and statue work state withou
     archivePropsPrefabs({
       spawnGroundItem,
       cameraFacing,
-      fx: { collapse: () => {} },
     }),
   );
   try {

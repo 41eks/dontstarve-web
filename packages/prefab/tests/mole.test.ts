@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { Update } from '../src/update';
 import { LoadPostPass, PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -96,10 +97,10 @@ async function fixture(daytime = false) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const fx = vi.fn();
+  mockWorldFx({ spawn: fx });
   const habitat = createMoleHabitat({
     cameraHeading: heading,
     isWalkable: () => true,
-    fx: { spawn: fx },
     spawnItem,
     restoreItem,
     dropItem: (entity, position) => {
@@ -472,7 +473,6 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
     createMoleHabitat({
       cameraHeading: createSignal(0),
       isWalkable: () => true,
-      fx: { spawn: () => undefined },
       spawnItem: state => store.entities.create(state),
       restoreItem: record => store.entities.restore(record),
       dropItem: () => {},

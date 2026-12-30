@@ -13,6 +13,7 @@ import { WANDA_CONFIG } from './generated/wanda.schema';
 import { MakePlayerCharacter, type PlayerInstance } from './player_common';
 import type { PrefabInstance } from './prefabInstance';
 import type { WorldFxPrefab } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning: TUNING, ages: AGES } = WANDA_CONFIG;
 
@@ -31,7 +32,10 @@ function PlayAgingFx(inst: PlayerInstance, fx_name: WorldFxPrefab): void {
   //     fx_name = fx_name .. "_mount"
   //   end
   // Lua 47-48
-  inst.worldServices?.fx?.attach?.(fx_name, { parent: inst });
+  const fx = SpawnPrefab(fx_name);
+  if (fx) {
+    fx.entityParent = inst;
+  }
 }
 
 /** Lua 51-67: `local function UpdateSkinMode`. */
@@ -338,10 +342,7 @@ function ShadowWeaponFx(
       const { x, z } = target.getPosition();
       const radius = target.getPhysicsRadius(dstUnitsToWorld(0.5));
       const angle = ((inst.worldHeading - 90) * Math.PI) / 180;
-      inst.worldServices?.fx?.spawn(
-        fx_prefab,
-        new Vector3(x + Math.sin(angle) * radius, 0, z + Math.cos(angle) * radius),
-      );
+      SpawnPrefab(fx_prefab, new Vector3(x + Math.sin(angle) * radius, 0, z + Math.cos(angle) * radius));
     }
   }
 }

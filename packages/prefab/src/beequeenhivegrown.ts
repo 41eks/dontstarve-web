@@ -40,7 +40,7 @@ const REGEN_TIMER = CONFIG.regen.timer;
 const LENGTHS = new Map<string, number>(Object.entries(BASE.clipSeconds));
 
 /** SpawnPrefab of the honey splash, of the loot OnWorked launches, and of the queen and the hive that call for each other. */
-export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'fx' | 'spawnGroundItem'> & {};
+export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> & {};
 
 /** beequeenhive.lua fn: the fields it sets on inst. */
 export class BeeQueenHiveInstance extends PrefabInstance {
@@ -209,7 +209,7 @@ const OnWorked: OnWorkedFn = (inst, worker, workleft) => {
   // Lua 184-186
   inst.SoundEmitter.PlaySound(CONFIG.hitSound);
   inst.AnimState.PlayAnimation(CLIPS.large_hit.name);
-  inst.worldServices?.fx?.spawn(CONFIG.splashFx, inst.getPosition());
+  SpawnPrefab(CONFIG.splashFx, inst.getPosition());
   // Lua 188-190
   if (
     worker.IsValid?.() !== false &&

@@ -51,7 +51,7 @@ export const LUNARTHRALL_PLANT_BACK_ID = CONFIG.back.prefab;
 
 /** TheWorld as lunarthrall_plant.lua and SGlunarthrall_plant.lua reach it. */
 export type LunarThrallPlantWorld = Partial<PrefabWorldContext> &
-  Required<Pick<PrefabWorldContext, 'spawnGroundItem' | 'fire' | 'fx'>>;
+  Required<Pick<PrefabWorldContext, 'spawnGroundItem' | 'fire'>>;
 
 /** Lua 1-26, and frozen.zip for the swap_frozen symbol SGlunarthrall_plant.lua overrides on both parts. */
 export const LUNARTHRALL_PLANT_ART = {

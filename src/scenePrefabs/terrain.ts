@@ -62,15 +62,12 @@ export function registerFossilStalkers(
   target: ScenePrefabTarget,
   {
     groundItems,
-    worldFx,
   }: {
     groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
-    worldFx: Pick<ScenePrefabInputs<'worldFx'>['worldFx'], 'collapse'>;
   },
 ) {
   registerPrefabFamily(target, fossilStalkerRegistration, {
     spawnLoot: groundLootSpawner(groundItems),
-    fx: worldFx,
   });
 }
 
@@ -113,12 +110,7 @@ export function registerRocks(target: ScenePrefabTarget, { groundItems }: SceneP
 /** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua; the first brings the ice_splash of all three. */
 export function registerRockIces(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    groundItems,
-    worldFx,
-    turfMap,
-  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'worldFx' | 'turfMap'>,
+  { worldState, groundItems, turfMap }: ScenePrefabInputs<'worldState' | 'groundItems' | 'turfMap'>,
 ) {
   const world = {
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -133,7 +125,6 @@ export function registerRockIces(
   });
   registerPrefabFamily(target, sharkboiIceHazardRegistration, {
     ...world,
-    fx: worldFx,
     isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
@@ -160,12 +151,11 @@ export function registerVaultPillars(target: ScenePrefabTarget) {
 
 export function registerGrottoPools(
   target: ScenePrefabTarget,
-  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, grottoPoolRegistration, {
     registerWaterfallPool: (position, radius, large) =>
       worldState.soundPresentation.registerWaterfallPool(position, radius, large),
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -174,12 +164,8 @@ export function registerLavaPonds(target: ScenePrefabTarget) {
   registerPrefabFamily(target, lavaPondRegistration, {});
 }
 
-export function registerHotsprings(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerHotsprings(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, hotspringRegistration, {
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -242,10 +228,8 @@ export function registerResurrectionStones(
   });
 }
 
-export function registerNightmareGrowths(target: ScenePrefabTarget, { worldFx }: ScenePrefabInputs<'worldFx'>) {
-  registerPrefabFamily(target, nightmareGrowthRegistration, {
-    fx: worldFx,
-  });
+export function registerNightmareGrowths(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, nightmareGrowthRegistration, {});
 }
 
 export function registerMoonFissures(target: ScenePrefabTarget) {
@@ -274,10 +258,9 @@ export function registerMastMalbatross(target: ScenePrefabTarget) {
 
 export function registerSupportPillars(
   target: ScenePrefabTarget,
-  { worldFx, groundItems, pathfinder }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'pathfinder'>,
+  { groundItems, pathfinder }: ScenePrefabInputs<'groundItems' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, supportPillarRegistration, {
-    fx: worldFx,
     pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,
   });

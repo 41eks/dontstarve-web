@@ -36,6 +36,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const RESURRECTIONSTATUE_ID = CONFIG.prefab;
 export type ResurrectionStatueId = typeof RESURRECTIONSTATUE_ID;
@@ -62,10 +63,10 @@ const onhammered: OnHammeredFn = inst => {
   // Lua 20-33: the collapse fx is placed and given its material as it spawns.
   if (inst.hasTag('burnt')) {
     inst.components.lootdropper?.SpawnLootPrefab('charcoal');
-    inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+    SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   } else {
     inst.components.lootdropper?.DropLoot();
-    inst.worldServices?.fx?.collapse?.('big', inst.position, 'wood');
+    SpawnPrefab('collapse_big', inst.position)?.SetMaterial('wood');
   }
   // Lua 34
   inst.remove();

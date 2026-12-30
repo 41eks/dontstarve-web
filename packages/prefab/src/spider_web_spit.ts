@@ -6,7 +6,6 @@ import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeProjectilePhysics, MoveByMotor } from './standardcomponents';
-import type { WorldFx } from './world_fx';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const SPIDER_WEB_SPIT_ID = 'spider_web_spit' as const;
@@ -15,11 +14,6 @@ export type SpiderWebSpitId = typeof SPIDER_WEB_SPIT_ID | typeof SPIDER_WEB_SPIT
 
 /** spider_web_spit.lua: bank and build spider_spit, clip idle, four-faced. */
 const ART = { archive: 'spider_spit.zip', bank: 'spider_spit', anim: 'idle', facings: 4 } as const;
-
-/** TheWorld as the spit reads it: the acid-infused spit's round_puff_fx_sm. */
-export interface SpiderWebSpitWorld {
-  fx: Pick<WorldFx, 'spawn'>;
-}
 
 export class SpiderWebSpitInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { projectile: Projectile<SpiderWebSpitInstance> };
@@ -31,9 +25,9 @@ function OnThrown(inst: SpiderWebSpitInstance): void {
 }
 
 /** Lua 22-28 */
-function AcidInfused_Explode(inst: SpiderWebSpitInstance, fx_target: PrefabInstance, world: SpiderWebSpitWorld): void {
+function AcidInfused_Explode(inst: SpiderWebSpitInstance, fx_target: PrefabInstance): void {
   if (fx_target.isValid()) {
-    world.fx.spawn('round_puff_fx_sm', fx_target.getPosition());
+    SpawnPrefab('round_puff_fx_sm', fx_target.getPosition());
   }
 
   inst.remove();
@@ -44,10 +38,9 @@ function AcidInfused_OnHit(
   inst: SpiderWebSpitInstance,
   attacker: CombatActor | undefined,
   target: ProjectileTarget | undefined,
-  world: SpiderWebSpitWorld,
 ): void {
   void attacker;
-  AcidInfused_Explode(inst, (target as PrefabInstance | undefined) ?? inst, world);
+  AcidInfused_Explode(inst, (target as PrefabInstance | undefined) ?? inst);
 }
 
 /** Lua 34-36 */
@@ -55,10 +48,9 @@ function AcidInfused_OnMiss(
   inst: SpiderWebSpitInstance,
   attacker: CombatActor | undefined,
   target: ProjectileTarget | undefined,
-  world: SpiderWebSpitWorld,
 ): void {
   void [attacker, target];
-  AcidInfused_Explode(inst, inst, world);
+  AcidInfused_Explode(inst, inst);
 }
 
 /** Lua 38-74 */
@@ -86,12 +78,12 @@ function fn(prefab: SpiderWebSpitId): SpiderWebSpitInstance {
 }
 
 /** Lua 76-88 */
-function fn_acidinfused(world: SpiderWebSpitWorld): SpiderWebSpitInstance {
+function fn_acidinfused(): SpiderWebSpitInstance {
   const inst = fn(SPIDER_WEB_SPIT_ACIDINFUSED_ID);
 
   inst.components.projectile.SetRange(dstUnitsToWorld(12));
-  inst.components.projectile.SetOnHitFn((spit, attacker, target) => AcidInfused_OnHit(spit, attacker, target, world));
-  inst.components.projectile.SetOnMissFn((spit, attacker, target) => AcidInfused_OnMiss(spit, attacker, target, world));
+  inst.components.projectile.SetOnHitFn((spit, attacker, target) => AcidInfused_OnHit(spit, attacker, target));
+  inst.components.projectile.SetOnMissFn((spit, attacker, target) => AcidInfused_OnMiss(spit, attacker, target));
 
   return inst;
 }
@@ -104,12 +96,12 @@ const definition = (create: () => SpiderWebSpitInstance): PrefabEntityDefinition
 });
 
 /** Lua 90-92: the spider spitter's projectile and its acid-infused variant. */
-export function spiderWebSpitPrefabs(
-  world: SpiderWebSpitWorld,
-): Readonly<Record<SpiderWebSpitId, PrefabEntityDefinition<SpiderWebSpitInstance>>> {
+export function spiderWebSpitPrefabs(): Readonly<
+  Record<SpiderWebSpitId, PrefabEntityDefinition<SpiderWebSpitInstance>>
+> {
   return {
     [SPIDER_WEB_SPIT_ID]: definition(() => fn(SPIDER_WEB_SPIT_ID)),
-    [SPIDER_WEB_SPIT_ACIDINFUSED_ID]: definition(() => fn_acidinfused(world)),
+    [SPIDER_WEB_SPIT_ACIDINFUSED_ID]: definition(() => fn_acidinfused()),
   };
 }
 

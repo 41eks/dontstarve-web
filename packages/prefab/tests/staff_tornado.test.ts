@@ -189,7 +189,7 @@ function cast(uses: number, skinId?: string) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     physics: new PhysicsWorld(),
   });
-  prefabs.register(tornadoPrefabs({ fx: { spawn: vi.fn(), collapse: vi.fn() } as never, isWalkable: () => true }));
+  prefabs.register(tornadoPrefabs({ isWalkable: () => true }));
   staff.BindWorld({});
   // atk_pre and atk of player_actions_atk.zip: 0.1 and 0.5 seconds.
   const player = wilsonPlayer(name => (name === 'atk_pre' ? 0.1 : 0.5));

@@ -141,7 +141,7 @@ function CreateBrainWorld(world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase
 }
 // Lua 38-59
 function DoShadowFx(inst: BunnymanInstance, isnightmare: boolean) {
-  inst.worldServices?.fx?.spawn('statue_transition_2', inst.getPosition(), [1.2, 1.2, 1.2]);
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(1.2, 1.2, 1.2);
   if (!isnightmare) {
     // Not ported (Lua 47-55): platform local-space attachment, platform lifecycle.
     SpawnPrefab('shadow_despawn', inst.getPosition());

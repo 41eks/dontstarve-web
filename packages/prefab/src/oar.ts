@@ -38,6 +38,7 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const OAR_ID = CONFIG.prefab;
 export const OAR_MAX_USES = CONFIG.finiteUses.maxUses;
@@ -130,7 +131,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
   const floater = MakeInventoryFloatable(inst, CONFIG.floater.size, undefined, CONFIG.floater.scale);
   floater.BindWorld({
     isOceanAtPoint: position => map.isOceanAtPoint(position),
-    SpawnSplash: position => world.fx?.spawn('splash', position),
+    SpawnSplash: position => SpawnPrefab('splash', position),
   });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE, rippleEffects);
   inst.scrapbook_specialinfo = CONFIG.scrapbookSpecialInfo;

@@ -119,9 +119,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
-  /** SpawnPrefab for transient fx.lua prefabs; their display loads the art. */
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn'> &
-    Partial<Pick<import('./world_fx').WorldFx, 'attach' | 'collapse' | 'shatter'>>;
   /** SpawnPrefab for a ground item, such as the ash DefaultBurntFn leaves. */
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** TheWorld.Map:IsOceanAtPoint. */

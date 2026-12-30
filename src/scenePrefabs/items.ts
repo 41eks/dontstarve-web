@@ -22,7 +22,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'worldState'
   | 'world'
   | 'inventory'
-  | 'worldFx'
   | 'itemSprites'
   | 'prefabBaseUrl'
   | 'groundItems'
@@ -98,7 +97,6 @@ function createItemWorld(
     worldState,
     world,
     inventory,
-    worldFx,
     itemSprites,
     prefabBaseUrl,
     groundItems,
@@ -157,7 +155,6 @@ function createItemWorld(
     farming_manager,
     reskinEffects,
     physics: world,
-    fx: worldFx,
     ...companions,
     butterflyWorld: {
       constrainPosition: position => {

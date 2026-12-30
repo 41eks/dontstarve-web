@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import {
   createRenderEffect,
@@ -37,7 +38,6 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
-import type { WorldFx } from './world_fx';
 
 export { CONFIG as FISSURE_CONFIG };
 export type FissureId = keyof typeof CONFIG.prefabs;
@@ -75,8 +75,6 @@ export interface FissureWorld extends NightmareChildWorld<FissureChild> {
   readonly shadowthrallmanager?: ShadowThrallManager;
   /** TheWorld.components.riftspawner, which is not ported. */
   readonly riftspawner?: { IsShadowPortalActive(): boolean };
-  /** SpawnPrefab of dreadstone_spawn_fx. */
-  readonly fx?: Pick<WorldFx, 'attach'>;
   /** lootdropper:SpawnLootPrefab. */
   readonly spawnLoot?: LootSpawn;
 }
@@ -450,7 +448,10 @@ const OnDreadstoneMineCooldown: Lua.OnDreadstoneMineCooldown = (inst, fromload) 
   if (!fromload) {
     workable?.SetWorkLeft(CONFIG.tuning.FISSURE_DREADSTONE_WORK);
     inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_up');
-    inst.world.fx?.attach(CONFIG.dreadstone.fx, { parent: inst });
+    const fx = SpawnPrefab(CONFIG.dreadstone.fx);
+    if (fx) {
+      fx.entityParent = inst;
+    }
     inst.DoTaskInTime(CONFIG.dreadstone.delay, ShowStack);
   } else {
     ShowStack(inst);
@@ -502,7 +503,10 @@ const OnReleasedFromControl: Lua.OnReleasedFromControl = inst => {
   if (workable) {
     if (workable.CanBeWorked() && !inst.IsAsleep()) {
       inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_down');
-      inst.world.fx?.attach(CONFIG.dreadstone.fx, { parent: inst });
+      const fx = SpawnPrefab(CONFIG.dreadstone.fx);
+      if (fx) {
+        fx.entityParent = inst;
+      }
       inst.DoTaskInTime(CONFIG.dreadstone.delay, OnReleasedFromControl_Animation);
       played_animation = true;
     }

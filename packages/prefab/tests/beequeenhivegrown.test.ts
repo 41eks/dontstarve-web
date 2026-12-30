@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -229,8 +229,8 @@ it('does what the recorded Lua did for every hit, regeneration and load', async 
       components: { combat: { SetTarget: vi.fn() } },
       sg: { goToState: vi.fn() },
     };
+    mockWorldFx({ spawn: prefab => void trace.push(['SpawnPrefab', prefab]) });
     const s = setup(new THREE.Vector3(), {
-      fx: { spawn: prefab => void trace.push(['SpawnPrefab', prefab]) },
       spawnGroundItem: (stack, position) => {
         trace.push(['SpawnPrefab', stack.itemId]);
         const loot = { x: position.x, z: position.z };

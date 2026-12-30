@@ -54,7 +54,6 @@ export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -100,7 +99,6 @@ export class RookInstance extends ClockworkInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  fx!: RookWorld['fx'];
   shakeCamera?: RookWorld['shakeCamera'];
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw and how large; the electrocute fx is not ported. */
@@ -159,7 +157,7 @@ const onothercollide: Lua.onothercollide = luaFunction(
   (inst: RookInstance, other: PrefabInstance): void => {
     const workable = other.isValid() ? smashable(other) : undefined;
     if (workable) {
-      inst.fx.collapse('small', other.position);
+      SpawnPrefab('collapse_small', other.position);
       workable.Destroy(inst);
     } else {
       inst.recentlycharged.delete(other);
@@ -254,11 +252,9 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   const inst = new RookInstance(ROOK_ID, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });
-  inst.fx = world.fx;
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

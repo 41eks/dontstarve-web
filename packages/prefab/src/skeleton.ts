@@ -10,7 +10,7 @@ import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeSmallObstaclePhysics } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SKELETON_PLAYER_ID = 'skeleton_player' as const;
 export const SKELETON_IDS = [
@@ -57,8 +57,6 @@ export interface SkeletonSaveState extends Partial<SkeletonDescription> {
 }
 
 export interface SkeletonWorld {
-  /** SpawnPrefab("collapse_small") and SetMaterial("rock") when the skeleton is hammered. */
-  fx?: Pick<WorldFx, 'collapse'>;
   /** lootdropper:SpawnLootPrefab when the skeleton is hammered; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -104,7 +102,7 @@ export class SkeletonInstance extends PrefabInstance {
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(SKELETON_WORK);
-    workable.SetOnFinishCallback(() => OnHammered(this, world));
+    workable.SetOnFinishCallback(() => OnHammered(this));
     addComponent(this, 'inspectable', Inspectable);
 
     // workable.savestate is false: a surviving skeleton reloads with its full work count.
@@ -157,9 +155,9 @@ function Player_OnLoad(inst: SkeletonInstance, data: SkeletonSaveState | undefin
   };
 }
 
-function OnHammered(inst: SkeletonInstance, world: SkeletonWorld): void {
+function OnHammered(inst: SkeletonInstance): void {
   inst.components.lootdropper.DropLoot();
-  world.fx?.collapse('small', inst.position, 'rock');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('rock');
   inst.remove();
 }
 

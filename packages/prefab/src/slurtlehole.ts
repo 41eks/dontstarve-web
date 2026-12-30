@@ -27,7 +27,6 @@ import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
 import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
-import type { WorldFx } from './world_fx';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -53,8 +52,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  /** SpawnPrefab of the explosion. */
-  fx?: WorldFx;
   /** TheWorld.Map:IsPassableAtPoint. */
   isWalkable?(position: Vector3): boolean;
   /** SpawnPrefab of the burning mound's fire effect. */
@@ -128,7 +125,7 @@ const OnExtinguishFn: Lua.OnExtinguishFn = inst => {
 
 const OnExplodeFn: Lua.OnExplodeFn = inst => {
   inst.SoundEmitter?.KillSound(CONFIG.sounds.blackpowder_fuse_LP.handle);
-  inst.worldServices?.fx?.spawn('explode_small_slurtlehole', inst.getPosition());
+  SpawnPrefab('explode_small_slurtlehole', inst.getPosition());
 };
 
 /**
@@ -174,7 +171,6 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
 function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   const random = world.random ?? Math.random;
   const inst = new SlurtleholeInstance(SLURTLEHOLE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx });
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.initialClip, CONFIG.loop);
   for (const tag of CONFIG.tags) {

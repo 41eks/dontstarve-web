@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { hotspringPrefabs, HOTSPRING_ID, HOTSPRING_LIGHT, HotspringInstance } from '../src/hotspring.ts';
-import { worldFxPrefabs, worldFxSpawner } from '../src/world_fx';
+import { worldFxPrefabs } from '../src/world_fx';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
@@ -56,7 +56,6 @@ function setup(tickingarea?: TileStateQuery, random?: () => number) {
   prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
   prefabs.register(
     hotspringPrefabs({
-      fx: worldFxSpawner(prefabs),
       spawnGroundItem: (definition, position) => {
         dropped.push(definition.itemId);
         return ground.spawnGroundItem(definition, position);

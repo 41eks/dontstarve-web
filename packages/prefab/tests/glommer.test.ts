@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -43,6 +44,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
+  mockWorldFx(fx);
   /** periodicspawner's glommerfuel: an entity that is hidden and shown. */
   const fuels: PrefabInstance[] = [];
   const spawnGroundItem = vi.fn((definition: { itemId: string }) => {
@@ -56,7 +58,6 @@ async function setup() {
   });
   prefabs.register(
     glommerPrefabs({
-      fx: fx as never,
       isPassableAtPoint: () => true,
       spawnGroundItem,
     }),

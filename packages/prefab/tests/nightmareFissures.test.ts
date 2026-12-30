@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
@@ -415,11 +415,11 @@ it('does what the recorded Lua does in every state, in the same order', async ()
         () => void
       >),
     };
+    mockWorldFx({ spawn: prefab => log('SpawnPrefab', prefab, []) });
     const s = setup(
       scenario.state.nightmarephase,
       {
         ...(scenario.worldComponents.shadowthrallmanager ? { shadowthrallmanager: manager } : {}),
-        fx: { attach: prefab => log('SpawnPrefab', prefab, []) },
       },
       !scenario.asleep,
     );

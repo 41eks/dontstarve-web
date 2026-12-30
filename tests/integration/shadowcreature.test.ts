@@ -82,7 +82,6 @@ async function setup() {
     getPlayers: () => [player as unknown as PrefabInstance],
     isPassableAtPoint: () => true,
     isVisualGroundAtPoint: () => true,
-    fx: { spawn: vi.fn() as never },
     spawnLoot: prefab => {
       loot.push(prefab);
       return undefined;

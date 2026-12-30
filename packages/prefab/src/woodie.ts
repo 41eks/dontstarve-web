@@ -313,9 +313,9 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
   inventory.Equip(lucy);
   // Lua 695-701
   if (possessedaxe.transform_fx !== undefined) {
-    inst.worldServices?.fx?.attach?.(possessedaxe.transform_fx, {
-      follow: { target: inst, symbol: 'swap_object', x: 50, y: -25, z: 0 },
-    });
+    SpawnPrefab(possessedaxe.transform_fx, inst.getPosition())
+      ?.AddFollower()
+      .FollowSymbol(inst, 'swap_object', 50, -25, 0);
   }
 }
 

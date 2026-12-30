@@ -41,6 +41,7 @@ import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from '
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SEWING_MANNEQUIN_ID = 'sewing_mannequin' as const;
 const CONFIG = SEWING_MANNEQUIN_CONFIG;
@@ -120,7 +121,7 @@ const on_get_item: OnGetItemFn = (inst, _giver, item) => {
 /** fx:SetMaterial("wood") on the collapse_small spawned at the mannequin. */
 const onhammered: OnHammeredFn = inst => {
   inst.components.lootdropper.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 };
 
