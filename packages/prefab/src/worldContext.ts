@@ -91,8 +91,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   TheCamera: import('./followcamera').TheCamera;
   /** TheFocalPoint, where the camera and the listener are. */
   TheFocalPoint?: import('./focalpoint').FocalPointInstance;
-  /** TheWorld.Pathfinder. */
-  pathfinder?: import('./pathfinder').Pathfinder;
   /** The host's physics world, for prefabs that own static obstacle bodies. */
   physics?: CANNON.World;
   itemEntities?: import('@dontstarve-web/inventory').ItemEntityRegistry;

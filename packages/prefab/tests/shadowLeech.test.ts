@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -51,6 +52,7 @@ async function setup() {
   const physics = new World();
   const spawnLoot = vi.fn((_prefab: string, _at: ReadonlyVector3) => undefined);
   const ground = { passable: true };
+  worldMap({ IsPassableAtPoint: () => ground.passable });
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -61,7 +63,6 @@ async function setup() {
   });
   prefabs.register(
     shadowLeechPrefabs({
-      isPassableAtPoint: () => ground.passable,
       spawnLoot,
     }),
   );

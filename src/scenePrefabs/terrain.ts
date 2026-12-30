@@ -77,20 +77,13 @@ export function registerFossilStalkers(
  */
 export function registerStatues(
   target: ScenePrefabTarget,
-  {
-    groundItems,
-    turfMap,
-  }: {
-    groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
-    turfMap: Pick<ScenePrefabInputs<'turfMap'>['turfMap'], 'GetTileAtPoint'>;
-  },
+  { groundItems }: { groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'> },
 ) {
   const spawnLoot = catalogLootSpawner(groundItems);
   registerPrefabFamily(target, statueMarbleRegistration, { spawnLoot });
   registerPrefabFamily(target, statueMaxwellRegistration, { spawnLoot });
   registerPrefabFamily(target, sculptureRegistration, {
     spawnLoot,
-    isAboveGroundAtPoint: point => turfMap.GetTileAtPoint(point.x, point.y, point.z) !== WORLD_TILES.INVALID,
   });
 }
 
@@ -256,20 +249,14 @@ export function registerMastMalbatross(target: ScenePrefabTarget) {
   registerPrefabFamily(target, mastMalbatrossRegistration);
 }
 
-export function registerSupportPillars(
-  target: ScenePrefabTarget,
-  { groundItems, pathfinder }: ScenePrefabInputs<'groundItems' | 'pathfinder'>,
-) {
+export function registerSupportPillars(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, supportPillarRegistration, {
-    pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
-export function registerNightmareRocks(target: ScenePrefabTarget, { pathfinder }: ScenePrefabInputs<'pathfinder'>) {
-  registerPrefabFamily(target, nightmareRockRegistration, {
-    pathfinder,
-  });
+export function registerNightmareRocks(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, nightmareRockRegistration);
 }
 
 export function registerPonds(

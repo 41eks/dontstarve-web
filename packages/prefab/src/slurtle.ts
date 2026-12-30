@@ -2,7 +2,6 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { SlurtleBrain } from '../../brains/src/slurtlebrain';
 import { SlurtleSnailBrain } from '../../brains/src/slurtlesnailbrain';
@@ -51,8 +50,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'restoreItem' | 'fire'> & {
-  isWalkable(position: Vector3): boolean;
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
   spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
@@ -315,7 +313,7 @@ function commonfn(
   }
 
   // Lua 145-147. The components the graph reaches are added before it runs: startGraph starts it.
-  addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  addComponent(inst, 'locomotor', LocoMotor);
 
   // Lua 149-151
   const eater = addComponent(inst, 'eater', Eater);
@@ -390,8 +388,8 @@ function addCombatAndHealth(inst: SlurtleInstance, CONFIG: Config): void {
 }
 
 /** Lua 147: SetStateGraph("SGslurtle"), once the components the graph reaches are there. */
-function startGraph(inst: SlurtleInstance, world: SlurtleWorld): void {
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+function startGraph(inst: SlurtleInstance): void {
+  inst.world = CreateBrainWorld();
   inst.SetStateGraph(entity => SlurtleStateGraph(entity));
 }
 
@@ -401,7 +399,7 @@ function makeslurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: Sp
   const inst = commonfn(world, position, sprites, CONFIG, 'slurtle');
 
   addCombatAndHealth(inst, CONFIG);
-  startGraph(inst, world);
+  startGraph(inst);
   inst.SetBrain(entity => new SlurtleBrain(entity));
 
   const { lootdropper, locomotor, explosive, health, combat } = inst.components;
@@ -435,7 +433,7 @@ function makesnurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: Sp
   const inst = commonfn(world, position, sprites, CONFIG, 'snurtle', snurtle_common_postinit);
 
   addCombatAndHealth(inst, CONFIG);
-  startGraph(inst, world);
+  startGraph(inst);
   inst.SetBrain(entity => new SlurtleSnailBrain(entity));
 
   const { lootdropper, locomotor, explosive, health } = inst.components;

@@ -309,7 +309,6 @@ describe('Wander without a home', () => {
     const inst = {
       ...eventInst(),
       getPosition: () => position,
-      world: { isAboveGroundAtPoint: () => true },
       components: {
         locomotor: {
           Stop: vi.fn(),

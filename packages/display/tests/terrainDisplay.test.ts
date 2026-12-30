@@ -177,7 +177,7 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
     components: { sanity: { IsSane: () => true, IsInsane: () => false } },
   };
   setAllPlayers(player);
-  const manager = nightmareRockWorld(scene, {}, { physics, tickingarea: () => createMemo(() => awake.get()) });
+  const manager = nightmareRockWorld(scene, { physics, tickingarea: () => createMemo(() => awake.get()) });
   try {
     const rock = manager.spawn('sanityrock', new THREE.Vector3(12, 0, 6)),
       model = rock.transform.model;

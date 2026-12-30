@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
@@ -7,7 +8,7 @@ import { ShadowCreatureBrain, type ShadowCreatureTarget } from '../../brains/src
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
 import { COLLISION } from '../../componets/src/physicsState';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -60,13 +61,8 @@ export interface ShadowCreaturePlayer extends PrefabInstance {
 
 /** TheWorld and SpawnPrefab as shadowcreature.lua and its brain reach them. */
 export interface ShadowCreatureWorld {
-  pathfinder?: LocoMotorPathfinder;
-  /** TheWorld.Map:IsPassableAtPoint, and the ground the brain's Wander stays on. */
-  isPassableAtPoint(position: Vector3): boolean;
   /** TheWorld.has_ocean. */
   readonly has_ocean?: boolean;
-  /** TheWorld.Map:IsVisualGroundAtPoint: land and what stands on it, not the ocean. */
-  isVisualGroundAtPoint(position: Vector3): boolean;
   /**
    * SpawnPrefab("oceanhorror"), which takes a terrorbeak's place at sea. prefabs/oceanshadowcreature.lua is not ported,
    * so the scene has none, and a terrorbeak without one stays on land.
@@ -118,7 +114,6 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
   ShouldKeepTarget?: (target: CombatInst) => boolean;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  isPassableAtPoint!: (position: Vector3) => boolean;
   /** What SpawnPrefab and TheWorld.Map answer. */
   shadowWorld!: ShadowCreatureWorld;
   /** The terrorbeak's, in a world with an ocean: it follows its target to sea. */
@@ -134,16 +129,6 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
   random(): number {
     return Math.random();
-  }
-
-  // conventions-allow instance-method: TheWorld.Map:IsPassableAtPoint, read by the hit state's teleport.
-  IsPassableAtPoint(point: Vector3): boolean {
-    return this.isPassableAtPoint(point);
-  }
-
-  // conventions-allow instance-method: TheWorld.Map:IsVisualGroundAtPoint, read by the brain's targetatsea.
-  IsVisualGroundAtPoint(point: Vector3): boolean {
-    return this.shadowWorld.isVisualGroundAtPoint(point);
   }
 
   // conventions-allow instance-method: SpawnPrefab(fx) at a point, for the teleport_to_sea state.
@@ -345,12 +330,13 @@ const ExchangeWithOceanTerror: Lua.ExchangeWithOceanTerror = luaFunction(
   (inst: ShadowCreatureInstance) => {
     const target = inst.components.combat.target;
     if (target !== undefined) {
-      if (!inst.IsVisualGroundAtPoint(target.getPosition())) {
+      const { x, y, z } = target.getPosition();
+      if (!TheWorld.Map.IsVisualGroundAtPoint(x, y, z)) {
         const point = inst.getPosition().clone();
         let radius = 0;
         const theta = inst.GetAngleToPoint(target.getPosition()) * DEGREES;
         // Each step is longer than the last: 2, 4, 6...
-        while (inst.IsVisualGroundAtPoint(point) && radius < 30) {
+        while (TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z) && radius < 30) {
           radius = radius + 2;
           point.x += dstUnitsToWorld(radius * Math.cos(theta));
           point.z += dstUnitsToWorld(-radius * Math.sin(theta));
@@ -388,15 +374,11 @@ const CLIENT_ShadowSubmissive_HostileToPlayerTest: Lua.CLIENT_ShadowSubmissive_H
 );
 
 /**
- * The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the passable ground. Shared
- * with nightmarecreature.lua's creatures.
+ * The brain's TheWorld: only isday. Shared with nightmarecreature.lua's creatures.
  */
-export function CreateBrainWorld(world: {
-  isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
-}): BrainWorld {
+export function CreateBrainWorld(): BrainWorld {
   return {
     isDay: true,
-    isAboveGroundAtPoint: (x, y, z, allow_water) => world.isPassableAtPoint(new Vector3(x, y, z), allow_water),
   };
 }
 
@@ -421,9 +403,8 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   const [r, g, b, a] = data.multColour;
   inst.sprite.setMultColour([r, g, b, a]);
 
-  inst.isPassableAtPoint = world.isPassableAtPoint;
   inst.shadowWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   // this is purely view related
   addComponent(inst, 'transparentonsanity', TransparentOnSanity).ForceUpdate();
@@ -433,7 +414,6 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
 
   // locomotor must be constructed before the stategraph
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorecreep: true },
   });
   locomotor.walkspeed = dstUnitsToWorld(data.walkspeed);

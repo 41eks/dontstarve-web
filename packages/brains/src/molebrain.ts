@@ -14,7 +14,7 @@ import {
   StealMoleBaitAction,
   type MoleBaitTarget,
 } from '../../stategraphs/src/moleactions';
-import { FindEntity } from '../../behaviours/src/simutil';
+import { FindEntity, FindWalkableOffset } from '../../behaviours/src/simutil';
 
 export interface MoleBrainInst extends BrainInst {
   /** ACTIONS.MAKEMOLEHILL's SpawnPrefab("molehill"), through the moles' world. */
@@ -36,28 +36,18 @@ export interface MoleBrainInst extends BrainInst {
 function SelectedTargetTimeout(target: MoleBaitTarget): void {
   target.selectedasmoletarget = undefined;
 }
-/** target:IsOnValidGround(), as the moles' map answers it. */
-function IsOnValidGround(inst: MoleBrainInst, target: BrainEntity): boolean {
-  const { x, y, z } = target.getPosition();
-  return inst.world.isAboveGroundAtPoint(x, y, z);
-}
-
 const isFull = (inst: MoleBrainInst) => inst.components.inventory?.IsFull() ?? false;
 
-/** MakeNewHomeAction's FindWalkableOffset(pos, random angle, math.random(5, 15), 120): the first walkable point around. */
-function FindWalkableOffset(inst: MoleBrainInst, unit: number): Vector3 | undefined {
-  const position = inst.getPosition(),
-    start = inst.random() * Math.PI * 2,
-    radius = (5 + Math.floor(inst.random() * 11)) * unit;
-  for (let i = 0; i < 120; i++) {
-    const angle = start + (i * Math.PI * 2) / 120;
-    const x = position.x + Math.cos(angle) * radius,
-      z = position.z - Math.sin(angle) * radius;
-    if (inst.world.isAboveGroundAtPoint(x, position.y, z)) {
-      return new Vector3(x, position.y, z);
-    }
-  }
-  return undefined;
+/** MakeNewHomeAction's point (Lua 46-47). Not ported: NoHolesNoInvisibleTiles. */
+function newHomePoint(inst: MoleBrainInst, unit: number): Vector3 | undefined {
+  const { x, y, z } = inst.getPosition();
+  const found = FindWalkableOffset(
+    inst.getPosition(),
+    inst.random() * Math.PI * 2,
+    (5 + Math.floor(inst.random() * 11)) * unit,
+    120,
+  );
+  return found && new Vector3(x + found.offset.x, y + found.offset.y, z + found.offset.z);
 }
 
 export function shouldMakeMoleHome(inst: MoleBrainInst): boolean {
@@ -83,7 +73,7 @@ export class MoleBrain extends Brain {
         ? CreateBufferedAction(inst, inst.home, 'GOHOME', undefined, unit)
         : undefined;
     const makehome = () => {
-      const pos = FindWalkableOffset(inst, unit);
+      const pos = newHomePoint(inst, unit);
       return pos ? MakeMoleHillAction(inst, pos, unit) : undefined;
     };
     const takebait = () => {
@@ -97,7 +87,7 @@ export class MoleBrain extends Brain {
       }
       const target = FindEntity(inst, 20 * unit, IsMoleBait, ['molebait'], ['outofreach', 'INLIMBO', 'fire']);
       // Source checks the mark after FindEntity, rather than searching for the next bait.
-      if (target && IsMoleBait(target) && !target.selectedasmoletarget && IsOnValidGround(inst, target)) {
+      if (target && IsMoleBait(target) && !target.selectedasmoletarget && target.IsOnValidGround()) {
         target.selectedasmoletarget = true;
         target.DoTaskInTime(5, () => SelectedTargetTimeout(target));
         return StealMoleBaitAction(inst, target, unit);

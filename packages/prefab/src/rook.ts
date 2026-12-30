@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RookBrain } from '../../brains/src/rookbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -51,10 +50,8 @@ export const ROOK_ID = CONFIG.prefab;
 export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
-export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+export type RookWorld = Pick<PrefabWorldContext, 'physics'> &
   Pick<PrefabWorldContext, 'fire'> & {
-    /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
     shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
@@ -254,7 +251,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
     fire: world.fire,
   });
   inst.shakeCamera = world.shakeCamera;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 145-160. MakeCharacterPhysics (Lua 153) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -304,7 +301,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
 
   // Lua 207-211
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.locomotor.runspeed);
   // boat hopping setup

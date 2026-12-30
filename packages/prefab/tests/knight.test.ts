@@ -62,7 +62,6 @@ async function setup() {
   prefabs.register(
     knightPrefabs({
       physics,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

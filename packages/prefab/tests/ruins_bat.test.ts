@@ -216,7 +216,7 @@ function wield(uses: number, { ground = true, at = [0, 0, 0] as Triple } = {}) {
     physics: new PhysicsWorld(),
   });
   prefabs.register(shadowtentaclePrefabs());
-  worldMap({ IsPassableAtPoint: () => ground });
+  worldMap({ IsAboveGroundAtPoint: () => ground });
   bat.BindWorld({});
   const track = (name: string, [x, y, z]: Triple) => {
     const inst = new PrefabInstance(name, new SpriteState({ name: '', none: true }));

@@ -65,7 +65,7 @@ export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
 export type HutchForm = keyof typeof CONFIG.forms;
 type Storage = Container<InventoryStack, ItemEntity, ItemSlot>;
-export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer'> & {};
+export type HutchWorld = Omit<ChesterWorld, 'getShadowContainer'>;
 type ReflectData = { attacker?: unknown };
 
 declare module '../../componets/src/entityEvents' {
@@ -568,7 +568,6 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.onRemove(() => erosion.dispose());
   addComponent(inst, 'inspectable', Inspectable);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     arriveDistance: 0.15 * WORLD_SCALE,
   });
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
@@ -614,7 +613,7 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.PlayFootstep = PlayFootstep;
   inst.SetStateGraph(() => CreateChesterGraph(inst));
   inst.sg.goToState('idle');
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(inst);
   inst.SetBrain(host => new ChesterBrain(host, WORLD_SCALE, CONFIG.brain));
   const amorphous = addComponent(inst, 'amorphous', Amorphous<HutchInstance, HutchForm>, () => POPULATING);
   forms.forEach(form => amorphous.AddForm(form));

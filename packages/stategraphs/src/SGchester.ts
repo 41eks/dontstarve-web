@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { GetTime } from '../../signals/src/gameTimeScheduler';
 import { Vector3, MathUtils } from 'three';
 import type { ChesterInstance, ChesterSwirl } from '../../prefab/src/chester';
@@ -326,7 +327,7 @@ function OnDevouredExit(inst: Companion): void {
       const radians = MathUtils.degToRad(attacker.rotation);
       const from = inst.getPosition();
       const at = new Vector3(from.x + Math.cos(radians) * radius, 0, from.z - Math.sin(radians) * radius);
-      if (CompanionIsPassable(inst, at)) {
+      if (TheWorld.Map.IsPassableAtPoint(at.x, 0, at.z, true)) {
         inst.copyPosition(at);
         inst.physics.Teleport();
       }
@@ -451,10 +452,6 @@ function OnCloseMuffleFrame(inst: Companion): void {
     inst.SoundEmitter.SetParameter('hutchMusic', 'intensity', 0);
   }
   inst.SoundEmitter.KillSound('loop');
-}
-
-function CompanionIsPassable(inst: Companion, point: Vector3): boolean {
-  return ('hutchWorld' in inst ? inst.hutchWorld : inst.chesterWorld).isPassable(point);
 }
 
 const SpawnMoveFx = luaFunction('SpawnMoveFx', (inst: HutchInstance, scale: number): void => {

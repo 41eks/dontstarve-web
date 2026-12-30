@@ -81,7 +81,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     lordFruitFlyPrefabs({
-      isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),
     }),
   );

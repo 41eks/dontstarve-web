@@ -98,14 +98,16 @@ async function setup() {
   let ocean: (point: { x: number }) => boolean = () => false;
   const SummonSpawn = vi.fn<(pt: Vector3) => PrefabInstance | undefined>();
   worldMap({
+    IsAboveGroundAtPoint: (x, _y, _z, allow_water) => !ocean({ x }) || allow_water === true,
+    IsLandTileAtPoint: x => !ocean({ x }),
+    IsOceanTileAtPoint: x => ocean({ x }),
     IsVisualGroundAtPoint: x => !ocean({ x }),
-    IsPassableAtPoint: x => !ocean({ x }),
+    IsPassableAtPoint: (x, _y, _z, allow_water) => !ocean({ x }) || allow_water === true,
     IsOceanAtPoint: x => ocean({ x }),
     GetTile: () => WORLD_TILES.IMPASSABLE,
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
     physics,
-    isWalkable: point => !ocean(point),
     hounded: { SummonSpawn } as never,
     spawnLoot,
     spawnGroundItem: vi.fn() as never,

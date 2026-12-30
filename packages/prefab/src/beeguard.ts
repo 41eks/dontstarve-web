@@ -398,7 +398,7 @@ function fn(
     fire: world.fire,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   // Lua 540-553. MakeFlyingCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -431,7 +431,6 @@ function fn(
   sleeper.diminishingreturns = true;
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { allowocean: true },
   });
   locomotor.EnableGroundSpeedMultiplier(false);

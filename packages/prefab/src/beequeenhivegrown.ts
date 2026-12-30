@@ -40,7 +40,7 @@ const REGEN_TIMER = CONFIG.regen.timer;
 const LENGTHS = new Map<string, number>(Object.entries(BASE.clipSeconds));
 
 /** SpawnPrefab of the honey splash, of the loot OnWorked launches, and of the queen and the hive that call for each other. */
-export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> & {};
+export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'spawnGroundItem'>;
 
 /** beequeenhive.lua fn: the fields it sets on inst. */
 export class BeeQueenHiveInstance extends PrefabInstance {

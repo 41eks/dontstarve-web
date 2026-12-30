@@ -78,8 +78,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
       if (!(item instanceof PrefabInstance)) {
         return false;
       }
-      const { x, y, z } = item.getPosition();
-      return item.GetTimeAlive() >= 8 && inst.world.isAboveGroundAtPoint(x, y, z) && eater.CanEat(item);
+      return item.GetTimeAlive() >= 8 && item.IsOnValidGround() && eater.CanEat(item);
     },
     undefined,
     EATFOOD_CANT_TAGS,
@@ -111,8 +110,7 @@ export const randomFood = (inst: Inst, validfood: readonly ItemEntity[]): ItemEn
 /** What `v`'s worn pack and its own slots hold that the slurtle eats: Lua 90-109, and slurtlebrain.lua 70-89. */
 export function foodInInventory(inst: Inst, v: PrefabInstance): ItemEntity[] {
   const inv = 'inventory' in v.components ? v.components.inventory : undefined;
-  const { x, y, z } = v.getPosition();
-  if (!inv || !inst.world.isAboveGroundAtPoint(x, y, z)) {
+  if (!inv || !v.IsOnValidGround()) {
     return [];
   }
   const pack = inv.GetEquippedItem('body')?.components.container;

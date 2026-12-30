@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
@@ -53,8 +54,6 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
   });
   prefabs.register(
     shadowCreaturePrefabs({
-      isPassableAtPoint: () => true,
-      isVisualGroundAtPoint: () => true,
       has_ocean: true,
       spawnLoot,
       ...services,
@@ -363,9 +362,11 @@ async function replay({ scenario, replay: recorded }: Recording) {
       line('SetPosition', local(point));
     }) as never,
   });
+  worldMap({
+    IsPassableAtPoint: (x, y, z) => ground(new Vector3(x, y, z)),
+    IsVisualGroundAtPoint: (x, y, z) => ground(new Vector3(x, y, z)),
+  });
   const context: Context = await setup({
-    isPassableAtPoint: ground,
-    isVisualGroundAtPoint: ground,
     spawnOceanHorror() {
       line('SpawnPrefab', 'oceanhorror');
       return {

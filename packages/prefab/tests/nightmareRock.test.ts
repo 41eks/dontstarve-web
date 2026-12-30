@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { nowhere } from '../../../tests/fixtures/nowhere';
 import { prefabInstance } from '../src/prefabInstance';
@@ -17,7 +18,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { prefabDisplay } from '@dontstarve-web/display';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
-import { Pathfinder } from '../src/pathfinder';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 beforeEach(() => {
@@ -53,9 +53,8 @@ async function setup() {
     hasTag: (tag: string) => tags.has(tag),
     components: { sanity },
   };
-  const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
   setAllPlayers(player);
-  const manager = nightmareRockWorld(new THREE.Scene(), { pathfinder }, { physics });
+  const manager = nightmareRockWorld(new THREE.Scene(), { physics });
   const fx = manager.spawnPrefab;
   const run = (seconds: number) => {
     for (let elapsed = 0; elapsed < seconds; elapsed += 1 / 30) {
@@ -64,7 +63,7 @@ async function setup() {
     }
   };
   const rock = async (id: 'sanityrock' | 'insanityrock') => manager.spawn(id, new THREE.Vector3(0, 0, 0));
-  return { manager, current, player, tags, pathfinder, fx, run, rock, physics };
+  return { manager, current, player, tags, fx, run, rock, physics };
 }
 
 describe('nightmare rocks', () => {
@@ -78,7 +77,7 @@ describe('nightmare rocks', () => {
       components: { sanity: { IsSane: () => true, IsInsane: () => false } },
     };
     setAllPlayers(player);
-    const manager = nightmareRockWorld(scene, {}, { physics });
+    const manager = nightmareRockWorld(scene, { physics });
     const fx = manager.spawnPrefab;
     try {
       const instance = manager.spawn('sanityrock', new THREE.Vector3());
@@ -128,13 +127,13 @@ describe('nightmare rocks', () => {
   });
 
   it('a sanityrock rises for a sane player within 30 units, blocks them and their paths, and lowers once they leave', async () => {
-    const { manager, player, tags, pathfinder, fx, run, rock, physics } = await setup();
+    const { manager, player, tags, fx, run, rock, physics } = await setup();
     const obelisk = await rock('sanityrock');
     await new Promise(resolve => setTimeout(resolve, 0));
     const body = obelisk.physicsBody!;
     expect(physics.bodies).toContain(body);
     // The path through the rock's 3×3 DST-unit walls, 9 scene units across, from one side to the other.
-    const across = () => pathfinder.IsClear(new THREE.Vector3(-6, 0, 0), new THREE.Vector3(6, 0, 0));
+    const across = () => TheWorld.Pathfinder.IsClear(new THREE.Vector3(-6, 0, 0), new THREE.Vector3(6, 0, 0));
     run(2);
     expect(obelisk.sg.stateName).toBe('idle');
     expect(body.collisionResponse).toBe(false);
@@ -216,7 +215,7 @@ describe('nightmare rocks', () => {
         components: { sanity: { IsSane: () => true, IsInsane: () => false } },
       };
       setAllPlayers(player);
-      const rocks = nightmareRockWorld(scene, {}, { physics });
+      const rocks = nightmareRockWorld(scene, { physics });
       const registry = new EntityRegistry([], rocks.prefabs, () => position);
       registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareRocks);
       const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
@@ -304,7 +303,7 @@ it('ends its clips on game time while its art never loads', async () => {
     'fetch',
     vi.fn(() => new Promise<Response>(() => {})),
   );
-  const manager = nightmareRockWorld(new THREE.Scene(), {}, { physics: new CANNON.World() });
+  const manager = nightmareRockWorld(new THREE.Scene(), { physics: new CANNON.World() });
   const rock = manager.spawn('sanityrock', new THREE.Vector3());
   try {
     // lower is 37 frames; its animover returns SGnightmarerock to idle.

@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
@@ -66,9 +67,7 @@ export const BEEQUEEN_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
-export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> & {
-  /** Map:IsPassableAtPoint, which takes the ocean for passable when water is allowed. */
-  isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
+export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   /** Map:IsOceanAtPoint. */
   isOceanAtPoint(position: ReadonlyVector3): boolean;
   spawnLoot: LootSpawn;
@@ -206,7 +205,7 @@ const TrySpawnHoney: Lua.TrySpawnHoney = luaFunction(
   'TrySpawnHoney',
   (inst: BeeQueenInstance, x, z, min_scale, max_scale, duration): void => {
     const position = new Vector3(x, 0, z);
-    if (inst.beeWorld.isPassableAtPoint(position)) {
+    if (TheWorld.Map.IsPassableAtPoint(x, 0, z)) {
       const fx = SpawnPrefab(HONEY_TRAIL_ID, position) as HoneyTrailInstance;
       const variation = PickHoney(inst);
       const scale = min_scale + inst.random() * (max_scale - min_scale);
@@ -493,7 +492,7 @@ function fn(
     fire: world.fire,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;
 
   // Lua 356-370. MakeFlyingGiantCharacterPhysics (Lua 370) is the definition's physics.
@@ -531,7 +530,6 @@ function fn(
 
   // Lua 414-418
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   locomotor.EnableGroundSpeedMultiplier(false);

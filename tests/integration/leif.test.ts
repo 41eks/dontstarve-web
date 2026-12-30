@@ -88,7 +88,6 @@ function setup() {
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    isWalkable: () => true,
     spawnLoot: vi.fn(),
   } as unknown as LeifWorld;
   registerPrefabFamily({ prefabs, registry }, leifRegistration, world);

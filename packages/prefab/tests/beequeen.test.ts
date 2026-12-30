@@ -64,7 +64,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     beeQueenPrefabs({
-      isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,
       shakeCamera,

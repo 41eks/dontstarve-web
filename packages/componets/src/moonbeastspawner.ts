@@ -1,10 +1,9 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
-import type { BrainWorld, Vec3 } from '../../behaviours/src/types';
+import type { Vec3 } from '../../behaviours/src/types';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { luaFunction } from './luaTrace';
-import { TheWorld } from '../../prefab/src/TheWorld';
 import { TheSim } from '../../prefab/src/TheSim';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
@@ -65,12 +64,9 @@ const CheckCCToFree = luaFunction(
   },
 );
 
-/** FindWalkableOffset(pos, angle, radius, 16, false, true), over TheWorld.Map's land tiles. */
+/** FindWalkableOffset(pos, angle, radius, 16, false, true). */
 function WalkableOffset(pos: Vector3, radius: number): Vec3 | undefined {
-  const map: Pick<BrainWorld, 'isAboveGroundAtPoint'> = {
-    isAboveGroundAtPoint: (x, y, z) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-  };
-  return FindWalkableOffset(map, pos, Math.random() * TWOPI, radius, 16)?.offset;
+  return FindWalkableOffset(pos, Math.random() * TWOPI, radius, 16)?.offset;
 }
 
 // Lua 61-63

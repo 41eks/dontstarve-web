@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowThrallHornsBrain } from '../../brains/src/shadowthrall_horns_brain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -32,7 +31,6 @@ import { FindClosestPlayerInRange } from './simutil';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { AllPlayers } from './AllPlayers';
 
 /**
@@ -43,9 +41,7 @@ import { AllPlayers } from './AllPlayers';
 export const SHADOWTHRALL_HORNS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_horns.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHornsWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
-  /** TheWorld.Map:IsPassableAtPoint, for the jump's landing and the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
+export type ShadowThrallHornsWorld = {
   /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
   spawnLoot: LootSpawn;
@@ -97,8 +93,6 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  /** TheWorld.Map:IsPassableAtPoint. */
-  isPassableAtPoint!: (position: Vector3) => boolean;
   shakeCamera?: ShadowThrallHornsWorld['shakeCamera'];
   /** The angle around the target the team keeps this one at (SGshadowthrall_horns SetTeamAttackCooldown). */
   formation?: number;
@@ -267,9 +261,8 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.isPassableAtPoint = world.isWalkable;
   inst.shakeCamera = world.shakeCamera;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 187-196. MakeCharacterPhysics (Lua 194) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -317,7 +310,7 @@ function fn(
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
   // Lua 257-258
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
   // Not ported (Lua 260): drownable.

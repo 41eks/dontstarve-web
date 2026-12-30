@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowThrallHandsBrain } from '../../brains/src/shadowthrall_hands_brain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -33,7 +32,6 @@ import { FindClosestPlayerInRange } from './simutil';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { AllPlayers } from './AllPlayers';
 
 /**
@@ -44,9 +42,7 @@ import { AllPlayers } from './AllPlayers';
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
-  /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
+export type ShadowThrallHandsWorld = {
   spawnLoot: LootSpawn;
 };
 
@@ -265,7 +261,7 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -313,7 +309,7 @@ function fn(
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
   // Lua 254-256
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 

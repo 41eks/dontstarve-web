@@ -64,7 +64,6 @@ async function setup() {
   prefabs.register(
     rookPrefabs({
       physics,
-      isWalkable: () => true,
       spawnLoot,
       shakeCamera,
     }),

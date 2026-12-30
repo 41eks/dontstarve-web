@@ -12,7 +12,7 @@ import { PostUpdate, Update, WallUpdate } from '../packages/prefab/src/update';
 import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
 import { createAnimationUpdater } from './animation';
-import { ground, groundDisplay, turfMap, pathfinder } from './building';
+import { ground, groundDisplay, turfMap } from './building';
 import { camera, followCamera, TheFocalPoint } from './camera';
 import { createDeerHerd } from './scenePrefabs/creatures';
 import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
@@ -84,7 +84,6 @@ export const locomotor = new Locomotor(playerBody, {
   // The ground, and the player collision wall of the platform the player stands on, or of every platform otherwise.
   isPassable: (x, z) => PlayerLimitsAllow(playerInstance, turfMap, x, z),
   isDestinationPassable: (x, z) => turfMap.IsPassableAtPoint(x, 0, z),
-  pathfinder,
   // player_common_extensions.lua.
   pathcaps: { player: true, ignorecreep: true },
 });
@@ -112,7 +111,7 @@ function getVelocity(): number {
 }
 
 middleTasks.push((dt: number) => {
-  pathfinder.update();
+  TheWorld.Pathfinder.update();
   updatePlayerMovement(getVelocity(), dt);
 });
 middleTasks.push(updateAnimation);
@@ -247,11 +246,7 @@ export async function startScene(
     });
     // forest.lua:651-652.
     if (!isCave) {
-      deerHerd = createDeerHerd(
-        target,
-        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2 },
-        initialSave.world.systems,
-      );
+      deerHerd = createDeerHerd(target, { worldState }, initialSave.world.systems);
       prefabDisposers.push(deerHerd.dispose);
     }
     const services: ScenePrefabServices = {
@@ -275,7 +270,6 @@ export async function startScene(
       camera,
       followCamera,
       groundDisplay,
-      pathfinder,
       turfMap,
       view,
       player,

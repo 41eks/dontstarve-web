@@ -1,14 +1,16 @@
 import { EventEmitter, getWatchWorldContent, peekWorldContent } from '@dontstarve-web/signals';
+import { Pathfinder } from './pathfinder';
 import type { TurfMap } from './turfMap';
 import type { WorldEvents } from './worldContext';
 
 /**
- * The Lua's global TheWorld, of which `Map`, `state`, the tags and the events are ported here. There is one, as there
+ * The Lua's global TheWorld, of which `Map`, `Pathfinder`, `state`, the tags and the events are ported here. There is one, as there
  * is one `scheduler`: whoever builds a world binds it, and prefabs, components, brains and stategraphs read it where
  * the Lua does.
  */
 class World {
   private map?: TurfMap;
+  private pathfinder?: Pathfinder;
   private events = new EventEmitter<WorldEvents>();
   private readonly tags = new Set<string>();
 
@@ -26,12 +28,25 @@ class World {
     return this.map;
   }
 
-  /** The world's map from now on; the returned function unbinds it, unless another world has bound its own since. */
+  /** TheWorld.Pathfinder, over the bound map. */
+  get Pathfinder(): Pathfinder {
+    if (!this.pathfinder) {
+      throw new Error('TheWorld.Pathfinder is read before a world binds its map');
+    }
+    return this.pathfinder;
+  }
+
+  /**
+   * The world's map from now on, with a Pathfinder of its own that has no walls yet; the returned function unbinds
+   * them, unless another world has bound its own since.
+   */
   BindMap(map: TurfMap): () => void {
     this.map = map;
+    this.pathfinder = new Pathfinder(map);
     return () => {
       if (this.map === map) {
         this.map = undefined;
+        this.pathfinder = undefined;
       }
     };
   }

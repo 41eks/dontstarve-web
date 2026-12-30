@@ -152,7 +152,7 @@ function onhit(inst: PrefabInstance, attacker: CombatActor): void {
 
 /** InitializePathFinding: inst._ispathfinding is set, so TheWorld.Pathfinder:AddWall at the fence; onremove clears it. */
 function InitializePathFinding(inst: PrefabInstance): void {
-  const pathfinding = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  const pathfinding = new PathfindingWall(() => inst.position);
   pathfinding.set(true);
   inst.onRemove(() => pathfinding.set(false));
 }

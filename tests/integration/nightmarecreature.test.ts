@@ -75,16 +75,13 @@ async function setup() {
   addComponent(player, 'combat', Combat);
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
-  const isPassableAtPoint = () => true;
   registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    isPassableAtPoint,
     spawnLoot: prefab => {
       loot.push(prefab);
       return undefined;
     },
   });
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
-    isPassableAtPoint,
     resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   });
   await area.ready;

@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DeerBrain } from '../../brains/src/deerbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -65,10 +64,8 @@ declare module '../../componets/src/entityEvents' {
 }
 
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
-export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> & {
+export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   groundCreep?: PrefabWorldContext['groundCreep'];
-  /** Map:IsAboveGroundAtPoint, for the brain's walks. */
-  isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
   /** TheWorld.components.deerherding, which only a forest has. */
   deerherding?: DeerHerding;
@@ -395,7 +392,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
     groundCreep: world.groundCreep,
   });
   inst.deerherding = world.deerherding;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets.
   inst.AddSoundEmitter();
@@ -452,7 +449,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 541-543. Not ported (Lua 545): drownable.
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 

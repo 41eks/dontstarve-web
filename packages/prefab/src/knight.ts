@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { KnightBrain } from '../../brains/src/knightbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -48,10 +47,8 @@ import type { PrefabWorldContext } from './worldContext';
 export const KNIGHT_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
-export type KnightWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+export type KnightWorld = Pick<PrefabWorldContext, 'physics'> &
   Pick<PrefabWorldContext, 'fire'> & {
-    /** Map:IsPassableAtPoint, for the brain's RunAway. */
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
   };
 
@@ -148,7 +145,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   inst.BindWorld({
     fire: world.fire,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 90-102. MakeCharacterPhysics (Lua 96-97) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -193,7 +190,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   addComponent(inst, 'knownlocations', KnownLocations);
 
   // Lua 138-141
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);

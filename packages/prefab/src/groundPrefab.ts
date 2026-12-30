@@ -72,7 +72,7 @@ export interface ItemPrefabWorld
   physics?: import('cannon-es').World;
   moleWorld?: import('./molehill').MoleHabitat;
   lightflierWorld?: import('./lightflier').LightFlierHabitat;
-  /** The rabbits' walkable ground, pathfinder and camera heading. */
+  /** The rabbits' camera heading. */
   rabbitWorld?: import('./rabbit').RabbitWorld;
   /** The birds' ground under a hop and camera heading. */
   birdWorld?: import('./birds').BirdWorld;

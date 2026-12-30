@@ -58,7 +58,6 @@ async function setup() {
   });
   prefabs.register(
     friendlyFruitFlyPrefabs({
-      isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),
   );

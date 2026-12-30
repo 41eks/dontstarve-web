@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
@@ -65,7 +66,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       riftspawner: { IsShadowPortalActive: () => rift.open },
       ...services,
@@ -419,9 +419,8 @@ async function replay({ scenario, replay: recorded }: Recording) {
   // math.random(8) of the first horn's SetUp comes from the recorder's seed, not `input.random`: where the horn was put,
   // ten units from its target, tells the angle.
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
-  const context: Context = await setup({
-    isPassableAtPoint: () => !ocean,
-  });
+  worldMap({ IsPassableAtPoint: () => !ocean });
+  const context: Context = await setup();
   mockSpawnPrefab((_prefab, point) => {
     const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
     const { SetUp } = horn;

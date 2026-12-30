@@ -20,7 +20,6 @@ import { Trader } from '../../componets/src/trader';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Hauntable } from '../../componets/src/hauntable';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { Pathfinder } from './pathfinder';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -60,7 +59,6 @@ export interface AtriumGateRecord {
 }
 
 export interface AtriumGateWorld {
-  pathfinder?: Pathfinder;
   /** SpawnPrefab of what a picker takes. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -125,7 +123,7 @@ export class AtriumGateInstance extends PrefabInstance {
     for (const child of children) {
       child.entityParent = this;
     }
-    InitializePathFinding(this, world.pathfinder);
+    InitializePathFinding(this);
 
     // A new pickable has no product until OnKeyGiven's SetUp: nothing to pick.
     const pickable = addComponent(this, 'pickable', Pickable);
@@ -272,16 +270,16 @@ function gateWalls(inst: PrefabInstance) {
 }
 
 /** atrium_gate.lua InitializePathFinding. */
-function InitializePathFinding(inst: PrefabInstance, pathfinder: Pathfinder | undefined): void {
+function InitializePathFinding(inst: PrefabInstance): void {
   for (const wall of gateWalls(inst)) {
-    pathfinder?.AddWall(wall);
+    TheWorld.Pathfinder.AddWall(wall);
   }
 }
 
 /** atrium_gate.lua OnRemove, its inst.OnRemoveEntity. */
 function OnRemove(inst: AtriumGateInstance): void {
   for (const wall of gateWalls(inst)) {
-    inst.world.pathfinder?.RemoveWall(wall);
+    TheWorld.Pathfinder.RemoveWall(wall);
   }
 }
 

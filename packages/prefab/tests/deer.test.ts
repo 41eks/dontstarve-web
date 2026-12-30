@@ -61,7 +61,6 @@ async function setup(deerherding?: DeerHerding) {
   });
   const deerWorld: DeerWorld = {
     physics,
-    isWalkable: () => true,
     spawnLoot: spawnLoot as never,
     deerherding,
   };
@@ -225,12 +224,10 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
 function herdWorld() {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
   const deerherding = new DeerHerding({
-    isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
   });
   const spawner = () =>
     new DeerHerdSpawner({
-      isAboveGroundAtPoint: () => true,
       deerherding,
       season,
       cycles: () => 5,

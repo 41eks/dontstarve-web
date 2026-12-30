@@ -72,9 +72,7 @@ export const DRAGONFLY_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
-export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> & {
-  /** Map:IsPassableAtPoint, for the brain. */
-  isWalkable(position: Vector3): boolean;
+export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   /** Map:IsSurroundedByWater, with the radius in DST units. */
   isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
   spawnLoot: LootSpawn;
@@ -583,7 +581,7 @@ function fn(
   inst.BindWorld({
     fire: world.fire,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;
   inst.SpawnVomitFx = (at, rotation) => {
@@ -630,7 +628,6 @@ function fn(
   addComponent(inst, 'knownlocations', KnownLocations);
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   addComponent(inst, 'moisture', Moisture);

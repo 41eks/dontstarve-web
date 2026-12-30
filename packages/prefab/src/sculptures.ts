@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
-import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
+import { FindWalkableOffset, PI2 } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -43,8 +43,6 @@ const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
 export interface SculptureWorld {
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
   readonly spawnLoot: LootSpawn;
-  /** TheWorld.Map:IsAboveGroundAtPoint for FindWalkableOffset, at a scene position; without it every candidate passes. */
-  readonly isAboveGroundAtPoint?: (point: THREE.Vector3) => boolean;
 }
 
 export class SculptureInstance extends PrefabInstance {
@@ -175,13 +173,10 @@ const onworkfinished: OnWorkFinishedSignature = inst => {
     return;
   }
   const pos = inst.getPosition();
-  const ground = inst.world.isAboveGroundAtPoint;
   // FindWalkableOffset(pos, math.random() * TWOPI, inst:GetPhysicsRadius(1) + 0.1, 60, false, false, NoHoles), in
   // scene units.
   const radius = ((inst.physicsRadiusOverride ?? 1) + CONFIG.pieceSearch.extraRadius) * WORLD_SCALE;
-  const found = FindValidPositionByFan(Math.random() * PI2, radius, CONFIG.pieceSearch.attempts, offset =>
-    ground ? ground(new THREE.Vector3(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z)) : true,
-  );
+  const found = FindWalkableOffset(pos, Math.random() * PI2, radius, CONFIG.pieceSearch.attempts);
   const offset = found
     ? new THREE.Vector3(found.offset.x, found.offset.y, found.offset.z)
     : new THREE.Vector3(...CONFIG.pieceSearch.fallbackOffset).multiplyScalar(WORLD_SCALE);

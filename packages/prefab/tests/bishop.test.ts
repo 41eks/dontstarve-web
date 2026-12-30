@@ -72,7 +72,6 @@ async function setup() {
   prefabs.register(
     bishopPrefabs({
       physics,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

@@ -180,7 +180,7 @@ const ShouldDodge = luaFunction('ShouldDodge', (self: BeeQueenBrain): boolean =>
     let theta = 2 * Math.PI * inst.random();
     const dtheta = Math.PI * 0.25;
     for (let attempt = 1; attempt <= 8; attempt++) {
-      const offset = FindWalkableOffset(inst.world, pos, theta, r, 1, undefined, true)?.offset;
+      const offset = FindWalkableOffset(pos, theta, r, 1, undefined, true)?.offset;
       if (offset !== undefined) {
         dest.set(offset.x + pos.x, 0, offset.z + pos.z);
         if (homepos.distanceToSquared(dest) < MAX_RANGE_SQ) {

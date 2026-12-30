@@ -77,8 +77,6 @@ async function setup() {
   const sanity = addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
-    isPassableAtPoint: () => true,
-    isVisualGroundAtPoint: () => true,
     spawnLoot: prefab => {
       loot.push(prefab);
       return undefined;

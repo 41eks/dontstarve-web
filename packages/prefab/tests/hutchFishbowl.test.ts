@@ -52,8 +52,6 @@ function setup() {
   const world = bindTestWorld();
   ground.prefabs.register(
     hutchPrefabs({
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
       spawnItem: testItem,
@@ -61,8 +59,6 @@ function setup() {
       mountFx: () => () => {},
     }),
   );
-  // The scene's walkable ground.
-  ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,

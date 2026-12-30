@@ -64,11 +64,7 @@ function setup(position: Vector3) {
     return item;
   });
   mockSpawnPrefab(spawnPrefab);
-  prefabs.register(
-    mandrakeActivePrefabs({
-      isWalkable: () => true,
-    }),
-  );
+  prefabs.register(mandrakeActivePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.mandrakes);
   const mandrake = () => {

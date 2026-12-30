@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -54,6 +55,7 @@ async function setup() {
   const spawnLoot = vi.fn(() => undefined);
   const shakeCamera = vi.fn();
   const ground = { passable: true };
+  worldMap({ IsPassableAtPoint: () => ground.passable });
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -64,7 +66,6 @@ async function setup() {
   });
   prefabs.register(
     shadowThrallHornsPrefabs({
-      isWalkable: () => ground.passable,
       shakeCamera,
       spawnLoot,
     }),

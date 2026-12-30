@@ -58,7 +58,6 @@ function setup(position: Vector3) {
   });
   prefabs.register(
     grassGekkoPrefabs({
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

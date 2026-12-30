@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { WorldSeason } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
@@ -12,8 +13,6 @@ export interface HoundedWorld {
   readonly has_ocean: boolean;
   /** TheWorld.state's season. */
   getSeason(): WorldSeason;
-  /** Map:IsAboveGroundAtPoint(x, y, z, allow_water). */
-  isAboveGroundAtPoint(point: Vector3, allow_water: boolean): boolean;
   /** Map:IsPointNearHole. */
   isPointNearHole(point: Vector3): boolean;
 }
@@ -75,7 +74,10 @@ export class Hounded {
     // Not ported (Lua 364-366): FindNearbyLand for a point over a cave's void, and the walls check_los asks for.
     const found = FindValidPositionByFan(Math.random() * PI2, radius_override, 12, offset => {
       const at = new Vector3(pt.x + offset.x, pt.y + offset.y, pt.z + offset.z);
-      return world.isAboveGroundAtPoint(at, world.has_ocean) && !world.isPointNearHole(world.has_ocean ? pt : at);
+      return (
+        TheWorld.Map.IsAboveGroundAtPoint(at.x, at.y, at.z, world.has_ocean) &&
+        !world.isPointNearHole(world.has_ocean ? pt : at)
+      );
     });
     return found && new Vector3(pt.x + found.offset.x, 0, pt.z + found.offset.z);
   }

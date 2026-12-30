@@ -62,7 +62,6 @@ async function setup() {
   mockSpawnPrefab((prefab, at) => (prefab === 'lavae' ? spawnLavae(at) : prefabs.spawn(prefab, at)));
   prefabs.register(
     dragonflyPrefabs({
-      isWalkable: () => true,
       isSurroundedByWater,
       spawnLoot: spawnLoot as never,
       dropItem: vi.fn(),

@@ -1,7 +1,6 @@
 // src/building.ts
 
 import { createTurfGround } from '@dontstarve-web/prefab/turf';
-import { Pathfinder } from '@dontstarve-web/prefab/pathfinder';
 import { TurfMap, WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 import { WorldTopology } from '@dontstarve-web/prefab/topology';
@@ -24,8 +23,6 @@ export const turfMap = new TurfMap(
 TheWorld.BindMap(turfMap);
 /** TheWorld.topology and the map's per-tile node IDs. */
 export const worldTopology = new WorldTopology(initialSave.world.map.topology);
-/** TheWorld.Pathfinder. */
-export const pathfinder = new Pathfinder(turfMap);
 // The plane remains a pointer target; local maps draw only their saved land cells.
 ground.material.visible = turfMap.defaultTileId === WORLD_TILES.DECIDUOUS;
 /** The turf layers, cliffs and ocean turfMap declares; edits redraw only the chunks they reach. */

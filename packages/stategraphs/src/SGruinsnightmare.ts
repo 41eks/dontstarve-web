@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import { isValidInst, type CombatInst } from '../../componets/src/combat';
@@ -153,7 +154,7 @@ function TryReappearingTeleport(inst: SGInst): void {
     const z = z0 + dstUnitsToWorld((10 - k + Math.random() * 5) * mult);
 
     const point: Vector3 = inst.getPosition().clone().set(x, 0, z);
-    if (inst.IsPassableAtPoint(point)) {
+    if (TheWorld.Map.IsPassableAtPoint(point.x, point.y, point.z)) {
       inst.setPosition(x, 0, z);
       inst.physics.Teleport();
 

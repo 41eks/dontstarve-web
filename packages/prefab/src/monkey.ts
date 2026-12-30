@@ -3,7 +3,6 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { createInventoryEquipmentViews } from './equipmentVisual';
 import { Weapon } from '../../componets/src/weapon';
 import { Equippable } from '../../componets/src/equippable';
-import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
   createRenderEffect,
@@ -60,10 +59,9 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type MonkeyWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld &
   AreaAwareWorld & {
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -366,12 +364,11 @@ const OnLoad: Lua.OnLoad = (inst, data) => {
     SetNightmareMonkeyLoot(inst, false);
   }
 };
-function CreateBrainWorld(world: MonkeyWorld, cycle?: ReadonlySignal<WorldPhase>) {
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -401,10 +398,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
     inst.addTag(tag);
   }
   inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(
-    world,
-    TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)),
-  );
+  inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)));
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
   addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
@@ -413,7 +407,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   addComponent(inst, 'thief', Thief);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.SetTriggersCreep(false);
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;

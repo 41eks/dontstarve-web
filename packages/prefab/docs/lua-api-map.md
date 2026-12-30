@@ -397,6 +397,9 @@
 | `TheWorld.Map:GetTileAtPoint(x, y, z)`、`GetTile(tx, ty)`、`GetTileCoordsAtPoint(x, y, z)`、`GetTileCenterPoint(x, y, z)`、`SetTile(tx, ty, tile)` | `TheWorld.Map` 的同名方法（`TheWorld.ts`、`turfMap.ts`） | `weed_plants.ts`、`wave_shore.ts` | 坐标是场景单位；格子坐标带符号，以世界原点为 0，与原版从地图角起算不同；多返回值是元组；`GetTileCenterPoint(tx, ty)` 的格子写法未移植 |
 | `TheWorld.Map:IsVisualGroundAtPoint(x, y, z)`、`inst:IsOnValidGround()` | `TheWorld.Map.IsVisualGroundAtPoint(x, y, z)` | `lunarthrall_plant.ts` | 按引擎反汇编实现 |
 | `inst:IsOnValidGround()`（entityscript.lua 1814） | `PrefabInstance.IsOnValidGround()` | `pollinator.ts`（`CreateFlower`） | 读 `TheWorld.Map.IsVisualGroundAtPoint` |
+| `inst:IsOnPassablePoint(include_water, …)`（entityscript.lua 1851） | `PrefabInstance.IsOnPassablePoint(include_water?, …)` | `pigbrain.ts`、`houndbrain.ts` | 读 `TheWorld.Map.IsPassableAtPoint` |
+| `TheWorld.Pathfinder` | `TheWorld.Pathfinder`（`pathfinder.ts`），随 `TheWorld.BindMap` 建立，场景每帧调用其 `update()` | `walls.ts`、`componets/src/locomotor.ts` | `LocoMotor` 直接读它，只传 `pathcaps`；位置参数是向量 |
+| `FindWalkableOffset(pos, angle, radius, attempts, check_los, ignore_walls, fn, allow_water, allow_boats)` | `FindWalkableOffset(pos, angle, radius, attempts?, fn?, allow_water?, allow_boats?)`（`behaviours/src/simutil.ts`） | `hive.ts`、`wander.ts` | 用 `TheWorld.Map.IsAboveGroundAtPoint`；`check_los` 与传送许可未移植 |
 | `MakeFlyingCharacterPhysics(inst, mass, rad)`、`CanFlyingCrossBarriers()` | 同名函数（`standardcomponents.ts`） | `bee.ts` | `CanFlyingCrossBarriers` 即 `TheWorld.has_ocean`：洞穴为 false |
 | `LandFlyingCreature(inst)`、`RaiseFlyingCreature(inst)`（ocean_util.lua） | 同名函数（`ocean_util.ts`） | `SGbee.ts` | 增删 `flying` 标签、推送 `on_landed`／`on_no_longer_landed`，并按 `CanFlyingCrossBarriers` 切换与 `LIMITS`、`FLYERS` 的碰撞 |
 | `combat:SetPlayerStunlock(stunlock)`、`combat.bonusdamagefn` | `Combat.SetPlayerStunlock`、`Combat.bonusdamagefn` | `bee.ts` | `GetAttacked` 按 Lua 635–639 在伤害上加 `bonusdamagefn` 的返回值 |

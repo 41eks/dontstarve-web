@@ -16,7 +16,6 @@ function setup(options: Partial<HoundedWorld> = {}, ageInDays = 100) {
   const hounded = new Hounded({
     has_ocean: true,
     getSeason: () => 'autumn',
-    isAboveGroundAtPoint: () => true,
     isPointNearHole: () => false,
     ...options,
   });

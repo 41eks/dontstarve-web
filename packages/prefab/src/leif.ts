@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { LeifBrain } from '../../brains/src/leifbrain';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
@@ -47,9 +46,8 @@ export type LeifId = (typeof LEIF_IDS)[number];
 const { tuning } = CONFIG;
 
 /** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
-export type LeifWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+export type LeifWorld = Pick<PrefabWorldContext, 'physics'> &
   Pick<PrefabWorldContext, 'fire'> & {
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
   };
 
@@ -253,7 +251,7 @@ function common_fn(
   inst.BindWorld({
     fire: world.fire,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics.
   inst.AddSoundEmitter();
@@ -287,7 +285,7 @@ function common_fn(
   inst.OnSave = onsavefn as typeof inst.OnSave;
 
   // Lua 140-141
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
   // Lua 144-145
