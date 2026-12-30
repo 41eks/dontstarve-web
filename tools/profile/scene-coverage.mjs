@@ -18,7 +18,8 @@ function toRanges(lines) {
   return ranges.map(([start, end]) => (start === end ? `${start}` : `${start}-${end}`)).join(',');
 }
 
-function fromRanges(text) {
+/** The line numbers of such ranges. */
+export function fromRanges(text) {
   const lines = new Set();
   for (const range of text.split(',').filter(Boolean)) {
     const [start, end = start] = range.split('-').map(Number);

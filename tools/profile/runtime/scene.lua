@@ -350,31 +350,38 @@ return function(scene, read_source, clips)
         local ix, _, iz = inst.Transform:GetWorldPosition()
         return (ix - x) ^ 2 + (iz - z) ^ 2
     end
+    -- Nearest first, as the engine sorts them.
+    local function find_entities(_, x, _, z, radius, must, cannot, one_of)
+        local found = {}
+        for _, inst in env.pairs(env.Ents) do
+            if inst.Transform and inst.entity:IsValid() and world_distance(inst, x, z) <= radius * radius
+                and (must == nil or inst.entity:HasAllTags(must)) and (cannot == nil or not inst.entity:HasAnyTag(cannot))
+                and (one_of == nil or inst.entity:HasAnyTag(one_of)) then
+                found[#found + 1] = inst
+            end
+        end
+        table.sort(found, function(a, b)
+            local da, db = world_distance(a, x, z), world_distance(b, x, z)
+            if da ~= db then return da < db end
+            return a.GUID < b.GUID
+        end)
+        return found
+    end
     env.TheSim = engine_object(function() end, "TheSim", {
         GetTick = function() return tick end, GetStaticTick = function() return tick end,
         GetTickTime = function() return 1 / 30 end,
         ProfilerPush = function() end, ProfilerPop = function() end,
         CreateEntity = engine_entity,
         SpawnPrefab = function(_, name)
+            assert(env.Prefabs[name], "no prefab file of the scene registers " .. name)
             local result = env.SpawnPrefabFromSim(name)
             return result
         end,
-        -- Nearest first, as the engine sorts them.
-        FindEntities = function(_, x, _, z, radius, must, cannot, one_of)
-            local found = {}
-            for _, inst in env.pairs(env.Ents) do
-                if inst.Transform and inst.entity:IsValid() and world_distance(inst, x, z) <= radius * radius
-                    and (must == nil or inst.entity:HasAllTags(must)) and (cannot == nil or not inst.entity:HasAnyTag(cannot))
-                    and (one_of == nil or inst.entity:HasAnyTag(one_of)) then
-                    found[#found + 1] = inst
-                end
-            end
-            table.sort(found, function(a, b)
-                local da, db = world_distance(a, x, z), world_distance(b, x, z)
-                if da ~= db then return da < db end
-                return a.GUID < b.GUID
-            end)
-            return found
+        FindEntities = find_entities,
+        -- RegisterFindTags keeps the three tag lists of a query that runs often; FindEntities_Registered takes them as one.
+        RegisterFindTags = function(_, must, cannot, one_of) return { must = must, cannot = cannot, one_of = one_of } end,
+        FindEntities_Registered = function(self, x, y, z, radius, tags)
+            return find_entities(self, x, y, z, radius, tags.must, tags.cannot, tags.one_of)
         end,
         GetLightAtPoint = function() return 1 end, -- Daylight.
     })
@@ -498,6 +505,7 @@ return function(scene, read_source, clips)
     local function fighter(config)
         local inst = env.CreateEntity()
         inst.entity:AddTransform()
+        inst.entity:AddAnimState() -- What it wears overrides symbols of it.
         inst.entity:AddSoundEmitter()
         inst.entity:AddPhysics()
         inst.Physics:SetCapsule(config.radius, 1)
@@ -510,6 +518,13 @@ return function(scene, read_source, clips)
         inst:AddComponent("health"):SetMaxHealth(config.health)
         inst:AddComponent("combat"):SetDefaultDamage(config.damage)
         if config.inventory then inst:AddComponent("inventory") end
+        for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
+        if config.skills then
+            -- The skill tree itself is not run: only which skills are on.
+            local active = {}
+            for _, skill in ipairs(config.skills) do active[skill] = true end
+            inst.components.skilltreeupdater = { IsActivated = function(_, skill) return active[skill] == true end }
+        end
         return inst
     end
 
@@ -568,6 +583,14 @@ return function(scene, read_source, clips)
     end
     -- What SetTarget does once it accepts a target. combat:ShouldAggro lets no NPC target a bag, which cannot be killed.
     function handlers.engage(names) entities[names[1]].components.combat:EngageTarget(entities[names[2]]) end
+    -- Plugs a wx78 module in and charges its owner: { module, owner, charge }.
+    function handlers.module(args)
+        local module, owner = entities[args[1]], entities[args[2]].components.upgrademoduleowner
+        owner:SetMaxCharge(args[3])
+        owner:SetChargeLevel(args[3])
+        owner:PushModule(module.components.upgrademodule:GetType(), module)
+        assert(module.components.upgrademodule.activated, args[1] .. " is not active")
+    end
     function handlers.moveTo(args) entities[args[1]].Transform:SetPosition(args[2], args[3], args[4]) end
     function handlers.armorCondition(args) entities[args[1]].components.armor:SetCondition(args[2]) end
     local states = {}

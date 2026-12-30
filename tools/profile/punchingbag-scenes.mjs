@@ -1,60 +1,16 @@
-/** main.lua's modules that entities, components, stategraphs and brains need, in its order. */
-const modules = [
-  'class',
-  'vector3',
-  'util',
-  'vecutil',
-  'vec3util',
-  'mathutil',
-  'math2d',
-  'strings',
-  'stringutil',
-  'constants',
-  'tuning',
-  'simutil',
-  'mainfunctions',
-  'stats',
-  'scheduler',
-  'stategraph',
-  'behaviourtree',
-  'brain',
-  'actions',
-  'entityscript',
-  'prefabs',
-  'netvars',
-  'update',
-  'physics',
-  'componentutil',
-  'standardcomponents',
-  'gamemodes',
-  'skinsutils',
-  'fonts',
-];
+import { defineScene, pigmanAnimations } from './scene-definition.mjs';
 
-const scene = (name, seed, { entities, steps, prefabFiles = [], animations = {} }) => ({
-  name,
-  seed,
-  modules,
-  prefabFiles: [
-    'prefabs/punchingbag.lua',
-    'prefabs/armor_bramble.lua',
-    'prefabs/bramblefx.lua',
-    'prefabs/inventoryitem_classified.lua',
-    'prefabs/inventory_classified.lua',
-    ...prefabFiles,
-  ],
-  animations: {
-    punchingbag: ['punchingbag.zip'],
-    armor_bramble: ['armor_bramble.zip'],
-    bramblefx: ['bramblefx.zip'],
-    ...animations,
-  },
-  // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.
-  calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'] },
-  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover'],
-  entities,
-  steps,
-});
+const scene = (name, seed, { prefabFiles = [], animations = {}, ...rest }) =>
+  defineScene(name, seed, {
+    ...rest,
+    prefabFiles: ['prefabs/punchingbag.lua', 'prefabs/armor_bramble.lua', 'prefabs/bramblefx.lua', ...prefabFiles],
+    animations: {
+      punchingbag: ['punchingbag.zip'],
+      armor_bramble: ['armor_bramble.zip'],
+      bramblefx: ['bramblefx.zip'],
+      ...animations,
+    },
+  });
 
 const bag = { id: 'bag', prefab: 'punchingbag' };
 const armor = { id: 'armor', prefab: 'armor_bramble', position: [1, 0, 0] };
@@ -102,7 +58,7 @@ export const punchingbagScenes = [
   scene('bramble-pigman', 42, {
     entities: [bag, armor, { id: 'pig', prefab: 'pigman', position: [2, 0, 0] }],
     prefabFiles: ['prefabs/pigman.lua'],
-    animations: { pigman: ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip'] },
+    animations: pigmanAnimations,
     steps: [{ give: ['armor', 'bag', 'pig'] }, { engage: ['pig', 'bag'] }, { advance: 240 }],
   }),
 ];

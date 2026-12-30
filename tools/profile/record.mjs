@@ -7,7 +7,7 @@ import { LuaFactory } from 'wasmoon';
 import { readBrainDeclarations } from './brain-declarations.mjs';
 import { readBankClips } from './anim-bin.mjs';
 import { findClipMethods, scanClipPlays } from './clip-scan.mjs';
-import { mergeCoverage } from './scene-coverage.mjs';
+import { fromRanges, mergeCoverage } from './scene-coverage.mjs';
 import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
 import { parseLua, stringValue } from '../lua-extractor/lua-eval.mjs';
 import { indexDeclarations } from '../lua-types/declarations.mjs';
@@ -496,7 +496,21 @@ export async function recordPrefab(
       lua.global.close();
     }
   }
-  const unexecuted = unexecutedRegions(readSource(file), executedLines, enteredFunctions);
+  const recordedScenes = [];
+  for (const scene of scenes) {
+    recordedScenes.push(await recordScene(factory, sourceRoot, scene, readSource));
+  }
+  const sceneRecords = recordedScenes.length
+    ? {
+        scenes: recordedScenes.map(({ recording }) => recording),
+        sceneCoverage: mergeCoverage(recordedScenes.map(({ coverage }) => coverage)),
+      }
+    : {};
+  // Without scenarios, what the scenes ran of the prefab file is its coverage.
+  const own = !scenarios.length && sceneRecords.sceneCoverage?.[file];
+  const unexecuted = own
+    ? unexecutedRegions(readSource(file), fromRanges(own.lines), fromRanges(own.entered))
+    : unexecutedRegions(readSource(file), executedLines, enteredFunctions);
   const clipPlays = recordedClipPlays(
     file,
     readSource,
@@ -552,16 +566,6 @@ export async function recordPrefab(
     }
   }
   const tables = stringTables.length && Object.fromEntries(stringTables.map(name => [name, stringTable(name)]));
-  const recordedScenes = [];
-  for (const scene of scenes) {
-    recordedScenes.push(await recordScene(factory, sourceRoot, scene, readSource));
-  }
-  const sceneRecords = recordedScenes.length
-    ? {
-        scenes: recordedScenes.map(({ recording }) => recording),
-        sceneCoverage: mergeCoverage(recordedScenes.map(({ coverage }) => coverage)),
-      }
-    : {};
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,

@@ -256,6 +256,11 @@ async function extract(prefab, scaffold, generated) {
       }
       return;
     }
+    if (generated && !generated.config) {
+      throw new Error(
+        `${prefab} has no schema to type a scaffold with; use --scene ${prefab} --scaffold '${file}#${values.scaffold}'`,
+      );
+    }
     const output = emitStickHeadScaffold(source, file, values.scaffold, {
       stateHints: values['state-hints'],
       stateDrafts: values['state-drafts'],

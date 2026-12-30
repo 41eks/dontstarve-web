@@ -1,0 +1,52 @@
+/** main.lua's modules that entities, components, stategraphs and brains need, in its order. */
+const modules = [
+  'class',
+  'vector3',
+  'util',
+  'vecutil',
+  'vec3util',
+  'mathutil',
+  'math2d',
+  'strings',
+  'stringutil',
+  'constants',
+  'tuning',
+  'simutil',
+  'mainfunctions',
+  'stats',
+  'scheduler',
+  'stategraph',
+  'behaviourtree',
+  'brain',
+  'actions',
+  'entityscript',
+  'prefabs',
+  'netvars',
+  'update',
+  'physics',
+  'componentutil',
+  'standardcomponents',
+  'gamemodes',
+  'skinsutils',
+  'fonts',
+];
+
+/**
+ * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
+ * ones of the inventory replicas; `calls`, the component methods it records besides the hits.
+ */
+export const defineScene = (name, seed, { entities, steps, prefabFiles = [], animations = {}, calls = {} }) => ({
+  name,
+  seed,
+  modules,
+  prefabFiles: [...prefabFiles, 'prefabs/inventoryitem_classified.lua', 'prefabs/inventory_classified.lua'],
+  animations,
+  // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.
+  calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'], ...calls },
+  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover'],
+  entities,
+  steps,
+});
+
+/** The archives of the original pigman, whose stategraph waits for its clips. */
+export const pigmanAnimations = { pigman: ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip'] };

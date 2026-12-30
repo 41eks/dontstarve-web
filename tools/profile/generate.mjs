@@ -125,6 +125,16 @@ export async function generateProfile(sourceRoot, prefab, generated, { check, in
     return;
   }
 
+  // A profile without a config has no port: its snapshot is all there is.
+  if (generated && !generated.config) {
+    if (!(await updateFile(profileSnapshotFile(prefab), json, check, prefab))) {
+      console.log(
+        `${check ? 'Verified' : 'Generated'} ${prefab}, without a schema (${snapshot.recordings.length} scenarios, ${snapshot.scenes?.length ?? 0} scenes${unexecutedSummary(snapshot)}).`,
+      );
+    }
+    return;
+  }
+
   if (generated) {
     const config = generated.config(snapshot);
     const schema = await format(

@@ -1406,18 +1406,21 @@ Only the engine stands in: entities and tags, `Transform`, `AnimState` clips and
 `TheSim:FindEntities` and an open field of grass in daylight. A question the engine stand-in has no answer for
 (`Get…`, `Is…`, `Has…`), or a global that is not there, stops the recording with its name.
 
-`tools/profile/punchingbag-scenes.mjs` is the example. A scene declares:
+`tools/profile/punchingbag-scenes.mjs` is the example. `defineScene` (`scene-definition.mjs`) fills in what the scenes
+share. A scene declares:
 
 - `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
   the `*_classified` ones the replicas need.
 - `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
   length of its clips.
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
-  (`health`, `damage`, `radius`, `tags`, `player`, `inventory`).
+  (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
+  `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
 - `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
   `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
   (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
-  `ShouldAggro`), `moveTo: [id, x, y, z]` and `armorCondition: [item, condition]`.
+  `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
+  (`upgrademoduleowner:PushModule`, once charged).
 - `calls`: the component methods to record by component, and `quiet`: the events to leave out.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
@@ -1425,7 +1428,19 @@ condition, target and state of every declared entity after each step. A spawned 
 
 The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
 by GUID), so that a recording repeats. Nothing collides, and a hit given by a step runs before its tick's update, not
-within it. The scenes do not count towards `--unexecuted`.
+within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
+
+A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
+`*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. The two that do record armor and a module that hit back, on a plain player with the tags and components
+they ask for, not on the whole of `player_common.lua`:
+
+| Profile | Scene | Records |
+| --- | --- | --- |
+| `armor_lunarplant_husk` | `husk-reflect` | 10 planar damage back for every hit; thorns (22.67 + 5 planar) 2 ticks later, at most every 0.3 s |
+| | `husk-third-attack` | with `wormwood_armor_bramble`, thorns on the third attack; an attack within the cooldown sets the count to 0 |
+| `wx78module_taser` | `taser-shock` | `electrocute`, then 30 electric damage, at most every 0.1 s |
+| | `taser-insulated`, `taser-wet` | nothing for an attacker in a raincoat; 50 damage for a wet one |
+| | `taser-pigman` | `SGpig` electrocuted in its attack, and the fork to a second pigman 11 ticks later, without damage |
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 
