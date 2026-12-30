@@ -10,7 +10,7 @@
 //   stats.json         counts of known, unknown and nil-only slots and of conflicts (explain.mjs), the time each part
 //                      took, and the solver's walks
 //
-// `--order <seed>` walks each file's functions in another order first: the types must not change.
+// `--order <seed>` walks each file's units in another order first: the types must not change.
 //   scaffolds/<name>   the whole-file scaffold of each component, brain, stategraph and profiled prefab, and the
 //                      function scaffolds of each profile, formatted (`ERROR: …` where one fails)
 // `compare` lists what changed between two baselines: the counts, each slot whose type changed, and each scaffold
