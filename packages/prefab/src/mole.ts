@@ -19,7 +19,7 @@ import { Combat } from '../../componets/src/combat';
 import { Inventory } from '../../componets/src/inventory';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EntityTask } from './prefabInstance';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
@@ -48,9 +48,6 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
 export interface MoleWorld {
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
-  isWalkable(position: Vector3): boolean;
-  /** TheWorld.Pathfinder. */
-  pathfinder?: LocoMotorPathfinder;
   spawnItem(state: InventoryStack): ItemEntity;
   /** SpawnSaveRecord of an item a holder saved: a mole or its stolen items, the occupant of a hill. */
   restoreItem(record: HeldEntityRecord): ItemEntity;
@@ -262,7 +259,6 @@ export function BindMoleWorld(
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => services.isWalkable(new Vector3(x, y, z)),
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
   addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(
@@ -271,7 +267,6 @@ export function BindMoleWorld(
   );
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: services.pathfinder,
     pathcaps: { ignorecreep: true, ignorebridges: true },
   });
   inst.locomotor.walkspeed = 2.75 * WORLD_SCALE;
@@ -430,7 +425,7 @@ export function UpdateMole(inst: Mole, dt: number): void {
       .getPosition()
       .clone()
       .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
-    if (inst.moleWorld?.isWalkable(p)) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(p.x, p.y, p.z)) {
       if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }

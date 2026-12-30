@@ -42,10 +42,9 @@ const HOUSE_MAX_DIST = dstUnitsToWorld(CONFIG.brainConstants.HOUSE_MAX_DIST);
 const HOUSE_RETURN_DIST = dstUnitsToWorld(CONFIG.brainConstants.HOUSE_RETURN_DIST);
 const SIT_BOY_DIST = dstUnitsToWorld(CONFIG.brainConstants.SIT_BOY_DIST);
 
-// Lua 28-31. item:IsOnPassablePoint(true) asks the map for passable ground, without platforms.
+// Lua 28-31
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst): boolean => {
-  const { x, y, z } = item.getPosition();
-  return inst.components.eater.CanEat(item) && inst.world.isAboveGroundAtPoint(x, y, z);
+  return inst.components.eater.CanEat(item) && item.IsOnPassablePoint(true);
 });
 
 // Lua 33-39

@@ -49,11 +49,10 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
-type PigmanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type PigmanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -128,12 +127,11 @@ export class PigmanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(world: PigmanWorld, cycle?: ReadonlySignal<WorldPhase>) {
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -473,10 +471,9 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.ListenForEvent('itemget', OnItemGet);
   inst.ListenForEvent('itemlose', () => OnItemLose(inst));
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(world, inst.cycle);
+  inst.world = CreateBrainWorld(inst.cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
 
   locomotor.runspeed = CONFIG.normal.run * WORLD_SCALE;

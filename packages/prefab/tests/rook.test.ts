@@ -63,7 +63,6 @@ async function setup() {
     rookPrefabs({
       physics,
       player: playerDisplay.model,
-      isWalkable: () => true,
       spawnLoot,
       shakeCamera,
     }),

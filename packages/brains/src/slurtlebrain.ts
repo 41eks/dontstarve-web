@@ -38,8 +38,7 @@ const EATFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
 
 // Lua 37-39
 const IsFoodValid = luaFunction('IsFoodValid', (item: PrefabInstance, inst: Inst): boolean => {
-  const { x, y, z } = item.getPosition();
-  return item.GetTimeAlive() >= 8 && inst.world.isAboveGroundAtPoint(x, y, z) && inst.components.eater.CanEat(item);
+  return item.GetTimeAlive() >= 8 && item.IsOnValidGround() && inst.components.eater.CanEat(item);
 });
 
 // Lua 40-56

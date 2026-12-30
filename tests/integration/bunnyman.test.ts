@@ -69,7 +69,6 @@ function setup() {
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    isWalkable: () => true,
     FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }),
     spawnLoot: vi.fn(),
   };

@@ -60,7 +60,6 @@ async function setup(deerherding?: DeerHerding) {
   const deerWorld: DeerWorld = {
     physics,
     player: playerDisplay.model,
-    isWalkable: () => true,
     spawnLoot: spawnLoot as never,
     deerherding,
   };
@@ -225,13 +224,11 @@ function herdWorld(players: PrefabInstance[] = []) {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
   const near = (at: Vector3, range: number) => players.filter(p => p.position.distanceTo(at) < range);
   const deerherding = new DeerHerding({
-    isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
     FindPlayersInRange: near,
   });
   const spawner = () =>
     new DeerHerdSpawner({
-      isAboveGroundAtPoint: () => true,
       deerherding,
       season,
       cycles: () => 5,

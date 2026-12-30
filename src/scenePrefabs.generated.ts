@@ -228,7 +228,7 @@ export function registerScenePrefabs(
   registerBeeQueenHives(target, services);
   registerBeeQueens(target, services);
   registerDragonflies(target, services);
-  registerDragonflySpawners(target, services);
+  registerDragonflySpawners(target);
   registerMarbleBeanSaplings(target, services);
   registerRockAvocadoBushes(target, services);
   registerRockAvocadoSaplings(target, services);
@@ -284,7 +284,7 @@ export function registerScenePrefabs(
   registerGlommers(target, services);
   registerLunarThrallPlants(target, services);
   registerShadowtentacles(target);
-  registerTornadoes(target, services);
+  registerTornadoes(target);
   registerKnights(target, services);
   registerShadowThrallHorns(target, services);
   registerShadowThrallHands(target, services);
@@ -336,7 +336,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerSlurtleholes(target, services);
   registerPrefabFamily(target, shadowForgeRegistration);
@@ -347,7 +346,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);

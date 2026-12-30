@@ -2,7 +2,6 @@ import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { createRenderEffect, GetTime, untrack, WorldContentKey, type WorldPhase } from '@dontstarve-web/signals';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { GlommerBrain } from '../../brains/src/glommerbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -48,11 +47,8 @@ import { TheWorld } from './TheWorld';
 export const GLOMMER_ID = CONFIG.prefab;
 
 /** TheWorld as glommer.lua, SGglommer.lua and glommerbrain.lua reach it. */
-export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
-    /** Map:IsPassableAtPoint(x, 0, z, allow_water): pathcaps.allowocean lets it cross the ocean. */
-    isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
-  };
+export type GlommerWorld = Pick<PrefabWorldContext, 'physics'> &
+  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {};
 
 /** Lua 1-5, and frozen.zip for the frozen states' swap_frozen symbol (SGglommer.lua:146). */
 export const GLOMMER_ART = {
@@ -213,7 +209,7 @@ export const fn = luaFunction(
       spawnGroundItem: world.spawnGroundItem,
     });
     inst.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-    inst.world = CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint });
+    inst.world = CreateBrainWorld();
     inst.AddSoundEmitter();
     // Lua 79, 83
     inst.AddDynamicShadow().SetSize(2, 0.75);
@@ -274,7 +270,6 @@ export const fn = luaFunction(
 
     // Lua 135-137
     const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-      pathfinder: world.pathfinder,
       pathcaps: CONFIG.pathcaps,
     });
     locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);

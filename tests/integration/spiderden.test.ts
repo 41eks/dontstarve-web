@@ -171,7 +171,7 @@ async function setup() {
     area.query,
     undefined,
     { isPassableAtPoint: () => true, isOceanAtPoint: () => false, isVisualGroundAtPoint: () => true },
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    { cameraHeading: createSignal(0) },
     () => 0,
   );
   const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true }, () => []);
@@ -319,7 +319,6 @@ async function replay(name: string, world: World): Promise<Trace> {
   const definitions = spiderdenPrefabs({
     groundCreep,
     player: player.transform.model,
-    isWalkable: () => true,
     spawnQueen: world.noQueen
       ? undefined
       : (prefab, position) => {
@@ -584,7 +583,6 @@ function populated({ groundCreep, inventory, prefabs }: Awaited<ReturnType<typeo
   prefabs.register(
     spiderdenPrefabs({
       groundCreep,
-      isWalkable: () => true,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new Vector3());

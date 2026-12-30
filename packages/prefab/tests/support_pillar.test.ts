@@ -47,10 +47,11 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
     collapses: unknown[] = [],
     loot: string[] = [];
   const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
+  vi.spyOn(TheWorld.Pathfinder, 'AddWall').mockImplementation(point => void walls.add(key(point)));
+  vi.spyOn(TheWorld.Pathfinder, 'RemoveWall').mockImplementation(point => void walls.delete(key(point)));
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   mockWorldFx({ collapse: (size, _position, material) => void collapses.push([size, material]) });
   const definitions = supportPillarPrefabs({
-    pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
     spawnGroundItem: ({ itemId, count }) => {
       loot.push(`${itemId}x${count}`);
       return undefined;

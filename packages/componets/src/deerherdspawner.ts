@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createEffect, createMemo, untrack, type ReadonlySignal, type WorldSeason } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
-import type { BrainWorld } from '../../behaviours/src/types';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerding } from './deerherding';
@@ -10,7 +9,7 @@ import { ComponentTimer } from './timer';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** TheWorld as deerherdspawner.lua reaches it. */
-export interface DeerHerdSpawnerWorld extends Pick<BrainWorld, 'isAboveGroundAtPoint'> {
+export interface DeerHerdSpawnerWorld {
   /** TheWorld.components.deerherding. */
   readonly deerherding: DeerHerding;
   /** TheWorld.state's season, for isautumn and iswinter. */
@@ -142,7 +141,6 @@ export class DeerHerdSpawner {
       if (!notnearplayers(spawnpt)) {
         // Lua 107-110: a second search ignores walls; FindWalkableOffset has no line of sight against them.
         const result_offset = FindWalkableOffset(
-          this.world,
           spawnpt,
           Math.random() * TWOPI,
           HERD_SPAWN_DIST,
@@ -174,7 +172,7 @@ export class DeerHerdSpawner {
       let i = 0;
       while (num_spawned < herd_target_size && i < herd_target_size + 7) {
         i = i + 1;
-        const offset = FindWalkableOffset(this.world, spawnpt, Math.random() * TWOPI, HERD_SPAWN_RADIUS, 10)?.offset;
+        const offset = FindWalkableOffset(spawnpt, Math.random() * TWOPI, HERD_SPAWN_RADIUS, 10)?.offset;
         if (offset !== undefined) {
           const deerpos = spawnpt.clone().set(spawnpt.x + offset.x, spawnpt.y + offset.y, spawnpt.z + offset.z);
           this.SpawnDeer(deerpos, spawnpt);

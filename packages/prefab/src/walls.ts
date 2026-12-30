@@ -123,7 +123,7 @@ const OnIsPathFindingDirty: Lua.OnIsPathFindingDirty = inst => {
 
 /** Delayed so the wall is at its position before it is added. */
 const InitializePathFinding: Lua.InitializePathFinding = inst => {
-  inst._pfwall = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  inst._pfwall = new PathfindingWall(() => inst.position);
   OnIsPathFindingDirty(inst);
 };
 

@@ -1,10 +1,10 @@
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { readFile } from 'node:fs/promises';
 import { Vector3 } from 'three';
 import * as CANNON from 'cannon-es';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TurfMap, WORLD_TILES } from '../../packages/prefab/src/turfMap';
 import { Locomotor } from '../../packages/prefab/src/locomotor';
-import { Pathfinder } from '../../packages/prefab/src/pathfinder';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { savedInventoryOf } from '../../src/save/inventoryState';
@@ -43,17 +43,16 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
     const body = new CANNON.Body({ mass: 1, shape: new CANNON.Sphere(1) });
     // Map:IsPassableAtPoint takes in the land's overhang, a quarter of the void tile beside it (x 12..15).
     body.position.set(13.9, 1, 6);
-    const pathfinder = new Pathfinder(map);
+    TheWorld.BindMap(map);
     const locomotor = new Locomotor(body, {
       footprintRadius: 1,
       isPassable: (x, z) => map.IsPassableAtPoint(x, 0, z),
-      pathfinder,
     });
     locomotor.update(16, 0.1, new Vector3(1, 0, 0));
     expect(body.velocity.x).toBe(0);
     // Across the void there is no path, so the body heads straight for it and stops at the edge.
     expect(locomotor.goToPoint(new Vector3(30, 0, 6))).toBe(true);
-    pathfinder.update(Infinity);
+    TheWorld.Pathfinder.update(Infinity);
     locomotor.update(16, 0.1);
     expect(body.velocity.x).toBe(0);
     expect(locomotor.destination).toBeUndefined();

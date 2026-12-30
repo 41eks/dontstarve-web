@@ -26,9 +26,8 @@ export function registerBuildings(
     groundItems,
     dynamicMusic,
     onBuildingInteraction,
-    pathfinder,
-    view,
     playerInstance,
+    view,
   }: ScenePrefabInputs<
     | 'worldState'
     | 'world'
@@ -37,9 +36,8 @@ export function registerBuildings(
     | 'groundItems'
     | 'dynamicMusic'
     | 'onBuildingInteraction'
-    | 'pathfinder'
-    | 'view'
     | 'playerInstance'
+    | 'view'
   >,
 ) {
   const { prefabs, registry } = target;
@@ -47,7 +45,6 @@ export function registerBuildings(
     {
       ...view,
       physics: world,
-      pathfinder,
       fire: prefabFire,
       weather: worldState.weather,
       dynamicMusic,
@@ -145,12 +142,8 @@ export function registerAtriumFence(
   });
 }
 
-export function registerAtriumGate(
-  target: ScenePrefabTarget,
-  { pathfinder, groundItems }: ScenePrefabInputs<'pathfinder' | 'groundItems'>,
-) {
+export function registerAtriumGate(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, atriumGateRegistration, {
-    pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }

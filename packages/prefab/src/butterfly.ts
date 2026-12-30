@@ -337,19 +337,10 @@ function stepMotor(inst: ButterflyEntity, dt: number): void {
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
 function createBrainWorld(inst: ButterflyEntity): BrainWorld {
-  const world = inst.butterflyWorld;
   return {
     // butterflybrain.lua tests isday when the behaviour tree evaluates its go-home branch.
     get isDay() {
       return (inst.cycle?.value ?? 'day') === 'day';
-    },
-    isAboveGroundAtPoint: (x, _y, z) => {
-      if (!world.constrainPosition) {
-        return true;
-      }
-      const point = new THREE.Vector3(x, 0, z);
-      world.constrainPosition(point);
-      return point.x === x && point.z === z;
     },
   };
 }

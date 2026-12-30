@@ -1,7 +1,7 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { createMemo, createRenderEffect, untrack, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { Bedazzlement } from '../../componets/src/bedazzlement';
 import type { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
@@ -82,8 +82,6 @@ export interface SpiderdenWorld {
   /** ThePlayer, for IsNearPlayer. */
   player?: PrefabWorldContext['player'];
   isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
-  /** FindWalkableOffset's test, and SpawnQueen's Map:IsPassableAtPoint. */
-  isWalkable?(position: Vector3): boolean;
   /**
    * SpawnPrefab("spiderqueen") (Lua 247). Only a world that has the prefab gives it; a den without it runs with
    * TUNING.SPAWN_SPIDERQUEEN false, the source's own branch for worlds without queens (Lua 269-272).
@@ -302,12 +300,7 @@ const SpawnQueen: Lua.SpawnQueen = (inst, should_duplicate) => {
   // Lua 233-240. Not ported: Map:IsPointNearHole; the project's map has no holes.
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
-  const offs = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    1.25 * WORLD_SCALE,
-    5,
-    offset => inst.den.isWalkable?.(at(offset)) ?? true,
-  );
+  const offs = FindWalkableOffset(inst.getPosition(), Math.random() * 2 * Math.PI, 1.25 * WORLD_SCALE, 5);
 
   // Lua 242-248
   const queen = inst.den.spawnQueen?.(SPIDERQUEEN_ID, at(offs?.offset ?? { x: 0, z: 0 }));
@@ -824,11 +817,11 @@ const OnWork: Lua.OnWork = (inst, worker, _workleft, numworks) => {
 function SpawnChild(inst: SpiderdenInstance, prefab: string, target: unknown): SpiderInstance | undefined {
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
-  const found = FindValidPositionByFan(
+  const found = FindWalkableOffset(
+    inst.getPosition(),
     Math.random() * 2 * Math.PI,
     (0.5 + CONFIG.physics.radius) * WORLD_SCALE,
     8,
-    offset => inst.den.isWalkable?.(at(offset)) ?? true,
   );
   if (!found) {
     return undefined;

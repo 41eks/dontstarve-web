@@ -9,7 +9,6 @@ import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { WeedWorld } from './weed_plants';
-import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
@@ -57,13 +56,10 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
       const pt = pos;
       const angle = Math.random() * PI2;
       // Lua 85-86: check_los and ignore_walls (true, true) are not modelled by FindWalkableOffset.
-      const land = {
-        isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-      };
       const test = respawner_test_point(inst);
       const found =
-        FindWalkableOffset(land, pt, angle, dstUnitsToWorld(2), 8, test, false) ??
-        FindWalkableOffset(land, pt, angle, dstUnitsToWorld(3), 8, test, false);
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(2), 8, test, false) ??
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(3), 8, test, false);
       // Lua 87-93
       pos = found === undefined ? undefined : pt.clone().add(found.offset);
     }

@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -50,11 +49,9 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
-export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
+export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics'> & {
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
-  /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -268,13 +265,12 @@ function WatchStartDay(inst: MandrakeActiveInstance, fn: (inst: MandrakeActiveIn
   });
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
-function CreateBrainWorld(inst: MandrakeActiveInstance, world: MandrakeActiveWorld): BrainWorld {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and isday. */
+function CreateBrainWorld(inst: MandrakeActiveInstance): BrainWorld {
   return {
     get isDay() {
       return inst.cycle ? inst.cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   };
 }
 
@@ -306,7 +302,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
 
   inst.getPlayers = world.getPlayers;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(inst);
 
   // Lua 163-170.
   addComponent(inst, 'inspectable', Inspectable);
@@ -316,7 +312,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   health.nofadeout = true;
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: dstUnitsToWorld(0.15),
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));

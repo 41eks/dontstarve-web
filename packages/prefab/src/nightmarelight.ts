@@ -197,7 +197,10 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
   childspawner.SetMaxChildren(MINCHILDREN + Math.floor(Math.random() * (NIGHTMARELIGHT_MAXCHILDREN - MINCHILDREN + 1)));
   childspawner.childname = 'crawlingnightmare';
   // inst.components.childspawner:SetRareChild(GetRareChildFn, .35) — not ported (option: crawlingnightmare only).
-  childspawner.ConfigureSpawning(() => spawnNightmareChild(inst, world, childspawner.childname!), RELEASE_TIME);
+  childspawner.ConfigureSpawning(
+    () => spawnNightmareChild<NightmareLightChild>(inst, childspawner.childname!),
+    RELEASE_TIME,
+  );
   inst.OnLoadPostPass = (_inst, newents, data) => OnLoadPostPass(inst, world, newents, data);
   addComponent(inst, 'inspectable', Inspectable);
   inst._nightmarephase = followNightmarePhase(inst, OnNightmarePhaseChanged).phase;

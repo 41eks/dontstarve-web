@@ -58,7 +58,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   prefabs.register(
     grassGekkoPrefabs({
       getPlayers,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

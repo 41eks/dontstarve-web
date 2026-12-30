@@ -15,8 +15,7 @@ import { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { FindEntity } from '../../behaviours/src/simutil';
 const c = PIGMAN_CONFIG.brain['brains/werepigbrain.lua'];
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
-  const p = item.getPosition();
-  return inst.components.eater.CanEat(item) && inst.world.isAboveGroundAtPoint(p.x, p.y, p.z);
+  return inst.components.eater.CanEat(item) && item.IsOnPassablePoint();
 });
 const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
   const target = FindEntity(

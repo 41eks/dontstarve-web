@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { LavaeBrain } from '../../brains/src/lavaebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -40,10 +39,8 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const LAVAE_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
-export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
+export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsPassableAtPoint, for the brain. */
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
   };
 
@@ -192,7 +189,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
     fire: world.fire,
     player: world.player,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   inst.wetness = TheWorld.state.watch(WorldContentKey.Wetness, stop => inst.onRemove(stop));
   inst.SpawnMoveFx = at => SpawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;
@@ -226,7 +223,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   const combat = addComponent(inst, 'combat', Combat);
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
   addComponent(inst, 'inspectable', Inspectable);
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   addComponent(inst, 'homeseeker', HomeSeeker<PrefabInstance>);
   addComponent(inst, 'entitytracker', EntityTracker<PrefabInstance>);
   // Lua 145-146

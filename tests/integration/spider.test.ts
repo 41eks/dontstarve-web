@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { mockFxSpawner } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -91,6 +92,16 @@ async function setup() {
     isOceanAtPoint: () => ocean.value,
     isVisualGroundAtPoint: () => !ocean.value,
   };
+  worldMap({
+    IsAboveGroundAtPoint: (_x, _y, _z, allow_water) => !ocean.value || allow_water === true,
+    IsLandTileAtPoint: () => !ocean.value,
+    IsOceanTileAtPoint: () => ocean.value,
+    IsOceanAtPoint: () => ocean.value,
+    IsPassableAtPoint: (_x, _y, _z, allow_water) => !ocean.value || allow_water === true,
+    IsVisualGroundAtPoint: () => !ocean.value,
+    GetTile: () => 0,
+    GetTileAtPoint: () => 0,
+  });
   /**
    * SpawnPrefab of a transient fx.lua prefab: its ID, point, Transform:SetScale, the game time it was spawned at and
    * AnimState:SetScale.
@@ -125,7 +136,7 @@ async function setup() {
     area.query,
     undefined,
     map,
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    { cameraHeading: createSignal(0) },
     () => light.level,
   );
   // spider_web_spit.lua's spits, which the spitter's weapon spawns through the world's SpawnPrefab.

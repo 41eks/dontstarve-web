@@ -80,8 +80,6 @@ async function setup() {
   registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
     // The test player draws through archive sprite commands; the creature only reads its tags, position and components.
     getPlayers: () => [player as unknown as PrefabInstance],
-    isPassableAtPoint: () => true,
-    isVisualGroundAtPoint: () => true,
     spawnLoot: prefab => {
       loot.push(prefab);
       return undefined;

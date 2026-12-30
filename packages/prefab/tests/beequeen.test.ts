@@ -76,7 +76,6 @@ async function setup() {
   prefabs.register(
     beeQueenPrefabs({
       player: playerDisplay.model,
-      isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,
       shakeCamera,

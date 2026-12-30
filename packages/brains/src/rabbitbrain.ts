@@ -1,3 +1,4 @@
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { RABBIT_CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import { BT, EventNode, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
@@ -16,8 +17,6 @@ export interface RabbitBrainInst extends BrainInst {
   /** homeseeker.home: spawner.lua's TakeOwnership gives one to a rabbithole's rabbit, which is not ported. */
   readonly home: BrainEntity | undefined;
   readonly world: BrainInst['world'] & { readonly isSpring: boolean };
-  /** item:IsOnPassablePoint(). */
-  isOnPassablePoint(item: BrainEntity): boolean;
   /** item:GetCurrentPlatform() == inst:GetCurrentPlatform(). */
   isOnSamePlatform(item: BrainEntity): boolean;
 }
@@ -40,7 +39,7 @@ function EatFoodAction(inst: RabbitBrainInst, unit: number) {
       !!inst.components.eater?.CanEat(item) &&
       item.components.bait !== undefined &&
       !item.hasTag('planted') &&
-      inst.isOnPassablePoint(item) &&
+      (item as PrefabInstance).IsOnPassablePoint() &&
       inst.isOnSamePlatform(item),
     undefined,
     brain.bait.notags,

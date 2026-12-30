@@ -80,7 +80,6 @@ async function setup() {
   prefabs.register(
     lordFruitFlyPrefabs({
       player: playerDisplay.model,
-      isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),
     }),
   );

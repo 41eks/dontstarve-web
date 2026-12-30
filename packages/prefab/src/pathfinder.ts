@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { LocoMotorPathfinder, LocoMotorPoint, PathCaps } from '../../componets/src/locomotor';
+import type { LocoMotorPoint, PathCaps } from '../../componets/src/locomotor';
 import { WORLD_SCALE } from './tile';
+import { TheWorld } from './TheWorld';
 import type { TurfMap } from './turfMap';
 
 /** locomotor.lua's search statuses. */
@@ -250,7 +251,7 @@ interface Search {
  * the ground and the walls registered with AddWall. Other obstacles are left to physics. The engine's algorithm
  * is not available, so its paths may differ; AddStaticHoppablePlatform waits for abysspillar to be ported.
  */
-export class Pathfinder implements LocoMotorPathfinder {
+export class Pathfinder {
   private readonly map: PathfinderMap;
   private readonly walls = new Map<number, number>();
   private readonly searches = new Map<number, Search>();
@@ -363,12 +364,10 @@ export class Pathfinder implements LocoMotorPathfinder {
 
 /** walls.lua and fence.lua's OnIsPathFindingDirty: the position it registered at, until it stops being an obstacle. */
 export class PathfindingWall {
-  private readonly pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   private readonly position: () => LocoMotorPoint;
   private registered?: LocoMotorPoint;
 
-  constructor(pathfinder: Pick<Pathfinder, 'AddWall' | 'RemoveWall'> | undefined, position: () => LocoMotorPoint) {
-    this.pathfinder = pathfinder;
+  constructor(position: () => LocoMotorPoint) {
     this.position = position;
   }
 
@@ -377,9 +376,9 @@ export class PathfindingWall {
     if (active && !this.registered) {
       const { x, y, z } = this.position();
       this.registered = { x, y, z };
-      this.pathfinder?.AddWall(this.registered);
+      TheWorld.Pathfinder.AddWall(this.registered);
     } else if (!active && this.registered) {
-      this.pathfinder?.RemoveWall(this.registered);
+      TheWorld.Pathfinder.RemoveWall(this.registered);
       this.registered = undefined;
     }
   }

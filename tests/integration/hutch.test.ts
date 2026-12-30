@@ -82,8 +82,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     hutchPrefabs({
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
       spawnItem: testItem,

@@ -60,7 +60,6 @@ async function setup() {
   prefabs.register(
     shadowThrallHandsPrefabs({
       player: playerDisplay.model,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

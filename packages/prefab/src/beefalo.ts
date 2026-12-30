@@ -11,7 +11,6 @@ import { Follower } from '../../componets/src/follower';
 import { DefaultSleepTest, DefaultWakeTest, Sleeper } from '../../componets/src/sleeper';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Health } from '../../componets/src/health';
-import type { LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { HerdMember } from '../../componets/src/herdmember';
@@ -78,10 +77,6 @@ export interface BeefaloWorld extends FootstepWorld {
   secondsUntilNextDay(now: number): number;
   /** beard.lua SpawnPrefab(prize) launched from the beefalo's position. */
   spawnPrize(prefab: string, count: number, position: THREE.Vector3): void;
-  /** TheWorld.Pathfinder. */
-  pathfinder: LocoMotorPathfinder;
-  /** Whether a beefalo can stand here: on land and clear of colliders. */
-  isWalkable(point: THREE.Vector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
@@ -344,16 +339,11 @@ function onload(inst: BeefaloInstance, data: EntityPersistData): void {
   }
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and the map's IsAboveGroundAtPoint. */
+/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
 function CreateBrainWorld(world: BeefaloWorld): BrainWorld {
   return {
     get isDay() {
       return world.clock.value.phase === 'day';
-    },
-    isAboveGroundAtPoint: (x, y, z) => {
-      const point = new THREE.Vector3(x, y, z);
-      world.constrainPosition(point);
-      return point.x === x && point.z === z && world.isWalkable(point);
     },
   };
 }
@@ -451,7 +441,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = BEEFALO_BEHAVIOR.walkSpeed;
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;

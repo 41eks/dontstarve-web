@@ -1,7 +1,6 @@
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
@@ -33,10 +32,8 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
-    isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
     spawnLoot: LootSpawn;
   };
 
@@ -125,7 +122,7 @@ export function common<Inst extends FruitFlyEntity>(
     player: world.player,
   });
   inst.world = {
-    ...CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint }),
+    ...CreateBrainWorld(),
     weighted_seed_table,
   };
   inst.AddSoundEmitter();
@@ -152,14 +149,13 @@ export function PlayInitialAnimation(inst: FruitFlyEntity, sprites: { readonly a
 }
 
 /** Lua 78-95: common_server. */
-export function common_server(inst: FruitFlyEntity, world: FruitFlyWorld): FruitFlyEntity {
+export function common_server(inst: FruitFlyEntity): FruitFlyEntity {
   addComponent(inst, 'inspectable', Inspectable);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: CONFIG.pathcaps,
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);

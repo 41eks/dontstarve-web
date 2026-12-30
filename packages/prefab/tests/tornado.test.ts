@@ -45,7 +45,7 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(tornadoPrefabs({ isWalkable: () => true }));
+  prefabs.register(tornadoPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.tornadoes);
   return {

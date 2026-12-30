@@ -71,7 +71,6 @@ async function setup() {
     bishopPrefabs({
       physics,
       player: playerDisplay.model,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

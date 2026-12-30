@@ -3,7 +3,6 @@ import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import { FindWalkableOffset, type FanResult } from '../../behaviours/src/simutil';
-import type { BrainWorld } from '../../behaviours/src/types';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { UpdatingComponent } from '../../prefab/src/update';
 import { GetRandomWithVariance } from '../../prefab/src/util';
@@ -11,7 +10,7 @@ import type { DeerHerdSpawner } from './deerherdspawner';
 import { luaFunction } from './luaTrace';
 
 /** TheWorld as deerherding.lua reaches it. */
-export interface DeerHerdingWorld extends Pick<BrainWorld, 'isAboveGroundAtPoint'> {
+export interface DeerHerdingWorld {
   /** EntityScript:StartUpdatingComponent of TheWorld. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
   /** simutil.lua FindPlayersInRange(x, y, z, range). */
@@ -151,7 +150,7 @@ export class DeerHerding implements UpdatingComponent {
 
     // Lua 103-106: a second search ignores walls. FindWalkableOffset has no line of sight against walls, so the first
     // already does.
-    const result: FanResult | undefined = FindWalkableOffset(this.inst, center, facing * DEGREES, radius, 8);
+    const result: FanResult | undefined = FindWalkableOffset(center, facing * DEGREES, radius, 8);
 
     if (result !== undefined) {
       this.herdlocation = new Vector3(

@@ -97,7 +97,6 @@ function setup() {
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    isWalkable: () => true,
     spawnLoot: vi.fn(),
   } as unknown as SlurtleWorld;
   registerPrefabFamily({ prefabs, registry }, slurtleRegistration, world);

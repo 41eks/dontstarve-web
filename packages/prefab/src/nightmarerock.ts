@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeRoseTarget_CreateFuel } from '../../componets/src/componentutil';
 import { Vector3 } from 'three';
@@ -12,7 +13,6 @@ import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import { COLLISION } from '../../componets/src/physicsState';
 import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from './components';
-import type { Pathfinder } from './pathfinder';
 
 export const NIGHTMAREROCK_IDS = ['sanityrock', 'insanityrock'] as const;
 export type NightmareRockId = (typeof NIGHTMAREROCK_IDS)[number];
@@ -27,8 +27,6 @@ export interface NightmareRockPlayer {
 export interface NightmareRockWorld {
   /** AllPlayers. */
   getPlayers(): readonly NightmareRockPlayer[];
-  /** TheWorld.Pathfinder. */
-  pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
 }
 
 /** blocker_sanity's clips, from the source anim.bin. */
@@ -97,7 +95,6 @@ const roundToHundredth = (value: number) => (Math.floor((value / WORLD_SCALE) * 
  * per path tile, so each rock adds and removes its own. GetCurrentPlatform is always nil because boats are not ported.
  */
 function OnIsPathFindingDirty(inst: NightmareRockInstance): void {
-  const pathfinder = inst.world.pathfinder;
   if (inst._ispathfinding) {
     if (inst._pftable === undefined) {
       const x = roundToHundredth(inst.position.x),
@@ -106,14 +103,14 @@ function OnIsPathFindingDirty(inst: NightmareRockInstance): void {
       for (let dx = -COLLISION_SIZE; dx <= COLLISION_SIZE; dx++) {
         for (let dz = -COLLISION_SIZE; dz <= COLLISION_SIZE; dz++) {
           const wall = new Vector3(x + dx * WORLD_SCALE, 0, z + dz * WORLD_SCALE);
-          pathfinder?.AddWall(wall);
+          TheWorld.Pathfinder.AddWall(wall);
           inst._pftable.push(wall);
         }
       }
     }
   } else if (inst._pftable !== undefined) {
     for (const wall of inst._pftable) {
-      pathfinder?.RemoveWall(wall);
+      TheWorld.Pathfinder.RemoveWall(wall);
     }
     inst._pftable = undefined;
   }

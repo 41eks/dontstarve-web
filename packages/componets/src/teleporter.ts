@@ -5,7 +5,6 @@ import type { LuaFn } from './luaFn';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { IsPointNearHole } from '../../prefab/src/mapEntities';
-import { TheWorld } from '../../prefab/src/TheWorld';
 import type { WorldMigratorShard } from './worldmigrator';
 import { Vector3 } from 'three';
 import { TheSim } from '../../prefab/src/TheSim';
@@ -201,11 +200,8 @@ export class Teleporter implements DerivedTags {
     const NoHoles = (point: Vector3) => !IsPointNearHole(point);
     const NoPlayersOrHoles = (point: Vector3) =>
       TheSim.FindEntities(point.x, point.y, point.z, dstUnitsToWorld(2), ['player']).length === 0 && NoHoles(point);
-    const world = {
-      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-    };
     const find = (angle: number, radius: number, attempts: number, check: (point: Vector3) => boolean) =>
-      FindWalkableOffset(world, pt, angle, radius, attempts, ({ x, y, z }) => check(new Vector3(x, y, z)));
+      FindWalkableOffset(pt, angle, radius, attempts, ({ x, y, z }) => check(new Vector3(x, y, z)));
 
     if (trynooffset && find(0, 0, 1, NoPlayersOrHoles) !== undefined) {
       return pt;

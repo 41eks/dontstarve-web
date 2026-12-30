@@ -74,7 +74,6 @@ async function setup() {
   prefabs.register(
     dragonflyPrefabs({
       player: playerDisplay.model,
-      isWalkable: () => true,
       isSurroundedByWater,
       spawnLoot: spawnLoot as never,
       dropItem: vi.fn(),

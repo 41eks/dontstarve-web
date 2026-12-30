@@ -50,12 +50,9 @@ function setup() {
   ground.prefabs.register(
     friendlyFruitFlyPrefabs({
       player,
-      isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),
   );
-  // The scene's walkable ground.
-  ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,

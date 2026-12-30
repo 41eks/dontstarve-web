@@ -65,18 +65,13 @@ function setup(initialAwake: boolean) {
   prefabs.register(
     dragonflyPrefabs({
       player: playerDisplay.model,
-      isWalkable: () => true,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,
       dropItem: vi.fn(),
       spawnItem: vi.fn(),
     }),
   );
-  prefabs.register(
-    dragonflySpawnerPrefabs({
-      isPassable: () => true,
-    }),
-  );
+  prefabs.register(dragonflySpawnerPrefabs());
   registry.registerPrefabs(PREFAB_DEFINITIONS.dragonflies);
   registry.registerPrefabs(PREFAB_DEFINITIONS.dragonflySpawners);
   /** The dragonflies' save records, as the save loop exports them. */

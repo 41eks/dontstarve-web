@@ -875,11 +875,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.AnimState.SetBuild(prefab.config.buildArchive);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-    inst.world = CreateBrainWorld({
-      isPassableAtPoint: (p, allowWater) =>
-        (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
-    });
+    inst.world = CreateBrainWorld();
     inst.AnimState.PlayAnimation(clips.idle.name);
     // Lua 614
     MakeFeedableSmallLivestockPristine(inst);
@@ -892,7 +888,6 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.OnEntitySleep = () => OnEntitySleep(inst);
     // Lua 632-637. The pathcaps reach the path finder through the constructor's options.
     const loco = addComponent(inst, 'locomotor', LocoMotor, {
-      pathfinder: world.rabbitWorld?.pathfinder,
       pathcaps: (extra_data && extra_data.pathcaps) || CONFIG.locomotor.pathcaps,
     });
     loco.SetSlowMultiplier(CONFIG.locomotor.slowMultiplier);

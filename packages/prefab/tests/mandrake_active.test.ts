@@ -66,7 +66,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   prefabs.register(
     mandrakeActivePrefabs({
       getPlayers,
-      isWalkable: () => true,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

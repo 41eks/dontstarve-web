@@ -78,7 +78,7 @@ export class RunAway extends BehaviourNode {
       angle -= 360;
     }
     // FindWalkableOffset(pt, angle*DEGREES, 6, 8, true, false): a radius of 6 DST units.
-    const result = FindWalkableOffset(this.inst.world, pt, angle * DEGREES, 6 * WORLD_SCALE, 8);
+    const result = FindWalkableOffset(pt, angle * DEGREES, 6 * WORLD_SCALE, 8);
     if (!result) {
       return angle;
     } // ok whatever, just run

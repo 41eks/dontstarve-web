@@ -61,7 +61,6 @@ async function setup() {
     knightPrefabs({
       physics,
       player: playerDisplay.model,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

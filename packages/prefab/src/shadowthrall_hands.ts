@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowThrallHandsBrain } from '../../brains/src/shadowthrall_hands_brain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -43,12 +42,9 @@ import type { PrefabWorldContext } from './worldContext';
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type ShadowThrallHandsWorld = Required<Pick<PrefabWorldContext, 'player'>> & {
+  spawnLoot: LootSpawn;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -271,7 +267,7 @@ function fn(
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({ player: world.player });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -319,7 +315,7 @@ function fn(
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
   // Lua 254-256
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 

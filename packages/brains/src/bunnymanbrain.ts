@@ -47,7 +47,6 @@ const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
           if (!(item instanceof ItemEntity)) {
             return false;
           }
-          const p = item.getPosition();
           return (
             // conventions-allow prefab-id-branch: Lua FindFoodAction excludes mandrake.
             item.prefab !== 'mandrake' &&
@@ -55,7 +54,7 @@ const FindFoodAction = luaFunction('FindFoodAction', (inst: Inst) => {
             (!noveggie || item.components.edible.foodtype === 'MEAT') &&
             eater.CanEat(item) &&
             item.GetTimeAlive() >= 8 &&
-            inst.world.isAboveGroundAtPoint(p.x, p.y, p.z)
+            item.IsOnPassablePoint()
           );
         },
         undefined,

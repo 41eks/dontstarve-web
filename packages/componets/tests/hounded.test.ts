@@ -15,7 +15,6 @@ function setup(options: Partial<HoundedWorld> = {}, ageInDays = 100) {
     has_ocean: true,
     getSeason: () => 'autumn',
     getPlayers: () => [{ components: { age: { GetAgeInDays: () => ageInDays } } } as never],
-    isAboveGroundAtPoint: () => true,
     isPointNearHole: () => false,
     ...options,
   });

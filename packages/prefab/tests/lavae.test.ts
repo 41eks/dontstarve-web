@@ -59,7 +59,6 @@ async function setup() {
   prefabs.register(
     lavaePrefabs({
       player: playerDisplay.model,
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

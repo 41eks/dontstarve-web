@@ -99,8 +99,6 @@ function setup() {
   };
   prefabs.register(
     chesterPrefabs({
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
       spawnItem: testItem,

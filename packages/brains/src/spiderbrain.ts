@@ -51,12 +51,7 @@ const KeepTraderFn = luaFunction(
 // Lua 44-49
 const EATFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
-  const p = item.getPosition();
-  return (
-    inst.components.eater.CanEat(item) &&
-    inst.world.isAboveGroundAtPoint(p.x, p.y, p.z) &&
-    item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY
-  );
+  return inst.components.eater.CanEat(item) && item.IsOnValidGround() && item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY;
 });
 
 // Lua 51-54

@@ -8,7 +8,7 @@ import {
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { ChildSpawner, ChildSpawnerChild } from '../../componets/src/childspawner';
 import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
@@ -115,8 +115,6 @@ export function returnNightmares(inst: SpawnsNightmares): void {
 
 /** The world a nightmarelight or a fissure releases its children into. */
 export interface NightmareChildWorld<Child> {
-  /** The ground FindWalkableOffset tests. */
-  readonly isPassableAtPoint?: (position: Vector3) => boolean;
   /** The saved entity a childrenoutside id names, if it is a child the spawner can own. */
   readonly resolveChild?: (entity: unknown) => Child | undefined;
 }
@@ -125,19 +123,10 @@ export interface NightmareChildWorld<Child> {
  * childspawner.lua DoSpawnChild: SpawnPrefab(prefab) at a walkable point 0.5 past the spawner's physics radius (1 for
  * both), in one of 8 directions from a random start.
  */
-export function spawnNightmareChild<Child>(
-  inst: PrefabInstance,
-  { isPassableAtPoint }: NightmareChildWorld<Child>,
-  prefab: string,
-): Child | undefined {
+export function spawnNightmareChild<Child>(inst: PrefabInstance, prefab: string): Child | undefined {
   const pos = inst.getPosition();
   const at = (offset: { x: number; z: number }) => pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
   // FindWalkableOffset(Vector3(x, 0, z), math.random() * TWOPI, 0.5 + inst:GetPhysicsRadius(0), 8, false, true, NoHoles).
-  const found = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    (0.5 + 1) * WORLD_SCALE,
-    8,
-    offset => isPassableAtPoint?.(at(offset)) ?? true,
-  );
+  const found = FindWalkableOffset(pos, Math.random() * 2 * Math.PI, (0.5 + 1) * WORLD_SCALE, 8);
   return found ? (SpawnPrefab(prefab, at(found.offset)) as Child | undefined) : undefined;
 }
