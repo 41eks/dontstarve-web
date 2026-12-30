@@ -2999,7 +2999,7 @@ export interface ShroudenSaveData {
 
 /** siestahut. */
 export interface SiestahutSaveData {
-  /** static. prefabs/tent.lua:115. */
+  /** runtime, static. prefabs/tent.lua:115. */
   burnt?: boolean;
 }
 
@@ -3271,7 +3271,7 @@ export interface TempBetaMsgSaveData {
 
 /** tent. */
 export interface TentSaveData {
-  /** static. prefabs/tent.lua:115. */
+  /** runtime, static. prefabs/tent.lua:115. */
   burnt?: boolean;
 }
 
