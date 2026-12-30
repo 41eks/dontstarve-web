@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import cookpot from './cookpot-config.mjs';
 import firesuppressor from './firesuppressor-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab } from './record.mjs';
+import { recordPrefab, whyNoScenes } from './record.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const recorded = Object.fromEntries(
@@ -112,8 +112,12 @@ test('the suppressor puts a burning pot out once in range, and the pot is whole'
 });
 
 for (const { prefab, profile } of [cookpot, firesuppressor]) {
-  test(`the checked-in scenes of ${prefab} are what the Lua source records`, { skip: !sourceRoot }, async () => {
-    const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, { ...profile, scenarios: [] });
-    assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), recorded[prefab]);
-  });
+  test(
+    `the checked-in scenes of ${prefab} are what the Lua source records`,
+    { skip: whyNoScenes(sourceRoot, profile.scenes) },
+    async () => {
+      const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, { ...profile, scenarios: [] });
+      assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), recorded[prefab]);
+    },
+  );
 }

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import bookTentacles from './book-tentacles-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab } from './record.mjs';
+import { recordPrefab, whyNoScenes } from './record.mjs';
 import willowEmber from './willow-ember-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
@@ -90,8 +90,12 @@ test('a struck pigman calls the others against the tentacle, and the tentacles l
 });
 
 for (const { prefab, profile } of [bookTentacles, willowEmber]) {
-  test(`the checked-in scenes of ${prefab} are what the Lua source records`, { skip: !sourceRoot }, async () => {
-    const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
-    assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), read(prefab));
-  });
+  test(
+    `the checked-in scenes of ${prefab} are what the Lua source records`,
+    { skip: whyNoScenes(sourceRoot, profile.scenes) },
+    async () => {
+      const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
+      assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), read(prefab));
+    },
+  );
 }

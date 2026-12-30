@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import husk from './armor-lunarplant-husk-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab } from './record.mjs';
+import { recordPrefab, whyNoScenes } from './record.mjs';
 import taser from './wx78module-taser-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
@@ -86,7 +86,7 @@ test('the shock interrupts the pigman that hit and forks to the one next to it',
 for (const generated of [husk, taser]) {
   test(
     `the checked-in scenes of ${generated.prefab} are what the Lua source records`,
-    { skip: !sourceRoot },
+    { skip: whyNoScenes(sourceRoot, generated.profile.scenes) },
     async () => {
       const { profile, prefab } = generated;
       const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);

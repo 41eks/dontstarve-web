@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { LuaFactory } from 'wasmoon';
 
@@ -160,17 +161,32 @@ function replayAction(name, readSource, sourceNodes, index) {
   );
 }
 
-/** The frames and rate of each clip by bank, from the archives of the DST installation `sourceRoot` was unpacked in. */
+const mirroredArchives = fileURLToPath(new URL('../../public/dst/data/anim', import.meta.url));
+
+/** An animation archive: of the DST installation `sourceRoot` was unpacked in, or else the copy mirrored here, if any. */
+const sceneArchive = (sourceRoot, archive) =>
+  [resolve(sourceRoot, '../../../anim', archive), resolve(mirroredArchives, archive)].find(existsSync);
+
+/** Why scenes cannot be recorded here, for the `skip` of a test: CI has the Lua scripts, but only the mirrored archives. */
+export function whyNoScenes(sourceRoot, scenes) {
+  if (!sourceRoot) {
+    return 'DST_LUA_ROOT is not set';
+  }
+  const archives = scenes.flatMap(({ animations }) => Object.values(animations).flat());
+  const missing = [...new Set(archives)].filter(archive => !sceneArchive(sourceRoot, archive));
+  return missing.length ? `no ${missing.join(', ')}` : false;
+}
+
+/** The frames and rate of each clip by bank. */
 function sceneClips(sourceRoot, animations) {
   return Object.fromEntries(
     Object.entries(animations).map(([bank, archives]) => [
       bank,
       Object.fromEntries(
         archives.flatMap(archive =>
-          [...readBankClips(resolve(sourceRoot, '../../../anim', archive), bank)].map(([name, { entries }]) => [
-            name,
-            { frames: entries[0].frames, rate: entries[0].frameRate },
-          ]),
+          [
+            ...readBankClips(sceneArchive(sourceRoot, archive) ?? resolve(sourceRoot, '../../../anim', archive), bank),
+          ].map(([name, { entries }]) => [name, { frames: entries[0].frames, rate: entries[0].frameRate }]),
         ),
       ),
     ]),

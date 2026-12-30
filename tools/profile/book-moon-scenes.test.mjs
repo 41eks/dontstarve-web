@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import bookMoon from './book-moon-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab } from './record.mjs';
+import { recordPrefab, whyNoScenes } from './record.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('book_moon'), 'utf8'));
@@ -64,8 +64,12 @@ test('read by day, the moon dial fills but the pigman waits for the night', () =
   assert.ok(were[0] >= night.tick);
 });
 
-test('the checked-in scenes are what the Lua source records', { skip: !sourceRoot }, async () => {
-  const { profile, prefab } = bookMoon;
-  const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
-  assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
-});
+test(
+  'the checked-in scenes are what the Lua source records',
+  { skip: whyNoScenes(sourceRoot, bookMoon.profile.scenes) },
+  async () => {
+    const { profile, prefab } = bookMoon;
+    const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
+    assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
+  },
+);

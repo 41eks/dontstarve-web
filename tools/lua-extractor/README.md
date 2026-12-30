@@ -1412,7 +1412,8 @@ share. A scene declares:
 - `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
   the `*_classified` ones the replicas need.
 - `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
-  length of its clips.
+  length of its clips. An archive that is not there is read from `public/dst/data/anim`; the tests that record the
+  scenes again skip those with an archive in neither place, as on the CI runner, so run them where the game is installed.
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
   (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
   `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
