@@ -1,3 +1,6 @@
+import type { Vector3 } from 'three';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer } from './timer';
 
@@ -16,9 +19,12 @@ export type ChildPrefab<Home> =
   | string
   | LuaFn<[inst: Home, isemergency: boolean, target: ChildSpawnerTarget | undefined], string>;
 
+/** childspawner.lua EMERGENCYCOMMIT_MUST_TAGS and EMERGENCYCOMMIT_CANT_TAGS. */
+const EMERGENCYCOMMIT_MUST_TAGS: readonly string[] = ['player'];
+const EMERGENCYCOMMIT_CANT_TAGS: readonly string[] = ['playerghost'];
+
 interface ReleaseOptions<Child> {
   valid(): boolean;
-  nearbyPlayers(radius: number): number;
   spawn(prefab: string, target?: ChildSpawnerTarget): Child | undefined;
   resolve(child: unknown): Child | undefined;
 }
@@ -42,7 +48,7 @@ export interface ChildSpawnerSave {
 }
 
 /** childspawner.lua's normal children branch. Ownership is separate from the inside population. */
-export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
+export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends ChildSpawnerChild<Home>> {
   readonly childrenoutside = new Set<Child>();
   childreninside = 1;
   maxchildren = 1;
@@ -59,6 +65,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   canemergencyspawn = true;
   maxemergencychildren = 0;
   emergencychildreninside = 0;
+  /** In DST units. */
   emergencydetectionradius = 10;
   /** childspawner.lua maxemergencycommit: how many emergency children the players near may draw out. */
   maxemergencycommit = 0;
@@ -413,9 +420,18 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
       this.maxemergencycommit = 0;
       return;
     }
-    const players = this.releaseOptions?.nearbyPlayers(this.emergencydetectionradius) ?? 0;
+    // Lua 657-658
+    const { x, y, z } = this.home.getPosition();
+    const ents = TheSim.FindEntities(
+      x,
+      y,
+      z,
+      dstUnitsToWorld(this.emergencydetectionradius),
+      EMERGENCYCOMMIT_MUST_TAGS,
+      EMERGENCYCOMMIT_CANT_TAGS,
+    );
     // RoundBiasedDown
-    this.maxemergencycommit = Math.ceil(players * this.emergencychildrenperplayer - 0.5);
+    this.maxemergencycommit = Math.ceil(ents.length * this.emergencychildrenperplayer - 0.5);
   }
   /** ChildSpawner:TrySpawnEmergencyChild (Lua 662-665). */
   TrySpawnEmergencyChild(target?: ChildSpawnerTarget): Child | undefined {

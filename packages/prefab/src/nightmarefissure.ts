@@ -634,8 +634,6 @@ function fn(
   childspawner.SetRareChild(GetRareChildFn, CONFIG.childSpawner.rareChance);
   childspawner.ConfigureRelease({
     valid: () => inst.isValid(),
-    // No emergency children (maxemergencychildren 0), whose commit is what counts the players near.
-    nearbyPlayers: () => 0,
     spawn: prefab => spawnNightmareChild(inst, world, prefab),
     resolve: child => world.resolveChild?.(child),
   });

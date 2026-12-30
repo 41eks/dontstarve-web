@@ -1,3 +1,5 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../src/TheSim';
 import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
 import { findActionEntity } from '../src/actionEntity';
 import * as THREE from 'three';
@@ -194,8 +196,11 @@ it('works at most 20 inventory items, pushes explosion to survivors and throws a
       (target.components as { workable?: Workable }).workable = workable;
       return target;
     });
-    const explosive = new Explosive(burst, () => targets);
+    const explosive = new Explosive(burst);
+    const query = vi.spyOn(TheSim, 'FindEntities').mockReturnValue(targets);
     explosive.OnBurnt();
+    expect(query).toHaveBeenCalledExactlyOnceWith(0, 0, 0, dstUnitsToWorld(3), undefined, ['INLIMBO', 'notarget']);
+    query.mockRestore();
     expect(targets.map(target => target.components.workable!.GetWorkLeft())).toEqual([...Array(20).fill(90), 100]);
     expect(events.filter(([, name]) => name === 'explosion')).toHaveLength(21);
     expect(burst.isRemoved).toBe(true);

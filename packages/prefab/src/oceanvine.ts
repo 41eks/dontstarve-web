@@ -4,13 +4,11 @@ import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import { TILE_SIZE } from './tile';
-import { TheSim } from './TheSim';
 
 export const OCEANVINE_ID = 'oceanvine' as const;
 /** tuning.lua OCEANVINE_REGROW_TIME: total_day_time * 2.5. */
@@ -94,16 +92,7 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
   burnable.SetBurnTime(10);
   burnable.SetBurnTime(BURN_DURATION + 5);
   // MakeSmallPropagator(inst), without SetOnFlashPoint.
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'small',
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    TILE_SIZE / 4,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, 'small', world.getWatchWorldContent);
   // MakeHauntableIgnite(inst), without SetOnHauntFn.
   addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
   return inst;

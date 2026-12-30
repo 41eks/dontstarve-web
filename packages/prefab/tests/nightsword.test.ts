@@ -1,3 +1,4 @@
+import { nowhere } from '../../../tests/fixtures/nowhere';
 import { startMovement } from '../src/player_common';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
@@ -133,7 +134,10 @@ it('spawns/gives individual swords, preserves failed drops and reskin/pickup ide
     player,
   );
   const registry = new EntityRegistry([], undefined, () => player.position);
-  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: { inventory }, hasTag: () => false }, 200);
+  const sanity = new Sanity(
+    { ...nowhere, StartUpdatingComponent: () => {}, components: { inventory }, hasTag: () => false },
+    200,
+  );
   sanity.SetCurrent(100);
   const currentSanity = sanity;
   registry.register(
@@ -200,7 +204,12 @@ it('spawns/gives individual swords, preserves failed drops and reskin/pickup ide
     expect(restoredInventory.getEntity(hand)!.snapshot()).toEqual(entity.snapshot());
     expect(saved.players.local.stats!.sanity).toBeCloseTo(87);
     const restoredComponent = new Sanity(
-      { StartUpdatingComponent: () => {}, components: { inventory: restoredInventory }, hasTag: () => false },
+      {
+        ...nowhere,
+        StartUpdatingComponent: () => {},
+        components: { inventory: restoredInventory },
+        hasTag: () => false,
+      },
       200,
     );
     restoredComponent.SetCurrent(saved.players.local.stats!.sanity);

@@ -3,6 +3,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from './behaviourtree';
 import { CreateBufferedAction } from './bufferedaction';
 import type { BrainEntity, BrainInst, Vec3 } from './types';
+import { FindEntity } from './simutil';
 
 // Lua 1
 const SEE_DIST = dstUnitsToWorld(20);
@@ -99,7 +100,7 @@ export class FindFarmPlant extends BehaviourNode {
 
   // Lua 51-58
   PickTarget(): void {
-    this.inst.planttarget = this.inst.world.findEntity(
+    this.inst.planttarget = FindEntity(
       this.inst,
       SEE_DIST,
       plant => {

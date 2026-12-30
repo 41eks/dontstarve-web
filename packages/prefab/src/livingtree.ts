@@ -6,7 +6,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { Workable } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import type { TheCamera } from './followcamera';
@@ -40,7 +40,6 @@ import {
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { FireFxHost } from './treeFire';
-import { TheSim } from './TheSim';
 
 export const LIVINGTREE_ID = CONFIG.prefab;
 const SNOW_ARCHIVE = `${CONFIG.snow.build}.zip`;
@@ -160,16 +159,7 @@ function makePropagator(
   inst: LivingTreeInstance,
   preset: typeof CONFIG.tree.propagator | typeof CONFIG.stump.propagator,
 ): void {
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    preset,
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    inst.world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, preset, inst.world.getWatchWorldContent);
 }
 
 const makestump: MakeStump = (inst, instant) => {

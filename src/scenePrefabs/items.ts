@@ -96,7 +96,7 @@ export function registerBundleContainer(
 
 /** TheWorld as the item prefabs reach it. */
 function createItemWorld(
-  { prefabs, registry }: ScenePrefabTarget,
+  { registry }: ScenePrefabTarget,
   {
     worldState,
     world,
@@ -130,12 +130,6 @@ function createItemWorld(
     spawnItem: state => inventory.entities.create(state),
     restoreItem: record => inventory.entities.restore(record),
     isInventoryItem: prefab => inventory.hasItemSpec(prefab),
-    findPrefab: prefab => {
-      for (const inst of prefabs.instances(prefab)) {
-        return inst;
-      }
-      return undefined;
-    },
     configureItem: entity => {
       inventory.entities.adopt(entity);
       inventory.configureItem(entity);

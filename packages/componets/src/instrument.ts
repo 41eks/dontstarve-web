@@ -1,22 +1,27 @@
+import type { Vector3 } from 'three';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { LuaFn } from './luaFn';
+
+/** instrument.lua NOTAGS. */
+const NOTAGS: readonly string[] = ['FX', 'DECOR', 'INLIMBO'];
+
 /** instrument.lua onheard(listener, musician, inst): the only callback whose first argument is not the instrument. */
 export type InstrumentOnHeardFn<Inst, Musician, Listener> = LuaFn<[listener: Listener, musician: Musician, inst: Inst]>;
 export type InstrumentOnPlayedFn<Inst, Musician> = LuaFn<[inst: Inst, musician: Musician]>;
 export type InstrumentOnFinishedPlayingFn<Inst, Musician> = LuaFn<[inst: Inst, musician: Musician]>;
 
 /** components/instrument.lua: onplayed, then onheard for every entity in range, then onfinishedplaying. */
-export class Instrument<Musician, Listener, Inst = unknown> {
+export class Instrument<Musician extends { getPosition(): Vector3 }, Listener, Inst = unknown> {
+  /** In DST units. */
   range = 15;
   private onheard?: InstrumentOnHeardFn<Inst, Musician, Listener>;
   private onplayed?: InstrumentOnPlayedFn<Inst, Musician>;
   private onfinishedplaying?: InstrumentOnFinishedPlayingFn<Inst, Musician>;
   private readonly inst: Inst;
-  private readonly findListeners: (musician: Musician, range: number) => Iterable<Listener>;
 
-  /** `findListeners` is the prefab's TheSim:FindEntities(x, y, z, range, nil, {FX, DECOR, INLIMBO}) at the musician. */
-  constructor(inst: Inst, findListeners: (musician: Musician, range: number) => Iterable<Listener>) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.findListeners = findListeners;
   }
 
   dispose(): void {
@@ -40,7 +45,8 @@ export class Instrument<Musician, Listener, Inst = unknown> {
     this.onplayed?.(this.inst, musician);
     if (this.onheard) {
       const self: unknown = this.inst; // listeners are entities like the instrument; only identity is compared
-      for (const listener of this.findListeners(musician, this.range)) {
+      const { x, y, z } = musician.getPosition();
+      for (const listener of TheSim.FindEntities<Listener>(x, y, z, dstUnitsToWorld(this.range), undefined, NOTAGS)) {
         if (listener !== self) {
           this.onheard(listener, musician, this.inst);
         }

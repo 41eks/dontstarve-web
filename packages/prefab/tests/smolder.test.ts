@@ -22,7 +22,7 @@ function setup() {
   const inst = prefabInstance(withEntity(new THREE.Group(), 'treasurechest')) as PrefabInstance;
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
-  const propagator = addComponent(inst, 'propagator', Propagator, 'small', () => [], 1);
+  const propagator = addComponent(inst, 'propagator', Propagator, 'small');
   const heat = () => {
     for (let i = 0; i < 400 && !burnable.IsSmoldering(); i++) {
       propagator.AddHeat(100);

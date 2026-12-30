@@ -105,7 +105,6 @@ async function setup() {
     pathfinder: new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false }),
     isWalkable: () => true,
     constrainPosition: vi.fn(),
-    getPoopPositions: () => [],
     spawnPoop: vi.fn(),
     fx,
     spawnPrefab: items.world.spawnPrefab!,

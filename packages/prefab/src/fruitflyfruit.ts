@@ -1,3 +1,4 @@
+import { TheSim } from './TheSim';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
@@ -133,7 +134,7 @@ export const OnInit: Lua.OnInit = luaFunction('OnInit', inst => {
   // Lua 532
   if (inst.hasTag(CONFIG.tags[0])) {
     // Lua 534: TheSim:FindFirstEntityWithTag("friendlyfruitfly"); only the friendly fruit fly has the tag.
-    const found = inst.fruitWorld.findPrefab?.(FRIENDLYFRUITFLY_ID);
+    const found = TheSim.FindFirstEntityWithTag('friendlyfruitfly');
     const fruitfly = found instanceof FriendlyFruitFlyInstance ? found : SpawnFriendlyFruitFly(inst);
     // Lua 535-538
     if (

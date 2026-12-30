@@ -322,18 +322,6 @@ function CreateBrainWorld(
       return season?.value.season === 'spring';
     },
     isAboveGroundAtPoint: (x, y, z) => inst.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
-    // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
-    },
   };
 }
 

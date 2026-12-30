@@ -53,7 +53,6 @@ import {
 } from './standardcomponents';
 import type { FootstepWorld } from './worldtiledefs';
 import type { PrefabWorldContext } from './worldContext';
-import { TheSim } from './TheSim';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -90,8 +89,6 @@ export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldCo
   /** Whether a beefalo can stand here: on land and clear of colliders. */
   isWalkable(point: THREE.Vector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
-  /** Logical ground/pending manure positions for periodicspawner's density and spacing rules. */
-  getPoopPositions(): Iterable<ReadonlyVector3>;
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
@@ -363,18 +360,6 @@ function CreateBrainWorld(world: BeefaloWorld): BrainWorld {
     get isDay() {
       return world.clock.value.phase === 'day';
     },
-    // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
-    },
     isAboveGroundAtPoint: (x, y, z) => {
       const point = new THREE.Vector3(x, y, z);
       world.constrainPosition(point);
@@ -466,8 +451,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
       return { spawned: true };
     },
     random,
-    () => world.getPoopPositions(),
   );
+  periodicspawner.prefab = CONFIG.periodicspawner.prefab;
   periodicspawner.SetRandomTimes(...CONFIG.periodicspawner.randomTimes);
   periodicspawner.SetDensityInRange(BEEFALO_BEHAVIOR.poopDensityRadius, CONFIG.periodicspawner.density[1]);
   periodicspawner.SetMinimumSpacing(BEEFALO_BEHAVIOR.poopSpacing);

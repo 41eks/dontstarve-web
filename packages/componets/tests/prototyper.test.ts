@@ -1,4 +1,3 @@
-import { TheSim } from '../../prefab/src/TheSim';
 import { expect, it, vi } from 'vitest';
 import { Group, Scene, Vector3 } from 'three';
 import { Builder } from '../src/builder';
@@ -28,8 +27,6 @@ function setup() {
   };
   const player = entity('waxwell');
   const builder = new Builder(player, {
-    findEntities: ({ x, y, z }, ...args) => TheSim.FindEntities(x, y, z, ...args) as never,
-    researchMachineDistance: 4 * WORLD_SCALE,
     entitiesChanged: ents.prefabs.entitiesChanged,
   });
   const station = (position: Vector3, levels: Record<string, number>) => {

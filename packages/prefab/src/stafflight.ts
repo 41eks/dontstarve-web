@@ -12,12 +12,11 @@ import { Timer } from '../../componets/src/timer';
 import { Cooker } from '../../componets/src/cooker';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { Heater } from '../../componets/src/heater';
 import { Hauntable, HAUNT_SMALL } from '../../componets/src/hauntable';
 import { SanityAura, SANITYAURA_SMALL } from '../../componets/src/sanityaura';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import { TheSim } from './TheSim';
 
 export const DWARF_STAR_ID = 'stafflight';
 // Gameplay duration requested for this project: 24 minutes.
@@ -145,23 +144,7 @@ export class StaffLightInstance extends PrefabInstance {
     if (settings.is_hot) {
       // The is_fx variant, which has no cooker, is not ported.
       addComponent(this, 'cooker', Cooker);
-      propagator = addComponent(
-        this,
-        'propagator',
-        Propagator,
-        'default',
-        radius =>
-          TheSim.FindEntities(
-            this.position.x,
-            this.position.y,
-            this.position.z,
-            radius,
-            undefined,
-            PROPAGATOR_CANT_TAGS,
-          ),
-        WORLD_SCALE,
-        world.getWatchWorldContent,
-      );
+      propagator = addComponent(this, 'propagator', Propagator, 'default', world.getWatchWorldContent);
       propagator.heatoutput = 15;
       propagator.spreading.set(true);
     }

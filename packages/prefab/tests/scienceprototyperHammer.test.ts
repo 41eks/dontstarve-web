@@ -68,12 +68,7 @@ async function setup(id: (typeof RESEARCH_LAB_IDS)[number], skinId?: string) {
     ...(skinId ? { skinname: skinId } : {}),
     components: { building: {} },
   });
-  // The builder searches the world its player is in; a test that reloads into a new world moves it there.
-  const sim = { current: placement.prefabs };
-  const builder = new Builder(registerActionEntity(prefabInstance(withEntity(world.player, 'waxwell'))!), {
-    findEntities: ({ x, y, z }, ...args) => sim.current.FindEntities(x, y, z, ...args) as never,
-    researchMachineDistance: 4 * WORLD_SCALE,
-  });
+  const builder = new Builder(registerActionEntity(prefabInstance(withEntity(world.player, 'waxwell'))!), {});
   const animation = () => prefabInstance<PrefabInstance>(model)!.sprite;
   const reskinTarget = () => reskinTargetOf(prefabInstance(model))!;
   const finish = () => {
@@ -84,7 +79,7 @@ async function setup(id: (typeof RESEARCH_LAB_IDS)[number], skinId?: string) {
   };
   // The display loads the lab art; standalone collapse effects load from their own shared owner.
   await vi.waitFor(() => expect(animation().loaded).toBe(true));
-  return { placement, model, world, fx, animation, finish, dropLoot, builder, reskinTarget, sim };
+  return { placement, model, world, fx, animation, finish, dropLoot, builder, reskinTarget };
 }
 
 it.each(['researchlab'] as const)('%s fires hit/finish callbacks once and removes its record on hit four', async id => {
@@ -188,7 +183,7 @@ it('preserves work through reskinning and restores proximity after hits', async 
 });
 
 it('queues magic station transitions across reskinning, then rebuilds transient use state on load', async () => {
-  const { placement, model, world, animation, builder, reskinTarget, sim } = await setup('researchlab3');
+  const { placement, model, world, animation, builder, reskinTarget } = await setup('researchlab3');
   let restored: ReturnType<typeof managedBuildings> | undefined;
   try {
     world.player.position.copy(registerActionEntity(prefabInstance(model)!).getPosition());
@@ -219,7 +214,6 @@ it('queues magic station transitions across reskinning, then rebuilds transient 
     placement.dispose();
 
     restored = managedBuildings(world);
-    sim.current = restored.prefabs;
     const loaded = restored.spawnFromSave('researchlab3', record);
     expect(prefabInstance(loaded)!.components.prototyper!.on).toBe(false);
     world.player.position.copy(registerActionEntity(prefabInstance(loaded)!).getPosition());
@@ -235,7 +229,6 @@ it('queues magic station transitions across reskinning, then rebuilds transient 
     expect(lab.components.prototyper).toBeUndefined();
     restored.dispose();
     restored = managedBuildings(world);
-    sim.current = restored.prefabs;
     const burnt = restored.spawnFromSave('researchlab3', {
       ...record,
       components: { ...record.components, building: { ...record.components.building!, burnt: true } },

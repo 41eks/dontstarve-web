@@ -1,9 +1,11 @@
+import { nowhere } from '../fixtures/nowhere';
 import { Sanity } from '../../packages/componets/src/sanity';
 import { SanityVignette } from '../../packages/ui/src/sanity-vignette';
 
 export async function checkSanityVignette() {
   const sanity = new Sanity(
     {
+      ...nowhere,
       components: { inventory: { GetEquippedItem: () => null } },
       hasTag: () => false,
       StartUpdatingComponent: () => {},

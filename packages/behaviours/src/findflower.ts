@@ -2,6 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { BehaviourNode, FAILED, READY, RUNNING } from './behaviourtree';
 import { CreateBufferedAction } from './bufferedaction';
 import type { BrainInst } from './types';
+import { FindEntity, GetClosestInstWithTag } from './simutil';
 
 // Lua 1
 const SEE_DIST = 30;
@@ -50,7 +51,7 @@ export class FindFlower extends BehaviourNode {
       if (
         !pollinator.target ||
         !pollinator.CanPollinate(pollinator.target) ||
-        this.inst.world.findEntity(
+        FindEntity(
           pollinator.target,
           dstUnitsToWorld(2),
           guy => guy !== this.inst && guy.components.pollinator?.target === pollinator.target,
@@ -64,13 +65,13 @@ export class FindFlower extends BehaviourNode {
 
   // Lua 36-46
   PickTarget(): void {
-    const closestFlower = this.inst.world.getClosestInstWithTag(FLOWER_TAGS, this.inst, dstUnitsToWorld(SEE_DIST));
+    const closestFlower = GetClosestInstWithTag(FLOWER_TAGS, this.inst, dstUnitsToWorld(SEE_DIST));
     const pollinator = this.inst.components.pollinator;
     if (
       closestFlower &&
       pollinator &&
       pollinator.CanPollinate(closestFlower) &&
-      !this.inst.world.findEntity(
+      !FindEntity(
         closestFlower,
         dstUnitsToWorld(2),
         guy => guy.components.pollinator?.target === closestFlower,

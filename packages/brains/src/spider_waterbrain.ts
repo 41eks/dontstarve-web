@@ -17,6 +17,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { SpiderInstance } from '../../prefab/src/spider';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger, PanicWhenScared } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * brains/spider_waterbrain.lua. Its requires of runaway, avoidlight and useshield (Lua 2, 5, 7) build no node.
@@ -41,7 +42,7 @@ const { tuning } = CONFIG;
 // Lua 17-27. FindPlayersInRangeSq(x, y, z, TRADE_DIST_SQ, true): the live players within TRADE_DIST.
 const GetTraderFn = luaFunction('GetTraderFn', (inst: Inst) => {
   if (inst.components.trader !== undefined) {
-    return inst.world.findEntity(
+    return FindEntity(
       inst,
       dstUnitsToWorld(TRADE_DIST),
       player => !player.hasTag('playerghost') && inst.components.trader.IsTryingToTradeWithMe(player as never),
@@ -121,7 +122,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst) => {
     return undefined;
   }
 
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     dstUnitsToWorld(SEE_FOOD_DIST),
     item => item instanceof ItemEntity && IsFoodValid(item, inst),
@@ -146,7 +147,7 @@ const EatFishAction = luaFunction('EatFishAction', (inst: Inst) => {
   }
 
   // Look for fish in the area, and try to eat them!
-  const target_fish = inst.world.findEntity(
+  const target_fish = FindEntity(
     inst,
     dstUnitsToWorld(SEE_FISH_DISTANCE),
     fish => IsFishValid(fish, inst),

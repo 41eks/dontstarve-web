@@ -17,6 +17,7 @@ import { SPIDER_CONFIG as CONFIG } from '../../prefab/src/generated/spider.schem
 import type { SpiderInstance as Inst } from '../../prefab/src/spider';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger, PanicWhenScared } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * brains/spiderbrain.lua. The hider's node runs for the spider_hider tag only, and the acid-infused spitter's for the
@@ -30,7 +31,7 @@ const { tuning } = CONFIG;
 // Lua 27-37. FindPlayersInRangeSq(x, y, z, TRADE_DIST_SQ, true): the live players within TRADE_DIST.
 const GetTraderFn = luaFunction('GetTraderFn', (inst: Inst) => {
   if (inst.components.trader !== undefined) {
-    return inst.world.findEntity(
+    return FindEntity(
       inst,
       dstUnitsToWorld(TRADE_DIST),
       player => !player.hasTag('playerghost') && inst.components.trader.IsTryingToTradeWithMe(player as never),
@@ -60,7 +61,7 @@ const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) =>
 
 // Lua 51-54
 const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst) => {
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     dstUnitsToWorld(SEE_FOOD_DIST),
     item => item instanceof ItemEntity && IsFoodValid(item, inst),

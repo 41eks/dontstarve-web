@@ -1,3 +1,4 @@
+import { trackInWorld } from '../../../tests/fixtures/entsFixture';
 import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -43,8 +44,9 @@ it('spreads source heat to nearby combustible structures through smoldering befo
   const source = registerActionEntity(prefabInstance(first)!),
     target = registerActionEntity(prefabInstance(second)!);
   for (const inst of [source, target]) {
+    trackInWorld(inst as never);
     addComponent(inst, 'burnable', Burnable);
-    inst.components.propagator = new Propagator(inst, 'small', () => [source, target]);
+    inst.components.propagator = new Propagator(inst, 'small');
   }
   source.components.burnable!.Ignite();
   let smoldered = false;

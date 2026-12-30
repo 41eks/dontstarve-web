@@ -1,3 +1,6 @@
+import type { Vector3 } from 'three';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { UpdatingComponent } from '../../prefab/src/update';
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { EquipmentKind } from '../../inventory/src/types';
@@ -15,12 +18,9 @@ export interface SanityAuraSource {
   readonly components: { readonly sanityaura?: Pick<SanityAura, 'GetAura' | 'baseauraname'> };
 }
 
-/** Where Recalc finds the auras around the entity; without it no aura reaches it. */
-export interface SanityAuraWorld {
-  readonly observer: SanityAuraObserver;
-  /** TheSim:FindEntities(x, y, z, radius, {"sanityaura"}, {"FX", "NOCLICK", "DECOR", "INLIMBO"}), nearest first; radius in DST units. */
-  findSanityAuras(radius: number): readonly SanityAuraSource[];
-}
+/** sanity.lua SANITYRECALC_MUST_TAGS and SANITYRECALC_CANT_TAGS. */
+const SANITYRECALC_MUST_TAGS: readonly string[] = ['sanityaura'];
+const SANITYRECALC_CANT_TAGS: readonly string[] = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO'];
 
 /** SourceModifierList.boolean */
 const booleanModifiers = () => new SourceModifierList(0, Math.max);
@@ -28,7 +28,8 @@ const booleanModifiers = () => new SourceModifierList(0, Math.max);
 /** The worn item's equippable; get_equippable_dappernessfn reads its inst's tags. */
 export type SanityEquippable = Pick<Equippable, 'GetDapperness' | 'inst'>;
 
-export interface SanityInst extends EquippableOwner {
+export interface SanityInst extends EquippableOwner, SanityAuraObserver {
+  getPosition(): Vector3;
   /** EntityScript:StartUpdatingComponent. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
   readonly components: {
@@ -119,7 +120,6 @@ export class Sanity {
   private readonly sanity_aura_immune_sources = booleanModifiers();
   private readonly neg_aura_immune_sources = booleanModifiers();
   private readonly sanity_aura_immunities = new Map<string, SourceModifierList>();
-  private readonly auraWorld?: SanityAuraWorld;
   custom_rate_fn?: (inst: SanityInst, dt: number) => number;
   /** sanity.lua get_equippable_dappernessfn(owner, equippable): an equipped item's dapperness for this owner. */
   get_equippable_dappernessfn?: LuaFn<[owner: SanityInst, equippable: SanityEquippable], number>;
@@ -132,9 +132,8 @@ export class Sanity {
   private oldIsSane = true;
   private oldMode: SanityMode = SANITY_MODE_INSANITY;
 
-  constructor(inst: SanityInst, maximum = 100, auraWorld?: SanityAuraWorld) {
+  constructor(inst: SanityInst, maximum = 100) {
     this.inst = inst;
-    this.auraWorld = auraWorld;
     this.SetMax(maximum);
     // Lua 122: self.inst:StartUpdatingComponent(self)
     this.inst.StartUpdatingComponent(this);
@@ -380,15 +379,23 @@ export class Sanity {
   }
   /** Recalc's aura_delta. Not ported: the ridden mount's aura, which needs the rider component. */
   private GetAuraDelta(): number {
-    if (!this.auraWorld || this.sanity_aura_immune_sources.Get()) {
+    if (this.sanity_aura_immune_sources.Get()) {
       return 0;
     }
-    const { observer } = this.auraWorld;
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities<SanityAuraSource>(
+      x,
+      y,
+      z,
+      dstUnitsToWorld(SANITY_AURA_SEARCH_RANGE),
+      SANITYRECALC_MUST_TAGS,
+      SANITYRECALC_CANT_TAGS,
+    );
     const usedNames = new Set<string>();
     let delta = 0;
-    for (const entity of this.auraWorld.findSanityAuras(SANITY_AURA_SEARCH_RANGE)) {
+    for (const entity of ents) {
       const { sanityaura } = entity.components;
-      if (!sanityaura || entity === (observer as unknown)) {
+      if (!sanityaura || entity === (this.inst as unknown)) {
         continue;
       }
       if ([...this.sanity_aura_immunities].some(([tag, sources]) => sources.Get() && entity.hasTag(tag))) {
@@ -402,7 +409,7 @@ export class Sanity {
         }
         usedNames.add(name);
       }
-      const aura = sanityaura.GetAura(observer);
+      const aura = sanityaura.GetAura(this.inst);
       if (aura >= 0) {
         delta += aura;
         continue;
