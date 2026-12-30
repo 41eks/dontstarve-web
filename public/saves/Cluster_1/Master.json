@@ -885262,6 +885262,20 @@
           "skinname": "footballhat_combathelm2"
         }
       ],
+      "froglegs": [
+        {
+          "id": "dst_03741E1B78B29575_froglegs_id_108492",
+          "transform": {
+            "position": [
+              -1328.427,
+              0.0,
+              -110.844
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "gears": [
         {
           "id": "dst_03741E1B78B29575_gears_id_109690",

@@ -755,6 +755,7 @@
     "fishingrod",
     "flint",
     "footballhat",
+    "froglegs",
     "gears",
     "glommerflower",
     "glommerfuel",
@@ -2284,6 +2285,10 @@
       "imported": 157
     },
     "footballhat": {
+      "source": 1,
+      "imported": 1
+    },
+    "froglegs": {
       "source": 1,
       "imported": 1
     },
@@ -114176,6 +114181,18 @@
       "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
     },
     {
+      "id": "dst_03741E1B78B29575_froglegs_id_172877",
+      "prefab": "froglegs",
+      "sourceIndex": 1,
+      "sourceId": 172877,
+      "sourcePosition": [
+        -456.809,
+        0,
+        54.948
+      ],
+      "sourceNode": "Speak to the king:BG_77:BGDeciduous"
+    },
+    {
       "id": "dst_03741E1B78B29575_gears_id_110283",
       "prefab": "gears",
       "sourceIndex": 1,
@@ -136821,6 +136838,13 @@
       "quantity": 1,
       "sourceComponents": []
     },
+    "froglegs": {
+      "entities": 1,
+      "quantity": 1,
+      "sourceComponents": [
+        "perishable"
+      ]
+    },
     "gears": {
       "entities": 3,
       "quantity": 4,
@@ -137834,11 +137858,6 @@
       {
         "path": "treasurechest.id_103029.container.4",
         "prefab": "boatpatch",
-        "reason": "no ground art"
-      },
-      {
-        "path": "saltbox.id_115666.container.4",
-        "prefab": "froglegs",
         "reason": "no ground art"
       }
     ],

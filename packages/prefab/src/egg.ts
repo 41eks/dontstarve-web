@@ -1,11 +1,12 @@
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Bait } from '../../componets/src/bait';
+import { Cookable } from '../../componets/src/cookable';
 import { Edible } from '../../componets/src/edible';
 import { Fuel } from '../../componets/src/fuel';
-import { PERISH_MED } from '../../componets/src/perishable';
+import { PERISH_FAST, PERISH_MED } from '../../componets/src/perishable';
 import { bindBurnableItem } from './burnableItems';
 import { addComponent } from './components';
-import { CALORIES_TINY, type FoodPerish, SMALL_FUEL } from './foodTuning';
+import { CALORIES_SMALL, CALORIES_TINY, type FoodPerish, SMALL_FUEL } from './foodTuning';
 import { constructedItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunchAndIgnite, MakeHauntableLaunchAndPerish } from './standardcomponents';
@@ -14,6 +15,7 @@ import { SPOILED_HEALTH, SPOILED_HUNGER } from './spoiledfood';
 
 /** prefabs/egg.lua. The catalog holds the art; the item spec and tradable.ts the inventory components. */
 export const BIRD_EGG_PERISH: FoodPerish = { perishTime: PERISH_MED, replacement: 'rottenegg' };
+export const BIRD_EGG_COOKED_PERISH: FoodPerish = { perishTime: PERISH_FAST, replacement: 'spoiled_food' };
 
 /** Lua 25-81: `local function commonfn`. */
 function commonfn(inst: ItemEntity, cookable?: boolean): Edible {
@@ -25,9 +27,11 @@ function commonfn(inst: ItemEntity, cookable?: boolean): Edible {
   // Lua 53-54
   const edible = addComponent(inst, 'edible', Edible);
   edible.foodtype = 'MEAT';
-  // Not ported (Lua 56-59): the cookable component; its product, bird_egg_cooked, is not an item yet.
-  //   inst.components.cookable.product = "bird_egg_cooked"
-  // Lua 61-64, with the time defaultfn sets (Lua 93).
+  // Lua 56-59
+  if (cookable) {
+    addComponent(inst, 'cookable', Cookable<ItemEntity>).product = 'bird_egg_cooked';
+  }
+  // Lua 61-64
   inst.components.perishable.SetPerishTime(BIRD_EGG_PERISH.perishTime);
   inst.components.perishable.StartPerishing();
   inst.components.perishable.onperishreplacement = BIRD_EGG_PERISH.replacement;
@@ -45,6 +49,16 @@ function defaultfn(inst: ItemEntity): void {
   edible.healthvalue = 0;
   edible.sanityvalue = 0;
   edible.hungervalue = CALORIES_TINY;
+}
+
+/** Lua 103-119: `local function cookedfn`. Its floater (Lua 115-116) is the catalog's. */
+function cookedfn(inst: ItemEntity): void {
+  const edible = commonfn(inst);
+  // Lua 110-113
+  edible.healthvalue = 0;
+  edible.hungervalue = CALORIES_SMALL;
+  inst.components.perishable.SetPerishTime(BIRD_EGG_COOKED_PERISH.perishTime);
+  inst.components.perishable.onperishreplacement = BIRD_EGG_COOKED_PERISH.replacement;
 }
 
 /** Lua 134-199: `local function rottenfn`. Its tags are the catalog's. */
@@ -67,50 +81,13 @@ function rottenfn(inst: ItemEntity): void {
 export function eggPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
     bird_egg: constructedItemPrefab('bird_egg', world, defaultfn),
+    bird_egg_cooked: constructedItemPrefab('bird_egg_cooked', world, cookedfn),
     // Lua 185-186
     rottenegg: constructedItemPrefab('rottenegg', world, rottenfn, inst => bindBurnableItem(inst, world)),
   };
 }
 
 // Not ported: the functions below, as their scaffold gives them.
-
-// /** Lua 103-119: `local function cookedfn`. `world` is TheWorld, a global in the Lua. */
-// export function cookedfn(world: PrefabWorld): BirdEggCookedInstance {
-//   // Lua 104: local inst = commonfn("cooked")
-//   // State: unknown bind inst
-//   // State: function call commonfn("cooked") [Lua (anim, cookable): EntityScript]
-//   let inst = commonfn(world, 'cooked', undefined) as BirdEggCookedInstance;
-//   if (
-//     // Lua 106: not TheWorld.ismastersim
-//     // State: lua-retained read EntityScript.ismastersim: boolean
-//     !TODO<boolean>(106)
-//   ) {
-//     // Lua 107: return inst
-//     return inst;
-//   }
-//   // Lua 110: inst.components.edible.healthvalue = 0
-//   // State: lua-retained write edible.healthvalue: number
-//   inst.components.edible.healthvalue = 0;
-//   // Lua 111: inst.components.edible.hungervalue = TUNING.CALORIES_SMALL
-//   // State: lua-retained write edible.hungervalue: number
-//   // State: constant TUNING.CALORIES_SMALL = 12.5
-//   inst.components.edible.hungervalue = 12.5;
-//   // Lua 112: inst.components.perishable:SetPerishTime(TUNING.PERISH_FAST)
-//   // State: component call Perishable.SetPerishTime(number) → Perishable.SetPerishTime(time: number): void (packages/componets/src/perishable.ts)
-//   // State: constant TUNING.PERISH_FAST = 2880
-//   inst.components.perishable.SetPerishTime(2880);
-//   // Lua 113: inst.components.perishable.onperishreplacement = "spoiled_food"
-//   // State: lua-retained write perishable.onperishreplacement: string | undefined = "spoiled_food"
-//   inst.components.perishable.onperishreplacement = 'spoiled_food';
-//   // Lua 115: inst.components.floater:SetSize("med")
-//   // State: component call Floater.SetSize("med") → Floater.SetSize(size: FloaterSize): void (packages/componets/src/floater.ts)
-//   inst.components.floater.SetSize('med');
-//   // Lua 116: inst.components.floater:SetScale(0.65)
-//   // State: component call Floater.SetScale(number) → Floater.SetScale(scale: number | readonly [number, number, number] | undefined): void (packages/componets/src/floater.ts)
-//   inst.components.floater.SetScale(0.65);
-//   // Lua 118: return inst
-//   return inst;
-// }
 
 // /** Lua 129-132: `local function GetStatus`. */
 // export function GetStatus<InstTypeUnknown>(inst: InstTypeUnknown, viewer: PrefabInstance): string | undefined {

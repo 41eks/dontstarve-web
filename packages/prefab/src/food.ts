@@ -6,14 +6,14 @@ import { COOKABLE_PRODUCTS } from './cookableItems';
 import { PERISH_FAST, PERISH_SUPERFAST } from '../../componets/src/perishable';
 import { foods, type PreparedFoodId } from '../../componets/src/preparedfoods';
 import { SEEDS_PERISH, configureSeedEntity } from './seeds';
-import { TRUNK_PERISH } from './trunk';
+import { TRUNK_COOKED_PERISH, TRUNK_PERISH } from './trunk';
 import { BOATPATCH_KELP_PERISH } from './boatpatch';
 import { CORNTEA_PERISH } from './carnival_food';
 import { CUTLICHEN_PERISH } from './cutlichen';
-import { BIRD_EGG_PERISH } from './egg';
+import { BIRD_EGG_COOKED_PERISH, BIRD_EGG_PERISH } from './egg';
 import { FOLIAGE_PERISH } from './foliage';
 import { FORGETMELOTS_PERISH } from './forgetmelots';
-import { FROGLEGS_PERISH } from './froglegs';
+import { FROGLEGS_COOKED_PERISH, FROGLEGS_PERISH } from './froglegs';
 import { GOATMILK_PERISH } from './goatmilk';
 import { HAMBAT_PERISH } from './hambat';
 import { HONEY_PERISH } from './honey';
@@ -87,14 +87,17 @@ export const PERISHABLE_FOODS: Readonly<
   carnivalfood_corntea: CORNTEA_PERISH,
   cutlichen: CUTLICHEN_PERISH,
   bird_egg: BIRD_EGG_PERISH,
+  bird_egg_cooked: BIRD_EGG_COOKED_PERISH,
   foliage: FOLIAGE_PERISH,
   forgetmelots: FORGETMELOTS_PERISH,
   froglegs: FROGLEGS_PERISH,
+  froglegs_cooked: FROGLEGS_COOKED_PERISH,
   goatmilk: GOATMILK_PERISH,
   hambat: HAMBAT_PERISH,
   honey: HONEY_PERISH,
   milkywhites: MILKYWHITES_PERISH,
   moon_cap: MOON_CAP_PERISH,
+  moon_cap_cooked: MOON_CAP_PERISH,
   moonglass_charged: MOONGLASS_CHARGED_PERISH,
   petals: PETALS_PERISH,
   petals_evil: PETALS_EVIL_PERISH,
@@ -104,6 +107,7 @@ export const PERISHABLE_FOODS: Readonly<
   wormlight: WORMLIGHT_PERISH,
   trunk_summer: TRUNK_PERISH,
   trunk_winter: TRUNK_PERISH,
+  trunk_cooked: TRUNK_COOKED_PERISH,
   ...MEAT_PERISH,
   ...MUSHROOM_PERISH,
   ...SEEDS_PERISH,

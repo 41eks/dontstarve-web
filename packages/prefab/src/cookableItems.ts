@@ -12,6 +12,12 @@ export const COOKABLE_PRODUCTS: Readonly<Record<string, string>> = {
   green_cap: 'green_cap_cooked',
   blue_cap: 'blue_cap_cooked',
   rock_avocado_fruit_ripe: 'rock_avocado_fruit_ripe_cooked',
+  bird_egg: 'bird_egg_cooked', // egg.lua 58
+  froglegs: 'froglegs_cooked', // froglegs.lua 64
+  moon_cap: 'moon_cap_cooked', // moon_mushroom.lua 106
+  // trunk.lua 54
+  trunk_summer: 'trunk_cooked',
+  trunk_winter: 'trunk_cooked',
   // meats.lua: the cookable argument of each raw common(...).
   meat: 'cookedmeat',
   monstermeat: 'cookedmonstermeat',
@@ -30,11 +36,6 @@ export const COOKABLE_PRODUCTS: Readonly<Record<string, string>> = {
 /** Cookable items whose component is not configured from COOKABLE_PRODUCTS, by the file that adds the tag. */
 const OTHER_COOKABLE_ITEMS = [
   'acorn', // acorn.lua 88
-  'bird_egg', // egg.lua 42
-  'froglegs', // froglegs.lua 37
-  'moon_cap', // moon_mushroom.lua 73
-  'trunk_summer', // trunk.lua 28
-  'trunk_winter',
   'mandrake', // mandrake_inactive.lua 85
   // The live animals: carrat.lua, mole.lua, rabbit.lua and birds.lua 277 (birds.ts BIRD_IDS).
   'carrat',
@@ -60,5 +61,4 @@ const SALTBOX_VALID_ITEMS = ['spoiled_food', 'spoiled_fish', 'spoiled_fish_small
  */
 export const isSaltBoxItem = (itemId: string) =>
   SALTBOX_VALID_ITEMS.includes(itemId) ||
-  ['bird_egg', 'froglegs', 'moon_cap', 'trunk_summer', 'trunk_winter'].includes(itemId) ||
   (Object.hasOwn(COOKABLE_PRODUCTS, itemId) && itemId !== 'seeds' && !VEGGIE_SEED_IDS.includes(itemId));

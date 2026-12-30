@@ -72,7 +72,7 @@ def main():
 
     def pickup_sound(item, source, source_text):
         """Read the constructor's pickupsound as consumed by player_common.lua."""
-        if source in ('mushrooms', 'veggies') and item.endswith(('_cooked', '_dried')):
+        if source in ('mushrooms', 'moon_mushroom', 'veggies') and item.endswith(('_cooked', '_dried')):
             return None
         if source == 'rock_avocado_fruit' and item != source:
             return None
@@ -312,7 +312,17 @@ def main():
         items[item]['hiddenSymbols'] = ['bird_gem']
     # egg.lua: bird_egg and rottenegg share the birdegg bank and bird_eggs build; birdcage.lua lays them.
     add('bird_egg', 'birdegg', 'bird_eggs', 'idle', 'egg')
+    add('bird_egg_cooked', 'birdegg', 'bird_eggs', 'cooked', 'egg')
     add('rottenegg', 'birdegg', 'bird_eggs', 'rotten', 'egg')
+    # froglegs.lua commonfn(anim) and trunk.lua create_common(anim).
+    add('froglegs', 'frog_legs', 'frog_legs', 'idle', 'froglegs')
+    add('froglegs_cooked', 'frog_legs', 'frog_legs', 'cooked', 'froglegs')
+    add('trunk_summer', 'trunk', 'koalephant_trunk', 'idle_summer', 'trunk')
+    add('trunk_winter', 'trunk', 'koalephant_trunk', 'idle_winter', 'trunk')
+    add('trunk_cooked', 'trunk', 'koalephant_trunk', 'cooked', 'trunk')
+    # moon_mushroom.lua capfn and cookedfn.
+    add('moon_cap', 'moon_cap', 'moon_cap', 'moon_cap', 'moon_mushroom')
+    add('moon_cap_cooked', 'moon_cap', 'moon_cap', 'moon_cap_cooked', 'moon_mushroom')
 
     # torch.lua and hammer.lua deliberately split their bank and build archives.
     add('torch', 'torch', 'swap_torch', 'idle', 'torch', animation_archive='torch.zip')
