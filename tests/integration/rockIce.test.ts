@@ -348,7 +348,8 @@ it.each(replays)('%s does what the original does in %s', async (prefab, _name, r
     if (step.fixture) {
       voiced = true;
     } else if (step.taskAt !== undefined) {
-      scheduler.advance(typeof step.taskAt === 'number' ? step.taskAt : 0);
+      // A task runs on a whole tick, the next one at the earliest.
+      scheduler.advance(Math.max(1, Math.ceil((typeof step.taskAt === 'number' ? step.taskAt : 0) * 30)) / 30);
     } else if (step.call) {
       const [name, ...args] = step.call;
       if (name === 'SetStage') {
@@ -432,7 +433,7 @@ it('hides the rock, its snow and its body while only the puddle is left', async 
   const s = await setup();
   s.content.season.set({ season: 'winter', progress: 0.5 });
   const inst = s.spawn('rock_ice') as RockIceInstance;
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const mask = () => inst.physics.json.value!.mask;
   expect(mask() & COLLISION.CHARACTERS).toBeTruthy();
   SetStage(inst, 'empty');
@@ -470,7 +471,7 @@ it('changes rock_ice within three days of a day boundary, half a minute later if
   inst.components.timer.StartTimer('rock_ice_change', 5);
   inst.components.workable.WorkedBy({ hasTag: tag => tag === 'character' }, 1);
   scheduler.advance(5);
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(inst.stage).toBe('short');
   expect(inst.components.timer.OnSave()!.timers.rock_ice_change!.timeleft).toBe(ROCK_ICE_CONFIG.reschedule.delay);
   scheduler.advance(ROCK_ICE_CONFIG.reschedule.delay);
@@ -481,7 +482,7 @@ it('floats on the ocean, and a boat that hits it hard enough breaks a stage off'
   const s = await setup({ ocean: true });
   s.content.season.set({ season: 'winter', progress: 0.5 });
   const inst = s.spawn('sharkboi_ice_hazard') as SharkboiIceHazardInstance;
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(inst.stage).toBe('tall');
   expect(inst.components.floater.IsFloating()).toBe(true);
   const boat = {
@@ -491,10 +492,10 @@ it('floats on the ocean, and a boat that hits it hard enough breaks a stage off'
   const hit = (hit_dot_velocity: number) =>
     inst.PushEvent('on_collide', { other: boat, hit_dot_velocity } as BoatCollision);
   hit(0.4);
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(inst.stage).toBe('tall');
   hit(1);
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(inst.stage).toBe('medium');
   expect(s.ice()).toBeGreaterThan(0);
 });

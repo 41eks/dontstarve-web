@@ -353,7 +353,7 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
     expect(lip.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.lip.clips.place_lip.name, loop: false });
     expect(lip.sprite.sprite.value.queue).toEqual([{ name: CONFIG.lip.clips.lip.name, loop: true }]);
     expect(plank.IsVisible()).toBe(false);
-    scheduler.advance(1.25);
+    scheduler.advance(38 / 30);
     expect(plank.IsVisible()).toBe(true);
     expect(plank.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.plank.clips.plank_place.name, loop: false });
     scheduler.advance(CONFIG.clips.place.frames / 30);

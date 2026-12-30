@@ -115,7 +115,7 @@ it('loads armed and sprung imported traps with the clips, tags, bank and reset t
     ]);
 
     // The reset task: on_reset plays reset, then the looping idle, and the mine tests again.
-    scheduler.advance(remaining + 0.01);
+    scheduler.advance(remaining + 1 / 30); // On the first whole tick after it.
     expect(sprung.listTags()).toContain('mineactive');
     expect(sprung.components.mine.testTimer.value.status).toBe('scheduled');
     expect(sprung.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.reset.name, loop: false });

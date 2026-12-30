@@ -704,8 +704,12 @@ it.each(RECORDINGS)('replays %s %s as the Lua recording does', async (prefab, _n
     // The velocity is set every tick.
     const once = (all: Trace) =>
       all.filter(([value], i) => !value.startsWith('SetMotorVel') || value !== all[i - 1]?.[0]);
-    const expected = once(recordedTrace(operations));
-    const trace = once(run.trace);
+    // The honey trail runs on a task and the rest on the graph, which the recorder wakes a tick later than the engine:
+    // the order of the two within a tick or two is not the engine's, so each is compared on its own.
+    const isHoney = ([value]: Trace[number]) => /^(SpawnPrefab honey_trail|SetVariation)/.test(value);
+    const split = (all: Trace) => [...all.filter(entry => !isHoney(entry)), ...all.filter(isHoney)];
+    const expected = split(once(recordedTrace(operations)));
+    const trace = split(once(run.trace));
     // As in dragonfly.test.ts, a frame may fall one tick to either side, and two where it follows another that did.
     expect(trace.map(([value]) => value)).toEqual(expected.map(([value]) => value));
     trace.forEach(([value, at], i) =>

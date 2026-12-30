@@ -188,7 +188,7 @@ it('restores saved statues and sculptures, their art and poses, and keeps them t
     const maxwell = context.maxwell('saved:maxwell');
     const broken = context.sculpture('saved:broken');
     const fixed = context.sculpture('saved:fixed');
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const expectPoses = () => {
       // OnWorkLoad: workleft 5 is below two thirds of MARBLEPILLAR_MINE.
       expect(muse.sprite.sprite.value.clip).toMatchObject({ name: MARBLE.clips.med.name, loop: false });
@@ -266,7 +266,7 @@ it('round-trips spawned statues and an uncovered sculpture through c_save, and r
     expect(pawn.typeid).toBe(4);
     expect(swapBuild(pawn)).toEqual([`${MARBLE.typeBuilds[4]}.zip`]);
     const charlie = recordAnimations(maxwell);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(maxwell.AnimState.json.value.overrideBuilds).toEqual([MAXWELL.vineBuild]);
     expect(maxwell.components.workable.GetWorkLeft()).toBe(MAXWELL.workLeft - 1);
     expect(charlie).toEqual([
@@ -284,7 +284,7 @@ it('round-trips spawned statues and an uncovered sculpture through c_save, and r
     const saved = await context.command('c_save()', () => (json = context.save()));
     expect(saved, JSON.stringify(saved)).toMatchObject({ ok: true });
     await restored.registry.restoreAll(deserializeSave(json, SAVE_CATALOG).world.entities);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const restoredPawn = restored.marble('statue_marble_pawn', pawn.entityId);
     const restoredMaxwell = restored.maxwell(maxwell.entityId);
     const restoredSculpture = restored.sculpture(sculpture.entityId);
@@ -327,7 +327,7 @@ it('follows the recorded Lua poses for mining, repair, the full-moon struggle an
     const maxwell = context.maxwell();
     // No vines at 0.9: the statue keeps its full work for statuemaxwell work's 8, 5, 2 and 0.
     vi.mocked(Math.random).mockReturnValue(0.9);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     vi.mocked(Math.random).mockReturnValue(0.25);
     const maxwellCalls = recordAnimations(maxwell);
     for (const work of [2, 3, 3, 2]) {
@@ -365,8 +365,10 @@ it('follows the recorded Lua poses for mining, repair, the full-moon struggle an
     context.content.moon.set({ phase: 'full', waxing: false });
     await vi.waitFor(() => expect(sculpture.components.inspectable.getstatus?.(sculpture)).toBe('READY'));
     const jiggle = SCULPTURE.clips.jiggle.frames / 30;
-    scheduler.advance(0.25);
-    scheduler.advance(jiggle + 0.25 + SCULPTURE.struggle.extraDelay);
+    // Each task runs on the first whole tick its delay has passed.
+    const ticks = (seconds: number) => Math.ceil(seconds * 30 - 1e-4) / 30;
+    scheduler.advance(ticks(0.25));
+    scheduler.advance(ticks(jiggle + 0.25 + SCULPTURE.struggle.extraDelay));
     expect(struggle).toEqual([
       ['PlayAnimation', SCULPTURE.clips.jiggle.name],
       ['PlayAnimation', SCULPTURE.clips.jiggle.name],

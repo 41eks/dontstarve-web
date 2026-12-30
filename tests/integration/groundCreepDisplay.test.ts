@@ -32,7 +32,7 @@ it('draws the creep cells with their skirts and redraws only the chunk an update
   near.SetRadius(5 * WORLD_SCALE);
   far.SetRadius(5 * WORLD_SCALE);
   creep.FastForward();
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const display = await drawGround(map);
   try {
     display.declareCreep(groundCreepDeclaration(creep, map));

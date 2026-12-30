@@ -106,7 +106,7 @@ it.each(['researchlab'] as const)('%s fires hit/finish callbacks once and remove
     expect(dropped.sort()).toEqual(['goldnugget', 'log', 'log', 'rocks', 'rocks']);
     expect(dropLoot.mock.calls.every(([, position]) => position.equals(new THREE.Vector3(3, 0, 4)))).toBe(true);
     // The fx sounds a tick later, once its material is known.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(PlaySound).toHaveBeenCalledTimes(2);
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/common/destroy_wood', new THREE.Vector3(3, 0, 4));
     // The display leaves the scene in its status effect, after the entity's removal.

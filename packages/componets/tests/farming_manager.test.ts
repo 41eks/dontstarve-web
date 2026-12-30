@@ -151,7 +151,7 @@ it('dries by temperature and drinkers, fills with rain, and never gets dryer tha
   drinker.getdrinkratefn = () => -0.5;
   const onchange = vi.fn();
   drinker.onsoilmoisturestatechangefn = onchange;
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(inst.hasTag('wildfireprotected')).toBe(false);
 
   manager.AddSoilMoistureAtPoint(point, 5);

@@ -171,7 +171,7 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
     s.season.set({ season: 'spring', progress: 0 });
     await settleEffects();
     expect(pickable.task.remainingSeconds).toBeCloseTo(remaining! * 0.75);
-    s.advance(pickable.task.remainingSeconds!);
+    s.advance(pickable.task.remainingSeconds! + 1 / 30); // The task runs on the first whole tick after it.
     expect(pickable.canbepicked).toBe(true);
     expect(plantInstance(model).sprite.currentAnimation).toBe('grow');
     expect(pickable.Pick(s.picker)).toBe(true);
