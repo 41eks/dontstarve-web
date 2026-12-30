@@ -1,3 +1,4 @@
+import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { GetFireHeat, FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createRenderEffect, createSignal, readonlySignal, untrack } from '@dontstarve-web/signals';
@@ -142,6 +143,8 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
       'boatpatch_kelp',
     ].map(id => [id, { burnTime: 30 * 0.25, tags: [] }]),
   ),
+  // preparedfoods.lua: MakeSmallBurnable(inst), the same 10 seconds, and MakeSmallPropagator.
+  ...Object.fromEntries(Object.keys(PREPARED_FOODS).map(id => [id, { burnTime: 10, tags: [] }])),
   // tillweed.lua, forgetmelots.lua: MakeSmallBurnable(inst), whose burn time defaults to 10.
   tillweed: { burnTime: 10, tags: [] },
   forgetmelots: { burnTime: 10, tags: [] },

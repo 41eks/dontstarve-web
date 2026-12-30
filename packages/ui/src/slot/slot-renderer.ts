@@ -98,12 +98,19 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
       return;
     }
     const atlasPath = item.atlas ?? 'images/inventoryimages.xml';
-    const iconKey = `${atlasPath}\n${item.icon}`;
+    const { imageBackground } = item;
+    const iconKey = `${atlasPath}\n${item.icon}\n${imageBackground?.icon ?? ''}`;
     if (content.dataset.iconKey === iconKey) {
       return;
     }
     content.dataset.iconKey = iconKey;
-    content.replaceChildren(createAtlasImage('inventory-slot__icon', atlasPath, item.icon));
+    // widgets/itemtile.lua 152-159: imagebg, then the image.
+    content.replaceChildren(
+      ...(imageBackground
+        ? [createAtlasImage('inventory-slot__icon', imageBackground.atlas, imageBackground.icon)]
+        : []),
+      createAtlasImage('inventory-slot__icon', atlasPath, item.icon),
+    );
   };
 
   const sameAppearance = (left: SlotItem | null, right: SlotItem | null) =>

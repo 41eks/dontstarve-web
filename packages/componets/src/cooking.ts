@@ -1,5 +1,8 @@
 import foods, { type IngredientNames, type IngredientTags, type PreparedFoodRecipe } from './preparedfoods';
 
+import { warly_foods } from './preparedfoods_warly';
+import { spicedfoods } from './spicedfoods';
+
 /** scripts/cooking.lua: ingredient registration, aggregation and recipe selection. */
 export const ingredients: Record<string, { tags: IngredientTags }> = Object.create(null);
 export const recipes: Record<string, Record<string, PreparedFoodRecipe>> = Object.create(null);
@@ -132,6 +135,14 @@ for (const recipe of Object.values(foods)) {
   for (const cooker of ['cookpot', 'portablecookpot', 'archive_cookpot']) {
     AddCookerRecipe(cooker, recipe);
   }
+}
+
+// cooking.lua 200-208
+for (const recipe of Object.values(warly_foods)) {
+  AddCookerRecipe('portablecookpot', recipe);
+}
+for (const recipe of Object.values(spicedfoods)) {
+  AddCookerRecipe('portablespicer', recipe);
 }
 
 export function GetRecipe(cooker: string, product: string): PreparedFoodRecipe | undefined {

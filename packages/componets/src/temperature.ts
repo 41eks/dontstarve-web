@@ -1,8 +1,8 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { createSignal, peekWorldContent, WorldContentKey } from '../../signals/src';
+import { createSignal, GetTime, peekWorldContent, WorldContentKey } from '../../signals/src';
 import type { ItemEntity } from '../../inventory/src/entity';
 import type { InventoryStore } from '../../inventory/src/store';
-import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { TheSim } from '../../prefab/src/TheSim';
 import type { Heater } from './heater';
 import type { InsulationType } from './insulator';
@@ -22,6 +22,8 @@ const NIGHT_INSULATION_BONUS = SEG_TIME * 4;
 const WARM_DEGREES_PER_SEC = 1;
 const THAW_DEGREES_PER_SEC = 5;
 const WET_HEAT_FACTOR_PENALTY = 0.75;
+const HOT_FOOD_WARMING_THRESHOLD = 62;
+const COLD_FOOD_CHILLING_THRESHOLD = 12;
 
 // Lua 4-5, in world units.
 const ZERO_DISTANCE = dstUnitsToWorld(10);
@@ -34,7 +36,13 @@ const UPDATE_NOSPAWNLIGHT_MUST_TAGS = ['HASHEATER'];
 /** What temperature.lua reads of its inst: a player, or an item such as the thermal stone. */
 export type TemperatureInst = Pick<
   PrefabInstance,
-  'getPosition' | 'GetDistanceSqToInst' | 'PushEvent' | 'StartUpdatingComponent' | 'worldServices' | 'isRemoved'
+  | 'DoTaskInTime'
+  | 'getPosition'
+  | 'GetDistanceSqToInst'
+  | 'PushEvent'
+  | 'StartUpdatingComponent'
+  | 'worldServices'
+  | 'isRemoved'
 > & {
   /** health.lua reads the same field: the inst is between a teleporter's two ends. */
   readonly is_teleporting?: boolean;
@@ -54,6 +62,9 @@ export type TemperatureInst = Pick<
 
 export interface TemperatureSaveData {
   readonly current: number;
+  /** What the food in the belly adds each second, and for how many seconds more. */
+  readonly bellytemperaturedelta?: number;
+  readonly bellytime?: number;
 }
 
 /** The player's inventory, the only one whose items warm, cool and insulate an inst that has a temperature. */
@@ -100,6 +111,10 @@ export class Temperature {
     winter: new SourceModifierList(0, (a, b) => a + b),
     summer: new SourceModifierList(0, (a, b) => a + b),
   };
+  private bellytemperaturedelta?: number;
+  /** When the food's temperature ends. */
+  private bellytime?: number;
+  private bellytask?: EntityTask;
   private delta: number;
   private rate: number;
 
@@ -116,10 +131,7 @@ export class Temperature {
     this.inherentsummerinsulation = 0;
     // Not ported (Lua 35): shelterinsulation; see onsheltered.
     //   self.shelterinsulation = TUNING.INSULATION_MED_LARGE
-    // Not ported (Lua 36-38): the belly temperature; see SetTemperatureInBelly.
-    //   self.bellytemperaturedelta = nil
-    //   self.bellytime = nil
-    //   self.bellytask = nil
+    // Lua 36-38: bellytemperaturedelta, bellytime and bellytask are nil.
     // Lua 39: self.ignoreheatertags = { "INLIMBO" }
     this.ignoreheatertags = ['INLIMBO'];
     // Lua 43: self.maxmoisturepenalty = TUNING.MOISTURE_TEMP_PENALTY
@@ -167,16 +179,31 @@ export class Temperature {
     this.SetTemperature(this.current.value + delta);
   }
 
-  // Not ported (Lua 85-101): only edible.lua's food temperature, which is not ported, warms or cools a belly.
-  // SetTemperatureInBelly(delta: number, duration: number): void {
-  //   // Lua 95: self.bellytemperaturedelta = delta
-  //   // Lua 96: self.bellytime = GetTime() + duration
-  //   // Lua 97-99: if self.bellytask ~= nil then self.bellytask:Cancel() end
-  //   // Lua 100: self.bellytask = self.inst:DoTaskInTime(duration, ClearBellyTemperature, self)
-  //   TODO<void>(96);
-  // }
+  /** Lua 85-92: `local function ClearBellyTemperature`. */
+  private ClearBellyTemperature(): void {
+    // Lua 86-91
+    this.bellytemperaturedelta = undefined;
+    this.bellytime = undefined;
+    this.bellytask?.Cancel();
+    this.bellytask = undefined;
+  }
 
-  // Not ported (Lua 103-109): OnRemoveFromEntity clears the belly, player_classified and the sheltered listener.
+  /** Lua 94-101. */
+  SetTemperatureInBelly(delta: number, duration: number): void {
+    // Lua 95-96
+    this.bellytemperaturedelta = delta;
+    this.bellytime = GetTime() + duration;
+    // Lua 97-99
+    this.bellytask?.Cancel();
+    // Lua 100
+    this.bellytask = this.inst.DoTaskInTime(duration, () => this.ClearBellyTemperature());
+  }
+
+  /** Lua 103-109. Not ported: player_classified and the sheltered listener; see onsheltered. */
+  OnRemoveFromEntity(): void {
+    // Lua 104
+    this.ClearBellyTemperature();
+  }
 
   /** Lua 111-113. */
   GetCurrent(): number {
@@ -190,13 +217,21 @@ export class Temperature {
 
   /** Lua 119-126. */
   OnSave(): TemperatureSaveData {
-    // Not ported (Lua 123-124): bellytemperaturedelta and bellytime.
-    return { current: this.current.value };
+    return {
+      current: this.current.value,
+      // Lua 123-124
+      ...(this.bellytemperaturedelta === undefined
+        ? {}
+        : { bellytemperaturedelta: this.bellytemperaturedelta, bellytime: this.bellytime! - GetTime() }),
+    };
   }
 
   /** Lua 128-153. */
   OnLoad(data: Partial<TemperatureSaveData>): void {
-    // Not ported (Lua 129-131): the belly temperature.
+    // Lua 129-131
+    if (data.bellytemperaturedelta !== undefined) {
+      this.SetTemperatureInBelly(data.bellytemperaturedelta, data.bellytime!);
+    }
     if (
       // Lua 133: data.current ~= nil and self.current ~= data.current
       data.current !== undefined &&
@@ -455,7 +490,14 @@ export class Temperature {
         // Lua 404-412
         this.AddCarriedHeat(inventory.GetActiveItem());
       }
-      // Not ported (Lua 418-423): the belly temperature; see SetTemperatureInBelly.
+      // Lua 418-423
+      if (
+        this.bellytemperaturedelta !== undefined &&
+        ((this.bellytemperaturedelta > 0 && current < HOT_FOOD_WARMING_THRESHOLD) ||
+          (this.bellytemperaturedelta < 0 && current > COLD_FOOD_CHILLING_THRESHOLD))
+      ) {
+        this.delta = this.delta + this.bellytemperaturedelta;
+      }
       // Not ported (Lua 428-430): the tree shade; see onsheltered.
 
       for (const v of ents) {

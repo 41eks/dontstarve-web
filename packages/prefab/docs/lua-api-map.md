@@ -156,7 +156,9 @@
 | `MakeSmallBurnable(inst, t)` 而不调用 `MakeSmallPropagator` 的物品 | `BURNABLE_ITEM_DEFINITIONS[id]` 的 `propagatorSize: null`（`burnableItems.ts`） | `spider_mutators.ts` | 控制器不建 `propagator` |
 | `health:SetAbsorptionAmount(amount)` | `Health.SetAbsorptionAmount(amount)` | `SGspider.ts`（`shield`） | 与 `SetAbsorptionAmountFromPlayer` 相加后减免伤害；不存档 |
 | `eater:GetEdibleTags()`、`SetCanEatHorrible`、`SetCanEatRawMeat` | `Eater` 的同名方法 | `spiderbrain.ts`（`EatFoodAction` 的 `oneOf` 标签） | `GetEdibleTags` 按 Lua 首次调用后缓存，之后改食谱不刷新；`monstermeat` 的 `edible` 由 `food.ts` 的 `FOOD_EFFECTS`（MEAT，次类型 MONSTER）添加 |
-| `edible:SetOnEatenFn(fn)` | `Edible.SetOnEatenFn(fn)`，`OnEaten` 在推送 `oneaten` 前调用 `fn(inst, eater)` | `mandrake.ts`（`oneaten_raw`） | 香料温度与 `eatensound` 未移植 |
+| `edible:SetOnEatenFn(fn)` | `Edible.SetOnEatenFn(fn)`，`OnEaten` 在推送 `oneaten` 前调用 `fn(inst, eater)` | `mandrake.ts`（`oneaten_raw`） | `eatensound` 未移植 |
+| `edible.temperaturedelta`、`edible.temperatureduration`、`edible.spice` | `Edible` 的同名属性；`OnEaten` 调用 `Temperature.SetTemperatureInBelly(delta, duration)` | `preparedfoods.ts` | `chill`／`nochill` 未移植；`SPICE_MULTIPLIERS` 只有 `SPICE_SALT` 的生命倍率 |
+| `inst.inv_image_bg = { image, atlas }` | 物品定义的 `imageBackground: { icon, atlas }` | `groundItems.ts` 的调味食物 | 槽位先画背景图，再画物品图标 |
 | `edible:SetGetHealthFn(fn)`、`edible:SetGetSanityFn(fn)` | `Edible` 的同名方法，`fn(inst, eater)` | `wereitems.ts` | 只查询数值时 `eater` 为 `undefined`；`Eater.Eat` 传入进食者，并与 Lua 一样按 `healthvalue`、`sanityvalue`（不是函数返回值）决定是否问 `DoFoodEffects` |
 | `damagetypebonus:AddBonus(tag, source, multiplier)`、`weapon:GetDamage(attacker, target)` | `DamageTypeBonus.AddBonus(tag, source, multiplier)`、`Weapon.GetDamage(attacker, target)` | `glasscutter.ts`、`componets/src/weapon.ts` | 武器组件按目标标签读取倍率，`Combat.CalcDamage` 传入实际目标 |
 | `tool:EnableToughWork(true)`、`workable:ShouldRecoil(worker, tool, numworks)` | `Tool.EnableToughWork`、`Workable.ShouldRecoil` | `multitool_axe_pickaxe.ts`、`stategraphs/src/componentactions.ts` | 共享动作把工具传给 `WorkedBy`，由目标组件判断是否把工作量减为 0。反冲动画事件未接入 |

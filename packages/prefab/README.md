@@ -123,6 +123,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `icebox_coffin` 每 1.3 秒最多放出一次蝙蝠（`icebox_coffin_bat_fx.ts`）；这些特效不存档。
 冰箱接受的食物（肉类、菌盖、种子、花瓣、蜂蜜等）由各自 Lua 文件的同名模块组装，都支持 `c_give`，例如 `c_give("blue_cap", 5)`；`petals_evil`、`seeds_cooked` 也支持 `c_spawn`。鸟蛋、蛙腿、象鼻和月亮蘑菇可以烤成 `bird_egg_cooked`、`froglegs_cooked`、`trunk_cooked`、`moon_cap_cooked`；这些熟食及 `froglegs`、`trunk_summer`、`trunk_winter`、`moon_cap` 都支持 `c_give` 和 `c_spawn`，例如 `c_spawn("trunk_cooked")`。连吃两个 `moon_cap` 会昏倒，`moon_cap_cooked` 清除昏沉。
 
+锅煮料理由 `preparedfoods.ts` 组装，都支持 `c_give` 和 `c_spawn`，包括沃利的 `voltgoatjelly`（攻击带电）和 `frogfishbowl`（保持干燥）。每种料理另有四种调味版，ID 为 `<料理>_spice_garlic`（减伤）、`_spice_sugar`（工作效率）、`_spice_chili`（攻击加成并升温）、`_spice_salt`（生命恢复 +25%），例如 `c_give("meatballs_spice_chili", 3)`、`c_spawn("voltgoatjelly_spice_garlic")`。
+
 盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
 `c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和
 `lunarhailbuildup`（工作量上限 2）。槽位只收可烹饪的易腐生食、鸟蛋和腐烂食物（`isSaltBoxItem`），里面的食物按 0.25 倍速度腐坏。开合播放
