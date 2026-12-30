@@ -16,6 +16,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { cookpotScenes } from './cookpot-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'cookpot';
@@ -150,6 +151,7 @@ const profile = {
     `,
     'screens/redux/riftconfirmscreen': 'return {}',
   },
+  scenes: cookpotScenes,
   scenarios: [
     { name: 'client', prefab, master: false, seed: 42, sortDependencies: true, sortAssets: true },
     // prefabutil.lua MakePlacer("cookpot_placer", "cook_pot", "cook_pot", "idle_empty").

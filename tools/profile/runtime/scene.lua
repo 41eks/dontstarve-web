@@ -20,7 +20,7 @@ return function(scene, read_source, clips)
     local unset = {
         METRICS_ENABLED = true, CHEATS_ENABLED = true, POPULATING = true, ThePlayer = true, TheFocalPoint = true,
         SimTearingDown = true, SimShuttingDown = true, DEBUG_MODE = true, CWD = true, TheFrontEnd = true, TheCamera = true,
-        CAN_USE_DBUI = true, POT_GENERATION = true, EMOJI_ITEMS = true,
+        CAN_USE_DBUI = true, POT_GENERATION = true, EMOJI_ITEMS = true, CREATING_SCRAPBOOK_DATA = true,
     }
     setmetatable(env, { __index = function(_, name)
         if not unset[name] then error("scene.lua provides no global " .. tostring(name), 2) end
@@ -429,6 +429,9 @@ return function(scene, read_source, clips)
         GetServerGameMode = function() return "survival" end, GetPVPEnabled = function() return scene.pvp == true end,
         GetServerModsEnabled = function() return false end, GetDefaultPVPSetting = function() return false end,
     })
+    env.TileGroupManager = engine_object(function() end, "TileGroupManager", {
+        IsLandTile = function() return true end, IsOceanTile = function() return false end, IsInvalidTile = function() return false end,
+    })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
     env.TheCamera = engine_object(function() end, "TheCamera", {})
     env.TheInput = engine_object(function() end, "TheInput", {})
@@ -450,7 +453,8 @@ return function(scene, read_source, clips)
         end
         return modules[name]
     end
-    env.package = { loaded = modules }
+    env.package = { loaded = modules, assetpath = { { path = "" } } }
+    env.kleifileexists = function() return true end -- Art a module names, as tiledefs.lua does, is never read.
     -- main.lua's tables, in place before the modules that keep them.
     for _, name in ipairs({ "Prefabs", "Ents", "AwakeEnts", "UpdatingEnts", "NewUpdatingEnts", "StopUpdatingEnts", "StaticUpdatingEnts",
         "NewStaticUpdatingEnts", "StopUpdatingComponents", "WallUpdatingEnts", "NewWallUpdatingEnts", "AllPlayers", "STRINGS",
@@ -460,6 +464,8 @@ return function(scene, read_source, clips)
     for _, name in ipairs(scene.modules) do env.require(name) end
 
     env.require("equipslotutil").Initialize() -- As gamelogic.lua 930 does before the world exists.
+    -- So does it here, for a scene that defines the tiles: GetTileInfo answers from then on.
+    if modules.tiledefs then env.require("worldtiledefs").Initialize() end
 
     -- The world ----------------------------------------------------------------------------------------------------
 
@@ -677,6 +683,10 @@ return function(scene, read_source, clips)
         assert(module.components.upgrademodule.activated, args[1] .. " is not active")
     end
     function handlers.carry(names) assert(entities[names[2]].components.inventory:GiveItem(entities[names[1]])) end
+    -- Puts an item in a container, in the first slot that takes it: { item, container }.
+    function handlers.store(names)
+        assert(entities[names[2]].components.container:GiveItem(entities[names[1]]), names[2] .. " refused " .. names[1])
+    end
     -- What ACTIONS.CASTAOE does with the spell picked on the wheel: { book, caster, spell, x, z }.
     function handlers.cast(args)
         local book, caster, position = entities[args[1]], entities[args[2]], env.Vector3(args[4], 0, args[5])

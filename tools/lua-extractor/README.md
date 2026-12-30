@@ -1422,6 +1422,7 @@ share. A scene declares:
   (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
   `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
   (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
+  `store: [item, container]` (`container:GiveItem`),
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
@@ -1460,6 +1461,18 @@ have none; in their scenes a plain player with the tags and components asked for
 | `willow_ember` | `flame-pigmen` | the lunar flame of `willow_allegiance_lunar_fire`: 20 and 30 planar damage every 11 ticks for 5 s, over pigmen |
 | | `flame-bags` | the flame over `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` |
 | | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
+| `firesuppressor` | `suppressor-smolder` | the Ice Flingomatic shooting a pot that only smolders, again each time a dwarf star has heated it anew |
+| | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
+
+`cookpot` has a port and scenarios of its own; its scenes add what several buildings do to each other:
+
+| Scene | Records |
+| --- | --- |
+| `bomb-buildings` | a pumpkin bomb as the hammer: the full chain of `workable:WorkedBy` over a filled pot and an icebox, and an icebox out of its 3.5. All 4 work come at once, so no hit leaves a building standing, and the worker is the bomb |
+| `star-burns` | a dwarf star heats one pot until it smolders and burns, its fire lights the next, a third stays out of reach; both burnt pots are then blown up |
+
+Buildings need `tiledefs` and `recipes` (`defineBuildingScene` in `cookpot-scenes.mjs` adds them): `cooking.lua` reads the
+tiles fish live in, and a building drops half of its recipe.
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 

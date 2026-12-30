@@ -34,12 +34,13 @@ const modules = [
 /**
  * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
  * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it
- * records besides the hits; `positions`, to keep where each entity stands after a step.
+ * records besides the hits; `quiet`, the events it leaves out besides the usual; `positions`, to keep where each entity
+ * stands after a step.
  */
 export const defineScene = (
   name,
   seed,
-  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [], positions = false },
+  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [], quiet = [], positions = false },
 ) => ({
   name,
   seed,
@@ -48,7 +49,7 @@ export const defineScene = (
   animations,
   // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.
   calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'], ...calls },
-  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover'],
+  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover', ...quiet],
   positions,
   entities,
   steps,
