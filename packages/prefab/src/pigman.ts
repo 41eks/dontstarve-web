@@ -9,7 +9,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   type ClockState,
@@ -52,7 +51,6 @@ import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 type PigmanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
     isWalkable(position: Vector3): boolean;
@@ -69,6 +67,7 @@ import { Follower } from '../../componets/src/follower';
 import { WereBeast } from './components/werebeast';
 import type { EaterFood } from '../../componets/src/eater';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 export class PigmanInstance extends PrefabInstance {
   /** The creature as an equipped inst's onequip sees it: a slot of its AnimState for the item's art. */
@@ -444,7 +443,6 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
@@ -474,7 +472,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.ListenForEvent('onvacatehome', () => ReplacePigToken(inst, world));
   inst.ListenForEvent('itemget', OnItemGet);
   inst.ListenForEvent('itemlose', () => OnItemLose(inst));
-  inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(world, inst.cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
@@ -496,7 +494,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   const were = addComponent(inst, 'werebeast', WereBeast<PigmanInstance>, CONFIG.tuning.SEG_TIME * 4);
   were.SetOnWereFn(SetWerePig);
   were.SetTriggerLimit(CONFIG.trigger);
-  const moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
   const remaining = () => CONFIG.tuning.TOTAL_DAY_TIME * (1 - (world.worldClock?.value.time ?? 0));
   AddHauntableCustomReaction(
     inst,
@@ -540,7 +538,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   trader.SetOnRefuse(() => OnRefuseItem(inst));
   trader.deleteitemonaccept = false;
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_, observer) => CalcSanityAura(inst, observer);
-  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE);
+  addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE);
   MakeMediumFreezableCharacter(inst);
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
   inst.OnSave = OnSave;

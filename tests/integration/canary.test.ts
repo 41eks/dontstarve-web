@@ -62,7 +62,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    worldContent.getWatchWorldContent,
     { cameraHeading, isWalkable: () => true },
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);

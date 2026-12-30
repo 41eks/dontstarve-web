@@ -23,9 +23,9 @@ function setup() {
   });
   vi.stubGlobal('fetch', fetch);
   const fire = FireFxHost.create('/dst/data/anim');
-  const { season, getWatchWorldContent, unbind } = bindTestWorld();
+  const { season, unbind } = bindTestWorld();
   const spawnGroundItem = vi.fn();
-  const world: PlantPrefabWorld = { fire, getWatchWorldContent, spawnGroundItem };
+  const world: PlantPrefabWorld = { fire, spawnGroundItem };
   const position = new Vector3(3, 0, 6);
   /** The prefab's fn, then SpawnPrefab's SetPosition, without a manager or display. */
   const spawn = <T extends PrefabInstance<SpriteState, object>>(definition: PrefabEntityDefinition<T>): T => {

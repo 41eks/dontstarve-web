@@ -2,6 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { POPULATING, prefabInstance, type EntityTask, type PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { EventData } from './entityEvents';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 export interface FollowerMemorySaveData {
   readonly id: string;
@@ -196,7 +197,7 @@ export class FollowerMemory {
           }
         }
       };
-      const stop = this.inst.worldServices?.worldEvents?.on('ms_playerjoined', watching);
+      const stop = TheWorld.ListenForEvent('ms_playerjoined', watching);
       this.watching = () => stop?.();
     }
     // Lua 147-148

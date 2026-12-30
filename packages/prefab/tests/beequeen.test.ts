@@ -72,10 +72,8 @@ async function setup() {
   const spawnPrefab = vi.fn((prefab: string, at: Vector3): PrefabInstance => prefabs.spawn(prefab, at));
   prefabs.register(
     beeQueenPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,

@@ -66,7 +66,6 @@ function setup() {
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    getWatchWorldContent: sources.getWatchWorldContent,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),

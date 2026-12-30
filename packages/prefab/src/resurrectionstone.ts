@@ -13,8 +13,8 @@ import { definePrefabIds } from './prefabRegistration';
 import { groundLootSpawner } from './groundPrefab';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { EntityPersistData } from './saveRecord';
-import type { WorldEventEmitter } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const RESURRECTIONSTONE_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -25,7 +25,6 @@ const CHANGED_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO', 'playerghost', '
 /** What the scene injects into the touch stone. */
 export interface ResurrectionStoneWorld {
   tickingarea?: TileStateQuery;
-  worldEvents?: Pick<WorldEventEmitter, 'emit'>;
   spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
 }
 
@@ -157,7 +156,7 @@ function OnActivateResurrection(inst: ResurrectionStoneInstance, guy?: TouchSton
     inst._task.Cancel();
     inst._task = undefined;
   }
-  inst.world.worldEvents?.emit('ms_sendlightningstrike', new Vector3(inst.position.x, 0, inst.position.z));
+  TheWorld.PushEvent('ms_sendlightningstrike', new Vector3(inst.position.x, 0, inst.position.z));
   // Not ported: SoundEmitter:PlaySound("dontstarve/common/resurrectionstone_break").
   inst.components.lootdropper.DropLoot();
   inst.components.cooldown.StartCharging();

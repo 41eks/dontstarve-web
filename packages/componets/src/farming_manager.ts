@@ -1,6 +1,6 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
-import type { EventEmitter, ReadonlySignal } from '../../signals/src';
+import type { ReadonlySignal } from '../../signals/src';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { TurfMap } from '../../prefab/src/turfMap';
@@ -11,6 +11,7 @@ import { LORDFRUITFLY_CONFIG } from '../../prefab/src/generated/lordfruitfly.sch
 import { ComponentTimer, type TimerSnapshot } from './timer';
 import type { WorldSettingsTimer } from './worldsettingstimer';
 import { TheSim } from '../../prefab/src/TheSim';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** tuning.lua STARTING_NUTRIENTS_MIN / _MAX. */
 const STARTING_NUTRIENTS_MIN = 20;
@@ -58,7 +59,6 @@ export interface FarmingWorld {
   /** WORLD_TILES.FARMING_SOIL and the map's tile size. */
   readonly farmingSoilTile: number;
   readonly tileSize: number;
-  readonly worldEvents: EventEmitter<WorldEvents>;
   /** TheWorld.state.wetness, israining (a preciptype of rain) and precipitationrate. */
   readonly state: {
     readonly wetness: ReadonlySignal<number>;
@@ -141,17 +141,17 @@ export class FarmingManager {
     this.refreshTimer.start(SOIL_MOISTURE_UPDATE_TIME);
     this.listeners = [
       // Lua 612
-      inst.worldEvents.on('onterraform', data => this.OnTerraform(data)),
+      TheWorld.ListenForEvent('onterraform', data => this.OnTerraform(data)),
       // Lua 613
-      inst.worldEvents.on('ms_registersoildrinker', m => this.OnRegisterSoilDrinker(m as SoilDrinker)),
+      TheWorld.ListenForEvent('ms_registersoildrinker', m => this.OnRegisterSoilDrinker(m as SoilDrinker)),
       // Lua 614
-      inst.worldEvents.on('ms_unregistersoildrinker', m => this.OnRemoveSoilDrinker(m as SoilDrinker)),
+      TheWorld.ListenForEvent('ms_unregistersoildrinker', m => this.OnRemoveSoilDrinker(m as SoilDrinker)),
       // Lua 615
-      inst.worldEvents.on('ms_fruitflyspawneractive', data => this.OnFruitFlySpawnerActive(data)),
+      TheWorld.ListenForEvent('ms_fruitflyspawneractive', data => this.OnFruitFlySpawnerActive(data)),
       // Lua 616
-      inst.worldEvents.on('ms_lordfruitflykilled', () => this.StartFruitFlyTimer(LORDFRUITFLY.respawnTime)),
+      TheWorld.ListenForEvent('ms_lordfruitflykilled', () => this.StartFruitFlyTimer(LORDFRUITFLY.respawnTime)),
       // Lua 617
-      inst.worldEvents.on('ms_oncroprotted', () => this.AdvanceFruitFlyTimer(LORDFRUITFLY.cropRottedAdvance)),
+      TheWorld.ListenForEvent('ms_oncroprotted', () => this.AdvanceFruitFlyTimer(LORDFRUITFLY.cropRottedAdvance)),
     ];
     // Not ported (Lua 619): only weed_forgetmelots of weed_defs' four weeds is ported; no season day counts.
     // self:WatchWorldState("season", OnSeasonChange)
@@ -159,7 +159,7 @@ export class FarmingManager {
 
   /** Lua 66-68 */
   private OnFruitFlyTimerFinished(): void {
-    this.inst.worldEvents.emit('ms_fruitflytimerfinished', undefined);
+    TheWorld.PushEvent('ms_fruitflytimerfinished', undefined);
   }
 
   /** Lua 70-72 */

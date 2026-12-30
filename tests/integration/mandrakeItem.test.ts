@@ -158,13 +158,13 @@ it('puts the eater and the sleepers around it to sleep half a second after a raw
   const sound = vi.spyOn(eater.SoundEmitter!, 'PlaySound').mockImplementation(() => undefined);
   const otherPlayer = creature('wendy', dstUnitsToWorld(2), ['player']);
   const sleeper = creature('pigman', dstUnitsToWorld(5));
-  addComponent(sleeper, 'sleeper', Sleeper, world.getWatchWorldContent);
+  addComponent(sleeper, 'sleeper', Sleeper);
   const frozen = creature('pigman', dstUnitsToWorld(6));
-  addComponent(frozen, 'sleeper', Sleeper, world.getWatchWorldContent);
+  addComponent(frozen, 'sleeper', Sleeper);
   vi.spyOn(addComponent(frozen, 'freezable', Freezable), 'IsFrozen').mockReturnValue(true);
   const knockedout = creature('bat', dstUnitsToWorld(7), ['sleeper']);
   const far = creature('pigman', dstUnitsToWorld(CONFIG.sleep.range + 1));
-  addComponent(far, 'sleeper', Sleeper, world.getWatchWorldContent);
+  addComponent(far, 'sleeper', Sleeper);
   const sleepiness = vi.spyOn(Sleeper.prototype, 'AddSleepiness').mockImplementation(() => undefined);
   const events = new Map<PrefabInstance, string[]>();
   for (const inst of [eater, otherPlayer, knockedout]) {

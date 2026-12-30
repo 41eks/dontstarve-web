@@ -7,7 +7,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldEventEmitter } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const ATRIUM_FENCE_ID = CONFIG.prefab;
 export const ATRIUM_FENCE_ARCHIVE = CONFIG.archive;
@@ -15,7 +15,6 @@ export const ATRIUM_FENCE_SHAPE_ID = CONFIG.shapeId;
 
 interface AtriumFenceWorld {
   readonly physics?: World;
-  readonly worldEvents: Pick<WorldEventEmitter, 'on'>;
   getPlayers(): readonly Pick<PrefabInstance, 'position' | 'IsVisible'>[];
 }
 
@@ -148,7 +147,7 @@ function fn(world: AtriumFenceWorld, position: ReadonlyVector3): ReturnType<Lua.
   inst.closed = false;
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
-  inst.onRemove(world.worldEvents.on('atriumpowered', ispowered => OnPoweredFn(inst, ispowered)));
+  inst.onRemove(TheWorld.ListenForEvent('atriumpowered', ispowered => OnPoweredFn(inst, ispowered)));
   inst.DoPeriodicTask(period, onupdate, randomDelay(initialDelay));
   return inst;
 }

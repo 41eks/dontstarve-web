@@ -51,7 +51,6 @@ function setup() {
   const world = bindTestWorld();
   ground.prefabs.register(
     hutchPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
       random: () => 0.5,
@@ -378,7 +377,7 @@ it('sleeps with its tile and wakes with the dead clip, image and remaining respa
   );
   vi.stubGlobal('window', new EventTarget());
   const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
-  const { playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
+  const { playerpositions, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
   playerpositions.set([new THREE.Vector3()]);
   const inventory = createPickupInventory();
   const ground = new ItemWorldFixture(
@@ -389,7 +388,7 @@ it('sleeps with its tile and wakes with the dead clip, image and remaining respa
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent, tickingarea },
+    { tickingarea },
   );
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {

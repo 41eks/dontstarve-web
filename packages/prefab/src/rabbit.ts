@@ -8,7 +8,6 @@ import {
   untrack,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
@@ -49,6 +48,7 @@ import {
 } from './standardcomponents';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -115,7 +115,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   task: EntityTask | undefined;
   /** WatchWorldState("iswinter", OnIsWinter) while awake. */
   stopWatchingWinter?: () => void;
-  getWatchWorldContent?: GetWatchWorldContent;
   erosion?: ErodeAway;
   erosionAmount = 0;
   randomSource: () => number = Math.random;
@@ -214,9 +213,9 @@ const OnIsWinter: RabbitLua.OnIsWinter = (inst, iswinter) => {
 };
 
 /** TheWorld.state.iswinter, watched from WatchWorldState until StopWatchingWorldState. */
-function WatchWinter(inst: RabbitInstance, watch: GetWatchWorldContent): ReadonlySignal<boolean> {
+function WatchWinter(inst: RabbitInstance): ReadonlySignal<boolean> {
   const cleanups: (() => void)[] = [];
-  const season = watch(WorldContentKey.Season, stop => cleanups.push(stop));
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => cleanups.push(stop));
   const iswinter = createMemo(() => season.get().season === 'winter');
   let previous = iswinter.value;
   cleanups.push(
@@ -239,8 +238,7 @@ function WatchWinter(inst: RabbitInstance, watch: GetWatchWorldContent): Readonl
 
 const OnWake: RabbitLua.OnWake = inst => {
   inst.stopWatchingWinter?.();
-  const watch = inst.getWatchWorldContent;
-  const iswinter = watch ? WatchWinter(inst, watch).value : false;
+  const iswinter = WatchWinter(inst).value;
   inst.task?.Cancel();
   inst.task = undefined;
   if (!IsForcedNightmare(inst)) {
@@ -308,18 +306,15 @@ function DropDeathLoot(inst: RabbitInstance): void {
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity over TheSim, the walkable ground and the day and spring states. */
-function CreateBrainWorld(
-  inst: RabbitInstance,
-  watch: GetWatchWorldContent | undefined,
-): BrainWorld & { readonly isSpring: boolean } {
-  const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
-  const season = watch?.(WorldContentKey.Season, stop => inst.cleanups.push(stop));
+function CreateBrainWorld(inst: RabbitInstance): BrainWorld & { readonly isSpring: boolean } {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.cleanups.push(stop));
   return {
     get isDay() {
-      return cycle ? cycle.value === 'day' : true;
+      return cycle.value === 'day';
     },
     get isSpring() {
-      return season?.value.season === 'spring';
+      return season.value.season === 'spring';
     },
     isAboveGroundAtPoint: (x, y, z) => inst.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
   };
@@ -330,10 +325,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const watch = world.getWatchWorldContent;
   inst.rabbitWorld = world.rabbitWorld;
-  inst.getWatchWorldContent = watch;
-  inst.world = CreateBrainWorld(inst, watch);
+  inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
   // Lua 335, 340
   inst.AddDynamicShadow().SetSize(1, 0.75);
@@ -381,10 +374,10 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
   addComponent(inst, 'inspectable', Inspectable);
-  if (watch) {
-    // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
-    addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-  }
+
+  // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
+  addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+
   inst.task = undefined;
   BecomeRabbit(inst);
   // Lua 430: MakeHauntablePanic(inst)

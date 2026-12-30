@@ -70,10 +70,8 @@ async function setup() {
   });
   prefabs.register(
     dragonflyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isWalkable: () => true,
       isSurroundedByWater,
       spawnLoot: spawnLoot as never,

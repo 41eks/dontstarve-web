@@ -21,8 +21,8 @@ import { groundLootSpawner } from './groundPrefab';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
-import type { WorldEventEmitter } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const MONKEYBARREL_ID = CONFIG.prefab;
 export const MONKEYBARREL_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -34,8 +34,6 @@ SetSharedLootTable(
 
 /** What the scene injects into the barrel beyond the plant services. */
 export interface MonkeyBarrelWorld extends PlantPrefabWorld {
-  /** TheWorld.net's warnquake, which the source listens to. */
-  worldEvents?: Pick<WorldEventEmitter, 'on'>;
   spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
 }
 
@@ -256,21 +254,19 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
 
   inst.ListenForEvent('monkeydanger', () => ondanger(inst));
   // TheWorld.net's warnquake, which the source listens to as an entity source.
-  world.worldEvents?.on('warnquake', () => ondanger(inst));
-  const acid = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  TheWorld.ListenForEvent('warnquake', () => ondanger(inst));
+  const acid = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.isacidraining = acid;
-  if (acid !== undefined) {
-    let previous = acid.value;
-    inst.onRemove(
-      createEffect(() => {
-        const raining = acid.get();
-        if (raining !== previous) {
-          previous = raining;
-          untrack(() => OnIsAcidRaining(inst));
-        }
-      }),
-    );
-  }
+  let previous = acid.value;
+  inst.onRemove(
+    createEffect(() => {
+      const raining = acid.get();
+      if (raining !== previous) {
+        previous = raining;
+        untrack(() => OnIsAcidRaining(inst));
+      }
+    }),
+  );
   inst.ListenForEvent('safetospawn', () => onsafetospawn(inst));
 
   addComponent(inst, 'inspectable', Inspectable);

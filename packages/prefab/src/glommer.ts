@@ -42,13 +42,14 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /** prefabs/glommer.lua. glommercorpse (Lua 12) is not ported. */
 export const GLOMMER_ID = CONFIG.prefab;
 
 /** TheWorld as glommer.lua, SGglommer.lua and glommerbrain.lua reach it. */
-export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'isCave'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'spawnGroundItem'>> & {
+export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): pathcaps.allowocean lets it cross the ocean. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
@@ -210,12 +211,10 @@ export const fn = luaFunction(
     const inst = new GlommerInstance(GLOMMER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
     inst.setPosition(position.x, 0, position.z);
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: world.fx,
-      isCave: world.isCave,
       spawnGroundItem: world.spawnGroundItem,
     });
-    inst.moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));
+    inst.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
     inst.world = CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint });
     inst.AddSoundEmitter();
     // Lua 79, 83
@@ -264,14 +263,7 @@ export const fn = luaFunction(
     inst.components.lootdropper.SetChanceLootTable(GLOMMER_ID);
 
     // Lua 125-130
-    const sleeper = addComponent(
-      inst,
-      'sleeper',
-      Sleeper,
-      world.getWatchWorldContent,
-      () => inst.random(),
-      WORLD_SCALE,
-    );
+    const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
     sleeper.watchlight = CONFIG.sleeper.watchlight;
     sleeper.SetResistance(CONFIG.sleeper.resistance);
     const { base, variance } = CONFIG.sleeper.testPeriod;

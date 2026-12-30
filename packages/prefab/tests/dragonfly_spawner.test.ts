@@ -1,9 +1,10 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, createSignal, getWatchWorldContent, scheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { dragonflyPrefabs, DRAGONFLY_ID, type DragonflyInstance } from '../src/dragonfly';
 import { dragonflySpawnerPrefabs, DRAGONFLY_SPAWNER_ID, DragonflySpawnerInstance } from '../src/dragonfly_spawner';
@@ -47,6 +48,7 @@ function setup(initialAwake: boolean) {
     awake = createSignal(initialAwake);
   const tickingarea = () => createMemo(() => awake.get());
   const sources = createTestWorldSources();
+  bindWorldContent(sources);
   const displays = new PrefabDisplayGroup(scene);
   // The game's gravity and ground, src/physics.ts.
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
@@ -62,10 +64,8 @@ function setup(initialAwake: boolean) {
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
       fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isWalkable: () => true,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,

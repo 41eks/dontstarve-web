@@ -34,7 +34,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const plants: PrefabInstance[] = [];
   const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
   const definitions = pondPrefabs({
-    getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem,
     // marsh_plant / pond_algae are another prefab family; this test only checks the child offsets and parenting.
     spawnPrefab: (prefab: string, position: THREE.Vector3) => {

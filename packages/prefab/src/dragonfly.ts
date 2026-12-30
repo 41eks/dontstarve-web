@@ -72,7 +72,7 @@ const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
@@ -585,11 +585,9 @@ function fn(
   const inst = new DragonflyInstance(DRAGONFLY_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.fx = world.fx;
@@ -649,7 +647,7 @@ function fn(
   });
   addComponent(inst, 'moisture', Moisture);
   const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>, world.spawnPrefab);
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   const stuckdetection = addComponent(inst, 'stuckdetection', StuckDetection, WORLD_SCALE);
   const stunnable = addComponent(inst, 'stunnable', Stunnable);
   addComponent(inst, 'timer', Timer);

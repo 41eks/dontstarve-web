@@ -79,10 +79,6 @@ export const namesLength = name => LENGTH.test(name) && !FACTOR.test(name);
 const ITEM_CLASSES = new Set(['Equippable']);
 /** The types of callback parameters that declare members a PrefabInstance lacks. */
 const UNLIKE_ENTITY = new Set(['SleepingBagSleeper', 'UseableItemInst']);
-/** The types of constructor parameters that PrefabWorldContext has a service for. */
-const WORLD_SERVICES = {
-  GetWatchWorldContent: 'getWatchWorldContent',
-};
 /** Parameters that take the world units of a DST unit. Most default to 1, which is not the project's scale. */
 const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);
 export const UNITS_MODULE = '@dontstarve-web/animation/units';
@@ -497,12 +493,11 @@ const scalarKind = type =>
  * `inst:AddComponent("health")` and `inst:RemoveComponent("health")` as calls of components.ts: `{ code, open, note,
  * imports, binding }`, with a hole for each constructor argument that the TS class needs and the Lua does not have.
  * `imports` are the `[name, module]` the code reads, and `binding` is the component for a local that holds the result.
- * What the world gives (`WORLD_SERVICES`) comes from the `world` of the function that makes the entity, whose `services` it
- * then uses, else from the entity's own world: `needsWorld`. `statement` replaces the code of a call without a result.
+ * `services` are those of the entity's world that the code uses. `statement` replaces the code of a call without a result.
  * Undefined when the entity's type does not declare the component as its class, or the scaffold of `file` has a name of
  * its own (`taken`) that the call reads.
  */
-export function componentLifecycle(node, { bindingOf, read, hole, world, addedComponents = new Set() }, file, taken) {
+export function componentLifecycle(node, { bindingOf, read, hole, addedComponents = new Set() }, file, taken) {
   const method = node.type === 'CallExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
   if (!['AddComponent', 'RemoveComponent'].includes(method) || node.arguments.length !== 1) {
     return undefined;
@@ -553,9 +548,9 @@ export function componentLifecycle(node, { bindingOf, read, hole, world, addedCo
   };
   /** The constructor arguments after the entity, written for `classCode`, with what they import and use. */
   const construct = (classCode, extraImports) => {
-    const built = { classCode, imports: [...imports, ...extraImports], needsWorld: false, open: false, services: [] };
+    const built = { classCode, imports: [...imports, ...extraImports], open: false, services: [] };
     /** What the port gives from the entity's world, also for a parameter that its class leaves optional. */
-    const worldArgument = ({ name, optional, types }) => {
+    const worldArgument = ({ name, types }) => {
       if (LENGTH_UNITS.has(name) && !taken.has('WORLD_SCALE')) {
         built.imports.push(['WORLD_SCALE', UNITS_MODULE]);
         return 'WORLD_SCALE';
@@ -565,24 +560,9 @@ export function componentLifecycle(node, { bindingOf, read, hole, world, addedCo
         built.services.push('spawnGroundItem');
         return `instLootSpawner(${read(entity)})`;
       }
-      const service = types.map(type => WORLD_SERVICES[type]).find(Boolean);
-      if (!service) {
-        return undefined;
-      }
-      if (entity.unbound) {
-        const own = world();
-        if (own) {
-          built.services.push(service);
-          built.world = own;
-        }
-        return own && `${own}.${service}`;
-      }
-      built.needsWorld = true;
-      const isOptional = optional || types.includes('undefined');
-      return `${read(entity)}.${isOptional ? `worldServices?.${service}` : `worldServices!.${service}!`}`;
+      return undefined;
     };
-    const isWorldArgument = ({ name, types }) =>
-      LENGTH_UNITS.has(name) || types.some(type => type === 'LootSpawn' || WORLD_SERVICES[type]);
+    const isWorldArgument = ({ name, types }) => LENGTH_UNITS.has(name) || types.some(type => type === 'LootSpawn');
     const last = parameters.findLastIndex(parameter => !parameter.optional || isWorldArgument(parameter));
     built.args = parameters.slice(0, last + 1).map((parameter, index) => {
       const { optional, types, named, plain } = parameter;
@@ -623,7 +603,6 @@ export function componentLifecycle(node, { bindingOf, read, hole, world, addedCo
       args: built.args,
       imports: built.imports,
       todo: built.args.map(arg => /^([A-Za-z_$][\w$]*)<[\s\S]*>\(\d+\)$/.exec(arg)?.[1]).find(Boolean),
-      world: built.world,
     });
   const declared = !ownArguments && declaredClass();
   const candidates = [construct(className, []), ...(declared ? [construct(declared.code, declared.imports)] : [])];
@@ -631,13 +610,12 @@ export function componentLifecycle(node, { bindingOf, read, hole, world, addedCo
   if (!chosen) {
     return undefined;
   }
-  const { classCode, args, open, needsWorld, services } = chosen;
+  const { classCode, args, open, services } = chosen;
   imports.splice(0, imports.length, ...chosen.imports);
   const names = parameters.map(({ name, optional }) => `, ${name}${optional ? '?' : ''}`);
   return {
     code: `${fn}(${[read(entity), JSON.stringify(component), classCode, ...args].join(', ')})`,
     open,
-    needsWorld,
     services,
     note: parameters.length ? `// API map: TS constructs ${className}(inst${names.join('')}).` : undefined,
     imports,

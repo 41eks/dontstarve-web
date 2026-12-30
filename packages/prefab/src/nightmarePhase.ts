@@ -4,7 +4,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
@@ -13,6 +12,7 @@ import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import type { ChildSpawner, ChildSpawnerChild } from '../../componets/src/childspawner';
 import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
+import { TheWorld } from './TheWorld';
 
 /**
  * inst:WatchWorldState("nightmarephase", fn) for an appearance nothing saves: fn runs when the phase changes while the
@@ -21,14 +21,10 @@ import { WORLD_SCALE } from './tile';
  */
 export function watchNightmarePhase<T extends PrefabInstance>(
   inst: T,
-  getWatchWorldContent: GetWatchWorldContent | undefined,
   fn: (inst: T, phase: WorldNightmarePhase, instant: boolean) => void,
-): WorldContentSignal<WorldNightmarePhase> | undefined {
-  if (!getWatchWorldContent) {
-    return undefined;
-  }
+): WorldContentSignal<WorldNightmarePhase> {
   const awake = createMemo(() => inst.status.get() === 'active');
-  const phase = getWatchWorldContent(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop), { active: awake });
+  const phase = TheWorld.state.watch(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop), { active: awake });
   let previous = phase.value,
     wasAwake = awake.value;
   const stop = createEffect(() => {
@@ -60,13 +56,9 @@ export interface FollowedNightmarePhase {
  */
 export function followNightmarePhase<T extends PrefabInstance>(
   inst: T,
-  getWatchWorldContent: GetWatchWorldContent | undefined,
   fn: (inst: T, phase: WorldNightmarePhase, instant: boolean) => void,
-): FollowedNightmarePhase | undefined {
-  const phase = getWatchWorldContent?.(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop));
-  if (!phase) {
-    return undefined;
-  }
+): FollowedNightmarePhase {
+  const phase = TheWorld.state.watch(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop));
   let previous = phase.value;
   const StopWatchingWorldState = createRenderEffect(() => {
     const next = phase.get();

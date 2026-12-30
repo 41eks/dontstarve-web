@@ -82,7 +82,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     hutchPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
       random: () => 0.5,

@@ -1,16 +1,11 @@
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createSignal,
-  getWatchWorldContent,
-  type GetWatchWorldContent,
-  type WorldContentEnvironment,
-  type WorldNightmarePhase,
-} from '@dontstarve-web/signals';
+import { createMemo, createSignal, type WorldNightmarePhase } from '@dontstarve-web/signals';
 import {
   FISSURE_CONFIG,
   FissureInstance,
@@ -66,9 +61,8 @@ function setup(initial: WorldNightmarePhase, services: Partial<FissureWorld> = {
       physics,
       tickingarea: () => createMemo(() => awake.get()),
     });
-  const sources = { nightmarephase: phase } as unknown as WorldContentEnvironment;
-  const watch: GetWatchWorldContent = (key, stop, options) => getWatchWorldContent(key, stop, sources, options);
-  const world = { getWatchWorldContent: watch };
+  bindWorldContent({ ...createTestWorldSources(), nightmarephase: phase });
+  const world = {};
   prefabs.register(nightmareLightPrefabs(world));
   prefabs.register(fissurePrefabs({ ...world, ...services }));
   const registry = new EntityRegistry([], prefabs, () => position);

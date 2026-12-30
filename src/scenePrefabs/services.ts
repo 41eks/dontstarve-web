@@ -17,7 +17,7 @@ import type { LootEntity, LootSpawn } from '../../packages/componets/src/lootdro
 import type { PrefabEntityManager, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { turfItemForTile } from '@dontstarve-web/prefab/turfs';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
-import type { WorldContext, WorldEventEmitter } from '@dontstarve-web/prefab/worldContext';
+import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
 import type { FireFxHost } from '@dontstarve-web/prefab/treeFire';
 import type { WorldFx } from '@dontstarve-web/prefab/world_fx';
 import { Vector3 } from 'three';
@@ -35,7 +35,6 @@ export interface ScenePrefabServices {
   readonly world: CANNON.World;
   readonly worldState: WorldState;
   readonly inventory: InventoryStore;
-  readonly worldEvents: WorldEventEmitter;
   readonly worldFx: WorldFx;
   readonly prefabFire: FireFxHost;
   readonly itemSprites: SpriteResources;
@@ -54,7 +53,6 @@ export interface ScenePrefabServices {
   readonly groundItems: ReturnType<typeof createGroundItems>;
   readonly onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   readonly shardLink: import('./terrain').ShardLink;
-  readonly isCave: boolean;
   readonly topology: import('@dontstarve-web/prefab/topology').TopologySave | undefined;
   readonly mapHalfSize: number;
   readonly camera: typeof camera;

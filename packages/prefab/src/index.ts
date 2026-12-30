@@ -247,7 +247,6 @@ export {
   staffLightPrefabs,
   StaffLightInstance,
   type StaffLightId,
-  type StaffLightWorld,
 } from './stafflight';
 export {
   PlaySound,

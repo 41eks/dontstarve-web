@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -18,6 +18,7 @@ import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { TheWorld } from './TheWorld';
 
 const WORLD_SCALE = TILE_SIZE / 4;
 export const GROTTO_POOL_BIG_ID = 'grotto_pool_big' as const;
@@ -113,7 +114,6 @@ export interface GrottoGlassSaveState {
 export interface GrottoPoolWorld {
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
-  getWatchWorldContent?: GetWatchWorldContent;
   fx: Pick<WorldFx, 'spawn'>;
   /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
@@ -335,15 +335,12 @@ export class GrottoGlassInstance extends PrefabInstance {
     this.stopWatchingCaveFullMoon();
     const active = createMemo(() => this.status.get() === 'active');
     this.stopMoonWatch.push(() => active.dispose());
-    const moon = this.world.getWatchWorldContent?.(WorldContentKey.Moon, stop => this.stopMoonWatch.push(stop), {
+    const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => this.stopMoonWatch.push(stop), {
       active,
     });
-    const cycle = this.world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => this.stopMoonWatch.push(stop), {
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.stopMoonWatch.push(stop), {
       active,
     });
-    if (!moon || !cycle) {
-      return;
-    }
     const fullMoon = createMemo(() => moon.get().phase === 'full' && cycle.get() === 'night');
     this.stopMoonWatch.push(() => fullMoon.dispose());
     let previous = fullMoon.value;
@@ -364,7 +361,7 @@ export class GrottoGlassInstance extends PrefabInstance {
   }
 }
 
-type GrottoGlassWorld = Pick<GrottoPoolWorld, 'getWatchWorldContent' | 'fx' | 'spawnGroundItem'>;
+type GrottoGlassWorld = Pick<GrottoPoolWorld, 'fx' | 'spawnGroundItem'>;
 
 function on_mined(inst: GrottoGlassInstance, worker: Worker | undefined, workleft: number): void {
   if (workleft > 0) {

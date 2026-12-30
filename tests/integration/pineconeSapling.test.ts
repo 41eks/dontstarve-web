@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { cursorSlotAddress, inventorySlotAddress } from '@dontstarve-web/inventory';
-import { EventEmitter } from '@dontstarve-web/signals';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { createDeployMap } from '../../packages/prefab/src/deployMap';
 import { EvergreenInstance, evergreenPrefabs } from '../../packages/prefab/src/evergreens';
@@ -12,7 +11,6 @@ import { Locomotor } from '../../packages/prefab/src/locomotor';
 import { PineconeSaplingInstance, pineconeSaplingRegistration } from '../../packages/prefab/src/pinecone_sapling';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import type { ActionWorldContext } from '../../packages/stategraphs/src/actionContext';
 import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
 import { PlayerController } from '../../packages/stategraphs/src/playercontroller';
@@ -98,7 +96,6 @@ async function setup() {
     evergreenPrefabs({
       fire,
       camera,
-      worldEvents: new EventEmitter<WorldEvents>(),
       spawnPrefab: (id, point) => prefabs.spawn(id, point),
       dropLoot,
     }),

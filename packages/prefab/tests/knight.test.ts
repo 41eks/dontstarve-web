@@ -57,11 +57,9 @@ async function setup() {
   });
   prefabs.register(
     knightPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       physics,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isWalkable: () => true,
       spawnLoot,
     }),

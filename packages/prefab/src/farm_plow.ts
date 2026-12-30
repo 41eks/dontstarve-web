@@ -9,7 +9,6 @@ import { Deployable } from '../../componets/src/deployable';
 import { Timer } from '../../componets/src/timer';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { FarmPlantWorld } from '../../componets/src/farmplantable';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -70,7 +69,7 @@ export interface FarmSoilMap {
   /** terraformer:Terraform with turf FARMING_SOIL and plow = true. */
   Terraform(point: THREE.Vector3): boolean;
 }
-export interface FarmWorld extends Partial<Pick<FarmPlantWorld, 'worldEvents'>> {
+export interface FarmWorld {
   map: FarmSoilMap;
   /** SpawnPrefab for the farm prefabs one another spawns. */
   spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
@@ -421,7 +420,6 @@ function soil_fn(world: FarmWorld): FarmSoilInstance {
   inst.deploySmartRadius = 0.5 * FARM_SCALE;
   // farmplantable:Plant's SpawnPrefab("farm_plant_*") replaces this soil.
   inst.BindWorld({
-    worldEvents: world.worldEvents as never,
     spawnFarmPlant: (prefab: string, position: THREE.Vector3) => {
       const plant = world.spawnPrefab(prefab, position);
       PlaySound('dontstarve/common/plant', position);

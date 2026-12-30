@@ -52,7 +52,7 @@ type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
 export type SlurtleWorld = Pick<
   PrefabWorldContext,
-  'physics' | 'pathfinder' | 'getWatchWorldContent' | 'player' | 'restoreItem' | 'fx' | 'fire'
+  'physics' | 'pathfinder' | 'player' | 'restoreItem' | 'fx' | 'fire'
 > & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
@@ -284,7 +284,6 @@ function commonfn(
   const inst = new SlurtleInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
     player: world.player,

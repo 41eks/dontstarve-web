@@ -1,5 +1,3 @@
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import * as THREE from 'three';
 import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
@@ -8,12 +6,6 @@ import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { farmPrefabs, FARM_DECOR_IDS, FARM_PLOW_ID, type FarmWorld } from '../../packages/prefab/src/farm_plow';
 import { FARM_PLANT_IDS, farmPlantPrefabs, type FarmPlantWorld } from '../../packages/prefab/src/farm_plants';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
-import {
-  getBoundWatchWorldContent,
-  getWatchWorldContent as watchWorldContent,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
-import { createTestWorldSources } from './worldContentFixture';
 import { createFarmMap } from '../../packages/prefab/src/farmMap';
 import {
   LoadPostPass,
@@ -52,16 +44,11 @@ export function farmFixture(
       spawnLoot: options.spawnLoot,
     }),
   );
-  const sources = createTestWorldSources();
-  const getWatchWorldContent: GetWatchWorldContent =
-    getBoundWatchWorldContent() ?? ((key, cleanup) => watchWorldContent(key, cleanup, sources));
   const spawnPrefab = (prefab: string, position: ReadonlyVector3) =>
     prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined;
-  prefabs.register(herdPrefabs({ getWatchWorldContent, spawnPrefab }));
+  prefabs.register(herdPrefabs({ spawnPrefab }));
   prefabs.register(
     farmPlantPrefabs({
-      getWatchWorldContent,
-      worldEvents: new EventEmitter<WorldEvents>(),
       fx: options.fx as FarmPlantWorld['fx'],
       spawnLoot: () => undefined,
       spawnPrefab,

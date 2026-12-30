@@ -1,13 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
-import {
-  createRenderEffect,
-  getBoundWatchWorldContent,
-  untrack,
-  WorldContentKey,
-  type EquipmentOwner,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, untrack, WorldContentKey, type EquipmentOwner } from '@dontstarve-web/signals';
 import { ColourAdderSync } from '../../componets/src/colouraddersync';
 import type { FloaterSwapData } from '../../componets/src/floater';
 import { HighlightChild } from '../../componets/src/highlightchild';
@@ -43,6 +37,7 @@ import {
 } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeForgeRepairable, MakeHauntableLaunch } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 /** prefabs/voidcloth_umbrella.lua: the umbrella, its rain dome, and the voidcloth_umbrella_fx its holder shows. */
 export const VOIDCLOTH_UMBRELLA_ID = CONFIG.prefab;
@@ -91,13 +86,9 @@ export const OnIsAcidRaining: Lua.OnIsAcidRaining = (inst, isacidraining) => {
 /** WatchWorldState("isacidraining", inst.OnIsAcidRaining), then OnIsAcidRaining(TheWorld.state.isacidraining). */
 function WatchAcidRain(inst: VoidclothUmbrellaEntity): void {
   StopWatchingAcidRain(inst);
-  const watch = getBoundWatchWorldContent();
-  if (!watch) {
-    return;
-  }
   const stops: (() => void)[] = [];
   inst._stopwatchingacidrain = () => stops.splice(0).forEach(stop => stop());
-  const isacidraining = watch(WorldContentKey.IsAcidRaining, stop => stops.push(stop));
+  const isacidraining = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => stops.push(stop));
   stops.push(
     createRenderEffect(() => {
       const raining = isacidraining.get();

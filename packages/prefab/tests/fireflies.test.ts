@@ -43,7 +43,7 @@ function assets() {
 function setup(night: boolean) {
   assets();
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  const { cycle, playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
+  const { cycle, playerpositions, unbind } = bindTestWorld();
   cycle.set(night ? 'night' : 'day');
   playerpositions.set([new THREE.Vector3(40, 0, 0)]);
   const inventory = createPickupInventory();
@@ -55,7 +55,7 @@ function setup(night: boolean) {
     '/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent },
+    {},
     undefined,
     undefined,
   );
@@ -181,7 +181,7 @@ describe('fireflies.lua light, proximity and isnight', () => {
 describe('real fireflies archive and ground transfers', () => {
   it('orients active billboards from the world camera rotation signal only when it changes', async () => {
     assets();
-    const { camerarotation, cycle, playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld();
+    const { camerarotation, cycle, playerpositions, tickingarea, unbind } = bindTestWorld();
     cycle.set('night');
     playerpositions.set([new THREE.Vector3(40, 0, 0)]);
     const scene = new THREE.Scene(),
@@ -197,7 +197,7 @@ describe('real fireflies archive and ground transfers', () => {
       '/anim',
       new THREE.Group(),
       undefined,
-      { getWatchWorldContent, tickingarea },
+      { tickingarea },
       undefined,
       undefined,
       undefined,
@@ -229,9 +229,7 @@ describe('real fireflies archive and ground transfers', () => {
   it('keeps resources only in active tiles, disposes departing geometry and restores the same logical entities on return', async () => {
     assets();
     const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
-    const { cycle, playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(
-      GetTileStateAtPoint(position),
-    );
+    const { cycle, playerpositions, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
     cycle.set('night');
     playerpositions.set([new THREE.Vector3()]);
     const scene = new THREE.Scene(),
@@ -247,7 +245,7 @@ describe('real fireflies archive and ground transfers', () => {
       '/anim',
       new THREE.Group(),
       undefined,
-      { getWatchWorldContent, tickingarea },
+      { tickingarea },
     );
     cleanups.push(() => {
       manager.dispose();
@@ -333,7 +331,7 @@ describe('real fireflies archive and ground transfers', () => {
       entity.components.inventoryitem.OnDropped();
       return false;
     });
-    const { cycle, getWatchWorldContent, tickingarea, unbind } = bindTestWorld();
+    const { cycle, tickingarea, unbind } = bindTestWorld();
     cycle.set('night');
     cleanups.push(() => {
       unbind();
@@ -346,7 +344,7 @@ describe('real fireflies archive and ground transfers', () => {
       '/anim',
       new THREE.Group(),
       undefined,
-      { getWatchWorldContent, tickingarea },
+      { tickingarea },
     );
     cleanups.push(() => manager.dispose());
     const definition = { itemId: 'fireflies', count: 2, name: '萤火虫', icon: 'fireflies.tex' };
@@ -377,6 +375,7 @@ describe('real fireflies archive and ground transfers', () => {
     expect(manager.exportRecords()).toHaveLength(1);
     // The save reloads into a world of its own, with its own inventory.
     const darkInventory = createPickupInventory();
+    cleanups.push(bindTestWorld().unbind);
     const dark = new ItemWorldFixture(
       new THREE.Scene(),
       new THREE.PerspectiveCamera(),

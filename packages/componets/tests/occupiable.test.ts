@@ -48,8 +48,8 @@ const settle = (bird: ReturnType<typeof createBird>, seconds: number) => {
 describe('caged birds', () => {
   it('subscribes to sleeper state for status and animation, stops idle tasks and detaches removed sleepers', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.9);
-    const { cycle, getWatchWorldContent, unbind } = bindTestWorld();
-    const instance = new BirdcageInstance({ getWatchWorldContent } as unknown as WorldContext);
+    const { cycle, unbind } = bindTestWorld();
+    const instance = new BirdcageInstance({} as unknown as WorldContext);
     instance.entityId = 'birdcage:test';
     const playOnce = vi.spyOn(instance.sprite, 'playOnce');
     const { components } = instance;

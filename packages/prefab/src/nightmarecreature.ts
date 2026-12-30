@@ -2,7 +2,7 @@ import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { NightmareCreatureBrain } from '../../brains/src/nightmarecreaturebrain';
 import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
@@ -38,6 +38,7 @@ import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const NIGHTMARECREATURE_IDS = ['crawlingnightmare', 'nightmarebeak', 'ruinsnightmare'] as const;
 export type NightmareCreatureId = (typeof NIGHTMARECREATURE_IDS)[number];
@@ -93,8 +94,6 @@ export const NIGHTMARECREATURE_ART = {
 /** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
   pathfinder?: LocoMotorPathfinder;
-  /** TheWorld.state.isnightmaredawn; standalone contexts without world content have no nightmare phase. */
-  getWatchWorldContent?: GetWatchWorldContent;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
   /** TheWorld.Map:IsPassableAtPoint, and the ground the brain's Wander stays on. */
@@ -105,8 +104,6 @@ export interface NightmareCreatureWorld {
   spawnHornAttack?(position: Vector3): RuinsNightmareHornAttackInstance;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
-  /** TheWorld, whose rift events ruinsnightmare listens for. */
-  worldEvents?: PrefabWorldContext['worldEvents'];
   /** SpawnPrefab of planarentity.lua's effects. */
   fx?: PrefabWorldContext['fx'];
 }
@@ -339,18 +336,15 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
   _onriftchanged();
 
   inst.ListenForEvent('newstate', (_inst, eventData) => RuinsNightmare_OnNewState(inst, eventData));
-  const worldEvents = inst.worldServices?.worldEvents;
-  if (worldEvents) {
-    inst.onRemove(worldEvents.on('ms_riftaddedtopool', _onriftchanged));
-    inst.onRemove(worldEvents.on('ms_riftremovedfrompool', _onriftchanged));
-  }
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftaddedtopool', _onriftchanged));
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftremovedfrompool', _onriftchanged));
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx, worldEvents: world.worldEvents, riftspawner: world.riftspawner });
+  inst.BindWorld({ fx: world.fx, riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
@@ -408,9 +402,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));
 
-  followNightmarePhase(inst, world.getWatchWorldContent, (_inst, phase: WorldNightmarePhase) =>
-    OnNightmareDawn(inst, phase === 'dawn'),
-  );
+  followNightmarePhase(inst, (_inst, phase: WorldNightmarePhase) => OnNightmareDawn(inst, phase === 'dawn'));
 
   addComponent(inst, 'knownlocations', KnownLocations);
 

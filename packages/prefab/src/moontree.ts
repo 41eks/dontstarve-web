@@ -1,4 +1,3 @@
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -19,7 +18,7 @@ import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponent
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type BurnSpec, type FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const MOON_TREE_ID = 'moon_tree' as const;
 export const MOONBUTTERFLY_SAPLING_ID = 'moonbutterfly_sapling' as const;
@@ -71,11 +70,8 @@ const UNIT = TILE_SIZE / 4;
 export interface MoonTreeWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** DefaultBurntFn: one ash at the burnt inst's position. */
-  readonly worldEvents: WorldEventEmitter;
   /** SpawnPrefab for the petals a chop throws off and the tree a sapling grows into. */
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  getWatchWorldContent?: GetWatchWorldContent;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -123,7 +119,7 @@ export class MoonTreeInstance extends PrefabInstance {
       world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
       return undefined;
     });
-    const growable = addComponent(this, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(this, 'growable', Growable);
     growable.stages = MOON_TREE_SIZES.map((size, index) => ({
       time: () => MOON_TREE_GROWTH_TIME[index].base + (random() * 2 - 1) * MOON_TREE_GROWTH_TIME[index].random,
       fn: () => setStage(this, size, index),
@@ -242,7 +238,7 @@ function refreshFire(inst: MoonTreeInstance): void {
 
 /** DefaultBurntFn on a stump: one ash, then the inst is removed. */
 function burnStump(inst: MoonTreeInstance): void {
-  inst.world.worldEvents.emit('spawnAsh', inst.getPosition().clone());
+  TheWorld.PushEvent('spawnAsh', inst.getPosition().clone());
   inst.remove();
 }
 

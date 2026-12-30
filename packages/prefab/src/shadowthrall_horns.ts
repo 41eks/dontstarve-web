@@ -43,7 +43,7 @@ export const SHADOWTHRALL_HORNS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_horns.lua, its stategraph and its brain reach them. */
 export type ShadowThrallHornsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     /** TheWorld.Map:IsPassableAtPoint, for the jump's landing and the brain's Wander. */
     isWalkable(position: Vector3): boolean;
     /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
@@ -272,7 +272,7 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, player: world.player });
+  inst.BindWorld({ player: world.player });
   inst.isPassableAtPoint = world.isWalkable;
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });

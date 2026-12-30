@@ -57,7 +57,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     grassGekkoPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
       isWalkable: () => true,
       spawnLoot,
@@ -66,7 +65,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   );
   prefabs.register(
     herdPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );

@@ -1,17 +1,11 @@
-import {
-  createRenderEffect,
-  createSignal,
-  readonlySignal,
-  untrack,
-  WorldContentKey,
-  type GetWatchWorldContent,
-} from '../../signals/src';
+import { createRenderEffect, createSignal, readonlySignal, untrack, WorldContentKey } from '../../signals/src';
 import type { EventListening } from './entityEvents';
 import type { Combat } from './combat';
 import type { LocoMotor } from './locomotor';
 
 const SOURCE_LIST_KEY = 'acidinfusible';
 import { ComponentTimer } from './timer';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** acidsmoke_fx as AcidInfusible:SpawnFX / KillFX use it. */
 export interface AcidSmokeFx {
@@ -53,24 +47,22 @@ export class AcidInfusible {
   private readonly initialize: ComponentTimer;
   private readonly cleanups: (() => void)[] = [];
 
-  constructor(inst: AcidInfusibleInst, getWatchWorldContent?: GetWatchWorldContent) {
+  constructor(inst: AcidInfusibleInst) {
     this.inst = inst;
     // WatchWorldState("isacidraining", on_is_acid_raining): called when it changes, not at registration.
-    const acidraining = getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => this.cleanups.push(stop));
-    this.isacidraining = () => acidraining?.value ?? false;
-    if (acidraining) {
-      let raining = acidraining.value;
-      this.cleanups.push(
-        createRenderEffect(() => {
-          const next = acidraining.get();
-          if (next === raining) {
-            return;
-          }
-          raining = next;
-          untrack(() => this.OnInfusedDirty(next, this.hasRainImmunity()));
-        }),
-      );
-    }
+    const acidraining = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => this.cleanups.push(stop));
+    this.isacidraining = () => acidraining.value;
+    let raining = acidraining.value;
+    this.cleanups.push(
+      createRenderEffect(() => {
+        const next = acidraining.get();
+        if (next === raining) {
+          return;
+        }
+        raining = next;
+        untrack(() => this.OnInfusedDirty(next, this.hasRainImmunity()));
+      }),
+    );
     this.cleanups.push(
       inst.ListenForEvent('gainrainimmunity', () => this.OnInfusedDirty(this.isacidraining(), true)),
       inst.ListenForEvent('loserainimmunity', () => this.OnInfusedDirty(this.isacidraining(), false)),

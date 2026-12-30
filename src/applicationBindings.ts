@@ -41,7 +41,6 @@ type SceneResources = Pick<
   | 'weather'
   | 'moon'
   | 'farming_manager'
-  | 'getWatchWorldContent'
   | 'disposalEvents'
 >;
 

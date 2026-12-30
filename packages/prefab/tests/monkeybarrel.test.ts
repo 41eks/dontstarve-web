@@ -35,7 +35,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const definitions = monkeybarrelPrefabs({
     fire: { spawn: () => undefined, spawnSmoke: () => undefined } as never,
     spawnGroundItem,
-    getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: () => undefined,
   });
   prefabs.register(definitions);

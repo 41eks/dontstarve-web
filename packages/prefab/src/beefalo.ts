@@ -3,12 +3,7 @@ import { addComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createRenderEffect,
-  type ReadonlySignal,
-  type WorldContentContext,
-  type WorldPhase,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, type ReadonlySignal, type WorldPhase } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Beard, type BeardSave } from '../../componets/src/beard';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
@@ -78,7 +73,7 @@ export const BEEFALO_BEARD_BITS = CONFIG.beard.bits;
 export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
 export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
-export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'>, FootstepWorld {
+export interface BeefaloWorld extends FootstepWorld {
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary; the world owns the day length. */
   secondsUntilNextDay(now: number): number;
@@ -378,7 +373,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.sounds = sounds;
   inst.BindWorld({
     fx: world.fx,
-    getWatchWorldContent: world.getWatchWorldContent,
     groundCreep: world.groundCreep,
   });
   for (const tag of CONFIG.tags) {
@@ -468,7 +462,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   locomotor.walkspeed = BEEFALO_BEHAVIOR.walkSpeed;
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random, WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
   sleeper.sleeptestfn = (_inst, cycle) => MountSleepTest(inst, cycle);
   sleeper.waketestfn = (_inst, cycle) => ShouldWakeUp(inst, cycle);

@@ -7,7 +7,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   GetTime,
@@ -45,12 +44,12 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
 export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  getWatchWorldContent: GetWatchWorldContent;
   fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
@@ -289,7 +288,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
+  inst.BindWorld({ fx: world.fx });
   // Lua 141. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
@@ -311,7 +310,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
 
   inst.getPlayers = world.getPlayers;
   inst.spawnPrefab = world.spawnPrefab;
-  inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst, world);
 
   // Lua 163-170.

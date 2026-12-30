@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -18,7 +17,6 @@ const BURN_DURATION = 2;
 const HAUNT_COOLDOWN_MEDIUM = 5;
 
 export interface OceanVineWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab of what a picker takes. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -92,7 +90,7 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
   burnable.SetBurnTime(10);
   burnable.SetBurnTime(BURN_DURATION + 5);
   // MakeSmallPropagator(inst), without SetOnFlashPoint.
-  addComponent(inst, 'propagator', Propagator, 'small', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'small');
   // MakeHauntableIgnite(inst), without SetOnHauntFn.
   addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
   return inst;

@@ -1,8 +1,9 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { beehivePrefabs, BEEHIVE_ID, BeehiveInstance } from '../src/beehive';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -42,8 +43,8 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spa
   });
   const sources = createTestWorldSources();
   sources.cycle.set('dusk');
+  bindWorldContent(sources);
   const world: HiveWorld = {
-    getWatchWorldContent: (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options),
     spawnChild,
   };
   const definitions = { ...beehivePrefabs(world), ...wasphivePrefabs(world) };

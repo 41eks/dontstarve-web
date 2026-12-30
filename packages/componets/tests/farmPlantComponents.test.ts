@@ -1,15 +1,15 @@
 import { TheSim } from '../../prefab/src/TheSim';
-import { EventEmitter, scheduler } from '@dontstarve-web/signals';
+import { scheduler } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { expect, it, vi } from 'vitest';
 import { addComponent, removeComponent } from '../../prefab/src/components';
 import { PrefabInstance, type PrefabComponents } from '../../prefab/src/prefabInstance';
-import type { WorldEvents } from '../../prefab/src/worldContext';
 import { configurePanfluteEntity } from '../../prefab/src/panflute';
 import { testItem } from '../../../tests/fixtures/testInventory';
 import { FarmPlantTendable } from '../src/farmplanttendable';
 import { FarmSoilDrinker } from '../src/farmsoildrinker';
 import { PlantResearchable } from '../src/plantresearchable';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 type Plant = PrefabInstance & {
   readonly components: PrefabComponents & {
@@ -20,10 +20,9 @@ type Plant = PrefabInstance & {
 };
 
 function plant(moist = { value: false }) {
-  const worldEvents = new EventEmitter<WorldEvents>();
   const inst = new PrefabInstance('farm_plant', new SpriteState({ name: '', none: true })) as Plant;
-  inst.BindWorld({ worldEvents, farming_manager: { IsSoilMoistAtPoint: () => moist.value } as never });
-  return { inst, worldEvents };
+  inst.BindWorld({ farming_manager: { IsSoilMoistAtPoint: () => moist.value } as never });
+  return { inst };
 }
 
 it('farmplanttendable is tended once, and its tag follows `tendable` over the pristine one', () => {
@@ -55,11 +54,11 @@ it('farmplanttendable is tended once, and its tag follows `tendable` over the pr
 
 it('farmsoildrinker settles each stretch to the soil it stood in, and keeps it over a save', () => {
   const moist = { value: false };
-  const { inst, worldEvents } = plant(moist);
+  const { inst } = plant(moist);
   const registered = vi.fn();
   const unregistered = vi.fn();
-  worldEvents.on('ms_registersoildrinker', registered);
-  worldEvents.on('ms_unregistersoildrinker', unregistered);
+  TheWorld.ListenForEvent('ms_registersoildrinker', registered);
+  TheWorld.ListenForEvent('ms_unregistersoildrinker', unregistered);
   const drinker = addComponent(inst, 'farmsoildrinker', FarmSoilDrinker<Plant>);
   expect(registered).not.toHaveBeenCalled();
   scheduler.advance(10);
@@ -95,8 +94,8 @@ it('farmsoildrinker settles each stretch to the soil it stood in, and keeps it o
   removeComponent(inst, 'farmsoildrinker');
   expect(unregistered).toHaveBeenCalledExactlyOnceWith(inst);
   // Lua runs OnRemoveFromEntity for RemoveComponent only.
-  const { inst: gone, worldEvents: events } = plant(moist);
-  events.on('ms_unregistersoildrinker', unregistered);
+  const { inst: gone } = plant(moist);
+  TheWorld.ListenForEvent('ms_unregistersoildrinker', unregistered);
   addComponent(gone, 'farmsoildrinker', FarmSoilDrinker<Plant>);
   gone.remove();
   expect(unregistered).toHaveBeenCalledTimes(1);

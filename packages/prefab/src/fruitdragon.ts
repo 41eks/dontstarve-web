@@ -5,7 +5,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
 } from '@dontstarve-web/signals';
@@ -43,6 +42,7 @@ import type { FootstepWorld } from './worldtiledefs';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { TheWorld } from './TheWorld';
 
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
@@ -55,7 +55,6 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
 export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
     fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
     isWalkable(position: Vector3): boolean;
@@ -598,7 +597,6 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     groundCreep: world.groundCreep,
   });
@@ -625,7 +623,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
   inst.isWalkable = world.isWalkable;
-  inst.world = CreateBrainWorld(world, world.getWatchWorldContent(WorldContentKey.Cycle, cleanup));
+  inst.world = CreateBrainWorld(world, TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
 
   // Lua 411-414.
   inst.sounds = CONFIG.sounds;
@@ -662,14 +660,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   // Not ported (Lua 444): no drownable component.
   // inst:AddComponent("drownable")
 
-  const sleeper = addComponent(
-    inst,
-    'sleeper',
-    Sleeper,
-    world.getWatchWorldContent,
-    () => inst.random(),
-    dstUnitsToWorld(1),
-  );
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), dstUnitsToWorld(1));
   sleeper.testperiod = CONFIG.sleeperTestPeriod;
   sleeper.SetWakeTest(() => Sleeper_WakeTest(inst));
   sleeper.SetSleepTest(() => Sleeper_SleepTest(inst));

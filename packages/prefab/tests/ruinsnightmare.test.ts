@@ -20,7 +20,6 @@ import { Health } from '../../componets/src/health';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { BindTileMapSize } from '../../componets/src/tileManager';
-import { EventEmitter } from '../../signals/src';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { RUINSNIGHTMARE_CONFIG as CONFIG } from '../src/generated/ruinsnightmare.schema';
@@ -36,7 +35,7 @@ import {
   ruinsNightmareHornAttackPrefabs,
 } from '../src/ruinsnightmare_horn_attack';
 import { Update } from '../src/update';
-import type { WorldEvents } from '../src/worldContext';
+import { TheWorld } from '../src/TheWorld';
 
 const ID = 'ruinsnightmare';
 const position = new Vector3(3, 0, -6);
@@ -54,7 +53,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const players: PrefabInstance[] = [];
-  const worldEvents = new EventEmitter<WorldEvents>();
   const fx = { spawn: vi.fn(), attach: vi.fn() };
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -65,13 +63,11 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       getPlayers: () => players,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       spawnHornAttack: at => prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, at),
       riftspawner: { IsShadowPortalActive: () => rift.open },
-      worldEvents,
       fx: fx as never,
       ...services,
     }),
@@ -87,7 +83,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
     registry,
     rift,
     world,
-    worldEvents,
     dispose() {
       registry.dispose();
       prefabs.dispose();
@@ -209,7 +204,7 @@ it('takes less from a strike while a shadow rift is open, and shows both sides o
     expect(context.fx.spawn).not.toHaveBeenCalled();
 
     context.rift.open = true;
-    context.worldEvents.emit('ms_riftaddedtopool', { rift: inst });
+    TheWorld.PushEvent('ms_riftaddedtopool', { rift: inst });
     combat.GetAttacked(attacker as never, 100);
     // planarentity.lua: (sqrt(damage * 4 + 64) - 8) * 4
     expect(health.currenthealth).toBeCloseTo(CONFIG.health - 100 - (Math.sqrt(464) - 8) * 4, 5);
@@ -640,7 +635,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       horns[step.childEvent[0] - 1].PushEvent(step.childEvent[1]);
     } else if (step.worldEvent) {
       context.rift.open = step.worldReturns!.IsShadowPortalActive;
-      context.worldEvents.emit(step.worldEvent, { rift: inst });
+      TheWorld.PushEvent(step.worldEvent, { rift: inst });
     } else if (step.worldState) {
       context.world.nightmarephase.set(step.worldState[1] ? 'dawn' : 'calm');
     } else if (step.moveTarget) {

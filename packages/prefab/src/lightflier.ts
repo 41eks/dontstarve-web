@@ -10,7 +10,6 @@ import {
   untrack,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   GetTime,
 } from '@dontstarve-web/signals';
@@ -44,6 +43,7 @@ import { WORLD_SCALE, MakeGhostPhysics, MakeSmallFreezableCharacter } from './st
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
+import { TheWorld } from './TheWorld';
 
 export const LIGHTFLIER_ID = 'lightflier';
 export const LIGHTFLIER_PERISH_TIME = 2 * 480;
@@ -75,7 +75,6 @@ export interface LightFlierPlayer {
   wantsToMove(): boolean;
 }
 export interface LightFlierServices {
-  getWatchWorldContent?: GetWatchWorldContent;
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
@@ -455,7 +454,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices) {
-    inst.BindWorld({ getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
+    inst.BindWorld({ fx: services.fx });
   }
   inst.SetStateGraph(inst => new LightFlierStateGraph(inst));
   inst.SetBrain(fly => new LightFlierBrain(fly, WORLD_SCALE));
@@ -472,7 +471,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.canlight = false;
   burnable.SetBurnTime((6 * 4) / 3);
-  addComponent(inst, 'propagator', Propagator, 'small', services.getWatchWorldContent).acceptsheat = false;
+  addComponent(inst, 'propagator', Propagator, 'small').acceptsheat = false;
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.panicable = true;
   hauntable.SetOnHauntFn(() => {
@@ -490,11 +489,10 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
       stop();
     }
   });
-  if (services.getWatchWorldContent) {
-    addComponent(inst, 'sleeper', Sleeper, services.getWatchWorldContent, undefined, WORLD_SCALE).sleeptestfn = () =>
-      false;
-    inst.addTag('sleeper');
-  }
+
+  addComponent(inst, 'sleeper', Sleeper, undefined, WORLD_SCALE).sleeptestfn = () => false;
+  inst.addTag('sleeper');
+
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnEntityWake = OnEntityWake;
   // A sleeping entity is not heard: the buzz stops with it and resumes when it wakes in the world.
@@ -539,12 +537,11 @@ function StopWatchingDay(inst: LightFlier): void {
 
 /** WatchWorldState("isday", OnIsDay), then OnIsDay with TheWorld.state.isday: the clock's day phase. */
 function StartWatchingDay(inst: LightFlier): void {
-  const getWatchWorldContent = inst.habitat?.services.getWatchWorldContent;
-  if (!getWatchWorldContent || inst._stopwatchingday) {
+  if (inst._stopwatchingday) {
     return;
   }
   const cleanups: (() => void)[] = [];
-  const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => cleanups.push(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
   const isday = createMemo(() => cycle.get() === 'day');
   let previous = isday.value;
   cleanups.push(

@@ -44,7 +44,7 @@ export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
 export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -270,7 +270,7 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, player: world.player });
+  inst.BindWorld({ player: world.player });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.

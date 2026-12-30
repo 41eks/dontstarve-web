@@ -1,6 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
@@ -33,7 +32,6 @@ const RETARGET_MUST_TAGS = ['_combat', '_health'];
 const RETARGET_CANT_TAGS = ['prey'];
 
 export interface TentacleWorld extends FreezableWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab of the loot items; absent draws no loot, as tentacle_pillar's port. */
   spawnGroundItem?: SpawnGroundItem;
 }

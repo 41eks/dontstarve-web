@@ -130,9 +130,7 @@ export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
 export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<
-    Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents' | 'spawnPrefab' | 'spawnGroundItem'>
-  > & {
+  Required<Pick<PrefabWorldContext, 'player' | 'spawnPrefab' | 'spawnGroundItem'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
     isWalkable(position: Vector3): boolean;
@@ -556,11 +554,9 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 /** What a hound's and a warglet's fn bind of the world. */
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
     spawnPrefab: world.spawnPrefab,
     hounded: world.hounded,
   });
@@ -600,8 +596,8 @@ export function AddAmphibiousCreature(inst: HoundInstance): AmphibiousCreature {
 }
 
 /** TheWorld.state.isday, and WatchWorldState("stopday", OnStopDay), which runs as the day ends. */
-export function WatchDay(inst: HoundInstance, world: HoundWorld, onstopday: () => void): void {
-  const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+export function WatchDay(inst: HoundInstance, onstopday: () => void): void {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.isday = {
     get value() {
       return cycle.value === 'day';
@@ -783,7 +779,7 @@ function fncommon(
   eater.SetStrongStomach(CONFIG.eater.strongStomach); // can eat monster meat!
 
   // Lua 585-590
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
   // GetRandomWithVariance(6, 2)
   const { base, variance } = CONFIG.sleeper.testPeriod;
@@ -802,7 +798,7 @@ function fncommon(
   }
 
   // Lua 601-602
-  WatchDay(inst, world, () => OnStopDay(inst));
+  WatchDay(inst, () => OnStopDay(inst));
   inst.OnEntitySleep = () => OnEntitySleep(inst);
 
   // Lua 606-607
@@ -1027,7 +1023,6 @@ function fnfiredrop(world: HoundWorld, position: ReadonlyVector3): HoundFireInst
   const inst = new HoundFireInstance(HOUNDFIRE_ID, new SpriteState({ name: '', none: true, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fire: world.fire,
     spawnGroundItem: world.spawnGroundItem,
   });

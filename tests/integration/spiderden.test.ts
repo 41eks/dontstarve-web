@@ -170,7 +170,6 @@ async function setup() {
     area.query,
     undefined,
     { isPassableAtPoint: () => true, isOceanAtPoint: () => false, isVisualGroundAtPoint: () => true },
-    content.getWatchWorldContent,
     { cameraHeading: createSignal(0), isWalkable: () => true },
     () => 0,
   );
@@ -295,7 +294,6 @@ async function replay(name: string, world: World): Promise<Trace> {
   const player = entity(prefabs, 'wilson', world.player === 'near' ? 5 : 100);
   player.addTag('player');
   const definitions = spiderdenPrefabs({
-    getWatchWorldContent: content.getWatchWorldContent,
     groundCreep,
     player: player.transform.model,
     isWalkable: () => true,
@@ -581,10 +579,9 @@ it.each<[string, World]>([
 });
 
 /** The scene's registrations a den and its spiders load and save through. */
-function populated({ content, groundCreep, inventory, prefabs }: Awaited<ReturnType<typeof setup>>) {
+function populated({ groundCreep, inventory, prefabs }: Awaited<ReturnType<typeof setup>>) {
   prefabs.register(
     spiderdenPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
       groundCreep,
       isWalkable: () => true,
       spawnChild: (prefab, position) => prefabs.spawnAs(SpiderInstance, prefab, position),

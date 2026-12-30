@@ -32,6 +32,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
+import { TheWorld } from './TheWorld';
 
 export const SUPPORT_PILLAR_ID = CONFIG.prefab;
 /** OnDebrisFXDirty's CreateEntity has no prefab name; the manager that draws it needs one. */
@@ -62,7 +63,6 @@ export interface SupportPillarWorld {
   fx: Pick<WorldFx, 'collapse'>;
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   spawnGroundItem: SpawnGroundItem;
-  isCave?: boolean;
   spawnPrefab(
     prefab: typeof SUPPORT_PILLAR_DEBRIS_ID | typeof SUPPORT_PILLAR_HELPER_ID,
     position: Vector3,
@@ -328,12 +328,12 @@ function CreateHelperRadiusCircle(): PrefabInstance {
   return inst;
 }
 
-/** Lua 61-73: OnEnableHelper. The ground ring is shown only in a cave or before TheWorld exists. */
+/** Lua 61-73: OnEnableHelper. The ground ring is shown only in a cave. */
 function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
   if (
     // Lua 62: enabled and (TheWorld == nil or TheWorld:HasTag("cave"))
     enabled &&
-    (inst.world.isCave === undefined || inst.world.isCave)
+    TheWorld.HasTag('cave')
   ) {
     if (
       // Lua 63: inst.helper == nil

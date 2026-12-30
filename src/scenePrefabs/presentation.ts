@@ -12,6 +12,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export function registerReskinEffects(target: ScenePrefabTarget, { scene }: ScenePrefabInputs<'scene'>) {
   const { registry } = target;
@@ -30,12 +31,11 @@ export function registerRain(
   {
     worldState,
     inventory,
-    isCave,
     camera,
     player,
     playerInstance,
     scene,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'isCave' | 'camera' | 'player' | 'playerInstance' | 'scene'>,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'camera' | 'player' | 'playerInstance' | 'scene'>,
 ) {
   const { registry } = target;
   const rain = new RainEffect({
@@ -47,7 +47,7 @@ export function registerRain(
     rate: worldState.weather.rainRate,
     player: playerInstance,
     inventory,
-    umbrellaSound: isCave ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
+    umbrellaSound: TheWorld.HasTag('cave') ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
   });
   registry.register(PREFAB_DEFINITIONS.rain, {
     exportRecords: () => [],
@@ -87,18 +87,13 @@ export function registerSnow(
 /** The waves' prefabs, and the forest's wavemanager that spawns them; cave.lua adds none. */
 export function registerOceanWaves(
   target: ScenePrefabTarget,
-  {
-    turfMap,
-    followCamera,
-    playerInstance,
-    isCave,
-  }: ScenePrefabInputs<'turfMap' | 'followCamera' | 'playerInstance' | 'isCave'>,
+  { turfMap, followCamera, playerInstance }: ScenePrefabInputs<'turfMap' | 'followCamera' | 'playerInstance'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, waveShimmerRegistration);
   registerPrefabFamily(target, waveShoreRegistration);
-  if (isCave) {
+  if (TheWorld.HasTag('cave')) {
     return;
   }
   // forest.lua's `prefabs` name the waves, whose art the engine loads with the world.
@@ -121,11 +116,8 @@ export function registerOceanWaves(
   retain(() => forest.remove());
 }
 
-export function registerStaffLights(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  registerPrefabFamily(target, staffLightRegistration, {
-    tickingarea: worldState.tickingarea,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-  });
+export function registerStaffLights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, staffLightRegistration);
 }
 
 /** No renderEntities: these prefabs have nothing to draw, only a light their displays list. */

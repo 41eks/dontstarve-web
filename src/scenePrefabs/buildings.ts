@@ -27,7 +27,6 @@ export function registerBuildings(
     groundItems,
     dynamicMusic,
     onBuildingInteraction,
-    isCave,
     pathfinder,
     view,
     playerInstance,
@@ -40,7 +39,6 @@ export function registerBuildings(
     | 'groundItems'
     | 'dynamicMusic'
     | 'onBuildingInteraction'
-    | 'isCave'
     | 'pathfinder'
     | 'view'
     | 'playerInstance'
@@ -58,10 +56,7 @@ export function registerBuildings(
       getLocalTemperature: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
       itemEntities: inventory.entities,
       cycle: worldState.cycle,
-      getWatchWorldContent: worldState.getWatchWorldContent,
       tickingarea: worldState.tickingarea,
-      isCave,
-      isNight: worldState.isNight,
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
       fx: worldFx,
@@ -109,7 +104,7 @@ export function registerBuildings(
 
 export function registerArchiveProps(
   target: ScenePrefabTarget,
-  { worldFx, groundItems, view }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'view'>,
+  { worldFx, groundItems, view }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'view'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, archivePropsRegistration, {
@@ -142,11 +137,10 @@ export function registerSkeletons(
 
 export function registerPigKings(
   target: ScenePrefabTarget,
-  { worldState, groundItems, followCamera }: ScenePrefabInputs<'worldState' | 'groundItems' | 'followCamera'>,
+  { groundItems, followCamera }: ScenePrefabInputs<'groundItems' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, pigKingRegistration, {
     TheCamera: followCamera,
-    getWatchWorldContent: worldState.getWatchWorldContent,
     dropLoot: (items, position, launch) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -159,10 +153,9 @@ export function registerPigKings(
 
 export function registerAtriumFence(
   target: ScenePrefabTarget,
-  { worldEvents, world, playerInstance }: ScenePrefabInputs<'worldEvents' | 'world' | 'playerInstance'>,
+  { world, playerInstance }: ScenePrefabInputs<'world' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, atriumFenceRegistration, {
-    worldEvents,
     physics: world,
     getPlayers: () => [playerInstance],
   });
@@ -170,15 +163,10 @@ export function registerAtriumFence(
 
 export function registerAtriumGate(
   target: ScenePrefabTarget,
-  {
-    worldEvents,
-    pathfinder,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder' | 'groundItems'>,
+  { pathfinder, groundItems }: ScenePrefabInputs<'pathfinder' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
-    worldEvents,
     pathfinder,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -187,7 +175,7 @@ export function registerAtriumGate(
 
 export function registerRuinsRelics(
   target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, ruinsRelicRegistration, {
     fx: worldFx,
@@ -201,7 +189,7 @@ export function registerRuinsRelics(
 
 export function registerChessJunk(
   target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, chessJunkRegistration, {
     fx: worldFx,
@@ -215,7 +203,7 @@ export function registerChessJunk(
 
 export function registerChesspieces(
   target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, chesspieceRegistration, {
     fx: worldFx,

@@ -9,7 +9,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   GetTime,
@@ -58,10 +57,10 @@ import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld &
   AreaAwareWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -383,7 +382,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
@@ -402,10 +400,10 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
-  inst.acidRain = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(
     world,
-    world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop)),
+    TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)),
   );
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
@@ -446,9 +444,9 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0]);
   eater.SetOnEatFn(() => oneat(inst, world));
-  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE).SetNocturnal(true);
+  addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE).SetNocturnal(true);
   addComponent(inst, 'areaaware', AreaAware, world);
-  const acid = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
   acid.SetFXLevel(1);
   acid.SetMultipliers(CONFIG.acid);
   inst.SetBrain(entity => new MonkeyBrain(entity));
@@ -458,7 +456,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   addComponent(inst, 'timer', Timer);
   inst.ListenForEvent('onpickupitem', (inst, data) => OnPickup(inst, data as { item: ItemEntity }));
   inst.ListenForEvent('attacked', OnAttacked);
-  inst.phase = followNightmarePhase(inst, world.getWatchWorldContent, TestNightmarePhase)?.phase;
+  inst.phase = followNightmarePhase(inst, TestNightmarePhase).phase;
   inst.ListenForEvent('changearea', TestNightmareArea);
   inst.ListenForEvent('ms_forcenightmarestate', (inst, data) =>
     OnForceNightmareState(inst, data as { duration?: number }),

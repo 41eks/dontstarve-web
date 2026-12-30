@@ -59,7 +59,6 @@ function setup() {
       camera: new PerspectiveCamera(),
       ground: new Group(),
       renderer: { domElement: new EventTarget() },
-      getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: (key: ReadonlySignal<number>) => createMemo(() => key.get() === tile && awake.get()),
       fx: { collapse },
       dropLoot,
@@ -71,7 +70,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     chesterPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
       inventory,

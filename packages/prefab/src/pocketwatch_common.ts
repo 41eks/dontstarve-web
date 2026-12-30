@@ -223,7 +223,7 @@ function RecallMarkable_GetStatus(
   }
   const { recallmark } = inst.components;
   return recallmark?.IsMarked()
-    ? recallmark.recall_worldid === GetShardId(inst)
+    ? recallmark.recall_worldid === GetShardId()
       ? 'MARKED_SAMESHARD'
       : 'MARKED_DIFFERENTSHARD'
     : 'UNMARKED';
@@ -232,7 +232,7 @@ function RecallMarkable_GetStatus(
 /** Lua 143-158: `local function MakeRecallMarkable`. */
 export function MakeRecallMarkable(inst: PocketWatchInstance): void {
   // Lua 144-145
-  const recallmark = addComponent(inst, 'recallmark', RecallMark, () => GetShardId(inst));
+  const recallmark = addComponent(inst, 'recallmark', RecallMark, () => GetShardId());
   recallmark.onMarkPosition = () => recallmarker_create(inst);
   // Lua 147-150
   inst.ListenForEvent('onputininventory', recallmarker_create);

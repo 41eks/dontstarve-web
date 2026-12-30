@@ -29,6 +29,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { TheWorld } from '../src/TheWorld';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -57,13 +58,12 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
     displays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
+  TheWorld.ListenForEvent('spawnAsh', position => ash.push(position));
   prefabs.register(
     mushtreePrefabs({
       fire,
       tickingarea,
-      getWatchWorldContent: bound.getWatchWorldContent,
       sprites: new SpriteResources('/dst/data/anim'),
-      worldEvents: { emit: (_name: string, position: THREE.Vector3) => ash.push(position) } as never,
       dropLoot: items => drops.push(...items),
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),

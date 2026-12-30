@@ -311,7 +311,7 @@ export const infest: Lua.infest = luaFunction('infest', (inst, target) => {
     inst.customPlayAnimation(sized(inst, 'idle'));
     inst.AnimState.SetFrame(Math.floor(Math.random() * inst.AnimState.GetCurrentAnimationNumFrames()));
     // Lua 152
-    inst.worldServices?.worldEvents?.emit('lunarthrallplant_infested', target);
+    TheWorld.PushEvent('lunarthrallplant_infested', target);
   }
 });
 

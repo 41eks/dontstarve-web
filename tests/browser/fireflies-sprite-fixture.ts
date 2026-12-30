@@ -14,7 +14,7 @@ import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionp
 export async function checkFirefliesInstances() {
   const awake = createSignal(true);
   const area = createMemo(() => awake.get());
-  const { cycle, getWatchWorldContent, unbind } = bindTestWorld(() => area);
+  const { cycle, unbind } = bindTestWorld(() => area);
   cycle.set('night');
   // The swarms are SpawnSaveRecord'd into an item world on this scene, its tiles awake while `awake` is.
   const scene = new THREE.Scene(),
@@ -27,7 +27,7 @@ export async function checkFirefliesInstances() {
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent },
+    {},
     undefined,
     undefined,
     undefined,

@@ -33,6 +33,7 @@ import { weighted_random_choice } from './util';
 import { SEED_WEIGHTS } from './veggies';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { TheWorld } from './TheWorld';
 
 export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
@@ -161,9 +162,9 @@ const OnAttacked: Lua.OnAttacked = luaFunction('OnAttacked', (inst, data): void 
   inst.components.combat.SetTarget(attacker);
 });
 
-// Lua 145-147: TheWorld is the inst's world here.
-const OnDead = luaFunction('OnDead', (world: LordFruitFlyWorld): void => {
-  world.worldEvents.emit('ms_lordfruitflykilled', undefined);
+// Lua 145-147
+const OnDead = luaFunction('OnDead', (): void => {
+  TheWorld.PushEvent('ms_lordfruitflykilled', undefined);
 });
 
 // Lua 149-152
@@ -215,7 +216,7 @@ function fn(
   // Lua 200
   inst.AddDynamicShadow().SetSize(1 * 2, 0.375 * 2);
   inst.TheWorld = world;
-  inst.season = world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
 
   // Lua 200. Not ported: DynamicShadow:SetSize(1 * 2, 0.375 * 2).
   // Lua 202-205: the sounds are the class's; SetBuild is the definition's.
@@ -278,7 +279,7 @@ function fn(
 
   // Lua 260-261
   inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data as Parameters<Lua.OnAttacked>[1]));
-  inst.ListenForEvent('death', () => OnDead(world));
+  inst.ListenForEvent('death', () => OnDead());
 
   // Lua 263-264
   inst.NumFruitFliesToSpawn = () => NumFruitFliesToSpawn(inst);

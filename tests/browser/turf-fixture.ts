@@ -1,3 +1,5 @@
+import { createTestWorldSources } from '../fixtures/worldSources';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { prefabDisplay } from '../../packages/display/src';
 import { createTurfGround } from '../../packages/prefab/src/turf';
@@ -7,6 +9,7 @@ import { createPickupInventory } from '../fixtures/pickupFixture';
 import { renderSceneWithPasses } from '../../packages/animation/src/sceneRenderPass';
 
 export async function checkTurfOcclusion() {
+  bindWorldContent(createTestWorldSources());
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0000ff);
   scene.add(new THREE.AmbientLight(0xffffff, Math.PI));

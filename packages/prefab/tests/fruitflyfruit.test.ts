@@ -49,10 +49,8 @@ function setup() {
   // The friendly fruit fly is the fruit's follower, in the same manager as the scene's.
   ground.prefabs.register(
     friendlyFruitFlyPrefabs({
-      getWatchWorldContent: bindTestWorld().getWatchWorldContent,
       fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player,
-      worldEvents: { on: () => () => {} } as never,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),
@@ -239,7 +237,7 @@ it('sleeps with its tile and wakes with the dead clip, image and paused perishab
   );
   vi.stubGlobal('window', new EventTarget());
   const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
-  const { playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
+  const { playerpositions, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
   playerpositions.set([new THREE.Vector3()]);
   const inventory = createPickupInventory();
   // The firefliesWorld slot carries the scene's ticking area into the fixture's manager, as fireflies.test.ts does.
@@ -251,7 +249,7 @@ it('sleeps with its tile and wakes with the dead clip, image and paused perishab
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent, tickingarea },
+    { tickingarea },
   );
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {

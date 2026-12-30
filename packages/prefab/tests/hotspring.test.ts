@@ -18,7 +18,7 @@ import { executeDebugCommand } from '../../../src/debugCommands';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { createWorldState } from '../../../src/worldState';
-import { getWatchWorldContent, type TileStateQuery } from '../../signals/src';
+import { type TileStateQuery } from '../../signals/src';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -37,7 +37,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(tickingarea?: TileStateQuery, random?: () => number, content?: ReturnType<typeof bindTestWorld>) {
+function setup(tickingarea?: TileStateQuery, random?: () => number) {
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -61,8 +61,6 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
         dropped.push(definition.itemId);
         return ground.spawnGroundItem(definition, position);
       },
-      getWatchWorldContent:
-        content && ((key, cleanup, options) => getWatchWorldContent(key, cleanup, undefined, options)),
       random,
     }),
   );
@@ -357,8 +355,8 @@ it('glasses at the full moon, sleeps and reloads the glass, is mined out and ref
   state.playerpositions.set([new THREE.Vector3()]);
   const content = bindTestWorld();
   // random() = .1: the gem drops (a blue one) and the refill waits .35 s.
-  const s = setup(state.tickingarea, () => 0.1, content),
-    restored = setup(undefined, () => 0.1, content);
+  const s = setup(state.tickingarea, () => 0.1),
+    restored = setup(undefined, () => 0.1);
   let previous: HotspringInstance | undefined;
   const reload = async () => {
     let json = '';

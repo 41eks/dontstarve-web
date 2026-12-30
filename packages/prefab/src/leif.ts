@@ -48,7 +48,7 @@ const { tuning } = CONFIG;
 
 /** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
 export type LeifWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
+  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     isWalkable(position: Vector3): boolean;
@@ -253,11 +253,9 @@ function common_fn(
   const inst = new LeifInstance(prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
@@ -331,7 +329,7 @@ function common_fn(
   MakeHauntableIgnite(inst);
 
   // Lua 177-178
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   // Lua 182-183
@@ -343,7 +341,7 @@ function common_fn(
   // Not ported (Lua 191): drownable.
 
   // Lua 194-196
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acid.fxLevel);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   acidinfusible.SetMultipliers(CONFIG.acid.multipliers);

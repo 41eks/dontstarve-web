@@ -57,10 +57,7 @@ export interface GroundFx {
  * configured with, the game-time services, and the spawns, fx and habitats its callbacks use.
  */
 export interface ItemPrefabWorld
-  extends Pick<
-    PrefabWorldContext,
-    'topology' | 'isCave' | 'shard' | 'worldEvents' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'
-  > {
+  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'> {
   /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
   actionMap?: PrefabWorldContext['map'];
   /**
@@ -85,7 +82,6 @@ export interface ItemPrefabWorld
   /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */
   map?: import('./ocean_util').OceanMap;
   fire?: import('./treeFire').FireFxHost;
-  getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
   /** TheSim:GetLightAtPoint: the light at a ground point, which EntityScript:IsLightGreaterThan compares. */
   getLightLevel?: (point: import('three').Vector3) => number;
   physics?: import('cannon-es').World;

@@ -7,7 +7,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type TileStateQuery,
   type WorldSeason,
@@ -47,6 +46,7 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
 
 export const POND_ID = 'pond' as const;
 export const POND_MOS_ID = MOS.prefab;
@@ -68,7 +68,6 @@ function SlipperyRate(_inst: PondInstance, target: unknown): number {
 /** What the scene injects into every pond. */
 export interface PondWorld {
   tickingarea?: TileStateQuery;
-  getWatchWorldContent?: GetWatchWorldContent;
   physics?: CANNON.World;
   /** SpawnPrefab for the loot the cave pond's mining drops. */
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
@@ -368,13 +367,7 @@ function OnIsDay(inst: PondInstance, isday: boolean): void {
 /** pond.lua OnInit: watch isday and snowlevel, then run both callbacks with the current values. */
 function OnInit(inst: PondInstance): void {
   inst.task = undefined;
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    OnIsDay(inst, false);
-    OnSnowLevel(inst, 0);
-    return;
-  }
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isday = createMemo(() => cycle.get() === 'day');
   let previousDay = isday.value;
   inst.onRemove(
@@ -386,8 +379,8 @@ function OnInit(inst: PondInstance): void {
       }
     }),
   );
-  inst.season = watch(WorldContentKey.Season, stop => inst.onRemove(stop));
-  const snowlevel = watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
+  const snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   // lua-api-map: WatchWorldState("snowlevel") is a createRenderEffect, so a freeze applies in the same task.
   inst.onRemove(
     createRenderEffect(() => {

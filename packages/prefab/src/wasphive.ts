@@ -159,12 +159,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
   addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
 
-  const playerprox = addComponent(
-    inst,
-    'playerprox',
-    PlayerProx<WasphiveInstance, PrefabInstance>,
-    world.getWatchWorldContent,
-  );
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<WasphiveInstance, PrefabInstance>);
   const [near, far] = CONFIG.proximity;
   playerprox.SetDist(near * WORLD_SCALE, far * WORLD_SCALE);
   playerprox.SetOnPlayerNear(onnear);
@@ -177,7 +172,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   );
   inst.ListenForEvent('death', OnKilled);
 
-  addHivePropagator(inst, world, CONFIG.propagator);
+  addHivePropagator(inst, CONFIG.propagator);
   MakeSnowCovered(inst);
   addComponent(inst, 'inspectable', Inspectable);
   inst.OnEntitySleep = OnEntitySleep;

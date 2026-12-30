@@ -74,7 +74,6 @@ function setup() {
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    getWatchWorldContent: sources.getWatchWorldContent,
     player: playerDisplay.model,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),

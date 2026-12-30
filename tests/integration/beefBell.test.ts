@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -14,14 +15,7 @@ import { herdPrefabs } from '../../packages/prefab/src/herds';
 import { BEEF_BELL_CONFIG as CONFIG } from '../../packages/prefab/src/generated/beef_bell.schema';
 import { Pathfinder } from '../../packages/prefab/src/pathfinder';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
-import {
-  createSignal,
-  getWatchWorldContent,
-  scheduler,
-  type WorldContentContext,
-  type WorldContentEnvironment,
-  type WorldPhase,
-} from '../../packages/signals/src';
+import { createSignal, scheduler, type WorldContentEnvironment, type WorldPhase } from '../../packages/signals/src';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { collectInventoryActions, collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -95,11 +89,10 @@ async function setup() {
     cycle: createSignal<WorldPhase>('day'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world = {
     clock: createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     random: () => 0,
-    getWatchWorldContent: ((key, register) =>
-      getWatchWorldContent(key, register, sources)) as WorldContentContext['getWatchWorldContent'],
     secondsUntilNextDay: () => 480,
     spawnPrize: vi.fn(),
     pathfinder: new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false }),

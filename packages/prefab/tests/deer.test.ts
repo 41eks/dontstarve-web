@@ -56,7 +56,6 @@ async function setup(deerherding?: DeerHerding) {
     physics,
   });
   const deerWorld: DeerWorld = {
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: fx as never,
     physics,
     player: playerDisplay.model,

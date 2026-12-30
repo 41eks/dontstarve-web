@@ -10,6 +10,7 @@ import initialWorld from '../../../public/saves/initial-world.json';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { TheWorld } from '../src/TheWorld';
 
 function makeClock(random: () => number = () => 0.5) {
   const clock = new NightmareClock({
@@ -116,7 +117,7 @@ describe('world nightmare clock', () => {
 
     const cave = createWorldState({ ...base, prefab: 'cave', systems: { nightmareclock: SOURCE_SAVE } });
     const stops: (() => void)[] = [];
-    const phase = cave.getWatchWorldContent('nightmarephase', stop => {
+    const phase = TheWorld.state.watch('nightmarephase', stop => {
       stops.push(stop);
     });
     expect(phase.value).toBe('calm');

@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -29,6 +30,7 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(playerPosition = new THREE.Vector3(), isCave = true) {
+  TheWorld.Reset(isCave ? ['cave'] : []);
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -46,7 +48,6 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
   const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   const definitions = supportPillarPrefabs({
-    isCave,
     fx: { collapse: (size, _position, material) => void collapses.push([size, material]) },
     pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
     spawnGroundItem: ({ itemId, count }) => {

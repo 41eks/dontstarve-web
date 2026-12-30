@@ -11,6 +11,7 @@ import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
+import { TheWorld } from './TheWorld';
 
 export const CACTUS_ID = 'cactus' as const;
 export const OASIS_CACTUS_ID = 'oasis_cactus' as const;
@@ -106,7 +107,7 @@ function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
   const inst = new CactusInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
   inst.world = world;
   inst.BindWorld(plantWorldServices(world));
-  inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
   inst.addTag('plant');
   inst.addTag('thorny');
 

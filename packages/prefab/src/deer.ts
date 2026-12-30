@@ -65,7 +65,7 @@ declare module '../../componets/src/entityEvents' {
 
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
 export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
+  Required<Pick<PrefabWorldContext, 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     groundCreep?: PrefabWorldContext['groundCreep'];
     /** Map:IsAboveGroundAtPoint, for the brain's walks. */
@@ -396,7 +396,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   const inst = new DeerInstance(DEER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
     groundCreep: world.groundCreep,
@@ -452,7 +451,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data));
 
   // Lua 526-527
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
 
   // Lua 535-536

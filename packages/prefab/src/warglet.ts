@@ -406,7 +406,7 @@ function fncommon(
   eater.SetStrongStomach(CONFIG.eater.strongStomach); // can eat monster meat!
 
   // Lua 337-341
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
   // GetRandomWithVariance(6, 2)
   const { base, variance } = CONFIG.sleeper.testPeriod;
@@ -424,7 +424,7 @@ function fncommon(
   MakeHauntablePanic(inst);
 
   // Lua 351-352
-  WatchDay(inst, world, () => OnStopDay(inst));
+  WatchDay(inst, () => OnStopDay(inst));
   inst.OnEntitySleep = () => OnEntitySleep(inst);
 
   // Lua 354-355

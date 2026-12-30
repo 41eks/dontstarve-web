@@ -11,8 +11,6 @@ import * as THREE from 'three';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ItemWorldFixture, itemAt } from '../fixtures/itemWorldFixture';
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { reskinEntity } from '../../packages/prefab/src/reskin_tool';
 import { workTargets } from '../fixtures/workTargets';
 import { miniMapEntities } from '../../packages/map/src/minimapEntities';
@@ -33,6 +31,7 @@ import { loadSavedInventory } from '../../src/save/inventoryState';
 import { serializeSave } from '../../src/save/serialize';
 import { useTestTileMap } from '../fixtures/tileMapFixture';
 import { TheSim } from '../../packages/prefab/src/TheSim';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 vi.mock('@dontstarve-web/animation/imageAtlas', () => ({
   loadImageAtlas: async () => ({
@@ -58,7 +57,6 @@ function setup() {
   const inventory = createPickupInventory();
   const pickup = vi.spyOn(inventory, 'GiveItem');
   const player = withEntity(new THREE.Group(), 'wilson');
-  const worldEvents = new EventEmitter<WorldEvents>();
   const manager = new ItemWorldFixture(
     scene,
     new THREE.PerspectiveCamera(),
@@ -71,12 +69,10 @@ function setup() {
     undefined,
     undefined,
     undefined,
-    undefined,
-    worldEvents,
   );
   const doer = pickupDoer(player, inventory);
   const pick = (model: THREE.Object3D) => performPickupAction(itemAt(model), doer);
-  return { manager, scene, pickup, pick, player, inventory, canvas, worldEvents };
+  return { manager, scene, pickup, pick, player, inventory, canvas };
 }
 
 const definition = { itemId: 'log', count: 1, name: 'Log', icon: 'log.tex' };
@@ -214,11 +210,13 @@ describe('ground item save records', () => {
   });
 
   it('spawns ash through scene events, preserves its saved identity and position, and stops listening on disposal', async () => {
-    const first = setup(),
-      restored = setup();
+    const restored = setup();
+    // The running world is the first one's; the restored world does not hear its events.
+    TheWorld.Reset();
+    const first = setup();
     try {
       const position = new THREE.Vector3(7, 0, 9);
-      first.worldEvents.emit('spawnAsh', position);
+      TheWorld.PushEvent('spawnAsh', position);
       position.set(100, 0, 100);
       await new Promise(resolve => setTimeout(resolve, 0));
       const records = first.manager.exportRecords();
@@ -230,7 +228,7 @@ describe('ground item save records', () => {
       expect(restored.manager.exportRecords()).toEqual(records);
       const spawn = vi.spyOn(first.manager, 'spawnFromSave');
       first.manager.dispose();
-      first.worldEvents.emit('spawnAsh', position);
+      TheWorld.PushEvent('spawnAsh', position);
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(spawn).not.toHaveBeenCalled();
       expect(restored.manager.exportRecords()).toEqual(records);

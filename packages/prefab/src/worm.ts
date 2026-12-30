@@ -44,10 +44,7 @@ import { FindEntity } from '../../behaviours/src/simutil';
 export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
 
-export type WormWorld = Pick<
-  PrefabWorldContext,
-  'physics' | 'pathfinder' | 'getWatchWorldContent' | 'player' | 'restoreItem'
-> & {
+export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem'> & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -386,7 +383,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   const inst = new WormInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
     player: world.player,
@@ -454,12 +450,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   pickable.onpickedfn = (_inst, picker) => onpickedfn(inst, picker instanceof PrefabInstance ? picker : undefined);
 
   // Lua 347-350
-  const playerprox = addComponent(
-    inst,
-    'playerprox',
-    PlayerProx<WormInstance, PrefabInstance>,
-    world.getWatchWorldContent,
-  );
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<WormInstance, PrefabInstance>);
   const [near, far] = CONFIG.playerprox;
   playerprox.SetDist(dstUnitsToWorld(near), dstUnitsToWorld(far));
   playerprox.SetOnPlayerNear((_inst, player) => playernear(inst, player!));
@@ -480,7 +471,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.chanceLootTable);
 
   // Lua 362-364
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acid.fxLevel);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   acidinfusible.SetMultipliers(CONFIG.acid.multipliers);

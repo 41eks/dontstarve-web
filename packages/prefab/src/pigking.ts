@@ -3,7 +3,7 @@ import type { TheCamera } from './followcamera';
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -15,6 +15,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
 import definitions from './definitions.json' with { type: 'json' };
+import { TheWorld } from './TheWorld';
 
 export const PIGKING_ID = 'pigking' as const;
 
@@ -22,7 +23,6 @@ export const PIGKING_ID = 'pigking' as const;
 export interface PigKingWorld {
   /** TheCamera:GetDownVec when the giver is gone. */
   TheCamera: TheCamera;
-  getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab + Transform:SetPosition + launchitem for each launch factory call. */
   dropLoot(
     items: readonly { itemId: string; count: number }[],
@@ -87,12 +87,10 @@ export class PigKingInstance extends PrefabInstance {
 
     // WatchWorldState("isnight", OnIsNight) and OnIsNight(inst, TheWorld.state.isnight).
     const cleanups: (() => void)[] = [];
-    const cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => cleanups.push(stop));
-    if (cycle) {
-      const isNight = createMemo(() => cycle.get() === 'night');
-      cleanups.push(() => isNight.dispose());
-      cleanups.push(createEffect(() => OnIsNight(this, isNight.get())));
-    }
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
+    const isNight = createMemo(() => cycle.get() === 'night');
+    cleanups.push(() => isNight.dispose());
+    cleanups.push(createEffect(() => OnIsNight(this, isNight.get())));
     this.onRemove(() => {
       cleanups.splice(0).forEach(stop => stop());
       this.animstate.dispose();

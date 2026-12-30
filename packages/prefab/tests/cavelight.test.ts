@@ -1,10 +1,11 @@
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import {
   createMemo,
   createSignal,
-  WorldContentKey,
   type WorldMoonPhase,
   type WorldMoonState,
   type WorldPhase,
@@ -36,11 +37,9 @@ function setup(phase: WorldPhase, moonphase: WorldMoonPhase = 'new') {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),
   });
-  const world = {
-    getWatchWorldContent: ((key: WorldContentKey) => (key === WorldContentKey.Moon ? moon : cycle)) as never,
-  };
-  prefabs.register(cavelightPrefabs(world));
-  prefabs.register(cavelightmoonPrefabs(world));
+  bindWorldContent({ ...createTestWorldSources(), cycle, moon });
+  prefabs.register(cavelightPrefabs());
+  prefabs.register(cavelightmoonPrefabs());
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(6, 0, 9));
   registry.registerPrefabs(PREFAB_DEFINITIONS.cavelights);
   registry.registerPrefabs(PREFAB_DEFINITIONS.cavelightmoons);

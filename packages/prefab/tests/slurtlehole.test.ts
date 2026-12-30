@@ -1,5 +1,5 @@
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, EventEmitter } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -14,7 +14,6 @@ import {
   type SlurtleholeInstance,
   type SlurtleholeWorld,
 } from '../src/slurtlehole';
-import type { WorldEvents } from '../src/worldContext';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -24,6 +23,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
+import { TheWorld } from '../src/TheWorld';
 
 useTestTileMap();
 
@@ -39,8 +39,7 @@ function setup(random: () => number = () => 0.5) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const worldEvents = new EventEmitter<WorldEvents>();
-  const world: SlurtleholeWorld = { worldEvents, random };
+  const world: SlurtleholeWorld = { random };
   const definitions = slurtleholePrefabs(world);
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3());
@@ -55,7 +54,7 @@ function setup(random: () => number = () => 0.5) {
     prefabs.dispose();
     displays.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, hole, requested, dispose, worldEvents };
+  return { scene, awake, prefabs, registry, definitions, hole, requested, dispose };
 }
 
 const importedRecord = (
@@ -222,7 +221,7 @@ it('keeps c_spawn slurtle holes through c_save and a reload, and rejects c_give'
 });
 
 it('runs the wake, quake, hit, ignite and death callbacks in Lua order', async () => {
-  const { prefabs, worldEvents, dispose } = setup();
+  const { prefabs, dispose } = setup();
   try {
     const inst = prefabs.spawn(SLURTLEHOLE_ID, new THREE.Vector3());
     if (!(inst instanceof PrefabInstance)) {
@@ -238,7 +237,7 @@ it('runs the wake, quake, hit, ignite and death callbacks in Lua order', async (
 
     const startSpawning = vi.spyOn(hole.components.childspawner, 'StartSpawning');
     const stopSpawning = vi.spyOn(hole.components.childspawner, 'StopSpawning');
-    worldEvents.emit('endquake', undefined);
+    TheWorld.PushEvent('endquake', undefined);
     expect(startSpawning).toHaveBeenCalledOnce();
     scheduler.advance(15);
     expect(stopSpawning).toHaveBeenCalledOnce();

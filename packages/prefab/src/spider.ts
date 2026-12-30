@@ -76,6 +76,7 @@ import {
 } from './standardcomponents';
 import { TheSim } from './TheSim';
 import { FindEntity, GetClosestInstWithTag } from '../../behaviours/src/simutil';
+import { TheWorld } from './TheWorld';
 
 /**
  * prefabs/spider.lua: create_common, create_spider, create_warrior, create_dropper, create_healer, create_hider,
@@ -940,15 +941,13 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 663-665
     const follower = addComponent(inst, 'follower', Follower<PrefabInstance>);
     follower.OnChangedLeader = (_, new_leader, prev_leader) => OnChangedLeader(inst, new_leader, prev_leader);
-    // Lua 669-673
-    const watch = world.getWatchWorldContent;
-    if (watch) {
-      const sleeper = addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-      sleeper.watchlight = CONFIG.sleeper.watchlight;
-      sleeper.SetResistance(CONFIG.sleeper.resistance);
-      sleeper.SetSleepTest(() => ShouldSleep(inst));
-      sleeper.SetWakeTest(() => ShouldWake(inst));
-    }
+
+    const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+    sleeper.watchlight = CONFIG.sleeper.watchlight;
+    sleeper.SetResistance(CONFIG.sleeper.resistance);
+    sleeper.SetSleepTest(() => ShouldSleep(inst));
+    sleeper.SetWakeTest(() => ShouldWake(inst));
+
     // Lua 676
     addComponent(inst, 'knownlocations', KnownLocations);
     // Lua 680-684
@@ -977,7 +976,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     addComponent(inst, 'sanityaura', SanityAura).aurafn = (_, observer) =>
       CalcSanityAura(inst, observer as PrefabInstance);
     // Lua 716-718
-    const acid = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+    const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
     acid.SetFXLevel(CONFIG.acidinfusible.fxLevel);
     acid.SetMultipliers(CONFIG.acidinfusible.multipliers);
     // Lua 722-723
@@ -996,18 +995,18 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.ListenForEvent('onwakeup', () => OnWakeUp(inst));
     inst.ListenForEvent('onpickup', () => OnPickup(inst));
     // Lua 742-743
-    if (watch) {
-      const cleanups: (() => void)[] = [];
-      const cycle = watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
-      const iscaveday = createMemo(() => cycle.get() === 'day');
-      inst.iscaveday = iscaveday;
-      inst.onRemove(() => {
-        iscaveday.dispose();
-        cleanups.forEach(stop => stop());
-      });
-      WatchIsCaveDay(inst, iscaveday);
-      OnIsCaveDay(inst, iscaveday.value);
-    }
+
+    const cleanups: (() => void)[] = [];
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
+    const iscaveday = createMemo(() => cycle.get() === 'day');
+    inst.iscaveday = iscaveday;
+    inst.onRemove(() => {
+      iscaveday.dispose();
+      cleanups.forEach(stop => stop());
+    });
+    WatchIsCaveDay(inst, iscaveday);
+    OnIsCaveDay(inst, iscaveday.value);
+
     // Lua 744-751
     inst.SoundPath = SoundPath;
     // Not ported (Lua 745): inst.SaveCorpseData, read only by TryEntityToCorpse's spidercorpse.

@@ -66,7 +66,6 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
  * construction; retained prefab services and behavior callbacks use PrefabWorldContext without it.
  */
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
-  worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
   /** TheWorld.components.farming_manager. */
   farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
@@ -137,10 +136,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   hounded?: import('../../componets/src/hounded').Hounded;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
-  /** TheWorld:HasTag("cave"). */
-  readonly isCave?: boolean;
-  /** TheWorld.state.isnight. */
-  isNight?: import('@dontstarve-web/signals').ReadonlySignal<boolean>;
   /** SpawnPrefab for an inventory item: a configured inst that nothing owns yet. */
   spawnItem?: (
     state: import('@dontstarve-web/inventory').InventoryStack,
@@ -171,7 +166,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
   if (!services) {
     services = Object.freeze({
       fire: world.fire,
-      getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: world.tickingarea,
       physics: world.physics,
       spawnGroundItem: (...args: Parameters<PlantPrefabWorld['spawnGroundItem']>) => world.spawnGroundItem(...args),
@@ -186,7 +180,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
 
 export interface PlantPrefabWorld {
   readonly fire: import('./treeFire').FireFxHost;
-  readonly getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
   /** TheCamera heading in degrees, for two- and four-facing art. */
   readonly cameraHeading?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** Rain belongs to the injected world. */

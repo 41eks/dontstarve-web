@@ -50,16 +50,8 @@ it('uses private player position updates for source hysteresis and releases each
   });
   const a = sprite(),
     b = sprite();
-  const first = new FliesController(
-    new PrefabInstance('flies', a as never),
-    new THREE.Vector3(),
-    world.getWatchWorldContent,
-  );
-  const second = new FliesController(
-    new PrefabInstance('flies', b as never),
-    new THREE.Vector3(-20, 0, 0),
-    world.getWatchWorldContent,
-  );
+  const first = new FliesController(new PrefabInstance('flies', a as never), new THREE.Vector3());
+  const second = new FliesController(new PrefabInstance('flies', b as never), new THREE.Vector3(-20, 0, 0));
   scheduler.advance(0);
   expect(handles).toHaveLength(2);
   scheduler.advance(0.2);
@@ -162,7 +154,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     '/anim',
     player,
     undefined,
-    { getWatchWorldContent: world.getWatchWorldContent },
+    {},
   );
   const item = { itemId: 'poop', count: 3, name: '便便', icon: 'poop.tex' };
   let restoredManager: ItemWorldFixture | undefined;
@@ -226,7 +218,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
       '/anim',
       player,
       undefined,
-      { getWatchWorldContent: world.getWatchWorldContent },
+      {},
     );
     const restored = await restoredManager.spawnFromSave(
       dropped.id,

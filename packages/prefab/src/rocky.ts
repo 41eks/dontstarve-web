@@ -1,14 +1,7 @@
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
-import {
-  GetTime,
-  WorldContentKey,
-  createRenderEffect,
-  untrack,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { GetTime, WorldContentKey, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RockyBrain } from '../../brains/src/rockybrain';
@@ -54,6 +47,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const ROCKY_ID = CONFIG.prefab;
 const { tuning, colours } = CONFIG;
@@ -66,7 +60,6 @@ const BOULDER_RADIUS = 1.2;
 export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
     spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
-    getWatchWorldContent: GetWatchWorldContent;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -529,7 +522,6 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   const inst = new RockyInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     player: world.player,
     spawnPrefab: world.spawnPrefab,
@@ -564,8 +556,8 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   SetColour(inst);
 
   // Lua 227-230
-  inst.isacidraining = world.getWatchWorldContent(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  inst.isacidraining = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acidFxLevel);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   acidinfusible.SetOnInfuseFn(() => OnInfuse(inst));
@@ -623,7 +615,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   scaler.OnApplyScale = applyscale;
 
   // Lua 279-282
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeperResistance);
   sleeper.SetWakeTest(() => ShouldWake(inst));
   sleeper.SetSleepTest(() => ShouldSleep(inst));

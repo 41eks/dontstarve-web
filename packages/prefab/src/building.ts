@@ -1,6 +1,5 @@
 import type { EntityPersistData } from './saveRecord';
 import { removeComponent } from './components';
-import { getBoundWatchWorldContent } from '@dontstarve-web/signals';
 import type { BuildingPlacerSpec } from './buildingPlacer';
 import {
   buildingContainerId,
@@ -131,7 +130,7 @@ export function MakeBuildingContainer(
     releaseBuildingContainer(inst);
   });
   const container = createBuildingContainer(prefab, inst);
-  container.SetAutoClose(world.getWatchWorldContent ?? getBoundWatchWorldContent(), 3 * (TILE_SIZE / 4));
+  container.SetAutoClose(3 * (TILE_SIZE / 4));
   const onload = inst.OnLoad;
   inst.OnLoad = (loaded, data) => {
     registerBuildingContainer(loaded);

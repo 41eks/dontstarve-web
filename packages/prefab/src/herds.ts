@@ -12,8 +12,9 @@ import type { RockyInstance } from './rocky';
 import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { createRenderEffect, untrack, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const BEEFALOHERD_ID = 'beefaloherd' as const;
 export const LIGHTNINGGOATHERD_ID = 'lightninggoatherd' as const;
@@ -39,8 +40,6 @@ const DOMESTICPLANTHERD_RANGE = 40;
 export interface HerdWorld {
   /** math.random. */
   random?: () => number;
-  /** TheWorld.state.season, and SpawnPrefab for the herd that breeds. */
-  getWatchWorldContent: GetWatchWorldContent;
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
@@ -155,11 +154,11 @@ function rockyherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance {
   periodicspawner.SetOnlySpawnOffscreen(true);
 
   // rockyherd.lua 30-33, 60-61: SeasonalSpawningChanges, now and as the season changes.
-  const growthMod = SpringGrowthMod(inst, world.getWatchWorldContent);
+  const growthMod = SpringGrowthMod(inst);
   const SeasonalSpawningChanges = () =>
     periodicspawner.SetRandomTimes(growthMod(ROCKY_TUNING.ROCKY_SPAWN_DELAY), ROCKY_TUNING.ROCKY_SPAWN_VAR);
   SeasonalSpawningChanges();
-  const season = world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop));
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
   let last = season.value.season;
   inst.onRemove(
     createRenderEffect(() => {

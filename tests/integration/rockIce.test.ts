@@ -23,8 +23,7 @@ import {
 } from '../../packages/prefab/src/sharkboi_ice_hazard';
 import type { EntityPersistData, EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import * as sound from '../../packages/prefab/src/sound';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
-import { EventEmitter, scheduler } from '../../packages/signals/src';
+import { scheduler } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -41,6 +40,7 @@ import { createPickupInventory } from '../fixtures/pickupFixture';
 import '../fixtures/resetAnimationAssets';
 import { createTestArea } from '../fixtures/tileMapFixture';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 type Ice = RockIceInstance | RockIceTemperatureInstance | SharkboiIceHazardInstance;
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -89,9 +89,7 @@ async function setup({ ocean = false } = {}) {
     area.query,
     undefined,
     undefined,
-    content.getWatchWorldContent,
   );
-  const worldEvents = new EventEmitter<WorldEvents>();
   const temperature = { value: 20 };
   const services = {
     spawnGroundItem: createGroundItems(inventory).spawnGroundItem,
@@ -102,7 +100,7 @@ async function setup({ ocean = false } = {}) {
     rockIceTemperatureRegistration.create({ ...services, getLocalTemperature: () => temperature.value }),
   );
   const fx = { spawn: vi.fn() };
-  world.prefabs.register(sharkboiIceHazardRegistration.create({ ...services, worldEvents, fx, isOcean: () => ocean }));
+  world.prefabs.register(sharkboiIceHazardRegistration.create({ ...services, fx, isOcean: () => ocean }));
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.rockIces);
@@ -124,7 +122,6 @@ async function setup({ ocean = false } = {}) {
     registry,
     inventory,
     temperature,
-    worldEvents,
     fx,
     spawn: (prefab: string) => world.prefabs.spawn(prefab, position) as Ice,
     ices: (prefab: string) => [...world.prefabs.instances(prefab)] as Ice[],
@@ -372,7 +369,7 @@ it.each(replays)('%s does what the original does in %s', async (prefab, _name, r
     } else if (step.event) {
       const [name, data] = step.event;
       if (step.world) {
-        s.worldEvents.emit(name as 'ms_cleanupticksharkboiarena', undefined);
+        TheWorld.PushEvent(name as 'ms_cleanupticksharkboiarena', undefined);
       } else {
         inst.PushEvent(name, data);
       }

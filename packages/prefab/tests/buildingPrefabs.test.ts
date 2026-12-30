@@ -257,7 +257,6 @@ it('draws the moved animated buildings through their archive or controller art, 
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: content.getWatchWorldContent,
     getLocalTemperature: () => 35,
   } as unknown as WorldContext;
   const buildings = managedBuildings(world);

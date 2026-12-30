@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createTestArea, useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createSignal, type GetWatchWorldContent, type SeasonState, scheduler } from '../../signals/src';
+import { createSignal, type SeasonState, scheduler } from '../../signals/src';
 import { DECIDUOUS_CLIP_FRAMES, type DeciduousInstance, deciduousPrefabs } from '../src/deciduoustrees';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
 import type { LootDropper } from '../../componets/src/lootdropper';
@@ -37,11 +37,10 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-async function setup(seasonName: SeasonState['season'] = 'summer', getWatchWorldContent?: GetWatchWorldContent) {
+async function setup(seasonName: SeasonState['season'] = 'summer') {
   const season = createSignal<SeasonState>({ season: seasonName, progress: 0.5 });
   const world = treeWorld(area.query, world => deciduousPrefabs(world, () => 0.5), {
     season,
-    getWatchWorldContent,
     secondsUntilNextDay: (now: number) => 480 - (now % 480),
   });
   return { ...world, season };
@@ -50,7 +49,7 @@ const leavesOf = (model: THREE.Object3D) => (prefabInstance(model) as unknown as
 
 it('cycles three source size banks, swaps seasonal leaves without sharing tint, and completes winter leaf removal through the scheduler while unloaded', async () => {
   const world = bindTestWorld();
-  const s = await setup('summer', world.getWatchWorldContent),
+  const s = await setup('summer'),
     sharedDisposed = vi.fn();
   try {
     const tree = s.prefabs.spawn('deciduoustree_short', new THREE.Vector3(2, 0, 0));

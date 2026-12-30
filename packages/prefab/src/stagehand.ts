@@ -37,10 +37,11 @@ import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx'> & {
   getLightLevel(position: Vector3): number;
   spawnLoot: LootSpawn;
 };
@@ -177,7 +178,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.sprite.hideLayer(CONFIG.snow.layer);
 
   inst.scrapbook_speechstatus = CONFIG.scrapbookSpeechStatus;
-  addComponent(inst, 'propagator', Propagator, CONFIG.propagator, world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, CONFIG.propagator);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.
@@ -210,8 +211,8 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.ChangePhysics = ChangePhysics;
   inst.getLightLevel = world.getLightLevel;
   inst.collapseAt = position => world.fx?.collapse?.('small', position, 'pot');
-  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
-  inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, cleanup);
+  inst.moon = TheWorld.state.watch(WorldContentKey.Moon, cleanup);
 
   inst.SetStateGraph(entity => StagehandStateGraph(entity));
   inst.SetBrain(entity => new StagehandBrain(entity));

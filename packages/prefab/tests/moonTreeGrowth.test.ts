@@ -50,8 +50,8 @@ afterEach(() => {
 });
 
 async function setup() {
-  const { snowLevel, unbind, getWatchWorldContent, season } = bindTestWorld();
-  const world = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), { getWatchWorldContent }, {});
+  const { snowLevel, bind, unbind, season } = bindTestWorld();
+  const world = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), {}, {});
   await area.visit(new THREE.Vector3());
   const saplings = () =>
     world.prefabs
@@ -62,6 +62,7 @@ async function setup() {
     ...world,
     saplings,
     snowLevel,
+    bind,
     setSpring: () => season.set({ season: 'spring', progress: 0 }),
     dispose: () => {
       world.dispose();
@@ -156,6 +157,7 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     loadSavedInventory(restoredInventory, saved, SAVE_CATALOG.recipes);
     expect(restored.saplings()).toEqual(s.saplings());
     expect(restoredInventory.exportState()).toEqual(inventory.exportState());
+    s.bind();
     scheduler.advance(225);
     expect(s.saplings()).toEqual([]);
     const tree = prefabInstance(

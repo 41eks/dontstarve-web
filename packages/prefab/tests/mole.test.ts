@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { Update } from '../src/update';
 import { LoadPostPass, PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { addComponent } from '../src/components';
@@ -8,14 +9,7 @@ import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixt
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import {
-  createMemo,
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-  type GetWatchWorldContent,
-} from '../../signals/src';
+import { createMemo, createSignal, type WorldPhase, type WorldContentEnvironment } from '../../signals/src';
 import { ItemEntity } from '../../inventory/src/entity';
 import type { InventoryStack } from '../../inventory/src/types';
 import { dstUnitsToWorld } from '../../animation/src/units';
@@ -96,18 +90,13 @@ async function fixture(daytime = false) {
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
-  const requests = vi.fn();
-  const watch: GetWatchWorldContent = (key, register) => {
-    requests(key);
-    return getWatchWorldContent(key, register, sources);
-  };
+  bindWorldContent(sources);
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const fx = vi.fn();
   const habitat = createMoleHabitat({
-    getWatchWorldContent: watch,
     cameraHeading: heading,
     isWalkable: () => true,
     spawnPrefab: (prefab, position) => molehill(prefabs.spawn(prefab, position)),
@@ -161,7 +150,6 @@ async function fixture(daytime = false) {
   return {
     cycle,
     awake,
-    watch: requests,
     prefabs,
     habitat,
     hills,
@@ -430,14 +418,13 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   f.dispose();
 });
 
-it('passes the world watcher to sleeper and keeps both cycle consumers independent through removal', async () => {
+it('keeps the cycle consumers of the mole and its sleeper independent through removal', async () => {
   const f = await fixture(),
     mole = f.mole();
   mole.StopBrain();
   SetAbovePhysics(mole);
   mole.sg.goToState('idle');
   const sleeper = mole.components.sleeper!;
-  expect(f.watch).toHaveBeenCalledTimes(2);
   try {
     f.cycle.set('day');
     await settle();
@@ -481,10 +468,9 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
     cycle: createSignal<WorldPhase>('dusk'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
-  const watch: GetWatchWorldContent = (key, register) => getWatchWorldContent(key, register, sources);
+  bindWorldContent(sources);
   const habitat = (store: typeof inventory) =>
     createMoleHabitat({
-      getWatchWorldContent: watch,
       cameraHeading: createSignal(0),
       isWalkable: () => true,
       spawnPrefab: () => {

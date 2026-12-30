@@ -61,7 +61,6 @@ async function setup(
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: content.getWatchWorldContent,
     tickingarea,
     dropLoot: (items: { itemId: string; count: number }[]) => loot.push(items),
     ...services,

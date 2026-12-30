@@ -79,7 +79,6 @@ async function setup() {
     area.query,
     undefined,
     map,
-    worldContent.getWatchWorldContent,
     { cameraHeading: createSignal(0), isWalkable: () => true },
     () => light.level,
   );
@@ -250,7 +249,6 @@ it('is taken back by its saved hive after load, and the hive releases killer bee
     // The scene's beehive inputs: childspawner.lua DoSpawnChild spawns the bee prefab through the shared manager.
     context.world.prefabs.register(
       beehivePrefabs({
-        getWatchWorldContent: context.worldContent.getWatchWorldContent,
         spawnChild: (prefab, at) => context.world.prefabs.spawn(prefab, at),
         isWalkable: () => true,
       }),

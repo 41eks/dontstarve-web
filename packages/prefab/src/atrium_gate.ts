@@ -20,9 +20,9 @@ import { Trader } from '../../componets/src/trader';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Hauntable } from '../../componets/src/hauntable';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { WorldEventEmitter } from './worldContext';
 import type { Pathfinder } from './pathfinder';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export {
   ATRIUM_GATE_TIMER_NAMES,
@@ -64,7 +64,6 @@ export interface AtriumGateRecord {
 
 export interface AtriumGateWorld {
   pathfinder?: Pathfinder;
-  worldEvents?: Pick<WorldEventEmitter, 'emit'>;
   /** SpawnPrefab for the gate's non-networked children, whose displays load their art. */
   spawnPrefab(prefab: AtriumGateChildId, position: ReadonlyVector3): PrefabInstance;
   /** SpawnPrefab of what a picker takes. */
@@ -249,7 +248,7 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
     pickable.caninteractwith = true;
     inst.sprite.playOnce('idle_active');
     SetMiniMapIcon(inst);
-    inst.world.worldEvents?.emit('atriumpowered', true);
+    TheWorld.PushEvent('atriumpowered', true);
     const delayed = worldsettingstimer.ActiveTimerExists('destabilizedelay');
     // OnTrackStalker, whose stalker is not ported: its saved tracking stands for it; then OnQueueDestabilize(inst, true).
     if (entitytracker.HasReference('stalker') || delayed) {

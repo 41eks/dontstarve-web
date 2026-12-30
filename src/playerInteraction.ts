@@ -30,9 +30,8 @@ export function bindPlayerComponents(
     moon,
     farming_manager,
     worldFx,
-    getWatchWorldContent,
     prefabs,
-  }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx' | 'getWatchWorldContent' | 'prefabs'>,
+  }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx' | 'prefabs'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
@@ -40,7 +39,6 @@ export function bindPlayerComponents(
     weather,
     moon,
     farming_manager,
-    getWatchWorldContent,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     spawnFx(prefab, reader) {
       const { x, z } = reader.getPosition();
@@ -174,7 +172,6 @@ export function bindPlayerInteraction(
   const deployMap = createDeployMap({
     turf: turfMap,
     ents: prefabs,
-    worldEvents: view.worldEvents,
     farm: farmMap,
     getCameraHeading: () => view.cameraHeading.value,
     spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),

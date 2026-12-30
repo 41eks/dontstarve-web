@@ -1,7 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
@@ -14,8 +14,6 @@ import type { WorldFx } from './world_fx';
 export const ATRIUM_STATUE_ID = 'atrium_statue' as const;
 
 export interface AtriumStatueWorld {
-  /** Standalone contexts without world content have no nightmare phase. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
   readonly fx?: Pick<WorldFx, 'spawn'>;
 }
 
@@ -94,7 +92,7 @@ function fn(world: AtriumStatueWorld): AtriumStatueInstance {
   addComponent(inst, 'inspectable', Inspectable);
   inst.OnEntitySleep = OnEntitySleep;
   inst._suffix = '';
-  inst._nightmarephase = watchNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
+  inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
   return inst;

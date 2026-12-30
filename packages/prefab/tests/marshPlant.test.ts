@@ -1,3 +1,5 @@
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -40,6 +42,7 @@ function setup() {
     fire = FireFxHost.create('/dst/data/anim');
   const snow = createSignal(0),
     spawnGroundItem = vi.fn();
+  bindWorldContent({ ...createTestWorldSources(), snowLevel: snow });
   const plantDisplays = new PrefabDisplayGroup(scene),
     pondDisplays = new PrefabDisplayGroup(scene);
   const plants = prefabManager(
@@ -50,7 +53,6 @@ function setup() {
   );
   const spawned: MarshPlantInstance[] = [];
   const world = {
-    getWatchWorldContent: (() => snow) as never,
     spawnPrefab: (_: string, position: THREE.Vector3) => {
       const plant = plants.spawn(MARSH_PLANT_ID, position);
       spawned.push(plant);

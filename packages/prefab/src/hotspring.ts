@@ -1,6 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
-import type { GetWatchWorldContent, ReadonlySignal, WorldContentSignal, WorldMoonState } from '@dontstarve-web/signals';
+import type { ReadonlySignal, WorldContentSignal, WorldMoonState } from '@dontstarve-web/signals';
 import { BathBombable } from '../../componets/src/bathbombable';
 import { BathingPool } from '../../componets/src/bathingpool';
 import { Heater } from '../../componets/src/heater';
@@ -39,6 +39,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakePondPhysics, WORLD_SCALE } from './standardcomponents';
 import type { WorldFx } from './world_fx';
+import { TheWorld } from './TheWorld';
 
 export const HOTSPRING_ID = CONFIG.prefab;
 /** tuning.lua HOTSPRING_WORK. */
@@ -64,7 +65,6 @@ export interface HotspringWorld {
   /** SpawnPrefab for fx.lua's crater_steam_fx1..4 and slow_steam_fx1..5. */
   fx: Pick<WorldFx, 'spawn'>;
   spawnGroundItem: SpawnGroundItem;
-  getWatchWorldContent?: GetWatchWorldContent;
   random?: () => number;
 }
 
@@ -349,12 +349,8 @@ const OnLoad: OnLoadFn = (inst, data) => {
 
 /** WatchWorldState("isfullmoon", OnFullMoonChanged): isnight and moonphase == "full". The glass is saved, so it runs asleep. */
 function watchFullMoon(inst: HotspringInstance): void {
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    return;
-  }
-  const moon = watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isfullmoon = createMemo(() => moon.get().phase === 'full' && cycle.get() === 'night');
   inst.moon = moon;
   inst.isfullmoon = isfullmoon;

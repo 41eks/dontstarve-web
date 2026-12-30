@@ -1,11 +1,22 @@
+import { EventEmitter, getWatchWorldContent, peekWorldContent } from '@dontstarve-web/signals';
 import type { TurfMap } from './turfMap';
+import type { WorldEvents } from './worldContext';
 
 /**
- * The Lua's global TheWorld, of which only `Map` is ported here. There is one, as there is one `scheduler`: whoever
- * builds a world binds its map, and prefabs, components, brains and stategraphs read it where the Lua does.
+ * The Lua's global TheWorld, of which `Map`, `state`, the tags and the events are ported here. There is one, as there
+ * is one `scheduler`: whoever builds a world binds it, and prefabs, components, brains and stategraphs read it where
+ * the Lua does.
  */
 class World {
   private map?: TurfMap;
+  private events = new EventEmitter<WorldEvents>();
+  private readonly tags = new Set<string>();
+
+  /**
+   * TheWorld.state, over the sources the world bound with bindWorldContent: `watch` is WatchWorldState, as a signal of
+   * the caller's own, and `peek` reads the current value.
+   */
+  readonly state = { watch: getWatchWorldContent, peek: peekWorldContent } as const;
 
   /** TheWorld.Map. Reading it before a world binds one is an error, not an empty world. */
   get Map(): TurfMap {
@@ -23,6 +34,30 @@ class World {
         this.map = undefined;
       }
     };
+  }
+
+  /** world.lua MakeWorld: a new world inst, with the `tags` its prefab gives it and no listeners yet. */
+  Reset(tags: readonly string[] = []): void {
+    this.events = new EventEmitter();
+    this.tags.clear();
+    for (const tag of tags) {
+      this.tags.add(tag);
+    }
+  }
+
+  /** TheWorld:HasTag, such as "cave". */
+  HasTag(tag: string): boolean {
+    return this.tags.has(tag);
+  }
+
+  /** TheWorld:PushEvent. */
+  PushEvent<Name extends keyof WorldEvents>(event: Name, data: WorldEvents[Name]): void {
+    this.events.emit(event, data);
+  }
+
+  /** inst:ListenForEvent(event, fn, TheWorld); the returned function is RemoveEventCallback, which the listener owns. */
+  ListenForEvent<Name extends keyof WorldEvents>(event: Name, fn: (data: WorldEvents[Name]) => void): () => void {
+    return this.events.on(event, fn);
   }
 }
 

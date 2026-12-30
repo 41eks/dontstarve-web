@@ -34,7 +34,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   const plants: PrefabInstance[] = [];
   const definitions = pondPrefabs({
-    getWatchWorldContent: worldState.getWatchWorldContent,
     // marsh_plant is another prefab family; the pond test only checks the child offsets and parenting.
     spawnPrefab: (prefab: string, position: THREE.Vector3) => {
       const plant = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));

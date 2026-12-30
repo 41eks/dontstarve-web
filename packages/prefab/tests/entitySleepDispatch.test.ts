@@ -155,7 +155,6 @@ it.each([
       area.query,
       define,
       {
-        getWatchWorldContent: content.getWatchWorldContent,
         season: createSignal({ season: 'summer' as const, progress: 0.5 }),
         secondsUntilNextDay: (now: number) => 480 - (now % 480),
       },

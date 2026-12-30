@@ -1,4 +1,4 @@
-import { createSignal, GetTime, readonlySignal, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createSignal, GetTime, readonlySignal } from '@dontstarve-web/signals';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { SpringGrowthMod } from '../../prefab/src/simutil';
 
@@ -73,12 +73,12 @@ export class Growable {
   /** simutil.lua SpringGrowthMod, reading the world's season when a growth time is set. */
   private readonly SpringGrowthMod: (amount: number) => number;
 
-  constructor(inst: PrefabInstance, getWatchWorldContent?: GetWatchWorldContent) {
+  constructor(inst: PrefabInstance) {
     // Lua 11: self.inst = inst
     this.inst = inst;
     // Lua 13: self.stages = nil — the prefab assigns `stages`.
     // Lua 14: self.stage = 1, and Lua 15: self.pausereasons = {} — the field initialisers.
-    this.SpringGrowthMod = SpringGrowthMod(inst, getWatchWorldContent);
+    this.SpringGrowthMod = SpringGrowthMod(inst);
   }
 
   /** self.stage. */

@@ -85,7 +85,7 @@ describe('Lua container component', () => {
   it('checks actual openers on position changes and releases subscriptions when the last opener leaves', async () => {
     const world = bindTestWorld();
     const container = createContainer();
-    container.SetAutoClose(world.getWatchWorldContent, 9);
+    container.SetAutoClose(9);
     const first = { position: new Vector3(), removal: createSignal(false) };
     const second = { position: new Vector3(1, 0, 0), removal: createSignal(false) };
     const closed = (container.onclosefn = vi.fn());

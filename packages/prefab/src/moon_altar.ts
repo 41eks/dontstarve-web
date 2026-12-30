@@ -25,10 +25,10 @@ import {
 } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, MakeSnowCovered, WORLD_SCALE } from './standardcomponents';
-import type { WorldEventEmitter } from './worldContext';
 import type { SoundEmitter } from './soundEmitter';
 import { MoonAltarPiece } from './moon_altar_pieces';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export { MOON_ALTAR_CONFIG } from './generated/moon_altar.schema';
 
@@ -52,7 +52,6 @@ export interface MoonAltarSaveState {
 }
 
 export interface MoonAltarWorld {
-  readonly worldEvents?: WorldEventEmitter;
   readonly linkWorld?: MoonAltarLinkWorld;
   readonly worldmeteorshower?: {
     moonrockshell_chance_additionalodds: {
@@ -502,9 +501,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   inst.OnEntityWake = OnEntityWake;
   inst.OnLoadPostPass = OnLoadPostPass;
   inst.ListenForEvent('on_fissure_socket', OnFissureSocket);
-  if (world.worldEvents) {
-    inst.onRemove(world.worldEvents.on('calling_moon_relics', data => data.caller.RegisterDevice(inst)));
-  }
+  inst.onRemove(TheWorld.ListenForEvent('calling_moon_relics', data => data.caller.RegisterDevice(inst)));
   moon_altar_master_postinit(inst);
   return inst;
 }

@@ -78,7 +78,6 @@ async function setup() {
   const loot: string[] = [];
   const isPassableAtPoint = () => true;
   registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    getWatchWorldContent: content.getWatchWorldContent,
     // The test player draws through archive sprite commands; the creatures only read its tags, position and components.
     getPlayers: () => [player as unknown as PrefabInstance],
     isPassableAtPoint,
@@ -88,7 +87,6 @@ async function setup() {
     },
   });
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
-    getWatchWorldContent: content.getWatchWorldContent,
     isPassableAtPoint,
     spawnChild: (prefab, point) => prefabs.spawnAs(NightmareCreatureInstance, prefab, point),
     resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),

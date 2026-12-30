@@ -100,11 +100,9 @@ async function setup() {
     GetTile: () => WORLD_TILES.IMPASSABLE,
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
-    getWatchWorldContent: world.getWatchWorldContent,
     fx: fx as never,
     physics,
     player: playerDisplay.model,
-    worldEvents: { on: () => () => {} } as never,
     isWalkable: point => !ocean(point),
     hounded: { SummonSpawn } as never,
     spawnLoot,

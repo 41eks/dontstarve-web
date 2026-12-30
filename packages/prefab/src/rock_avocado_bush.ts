@@ -258,7 +258,7 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     world.rain,
   );
 
-  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  const growable = addComponent(inst, 'growable', Growable);
   growable.stages = growth_stages(inst);
   growable.loopstages = true;
   growable.springgrowth = true;

@@ -63,6 +63,7 @@ import { PLAYERVISION_CCTABLES } from '../packages/componets/src/playervision';
 import { loadAnimationArchive } from '@dontstarve-web/animation/animationAssets';
 import { createEffect, createRenderEffect, untrack, watchSignal } from '@dontstarve-web/signals';
 import { loadSavedInventory } from './save/inventoryState';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 // Independent startup loads begin together; each is awaited where it is first needed.
 const animRoot = `${import.meta.env.BASE_URL}dst/data/anim`;
@@ -397,7 +398,7 @@ let lastSavedSnapshotId = initialSave.snapshot.id;
 let pendingSave = Promise.resolve();
 let lobby: OpenLobbyScreen | undefined;
 // mainfunctions.lua: a client without a player pushes LobbyScreen(Profile, OnUserPickedCharacter, false).
-const playerSpawner = new PlayerSpawner(sceneResources.worldEvents, () => {
+const playerSpawner = new PlayerSpawner(() => {
   if (lobby) {
     return;
   }
@@ -501,7 +502,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     findNextEntity,
     worldState.nightmareclock,
     { ConsoleWorldEntityUnderMouse, print },
-    mode => sceneResources.worldEvents.emit('ms_setlightningmode', mode),
+    mode => TheWorld.PushEvent('ms_setlightningmode', mode),
   )
     .then(result => {
       if (result.ok) {
@@ -612,12 +613,7 @@ export const gameReady = gameUi.minimap
     if (isReroll && hasPlayerInventory(playerInstance)) {
       SpawnNewPlayerSkins(rerollSpawnRequest ?? {});
       playerInstance.OnNewSpawn?.(playerInstance);
-      playerSpawner.SpawnAtLocation(
-        sceneResources.worldEvents,
-        playerInstance,
-        ...initialSave.players.local.transform.position,
-        false,
-      );
+      playerSpawner.SpawnAtLocation(TheWorld, playerInstance, ...initialSave.players.local.transform.position, false);
     }
     OnPlayerJoined(playerInstance);
     if (isReroll) {

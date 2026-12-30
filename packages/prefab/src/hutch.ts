@@ -59,6 +59,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import { PlayFootstep as PlayFootstepOf } from './worldtiledefs';
+import { TheWorld } from './TheWorld';
 
 export const HUTCH_ID = CONFIG.prefab;
 export const HUTCH_SKINS = Object.keys(CONFIG.skins);
@@ -135,12 +136,11 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
     this.hutchWorld = hutchWorld;
     this.sprites = sprites;
     this.BindWorld({
-      getWatchWorldContent: hutchWorld.getWatchWorldContent,
       groundCreep: hutchWorld.groundCreep,
     });
     this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
-    this.moon = hutchWorld.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
+    this.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => this.onRemove(stop));
   }
 
   // conventions-allow instance-method: GetTime(), read by the shared Chester brain.
@@ -155,16 +155,16 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
 }
 
 function ShouldWakeUp(inst: HutchInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.hutchWorld;
-  const awake = isCave
+  const { isInLight } = inst.hutchWorld;
+  const awake = TheWorld.HasTag('cave')
     ? StandardWakeChecks(inst) || (phase !== 'night' && isInLight?.(inst.getPosition()) === true)
     : DefaultWakeTest(inst, phase);
   return awake || !inst.components.follower.IsNearLeader(CONFIG.followerDistance.WAKE_TO_FOLLOW_DISTANCE * WORLD_SCALE);
 }
 
 function ShouldSleep(inst: HutchInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.hutchWorld;
-  const asleep = isCave
+  const { isInLight } = inst.hutchWorld;
+  const asleep = TheWorld.HasTag('cave')
     ? StandardSleepChecks(inst) && phase === 'night' && !isInLight?.(inst.getPosition())
     : DefaultSleepTest(inst, phase);
   return (
@@ -590,18 +590,18 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   );
   container.type = 'chest';
   container.SetNumSlots(9);
-  container.SetAutoClose(world.getWatchWorldContent, WORLD_SCALE * 3);
+  container.SetAutoClose(WORLD_SCALE * 3);
   container.onopenfn = OnOpen;
   container.onclosefn = OnClose;
   container.dropItem = (item, _slot, position) => void world.inventory.DropItem(item, true, undefined, position);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
   const { base, variance } = CONFIG.sleepTestPeriod;
   sleeper.testperiod = base + (inst.random() * 2 - 1) * variance;
   sleeper.SetSleepTest((host, phase) => host instanceof HutchInstance && ShouldSleep(host, phase));
   sleeper.SetWakeTest((host, phase) => host instanceof HutchInstance && ShouldWakeUp(host, phase));
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetMultipliers(CONFIG.tuning.ACID_INFUSION_MULT.STRONGER);
   acidinfusible.SetFXLevel(1);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));

@@ -7,7 +7,6 @@ import {
   GetTime,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type SeasonState,
 } from '@dontstarve-web/signals';
@@ -56,7 +55,6 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { WorldEventEmitter } from './worldContext';
 import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
@@ -118,9 +116,7 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  getWatchWorldContent: GetWatchWorldContent;
   farming_manager?: FarmingManager;
-  worldEvents: WorldEventEmitter;
   fx?: WorldFx;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
@@ -753,7 +749,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
       MakeRotten(inst, false);
       MakePickable(inst, true, undefined);
       inst.components.farmplanttendable.SetTendable((stage_data as FarmPlantGrowthStage).tendable);
-      inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: true });
+      TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: true });
       inst.UpdateResearchStage(stage);
       PlayStageAnim(inst, inst.is_oversized ? 'oversized' : 'full', undefined);
     },
@@ -768,7 +764,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
     pregrowfn: () => {
       MakeStressCheckpoint(inst, undefined);
       inst.components.farmplantstress.Reset();
-      inst.world.worldEvents.emit('ms_oncroprotted', inst);
+      TheWorld.PushEvent('ms_oncroprotted', inst);
     },
     fn: (_inst, stage, stage_data) => {
       MakeRotten(inst, true);
@@ -887,7 +883,7 @@ const plantresearchfn: Lua.plantresearchfn = inst => [inst.GetPlantRegistryKey()
 // Lua 680-684. Only components/lordfruitflytrigger.lua calls it, which no prefab of the source adds.
 const PushFruitFlySpawnerEvent: Lua.PushFruitFlySpawnerEvent = inst => {
   if (inst.hasTag('fruitflyspawner')) {
-    inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: false });
+    TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: false });
   }
 };
 
@@ -1009,19 +1005,17 @@ const MakePlant =
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
       farming_manager: world.farming_manager,
-      worldEvents: world.worldEvents,
       fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
     });
-    const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
     inst.onRemove(() => isnight.dispose());
     inst.state = {
       isnight,
-      season: world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop)),
+      season: TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop)),
     };
     inst.AddSoundEmitter();
 
@@ -1093,7 +1087,7 @@ const MakePlant =
     addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(SetupLoot);
 
     // Lua 876-885
-    const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(inst, 'growable', Growable);
     growable.growoffscreen = true;
     growable.stages = (plant_def.isRandomseed ? GROWTH_STAGES_RANDOMSEED : GROWTH_STAGES)(inst);
     growable.SetStage(1);

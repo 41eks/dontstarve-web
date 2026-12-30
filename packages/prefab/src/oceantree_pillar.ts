@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -54,7 +53,6 @@ export interface OceanTreePillarSaveState {
 }
 
 export interface OceanTreePillarWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** LootDropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
   /** SpawnPrefab for the ripples and roots children. */
@@ -126,7 +124,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
     'twigs',
   ]);
   inst.players = new Set();
-  const playerprox = addComponent(inst, 'playerprox', PlayerProx<OceanTreePillarInstance>, world.getWatchWorldContent);
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<OceanTreePillarInstance>);
   playerprox.SetDist(dstUnitsToWorld(MIN), dstUnitsToWorld(MAX));
 
   const workable = addComponent(inst, 'workable', Workable);
@@ -140,7 +138,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(LARGE_BURNABLE_DEFAULT_TIME);
-  addComponent(inst, 'propagator', Propagator, 'medium', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'medium');
   burnable.SetFXLevel(6);
 
   inst._ripples = world.spawnPrefab(OCEANTREE_PILLAR_RIPPLES_ID, position);

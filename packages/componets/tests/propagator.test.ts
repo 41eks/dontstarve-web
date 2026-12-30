@@ -3,7 +3,6 @@ import { GetTileInfo, GROUND_TILE_DEFINITIONS } from '../../prefab/src/groundTil
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { getBoundWatchWorldContent } from '../../signals/src';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { scheduler } from '../src/gameTimeScheduler';
 import { Propagator } from '../src/propagator';
@@ -28,7 +27,7 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
     [near, nearHeat],
     [far, farHeat],
   ] as const) {
-    target.components.propagator = new Propagator(target, 'small', getBoundWatchWorldContent());
+    target.components.propagator = new Propagator(target, 'small');
     vi.spyOn(target.components.propagator, 'AddHeat').mockImplementation(receive);
   }
   const ents = testEnts();
@@ -37,7 +36,7 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
   }
   const query = vi.spyOn(TheSim, 'FindEntities');
   const radius = () => query.mock.lastCall![3];
-  const propagator = new Propagator(source, 'default', getBoundWatchWorldContent());
+  const propagator = new Propagator(source, 'default');
   source.components.propagator = propagator;
   propagator.heatoutput = 15;
   vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -75,34 +74,17 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
   unbind();
 });
 
-it('binds a persistent inventory propagator to world season and releases the previous dependency on rebinding', () => {
+it("follows the world's season for its range until its item is destroyed", () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  const { season } = bindTestWorld();
   const entity = testItem({ itemId: 'log', count: 1 });
   configureBurnableItemEntity(entity);
-  const controller = entity.getComponent<BurnableItemController>('burnable_item')!;
-  const propagator = controller.propagator!;
-  const worldA = bindTestWorld(),
-    first = worldA.season;
-  first.set({ season: 'spring', progress: 0 });
-  // The worlds DefaultBurntFn spawns ash into.
-  const firstArt = { spawnGroundItem: vi.fn() },
-    nextArt = { spawnGroundItem: vi.fn() };
+  const propagator = entity.getComponent<BurnableItemController>('burnable_item')!.propagator!;
   expect(propagator.propagationRange.value).toBe(4);
-  controller.bind(firstArt);
-  expect(propagator.propagationRange.value).toBeCloseTo(4 * 0.67);
-  const worldB = bindTestWorld(),
-    next = worldB.season;
-  next.set({ season: 'winter', progress: 0 });
-  controller.bind(nextArt);
-  expect(propagator.propagationRange.value).toBe(4);
-  const readFirst = vi.spyOn(first, 'get');
-  first.set({ season: 'autumn', progress: 0 });
-  expect(readFirst).not.toHaveBeenCalled();
-  expect(propagator.propagationRange.value).toBe(4);
-  next.set({ season: 'spring', progress: 0 });
+  season.set({ season: 'spring', progress: 0 });
   expect(propagator.propagationRange.value).toBeCloseTo(4 * 0.67);
   entity.destroy();
-  next.set({ season: 'summer', progress: 0 });
+  season.set({ season: 'summer', progress: 0 });
   expect(propagator.propagationRange.value).toBeCloseTo(4 * 0.67);
 });
 
@@ -166,7 +148,7 @@ it('damages health with heat inside its damage range, including its own burning 
   for (const inst of all) {
     ents.track(inst as never);
   }
-  const propagator = new Propagator(source, 'small', getBoundWatchWorldContent(), { propagaterange: 3, heatoutput: 4 });
+  const propagator = new Propagator(source, 'small', { propagaterange: 3, heatoutput: 4 });
   source.components.propagator!.dispose();
   source.components.propagator = propagator;
   expect([propagator.damages, propagator.damagerange]).toEqual([true, 2]);

@@ -1,14 +1,7 @@
 import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
-import {
-  createMemo,
-  GetTime,
-  watchSignal,
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, GetTime, watchSignal, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
 import { twoFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import { Occupier, type OccupiableInst } from '../../componets/src/occupiable';
@@ -41,6 +34,7 @@ import type { SoundEventPath } from './sound';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { instLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const BIRD_IDS = ['crow', 'robin', 'robin_winter', 'canary'] as const;
 export type BirdId = (typeof BIRD_IDS)[number];
@@ -234,14 +228,14 @@ function TryDropLeavings(inst: BirdInstance): void {
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity over TheSim and the day phase. Lunar hail is not ported. */
-function CreateBrainWorld(inst: BirdInstance, watch: GetWatchWorldContent | undefined): BirdInstance['world'] {
-  const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
+function CreateBrainWorld(inst: BirdInstance): BirdInstance['world'] {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   return {
     get isDay() {
-      return cycle ? cycle.value === 'day' : true;
+      return cycle.value === 'day';
     },
     get isNight() {
-      return cycle?.value === 'night';
+      return cycle.value === 'night';
     },
     isLunarHailing: false,
     isAboveGroundAtPoint: (x, y, z) => inst.birdWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
@@ -253,9 +247,8 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const watch = world.getWatchWorldContent;
   inst.birdWorld = world.birdWorld;
-  inst.world = CreateBrainWorld(inst, watch);
+  inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
   // Lua 254, 285
   inst.AddDynamicShadow().SetSize(1, 0.75);
@@ -291,10 +284,10 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   const eater = addComponent(inst, 'eater', Eater);
   // SetDiet(caneat, preferseating): the project's eater keeps one list, and the bird's two are the same.
   eater.SetDiet(CONFIG.diet[0]);
-  if (watch) {
-    const sleeper = addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-    sleeper.sleeptestfn = () => ShouldSleep(inst);
-  }
+
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+  sleeper.sleeptestfn = () => ShouldSleep(inst);
+
   const item = inst.components.inventoryitem;
   item.nobounce = CONFIG.inventoryitem.nobounce;
   item.canbepickedup = CONFIG.inventoryitem.canbepickedup;
