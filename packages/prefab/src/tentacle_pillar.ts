@@ -136,7 +136,7 @@ function fn(position: ReadonlyVector3): ReturnType<Constructor> {
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<TentaclePillarInstance>);
   playerprox.SetDist(CONFIG.playerprox.near * WORLD_SCALE, CONFIG.playerprox.far * WORLD_SCALE);
   // playerprox:SetOnPlayerFar(OnFar) is not ported: it retracts the unported tentacle_pillar_arm children.
-  // playerprox:SetPlayerAliveMode(AliveOnly) has no ported AliveModes enum.
+  playerprox.SetPlayerAliveMode('AliveOnly');
 
   addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetChanceLootTable(CONFIG.loot.table);
 
