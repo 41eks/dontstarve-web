@@ -9,7 +9,7 @@ import { Health } from '../../componets/src/health';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
-import { testPlayer, type TestPlayer } from '../../../tests/fixtures/testPlayer';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -147,7 +147,7 @@ function setup() {
     return SpawnPrefab(prefab, position, skin);
   });
 
-  function watch<Inst extends PrefabInstance | TestPlayer>(inst: Inst, entity: string): Inst {
+  function watch(inst: PrefabInstance, entity: string): void {
     ids.set(inst, entity);
     for (const name of EVENTS) {
       inst.ListenForEvent(name, (_inst: unknown, data: unknown) => {
@@ -157,12 +157,11 @@ function setup() {
     const { workable } = inst.components;
     if (workable) {
       const WorkedBy = workable.WorkedBy.bind(workable);
-      vi.spyOn(workable, 'WorkedBy').mockImplementation((worker, amount) => {
+      vi.spyOn(workable, 'WorkedBy').mockImplementation((worker, amount, tool) => {
         effects.push([tick, entity, 'WorkedBy', amount]);
-        return WorkedBy(worker, amount);
+        return WorkedBy(worker, amount, tool);
       });
     }
-    return inst;
   }
   const at = (x: number, z = 0) => new THREE.Vector3(dstUnitsToWorld(x), 0, dstUnitsToWorld(z));
   return {
@@ -195,12 +194,15 @@ function setup() {
       });
       return inst;
     },
-    bag: (x: number, z = 0) => watch(prefabs.spawn('punchingbag', at(x, z)), 'bag'),
+    bag(x: number, z = 0): void {
+      watch(prefabs.spawn('punchingbag', at(x, z)), 'bag');
+    },
     player(entity: string, x: number, z = 0) {
       const inst = testPlayer({ inventory: createInventoryStore([]), position: at(x, z) });
       addComponent(inst, 'health', Health, 150);
       addComponent(inst, 'combat', Combat);
-      return watch(inst, entity);
+      watch(inst as unknown as PrefabInstance, entity);
+      return inst;
     },
     advance(ticks: number) {
       for (let i = 0; i < ticks; i++) {
