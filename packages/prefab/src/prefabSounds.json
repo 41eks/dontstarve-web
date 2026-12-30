@@ -5405,6 +5405,15 @@
   "portablefirepit_item_placer": [
    "dontstarve/common/fireAddFuel"
   ],
+  "portablespicer": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item_placer": [
+   "dontstarve/common/cookingpot"
+  ],
   "portabletent": [
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre"
@@ -7648,6 +7657,15 @@
   ],
   "yellowamuletlight": [
    "dontstarve/wilson/hit_armour"
+  ],
+  "yotb_sewingmachine": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "yotc_seedpacket": [
    "dontstarve/common/together/packaged"
