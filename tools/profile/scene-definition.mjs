@@ -36,7 +36,9 @@ const modules = [
  * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it
  * records besides the hits; `quiet`, the events it leaves out besides the usual; `positions`, to keep where each entity
  * stands after a step; `clock`, for a world whose days pass, from its `phase` and a new moon on; `engineCalls`, the
- * setters to record by engine component; `ocean`, for open ocean instead of grass, on which a boat is a platform.
+ * setters to record by engine component; `ocean`, for open ocean instead of grass, on which a boat is a platform;
+ * `cave`, for a cave with its quaker; `gravity`, the pull per second squared on what has a mass, which hangs in the air
+ * without it.
  */
 export const defineScene = (
   name,
@@ -53,6 +55,8 @@ export const defineScene = (
     clock,
     engineCalls,
     ocean,
+    cave,
+    gravity,
   },
 ) => ({
   name,
@@ -67,6 +71,8 @@ export const defineScene = (
   clock,
   engineCalls,
   ocean,
+  cave,
+  gravity,
   entities,
   steps,
 });

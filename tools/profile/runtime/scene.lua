@@ -235,7 +235,7 @@ return function(scene, read_source, clips)
     end
 
     local function physics(owner)
-        local radius, vx, vy, vz, mask, active = 0, 0, 0, 0, 0, true
+        local radius, mass, vx, vy, vz, mask, active = 0, 0, 0, 0, 0, 0, true
         local motor, override = { 0, 0, 0 }, nil
         -- The motor's velocity in the world: it turns with the entity. An override, as of a knockback, replaces it.
         local function motor_velocity()
@@ -245,7 +245,17 @@ return function(scene, read_source, clips)
             return forward * cos + side * sin, up, side * cos - forward * sin
         end
         -- Nothing collides: a scene stands on open ground.
+        local function fall()
+            local transform = owner().Transform
+            local x, y, z = transform:GetWorldPosition()
+            if mass == 0 or not active or owner().parent ~= nil or y <= 0 and vy <= 0 then return end
+            vy = vy - scene.gravity / 30
+            y = math.max(0, y + vy / 30)
+            transform:SetPosition(x + vx / 30, y, z + vz / 30)
+            if y == 0 then vx, vy, vz = 0, 0, 0 end -- It lies where it lands: no bounce, no roll.
+        end
         local function move()
+            if scene.gravity then fall() end
             local now = override or motor
             if not active or now[1] == 0 and now[2] == 0 and now[3] == 0 then return end
             local transform = owner().Transform
@@ -261,7 +271,8 @@ return function(scene, read_source, clips)
             SetSphere = function(_, value) radius = value end,
             SetCylinder = function(_, value) radius = value end,
             GetRadius = function() return radius end,
-            GetMass = function() return 0 end,
+            SetMass = function(_, value) mass = value end,
+            GetMass = function() return scene.gravity and mass or 0 end,
             SetVel = function(_, x, y, z) vx, vy, vz = x, y, z end,
             GetVelocity = function()
                 local mx, my, mz = motor_velocity()
@@ -427,6 +438,7 @@ return function(scene, read_source, clips)
             return result
         end,
         FindEntities = find_entities,
+        CountEntities = function(...) return #find_entities(...) end,
         -- RegisterFindTags keeps the three tag lists of a query that runs often; FindEntities_Registered takes them as one.
         RegisterFindTags = function(_, must, cannot, one_of) return { must = must, cannot = cannot, one_of = one_of } end,
         FindEntities_Registered = function(self, x, y, z, radius, tags)
@@ -489,7 +501,7 @@ return function(scene, read_source, clips)
     for _, file in ipairs(scene.prefabFiles) do register(file) end
     env.TheWorld = env.CreateEntity("TheWorld")
     env.TheWorld.entity:AddTransform()
-    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25 }
+    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
     env.TheWorld.net = { components = {} }
     if scene.clock then
         -- The original worldstate and clock, as prefabs/world.lua and world_network.lua add them: { phase }, from a new moon on.
@@ -542,7 +554,16 @@ return function(scene, read_source, clips)
         map.GetTile = map.GetTileAtPoint
         env.TheWorld:AddComponent("walkableplatformmanager")
     end
+    if scene.cave then map.GetNodeIdAtPoint, map.CanPointHaveQuaker = function() return 1 end, function() return true end end
     env.TheWorld.Map = engine_object(function() end, "Map", map)
+
+    if scene.cave then
+        -- One room without tags, and the quaker of prefabs/cave_network.lua.
+        env.TheWorld:AddTag("cave")
+        env.TheWorld.topology = { nodes = { { tags = {} } } }
+        env.TheWorld.net = env.CreateEntity("cave_network")
+        env.TheWorld.net:AddComponent("quaker")
+    end
 
     -- The shard's count of players, which sanity asks for ghosts.
     env.TheWorld.shard = { components = { shard_players = {
@@ -623,6 +644,10 @@ return function(scene, read_source, clips)
         for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
         -- walkableplatformmanager looks for the platform of every player of the world.
         if inst.components.walkableplatformplayer then table.insert(env.AllPlayers, inst) end
+        if scene.cave and config.player then
+            inst.ShakeCamera = function() end
+            env.TheWorld:PushEvent("ms_playerjoined", inst)
+        end
         if config.planarDamage then inst:AddComponent("planardamage"):SetBaseDamage(config.planarDamage) end
         if config.damageBonus then
             local bonus = inst:AddComponent("damagetypebonus")
@@ -733,6 +758,15 @@ return function(scene, read_source, clips)
     -- A hole in a boat, as a cookie cutter drills it: { boat, "small_leak" or "med_leak", x, z }.
     function handlers.leak(args)
         entities[args[1]]:PushEvent("spawnnewboatleak", { pt = env.Vector3(args[3], 0, args[4]), leak_size = args[2], playsoundfx = true })
+    end
+    -- One thing falls on a place, as in the cave-in of caveins.lua: { prefab, x, z, density }. A density of 0 keeps it.
+    function handlers.caveIn(args)
+        env.TheWorld:PushEvent("ms_miniquake", { pos = env.Vector3(args[2], 0, args[3]), rad = 0, num = 1, duration = 1,
+            debrisfn = function() return args[1], args[4] end })
+    end
+    -- A whole quake now, around every player: { seconds, debris per second }.
+    function handlers.quake(args)
+        env.TheWorld:PushEvent("ms_forcequake", { quaketime = args[1], debrispersecond = args[2], mammals = 0 })
     end
     -- What ACTIONS.CASTAOE does with the spell picked on the wheel: { book, caster, spell, x, z }.
     function handlers.cast(args)

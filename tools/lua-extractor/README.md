@@ -1434,6 +1434,12 @@ share. A scene declares:
 - `ocean`: open ocean instead of the field, without a shore. The original `components/map.lua` tells which platform a
   point is on, and `walkableplatformmanager` who stands on it; the steps `health: [id, health]` and
   `leak: [boat, size, x, z]` damage a boat. A player on it needs the component `walkableplatformplayer`.
+- `cave`: a world with the tag `cave`, one room without tags, and the original `quaker`; the step
+  `caveIn: [prefab, x, z, density]` lets one thing fall on a place (`ms_miniquake`; a density of 0 keeps it, none leaves
+  it to chance) and `quake: [seconds, debris per second]` starts a whole quake around the players (`ms_forcequake`).
+- `gravity`: the pull on what has a mass, in units per second squared. What falls stops where it lands, without a
+  bounce or a roll. The engine's own value is in no source: the cave scenes take 40, by which a fall from 35 lasts the less
+  than 1.5 s that `quaker.lua` counts as the first bounce. Compare what is hit, not the tick of the landing.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
@@ -1443,12 +1449,12 @@ condition, target and state of every declared entity after each step. A spawned 
 
 The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
 by GUID, tasks and other instances in the order they were made), so that a recording repeats; keys it cannot order stop
-it. Nothing collides and nothing falls: what is flung up, as the loot of a building is, never lands. A hit given by a step runs before its tick's update, not
+it. Nothing collides, and without `gravity` nothing falls: what is flung up, as the loot of a building is, never lands. A hit given by a step runs before its tick's update, not
 within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
 
 A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
 `*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. These profiles
-have none; in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
+have none (`cavein_boulder` was ported without a profile); in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
 
 | Profile | Scene | Records |
 | --- | --- | --- |
@@ -1473,6 +1479,10 @@ have none; in their scenes a plain player with the tags and components asked for
 | | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
 | | `moon-day` | read by day: Wickerbottom's line and the filled moon dial, but `isfullmoon` and the werepig only once night falls |
+
+| `cavein_boulder` | `quake-rocks` | a rock falling on a pigman, 20 damage, and one on a pot, unharmed; a third breaks the rock it lands on, then itself |
+| | `quake-boulder` | the boulder within 2: 30 damage to a pigman, a pot destroyed with its contents dropped, meat launched; it stays, and a pot 5 away is whole |
+| | `quake-pillar` | a whole quake: `idle_quake` of the support pillar as the first debris is due, and no debris within 40 of it |
 
 `cookpot` has a port and scenarios of its own; its scenes add what several buildings do to each other:
 
