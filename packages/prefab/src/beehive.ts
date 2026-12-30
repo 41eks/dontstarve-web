@@ -211,7 +211,6 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     spawnGroundItem: world.spawnGroundItem,
   });

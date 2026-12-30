@@ -288,7 +288,7 @@ function MakeWallType(
     for (let i = 0; i < num_loots; i++) {
       inst.components.lootdropper.SpawnLootPrefab(data.loot);
     }
-    inst.worldServices?.fx?.collapse?.('small', inst.position, data.collapseMaterial);
+    SpawnPrefab('collapse_small', inst.position)?.SetMaterial(data.collapseMaterial);
     inst.remove();
   };
 

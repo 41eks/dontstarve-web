@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -53,6 +54,7 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
     inventory = createInventoryStore(),
     spawnGroundItem = vi.fn(),
     collapse = vi.fn();
+  mockWorldFx({ collapse });
   const world = {
     scene,
     player: new THREE.Object3D(),
@@ -64,7 +66,6 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
     renderer: { domElement: new EventTarget() },
     fire,
     spawnGroundItem,
-    fx: { collapse },
     weather: { preciptype: createSignal(rain ? 'rain' : 'none'), precipitationRate: createSignal(rain ?? 0) },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;

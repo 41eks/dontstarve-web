@@ -13,6 +13,7 @@ import { TILE_SIZE } from './tile';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const LIGHTNING_ROD_ID = 'lightning_rod' as const;
 export type LightningRodId = typeof LIGHTNING_ROD_ID;
@@ -111,7 +112,7 @@ class LightningRod {
       return;
     }
     PlaySound(ZAP_SOUND, this.inst.position);
-    this.inst.worldServices?.fx?.spawn('lightning_rod_fx', this.inst.position);
+    SpawnPrefab('lightning_rod_fx', this.inst.position);
     this.zaptask?.Cancel();
     this.zaptask = this.inst.DoTaskInTime(10 + Math.floor(Math.random() * 31), () => this.dozap());
   }
@@ -223,7 +224,7 @@ function onhit(inst: PrefabInstance): void {
 
 function onhammered(inst: PrefabInstance): void {
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'metal');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('metal');
   inst.remove();
 }
 

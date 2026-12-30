@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -61,6 +62,7 @@ function setup() {
   const collapse = vi.fn(),
     dropLoot = vi.fn(),
     fire = FireFxHost.create();
+  mockWorldFx({ collapse });
   const world = {
     physics,
     scene,
@@ -71,7 +73,6 @@ function setup() {
     cameraHeading: createSignal(45),
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    fx: { collapse },
     fire,
     dropLoot,
   } as unknown as WorldContext;

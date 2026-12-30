@@ -15,6 +15,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const TREASURE_CHEST_ID = 'treasurechest' as const;
 export type TreasureChestId = typeof TREASURE_CHEST_ID;
@@ -58,7 +59,7 @@ function onhammered(inst: PrefabInstance): void {
   }
   inst.components.lootdropper!.DropLoot();
   inst.components.container?.DropEverything(inst.position);
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 

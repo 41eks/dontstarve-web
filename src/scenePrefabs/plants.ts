@@ -479,12 +479,11 @@ export function prepareFarmMap(
 /** farm_plow, farm_soil, farm_soil_debris and the sown seeds, with TheWorld.Map's soil functions they share. */
 export function registerFarm(
   target: ScenePrefabTarget,
-  { inventory, worldFx, groundItems }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems'>,
+  { inventory, groundItems }: ScenePrefabInputs<'inventory' | 'groundItems'>,
   farmMap: FarmMap,
 ) {
   registerPrefabFamily(target, farmRegistration, {
     map: farmMap,
-    fx: worldFx,
     spawnSaveRecord: (position, item) => {
       inventory.entities.restore(item).setPosition(position.x, 0, position.z);
     },
@@ -496,17 +495,11 @@ export function registerFarm(
 /** farm_plants.lua: the sown seeds, the crops and the weeds an unknown seed may turn out to be. */
 export function registerFarmPlants(
   target: ScenePrefabTarget,
-  {
-    worldFx,
-    farming_manager,
-    prefabFire,
-    groundItems,
-  }: ScenePrefabInputs<'worldFx' | 'farming_manager' | 'prefabFire' | 'groundItems'>,
+  { farming_manager, prefabFire, groundItems }: ScenePrefabInputs<'farming_manager' | 'prefabFire' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlantRegistration, {
     farming_manager,
-    fx: worldFx,
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
@@ -520,18 +513,16 @@ export function registerWeeds(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldFx,
     prefabFire,
     groundItems,
     turfMap,
     farming_manager,
-  }: ScenePrefabInputs<'worldState' | 'worldFx' | 'prefabFire' | 'groundItems' | 'turfMap' | 'farming_manager'>,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'turfMap' | 'farming_manager'>,
   farmMap: FarmMap,
 ) {
   const world: WeedWorld = {
     map: farmMap,
     farming_manager,
-    fx: worldFx,
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -605,12 +596,11 @@ export function registerPlantNormal(
 
 export function registerFarmPlots(
   target: ScenePrefabTarget,
-  { inventory, prefabFire, worldFx }: ScenePrefabInputs<'inventory' | 'prefabFire' | 'worldFx'>,
+  { inventory, prefabFire }: ScenePrefabInputs<'inventory' | 'prefabFire'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlotRegistration, {
     fire: prefabFire,
-    fx: worldFx,
     restorePrefab: (id, record) => prefabs.restore(id, record),
     ...farmItems(inventory),
   });

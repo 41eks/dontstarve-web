@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -54,7 +54,8 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const players: PrefabInstance[] = [];
-  const fx = { spawn: vi.fn(), attach: vi.fn() };
+  const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -68,7 +69,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       riftspawner: { IsShadowPortalActive: () => rift.open },
-      fx: fx as never,
       ...services,
     }),
   );
@@ -210,7 +210,7 @@ it('takes less from a strike while a shadow rift is open, and shows both sides o
     expect(health.currenthealth).toBeCloseTo(CONFIG.health - 100 - (Math.sqrt(464) - 8) * 4, 5);
     expect(context.fx.spawn).toHaveBeenCalledExactlyOnceWith('planar_resist_fx', expect.any(Vector3));
     (attacker.components.combat as Combat).GetAttacked(inst as never, CONFIG.combat.damage);
-    expect(context.fx.attach).toHaveBeenCalledExactlyOnceWith('planar_hit_fx', { parent: attacker });
+    expect(spawnedFx('planar_hit_fx')?.entityParent).toBe(attacker);
   } finally {
     context.dispose();
   }

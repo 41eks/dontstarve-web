@@ -43,7 +43,7 @@ function setup(player = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(ruinsStatuePrefabs({}));
+  prefabs.register(ruinsStatuePrefabs());
   const registry = new EntityRegistry([], prefabs, () => player.clone()),
     inventory = createInventoryStore([]);
   for (const definition of Object.values(DEFINITIONS)) {

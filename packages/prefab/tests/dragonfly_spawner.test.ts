@@ -64,7 +64,6 @@ function setup(initialAwake: boolean) {
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player: playerDisplay.model,
       isWalkable: () => true,
       isSurroundedByWater: () => false,

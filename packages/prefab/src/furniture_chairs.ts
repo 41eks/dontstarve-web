@@ -34,6 +34,7 @@ import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from '
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const WOOD_CHAIR_ID = 'wood_chair' as const;
 export const WOOD_CHAIR_BACK_ID = WOOD_CHAIR_CONFIG.back.prefab;
@@ -121,7 +122,7 @@ const OnHit: OnHitFn = inst => {
 
 const OnHammered: OnHammeredFn = inst => {
   // SpawnPrefab("collapse_small") at the chair, SetMaterial(inst._burnable and "wood" or "stone").
-  inst.worldServices?.fx?.collapse?.('small', inst.position, inst._burnable ? 'wood' : 'stone');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(inst._burnable ? 'wood' : 'stone');
   inst.components.lootdropper.DropLoot();
   inst.remove();
 };

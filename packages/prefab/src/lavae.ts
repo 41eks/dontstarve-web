@@ -42,7 +42,6 @@ export const LAVAE_ID = CONFIG.prefab;
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
 export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -190,7 +189,6 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   const inst = new LavaeInstance(LAVAE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });

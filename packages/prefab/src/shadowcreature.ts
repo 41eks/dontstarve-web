@@ -24,11 +24,11 @@ import { CRAWLINGHORROR_CONFIG as CONFIG } from './generated/crawlinghorror.sche
 import type * as Lua from './generated/terrorbeak.schema';
 import { TERRORBEAK_CONFIG } from './generated/terrorbeak.schema';
 import { definePrefabIds } from './prefabRegistration';
-import type { WorldFx } from './world_fx';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SHADOWCREATURE_IDS = ['crawlinghorror', 'terrorbeak'] as const;
 export type ShadowCreatureId = (typeof SHADOWCREATURE_IDS)[number];
@@ -68,8 +68,6 @@ export interface ShadowCreatureWorld {
   readonly has_ocean?: boolean;
   /** TheWorld.Map:IsVisualGroundAtPoint: land and what stands on it, not the ocean. */
   isVisualGroundAtPoint(position: Vector3): boolean;
-  /** SpawnPrefab of the shadow_teleport_out and shadow_teleport_in fx. */
-  readonly fx: Pick<WorldFx, 'spawn'>;
   /**
    * SpawnPrefab("oceanhorror"), which takes a terrorbeak's place at sea. prefabs/oceanshadowcreature.lua is not ported,
    * so the scene has none, and a terrorbeak without one stays on land.
@@ -152,7 +150,7 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
 
   // conventions-allow instance-method: SpawnPrefab(fx) at a point, for the teleport_to_sea state.
   SpawnFx(prefab: 'shadow_teleport_out', point: Vector3): void {
-    this.shadowWorld.fx.spawn(prefab, point);
+    SpawnPrefab(prefab, point);
   }
 }
 
@@ -370,7 +368,7 @@ const ExchangeWithOceanTerror: Lua.ExchangeWithOceanTerror = luaFunction(
           shadow.components.combat.SetTarget(target);
           // Not ported (Lua 219): shadowcreaturespawner.lua, which counts the player's shadows, is not ported.
           //   TheWorld:PushEvent("ms_exchangeshadowcreature", {ent = inst, exchangedent = shadow})
-          inst.shadowWorld.fx.spawn('shadow_teleport_in', point);
+          SpawnPrefab('shadow_teleport_in', point);
         }
       }
     }

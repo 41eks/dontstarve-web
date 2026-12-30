@@ -1,3 +1,4 @@
+import { mockFxSpawner } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -95,15 +96,16 @@ async function setup() {
    * AnimState:SetScale.
    */
   const fxSpawns: [string, Vector3, readonly number[] | undefined, number, readonly number[] | undefined][] = [];
-  const fx = {
-    spawn: (
-      prefab: string,
-      at: Vector3,
-      scale?: readonly number[],
-      _rotation?: number,
-      animScale?: readonly number[],
-    ) => void fxSpawns.push([prefab, at.clone(), scale, scheduler.now, animScale]),
-  };
+  mockFxSpawner((prefab, at) => {
+    const spawned: (typeof fxSpawns)[number] = [prefab, at.clone(), undefined, scheduler.now, undefined];
+    fxSpawns.push(spawned);
+    const inst = new PrefabInstance(prefab, new SpriteState({ name: '', none: true }));
+    vi.spyOn(inst, 'setScale').mockImplementation(((...scale: number[]) => void (spawned[2] = scale)) as never);
+    vi.spyOn(inst.AnimState, 'SetScale').mockImplementation(
+      ((...scale: number[]) => void (spawned[4] = scale)) as never,
+    );
+    return inst;
+  });
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -115,7 +117,7 @@ async function setup() {
     { tickingarea: area.query },
     undefined,
     undefined,
-    fx,
+    undefined,
     undefined,
     undefined,
     undefined,
@@ -127,7 +129,7 @@ async function setup() {
     () => light.level,
   );
   // spider_web_spit.lua's spits, which the spitter's weapon spawns through the world's SpawnPrefab.
-  world.prefabs.register(spiderWebSpitPrefabs({ fx }));
+  world.prefabs.register(spiderWebSpitPrefabs());
   // moonspider_spike.lua's spikes, which the moon spider's DoSpikeAttack spawns: each with the game time it was made
   // and its AnimState:OverrideSymbol calls.
   const spikes: [MoonspiderSpikeInstance, number, string[][]][] = [];

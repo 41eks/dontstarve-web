@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { addComponent } from '../src/components';
 import { createEmptyEntity, prefabInstance } from '../src/prefabInstance';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
@@ -118,7 +119,8 @@ it('reads book_rain: toggles precipitation through moisture, spawns its fx and c
   const spawnFx = vi.fn();
   const book = testItem({ itemId: 'book_rain', count: 1 });
   book.configure(BOOK_ITEM_SPECS.book_rain);
-  const world: BookWorld = { ...bookWorld(scene, weather), spawnFx };
+  mockWorldFx({ spawn: spawnFx });
+  const world = bookWorld(scene, weather);
   const { reader, doDelta } = readerFor(new THREE.Vector3(), world);
   expect(book.def?.fx).toBe('fx_book_rain');
 

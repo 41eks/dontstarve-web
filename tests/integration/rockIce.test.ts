@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -99,7 +100,8 @@ async function setup({ ocean = false } = {}) {
     rockIceTemperatureRegistration.create({ ...services, getLocalTemperature: () => temperature.value }),
   );
   const fx = { spawn: vi.fn() };
-  world.prefabs.register(sharkboiIceHazardRegistration.create({ ...services, fx, isOcean: () => ocean }));
+  mockWorldFx(fx);
+  world.prefabs.register(sharkboiIceHazardRegistration.create({ ...services, isOcean: () => ocean }));
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.rockIces);

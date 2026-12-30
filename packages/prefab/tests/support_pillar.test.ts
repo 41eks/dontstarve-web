@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -47,8 +48,8 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
     loot: string[] = [];
   const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
+  mockWorldFx({ collapse: (size, _position, material) => void collapses.push([size, material]) });
   const definitions = supportPillarPrefabs({
-    fx: { collapse: (size, _position, material) => void collapses.push([size, material]) },
     pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
     spawnGroundItem: ({ itemId, count }) => {
       loot.push(`${itemId}x${count}`);

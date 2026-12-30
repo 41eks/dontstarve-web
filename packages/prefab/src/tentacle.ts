@@ -16,7 +16,7 @@ import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeLargeFreezableCharacter, type FreezableWorld } from './standardcomponents';
+import { MakeLargeFreezableCharacter } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
 import { TheSim } from './TheSim';
 
@@ -31,7 +31,7 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.shared);
 const RETARGET_MUST_TAGS = ['_combat', '_health'];
 const RETARGET_CANT_TAGS = ['prey'];
 
-export interface TentacleWorld extends FreezableWorld {
+export interface TentacleWorld {
   /** SpawnPrefab of the loot items; absent draws no loot, as tentacle_pillar's port. */
   spawnGroundItem?: SpawnGroundItem;
 }
@@ -146,7 +146,6 @@ function fn(world: TentacleWorld): TentacleInstance {
     TENTACLE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindWorld({ fx: world.fx });
   inst.AddSoundEmitter();
   // Physics:SetCylinder(0.25, 2) is the prefab's `physics` declaration.
   inst.scrapbook_anim = CONFIG.scrapbookAnim;

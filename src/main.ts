@@ -37,7 +37,7 @@ import {
 } from '@dontstarve-web/prefab/player_common';
 import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
 import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
-import { cursorUi, renderer, scene } from './universal';
+import { cursorUi, renderer } from './universal';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
 import { DstLightingRenderer } from '@dontstarve-web/display';
@@ -194,7 +194,7 @@ const sceneResources = await lightingReady
     applicationBindings.dispose();
     throw error;
   });
-const { buildingPlacement, worldFx, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
+const { buildingPlacement, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
 gameUi.crafting.setOwner(playerInstance);
 const stopPinControls = bindPinControls(
   gameUi.crafting,
@@ -246,7 +246,6 @@ try {
       world: view,
       body: playerBody,
       physics: playerPhysics,
-      fx: worldFx,
       isPassableAtPoint: position => turfMap.IsPassableAtPoint(position.x, position.y, position.z),
       resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
       snapCamera: () => followCamera.Snap(),
@@ -494,7 +493,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     saveGame,
     setPlayerSanityPercent,
     async () => {
-      await SendLightningStrike({ root: scene, fx: worldFx }, player.position);
+      await SendLightningStrike(player.position);
     },
     teleportPlayerTo,
     findNextEntity,

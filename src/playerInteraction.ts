@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import type { InventoryStore } from '@dontstarve-web/inventory';
 import type { BookWorld } from '@dontstarve-web/prefab/books';
 import { addComponent, removeComponent } from '@dontstarve-web/prefab/components';
@@ -8,7 +7,6 @@ import {
   type PlayerWithInventory,
 } from '@dontstarve-web/prefab/player_common';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import { isWorldFx } from '@dontstarve-web/prefab/world_fx';
 import { PlayerController, type PlayerLocomotor } from '@dontstarve-web/stategraphs';
 import { Reader } from '../packages/componets/src/reader';
 import { Talker } from '../packages/componets/src/talker';
@@ -25,7 +23,7 @@ type SceneResources = Awaited<ReturnType<typeof startScene>>;
 export function bindPlayerComponents(
   player: PlayerInstance,
   root: WorldContext['scene'],
-  { weather, moon, farming_manager, worldFx }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx'>,
+  { weather, moon, farming_manager }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
@@ -33,12 +31,6 @@ export function bindPlayerComponents(
     weather,
     moon,
     farming_manager,
-    spawnFx(prefab, reader) {
-      const { x, z } = reader.getPosition();
-      if (isWorldFx(prefab)) {
-        worldFx.spawn(prefab, new Vector3(x, 0, z));
-      }
-    },
   };
   addComponent(player, 'reader', Reader<PlayerInstance, BookWorld>, bookWorld);
   retain(() => removeComponent(player, 'reader'));

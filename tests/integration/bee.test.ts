@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -60,6 +61,7 @@ async function setup() {
     isVisualGroundAtPoint: () => true,
   };
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),

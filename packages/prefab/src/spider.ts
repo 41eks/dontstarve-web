@@ -798,7 +798,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       // SpawnPrefab(fx_prefab), the global spawner, as TheWorld's; Transform:SetNoFaced (a world FX's billboard has one
       // view), SetPosition and, as scale = scale or 1, SetScale(scale, scale, scale).
       scale = scale ?? 1;
-      world.fx?.spawn(fx_prefab, position, [scale, scale, scale]);
+      SpawnPrefab(fx_prefab, position)?.setScale(scale, scale, scale);
     },
   );
 

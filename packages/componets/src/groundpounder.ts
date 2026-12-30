@@ -3,13 +3,9 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { CombatInst } from './combat';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 const TWOPI = Math.PI * 2;
-
-/** What a ground pound spawns: SpawnPrefab(prefab).Transform:SetPosition(position). */
-export interface GroundPounderFx<Prefab extends string> {
-  spawn(prefab: Prefab, position: Vector3): void;
-}
 
 /**
  * Lua 1-37: components/groundpounder.lua in ring mode: concentric rings searched one after another, whose damage is not
@@ -43,12 +39,10 @@ export class GroundPounder<Prefab extends string = string> {
   // Lua 23-24
   groundpounddamagemult = 1;
   groundpoundFn?: (inst: PrefabInstance) => void;
-  private readonly fx: GroundPounderFx<Prefab>;
 
-  constructor(inst: PrefabInstance, fx: GroundPounderFx<Prefab>) {
+  constructor(inst: PrefabInstance) {
     // Lua 2
     this.inst = inst;
-    this.fx = fx;
     // Not ported (Lua 26): self.usePointMode = true. Point mode is deprecated and no ported prefab uses it, so
     // UseRingMode (Lua 34-36) has nothing to switch.
   }
@@ -183,7 +177,7 @@ export class GroundPounder<Prefab extends string = string> {
     if (spawnfx) {
       for (const v of points) {
         if (map?.isLandTileAtPoint(v) ?? true) {
-          this.fx.spawn(this.groundpoundfx, v);
+          SpawnPrefab(this.groundpoundfx, v);
         }
       }
     }
@@ -198,7 +192,7 @@ export class GroundPounder<Prefab extends string = string> {
     // Lua 335: the rings go on around where it started.
     const centre = new Vector3(pt.x, pt.y, pt.z);
     // Lua 337-338
-    this.fx.spawn(this.groundpoundringfx, new Vector3(centre.x, 0, centre.z));
+    SpawnPrefab(this.groundpoundringfx, new Vector3(centre.x, 0, centre.z));
     // Not ported (Lua 340-349): scaling the default groundpoundring_fx to the hit radius.
     // Lua 351-353
     const points = this.GetPoints(centre);

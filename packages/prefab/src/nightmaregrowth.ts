@@ -22,7 +22,6 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -46,8 +45,6 @@ export interface NightmareGrowthViewer {
 }
 
 export interface NightmareGrowthWorld {
-  /** SpawnPrefab("collapse_small") where SpawnCrack destroys something. */
-  fx: Pick<WorldFx, 'collapse'>;
   random?: () => number;
 }
 
@@ -100,7 +97,6 @@ const rune_getdescription: RuneGetDescription = (inst, viewer) => {
 };
 
 const SpawnCrack: SpawnCrackFn = inst => {
-  const { world } = inst;
   const found = TheSim.FindEntities(
     inst.position.x,
     inst.position.y,
@@ -113,7 +109,7 @@ const SpawnCrack: SpawnCrackFn = inst => {
   for (const entity of found) {
     const { workable } = entity.components;
     if (entity.isValid() && workable?.CanBeWorked()) {
-      world.fx.collapse('small', entity.position);
+      SpawnPrefab('collapse_small', entity.position);
       workable.Destroy(inst);
     }
   }

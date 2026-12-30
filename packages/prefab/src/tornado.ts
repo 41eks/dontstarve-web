@@ -25,7 +25,6 @@ export const TORNADO_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as tornado_fn, SGtornado.lua and tornadobrain.lua reach them. */
 export type TornadoWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
-  fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'collapse'>;
   /** Map:IsPassableAtPoint, for the brain. */
   isWalkable(position: Vector3): boolean;
 };
@@ -92,7 +91,6 @@ function tornado_fn(
   const [firstClip, nextClip] = CONFIG.initialClips;
   const inst = new TornadoInstance(TORNADO_ID, new SpriteState({ name: firstClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ fx: world.fx });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 137

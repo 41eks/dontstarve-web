@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { SpDamage } from './spdamageutil';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** What AbsorbDamage and OnResistNonPlanarAttack read of an attacker. */
 type PlanarAttacker = Pick<PrefabInstance, 'getPosition'>;
@@ -58,7 +59,7 @@ export class PlanarEntity {
     // Lua 28-30
     theta ??= Math.random() * 2 * Math.PI;
     // Lua 18, 31-35
-    inst.worldServices?.fx?.spawn(
+    SpawnPrefab(
       'planar_resist_fx',
       position.clone().set(x + radius * Math.cos(theta), dstUnitsToWorld(Math.random()), z - radius * Math.sin(theta)),
     );
@@ -66,6 +67,9 @@ export class PlanarEntity {
 
   /** Lua 38-40 */
   OnPlanarAttackUndefended(target: object): void {
-    this.inst.worldServices?.fx?.attach?.('planar_hit_fx', { parent: target as PrefabInstance });
+    const fx = SpawnPrefab('planar_hit_fx');
+    if (fx) {
+      fx.entityParent = target as PrefabInstance;
+    }
   }
 }

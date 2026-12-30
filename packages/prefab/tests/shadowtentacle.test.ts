@@ -40,7 +40,7 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(shadowtentaclePrefabs({}));
+  prefabs.register(shadowtentaclePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.shadowtentacles);
   return {

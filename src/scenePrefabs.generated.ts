@@ -178,8 +178,8 @@ export function registerScenePrefabs(
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
   registerPrefabFamily(target, worldFxRegistration, { AllPlayers: () => [services.playerInstance] });
-  registerPrefabFamily(target, staffProjectileRegistration, { fx: services.worldFx });
-  registerPrefabFamily(target, spiderWebSpitRegistration, { fx: services.worldFx });
+  registerPrefabFamily(target, staffProjectileRegistration);
+  registerPrefabFamily(target, spiderWebSpitRegistration);
   registerPrefabFamily(target, moonspiderSpikeRegistration);
   registerPrefabFamily(target, ruinsNightmareHornAttackRegistration);
   const moleWorld = registerMolehills(target, services);
@@ -260,7 +260,7 @@ export function registerScenePrefabs(
   registerResurrectionStones(target, services);
   registerDaywalkerPillars(target, services);
   registerKlausSacks(target, services);
-  registerNightmareGrowths(target, services);
+  registerNightmareGrowths(target);
   registerPrefabFamily(target, bookHorticultureSpellRegistration);
   registerHerds(target);
   registerBeefalos(target, services);
@@ -283,7 +283,7 @@ export function registerScenePrefabs(
   registerFruitFlies(target, services);
   registerGlommers(target, services);
   registerLunarThrallPlants(target, services);
-  registerShadowtentacles(target, services);
+  registerShadowtentacles(target);
   registerTornadoes(target, services);
   registerKnights(target, services);
   registerShadowThrallHorns(target, services);
@@ -328,15 +328,11 @@ export function registerScenePrefabs(
     spawnGroundItem: services.groundItems.spawnGroundItem,
     restoreItem: record => services.inventory.entities.restore(record),
   });
-  registerPrefabFamily(target, tentacleRegistration, {
-    fx: services.worldFx,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
-  });
+  registerPrefabFamily(target, tentacleRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
   registerMastMalbatross(target);
   registerSupportPillars(target, services);
   registerPrefabFamily(target, oasislakeRegistration);
   registerPrefabFamily(target, beehiveRegistration, {
-    fx: services.worldFx,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
@@ -356,9 +352,9 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);
   registerAtriumGate(target, services);
-  registerPrefabFamily(target, ruinsStatueRegistration, { fx: services.worldFx });
+  registerPrefabFamily(target, ruinsStatueRegistration);
   registerRuinsRelics(target, services);
-  registerPrefabFamily(target, atriumStatueRegistration, { fx: services.worldFx });
+  registerPrefabFamily(target, atriumStatueRegistration);
   registerNightmareLights(target, services);
   registerPrefabFamily(target, atriumOvergrowthRegistration);
   registerPrefabFamily(target, atriumRubbleRegistration);

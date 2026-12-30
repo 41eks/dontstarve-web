@@ -28,6 +28,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const NIGHT_LIGHT_ID = CONFIG.prefab;
 export type NightLightId = typeof NIGHT_LIGHT_ID;
@@ -54,7 +55,7 @@ export class NightLightInstance extends PrefabInstance {
 
 const onhammered: OnHammered = inst => {
   inst.components.lootdropper.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 

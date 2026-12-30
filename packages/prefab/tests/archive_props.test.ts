@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { STRINGS } from '../../componets/src/stringutil';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -54,11 +55,11 @@ function setup() {
   });
   const spawnGroundItem = vi.fn<SpawnGroundItem>(() => undefined),
     collapse = vi.fn();
+  mockWorldFx({ collapse });
   prefabs.register(
     archivePropsPrefabs({
       cameraFacing,
       spawnGroundItem,
-      fx: { collapse },
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(0, 0, 0));
@@ -115,6 +116,7 @@ it('mines an archive_moon_statue down for its loot and keeps its pose through sa
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  mockWorldFx({ collapse: s.collapse });
   try {
     expect(
       (await executeDebugCommand('c_spawn("archive_moon_statue")', s.inventory, id => s.registry.spawn(id))).ok,

@@ -33,6 +33,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const OCEAN_TRAWLER_ID = CONFIG.prefab;
 const DECLARATION = definitions.animatedBuildings[OCEAN_TRAWLER_ID];
@@ -88,7 +89,7 @@ const onbuilt: Lua.onbuilt = inst => {
 /** Lua 33-48: `local function ondeath`. */
 const ondeath: Lua.ondeath = inst => {
   // Lua 34-36: SpawnPrefab("collapse_small") at its position, SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   // Lua 38-41
   inst.components.container?.DropEverything(inst.getPosition());
   // Lua 43-45

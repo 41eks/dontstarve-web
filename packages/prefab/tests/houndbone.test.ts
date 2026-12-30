@@ -35,7 +35,6 @@ it('hammers a hound bone once into boneshards, adds a houndstooth chance for pie
   await fx.preload('collapse_small');
   bones.register(
     houndbonePrefabs({
-      fx,
       spawnGroundItem: (definition: GroundItemDefinition) => {
         dropped.push(definition.itemId);
         return undefined;

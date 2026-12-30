@@ -31,7 +31,6 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -61,7 +60,6 @@ export interface SupportPillarSaveState {
 }
 
 export interface SupportPillarWorld {
-  fx: Pick<WorldFx, 'collapse'>;
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   spawnGroundItem: SpawnGroundItem;
 }
@@ -261,7 +259,7 @@ const onhammered: OnHammered = inst => {
   constructionsite.DropAllMaterials((itemId, count) =>
     inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count }, inst.position, { fling: true }),
   );
-  inst.world.fx.collapse('big', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 

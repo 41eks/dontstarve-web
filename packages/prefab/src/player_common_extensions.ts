@@ -484,7 +484,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
   } else {
     // Lua 401-409. Not ported: the telltale heart's reviver_rebirth, and wereplayer.
     makeAlive(inst, inst.hasTag('wereplayer') ? 'wakeup' : 'rewindtime_rebirth');
-    inst.worldServices?.fx?.spawn('pocketwatch_ground_fx', position);
+    SpawnPrefab('pocketwatch_ground_fx', position);
   }
 
   // CommonActualRez

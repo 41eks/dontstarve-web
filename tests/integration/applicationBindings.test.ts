@@ -101,10 +101,7 @@ function setup() {
     .mock.results.slice(firstPanel)
     .map(result => result.value);
   const disposalEvents = new EventEmitter<DisposalEvents>();
-  const worldFx = { spawn: vi.fn() };
-  const scene = { disposalEvents, buildingPlacement: {}, worldFx } as unknown as Parameters<
-    typeof bindings.bindScene
-  >[0];
+  const scene = { disposalEvents, buildingPlacement: {} } as unknown as Parameters<typeof bindings.bindScene>[0];
   return {
     bindings,
     inventory,
@@ -119,7 +116,6 @@ function setup() {
     disposalEvents,
     screenPosition,
     screenProjection,
-    worldFx,
     dispose() {
       bindings.dispose();
       playerEntity.remove();
@@ -154,17 +150,18 @@ it('routes container events before scene binding and releases the scene subscrip
     expect(s.playerEntity.components.playercontroller).toBeDefined();
     expect(s.playerEntity.hasTag('reader')).toBe(true);
     s.playerEntity.setPosition(4, 0, 3);
+    const read = vi.fn();
     s.playerEntity.components.reader!.Read({
       components: {
         book: {
           OnRead: (_reader: PlayerInstance, world: BookWorld) => {
-            world.spawnFx?.('fx_book_rain', s.playerEntity);
+            read(world);
             return [true];
           },
         },
       },
     });
-    expect(s.worldFx.spawn).toHaveBeenCalledExactlyOnceWith('fx_book_rain', new THREE.Vector3(4, 0, 3));
+    expect(read).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ root: expect.anything() }));
     expect(s.playerEntity.Map).toBeDefined();
     expect(menu).toHaveBeenCalledOnce();
     expect(setupEmoteWheel).toHaveBeenCalledWith(

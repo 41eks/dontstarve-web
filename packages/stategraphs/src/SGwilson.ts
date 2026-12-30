@@ -421,7 +421,6 @@ export interface WilsonSoulHopHost {
   snapCamera?(): void;
   setPhysicsEnabled(enabled: boolean): void;
   setTint(value: number): void;
-  spawnFx(prefab: 'wortox_portal_jumpin_fx' | 'wortox_portal_jumpout_fx'): void;
 }
 
 /**

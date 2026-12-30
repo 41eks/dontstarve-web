@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { farmPrefabs, FARM_DECOR_IDS, FARM_PLOW_ID, type FarmWorld } from '../../packages/prefab/src/farm_plow';
+import { farmPrefabs, FARM_DECOR_IDS, FARM_PLOW_ID } from '../../packages/prefab/src/farm_plow';
 import { FARM_PLANT_IDS, farmPlantPrefabs, type FarmPlantWorld } from '../../packages/prefab/src/farm_plants';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
 import { createFarmMap } from '../../packages/prefab/src/farmMap';
@@ -25,7 +25,6 @@ export function farmFixture(
     random?: () => number;
     spawnSaveRecord?: (position: THREE.Vector3, item: HeldEntityRecord) => void;
     spawnLoot?: (itemId: string, position: THREE.Vector3) => void;
-    fx?: FarmWorld['fx'];
     plants?: Partial<FarmPlantWorld>;
   } = {},
 ) {
@@ -36,7 +35,6 @@ export function farmFixture(
   prefabs.register(
     farmPrefabs({
       map,
-      fx: options.fx,
       random: options.random,
       spawnSaveRecord: options.spawnSaveRecord ?? (() => {}),
       spawnLoot: options.spawnLoot,
@@ -45,7 +43,6 @@ export function farmFixture(
   prefabs.register(herdPrefabs({}));
   prefabs.register(
     farmPlantPrefabs({
-      fx: options.fx as FarmPlantWorld['fx'],
       spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       ...options.plants,

@@ -122,7 +122,7 @@ function DoChangePrefab(
 ): void {
   const position = inst.getPosition();
   if (!nofx) {
-    inst.worldServices?.fx?.spawn('small_puff', position);
+    SpawnPrefab('small_puff', position);
   }
   const _new = SpawnPrefab(
     typeof newprefab === 'string' ? newprefab : newprefab[Math.floor(Math.random() * newprefab.length)],
@@ -1311,11 +1311,6 @@ export function ToggleOnAllObjectCollisionsAt(inst: PassThroughEntity): void {
 /** standardcomponents.lua shatterfx.character. */
 const SHATTER_FX_CHARACTER = 'shatter';
 
-/** What a freezable character's world gives it to bind: SpawnPrefab of its shatter fx. */
-export interface FreezableWorld {
-  readonly fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-}
-
 /** An inst that takes freezable, as the Make*FreezableCharacter callers declare it. */
 export type FreezableCharacter = PrefabInstance & {
   readonly components: PrefabInstance['components'] & { freezable?: Freezable };
@@ -1336,7 +1331,7 @@ function MakeFreezableCharacter(
 ): Freezable {
   const freezable = addComponent(inst, 'freezable', Freezable, (fx, level) => {
     const { x, y, z } = inst.position;
-    inst.worldServices?.fx?.shatter?.(new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z), level);
+    SpawnPrefab('shatter', new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z))?.SetLevel(level);
   });
   freezable.SetShatterFXLevel(fxlevel);
   if (resistance !== undefined) {

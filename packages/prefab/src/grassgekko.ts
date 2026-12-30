@@ -56,7 +56,6 @@ export const GRASSGEKKO_ID = CONFIG.prefab;
 /** TheWorld, AllPlayers and SpawnPrefab as grassgekko.lua and its brain reach them. */
 export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
-    fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** AllPlayers. */
     getPlayers(): readonly PrefabInstance[];
     /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
@@ -234,7 +233,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

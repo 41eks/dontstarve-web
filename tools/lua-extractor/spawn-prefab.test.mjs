@@ -96,12 +96,12 @@ test('a position that is not known at the spawn is a hole', () => {
   assert.match(code('local thing = SpawnPrefab(data.other)'), /SpawnPrefab\(TODO<string>\(2\), TODO<Vector3>\(2\)\)/);
 });
 
-test('an effect of world_fx.ts is spawned as one when the Lua only places it, and is a hole otherwise', () => {
+test('an effect of world_fx.ts is one expression when the Lua only places it, and a local otherwise', () => {
   const place = 'fx.Transform:SetPosition(inst.Transform:GetWorldPosition())';
   const placed = code(`local fx = SpawnPrefab("explode_small")\n${place}`);
-  assert.match(placed, /\ninst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);\n/);
+  assert.match(placed, /\nSpawnPrefab\("explode_small", inst\.getPosition\(\)\);\n/);
   assert.doesNotMatch(placed, /let fx/);
   const used = code(`local fx = SpawnPrefab("explode_small")\n${place}\nfx:AddTag("big")`);
   assert.doesNotMatch(used, /worldServices/);
-  assert.match(used, /let fx = TODO<PrefabInstance(?: \| undefined)?>\(2\);/);
+  assert.match(used, /let fx = SpawnPrefab\("explode_small", inst\.getPosition\(\)\);/);
 });
