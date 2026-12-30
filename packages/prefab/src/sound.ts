@@ -8460,6 +8460,40 @@ const sounds = {
     fadeOut: 0.2,
     spawn: { minSeconds: 0.5, maxSeconds: 0.6, maxSpawned: 1 },
   },
+  'meta4/shadow_snap/snap': {
+    bank: 'meta4',
+    streams: [303],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: 0.0833333358168602,
+  },
+  'wolfgang1/mightygym/item_removed': {
+    bank: 'wolfgang1',
+    streams: [26, 25, 27, 28],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.2426610141992569,
+  },
+  'dontstarve_DLC001/fall/leaf_rustle_spawn_grow': {
+    bank: 'amb_stream',
+    streams: [89, 93, 92, 91, 90],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5011872053146362,
+    fadeOut: 0.2,
+    layers: [
+      { bank: 'deciduous', streams: [61, 63, 62], playMode: 'randomNoRepeat' },
+      { bank: 'amb_stream', streams: [125, 127, 126, 128], playMode: 'randomNoRepeat' },
+      { bank: 'amb_stream', streams: [89] },
+    ],
+  },
+  'dontstarve_DLC001/fall/leaf_rustle_sfx_os': {
+    bank: 'amb_stream',
+    streams: [89, 91, 92, 93, 94, 95, 96, 97, 98, 90],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
 } as const;
 export type SoundEventPath = keyof typeof sounds;
 /** Whether the FMOD project has `path`: a script that builds an event name plays nothing for one it lacks. */
@@ -8607,6 +8641,7 @@ const PCM_BANKS: ReadonlySet<string> = new Set([
   'rifts',
   'rifts3',
   'skin_sfx',
+  'wolfgang1',
 ]);
 
 function soundFiles(layer: SoundLayer): string[] {
