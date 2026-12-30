@@ -31,6 +31,7 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { createClusterSaveZip } from '../../src/save/download';
 import { serializeSave } from '../../src/save/serialize';
+import { declaredAnimState, overrideArchives } from '../fixtures/animStateFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 
 const ID = CONFIG.prefab;
@@ -383,21 +384,27 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
   }
 }, 20_000);
 
-it("draws a worn hat's follow frames on the pig until it is taken off", async () => {
+// bat_bosscorpse_onequip clears swap_hat, which its build holds as a part of the follow frames.
+it.each([
+  ['wagpunkhat', 'hat01', true],
+  ['bat_bosscorpsehat', 'bat_eye', false],
+  ['iceskaterhat', 'iceskaterhat_parts', true],
+])("draws a worn %s's follow frames on the pig until it is taken off", async (id, part, overrides) => {
   const world = setup();
   try {
     const pig = getPigman(world.prefabs.spawn(ID, spawnPosition));
     const display = prefabDisplay(pig.transform.model)!;
-    const hat = testItem({ itemId: 'wagpunkhat', count: 1 });
-    hat.configure(INVENTORY_ITEM_SPECS.wagpunkhat);
+    const hat = testItem({ itemId: id, count: 1 });
+    hat.configure(INVENTORY_ITEM_SPECS[id]);
     expect(pig.components.inventory.Equip(hat)).toBe(true);
     pig.sprite.showLayer('hat');
     await display.artLoaded();
     display.update(0);
     const fx = [...pig.sprite.fx.value.values()].filter(({ follow }) => follow?.layered);
     expect(fx.map(({ follow }) => follow!.symbol.value.symbol)).toEqual(['swap_hat', 'swap_hat', 'swap_hat']);
-    const worn = () => display.resolveFrame().some(part => part.element.imageHash === smallHash('hat01'));
+    const worn = () => display.resolveFrame().some(({ element }) => element.imageHash === smallHash(part));
     expect(worn()).toBe(true);
+    expect(overrideArchives(declaredAnimState(pig.sprite), 'swap_hat') !== undefined).toBe(overrides);
     pig.components.inventory.Unequip('head');
     await settle();
     expect(worn()).toBe(false);
