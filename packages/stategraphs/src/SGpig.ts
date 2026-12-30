@@ -43,7 +43,9 @@ type Name =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded';
 type Inst = PigmanInstance & { readonly sg: PigmanGraph };
 export type PigmanGraph = StateGraphInstance<Inst, Name>;
 type State = StateDefinition<Inst, Name>;
@@ -245,6 +247,12 @@ export function PigStateGraph(inst: PigmanInstance): PigmanGraph {
   };
   CommonStates.AddFrozenStates(states);
   CommonStates.AddElectrocuteStates(states);
+  // Lua 651-662
+  CommonStates.AddKnockbackStates(
+    states,
+    { knockback: [time(3, inst => inst.SoundEmitter.PlaySound('dontstarve/pig/scream'))] },
+    { knockback: clips.smacked.name },
+  );
   CommonStates.AddInitState(states, 'idle');
   const sg = new StateGraphInstance<Inst, Name>(inst as Inst, states, [
     ...['PICKUP', 'EQUIP', 'ADDFUEL', 'TAKEITEM', 'UNPIN'].map(action => ActionHandler<Inst, Name>(action, 'pickup')),
@@ -258,6 +266,7 @@ export function PigStateGraph(inst: PigmanInstance): PigmanGraph {
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(true, true),
     CommonHandlers.OnFreeze<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnElectrocute<Inst, Name, DefaultStateGraphSpec>(),
+    CommonHandlers.OnKnockback<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnAttacked<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnDeath<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnSleep<Inst, Name, DefaultStateGraphSpec>(),

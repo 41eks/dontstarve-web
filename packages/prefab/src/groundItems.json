@@ -6847,6 +6847,26 @@
         "scale": 0.8
       }
     },
+    "pumpkin_bomb": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pumpkin_bomb.lua",
+      "name": "南瓜炸弹",
+      "icon": "pumpkin_bomb.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "pumpkin_bomb.zip",
+      "buildArchives": [
+        "pumpkin_bomb.zip"
+      ],
+      "bank": "pumpkin_bomb",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.1,
+        "scale": 0.8
+      }
+    },
     "nightsword": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/nightsword.lua",
       "name": "暗夜剑",
