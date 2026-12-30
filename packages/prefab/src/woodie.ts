@@ -23,6 +23,7 @@ import type { PrefabInstance } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEventPath } from './sound';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning: TUNING, forms: FORMS, human: HUMAN } = WOODIE_CONFIG;
 
@@ -312,9 +313,9 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
   inventory.Equip(lucy);
   // Lua 695-701
   if (possessedaxe.transform_fx !== undefined) {
-    inst.worldServices?.fx?.attach?.(possessedaxe.transform_fx, {
-      follow: { target: inst, symbol: 'swap_object', x: 50, y: -25, z: 0 },
-    });
+    SpawnPrefab(possessedaxe.transform_fx, inst.getPosition())
+      ?.AddFollower()
+      .FollowSymbol(inst, 'swap_object', 50, -25, 0);
   }
 }
 
@@ -538,7 +539,7 @@ const GOOSE_STATES: ReadonlySet<string> = new Set(['idle', 'walk', 'run']);
 /** Lua 986-990: `local function DoRipple`. */
 function DoRipple(inst: PlayerInstance): void {
   if (inst.IsOverWater()) {
-    inst.SpawnPrefab?.(Math.random() < 0.5 ? 'weregoose_ripple1' : 'weregoose_ripple2', inst.getPosition());
+    SpawnPrefab(Math.random() < 0.5 ? 'weregoose_ripple1' : 'weregoose_ripple2', inst.getPosition());
   }
 }
 
@@ -918,15 +919,15 @@ function OnTackleCollide(inst: PlayerInstance, other: PrefabInstance): void {
   // Lua 1549-1550, whose r is in DST units.
   const dstRadius = other.getPhysicsRadius(dstUnitsToWorld(0.5)) / dstUnitsToWorld(1);
   const r = dstRadius / (dstRadius + 1);
-  inst.SpawnPrefab?.('round_puff_fx_hi', new Vector3(pos1.x + (pos.x - pos1.x) * r, 0, pos1.z + (pos.z - pos1.z) * r));
+  SpawnPrefab('round_puff_fx_hi', new Vector3(pos1.x + (pos.x - pos1.x) * r, 0, pos1.z + (pos.z - pos1.z) * r));
   inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/moose/bounce');
   inst.ShakeCamera('FULL', 0.6, 0.025, 0.4, other, dstUnitsToWorld(20));
 }
 
 /** Lua 1562-1564: `local function OnTackleTrample`. */
-function OnTackleTrample(inst: PlayerInstance, other: PrefabInstance): void {
+function OnTackleTrample(_inst: PlayerInstance, other: PrefabInstance): void {
   const { x, y, z } = other.getPosition();
-  inst.SpawnPrefab?.(
+  SpawnPrefab(
     other.hasTag('largecreature') || other.hasTag('epic') ? 'round_puff_fx_lg' : 'round_puff_fx_sm',
     new Vector3(x, y, z),
   );

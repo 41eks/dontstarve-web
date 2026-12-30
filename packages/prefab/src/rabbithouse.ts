@@ -58,6 +58,7 @@ import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const RABBITHOUSE_ID = 'rabbithouse' as const;
 const CONFIG = RABBITHOUSE_CONFIG;
@@ -81,7 +82,7 @@ export const RABBITHOUSE_PLACER = buildingPlacer(declaration, CONFIG.bank);
 
 /**
  * The child spawner.lua manages: bunnyman, with the components onvacate reads. bunnyman is not ported, so no child is
- * ever spawned (see SpawnPrefab below).
+ * ever spawned (see SpawnChild below).
  */
 export interface RabbitHouseChild extends SpawnerChild {
   readonly components: {
@@ -121,7 +122,7 @@ export class RabbitHouseInstance extends PrefabInstance {
  * SpawnPrefab(inst.components.spawner.childname): bunnyman is not ported, so, as Lua's SpawnPrefab of a prefab that does
  * not exist, it gives nil.
  */
-function SpawnPrefab(_childname: string | undefined): RabbitHouseChild | undefined {
+function SpawnChild(_childname: string | undefined): RabbitHouseChild | undefined {
   return undefined;
 }
 
@@ -162,7 +163,7 @@ const onhammered: OnHammeredFn = inst => {
     inst.components.spawner.ReleaseChild();
   }
   inst.components.lootdropper.DropLoot();
-  inst.worldServices?.fx?.collapse?.('big', inst.position, 'wood');
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial('wood');
   inst.remove();
 };
 
@@ -247,7 +248,7 @@ const oninit: OnInitFn = inst => {
     inst.components.spawner.childname !== undefined &&
     !inst.components.spawner.IsSpawnPending()
   ) {
-    const child = SpawnPrefab(inst.components.spawner.childname);
+    const child = SpawnChild(inst.components.spawner.childname);
     if (child !== undefined) {
       inst.components.spawner.TakeOwnership(child);
       inst.components.spawner.GoHome(child);
@@ -405,7 +406,7 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
       inst,
       'spawner',
       Spawner<RabbitHouseChild>,
-      (): RabbitHouseChild | undefined => SpawnPrefab(inst.components.spawner.childname),
+      (): RabbitHouseChild | undefined => SpawnChild(inst.components.spawner.childname),
       0,
     );
     // WorldSettings_Spawner_SpawnDelay(inst, RABBITHOUSE_SPAWN_TIME, RABBITHOUSE_ENABLED) adds worldsettingstimer and

@@ -1,3 +1,5 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import { RUINSNIGHTMARE_HORN_ATTACK_ID } from './ruinsnightmare_horn_attack';
 import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -100,12 +102,8 @@ export interface NightmareCreatureWorld {
   isPassableAtPoint(position: Vector3): boolean;
   /** lootdropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
-  /** SpawnPrefab("ruinsnightmare_horn_attack"); its SetUp then places it. */
-  spawnHornAttack?(position: Vector3): RuinsNightmareHornAttackInstance;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
-  /** SpawnPrefab of planarentity.lua's effects. */
-  fx?: PrefabWorldContext['fx'];
 }
 
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
@@ -344,7 +342,7 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx, riftspawner: world.riftspawner });
+  inst.BindWorld({ riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
@@ -377,8 +375,8 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   locomotor.walkspeed = dstUnitsToWorld(creature.walkspeed);
   inst.sounds = creature.sounds;
 
-  const { spawnHornAttack } = world;
-  inst.SpawnHornAttack = spawnHornAttack && (() => spawnHornAttack(inst.getPosition()));
+  inst.SpawnHornAttack = () =>
+    SpawnPrefab(RUINSNIGHTMARE_HORN_ATTACK_ID, inst.getPosition()) as RuinsNightmareHornAttackInstance;
   if (id === 'ruinsnightmare') {
     inst.SetStateGraph(entity => RuinsNightmareStateGraph(entity));
   } else {

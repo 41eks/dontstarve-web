@@ -83,14 +83,12 @@ export interface DeployPlacerMap extends DeployMap {
 export function createDeployMap({
   turf,
   ents,
-  spawnPrefab,
   farm,
   getCameraHeading,
 }: {
   turf: TurfMap;
   /** The world's entities, which TheWorld.Map's placement checks find. */
   ents: MapEntities;
-  spawnPrefab?: DeployMap['SpawnPrefab'];
   farm?: {
     canDeploy(point: THREE.Vector3, inst?: object): boolean;
     deploy(point: THREE.Vector3, item: ItemEntity): boolean;
@@ -170,7 +168,6 @@ export function createDeployMap({
     },
     snapWallPoint,
     GetCameraHeading: getCameraHeading,
-    SpawnPrefab: (prefab, position, skinId) => spawnPrefab?.(prefab, position, skinId),
     itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   };
 }

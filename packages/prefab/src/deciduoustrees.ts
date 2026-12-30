@@ -18,6 +18,7 @@ import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './stan
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const DECIDUOUS_ID = 'deciduoustree' as const;
 export const DECIDUOUS_SPAWN_IDS = [
@@ -61,8 +62,6 @@ SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 export interface DeciduousWorld extends LeafWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** SpawnPrefab for the leaves the tree throws off. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -369,9 +368,11 @@ function spawnLeaves(inst: DeciduousInstance, chopped = false): void {
   }
   const { x, z } = inst.position;
   const y = (stageOf(inst) === 1 ? -0.3 : 0) * WORLD_SCALE + (chopped ? inst.random() * 2 * WORLD_SCALE : 0);
-  inst.world
-    .spawnPrefab(`${build === 'normal' ? 'green' : build}_leaves${chopped ? '_chop' : ''}`, inst.position)
-    .setPosition(x, y, z);
+  SpawnPrefab(`${build === 'normal' ? 'green' : build}_leaves${chopped ? '_chop' : ''}`, inst.position)!.setPosition(
+    x,
+    y,
+    z,
+  );
 }
 
 function chop_tree(inst: DeciduousInstance): void {

@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * The pollinator's inst. CreateFlower and CheckFlowerDensity also read its position, TheSim, the ground under it and
@@ -11,9 +12,7 @@ export interface PollinatorInst {
   removeTag(tag: string): void;
   getPosition?(): Vector3;
   IsOnValidGround?(): boolean;
-  readonly worldServices?: {
-    readonly spawnPrefab?: (prefab: string, position: Vector3) => object | undefined;
-  };
+  readonly worldServices?: {};
 }
 
 export interface PollinationFlower {
@@ -60,9 +59,7 @@ export class Pollinator<Flower extends PollinationFlower = PollinationFlower> {
       // Lua 34: GetRandomItem(self.flowers)
       const parentFlower = this.flowers[Math.floor(Math.random() * this.flowers.length)]!;
       // Lua 35-37: SpawnPrefab(parentFlower.prefab) at the pollinator's position.
-      const flower = this.inst.worldServices?.spawnPrefab?.(parentFlower.prefab!, this.inst.getPosition!()) as
-        | { planted?: boolean }
-        | undefined;
+      const flower = SpawnPrefab(parentFlower.prefab!, this.inst.getPosition!()) as { planted?: boolean } | undefined;
       if (flower === undefined) {
         throw new Error(`Unable to spawn ${parentFlower.prefab}`);
       }

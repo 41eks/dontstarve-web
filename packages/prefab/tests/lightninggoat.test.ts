@@ -1,5 +1,4 @@
 import { bindWorldContent } from '@dontstarve-web/signals';
-import { TheSim } from '../src/TheSim';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { HerdInstance, herdPrefabs } from '../src/herds';
 import { dstUnitsToWorld } from '../../animation/src/units';
@@ -75,7 +74,6 @@ function setup(random: () => number = () => 0) {
     isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnLoot: vi.fn(),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const physics = new PhysicsWorld(),
     displays = new PrefabDisplayGroup(new THREE.Scene());
@@ -101,8 +99,7 @@ function setup(random: () => number = () => 0) {
     },
     record: () => prefabs.exportRecords().find(({ record }) => record.id === inst.entityId)!.record,
     restore: (record: EntitySaveRecord) => prefabs.restore('lightninggoat', record) as LightningGoatInstance,
-    strike: (position: THREE.Vector3) =>
-      SendLightningStrike({ root: new THREE.Scene(), fx: { spawn: vi.fn() } }, position),
+    strike: (position: THREE.Vector3) => SendLightningStrike(position),
     endDay: () => {
       scheduler.advance(world.secondsUntilNextDay(scheduler.now));
     },
@@ -251,8 +248,7 @@ describe('lightninggoat', () => {
 
   it('gathers nearby goats into its herd, saves the members through the post pass and goes with the last one', () => {
     const s = setup();
-    const t = setup();
-    TheSim.BindEnts(s.prefabs);
+    let t: ReturnType<typeof setup> | undefined;
     try {
       const second = s.prefabs.spawnAs(
         LightningGoatInstance,
@@ -271,14 +267,16 @@ describe('lightninggoat', () => {
       expect(s.inst.components.knownlocations.GetLocation('herd')).toEqual(herd.position);
 
       const records = s.prefabs.exportRecords();
-      TheSim.BindEnts(t.prefabs);
+      // Its goats run on the same clock, so the loaded world starts once the saved one is done.
+      t = setup();
+      const { prefabs } = t;
       expect(records.find(({ prefabId }) => prefabId === 'lightninggoatherd')!.record.components.herd!.members).toEqual(
         expect.arrayContaining([s.inst.entityId, second.entityId]),
       );
       const newents = new Map<string, NewEnt>(
         records.map(({ prefabId, record }) => [
           record.id,
-          { entity: t.prefabs.restore(prefabId, record), data: record.components },
+          { entity: prefabs.restore(prefabId, record), data: record.components },
         ]),
       );
       LoadPostPass(newents);
@@ -294,7 +292,7 @@ describe('lightninggoat', () => {
       expect(herd.isRemoved).toBe(true);
     } finally {
       s.dispose();
-      t.dispose();
+      t?.dispose();
     }
   });
 

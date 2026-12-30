@@ -5,7 +5,7 @@
  * which names of a function hold entities or vectors. scaffold-js-syntax.mjs drafts the rest of the syntax and calls
  * these through DST_API; each hook gets that drafter for the sub-expressions it maps.
  */
-import { CALLBACK_VALUE_PARAMETERS, COLLAPSE_SIZES, ENTITY_METHODS, SG_METHODS, isWorldFx } from './lua-api-types.mjs';
+import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { EQUALITY_OPERATORS, isGlobal, markScopedNames } from './scaffold-js-syntax.mjs';
@@ -104,10 +104,11 @@ export function mapQuery(node, argument, vector) {
 const GLOBAL_EXPORTS = new Map([
   ...ANGLE_EXPORTS.map(name => [name, ANGLE_MODULE]),
   ...CLOCK_FUNCTIONS.map(name => [name, CLOCK_MODULE]),
+  ['SpawnPrefab', 'packages/prefab/src/SpawnPrefab.ts'],
   ['TheSim', 'packages/prefab/src/TheSim.ts'],
   ['TheWorld', 'packages/prefab/src/TheWorld.ts'],
 ]);
-/** `[name, module]` of the angle constants, clock functions, TheSim and TheWorld that TS code reads, outside its comments. */
+/** `[name, module]` of the angle constants, clock functions, SpawnPrefab, TheSim and TheWorld that TS code reads, outside its comments. */
 export const globalExportsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [...GLOBAL_EXPORTS].filter(([name]) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
@@ -398,13 +399,11 @@ function draftCallStatement(call, self, drafter) {
 }
 
 /**
- * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity, through the
- * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for an effect world_fx.ts plays
- * (isWorldFx), `x.worldServices?.fx?.collapse?.(size, x.getPosition())` for a structure collapse,
- * `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. `luaRoot` is the DST scripts directory. Three coordinates keep the chain,
+ * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity:
+ * `SpawnPrefab(id, x.getPosition())`. Three coordinates keep the chain,
  * `SpawnPrefab(id).setPosition(x, y, z)`, and `v:Get()` is `.copyPosition(v)`, as no entity leads to the world. Undefined for another call.
  */
-export function draftSpawnAt(node, self, drafter, luaRoot) {
+export function draftSpawnAt(node, self, drafter) {
   const { base, arguments: args } = node;
   const transform = base.type === 'MemberExpression' && base.indexer === ':' && base.identifier.name === 'SetPosition';
   const spawn = transform && base.base.type === 'MemberExpression' && base.base.identifier.name === 'Transform';
@@ -447,14 +446,7 @@ export function draftSpawnAt(node, self, drafter, luaRoot) {
   if (entity === undefined || id === undefined) {
     return undefined;
   }
-  const literal = prefab.type === 'StringLiteral' ? stringValue(prefab) : undefined;
-  const size = COLLAPSE_SIZES.get(literal);
-  if (size) {
-    return `${entity}.worldServices?.fx?.collapse?.(${JSON.stringify(size)}, ${entity}.getPosition())`;
-  }
-  return literal !== undefined && isWorldFx(literal, luaRoot)
-    ? `${entity}.worldServices?.fx?.spawn(${id}, ${entity}.getPosition())`
-    : `${entity}.worldServices?.spawnPrefab?.(${id}, ${entity}.getPosition())`;
+  return `SpawnPrefab(${id}, ${entity}.getPosition())`;
 }
 
 /**

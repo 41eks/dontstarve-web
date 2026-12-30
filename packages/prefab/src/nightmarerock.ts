@@ -9,7 +9,6 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { NightmareRockStateGraph, type NightmareRockStateInst } from '../../stategraphs/src/SGnightmarerock';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldFxPrefab } from './world_fx';
 import { COLLISION } from '../../componets/src/physicsState';
 import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from './components';
@@ -28,8 +27,6 @@ export interface NightmareRockPlayer {
 export interface NightmareRockWorld {
   /** AllPlayers. */
   getPlayers(): readonly NightmareRockPlayer[];
-  /** SpawnPrefab(prefab) placed at `position`, for the sanity_raise / sanity_lower fx. */
-  spawnPrefab(prefab: WorldFxPrefab, position: ReadonlyVector3): PrefabInstance;
   /** TheWorld.Pathfinder. */
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
 }

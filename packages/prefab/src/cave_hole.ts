@@ -13,6 +13,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { setMouseTargetEnabled } from './mouseTargets';
 import { TILE_SIZE } from './tile';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CAVE_HOLE_ID = 'cave_hole' as const;
 const CAVE_HOLE_SURFACE_ID = 'cave_hole_surface' as const;
@@ -28,8 +29,6 @@ export interface CaveHoleWorld {
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
   spawnGroundItem?: SpawnGroundItem;
-  /** SpawnPrefab for the surface child, whose display loads its art. */
-  spawnPrefab(prefab: typeof CAVE_HOLE_SURFACE_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** build_hole_collision_mesh's walls around the origin, each segment two triangles; both loops run to `segments` inclusive. */
@@ -87,7 +86,7 @@ export class CaveHoleInstance extends PrefabInstance {
     declareGroundArt(this, world, 'surface', HOLE_MESH_ORDER);
 
     // CreateSurfaceAnim: a non-networked child that is never saved.
-    const surface = world.spawnPrefab(CAVE_HOLE_SURFACE_ID, position);
+    const surface = SpawnPrefab(CAVE_HOLE_SURFACE_ID, position)!;
     surface.entityParent = this;
 
     const objectspawner = addComponent(

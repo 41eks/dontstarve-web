@@ -24,6 +24,7 @@ import {
   type DefaultStateGraphSpec,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGspider_water.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 74) with the corpse prefab's states, and
@@ -174,7 +175,7 @@ export function go_to_idle(inst: Inst): void {
 export const do_mutate = luaFunction('do_mutate', (inst: Inst): void => {
   inst.components.inventory.DropEverything();
 
-  const new_spider = inst.itemWorld.spawnPrefab?.(inst.mutation_target!, inst.position.clone());
+  const new_spider = SpawnPrefab(inst.mutation_target!, inst.position.clone());
   if (new_spider) {
     // SpawnPrefab's position is the spider's: Transform:SetPosition(x, y, z). mutation_target names a spider that
     // SGspider drives, as spidermutator.lua's targets all are.
@@ -307,7 +308,9 @@ const states: StateDefinition<Inst, Name>[] = [
             .add(new Vector3(Math.cos(theta), 0, -Math.sin(theta)).multiplyScalar(dstUnitsToWorld(0.5)));
           // spider.lua 1002-1084: PushWaterFx takes an entity of boat_water_fx's art at 0.7 scale from a pool of its own;
           // here world fx draws it.
-          inst.itemWorld.fx?.spawn('boat_water_fx', pos, undefined, reverse_rot - 90, [0.7, 0.7]);
+          const fx = SpawnPrefab('boat_water_fx', pos);
+          fx?.setRotation(reverse_rot - 90);
+          fx?.AnimState.SetScale(0.7, 0.7);
         }
       }),
     ],
@@ -351,7 +354,7 @@ const states: StateDefinition<Inst, Name>[] = [
     timeline: [
       TimeEvent<Inst, Name>(timelineFrames.eat[0] * FRAMES, inst => {
         if (inst.components.amphibiouscreature.in_water) {
-          inst.itemWorld.fx?.spawn('ocean_splash_small1', inst.position);
+          SpawnPrefab('ocean_splash_small1', inst.position);
         }
         inst.SoundEmitter.PlaySound(SoundPath('eat'), 'eating');
       }),
@@ -502,7 +505,7 @@ const states: StateDefinition<Inst, Name>[] = [
     },
     events: [
       EventHandler('animover', inst => {
-        inst.itemWorld.fx?.spawn('spider_mutate_fx', inst.position);
+        SpawnPrefab('spider_mutate_fx', inst.position);
         inst.DoTaskInTime(timeouts.mutate, do_mutate);
       }),
     ],
@@ -540,7 +543,7 @@ CommonStates.AddAmphibiousCreatureHopStates(
     hop_pre: [
       TimeEvent<Inst, Name>(timelineFrames.hopPre[0] * FRAMES, inst => {
         if (inst.hasTag('swimming')) {
-          inst.itemWorld.fx?.spawn('splash_green', inst.position);
+          SpawnPrefab('splash_green', inst.position);
         }
       }),
     ],
@@ -548,7 +551,7 @@ CommonStates.AddAmphibiousCreatureHopStates(
       TimeEvent<Inst, Name>(timelineFrames.hopPst[0] * FRAMES, inst => {
         if (inst.hasTag('swimming')) {
           inst.components.locomotor.Stop();
-          inst.itemWorld.fx?.spawn('splash_green', inst.position);
+          SpawnPrefab('splash_green', inst.position);
         }
       }),
       TimeEvent<Inst, Name>(timelineFrames.hopPst[1] * FRAMES, inst => {

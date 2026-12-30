@@ -34,6 +34,7 @@ import { MakeHauntablePanic, MakeLargeFreezableCharacter } from './standardcompo
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/lavae.lua. lavae_pet (prefabs/lavae_pet.lua) shares only SGlavae and its art. */
 export const LAVAE_ID = CONFIG.prefab;
@@ -41,12 +42,9 @@ export const LAVAE_ID = CONFIG.prefab;
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
 export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the trail. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   };
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
@@ -191,14 +189,13 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   const inst = new LavaeInstance(LAVAE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   inst.wetness = TheWorld.state.watch(WorldContentKey.Wetness, stop => inst.onRemove(stop));
-  inst.SpawnMoveFx = at => world.spawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;
+  inst.SpawnMoveFx = at => SpawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;
 
   // Lua 88-96, 115-116. The physics (Lua 98-112) and the bank are the definition's.
   inst.AddSoundEmitter();

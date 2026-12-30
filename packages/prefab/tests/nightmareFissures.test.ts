@@ -1,3 +1,4 @@
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
@@ -276,20 +277,19 @@ it('declares the tags, art and settings of each prefab, and loads its art', asyn
 
 it('releases one child of the kind its draws pick, and gives a grotto child its war home', () => {
   const spawned: string[] = [];
-  const s = setup('wild', {
-    spawnChild: prefab => {
-      spawned.push(prefab);
-      // A SpawnPrefab that answers nil leaves the child inside.
-      return prefab === 'ruinsnightmare'
-        ? undefined
-        : ({
-            id: `child-${spawned.length}`,
-            components: { knownlocations: new KnownLocations() },
-            setHome() {},
-            ListenForEvent: () => () => {},
-            remove() {},
-          } as FissureChild);
-    },
+  const s = setup('wild');
+  mockSpawnPrefab(prefab => {
+    spawned.push(prefab);
+    // A SpawnPrefab that answers nil leaves the child inside.
+    return prefab === 'ruinsnightmare'
+      ? undefined
+      : ({
+          id: `child-${spawned.length}`,
+          components: { knownlocations: new KnownLocations() },
+          setHome() {},
+          ListenForEvent: () => () => {},
+          remove() {},
+        } as FissureChild);
   });
   try {
     const random = vi.mocked(Math.random);
@@ -415,11 +415,11 @@ it('does what the recorded Lua does in every state, in the same order', async ()
         () => void
       >),
     };
+    mockWorldFx({ spawn: prefab => log('SpawnPrefab', prefab, []) });
     const s = setup(
       scenario.state.nightmarephase,
       {
         ...(scenario.worldComponents.shadowthrallmanager ? { shadowthrallmanager: manager } : {}),
-        fx: { attach: prefab => log('SpawnPrefab', prefab, []) },
       },
       !scenario.asleep,
     );

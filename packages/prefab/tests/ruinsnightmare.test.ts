@@ -1,3 +1,4 @@
+import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -53,7 +54,8 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const players: PrefabInstance[] = [];
-  const fx = { spawn: vi.fn(), attach: vi.fn() };
+  const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -66,9 +68,7 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
       getPlayers: () => players,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
-      spawnHornAttack: at => prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, at),
       riftspawner: { IsShadowPortalActive: () => rift.open },
-      fx: fx as never,
       ...services,
     }),
   );
@@ -210,7 +210,7 @@ it('takes less from a strike while a shadow rift is open, and shows both sides o
     expect(health.currenthealth).toBeCloseTo(CONFIG.health - 100 - (Math.sqrt(464) - 8) * 4, 5);
     expect(context.fx.spawn).toHaveBeenCalledExactlyOnceWith('planar_resist_fx', expect.any(Vector3));
     (attacker.components.combat as Combat).GetAttacked(inst as never, CONFIG.combat.damage);
-    expect(context.fx.attach).toHaveBeenCalledExactlyOnceWith('planar_hit_fx', { parent: attacker });
+    expect(spawnedFx('planar_hit_fx')?.entityParent).toBe(attacker);
   } finally {
     context.dispose();
   }
@@ -423,19 +423,19 @@ async function replay({ scenario, replay: recorded }: Recording) {
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
   const context: Context = await setup({
     isPassableAtPoint: () => !ocean,
-    spawnHornAttack(point) {
-      const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
-      const { SetUp } = horn;
-      horn.SetUp = (inst, owner, target, other) => {
-        const [x, , z] = local(target.getPosition());
-        const [x1, , z1] = placed!.args as Triple;
-        const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
-        vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
-        SetUp(inst, owner, target, other);
-        vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
-      };
-      return horn;
-    },
+  });
+  mockSpawnPrefab((_prefab, point) => {
+    const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
+    const { SetUp } = horn;
+    horn.SetUp = (inst, owner, target, other) => {
+      const [x, , z] = local(target.getPosition());
+      const [x1, , z1] = placed!.args as Triple;
+      const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
+      vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
+      SetUp(inst, owner, target, other);
+      vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
+    };
+    return horn;
   });
   context.rift.open = scenario.worldReturns?.IsShadowPortalActive ?? false;
   scheduler.advance(input.startTick * dt);

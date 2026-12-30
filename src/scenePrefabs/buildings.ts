@@ -22,7 +22,6 @@ export function registerBuildings(
     worldState,
     world,
     inventory,
-    worldFx,
     prefabFire,
     groundItems,
     dynamicMusic,
@@ -34,7 +33,6 @@ export function registerBuildings(
     | 'worldState'
     | 'world'
     | 'inventory'
-    | 'worldFx'
     | 'prefabFire'
     | 'groundItems'
     | 'dynamicMusic'
@@ -59,10 +57,7 @@ export function registerBuildings(
       tickingarea: worldState.tickingarea,
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
-      fx: worldFx,
       getShadowContainer: () => getShadowContainer(prefabs),
-      // SpawnPrefab of a world prefab a building makes (researchlab4's rabbit).
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
       spawnGroundItem: groundItems.spawnGroundItem,
       spawnItem: state => {
         const entity = inventory.entities.create(state);
@@ -104,33 +99,22 @@ export function registerBuildings(
 
 export function registerArchiveProps(
   target: ScenePrefabTarget,
-  { worldFx, groundItems, view }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'view'>,
+  { groundItems, view }: ScenePrefabInputs<'groundItems' | 'view'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, archivePropsRegistration, {
     cameraFacing: view.cameraFacing,
     spawnGroundItem: groundItems.spawnGroundItem,
-    fx: worldFx,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
 
-export function registerHoundbones(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerHoundbones(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, houndboneRegistration, {
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
-export function registerSkeletons(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerSkeletons(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, skeletonRegistration, {
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -151,34 +135,22 @@ export function registerPigKings(
   });
 }
 
-export function registerAtriumFence(
-  target: ScenePrefabTarget,
-  { world, playerInstance }: ScenePrefabInputs<'world' | 'playerInstance'>,
-) {
-  registerPrefabFamily(target, atriumFenceRegistration, {
-    physics: world,
-    getPlayers: () => [playerInstance],
-  });
+export function registerAtriumFence(target: ScenePrefabTarget, { world }: ScenePrefabInputs<'world'>) {
+  registerPrefabFamily(target, atriumFenceRegistration, { physics: world });
 }
 
 export function registerAtriumGate(
   target: ScenePrefabTarget,
   { pathfinder, groundItems }: ScenePrefabInputs<'pathfinder' | 'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
     pathfinder,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
-export function registerRuinsRelics(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerRuinsRelics(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, ruinsRelicRegistration, {
-    fx: worldFx,
     dropLoot: (items, position) =>
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -187,12 +159,8 @@ export function registerRuinsRelics(
   });
 }
 
-export function registerChessJunk(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerChessJunk(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, chessJunkRegistration, {
-    fx: worldFx,
     dropLoot: (items, position) =>
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -201,12 +169,8 @@ export function registerChessJunk(
   });
 }
 
-export function registerChesspieces(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerChesspieces(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, chesspieceRegistration, {
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }

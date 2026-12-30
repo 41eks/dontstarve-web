@@ -8,8 +8,8 @@ import { Workable } from '../../componets/src/workable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const HOUNDBONE_ID = 'houndbone' as const;
 /** houndbone.lua `names`: bonetype 1..3 selects piece1..piece3. */
@@ -23,8 +23,6 @@ export interface HoundboneSaveState {
 }
 
 export interface HoundboneWorld {
-  /** SpawnPrefab("collapse_small") and SetMaterial("rock") when the bone is hammered. */
-  fx?: Pick<WorldFx, 'collapse'>;
   /** lootdropper:SpawnLootPrefab when the bone is hammered; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -43,7 +41,7 @@ export class HoundboneInstance extends PrefabInstance {
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(1);
-    workable.SetOnFinishCallback(() => onhammered(this, world));
+    workable.SetOnFinishCallback(() => onhammered(this));
     const lootdropper = addComponent(this, 'lootdropper', LootDropper, (itemId, point) =>
       world.spawnGroundItem(
         { ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 },
@@ -78,9 +76,9 @@ function SetBoneType(inst: HoundboneInstance, bonetype: number): void {
   }
 }
 
-function onhammered(inst: HoundboneInstance, world: HoundboneWorld): void {
+function onhammered(inst: HoundboneInstance): void {
   inst.components.lootdropper.DropLoot();
-  world.fx?.collapse('small', inst.position, 'rock');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('rock');
   inst.remove();
 }
 

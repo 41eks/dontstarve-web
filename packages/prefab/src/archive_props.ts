@@ -13,8 +13,8 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
-import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ARCHIVE_MOON_STATUE_ID = 'archive_moon_statue' as const;
 export const ARCHIVE_RUNE_STATUE_ID = 'archive_rune_statue' as const;
@@ -61,10 +61,6 @@ export interface ArchivePropsWorld {
   cameraFacing?: ReadonlySignal<number>;
   /** lootdropper:SpawnLootPrefab when a statue is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
-  /** SpawnAt("collapse_small") and SetMaterial when a statue is mined out. */
-  fx: Pick<WorldFx, 'collapse'>;
-  /** CreateDropShadow: the portal's child, whose display loads its art. */
-  spawnPrefab(prefab: typeof ARCHIVE_PORTAL_SHADOW_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 const archive = (name: string, bank: string, hiddenSymbols?: string[]) => ({
@@ -114,7 +110,7 @@ export class ArchiveMoonStatueInstance extends PrefabInstance {
     workable.SetOnFinishCallback(() => {
       // OnWorkFinished: DropLoot at the statue, collapse_small with the rock material, then Remove.
       this.components.lootdropper.DropLoot(this.position);
-      world.fx.collapse('small', this.position, 'rock');
+      SpawnPrefab('collapse_small', this.position)?.SetMaterial('rock');
       this.remove();
     });
     const lootdropper = addComponent(this, 'lootdropper', LootDropper, (prefab, position) =>
@@ -212,7 +208,7 @@ function portalfn(world: ArchivePropsWorld, position: ReadonlyVector3): PrefabIn
   layOnGround(inst, 1, 2);
   inst.addTag('groundhole');
   inst.addTag('blocker');
-  const shadow = world.spawnPrefab(ARCHIVE_PORTAL_SHADOW_ID, position);
+  const shadow = SpawnPrefab(ARCHIVE_PORTAL_SHADOW_ID, position)!;
   // entity:SetParent: the shadow retires with the portal.
   shadow.entityParent = inst;
   return inst;

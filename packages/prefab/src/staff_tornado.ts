@@ -10,6 +10,7 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { PrefabInstance } from './prefabInstance';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { TornadoInstance } from './tornado';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/staff_tornado.lua's staff_tornado. The tornado its spell spawns is ./tornado. */
 export { STAFF_TORNADO_CONFIG } from './generated/staff_tornado.schema';
@@ -28,11 +29,7 @@ const linkedSkins: Readonly<Record<string, string>> = CONFIG.linkedSkins;
 const spawntornado: Lua.spawntornado = (staff, target) => {
   // Lua 20: staff_tornado_init_fn's linked_skinname. The server's skin_id is not ported.
   const linked_skinname = staff.skinId === undefined ? undefined : linkedSkins[staff.skinId];
-  const tornado = staff.worldServices?.spawnPrefab?.(
-    CONFIG.cast.prefab,
-    getspawnlocation(staff, target),
-    linked_skinname,
-  );
+  const tornado = SpawnPrefab(CONFIG.cast.prefab, getspawnlocation(staff, target), linked_skinname);
   if (!(tornado instanceof TornadoInstance)) {
     throw new Error(`${CONFIG.prefab} needs SpawnPrefab("${CONFIG.cast.prefab}")`);
   }

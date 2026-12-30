@@ -16,6 +16,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export type { BerniePlayer } from '../../brains/src/berniebrain';
 
@@ -27,7 +28,6 @@ export type BernieCreatureId = typeof BERNIE_ACTIVE_ID | typeof BERNIE_BIG_ID;
 /** AllPlayers and SpawnPrefab, supplied by the shared world manager. */
 export interface BernieWorld {
   getPlayers(): readonly BerniePlayer[];
-  spawnPrefab(prefab: BernieCreatureId, position: ReadonlyVector3, skinId?: string): PrefabInstance | undefined;
   spawnInactive(position: ReadonlyVector3, skinId?: string): ItemEntity | undefined;
 }
 
@@ -99,11 +99,7 @@ function tryreanimate(inst: BernieItem): void {
   if (!world || !canReanimate) {
     return;
   }
-  const active = world.spawnPrefab(
-    BERNIE_ACTIVE_ID,
-    inst.position,
-    formSkin(inst.skinId, '', FORMS.bernie_active.suffix),
-  );
+  const active = SpawnPrefab(BERNIE_ACTIVE_ID, inst.position, formSkin(inst.skinId, '', FORMS.bernie_active.suffix));
   if (active) {
     replaceBernie(inst, active);
   }
@@ -226,7 +222,7 @@ function gobig(inst: BernieInstance, leader: BerniePlayer): BernieInstance | und
     return undefined;
   }
   const skin = formSkin(inst.skinId, FORMS.bernie_active.suffix, FORMS.bernie_big.suffix);
-  const big = inst.bernieWorld.spawnPrefab(BERNIE_BIG_ID, inst.position, skin);
+  const big = SpawnPrefab(BERNIE_BIG_ID, inst.position, skin);
   if (!(big instanceof BigBernie)) {
     return undefined;
   }

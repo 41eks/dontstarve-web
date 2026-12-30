@@ -453,11 +453,8 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<WormInstance, PrefabInstance>);
   const [near, far] = CONFIG.playerprox;
   playerprox.SetDist(dstUnitsToWorld(near), dstUnitsToWorld(far));
-  playerprox.SetOnPlayerNear((_inst, player) => playernear(inst, player!));
+  playerprox.SetOnPlayerNear((_inst, player) => playernear(inst, player));
   playerprox.SetOnPlayerFar(() => playerfar(inst));
-  playerprox.SetPlayerSearch(radius =>
-    TheSim.FindEntities(...inst.getPosition().toArray(), radius, ['player'], ['INLIMBO']),
-  );
 
   // Lua 352-354
   addComponent(inst, 'knownlocations', KnownLocations);

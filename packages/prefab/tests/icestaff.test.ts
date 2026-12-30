@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -41,14 +42,15 @@ function setup() {
   );
   const inventory = createInventoryStore([{ slot_index: 0, id: 'icestaff', num: 1 }]);
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
+  mockWorldFx(fx);
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(
     displays,
     '/dst/data/anim',
     {},
     {
-      ...staffProjectilePrefabs({ fx }),
-      ...beehivePrefabs({ fx }),
+      ...staffProjectilePrefabs(),
+      ...beehivePrefabs({}),
     },
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
@@ -59,7 +61,7 @@ function setup() {
   const combat = addComponent(attacker, 'combat', Combat);
   combat.SetRange(2);
   expect(inventory.EquipFromInventory(staff)).toBe(true);
-  staff.BindWorld({ spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position) });
+  staff.BindWorld({});
   const hive = prefabs.spawnAs(BeehiveInstance, BEEHIVE_ID, new THREE.Vector3(12, 0, 0));
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {

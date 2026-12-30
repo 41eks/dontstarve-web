@@ -33,6 +33,7 @@ import { Launch2 } from '../src/physics';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { Update } from '../src/update';
 import { worldMap } from '../../../tests/fixtures/worldMap';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 vi.mock('../src/physics', { spy: true });
 vi.mock('../../componets/src/componentutil', { spy: true });
@@ -62,11 +63,10 @@ async function setup() {
   const spawnPrefab = vi.fn((prefab: string, at: Vector3): PrefabInstance | undefined =>
     prefabs.has(prefab) ? prefabs.spawn(prefab, at) : undefined,
   );
+  mockSpawnPrefab(spawnPrefab);
   const context = {
-    fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
     fire: { spawn: vi.fn() } as never,
     spawnGroundItem: vi.fn(),
-    spawnPrefab: spawnPrefab as never,
   };
   prefabs.register(lunarThrallPlantPrefabs(context));
   prefabs.register(lunarThrallVinePrefabs(context));

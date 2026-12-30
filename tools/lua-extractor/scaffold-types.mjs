@@ -232,6 +232,7 @@ const isValueImport = (name, module, code) =>
   PUBLIC_FUNCTIONS.has(name) ||
   module.endsWith('/simutil') ||
   module.endsWith('/gameTimeScheduler') ||
+  module.endsWith('/SpawnPrefab') ||
   module.endsWith('/TheSim') ||
   module.endsWith('/TheWorld') ||
   ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner', 'FRAMES'].includes(name) ||

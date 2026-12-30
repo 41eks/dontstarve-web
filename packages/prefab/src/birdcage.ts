@@ -40,6 +40,7 @@ import {
 import { MakeSnowCovered, MakeSnowCoveredPristine, SetLunarHailBuildupAmountLarge } from './standardcomponents';
 import { BIRD_SOUNDS, isBirdId } from './birds';
 import { PlaySound, type SoundEventPath } from './sound';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BIRDCAGE_ID = 'birdcage' as const;
 export type BirdcageId = typeof BIRDCAGE_ID;
@@ -397,7 +398,7 @@ const OnWorkFinished: OnWorkFinishedFn = inst => {
   }
   inst.components.lootdropper.DropLoot();
   inst.components.inventory.DropEverything();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 

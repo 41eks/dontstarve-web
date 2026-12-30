@@ -17,21 +17,18 @@ import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import type { SpawnGroundItem } from './groundPrefab';
 import type { FireFxHost } from './treeFire';
-import type { WorldFx } from './world_fx';
 import type { ReadonlyVector3 } from './transform';
 import { WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export type HiveChild = ChildSpawnerChild<PrefabInstance>;
 export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, HiveChild>;
 
 export interface HiveWorld {
-  fx?: Pick<WorldFx, 'spawn' | 'shatter'>;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
   isOcean?(position: ReadonlyVector3): boolean;
-  /** SpawnPrefab(prefab) at `position`, for childspawner.lua DoSpawnChild. */
-  spawnChild?(prefab: string, position: Vector3): unknown;
   /** FindWalkableOffset's test for DoSpawnChild's offset. */
   isWalkable?(position: Vector3): boolean;
 }
@@ -75,9 +72,6 @@ function DoSpawnChild(
   prefab: string,
   target?: ChildSpawnerTarget,
 ): HiveChild | undefined {
-  if (!world.spawnChild) {
-    return undefined;
-  }
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
   const found = FindValidPositionByFan(
@@ -89,7 +83,7 @@ function DoSpawnChild(
   if (!found) {
     return undefined;
   }
-  const spawned = world.spawnChild(prefab, at(found.offset));
+  const spawned = SpawnPrefab(prefab, at(found.offset));
   const child = resolveHiveChild(spawned);
   const combat = (spawned as { components?: { combat?: { SetTarget(target: unknown): void } } } | undefined)?.components
     ?.combat;

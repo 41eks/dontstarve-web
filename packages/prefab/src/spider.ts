@@ -77,6 +77,7 @@ import {
 import { TheSim } from './TheSim';
 import { FindEntity, GetClosestInstWithTag } from '../../behaviours/src/simutil';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/spider.lua: create_common, create_spider, create_warrior, create_dropper, create_healer, create_hider,
@@ -772,7 +773,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
 
       const point = new Vector3(x1, 0, z1);
       if ((world.map?.isVisualGroundAtPoint(point) ?? true) && !IsPointNearHole(point)) {
-        const spike = world.spawnPrefab?.(MOONSPIDER_SPIKE_ID, point);
+        const spike = SpawnPrefab(MOONSPIDER_SPIKE_ID, point);
         if (!(spike instanceof MoonspiderSpikeInstance)) {
           throw new Error(`Unable to spawn ${MOONSPIDER_SPIKE_ID}`);
         }
@@ -797,7 +798,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       // SpawnPrefab(fx_prefab), the global spawner, as TheWorld's; Transform:SetNoFaced (a world FX's billboard has one
       // view), SetPosition and, as scale = scale or 1, SetScale(scale, scale, scale).
       scale = scale ?? 1;
-      world.fx?.spawn(fx_prefab, position, [scale, scale, scale]);
+      SpawnPrefab(fx_prefab, position)?.setScale(scale, scale, scale);
     },
   );
 
@@ -1135,13 +1136,13 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     }
   };
 
-  /** weapon.lua LaunchProjectile for the spitter's weapon: SpawnPrefab(self.projectile), the world's spawner. */
+  /** weapon.lua LaunchProjectile for the spitter's weapon: SpawnPrefab(self.projectile). */
   const LaunchSpit = (weapon: ItemEntity, attacker: CombatActor, target: ProjectileTarget) => {
     const projectile = weapon.components.weapon?.projectile;
-    if (world.spawnPrefab === undefined || projectile === undefined) {
+    if (projectile === undefined) {
       return undefined;
     }
-    return LaunchSpiderWebSpit(world.spawnPrefab, projectile, weapon, target, attacker);
+    return LaunchSpiderWebSpit(projectile, weapon, target, attacker);
   };
 
   // Lua 518-524

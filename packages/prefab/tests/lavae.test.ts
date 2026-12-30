@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createSignal, scheduler } from '@dontstarve-web/signals';
@@ -46,6 +47,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string) => undefined);
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
@@ -56,11 +58,9 @@ async function setup() {
   });
   prefabs.register(
     lavaePrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isWalkable: () => true,
       spawnLoot,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

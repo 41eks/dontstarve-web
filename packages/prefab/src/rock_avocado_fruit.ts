@@ -13,6 +13,7 @@ import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import type { ItemPrefabWorld, SpawnGroundItem } from './groundPrefab';
 import { LaunchAt } from './physics';
 import catalog from './groundItems.json' with { type: 'json' };
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_AVOCADO_ITEM_IDS = [
   'rock_avocado_fruit',
@@ -134,9 +135,9 @@ export function configureRockAvocadoFruitEntity(entity: ItemEntity): void {
       entity,
       'deployable',
       Deployable,
-      (point, _deployer, map) => {
+      point => {
         // rock_avocado_fruit.lua on_deploy_fn.
-        if (!map.SpawnPrefab('rock_avocado_fruit_sprout_sapling', point)) {
+        if (!SpawnPrefab('rock_avocado_fruit_sprout_sapling', point)) {
           return false;
         }
         entity.remove();

@@ -1,4 +1,3 @@
-import { SpiderInstance } from '../../packages/prefab/src/spider';
 import { spiderdenRegistration } from '@dontstarve-web/prefab/spiderden';
 import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
@@ -10,12 +9,12 @@ import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
 import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
-import { createMoleHabitat, molehillRegistration, MolehillInstance } from '../../packages/prefab/src/molehill';
+import { createMoleHabitat, molehillRegistration } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
 import * as THREE from 'three';
 import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegrown';
 import { beeQueenRegistration } from '@dontstarve-web/prefab/beequeen';
-import { dragonflyRegistration, DRAGONFLY_ID, type DragonflyInstance } from '@dontstarve-web/prefab/dragonfly';
+import { dragonflyRegistration } from '@dontstarve-web/prefab/dragonfly';
 import { IsSurroundedByWater } from '../../packages/prefab/src/deployMap';
 import { dragonflySpawnerRegistration } from '@dontstarve-web/prefab/dragonfly_spawner';
 import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
@@ -26,7 +25,7 @@ import { houndRegistration, type HoundWorld } from '@dontstarve-web/prefab/hound
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { slurtleholeRegistration } from '@dontstarve-web/prefab/slurtlehole';
-import { SlurtleInstance, slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
+import { slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
 import { wormRegistration } from '@dontstarve-web/prefab/worm';
 import { wargletRegistration } from '@dontstarve-web/prefab/warglet';
 import { IsPointNearHole } from '@dontstarve-web/prefab/mapEntities';
@@ -35,7 +34,6 @@ import { rookRegistration } from '@dontstarve-web/prefab/rook';
 import { deerRegistration } from '@dontstarve-web/prefab/deer';
 import { DeerHerding } from '../../packages/componets/src/deerherding';
 import { DeerHerdSpawner } from '../../packages/componets/src/deerherdspawner';
-import { FindPlayersInRange } from '../../packages/prefab/src/simutil';
 import { UpdatingEnts, type UpdatingEntity } from '../../packages/prefab/src/update';
 import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
@@ -56,10 +54,6 @@ import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreatur
 import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
 import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
-import {
-  RUINSNIGHTMARE_HORN_ATTACK_ID,
-  RuinsNightmareHornAttackInstance,
-} from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { BEEFALO_BEHAVIOR, beefaloRegistration, type BeefaloWorld } from '@dontstarve-web/prefab/beefalo';
 import {
   LIGHTNING_GOAT_RADIUS,
@@ -90,15 +84,13 @@ export function registerMolehills(
   target: ScenePrefabTarget,
   {
     inventory,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     view,
-  }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'>,
+  }: ScenePrefabInputs<'inventory' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'view'>,
 ) {
-  const { prefabs } = target;
   const moleWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   const habitat = createMoleHabitat({
     cameraHeading: view.cameraHeading,
@@ -122,8 +114,6 @@ export function registerMolehills(
     dropLoot: (itemId, position) => {
       groundItems.flingLoot([{ ...SAVE_CATALOG.items[itemId], itemId, count: 1 }], position);
     },
-    spawnPrefab: (prefab, position) => prefabs.spawnAs(MolehillInstance, prefab, position),
-    fx: worldFx,
   });
   registerPrefabFamily(target, molehillRegistration, habitat);
   return habitat;
@@ -148,7 +138,6 @@ export function registerLightFlierFlowers(
   target: ScenePrefabTarget,
   {
     inventory,
-    worldFx,
     groundItems,
     view,
     player,
@@ -156,7 +145,7 @@ export function registerLightFlierFlowers(
     playerStats,
     dstLighting,
   }: ScenePrefabInputs<
-    'inventory' | 'worldFx' | 'groundItems' | 'view' | 'player' | 'playerInstance' | 'playerStats' | 'dstLighting'
+    'inventory' | 'groundItems' | 'view' | 'player' | 'playerInstance' | 'playerStats' | 'dstLighting'
   >,
   retain: (dispose: () => void) => void,
 ) {
@@ -176,7 +165,6 @@ export function registerLightFlierFlowers(
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
     cameraHeading: view.cameraHeading,
     getPlayers: () => [lightFlierPlayer],
-    fx: worldFx,
     spawnItem: state => {
       const entity = inventory.entities.create(state);
       inventory.configureItem(entity);
@@ -197,14 +185,9 @@ export function registerLightFlierFlowers(
   return habitat;
 }
 
-export function registerBeeQueenHives(
-  target: ScenePrefabTarget,
-  { worldFx, groundItems }: ScenePrefabInputs<'worldFx' | 'groundItems'>,
-) {
+export function registerBeeQueenHives(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
   registerPrefabFamily(target, beeQueenHiveRegistration, {
-    fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
 }
 
@@ -213,19 +196,15 @@ export function registerBeeQueens(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     turfMap,
     pathfinder,
     player,
     followCamera,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'turfMap' | 'pathfinder' | 'player' | 'followCamera' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'turfMap' | 'pathfinder' | 'player' | 'followCamera' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, beeQueenRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -234,7 +213,6 @@ export function registerBeeQueens(
       turfMap.IsPassableAtPoint(position.x, position.y, position.z, allowWater),
     isOceanAtPoint: position => turfMap.IsOceanAtPoint(position.x, position.y, position.z),
     spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -244,7 +222,6 @@ export function registerDragonflies(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -255,7 +232,6 @@ export function registerDragonflies(
     inventory,
   }: ScenePrefabInputs<
     | 'world'
-    | 'worldFx'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -267,7 +243,6 @@ export function registerDragonflies(
   >,
 ) {
   registerPrefabFamily(target, dragonflyRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -275,7 +250,6 @@ export function registerDragonflies(
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     isSurroundedByWater: (position, radius) => IsSurroundedByWater(turfMap, position.x, position.z, radius),
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
     spawnItem(state) {
       const item = inventory.entities.create(state);
@@ -288,9 +262,7 @@ export function registerDragonflies(
 }
 
 export function registerDragonflySpawners(target: ScenePrefabTarget, { turfMap }: ScenePrefabInputs<'turfMap'>) {
-  const { prefabs } = target;
   registerPrefabFamily(target, dragonflySpawnerRegistration, {
-    spawnDragonfly: position => prefabs.spawn(DRAGONFLY_ID, position) as unknown as DragonflyInstance,
     // childspawner SpawnChild's FindWalkableOffset: Map:IsAboveGroundAtPoint, a land tile.
     isPassable: position => turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
@@ -306,9 +278,8 @@ export function registerBeefalos(
     turfMap,
     groundCreep,
     pathfinder,
-    worldFx,
   }: ScenePrefabInputs<
-    'worldState' | 'inventory' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder' | 'worldFx'
+    'worldState' | 'inventory' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'
   >,
 ) {
   const { prefabs, registry } = target;
@@ -317,7 +288,6 @@ export function registerBeefalos(
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
-    fx: worldFx,
     // PlayFootstep's TheWorld.Map and TheWorld.GroundCreep.
     groundCreep,
     pathfinder,
@@ -333,7 +303,6 @@ export function registerBeefalos(
     spawnPoop(position) {
       inventory.entities.create({ itemId: 'poop', count: 1 }).setPosition(position.x, 0, position.z);
     },
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(beefaloRegistration.create(beefaloWorld));
   registry.register(PREFAB_DEFINITIONS.beefalos, {
@@ -367,7 +336,6 @@ export function registerLightningGoats(
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -382,16 +350,14 @@ export function registerStagehand(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     prefabFire,
     groundItems,
     pathfinder,
     dstLighting,
-  }: ScenePrefabInputs<'world' | 'worldFx' | 'prefabFire' | 'groundItems' | 'pathfinder' | 'dstLighting'>,
+  }: ScenePrefabInputs<'world' | 'prefabFire' | 'groundItems' | 'pathfinder' | 'dstLighting'>,
 ) {
   registerPrefabFamily(target, stagehandRegistration, {
     fire: prefabFire,
-    fx: worldFx,
     physics: world,
     pathfinder,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
@@ -449,9 +415,7 @@ export function registerPigmen(
 
 /** The herd prefabs, which herdmember makes and rockyherd breeds from. */
 export function registerHerds(target: ScenePrefabTarget) {
-  registerPrefabFamily(target, herdRegistration, {
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
-  });
+  registerPrefabFamily(target, herdRegistration, {});
 }
 
 /** rocky.lua: SpawnPrefab, c_spawn, its herd and the save share its fn. */
@@ -471,7 +435,6 @@ export function registerRockies(
     physics: world,
     pathfinder,
     player,
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     restoreItem(record) {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);
@@ -499,25 +462,15 @@ export function registerSlurtles(
     pathfinder,
     inventory,
     player,
-    worldFx,
     prefabFire,
   }: ScenePrefabInputs<
-    | 'world'
-    | 'groundItems'
-    | 'mapHalfSize'
-    | 'turfMap'
-    | 'pathfinder'
-    | 'inventory'
-    | 'player'
-    | 'worldFx'
-    | 'prefabFire'
+    'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'inventory' | 'player' | 'prefabFire'
   >,
 ) {
   registerPrefabFamily(target, slurtleRegistration, {
     physics: world,
     pathfinder,
     player,
-    fx: worldFx,
     fire: prefabFire,
     restoreItem(record) {
       const item = inventory.entities.restore(record);
@@ -571,18 +524,14 @@ export function registerWorms(
 /** spiderden.lua: the den's childspawner spawns the registered spiders. */
 export function registerSpiderDens(
   target: ScenePrefabTarget,
-  services: ScenePrefabInputs<
-    'worldState' | 'groundCreep' | 'worldFx' | 'prefabFire' | 'player' | 'groundItems' | 'turfMap'
-  >,
+  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire' | 'player' | 'groundItems' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, spiderdenRegistration, {
     groundCreep: services.groundCreep,
-    fx: services.worldFx,
     fire: services.prefabFire,
     player: services.player,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    spawnChild: (prefab, position) => target.prefabs.spawnAs(SpiderInstance, prefab, position),
     isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
 }
@@ -590,17 +539,10 @@ export function registerSpiderDens(
 /** slurtlehole.lua: the mound's childspawner spawns the registered slurtles. */
 export function registerSlurtleholes(
   target: ScenePrefabTarget,
-  {
-    prefabFire,
-    worldFx,
-    mapHalfSize,
-    turfMap,
-  }: ScenePrefabInputs<'prefabFire' | 'worldFx' | 'mapHalfSize' | 'turfMap'>,
+  { prefabFire, mapHalfSize, turfMap }: ScenePrefabInputs<'prefabFire' | 'mapHalfSize' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, slurtleholeRegistration, {
     fire: prefabFire,
-    fx: worldFx,
-    spawnChild: (prefab, position) => target.prefabs.spawnAs(SlurtleInstance, prefab, position),
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
   });
 }
@@ -685,25 +627,18 @@ export function registerGrassGekkos(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     groundCreep,
     pathfinder,
-    playerInstance,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder' | 'playerInstance'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
     groundCreep,
-    fx: worldFx,
     physics: world,
     pathfinder,
-    getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     spawnLoot: catalogLootSpawner(groundItems),
   });
 }
@@ -711,22 +646,12 @@ export function registerGrassGekkos(
 /** mandrake_active on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerMandrakes(
   target: ScenePrefabTarget,
-  {
-    world,
-    worldFx,
-    mapHalfSize,
-    turfMap,
-    pathfinder,
-    playerInstance,
-  }: ScenePrefabInputs<'world' | 'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+  { world, mapHalfSize, turfMap, pathfinder }: ScenePrefabInputs<'world' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, mandrakeActiveRegistration, {
-    fx: worldFx,
     physics: world,
     pathfinder,
-    getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
 }
 
@@ -735,17 +660,15 @@ export function registerFruitDragons(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     groundCreep,
     pathfinder,
-  }: ScenePrefabInputs<'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'>,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, fruitDragonRegistration, {
     groundCreep,
-    fx: worldFx,
     physics: world,
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
@@ -759,7 +682,7 @@ export function registerFruitDragons(
  */
 export function createDeerHerd(
   { prefabs }: ScenePrefabTarget,
-  { worldState, turfMap, mapHalfSize, player }: ScenePrefabInputs<'worldState' | 'turfMap' | 'mapHalfSize' | 'player'>,
+  { worldState, turfMap, mapHalfSize }: ScenePrefabInputs<'worldState' | 'turfMap' | 'mapHalfSize'>,
   systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
 ) {
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
@@ -771,15 +694,12 @@ export function createDeerHerd(
       theWorld.updatecomponents!.set(cmp, 'deerherding');
       UpdatingEnts.add(theWorld);
     },
-    FindPlayersInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }),
   });
   const deerherdspawner = new DeerHerdSpawner({
     isAboveGroundAtPoint,
     deerherding,
     season: worldState.season,
     cycles: () => worldState.clock.value.cycles ?? 0,
-    IsAnyPlayerInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }).length > 0,
-    SpawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
   deerherdspawner.OnLoad(systems.deerherdspawner);
   deerherding.OnLoad(systems.deerherding);
@@ -807,7 +727,6 @@ export function registerDeer(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -818,7 +737,6 @@ export function registerDeer(
     deerherding,
   }: ScenePrefabInputs<
     | 'world'
-    | 'worldFx'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -830,7 +748,6 @@ export function registerDeer(
   >,
 ) {
   registerPrefabFamily(target, deerRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -838,7 +755,6 @@ export function registerDeer(
     groundCreep,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     deerherding,
   });
 }
@@ -848,7 +764,6 @@ export function registerRooks(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -857,26 +772,16 @@ export function registerRooks(
     followCamera,
     prefabFire,
   }: ScenePrefabInputs<
-    | 'world'
-    | 'worldFx'
-    | 'groundItems'
-    | 'mapHalfSize'
-    | 'turfMap'
-    | 'pathfinder'
-    | 'player'
-    | 'followCamera'
-    | 'prefabFire'
+    'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'followCamera' | 'prefabFire'
   >,
 ) {
   registerPrefabFamily(target, rookRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
     player,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -887,26 +792,21 @@ export function registerBishops(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     player,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, bishopRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
     player,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
 }
 
@@ -915,26 +815,21 @@ export function registerLavaes(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     player,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, lavaeRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
     player,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
 }
 
@@ -946,21 +841,16 @@ export function registerFruitFlies(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     player,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'>,
 ) {
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
-  const { prefabs } = target;
   const fruitFlyWorld = {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -968,7 +858,6 @@ export function registerFruitFlies(
     isPassableAtPoint: (position, allowWater) =>
       isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
     spawnLoot: catalogLootSpawner(groundItems),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   } satisfies LordFruitFlyWorld;
   registerPrefabFamily(target, friendlyFruitFlyRegistration, fruitFlyWorld);
   registerPrefabFamily(target, lordFruitFlyRegistration, fruitFlyWorld);
@@ -979,16 +868,14 @@ export function registerGlommers(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
-  }: ScenePrefabInputs<'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
 ) {
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, glommerRegistration, {
-    fx: worldFx,
     physics: world,
     pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -1000,38 +887,28 @@ export function registerGlommers(
 /** lunarthrall_plant.lua on the shared manager: c_spawn and the save share its fn. */
 export function registerLunarThrallPlants(
   target: ScenePrefabTarget,
-  { world, worldFx, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'worldFx' | 'groundItems' | 'prefabFire'>,
+  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
 ) {
-  const { prefabs } = target;
   const context = {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     spawnGroundItem: groundItems.spawnGroundItem,
-    // Its vine and the vine's nubs; planarentity.lua also spawns planar_resist_fx, which is not ported, through it.
-    spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
   } satisfies LunarThrallPlantWorld & LunarThrallVineWorld;
   registerPrefabFamily(target, lunarThrallPlantRegistration, context);
   registerPrefabFamily(target, lunarThrallVineRegistration, context);
 }
 
 /** shadowtentacle.lua, which ruins_bat.lua's blows raise. */
-export function registerShadowtentacles(target: ScenePrefabTarget, { worldFx }: ScenePrefabInputs<'worldFx'>) {
-  registerPrefabFamily(target, shadowtentacleRegistration, { fx: worldFx });
+export function registerShadowtentacles(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, shadowtentacleRegistration);
 }
 
 /** staff_tornado.lua's tornado, which the staff's spell spawns. */
 export function registerTornadoes(
   target: ScenePrefabTarget,
-  {
-    worldFx,
-    mapHalfSize,
-    turfMap,
-    pathfinder,
-  }: ScenePrefabInputs<'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
+  { mapHalfSize, turfMap, pathfinder }: ScenePrefabInputs<'mapHalfSize' | 'turfMap' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, tornadoRegistration, {
-    fx: worldFx,
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
   });
@@ -1042,19 +919,15 @@ export function registerLeifs(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     player,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, leifRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -1069,19 +942,15 @@ export function registerKnights(
   target: ScenePrefabTarget,
   {
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     player,
     prefabFire,
-  }: ScenePrefabInputs<
-    'world' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'player' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, knightRegistration, {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -1163,7 +1032,6 @@ export function registerHounds(
   {
     worldState,
     world,
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1174,7 +1042,6 @@ export function registerHounds(
   }: ScenePrefabInputs<
     | 'worldState'
     | 'world'
-    | 'worldFx'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1193,14 +1060,12 @@ export function registerHounds(
     isAboveGroundAtPoint: (point, allow_water) =>
       isWalkable(point) || (allow_water && turfMap.IsOceanTileAtPoint(point.x, point.y, point.z)),
     isPointNearHole: point => IsPointNearHole(point),
-    spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
   });
   if (TheWorld.HasTag('cave')) {
     // prefabs/cave.lua 509-511: a howl in the caves summons worms.
     hounded.SetSpawnData(WORM_SPAWN);
   }
   const houndWorld: HoundWorld = {
-    fx: worldFx,
     fire: prefabFire,
     physics: world,
     pathfinder,
@@ -1208,7 +1073,6 @@ export function registerHounds(
     isWalkable,
     hounded,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   };
   registerPrefabFamily(target, houndRegistration, houndWorld);
@@ -1220,12 +1084,11 @@ export function registerShadowCreatures(
   target: ScenePrefabTarget,
   {
     groundItems,
-    worldFx,
     mapHalfSize,
     turfMap,
     pathfinder,
     playerInstance,
-  }: ScenePrefabInputs<'groundItems' | 'worldFx' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+  }: ScenePrefabInputs<'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, shadowCreatureRegistration, {
     pathfinder,
@@ -1233,7 +1096,6 @@ export function registerShadowCreatures(
     isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
     has_ocean: !TheWorld.HasTag('cave'),
     isVisualGroundAtPoint: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
-    fx: worldFx,
     // No spawnOceanHorror: prefabs/oceanshadowcreature.lua is not ported, so a terrorbeak stays on land.
     spawnLoot: catalogLootSpawner(groundItems),
   });
@@ -1247,20 +1109,15 @@ export function registerShadowCreatures(
 export function registerNightmareLights(
   target: ScenePrefabTarget,
   {
-    worldFx,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     playerInstance,
-  }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+  }: ScenePrefabInputs<'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
 ) {
-  const { prefabs } = target;
   const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, nightmareCreatureRegistration, {
-    fx: worldFx,
-    spawnHornAttack: position =>
-      prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, position),
     pathfinder,
     getPlayers: () => [playerInstance],
     isPassableAtPoint,
@@ -1268,14 +1125,11 @@ export function registerNightmareLights(
   });
   const spawnerWorld = {
     isPassableAtPoint,
-    spawnChild: (prefab: string, position: THREE.Vector3) =>
-      prefabs.spawnAs(NightmareCreatureInstance, prefab, position),
     resolveChild: (entity: unknown) => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   };
   registerPrefabFamily(target, nightmareLightRegistration, spawnerWorld);
   registerPrefabFamily(target, fissureRegistration, {
     ...spawnerWorld,
-    fx: worldFx,
     spawnLoot: catalogLootSpawner(groundItems),
   });
 }

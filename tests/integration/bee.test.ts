@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -60,6 +61,7 @@ async function setup() {
     isVisualGroundAtPoint: () => true,
   };
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -249,7 +251,6 @@ it('is taken back by its saved hive after load, and the hive releases killer bee
     // The scene's beehive inputs: childspawner.lua DoSpawnChild spawns the bee prefab through the shared manager.
     context.world.prefabs.register(
       beehivePrefabs({
-        spawnChild: (prefab, at) => context.world.prefabs.spawn(prefab, at),
         isWalkable: () => true,
       }),
     );

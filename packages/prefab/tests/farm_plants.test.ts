@@ -57,20 +57,16 @@ function setup(playerPosition = new THREE.Vector3()) {
     GetTemperatureAtXZ: () => 20,
     spawnOverlay: position => NUTRIENTS_OVERLAY_PREFABS[NUTRIENTS_OVERLAY_ID].fn(position, undefined as never),
     worldsettingstimer: new WorldSettingsTimer({}),
-    IsNearPlayer: () => false,
     spawnLordFruitFly: () => {
       throw new Error('No crop ripens near a player here');
     },
   });
   turf.plow(new THREE.Vector3(1, 0, 1));
-  const spawnPrefab = (prefab: string, position: { x: number; y: number; z: number }) =>
-    prefabs.has(prefab) ? prefabs.spawn(prefab, position as THREE.Vector3) : undefined;
-  prefabs.register(herdPrefabs({ spawnPrefab }));
+  prefabs.register(herdPrefabs({}));
   prefabs.register(
     farmPlantPrefabs({
       farming_manager,
       spawnLoot: () => undefined,
-      spawnPrefab,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       weighted_seed_table,
     }),
@@ -78,7 +74,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   prefabs.register(
     weedPlantPrefabs({
       farming_manager,
-      spawnPrefab,
     } as unknown as WeedWorld),
   );
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

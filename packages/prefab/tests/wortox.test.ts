@@ -68,7 +68,6 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
         setTint: (value: number) => {
           tint = value;
         },
-        spawnFx: vi.fn(),
       };
     },
   );
@@ -144,7 +143,6 @@ it('accepts the map right click during map pause, revalidates before commit and 
         snapCamera,
         setPhysicsEnabled() {},
         setTint() {},
-        spawnFx() {},
       };
       inst.CanSoulhop = () => eligible;
       inst.CanBlinkTo = vi.fn(() => false);

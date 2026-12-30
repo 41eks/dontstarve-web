@@ -30,20 +30,10 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 /** AllPlayers of a replay with several players; the ported world has one. */
-const players = vi.hoisted((): PrefabInstance[] => []);
-vi.mock(import('../src/simutil'), async importOriginal => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    FindPlayersInRange: (at, range, isalive, world) =>
-      players.length > 0
-        ? players.filter(player => player.getPosition().distanceTo(at) < range)
-        : original.FindPlayersInRange(at, range, isalive, world),
-  };
-});
-
+const players: PrefabInstance[] = [];
 const position = new Vector3(3, 0, -6);
 const thing = (id: string) => new PrefabInstance(id, new SpriteState({ name: '', none: true }));
 
@@ -60,6 +50,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const shakeCamera = vi.fn();
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
   player.addTag('player');
@@ -70,14 +61,13 @@ async function setup() {
   });
   /** SpawnPrefab of the guards and the honey, which a replay hands its own stand-ins for. */
   const spawnPrefab = vi.fn((prefab: string, at: Vector3): PrefabInstance => prefabs.spawn(prefab, at));
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     beeQueenPrefabs({
-      fx: fx as never,
       player: playerDisplay.model,
       isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,
-      spawnPrefab: (prefab, at) => spawnPrefab(prefab, at as Vector3),
       shakeCamera,
     }),
   );
@@ -437,6 +427,7 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     vi.spyOn(entity, 'getPhysicsRadius').mockReturnValue((e.physicsRadius ?? 0) * WORLD_SCALE);
     if (e.tags?.includes('player')) {
       players.push(entity);
+      context.prefabs.track(entity);
     }
     if (e.health) {
       addComponent(entity, 'health', Health).SetMaxHealth(10000);

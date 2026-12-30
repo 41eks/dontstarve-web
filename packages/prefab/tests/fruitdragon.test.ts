@@ -48,17 +48,11 @@ function setup(position: Vector3) {
   );
   prefabs.register(
     grassGekkoPrefabs({
-      getPlayers: () => [],
       isWalkable: () => true,
       spawnLoot,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );
-  prefabs.register(
-    herdPrefabs({
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    }),
-  );
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fruitDragons);
   const dragon = (at: Vector3) => {

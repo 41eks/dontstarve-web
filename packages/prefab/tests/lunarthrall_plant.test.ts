@@ -40,6 +40,7 @@ import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { TheWorld } from '../src/TheWorld';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 type Graph = { enterState(name: string, params: unknown): void };
 
@@ -61,6 +62,7 @@ async function setup() {
   const isVisualGroundAtPoint = vi.fn(() => true);
   worldMap({ IsVisualGroundAtPoint: isVisualGroundAtPoint });
   const spawnPrefab = vi.fn<(prefab: string, at: Vector3) => PrefabInstance | undefined>(() => undefined);
+  mockSpawnPrefab(spawnPrefab);
   const infested = vi.fn();
   TheWorld.ListenForEvent('lunarthrallplant_infested', target => infested('lunarthrallplant_infested', target));
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -69,10 +71,8 @@ async function setup() {
   });
   prefabs.register(
     lunarThrallPlantPrefabs({
-      fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
       fire: { spawn: vi.fn() } as never,
       spawnGroundItem: vi.fn(),
-      spawnPrefab,
     }),
   );
   // The plants to infest.

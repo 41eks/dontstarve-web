@@ -25,6 +25,7 @@ import { LuaMath } from '../src/util';
 import { WEED_FORGETMELOTS_ID, weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
 import { placeEntity } from './mapEntitiesFixture';
 import { TheWorld } from '../src/TheWorld';
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const WORLD_SCALE = 3;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -53,18 +54,18 @@ function setup(playerPosition = new THREE.Vector3()) {
   const map = createFarmMap({ turf, entities: prefabs });
   const spawnGroundItem = vi.fn();
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const farming_manager = { CycleNutrientsAtPoint: vi.fn(() => true), AddSoilMoistureAtPoint: vi.fn() };
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
+  mockSpawnPrefab(spawnPrefab);
   const world = {
     map,
     farming_manager,
-    fx,
     fire,
     spawnGroundItem,
-    spawnPrefab,
   } as unknown as WeedWorld;
   const definitions = weedPlantPrefabs(world);
-  prefabs.register(farmPrefabs({ map, spawnPrefab, spawnSaveRecord: () => {} }));
+  prefabs.register(farmPrefabs({ map, spawnSaveRecord: () => {} }));
   prefabs.register(definitions);
   prefabs.register(forgetmelotsPrefabs(world));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

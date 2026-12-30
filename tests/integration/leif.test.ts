@@ -47,6 +47,7 @@ import { serializeSave } from '../../src/save/serialize';
 import { registerPrefabFamily } from '../../src/scenePrefabs/registry';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 
 const position = new Vector3(120, 0, -80);
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -86,7 +87,6 @@ function setup() {
   prefabs.track(player);
   const world = {
     player: playerDisplay.model,
-    fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() },
     isWalkable: () => true,
     spawnLoot: vi.fn(),
   } as unknown as LeifWorld;
@@ -172,9 +172,9 @@ it('loads a small lumpy leif, the same after its tile sleeps and wakes', async (
 function forest(context: ReturnType<typeof setup>, days: number) {
   const spawnPrefab = (id: string, at: Vector3) =>
     id === 'pine_needles_chop' ? createEmptyEntity(id).instance : context.prefabs.spawn(id, at);
+  mockSpawnPrefab(spawnPrefab);
   const world = {
     camera: new PerspectiveCamera(),
-    spawnPrefab,
     spawnGroundItem: vi.fn(),
     isOcean: () => false,
     dropLoot: vi.fn(),

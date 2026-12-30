@@ -17,6 +17,7 @@ import { HutchInstance } from './hutch';
 import { IsPointNearHole } from './mapEntities';
 import type { EntityTask } from './prefabInstance';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { HUTCH_FISHBOWL_CONFIG } from './generated/hutch_fishbowl.schema';
 export const HUTCH_FISHBOWL_ID = CONFIG.prefab;
@@ -159,7 +160,7 @@ export const SpawnHutch: Lua.SpawnHutch = luaFunction('SpawnHutch', inst => {
   // Lua 63
   if (spawn_pt !== undefined) {
     // Lua 64: SpawnPrefab("hutch", inst.linked_skinname, inst.skin_id); the skin is set on the spawned Hutch.
-    const hutch = inst.fishbowlWorld.spawnPrefab?.('hutch', spawn_pt);
+    const hutch = SpawnPrefab('hutch', spawn_pt);
     // Lua 65
     if (hutch instanceof HutchInstance) {
       if (inst.linked_skinname !== undefined) {

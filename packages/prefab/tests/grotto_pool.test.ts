@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -52,6 +53,7 @@ function setup() {
   player.position.set(12, 0, -6);
   const awake = createSignal(true),
     fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const waterfalls = new Map<THREE.Vector3, { radius: number; large: boolean }>();
   const ground = new ItemWorldFixture(
     scene,
@@ -68,7 +70,6 @@ function setup() {
   });
   prefabs.register(
     grottoPoolPrefabs({
-      fx,
       registerWaterfallPool: (position, radius, large) => {
         waterfalls.set(position, { radius, large });
         return () => {
@@ -76,7 +77,6 @@ function setup() {
         };
       },
       spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => player.position);

@@ -26,6 +26,7 @@ import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const FRAMES = 1 / 30;
 /** TUNING.SANITY_MEDLARGE */
@@ -50,7 +51,7 @@ export const PORTAL_ENTRANCE_TIMERS = {
 } as const;
 
 /** What the portal reaches of TheWorld. */
-export type PocketWatchPortalWorld = Pick<PrefabWorldContext, 'shard' | 'spawnPrefab'>;
+export type PocketWatchPortalWorld = Pick<PrefabWorldContext, 'shard'>;
 
 /** Lua 27: NOTENTCHECK_CANT_TAGS. */
 const NOTENTCHECK_CANT_TAGS = ['FX', 'INLIMBO'];
@@ -97,7 +98,7 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
     }
 
     // Lua 56-57
-    const portal = services?.spawnPrefab?.(POCKETWATCH_PORTAL_ENTRANCE_ID, pt);
+    const portal = SpawnPrefab(POCKETWATCH_PORTAL_ENTRANCE_ID, pt);
     if (!(portal instanceof PortalEntranceInstance)) {
       return false;
     }
@@ -110,9 +111,7 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
     const { slot } = inst.components.inventoryitem;
     const at = inst.getPosition().clone();
     const new_watch = (
-      slot
-        ? services?.spawnItem?.({ itemId: 'pocketwatch_recall', count: 1 })
-        : services?.spawnPrefab?.('pocketwatch_recall', at)
+      slot ? services?.spawnItem?.({ itemId: 'pocketwatch_recall', count: 1 }) : SpawnPrefab('pocketwatch_recall', at)
     ) as ItemEntity | undefined;
     // Lua 62
     new_watch?.components.recallmark!.Copy(inst);
@@ -322,7 +321,7 @@ function SpawnExit(inst: PortalEntranceInstance, worldid: string | undefined, x:
     teleporter.MigrationTarget(worldid, x, y, z);
   } else {
     // Lua 208-209
-    const exit = inst.worldServices?.spawnPrefab?.(POCKETWATCH_PORTAL_EXIT_ID, new Vector3(x, y, z));
+    const exit = SpawnPrefab(POCKETWATCH_PORTAL_EXIT_ID, new Vector3(x, y, z));
     if (exit instanceof PortalExitInstance) {
       // Lua 211
       teleporter.Target(exit);
@@ -412,8 +411,8 @@ function portal_entrance_fn(world: PocketWatchPortalWorld, at: ReadonlyVector3):
   inst.SpawnExit = (worldid, x, y, z) => SpawnExit(inst, worldid, x, y, z);
 
   // Lua 298-299, 301-302. Not ported (Lua 300): highlightchildren; only the entity under the mouse is tinted.
-  inst.overlay = world.spawnPrefab?.(POCKETWATCH_PORTAL_ENTRANCE_OVERLAY_ID, position);
-  inst.underlay = world.spawnPrefab?.(POCKETWATCH_PORTAL_ENTRANCE_UNDERLAY_ID, position);
+  inst.overlay = SpawnPrefab(POCKETWATCH_PORTAL_ENTRANCE_OVERLAY_ID, position);
+  inst.underlay = SpawnPrefab(POCKETWATCH_PORTAL_ENTRANCE_UNDERLAY_ID, position);
   // entity:SetParent: the entrance never moves, so its layers only leave with it.
   inst.onRemove(() => {
     inst.overlay?.remove();

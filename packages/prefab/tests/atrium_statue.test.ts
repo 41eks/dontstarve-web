@@ -38,7 +38,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     physics,
   });
-  prefabs.register(atriumStatuePrefabs({}));
+  prefabs.register(atriumStatuePrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumStatues);
   const spawn = (record = RECORD) => prefabs.restore(ATRIUM_STATUE_ID, record) as AtriumStatueInstance;

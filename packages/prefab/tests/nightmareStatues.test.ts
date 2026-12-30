@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import * as THREE from 'three';
@@ -31,9 +32,9 @@ function setup(initial: WorldNightmarePhase) {
       tickingarea: () => createMemo(() => awake.get()),
     });
   bindWorldContent({ ...createTestWorldSources(), nightmarephase: phase });
-  const world = { fx: { spawn } };
-  prefabs.register(ruinsStatuePrefabs(world));
-  prefabs.register(atriumStatuePrefabs(world));
+  mockWorldFx({ spawn });
+  prefabs.register(ruinsStatuePrefabs());
+  prefabs.register(atriumStatuePrefabs());
   const position = new THREE.Vector3(1, 0, 2);
   return {
     awake,

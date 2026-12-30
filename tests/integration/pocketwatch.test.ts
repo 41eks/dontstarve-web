@@ -1,3 +1,4 @@
+import { spawnedFx, mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import * as THREE from 'three';
@@ -57,7 +58,8 @@ async function setup() {
     readonly components: { readonly inventory: InventoryStore; readonly combat: Combat };
   };
   const inventory = createPickupInventory();
-  const fx = { spawn: vi.fn(), attach: vi.fn() };
+  const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const items = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -78,12 +80,9 @@ async function setup() {
   });
   const migratePlayer = vi.fn();
   const shard = { worldid: 'Master', isWorldAvailable: vi.fn(() => true), isWorldFull: () => false, migratePlayer };
-  const spawnPrefab = (name: string, position: { x: number; y: number; z: number }) =>
-    items.prefabs.spawn(name, new THREE.Vector3(position.x, position.y, position.z));
-  items.prefabs.register(pocketWatchPortalPrefabs({ shard, spawnPrefab }));
+  items.prefabs.register(pocketWatchPortalPrefabs({ shard }));
   Object.assign(items.world, { shard });
-  inst.BindWorld({ spawnPrefab: items.world.spawnPrefab, shard });
-  inst.SpawnPrefab = (name, position) => items.prefabs.spawn(name, position);
+  inst.BindWorld({ shard });
   testPlayer({ entity: inst, inventory });
   addComponent(inst, 'talker', Talker);
   inst.OnNewSpawn!(inst);
@@ -129,7 +128,7 @@ it('heals with the ageless watch, which then recharges', async () => {
     expect(s.inst.sg.stateName).toBe('pocketwatch_cast');
     s.ticks(26);
     expect(health.currenthealth).toBeGreaterThan(20);
-    expect(s.fx.attach).toHaveBeenCalledWith('pocketwatch_heal_fx', { parent: s.inst });
+    expect(spawnedFx('pocketwatch_heal_fx')?.entityParent).toBe(s.inst);
     expect(watch.components.rechargeable.IsCharged()).toBe(false);
     expect(watch.hasTag('pocketwatch_inactive')).toBe(false);
     expect(collectInventoryActions(watch, s.inst, true)).toEqual([]);

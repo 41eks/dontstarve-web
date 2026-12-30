@@ -55,7 +55,6 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
 export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
-    fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -597,7 +596,6 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

@@ -1,3 +1,4 @@
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -52,7 +53,6 @@ function setup(spawnAt = new THREE.Vector3(2, 0, 3), world: Partial<BeeQueenHive
   });
   prefabs.register(
     beeQueenHivePrefabs({
-      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position as THREE.Vector3),
       ...world,
     }),
   );
@@ -229,13 +229,8 @@ it('does what the recorded Lua did for every hit, regeneration and load', async 
       components: { combat: { SetTarget: vi.fn() } },
       sg: { goToState: vi.fn() },
     };
+    mockWorldFx({ spawn: prefab => void trace.push(['SpawnPrefab', prefab]) });
     const s = setup(new THREE.Vector3(), {
-      spawnPrefab: (prefab, at) => {
-        trace.push(['SpawnPrefab', prefab]);
-        expect(at).toEqual(new THREE.Vector3());
-        return queen as never;
-      },
-      fx: { spawn: prefab => void trace.push(['SpawnPrefab', prefab]) },
       spawnGroundItem: (stack, position) => {
         trace.push(['SpawnPrefab', stack.itemId]);
         const loot = { x: position.x, z: position.z };
@@ -254,6 +249,11 @@ it('does what the recorded Lua did for every hit, regeneration and load', async 
           },
         } as never;
       },
+    });
+    mockSpawnPrefab((prefab, at) => {
+      trace.push(['SpawnPrefab', prefab]);
+      expect(at).toEqual(new THREE.Vector3());
+      return queen;
     });
     try {
       const hive = await s.spawn();

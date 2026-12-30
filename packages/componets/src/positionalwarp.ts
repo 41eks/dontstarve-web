@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** What SetMarker spawns: pocketwatch.lua's warp marker, whose HideMarker and ShowMarker are its own. */
 export interface WarpMarker extends PrefabInstance {
@@ -90,9 +91,7 @@ export class PositionalWarp {
       old.remove();
     }
     // Lua 54
-    const marker = this.inst.worldServices?.spawnPrefab?.(prefab, this.inst.getPosition().clone()) as
-      | WarpMarker
-      | undefined;
+    const marker = SpawnPrefab(prefab, this.inst.getPosition().clone()) as WarpMarker | undefined;
     if (marker === undefined) {
       return;
     }

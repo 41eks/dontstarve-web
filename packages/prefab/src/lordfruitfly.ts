@@ -39,7 +39,7 @@ export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
 
 /** TheWorld as fn, minifn, SGfruitfly.lua and fruitflybrain.lua reach it. */
-export type LordFruitFlyWorld = FruitFlyWorld & Required<Pick<FruitFlyWorld, 'spawnPrefab'>>;
+export type LordFruitFlyWorld = FruitFlyWorld;
 
 /** What OnLoad reads. No save has it: OnSave returns its table, which entityscript.lua takes for entity references. */
 export interface FruitFlySaveData {

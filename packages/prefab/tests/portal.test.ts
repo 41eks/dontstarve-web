@@ -44,7 +44,6 @@ function setup({ isCave = false }: { isCave?: boolean } = {}) {
   prefabs.register(
     portalPrefabs({
       portalRez,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),

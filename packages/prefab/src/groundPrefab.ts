@@ -37,27 +37,12 @@ export interface GroundItemDefinition {
   playbackRemaining?: number;
 }
 
-/** The transient fx spawner shared with the rest of the scene. */
-export interface GroundFx {
-  collapse?: import('./world_fx').WorldFx['collapse'];
-  /** SpawnPrefab('shatter') for the Make*FreezableCharacter items (rabbit). */
-  shatter?: import('./world_fx').WorldFx['shatter'];
-  /** `scale`, `rotation` and `animScale` as WorldFx.spawn takes them. */
-  spawn(
-    prefab: import('./world_fx').WorldFxPrefab,
-    position: ReadonlyVector3,
-    scale?: readonly [number, number, number],
-    rotation?: number,
-    animScale?: readonly [number, number],
-  ): void;
-}
-
 /**
  * TheWorld as the item prefabs reach it: the item registry that constructs an inst, the inventory metadata it is
  * configured with, the game-time services, and the spawns, fx and habitats its callbacks use.
  */
 export interface ItemPrefabWorld
-  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'> {
+  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'reskinEffects' | 'farming_manager'> {
   /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
   actionMap?: PrefabWorldContext['map'];
   /**
@@ -91,7 +76,6 @@ export interface ItemPrefabWorld
   rabbitWorld?: import('./rabbit').RabbitWorld;
   /** The birds' ground under a hop and camera heading. */
   birdWorld?: import('./birds').BirdWorld;
-  fx?: GroundFx;
   /** AllPlayers and SpawnPrefab for the Bernie item's tryreanimate; without it the item never reanimates. */
   bernieWorld?: BernieWorld;
   butterflyWorld: ButterflyWorld;

@@ -1,8 +1,6 @@
-import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import { createForest } from '@dontstarve-web/prefab/forest';
-import type { PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
-import { WAVE_SHIMMER_IDS, waveShimmerRegistration, type WaveShimmerId } from '@dontstarve-web/prefab/wave_shimmer';
-import { WAVE_SHORE_ID, WaveShoreInstance, waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
+import { WAVE_SHIMMER_IDS, waveShimmerRegistration } from '@dontstarve-web/prefab/wave_shimmer';
+import { WAVE_SHORE_ID, waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
 import { staffLightRegistration } from '@dontstarve-web/prefab/stafflight';
 import { ReskinEffects } from '@dontstarve-web/prefab/reskin_tool';
@@ -100,18 +98,10 @@ export function registerOceanWaves(
   for (const prefab of [...WAVE_SHIMMER_IDS, WAVE_SHORE_ID]) {
     void prefabs.preloadArt(prefab);
   }
-  function SpawnPrefab(prefab: WaveShimmerId, position: ReadonlyVector3): PrefabInstance;
-  function SpawnPrefab(prefab: typeof WAVE_SHORE_ID, position: ReadonlyVector3): WaveShoreInstance;
-  function SpawnPrefab(prefab: WaveShimmerId | typeof WAVE_SHORE_ID, position: ReadonlyVector3): PrefabInstance {
-    return prefab === WAVE_SHORE_ID
-      ? prefabs.spawnAs(WaveShoreInstance, prefab, position)
-      : prefabs.spawn(prefab, position);
-  }
   const forest = createForest({
     Map: turfMap,
     ThePlayer: () => playerInstance,
     TheCamera: { GetDistance: () => followCamera.getDistance() / WORLD_SCALE },
-    SpawnPrefab,
   });
   retain(() => forest.remove());
 }

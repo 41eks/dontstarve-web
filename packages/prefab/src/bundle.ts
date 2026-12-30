@@ -41,6 +41,7 @@ import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEventPath } from './sound';
 import { MakeHauntableLaunchAndIgnite } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { BUNDLE_CONFIG } from './generated/bundle.schema';
 export { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
@@ -66,7 +67,7 @@ function inventoryImage(name: string): { readonly icon: string; readonly atlas: 
 }
 
 /** What OnUnwrapped's SpawnPrefab reaches: the ground loot and the unwrap fx. */
-export type BundleWorld = Pick<ItemPrefabWorld, 'spawnGroundItem' | 'fx'>;
+export type BundleWorld = Pick<ItemPrefabWorld, 'spawnGroundItem'>;
 
 /** The bundle's inst fields bundle.lua sets: inst.suffix, inst.burnt and the scrapbook / scanner names. */
 export class BundleInstance extends ItemEntity {
@@ -162,7 +163,7 @@ const OnUnwrapped: OnUnwrappedFn = (inst, pos, doer) => {
         item.PushEvent('unwrappeditem', { bundle: inst, doer });
       }
     }
-    world.fx?.spawn(CONFIG.unwrapFx, pos);
+    SpawnPrefab(CONFIG.unwrapFx, pos);
   }
   doerSound(doer)?.PlaySound(skinWrapSound(inst) ?? CONFIG.wrapSound);
   inst.remove();

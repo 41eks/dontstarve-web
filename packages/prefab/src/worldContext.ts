@@ -82,12 +82,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
   shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
-  /** SpawnPrefab(prefab, skinname) then Transform:SetPosition. */
-  spawnPrefab?: (
-    prefab: string,
-    position: THREE.Vector3,
-    skinId?: string,
-  ) => import('./prefabInstance').PrefabInstance | undefined;
   reskinEffects?: import('@dontstarve-web/stategraphs/reskin_tool').ReskinEffectPresenter;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing: import('@dontstarve-web/signals').ReadonlySignal<number>;
@@ -125,9 +119,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
-  /** SpawnPrefab for transient fx.lua prefabs; their display loads the art. */
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn'> &
-    Partial<Pick<import('./world_fx').WorldFx, 'attach' | 'collapse' | 'shatter'>>;
   /** SpawnPrefab for a ground item, such as the ash DefaultBurntFn leaves. */
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** TheWorld.Map:IsOceanAtPoint. */

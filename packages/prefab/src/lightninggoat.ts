@@ -1,4 +1,3 @@
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
@@ -65,8 +64,6 @@ export interface LightningGoatWorld {
   spawnLoot: LootSpawn;
   /** math.random. */
   random?: () => number;
-  /** SpawnPrefab, for herdmember's herd. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** lightninggoat.lua OnSave: data.charged and data.chargeleft only exist while the goat is charged. */
@@ -263,7 +260,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab('lightninggoatherd');
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab('lightninggoatherd');
 
   addComponent(inst, 'timer', Timer);
   addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);

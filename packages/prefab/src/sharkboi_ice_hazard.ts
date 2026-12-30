@@ -45,11 +45,12 @@ import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab' | 'fx'> &
+export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> &
   Required<Pick<PrefabWorldContext, 'isOcean'>>;
 
 declare module './worldContext' {
@@ -345,7 +346,7 @@ function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType
   floater.bob_percent = 0;
   floater.BindWorld({
     isOceanAtPoint: point => world.isOcean(point),
-    SpawnSplash: point => world.fx?.spawn('splash', point),
+    SpawnSplash: point => SpawnPrefab('splash', point),
   });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE);
   OnStageDirty(inst);

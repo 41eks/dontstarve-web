@@ -64,19 +64,16 @@ function setup(initialAwake: boolean) {
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player: playerDisplay.model,
       isWalkable: () => true,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at as THREE.Vector3),
       dropItem: vi.fn(),
       spawnItem: vi.fn(),
     }),
   );
   prefabs.register(
     dragonflySpawnerPrefabs({
-      spawnDragonfly: point => prefabs.spawn(DRAGONFLY_ID, point) as DragonflyInstance,
       isPassable: () => true,
     }),
   );

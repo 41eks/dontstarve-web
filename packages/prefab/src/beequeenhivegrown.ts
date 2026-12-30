@@ -29,9 +29,9 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
-import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { MakeHauntableWork, MakeObstaclePhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEQUEENHIVEGROWN_ID = CONFIG.prefab;
 export const BEEQUEENHIVE_ID = BASE.prefab;
@@ -40,9 +40,7 @@ const REGEN_TIMER = CONFIG.regen.timer;
 const LENGTHS = new Map<string, number>(Object.entries(BASE.clipSeconds));
 
 /** SpawnPrefab of the honey splash, of the loot OnWorked launches, and of the queen and the hive that call for each other. */
-export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'fx' | 'spawnGroundItem'> & {
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-};
+export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> & {};
 
 /** beequeenhive.lua fn: the fields it sets on inst. */
 export class BeeQueenHiveInstance extends PrefabInstance {
@@ -162,10 +160,9 @@ const DoSpawnQueen: DoSpawnQueenFn = (inst, worker, x1, y1, z1) => {
   // Lua 135-137
   const position = inst.getPosition().clone();
   const { hivebase } = inst;
-  const { spawnPrefab } = inst.hiveWorld;
   inst.remove();
   // Lua 139-141
-  const queen = spawnPrefab(CONFIG.queen.prefab, position) as BeeQueenInstance;
+  const queen = SpawnPrefab(CONFIG.queen.prefab, position) as BeeQueenInstance;
   queen.ForceFacePoint(x1, y1, z1);
   // Lua 143-148
   if (
@@ -212,7 +209,7 @@ const OnWorked: OnWorkedFn = (inst, worker, workleft) => {
   // Lua 184-186
   inst.SoundEmitter.PlaySound(CONFIG.hitSound);
   inst.AnimState.PlayAnimation(CLIPS.large_hit.name);
-  inst.worldServices?.fx?.spawn(CONFIG.splashFx, inst.getPosition());
+  SpawnPrefab(CONFIG.splashFx, inst.getPosition());
   // Lua 188-190
   if (
     worker.IsValid?.() !== false &&
@@ -366,7 +363,7 @@ const OnHiveGrowthTimer: Lua.OnHiveGrowthTimer = (inst, data) => {
     // Lua 317
     EnableBase(inst, false);
     // Lua 319-320
-    const hive = inst.hiveWorld.spawnPrefab(BEEQUEENHIVEGROWN_ID, inst.getPosition()) as BeeQueenHiveInstance;
+    const hive = SpawnPrefab(BEEQUEENHIVEGROWN_ID, inst.getPosition()) as BeeQueenHiveInstance;
     if (inst.IsAsleep()) {
       // Lua 323-327
       if (data.name === 'shorthivegrowth') {

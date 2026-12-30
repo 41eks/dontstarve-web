@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { advancePlayer } from '../fixtures/playerVisual';
 import { testPlayer } from '../fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -59,7 +60,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     hud = { Show: vi.fn(), Hide: vi.fn() };
   const skeleton = new SkeletonInstance(SKELETON_PLAYER_ID, { spawnGroundItem: vi.fn() }, new Vector3());
   const spawned = vi.fn((prefab: string) => (prefab === SKELETON_PLAYER_ID ? skeleton : undefined));
-  instance.SpawnPrefab = spawned;
+  mockSpawnPrefab(spawned);
   instance.components.playeractionpicker = picker;
   instance.HUD = hud;
   const stopDeath = instance.ListenForEvent('death', death);
@@ -389,7 +390,7 @@ it('round-trips a Wortox ghost and its soul counters through the player callback
     expect(saved.wortox).toEqual({ freehops: 1, soulhopcost: 0 });
     const inst = restored.instance;
     const spawn = vi.fn();
-    inst.SpawnPrefab = spawn;
+    mockSpawnPrefab(spawn);
     inst.SetPersistData(playerPersistData(saved, inst.stats.health.maxhealth));
     expect(inst.hasTag('playerghost')).toBe(true);
     expect(inst.components.age!.OnSave()).toEqual({ age: 2, ispaused: true });

@@ -12,6 +12,7 @@ import {
   type WilsonStateSpec,
 } from './SGwilson.ts';
 import { State, TimeEvent, EventHandler, FRAMES } from './stategraph.ts';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** SGwilson.lua's were-form states of Woodie: the turns, the beaver's gnaw and the moose's charge. */
 const state = <N extends WilsonStateName>(definition: WilsonState<N>) => State(definition);
@@ -47,7 +48,7 @@ function EnableController(inst: WilsonStateInst, enabled: boolean): void {
 
 /** SpawnPrefab(prefab).Transform:SetPosition(inst.Transform:GetWorldPosition()) */
 function SpawnAtInst(inst: WilsonStateInst, prefab: string): void {
-  inst.SpawnPrefab?.(prefab, new Vector3().copy(inst.position));
+  SpawnPrefab(prefab, new Vector3().copy(inst.position));
 }
 
 /** Lua 127-131: `local function PlayMooseFootstep`. Not ported: PlayFootstep, as players have no footstep sounds. */
@@ -83,7 +84,7 @@ function StartTrail(inst: WilsonStateInst): { Cancel(): void } {
     const angle = (inst.rotation ?? 0) * DEGREES;
     const back = dstUnitsToWorld(1.6);
     // Not ported: the random mirroring and scale, which the fx prefab's inst has no setter for here.
-    inst.SpawnPrefab?.(
+    SpawnPrefab(
       'plant_dug_small_fx',
       new Vector3(inst.position.x - Math.cos(angle) * back, 0, inst.position.z + Math.sin(angle) * back),
     );
@@ -434,7 +435,7 @@ export const woodieStates: WilsonState[] = [
             inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
           } else if (action.action === 'DIG') {
             const { x, y, z } = target.getPosition();
-            inst.SpawnPrefab?.('shovel_dirt', new Vector3(x, y, z));
+            SpawnPrefab('shovel_dirt', new Vector3(x, y, z));
           }
         }
         inst.sg.performBufferedAction();

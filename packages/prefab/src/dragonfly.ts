@@ -48,6 +48,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeFlyingGiantCharacterPhysics, MakeHugeFreezableCharacter, MakeLargePropagator } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -73,14 +74,11 @@ const { tuning: TUNING } = CONFIG;
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
     /** Map:IsSurroundedByWater, with the radius in DST units. */
     isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the lavae and the fire it spits. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
     dropItem(item: ItemEntity, position: Vector3): void;
     spawnItem(state: InventoryStack): ItemEntity;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
@@ -132,7 +130,6 @@ export class DragonflyInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  fx!: DragonflyWorld['fx'];
   shakeCamera?: DragonflyWorld['shakeCamera'];
   isSurroundedByWater!: DragonflyWorld['isSurroundedByWater'];
   erosion!: ErodeAway;
@@ -302,7 +299,7 @@ const UpdatePlayerTargets: Lua.UpdatePlayerTargets = luaFunction(
     const pos = GetSpawnPoint(inst);
 
     const toremove = new Set(inst.components.grouptargeter.GetTargets().keys());
-    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true, inst.worldServices)) {
+    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true)) {
       if (!toremove.delete(v)) {
         toadd.push(v);
       }
@@ -585,16 +582,14 @@ function fn(
   const inst = new DragonflyInstance(DRAGONFLY_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
-  inst.fx = world.fx;
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;
   inst.SpawnVomitFx = (at, rotation) => {
-    const fx = world.spawnPrefab(DRAGONFLY_VOMIT_FX_ID, at);
+    const fx = SpawnPrefab(DRAGONFLY_VOMIT_FX_ID, at)!;
     fx.setRotation(rotation);
     return fx;
   };
@@ -628,12 +623,7 @@ function fn(
   const combat = addComponent(inst, 'combat', Combat);
   const damagetracker = addComponent(inst, 'damagetracker', DamageTracker<DragonflyInstance>);
   addComponent(inst, 'explosiveresist', ExplosiveResist);
-  const groundpounder = addComponent(
-    inst,
-    'groundpounder',
-    GroundPounder<import('./world_fx').WorldFxPrefab>,
-    world.fx,
-  );
+  const groundpounder = addComponent(inst, 'groundpounder', GroundPounder<import('./world_fx').WorldFxPrefab>);
   addComponent(inst, 'grouptargeter', GroupTargeter<PrefabInstance>, () => inst.random());
   const health = addComponent(inst, 'health', Health, undefined);
   const healthtrigger = addComponent(inst, 'healthtrigger', HealthTrigger<DragonflyInstance>);
@@ -646,7 +636,7 @@ function fn(
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   addComponent(inst, 'moisture', Moisture);
-  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>, world.spawnPrefab);
+  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>);
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   const stuckdetection = addComponent(inst, 'stuckdetection', StuckDetection, WORLD_SCALE);
   const stunnable = addComponent(inst, 'stunnable', Stunnable);

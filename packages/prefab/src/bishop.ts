@@ -48,6 +48,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/bishop.lua: MakeBishop with the normal postinits, and bishop_targeting_fx. Not ported: bishop_nightmare
@@ -63,12 +64,9 @@ export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 export type BishopWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the reticule, the beam's segments and the hit. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   };
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
@@ -402,16 +400,15 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   const inst = new BishopInstance(BISHOP_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
-  inst.SpawnTargetingFx = at => world.spawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
-  inst.SpawnChargeFx = at => world.spawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;
+  inst.SpawnTargetingFx = at => SpawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
+  inst.SpawnChargeFx = at => SpawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;
   inst.CreateShotSegFx = luaFunction('CreateShotSegFx', (frame: number, scale: number) =>
-    CreateShotSegFx(world.spawnPrefab(BISHOP_SHOT_FX_ID, inst.getPosition()) as BishopShotFx, frame, scale),
+    CreateShotSegFx(SpawnPrefab(BISHOP_SHOT_FX_ID, inst.getPosition()) as BishopShotFx, frame, scale),
   );
 
   // Lua 194-204. MakeCharacterPhysics (Lua 200) is the definition's physics and SetBank its assets.
@@ -573,7 +570,7 @@ export function bishopPrefabs(
       targetable: false,
       alwaysActive: true,
     },
-    ...bishopChargePrefabs(world),
+    ...bishopChargePrefabs(),
   };
 }
 

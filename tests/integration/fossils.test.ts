@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -49,10 +50,10 @@ async function setup() {
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const collapse = vi.fn();
+  mockWorldFx({ collapse });
   registerFossilStalkers(
     { prefabs: world.prefabs, registry },
     {
-      worldFx: { collapse },
       groundItems: {
         spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),
       },
@@ -246,7 +247,6 @@ it('round-trips spawned fossils and repairs the mound using a held fossil stack'
     const map = createDeployMap({
       turf: new TurfMap(1000),
       ents: restored.world.prefabs,
-      spawnPrefab: (id, at) => restored.registry.SpawnPrefab(id, at),
     });
     const doer = { position, PushEvent: vi.fn() };
     expect(restoredHeld?.components.deployable?.Deploy(point, doer, map)).toBe(true);

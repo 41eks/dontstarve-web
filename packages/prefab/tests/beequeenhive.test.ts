@@ -29,6 +29,7 @@ import { STRINGS } from '../../componets/src/stringutil';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import snapshot from '../../../tools/profile/snapshots/beequeenhive.json' with { type: 'json' };
+import { mockWorldFx, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 let fetched: ReturnType<typeof vi.fn<(url: string) => Promise<Response>>>;
 beforeEach(() => {
@@ -74,7 +75,9 @@ function setup(spawned: Spawned = () => {}) {
     spawned(prefab, entity);
     return entity;
   };
-  prefabs.register(beeQueenHivePrefabs({ fx: { spawn: () => {} }, spawnPrefab }));
+  mockSpawnPrefab(spawnPrefab);
+  mockWorldFx({});
+  prefabs.register(beeQueenHivePrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(2, 0, 3));
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHives);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHiveBases);

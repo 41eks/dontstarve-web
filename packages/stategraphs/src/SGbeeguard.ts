@@ -9,6 +9,7 @@ import { LandFlyingCreature, RaiseFlyingCreature } from '../../prefab/src/ocean_
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import { CommonHandlers, CommonStates, oncorpsedeathanimover } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGbeeguard.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 39) and the corpse prefab's states of
@@ -153,7 +154,7 @@ const states: StateDefinition<Inst, Name, BeeGuardSpec>[] = [
       Frame(3, inst => {
         const position = inst.getPosition();
         if (inst.beeWorld.isOceanAtPoint(position)) {
-          inst.beeWorld.fx.spawn(inst.random() < 0.5 ? 'ocean_splash_med1' : 'ocean_splash_med2', position);
+          SpawnPrefab(inst.random() < 0.5 ? 'ocean_splash_med1' : 'ocean_splash_med2', position);
         }
       }),
       Frame(6, StartBuzz),

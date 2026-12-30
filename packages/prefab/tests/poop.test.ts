@@ -10,6 +10,7 @@ import { ItemWorldFixture, itemAt } from '../../../tests/fixtures/itemWorldFixtu
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { movePlayers } from '../../../tests/fixtures/movePlayers';
 
 afterEach(() => {
   sound.DisposeSounds();
@@ -26,7 +27,7 @@ it('uses private player position updates for source hysteresis and releases each
   });
   const world = bindTestWorld();
   const player = new THREE.Vector3(12, 0, 0);
-  const publishPlayer = () => world.playerpositions.set([player.clone()]);
+  const publishPlayer = () => movePlayers(world.playerpositions, player.clone());
   publishPlayer();
   const sprite = () => ({
     model: new THREE.Group(),
@@ -141,7 +142,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     player = new THREE.Group();
   player.position.x = 12;
   const world = bindTestWorld();
-  world.playerpositions.set([player.position.clone()]);
+  movePlayers(world.playerpositions, player.position.clone());
   const canvas = Object.assign(new EventTarget(), {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
   });

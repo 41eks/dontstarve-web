@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { Locomotor } from '../src/locomotor';
 import * as THREE from 'three';
@@ -77,9 +78,9 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
     map: prefabWorldMap({ isPassableAtPoint: point => point.x < 80 }),
     topology: { nodes: world.topologyNodes },
   });
+  mockSpawnPrefab(() => undefined);
   const lengths = (name: string) => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30;
   const player = wilsonPlayer(lengths, inst => {
-    inst.SpawnPrefab = () => undefined;
     inst.ScreenFade = vi.fn();
     inst.SnapCamera = vi.fn();
   });

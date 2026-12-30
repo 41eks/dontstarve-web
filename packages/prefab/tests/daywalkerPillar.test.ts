@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -23,10 +24,10 @@ function setup() {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const spawnGroundItem = vi.fn<SpawnGroundItem>();
+  mockSpawnPrefab(() => undefined);
   prefabs.register(
     daywalkerPillarPrefabs({
       spawnGroundItem,
-      spawnPrefab: () => undefined,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3());

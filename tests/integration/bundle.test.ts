@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -65,6 +66,7 @@ async function setup() {
   const inventory = createPickupInventory();
   const worldContent = bindTestWorld(area.query);
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),

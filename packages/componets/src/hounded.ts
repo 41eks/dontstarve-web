@@ -3,6 +3,7 @@ import type { WorldSeason } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** What hounded.lua reads of TheWorld, and SpawnPrefab with the position it is teleported to. */
 export interface HoundedWorld {
@@ -16,8 +17,6 @@ export interface HoundedWorld {
   isAboveGroundAtPoint(point: Vector3, allow_water: boolean): boolean;
   /** Map:IsPointNearHole. */
   isPointNearHole(point: Vector3): boolean;
-  /** SpawnPrefab: undefined for a prefab that is not ported. */
-  spawnPrefab(prefab: string, position: Vector3): PrefabInstance | undefined;
 }
 
 /** The prefabs of hounded:SetSpawnData. */
@@ -112,7 +111,7 @@ export class Hounded {
   SummonSpawn(pt: Vector3, radius_override?: number): PrefabInstance | undefined {
     const spawn_pt = this.GetSpawnPoint(pt, radius_override);
     if (spawn_pt !== undefined) {
-      const spawn = this.world.spawnPrefab(this.GetSpawnPrefab(), spawn_pt);
+      const spawn = SpawnPrefab(this.GetSpawnPrefab(), spawn_pt);
       if (spawn !== undefined) {
         spawn.FacePoint(pt);
         if (spawn.components.spawnfader !== undefined) {

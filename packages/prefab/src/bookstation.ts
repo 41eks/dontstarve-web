@@ -26,6 +26,7 @@ import {
 } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BOOKSTATION_ID = 'bookstation' as const;
 export type BookstationId = typeof BOOKSTATION_ID;
@@ -68,7 +69,7 @@ function onhammered(inst: BookstationInstance, worker: Worker): void {
   // Lua 24: local fx = SpawnPrefab("collapse_small")
   // Lua 25: fx.Transform:SetPosition(inst.Transform:GetWorldPosition())
   // Lua 26: fx:SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   // Lua 27: inst:Remove()
   inst.remove();
 }
@@ -276,7 +277,7 @@ function RestoreBooks(inst: BookstationInstance): void {
   // Lua 131: local x, y, z = inst.Transform:GetWorldPosition()
   const position = inst.getPosition();
   // Lua 132: local players = FindPlayersInRange(x, y, z, TUNING.BOOKSTATION_BONUS_RANGE, true)
-  const players = FindPlayersInRange(position, BOOKSTATION_BONUS_RANGE, true, inst.worldServices);
+  const players = FindPlayersInRange(position, BOOKSTATION_BONUS_RANGE, true);
   // Lua 134: ipairs(players)
   for (const player of players) {
     if (

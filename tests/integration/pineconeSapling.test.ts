@@ -85,7 +85,6 @@ async function setup() {
     );
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
     fire,
-    spawnPrefab: (id, point) => prefabs.spawnAs(EvergreenInstance, id, point),
     spawnGroundItem: groundItems.spawnGroundItem,
     dropLoot,
     isOcean: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
@@ -96,14 +95,13 @@ async function setup() {
     evergreenPrefabs({
       fire,
       camera,
-      spawnPrefab: (id, point) => prefabs.spawn(id, point),
       dropLoot,
     }),
   );
   registry.registerPrefabs(PREFAB_DEFINITIONS.evergreens);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
-  const map = createDeployMap({ turf, ents: prefabs, spawnPrefab: (id, point) => registry.SpawnPrefab(id, point) });
+  const map = createDeployMap({ turf, ents: prefabs });
   return {
     assets,
     inventory,

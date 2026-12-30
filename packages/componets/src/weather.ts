@@ -12,6 +12,7 @@ import {
 } from '../../signals/src';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 export type PrecipitationType = 'none' | 'rain' | 'snow';
 /** weather.lua LIGHTNING_MODE_NAMES. */
@@ -44,7 +45,6 @@ export interface LightningTarget {
 export interface WeatherWorld {
   /** _world:PushEvent("ms_sendlightningstrike", pos), in world units. */
   PushEvent(event: 'ms_sendlightningstrike', pos: Vector3): void;
-  SpawnPrefab(prefab: 'thunder_close' | 'thunder_far'): void;
 }
 
 export interface WeatherOptions {
@@ -684,7 +684,7 @@ export class Weather {
           this.world?.PushEvent('ms_sendlightningstrike', pos);
         } else {
           // Lua 1116
-          this.world?.SpawnPrefab(preciprate > 0.5 ? 'thunder_close' : 'thunder_far');
+          SpawnPrefab(preciprate > 0.5 ? 'thunder_close' : 'thunder_far');
         }
       }
     }

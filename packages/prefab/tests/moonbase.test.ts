@@ -1,3 +1,5 @@
+import { TheSim } from '../src/TheSim';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { fixedCamera } from '../src/followcamera';
@@ -177,6 +179,7 @@ async function createMoonbase(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
+  mockSpawnPrefab(spawnRaider);
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
@@ -187,7 +190,6 @@ async function createMoonbase(
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    spawnPrefab: vi.fn(spawnRaider),
     ...options,
     spawnItem: testItem,
     restoreItem: testRestoreItem,
@@ -319,7 +321,7 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
 
 it('charges through three source stages, restores the remaining timers and morphs a skinned staff at full durability', async () => {
   const { moon } = moonWorld(false);
-  const { placement, model, world } = await createMoonbase({});
+  const { placement, model } = await createMoonbase({});
   const { moonbeastspawner } = (prefabInstance(model) as MoonbaseInstance).components;
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
@@ -349,7 +351,7 @@ it('charges through three source stages, restores the remaining timers and morph
   scheduler.advance(5);
   // The raid comes with the charge, moonbeastspawner.period seconds in.
   expect(moonbeastspawner.started).toBe(true);
-  expect(world.spawnPrefab).toHaveBeenCalledWith('moonhound', expect.anything());
+  expect(TheSim.SpawnPrefab).toHaveBeenCalledWith('moonhound', expect.anything(), undefined);
   expect(state.timers.mooncharge.value).toBe(deadline);
   expect(changed).toHaveBeenCalledTimes(1);
   scheduler.advanceTo(start + 18.7);

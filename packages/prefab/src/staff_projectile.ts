@@ -6,7 +6,7 @@ import type { CombatActor } from '../../componets/src/combat';
 import { Projectile, type ProjectileOwner, type ProjectileTarget } from '../../componets/src/projectile';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeInventoryPhysics, MoveByMotor, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
-import type { WorldFx, WorldFxPrefab } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FIRE_PROJECTILE_ID = 'fire_projectile' as const;
 export const ICE_PROJECTILE_ID = 'ice_projectile' as const;
@@ -15,20 +15,12 @@ export type StaffProjectileId = typeof FIRE_PROJECTILE_ID | typeof ICE_PROJECTIL
 // staff_projectile.lua: SetSpeed(50).
 const SPEED = 50 * WORLD_SCALE;
 
-export interface StaffProjectileWorld {
-  fx: { spawn(prefab: WorldFxPrefab, position: THREE.Vector3): void } & Pick<WorldFx, 'shatter'>;
-}
-
 export class StaffProjectileInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { projectile: Projectile<StaffProjectileInstance> };
 }
 
 /** OnHitFire: an unlit target gets a fire_fail_fx where the projectile met its edge; then Remove. */
-function OnHitFire(
-  inst: StaffProjectileInstance,
-  target: ProjectileTarget | undefined,
-  world: StaffProjectileWorld,
-): void {
+function OnHitFire(inst: StaffProjectileInstance, target: ProjectileTarget | undefined): void {
   if (
     target &&
     !target.isRemoved &&
@@ -47,35 +39,31 @@ function OnHitFire(
     }
     point.x += (Math.random() * 2 - 1) * 0.2 * WORLD_SCALE;
     point.z += (Math.random() * 2 - 1) * 0.2 * WORLD_SCALE;
-    world.fx.spawn('fire_fail_fx', point);
+    SpawnPrefab('fire_fail_fx', point);
   }
   inst.remove();
 }
 
 /** OnHitIce: a target that cannot freeze shatters a level 2 shatter fx where it stands; then Remove. */
-function OnHitIce(
-  inst: StaffProjectileInstance,
-  target: ProjectileTarget | undefined,
-  world: StaffProjectileWorld,
-): void {
+function OnHitIce(inst: StaffProjectileInstance, target: ProjectileTarget | undefined): void {
   if (target && !target.isRemoved && !target.hasTag('freezable')) {
     const { x, y, z } = target.getPosition();
-    world.fx.shatter(new THREE.Vector3(x, y, z), 2);
+    SpawnPrefab('shatter', new THREE.Vector3(x, y, z))?.SetLevel(2);
   }
   inst.remove();
 }
 
 /** staff_projectile.lua fire(): common("fire_spin_loop", bloom, 1) with OnHitFire. */
-function fire(world: StaffProjectileWorld): StaffProjectileInstance {
+function fire(): StaffProjectileInstance {
   const inst = common(FIRE_PROJECTILE_ID, 'fire_spin_loop', 1);
-  inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitFire(inst, target, world));
+  inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitFire(inst, target));
   return inst;
 }
 
 /** staff_projectile.lua ice(): common("ice_spin_loop") with OnHitIce. */
-function ice(world: StaffProjectileWorld): StaffProjectileInstance {
+function ice(): StaffProjectileInstance {
   const inst = common(ICE_PROJECTILE_ID, 'ice_spin_loop', undefined);
-  inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitIce(inst, target, world));
+  inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitIce(inst, target));
   return inst;
 }
 
@@ -100,19 +88,19 @@ function common(prefab: StaffProjectileId, anim: string, lightoverride: number |
 }
 
 /** The Prefabs staff_projectile.lua returns: the fire and ice staffs' projectiles. */
-export function staffProjectilePrefabs(
-  world: StaffProjectileWorld,
-): Readonly<Record<StaffProjectileId, PrefabEntityDefinition<StaffProjectileInstance>>> {
+export function staffProjectilePrefabs(): Readonly<
+  Record<StaffProjectileId, PrefabEntityDefinition<StaffProjectileInstance>>
+> {
   return {
     [FIRE_PROJECTILE_ID]: {
-      fn: () => fire(world),
+      fn: () => fire(),
       assets: { animationArchive: 'staff_projectile.zip', buildArchives: ['staff_projectile.zip'], bank: 'projectile' },
       // Transient: drawn wherever it flies and never a mouse target.
       targetable: false,
       alwaysActive: true,
     },
     [ICE_PROJECTILE_ID]: {
-      fn: () => ice(world),
+      fn: () => ice(),
       assets: { animationArchive: 'staff_projectile.zip', buildArchives: ['staff_projectile.zip'], bank: 'projectile' },
       // Transient: drawn wherever it flies and never a mouse target.
       targetable: false,
@@ -128,16 +116,15 @@ export const staffProjectileRegistration = {
 
 /**
  * weapon.lua LaunchProjectile (Lua 129-145): SpawnPrefab(self.projectile) at the attacker, projectile:Throw(weapon,
- * target, attacker), then DelayVisibility(weapon.projectiledelay). `spawn` is the world's SpawnPrefab.
+ * target, attacker), then DelayVisibility(weapon.projectiledelay).
  */
 export function LaunchProjectile(
-  spawn: (prefab: StaffProjectileId, position: THREE.Vector3) => PrefabInstance | undefined,
   prefab: StaffProjectileId,
   owner: ProjectileOwner & { readonly projectiledelay?: number },
   target: ProjectileTarget,
   attacker: CombatActor,
 ): StaffProjectileInstance {
-  const inst = spawn(prefab, attacker.getPosition().clone());
+  const inst = SpawnPrefab(prefab, attacker.getPosition().clone());
   if (!(inst instanceof StaffProjectileInstance)) {
     throw new Error(`Unable to spawn ${prefab}`);
   }

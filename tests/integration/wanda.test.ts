@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -136,7 +137,7 @@ it('leaves no skeleton, is an old ghost, and a haunted second chance watch raise
   try {
     inst.setPosition(5, 0, 3);
     const spawned = vi.fn();
-    inst.SpawnPrefab = spawned as never;
+    mockSpawnPrefab(spawned);
     inst.components.health.SetVal(0);
     inst.PushEvent('death', { cause: 'spider' } as never);
     ticks(400);

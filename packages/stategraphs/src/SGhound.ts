@@ -17,6 +17,7 @@ import {
   TimeEvent,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGhound.lua, for the hound, firehound, icehound, moonhound, mutatedhound and warglet. Not ported, as none of
@@ -743,7 +744,7 @@ const states: StateDefinition<Inst, Name, HoundSpec>[] = [
         const workable = moonbase?.components.workable;
         if (moonbase !== undefined && workable !== undefined && workable.CanBeWorked()) {
           workable.WorkedBy(inst, 1);
-          inst.fx.spawn('mining_fx', moonbase.getPosition());
+          SpawnPrefab('mining_fx', moonbase.getPosition());
           inst.SoundEmitter.PlaySound('dontstarve/impacts/impact_stone_wall_sharp');
         }
       }),
@@ -784,7 +785,7 @@ const states: StateDefinition<Inst, Name, HoundSpec>[] = [
 
 /** SpawnPrefab("splash_green").Transform:SetPosition(inst.Transform:GetWorldPosition()) */
 const splash: Callback = inst => {
-  inst.fx.spawn('splash_green', inst.getPosition());
+  SpawnPrefab('splash_green', inst.getPosition());
 };
 // Lua 1008-1036
 CommonStates.AddAmphibiousCreatureHopStates(

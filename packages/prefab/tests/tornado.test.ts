@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -39,11 +40,12 @@ async function setup() {
   await area.visit(position);
   const displays = new PrefabDisplayGroup(new Scene());
   const fx = { spawn: vi.fn(), collapse: vi.fn((_size: string, _position: Vector3) => {}) };
+  mockWorldFx(fx);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(tornadoPrefabs({ fx: fx as never, isWalkable: () => true }));
+  prefabs.register(tornadoPrefabs({ isWalkable: () => true }));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.tornadoes);
   return {

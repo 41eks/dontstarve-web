@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -98,7 +99,6 @@ function setup() {
     restoreItem: bag.entities.restore.bind(bag.entities),
     isWalkable: () => true,
     spawnLoot: vi.fn(),
-    fx: { spawn: vi.fn() },
   } as unknown as SlurtleWorld;
   registerPrefabFamily({ prefabs, registry }, slurtleRegistration, world);
   return {
@@ -216,6 +216,8 @@ it('explodes once burnt: no death loot, what it held drops, and what is near is 
     addComponent(context.player, 'combat', Combat);
     context.player.setPosition(position.x + dstUnitsToWorld(2), 0, position.z);
 
+    const fx = { spawn: vi.fn() };
+    mockWorldFx(fx);
     inst.components.burnable.Ignite();
     expect(inst.persists).toBe(false);
     inst.components.burnable.Extinguish();
@@ -224,7 +226,7 @@ it('explodes once burnt: no death loot, what it held drops, and what is near is 
     scheduler.advance(SNURTLE_CONFIG.burnable.time + 0.1);
     expect(inst.isRemoved).toBe(true);
     expect(context.player.components.health!.currenthealth).toBe(1000 - SNURTLE_CONFIG.explosive.damage);
-    expect(context.world.fx!.spawn).toHaveBeenCalledWith('explode_small_slurtle', expect.anything());
+    expect(fx.spawn).toHaveBeenCalledWith('explode_small_slurtle', expect.anything());
     expect(context.world.dropItem).toHaveBeenCalledWith(rocks, expect.anything());
     expect(context.world.spawnLoot).not.toHaveBeenCalled();
   } finally {
@@ -310,9 +312,7 @@ it.each([
 ])('%s leaves a mound, knows it as home, and goes back in', (id, rarechildchance) => {
   const context = setup();
   try {
-    registerPrefabFamily(context, slurtleholeRegistration, {
-      spawnChild: (prefab, at) => context.prefabs.spawnAs(SlurtleInstance, prefab, at),
-    });
+    registerPrefabFamily(context, slurtleholeRegistration, {});
     const mound = context.prefabs.spawn('slurtlehole', position) as SlurtleholeInstance;
     const { childspawner } = mound.components;
     const inside = childspawner.childreninside;

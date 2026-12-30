@@ -34,6 +34,7 @@ import { WEED_DEFS, type WeedDef } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -51,8 +52,8 @@ export const WEED_FORGETMELOTS_ART = {
 
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
-  extends Pick<FarmWorld, 'map' | 'spawnPrefab'>,
-    Required<Pick<PrefabWorldContext, 'fire' | 'fx' | 'spawnGroundItem' | 'farming_manager'>>,
+  extends Pick<FarmWorld, 'map'>,
+    Required<Pick<PrefabWorldContext, 'fire' | 'spawnGroundItem' | 'farming_manager'>>,
     Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
@@ -109,7 +110,7 @@ const currentStage = (inst: WeedPlantInstance): WeedGrowthStage | undefined =>
 const ontendto: Lua.ontendto = (inst, _doer) => {
   // Lua 4-7
   inst.DoTaskInTime(0.5 + Math.random() * 0.5, () => {
-    inst.weedWorld.fx.spawn('farm_plant_happy', inst.getPosition());
+    SpawnPrefab('farm_plant_happy', inst.getPosition());
   });
   // Lua 8
   return true;
@@ -183,13 +184,13 @@ const dig_up: Lua.dig_up = (inst, worker) => {
   if (inst.components.growable !== undefined) {
     const stage_data = currentStage(inst);
     if (stage_data !== undefined && stage_data.dig_fx !== undefined) {
-      inst.weedWorld.fx.spawn(stage_data.dig_fx, pos);
+      SpawnPrefab(stage_data.dig_fx, pos);
     }
   }
   // Lua 68: TheWorld.Map:GetTileAtPoint(x, y, z)
   if (TheWorld.Map.GetTileAtPoint(pos.x, pos.y, pos.z) === WORLD_TILES.FARMING_SOIL) {
     // Lua 69-71
-    const soil = inst.weedWorld.spawnPrefab('farm_soil', pos);
+    const soil = SpawnPrefab('farm_soil', pos)!;
     soil.PushEvent('breaksoil');
   }
   // Lua 74-76
@@ -505,7 +506,7 @@ const OnTrySpread: Lua.OnTrySpread = inst => {
   // Lua 324
   if (spawn !== undefined) {
     // Lua 325-327
-    const new_weed = inst.weedWorld.spawnPrefab(inst.prefab, spawn);
+    const new_weed = SpawnPrefab(inst.prefab, spawn)!;
     new_weed.PushEvent('on_planted', { in_soil, doer: inst });
     // Lua 329
     min_delay_mult = 2;
@@ -668,7 +669,6 @@ const MakeWeed =
     const inst = new WeedPlantInstance(weed_def, world);
     inst.BindWorld({
       fire: world.fire,
-      fx: world.fx,
       farming_manager: world.farming_manager,
       tickingarea: world.tickingarea,
       physics: world.physics,

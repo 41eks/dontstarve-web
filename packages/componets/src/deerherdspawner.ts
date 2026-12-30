@@ -4,9 +4,11 @@ import type { Vector3 } from 'three';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { BrainWorld } from '../../behaviours/src/types';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { IsAnyPlayerInRange } from '../../prefab/src/simutil';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerding } from './deerherding';
 import { ComponentTimer } from './timer';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** TheWorld as deerherdspawner.lua reaches it. */
 export interface DeerHerdSpawnerWorld extends Pick<BrainWorld, 'isAboveGroundAtPoint'> {
@@ -16,10 +18,6 @@ export interface DeerHerdSpawnerWorld extends Pick<BrainWorld, 'isAboveGroundAtP
   readonly season: ReadonlySignal<{ readonly season: WorldSeason }>;
   /** TheWorld.state.cycles. */
   cycles(): number;
-  /** simutil.lua IsAnyPlayerInRange(x, y, z, range). */
-  IsAnyPlayerInRange(position: Vector3, range: number): boolean;
-  /** SpawnPrefab(prefab), then Transform:SetPosition. */
-  SpawnPrefab(prefab: string, position: Vector3): PrefabInstance | undefined;
 }
 
 /** deerherdspawner.lua OnSave: seconds left, the day of the last summoning, and the members' saved entity IDs. */
@@ -136,7 +134,7 @@ export class DeerHerdSpawner {
       spawnpt = this.world.deerherding.herdlocation.clone();
 
       const notnearplayers = (pt: { x: number; y: number; z: number }): boolean =>
-        !this.world.IsAnyPlayerInRange(spawnpt!.clone().set(pt.x, pt.y, pt.z), HERD_SPAWN_DIST);
+        !IsAnyPlayerInRange(spawnpt!.clone().set(pt.x, pt.y, pt.z), HERD_SPAWN_DIST);
 
       // if there are no players near the existing herd, then spawn among them
       // otherwise, look for a location around the heard that is offscreen. They should spawn close enough to run up to the herd and join it.
@@ -255,7 +253,7 @@ export class DeerHerdSpawner {
 
   /** Lua 214-222. */
   SpawnDeer(pos: Vector3, center: Vector3): void {
-    const deer = this.world.SpawnPrefab('deer', pos);
+    const deer = SpawnPrefab('deer', pos);
     if (deer) {
       deer.setRotation(Math.floor(Math.random() * 360));
       deer.components.knownlocations!.RememberLocation('herdoffset', pos.clone().sub(center));

@@ -11,9 +11,9 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
 import { BindMoleWorld, Mole, OnHomeDugUp, configureMoleEntity, type MoleWorld } from './mole';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MOLEHILL_ID = 'molehill' as const;
 // tuning.lua: day_time = 10 * 30; MOLE_RESPAWN_TIME = day_time * 4.
@@ -24,9 +24,6 @@ export type SpawnerSave = import('../../componets/src/spawner').SpawnerSave<Held
 /** What the scene gives the moles and their hills; hills and move FX are spawned through the shared prefab manager. */
 export interface MoleHabitatServices extends Omit<MoleWorld, 'getMoles' | 'makeHome' | 'registerMole' | 'spawnMoveFx'> {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
-  /** SpawnPrefab("molehill"). */
-  spawnPrefab(prefab: typeof MOLEHILL_ID, position: THREE.Vector3): MolehillInstance;
-  fx: Pick<WorldFx, 'spawn'>;
 }
 
 export interface MoleHabitat extends MoleWorld {
@@ -35,14 +32,14 @@ export interface MoleHabitat extends MoleWorld {
 
 /** The world the moles share: TheSim's mole query, MAKEMOLEHILL's SpawnPrefab and SGmole's mole_move_fx. */
 export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
-  const { spawnPrefab, fx, ...world } = services;
+  const { ...world } = services;
   const moles = new Set<Mole>();
   return {
     ...world,
     getMoles: () => [...moles],
     // actions.lua MAKEMOLEHILL: SpawnPrefab("molehill") at the doer, then molehill:AdoptChild(doer).
     makeHome: mole => {
-      const hill = spawnPrefab(MOLEHILL_ID, mole.getPosition().clone());
+      const hill = SpawnPrefab(MOLEHILL_ID, mole.getPosition().clone()) as MolehillInstance;
       hill.AdoptChild(mole);
       return hill;
     },
@@ -52,7 +49,7 @@ export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
         moles.delete(mole);
       };
     },
-    spawnMoveFx: position => fx.spawn('mole_move_fx', position),
+    spawnMoveFx: position => SpawnPrefab('mole_move_fx', position),
   };
 }
 

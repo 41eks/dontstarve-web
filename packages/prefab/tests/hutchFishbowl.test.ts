@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { GetTime, scheduler } from '@dontstarve-web/signals';
@@ -319,6 +320,7 @@ it('revives on the ground after the remaining time, reschedules on a second fix 
 it('c_spawns and c_gives, keeps a skinned bowl in the inventory, then saves and reloads the waiting respawn', async () => {
   const { ground, registry, inventory, save, hutches, dispose } = setup();
   const second = setup();
+  TheSim.BindEnts(ground.prefabs);
   try {
     const spawn = (command: string) => executeDebugCommand(command, inventory, prefab => registry.spawn(prefab));
     expect((await spawn('c_spawn("hutch_fishbowl")')).ok).toBe(true);

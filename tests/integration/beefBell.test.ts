@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
@@ -60,6 +61,7 @@ async function setup() {
   const player = wilsonPlayer(name => (name === 'action_uniqueitem_pre' ? 10 : 71) / 30);
   const doer = testPlayer({ model: player.transform.model, inventory });
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const items = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -99,8 +101,6 @@ async function setup() {
     isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
-    fx,
-    spawnPrefab: items.world.spawnPrefab!,
   };
   items.prefabs.register({ ...beefaloPrefabs(world), ...herdPrefabs(world) });
   const registry = new EntityRegistry([], undefined, () => player.position.clone());

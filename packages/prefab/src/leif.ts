@@ -50,7 +50,6 @@ const { tuning } = CONFIG;
 export type LeifWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
   };
@@ -253,7 +252,6 @@ function common_fn(
   const inst = new LeifInstance(prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });

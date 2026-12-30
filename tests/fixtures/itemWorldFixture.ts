@@ -51,7 +51,7 @@ export class ItemWorldFixture {
     firefliesWorld: ItemPrefabWorld['firefliesWorld'] = {},
     bernieWorld?: ItemPrefabWorld['bernieWorld'],
     _entities?: ItemEntityRegistry,
-    fx?: ItemPrefabWorld['fx'],
+    _fx?: unknown,
     moleWorld?: ItemPrefabWorld['moleWorld'],
     _worldEvents?: unknown,
     _mouseActions?: unknown,
@@ -90,7 +90,6 @@ export class ItemWorldFixture {
       animationBaseUrl,
       map,
       physics,
-      fx,
       getLightLevel,
       moleWorld,
       lightflierWorld,
@@ -100,8 +99,6 @@ export class ItemWorldFixture {
       butterflyWorld,
       firefliesWorld,
       dropLoot: (items, position) => this.flingLoot(items, position),
-      // SpawnPrefab on the fixture's manager, as the scene's registry.SpawnPrefab.
-      spawnPrefab: (prefab, position) => this.prefabs.spawn(prefab, position),
       spawnGroundItem: (definition, position, options) => this.spawnGroundItem(definition, position, options),
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));

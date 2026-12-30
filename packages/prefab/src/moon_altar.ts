@@ -1,7 +1,6 @@
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, GetTime } from '@dontstarve-web/signals';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -29,6 +28,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MoonAltarPiece } from './moon_altar_pieces';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { MOON_ALTAR_CONFIG } from './generated/moon_altar.schema';
 
@@ -58,7 +58,6 @@ export interface MoonAltarWorld {
       SetModifier(source: PrefabInstance, chance: number, name: string): void;
     };
   };
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   spawnLoot: LootSpawn;
 }
 
@@ -246,8 +245,8 @@ const spawn_loot_apart: AltarCallback<Schema.spawn_loot_apart> = inst => {
 
 const onhammered: AltarCallback<Schema.onhammered> = inst => {
   const here = inst.getPosition();
-  inst.world.spawnPrefab('collapse_small', here);
-  inst.world.spawnPrefab('moon_fissure', here);
+  SpawnPrefab('collapse_small', here);
+  SpawnPrefab('moon_fissure', here);
   spawn_loot_apart(inst, undefined);
   inst.remove();
 };
@@ -353,7 +352,7 @@ function LinkFxSpawnerMoveAndSpawn(inst: LinkFxSpawnerInstance): void {
     .setLength(3 * WORLD_SCALE)
     .add(here);
   inst.setPosition(next.x, next.y, next.z);
-  inst.world.spawnPrefab(LINK_FX_ID, next);
+  SpawnPrefab(LINK_FX_ID, next);
 }
 
 function LinkFxSpawnerSetTargetPosition(inst: LinkFxSpawnerInstance, position: Vector3): void {
@@ -371,7 +370,7 @@ function link_fx_spawner_fn(world: MoonAltarWorld): LinkFxSpawnerInstance {
 
 const OnFoundOtherAltar: AltarCallback<Schema.OnFoundOtherAltar> = (inst, other_altar) => {
   if (other_altar?.isValid()) {
-    const spawner = inst.world.spawnPrefab(LINK_SPAWNER_ID, inst.getPosition());
+    const spawner = SpawnPrefab(LINK_SPAWNER_ID, inst.getPosition());
     if (!(spawner instanceof LinkFxSpawnerInstance)) {
       throw new Error(`Expected ${LINK_SPAWNER_ID}`);
     }

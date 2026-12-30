@@ -59,7 +59,6 @@ const BOULDER_RADIUS = 1.2;
 
 export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -524,7 +523,6 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.BindWorld({
     restoreItem: world.restoreItem,
     player: world.player,
-    spawnPrefab: world.spawnPrefab,
   });
 
   // Lua 189-197. MakeCharacterPhysics is the definition's physics.
@@ -586,7 +584,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   BindDeathFadeAndClock(inst);
 
   // Lua 251-252
-  const herdmember = addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab));
+  const herdmember = addComponent(inst, 'herdmember', HerdMember, herdSpawn);
   herdmember.SetHerdPrefab(CONFIG.herdprefab);
 
   // Lua 255

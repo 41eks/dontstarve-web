@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -58,6 +59,7 @@ function setup() {
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => false, setVolume: vi.fn() });
   const inventory = createPickupInventory();
   const collapse = vi.fn();
+  mockWorldFx({ spawn: vi.fn(), collapse });
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
@@ -65,7 +67,6 @@ function setup() {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    fx: { spawn: vi.fn(), collapse },
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>

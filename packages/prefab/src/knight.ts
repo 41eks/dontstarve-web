@@ -51,7 +51,6 @@ export const KNIGHT_ID = CONFIG.prefab;
 export type KnightWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain's RunAway. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -148,7 +147,6 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   const inst = new KnightInstance(KNIGHT_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fx: world.fx,
     fire: world.fire,
     player: world.player,
   });

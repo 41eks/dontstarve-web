@@ -14,6 +14,7 @@ import type { EntityPersistData } from './saveRecord';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEFALO_FEED_COOK_TIME = BASE_COOK_TIME * GetRecipe('cookpot', 'beefalofeed')!.cooktime;
 
@@ -57,7 +58,7 @@ function onhammered(inst: PrefabInstance): void {
   }
   inst.components.container?.DropEverything(inst.position);
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'metal');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('metal');
   inst.remove();
 }
 

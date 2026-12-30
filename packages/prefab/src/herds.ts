@@ -15,6 +15,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEFALOHERD_ID = 'beefaloherd' as const;
 export const LIGHTNINGGOATHERD_ID = 'lightninggoatherd' as const;
@@ -40,7 +41,6 @@ const DOMESTICPLANTHERD_RANGE = 40;
 export interface HerdWorld {
   /** math.random. */
   random?: () => number;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** A herd prefab: a non-networked transform with the herd component. */
@@ -138,7 +138,7 @@ function rockyherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance {
     'periodicspawner',
     PeriodicSpawner,
     () => {
-      const newent = world.spawnPrefab('rocky', inst.getPosition());
+      const newent = SpawnPrefab('rocky', inst.getPosition());
       if (newent === undefined) {
         return { spawned: false };
       }
@@ -215,17 +215,13 @@ export const herdRegistration = {
   },
 };
 
-/** herdmember's SpawnPrefab(herdprefab) through the world's SpawnPrefab, which makes a herd prefab's HerdInstance. */
-export function herdSpawn(
-  spawnPrefab: (prefab: string, position: ReadonlyVector3) => PrefabInstance | undefined,
-): HerdSpawn {
-  return (prefab, position) => {
-    const herd = spawnPrefab(prefab, position);
-    if (herd !== undefined && !(herd instanceof HerdInstance)) {
-      throw new Error(`${prefab} is not a herd prefab`);
-    }
-    return herd;
-  };
-}
+/** herdmember's SpawnPrefab(herdprefab), which makes a herd prefab's HerdInstance. */
+export const herdSpawn: HerdSpawn = (prefab, position) => {
+  const herd = SpawnPrefab(prefab, position);
+  if (herd !== undefined && !(herd instanceof HerdInstance)) {
+    throw new Error(`${prefab} is not a herd prefab`);
+  }
+  return herd;
+};
 
 export type { HerdMemberEntity };

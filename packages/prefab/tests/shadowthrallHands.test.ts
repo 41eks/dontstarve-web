@@ -1,3 +1,4 @@
+import { mockAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -333,9 +334,11 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   const effects: [string, number][] = [];
   const record = (entry: unknown[]) => effects.push([entry.join(' '), tick]);
   scheduler.advance(input.startTick * dt);
+  mockAllPlayers(scenario.players?.length ? [context.player] : []);
   // AllPlayers: the world's player, alive and targetable as the Lua replay's player stand-in is.
   for (const p of scenario.players ?? []) {
     context.player.copyPosition(at(p.position));
+    context.prefabs.track(context.player);
     addComponent(context.player, 'health', Health).SetMaxHealth(10000);
     addComponent(context.player, 'combat', Combat);
     targets.set('scenarioPlayer', context.player);

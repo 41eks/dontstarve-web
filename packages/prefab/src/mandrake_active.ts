@@ -45,18 +45,15 @@ import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableChar
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { FindClosestPlayerToInst } from './simutil';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
-/** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
+/** TheWorld as mandrake_active.lua and its brain reach them. */
 export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
   isWalkable(position: Vector3): boolean;
-  /** SpawnPrefab, for the mandrake item ondeath leaves. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -92,8 +89,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   world!: BrainWorld;
   /** TheWorld.state.isday. */
   cycle?: ReadonlySignal<WorldPhase>;
-  getPlayers!: MandrakeActiveWorld['getPlayers'];
-  spawnPrefab!: MandrakeActiveWorld['spawnPrefab'];
   _findleadertask?: EntityTask;
   onpicked!: OnPickedFn;
   ondeath!: OnDeathFn;
@@ -167,7 +162,7 @@ export const replant: ReplantFn = luaFunction(
 
 /** Lua 84-92: `local function ondeath`. */
 export const ondeath: OnDeathFn = luaFunction('ondeath', (inst: MandrakeActiveInstance): void => {
-  const mandrake = inst.spawnPrefab(MANDRAKE_ID, inst.position);
+  const mandrake = SpawnPrefab(MANDRAKE_ID, inst.position);
   if (mandrake !== undefined) {
     // Lua 88-89: PlayAnimation("death") then SetTime(GetCurrentAnimationLength()): the clip held at its last frame.
     mandrake.AnimState.SetPercent(CONFIG.death.clip, 1);
@@ -196,27 +191,6 @@ export const FindNewLeader: FindNewLeaderFn = luaFunction('FindNewLeader', (inst
     inst.components.follower.SetLeader(player);
   }
 });
-
-/** simutil.lua FindClosestPlayerToInst(inst, range, isalive) over AllPlayers. */
-function FindClosestPlayerToInst(
-  inst: MandrakeActiveInstance,
-  range: number,
-  isalive?: boolean,
-): PrefabInstance | undefined {
-  let closest: PrefabInstance | undefined,
-    rangesq = range * range;
-  for (const v of inst.getPlayers()) {
-    const dead = v.hasTag('playerghost') || v.components.health?.IsDead() === true;
-    if ((isalive === undefined || isalive !== dead) && v.IsVisible()) {
-      const distsq = v.position.distanceToSquared(inst.position);
-      if (distsq < rangesq) {
-        rangesq = distsq;
-        closest = v;
-      }
-    }
-  }
-  return closest;
-}
 
 /** Lua 113-117: `local function StartFindLeaderTask`. */
 export const StartFindLeaderTask: StartFindLeaderTaskFn = luaFunction(
@@ -288,7 +262,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ fx: world.fx });
   // Lua 141. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
@@ -308,8 +281,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
-  inst.spawnPrefab = world.spawnPrefab;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst, world);
 

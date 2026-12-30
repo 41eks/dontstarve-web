@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -75,7 +76,6 @@ async function setup() {
   registerPrefabFamily({ prefabs, registry }, caveBananaTreeRegistration, {
     fire,
     spawnGroundItem: (definition, point, options) => itemWorld.spawnGroundItem(definition, point, options),
-    spawnPrefab: (id, point) => prefabs.spawn(id, point),
   });
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
@@ -171,6 +171,7 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     expect(reloaded.components.pickable.canbepicked).toBe(false);
     scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
     expect(reloaded.components.pickable.canbepicked).toBe(true);
+    TheSim.BindEnts(world.prefabs);
 
     scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
     expect(pickable.canbepicked).toBe(true);

@@ -15,6 +15,7 @@ import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
 import definitions from './definitions.json' with { type: 'json' };
 import { configureTurfEntity } from './turfs';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
   readonly source: string;
@@ -314,9 +315,7 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       shard: world.shard,
       physics: world.physics,
       farming_manager: world.farming_manager,
-      spawnPrefab: world.spawnPrefab,
       reskinEffects: world.reskinEffects,
-      fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
       spawnItem: state => world.spawnItem(state),
@@ -413,7 +412,7 @@ export function bindItemWorld(
     );
     floater.BindWorld({
       isOceanAtPoint: point => map?.isOceanAtPoint(point) ?? false,
-      SpawnSplash: position => world.fx?.spawn('splash', position),
+      SpawnSplash: position => SpawnPrefab('splash', position),
     });
     bindFloatFx(inst, floater, world.sprites, TILE_SIZE / 4, floatingArt?.effects);
     if (floatingArt?.skinArchives) {

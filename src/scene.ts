@@ -24,7 +24,6 @@ import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
 import { FireFxHost } from '@dontstarve-web/prefab/treeFire';
-import { worldFxSpawner } from '@dontstarve-web/prefab/world_fx';
 import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
@@ -149,7 +148,6 @@ export async function startScene(
   const target = { prefabs, registry };
   const groundItems = createGroundItems(inventory);
   // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
-  const worldFx = worldFxSpawner(prefabs);
   const prefabDisposers: (() => void)[] = [];
   const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
   let ropeBridges: ReturnType<typeof registerRopeBridges> | undefined;
@@ -215,7 +213,7 @@ export async function startScene(
     });
     prefabDisposers.push(
       TheWorld.ListenForEvent('ms_sendlightningstrike', position => {
-        SendLightningStrike({ root: scene, fx: worldFx }, position);
+        SendLightningStrike(position);
       }),
       TheWorld.ListenForEvent('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
       // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
@@ -224,11 +222,9 @@ export async function startScene(
       TheWorld.ListenForEvent('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
       worldState.weather.BindWorld({
         PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
-        // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
-        SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
       }),
     );
-    const farming = createFarmingManager(target, { turfMap, worldState, player }, initialSave.world.systems);
+    const farming = createFarmingManager(target, { turfMap, worldState }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
     farming_manager = farming.farming_manager;
     worldsettingstimer = farming.worldsettingstimer;
@@ -253,7 +249,7 @@ export async function startScene(
     if (!isCave) {
       deerHerd = createDeerHerd(
         target,
-        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2, player },
+        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2 },
         initialSave.world.systems,
       );
       prefabDisposers.push(deerHerd.dispose);
@@ -262,7 +258,6 @@ export async function startScene(
       world,
       worldState,
       inventory,
-      worldFx,
       prefabFire,
       itemSprites,
       prefabBaseUrl: PREFAB_BASE_URL,
@@ -306,12 +301,9 @@ export async function startScene(
       TheCamera: followCamera,
       TheFocalPoint,
       shard: shardLink,
-      spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
       spawnItem: state => inventory.entities.create(state),
-      // What the player's states and callbacks SpawnPrefab at it or parented to it.
-      fx: worldFx,
     });
-    // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
+    // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     const deactivatePlayer = playerInstance.OnPlayerActivated?.(playerInstance);
     if (deactivatePlayer) {
@@ -348,7 +340,6 @@ export async function startScene(
     placement: {
       recipe: id => (isManagedBuildingId(id) ? INVENTORY_RECIPES[id] : undefined),
       CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
-      SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
     entitiesChanged: prefabs.entitiesChanged,
   });
@@ -522,7 +513,6 @@ export async function startScene(
     registry,
     prefabs,
     groundItems,
-    worldFx,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
     moon: { SetMoonPhase: worldState.SetMoonPhase },

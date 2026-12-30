@@ -4,10 +4,9 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WorldContentKey, type ReadonlySignal, type WorldMoonPhase } from '@dontstarve-web/signals';
 import type { InventoryItemSpec, ItemEntity } from '@dontstarve-web/inventory';
 import type { BookDef } from '@dontstarve-web/stategraphs';
-import { Book, type BookFxWorld, type BookReaderInst, type BookResult } from '../../componets/src/book';
+import { Book, type BookReaderInst, type BookResult } from '../../componets/src/book';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { configureBurnableItemEntity } from './burnableItems';
-import type { PrefabInstance } from './prefabInstance';
 import { do_book_horticulture_spell, trygrowth } from './book_horticulture_spell';
 import { BOOK_HORTICULTURE_CONFIG } from './generated/book_horticulture.schema';
 import catalog from './groundItems.json' with { type: 'json' };
@@ -27,7 +26,7 @@ export type BookId =
   | typeof BOOK_MOON_ID;
 
 /** Services books.lua reaches through TheSim, TheWorld and inst:DoTaskInTime. */
-export interface BookWorld extends BookFxWorld<BookReader> {
+export interface BookWorld {
   readonly root: THREE.Object3D;
   /** TheWorld.state.precipitation and the `ms_forceprecipitation` event. */
   readonly weather: {
@@ -42,8 +41,6 @@ export interface BookWorld extends BookFxWorld<BookReader> {
   readonly moon: {
     SetMoonPhase(phase: WorldMoonPhase): void;
   };
-  /** SpawnPrefab, for the spell a read leaves in the world. */
-  spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
 }
 export type BookReader = BookReaderInst & { getPosition(): THREE.Vector3 };
 export type BookComponent = Book<ItemEntity, BookReader, BookWorld>;
@@ -120,7 +117,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
     read_sanity: BOOK_HORTICULTURE_CONFIG.readSanity,
     fx_under_prefab: BOOK_HORTICULTURE_CONFIG.fx.prefab,
     // Lua 478-481
-    fn: (_inst, reader, world) => do_book_horticulture_spell(reader, world, BOOK_HORTICULTURE_CONFIG.spell.maxTargets),
+    fn: (_inst, reader) => do_book_horticulture_spell(reader, BOOK_HORTICULTURE_CONFIG.spell.maxTargets),
   },
   book_rain: {
     uses: BOOK_USES_LARGE,

@@ -13,6 +13,7 @@ import {
   type StateEvent,
 } from './stategraph';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** stategraphs/SGtornado.lua. */
 export type TornadoStateName =
@@ -82,7 +83,7 @@ const destroystuff = luaFunction('destroystuff', (inst: Inst): void => {
         // Lua 86-89
         const action = workable.GetWorkAction();
         if (action !== undefined && WORK_ACTIONS[action]) {
-          inst.worldServices!.fx!.collapse!('small', v.getPosition());
+          SpawnPrefab('collapse_small', v.getPosition());
           workable.WorkedBy(inst, 2);
         }
       }

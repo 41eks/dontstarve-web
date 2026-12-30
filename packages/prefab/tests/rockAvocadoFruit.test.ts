@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabDisplays, prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -72,8 +73,6 @@ function setup() {
     '/dst/data/anim',
     {
       fire,
-      spawnPrefab: (id: 'rock_avocado_bush', position: Parameters<typeof bushes.spawn>[1]) =>
-        bushes.spawn(id, position),
       spawnGroundItem: (
         definition: Parameters<typeof ground.spawnGroundItem>[0],
         position: Parameters<typeof ground.spawnGroundItem>[1],
@@ -82,6 +81,12 @@ function setup() {
     },
     rockAvocadoSaplingPrefabs,
   );
+  // The fixture keeps the saplings and the bushes on managers of their own.
+  const bind = () =>
+    mockSpawnPrefab((prefab, at) =>
+      prefab === ROCK_AVOCADO_SAPLING_ID ? sprouts.spawn(prefab, at) : bushes.spawn('rock_avocado_bush', at),
+    );
+  bind();
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.rockAvocadoBushes, {
     restore: (_, record) => bushes.restore('rock_avocado_bush', record).transform.model,
@@ -121,6 +126,8 @@ function setup() {
     sproutDisplays.update(seconds);
   };
   return {
+    /** Makes this the world SpawnPrefab spawns in. */
+    bind,
     inventory,
     player,
     scene,
@@ -214,6 +221,7 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  s.bind();
   try {
     expect(
       (
@@ -241,7 +249,6 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => false,
-          SpawnPrefab: () => s.sprouts.spawn(ROCK_AVOCADO_SAPLING_ID, point),
         },
       ),
     ).toBe(false);
@@ -262,7 +269,6 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: () => s.sprouts.spawn(ROCK_AVOCADO_SAPLING_ID, point),
         },
       ),
     ).toBe(true);

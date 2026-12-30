@@ -36,7 +36,6 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
-import { TheSim } from './TheSim';
 
 export const WASPHIVE_ID = 'wasphive' as const;
 export const WASPHIVE_ARCHIVES = [CONFIG.archive, `${CONFIG.snow.build}.zip`];
@@ -164,9 +163,6 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   playerprox.SetDist(near * WORLD_SCALE, far * WORLD_SCALE);
   playerprox.SetOnPlayerNear(onnear);
   playerprox.SetPlayerAliveMode(CONFIG.aliveMode);
-  playerprox.SetPlayerSearch(radius =>
-    TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, ['player'], ['INLIMBO']),
-  );
   addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     onhitbyplayer(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );

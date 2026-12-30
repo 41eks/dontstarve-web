@@ -99,7 +99,7 @@ it('spawns rope_bridge_fx for each saved bridge tile as ropebridgemanager OnLoad
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(ropeBridgePrefabs({ cameraFacing, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
+  prefabs.register(ropeBridgePrefabs({ cameraFacing }));
   const manager = new RopeBridgeManager(
     {
       *ropeBridges() {

@@ -32,12 +32,13 @@ import { WORLD_SCALE } from '../src/tile';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const readSave = async (file: string) =>
   JSON.parse(await readFile(new URL(`../../../public/saves/${file}`, import.meta.url), 'utf8'));
 const IDLE = { name: CONFIG.clips.idle_loop.name, loop: false };
 
-function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = () => []) {
+function setup(position: Vector3) {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -61,11 +62,10 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
     spawned.push(item);
     return item;
   });
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     mandrakeActivePrefabs({
-      getPlayers,
       isWalkable: () => true,
-      spawnPrefab,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -240,7 +240,8 @@ it('follows a player it is picked near, and dies into a raw mandrake when picked
   const player = new PrefabInstance('wilson', new SpriteState({ name: '' }));
   player.addTag('player');
   player.setPosition(CONFIG.findLeader.range * WORLD_SCALE - 0.1, 0, 0);
-  const context = setup(position, () => [player]);
+  const context = setup(position);
+  context.prefabs.track(player);
   try {
     expect(await context.registry.spawn(ID)).toBe(true);
     const inst = context.mandrake();
@@ -487,7 +488,7 @@ it.each(REPLAYS)('matches the original Lua mandrake_active replay %s', async nam
   const input = recording.scenario.replay!;
   const { operations, secondsPerTick } = recording.replay!;
   const targets: PrefabInstance[] = [];
-  const context = setup(new Vector3(), () => targets.filter(target => target.hasTag('player')));
+  const context = setup(new Vector3());
   context.world.cycle.set('night');
   const calls: LuaCall[] = [];
   const stopTrace = traceLuaCalls(call => calls.push(call));

@@ -49,7 +49,6 @@ function setup() {
   // The friendly fruit fly is the fruit's follower, in the same manager as the scene's.
   ground.prefabs.register(
     friendlyFruitFlyPrefabs({
-      fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,

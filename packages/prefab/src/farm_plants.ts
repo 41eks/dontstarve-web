@@ -55,9 +55,9 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning } = CONFIG;
 
@@ -117,12 +117,10 @@ export interface FarmPlantSaveState {
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
   farming_manager?: FarmingManager;
-  fx?: WorldFx;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
   /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
   spawnLoot: LootSpawn;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -278,7 +276,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
   // Lua 74-79
   const stage_data = GetStageData(inst);
   if (stage_data !== undefined) {
-    inst.world.fx?.spawn(stage_data.dig_fx, inst.getPosition());
+    SpawnPrefab(stage_data.dig_fx, inst.getPosition());
   }
   // Lua 81
   inst.remove();
@@ -312,7 +310,7 @@ const onextinguish: Lua.onextinguish = inst => {
 // Lua 108-113
 const on_happiness_changed: Lua.on_happiness_changed = (inst, stressed) => {
   inst.DoTaskInTime(0.5 + Math.random() * 0.5, () => {
-    inst.world.fx?.spawn(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
+    SpawnPrefab(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
   });
 };
 
@@ -358,7 +356,7 @@ const pickfarmplant = (inst: FarmPlantInstance): ReturnType<Lua.pickfarmplant> =
 const ReplaceWithPlant: Lua.ReplaceWithPlant = inst => {
   // Lua 152-154
   const plant_prefab = inst._identified_plant_type ?? pickfarmplant(inst);
-  const plant = inst.world.spawnPrefab(plant_prefab, inst.getPosition());
+  const plant = SpawnPrefab(plant_prefab, inst.getPosition());
   // Lua 156-163: only this file's plants have a plant_def.
   if (plant instanceof FarmPlantInstance) {
     plant.no_oversized = true;
@@ -515,7 +513,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
   // Lua 288-293
   const position = inst.getPosition();
   if (TheWorld.Map.GetTileAtPoint(position.x, position.y, position.z) === WORLD_TILES.FARMING_SOIL) {
-    const soil = inst.world.spawnPrefab('farm_soil', position);
+    const soil = SpawnPrefab('farm_soil', position);
     soil?.PushEvent('breaksoil');
   }
   // Lua 295-298: TryLuckRoll is the plain chance, as there is no luck stat.
@@ -524,7 +522,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
     inst.hasTag('farm_plant_killjoy') &&
     Math.random() < FARMPLANT_SPAWN_FRUITFLY_ON_WEED_CHANCE
   ) {
-    inst.world.spawnPrefab('fruitfly', position);
+    SpawnPrefab('fruitfly', position);
   }
   // Lua 300
   call_for_reinforcements(inst, doer);
@@ -1006,7 +1004,6 @@ const MakePlant =
     inst.world = world;
     inst.BindWorld({
       farming_manager: world.farming_manager,
-      fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
     });
@@ -1106,7 +1103,7 @@ const MakePlant =
 
     // Lua 892-894
     addComponent(inst, 'knownlocations', KnownLocations);
-    addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
+    addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
     // Lua 896-902
     if (!plant_def.fireproof) {

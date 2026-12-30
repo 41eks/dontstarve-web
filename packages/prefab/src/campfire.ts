@@ -33,6 +33,7 @@ import { PrefabInstance } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { addPropagator, RemovePhysicsColliders } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CAMPFIRE_ID = CONFIG.prefab;
 export type CampfireId = typeof CAMPFIRE_ID;
@@ -65,7 +66,7 @@ function spawnItemAt(inst: CampfireInstance, itemId: 'ash' | 'charcoal'): void {
 // Lua 16
 const onhammered: OnHammered = (inst, _worker) => {
   spawnItemAt(inst, 'ash');
-  inst.worldServices?.fx?.collapse?.('small', inst.getPosition());
+  SpawnPrefab('collapse_small', inst.getPosition());
   inst.remove();
 };
 

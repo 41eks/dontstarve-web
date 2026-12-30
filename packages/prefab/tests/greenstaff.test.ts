@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createBufferedAction } from '../../stategraphs/src/actionfns';
 import { Sanity } from '../../componets/src/sanity';
 import { addComponent } from '../src/components';
@@ -53,7 +54,7 @@ describe('greenstaff source deconstruction', () => {
       {},
     );
     const entity = inventory.getEntity(slot)!;
-    entity.BindWorld({ ...entity.worldServices, spawnPrefab: spawn });
+    mockSpawnPrefab(spawn);
     const opal = target();
     const event = vi.fn();
     opal.ListenForEvent('ondeconstructstructure', event);
@@ -167,7 +168,7 @@ describe('greenstaff source deconstruction', () => {
   it('revalidates buffered targets and held identity without consuming or removing anything', async () => {
     const entity = target('greenstaff', 5);
     const spawn = vi.fn();
-    entity.BindWorld({ ...entity.worldServices, spawnPrefab: spawn });
+    mockSpawnPrefab(spawn);
     const opal = target(),
       doer = testPlayer();
     const doDelta = vi.spyOn(addComponent(doer, 'sanity', Sanity, 200), 'DoDelta');

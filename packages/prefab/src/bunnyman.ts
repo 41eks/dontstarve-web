@@ -58,6 +58,7 @@ import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
@@ -140,10 +141,10 @@ function CreateBrainWorld(world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase
 }
 // Lua 38-59
 function DoShadowFx(inst: BunnymanInstance, isnightmare: boolean) {
-  inst.worldServices?.fx?.spawn('statue_transition_2', inst.getPosition(), [1.2, 1.2, 1.2]);
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(1.2, 1.2, 1.2);
   if (!isnightmare) {
     // Not ported (Lua 47-55): platform local-space attachment, platform lifecycle.
-    inst.worldServices?.spawnPrefab?.('shadow_despawn', inst.getPosition());
+    SpawnPrefab('shadow_despawn', inst.getPosition());
   }
 }
 // Lua 61-68

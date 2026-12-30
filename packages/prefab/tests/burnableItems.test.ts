@@ -350,11 +350,7 @@ it('lets the fire staff ignite restored twigs, beefalo wool and charcoal on proj
     expect(restored.manager.exportEntities()).toEqual(records);
     expect(restored.inventory.exportState()).toEqual(inventory.exportState());
 
-    restored.manager.prefabs.register(
-      staffProjectilePrefabs({
-        fx: { spawn: vi.fn(), shatter: vi.fn() },
-      }),
-    );
+    restored.manager.prefabs.register(staffProjectilePrefabs());
     const staff = restored.inventory.FindItem(item => item.prefab === 'firestaff')!;
     const doer = pickupDoer(restored.player, restored.inventory);
     expect(restored.inventory.EquipFromInventory(staff)).toBe(true);

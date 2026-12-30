@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -31,16 +32,16 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
+  mockWorldFx({
+    spawn: () => {
+      throw new Error('unexpected fx');
+    },
+    collapse: (size, _position, material) => {
+      collapses.push(`${size}:${material}`);
+    },
+  });
   prefabs.register(
     chessJunkPrefabs({
-      fx: {
-        spawn: () => {
-          throw new Error('unexpected fx');
-        },
-        collapse: (size, _position, material) => {
-          collapses.push(`${size}:${material}`);
-        },
-      },
       dropLoot: items => {
         for (const item of items) {
           dropped.push(item.itemId);

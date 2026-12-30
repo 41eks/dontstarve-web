@@ -19,7 +19,6 @@ import { turfItemForTile } from '@dontstarve-web/prefab/turfs';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
 import type { FireFxHost } from '@dontstarve-web/prefab/treeFire';
-import type { WorldFx } from '@dontstarve-web/prefab/world_fx';
 import { Vector3 } from 'three';
 import type { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
@@ -35,7 +34,6 @@ export interface ScenePrefabServices {
   readonly world: CANNON.World;
   readonly worldState: WorldState;
   readonly inventory: InventoryStore;
-  readonly worldFx: WorldFx;
   readonly prefabFire: FireFxHost;
   readonly itemSprites: SpriteResources;
   readonly prefabBaseUrl: string;

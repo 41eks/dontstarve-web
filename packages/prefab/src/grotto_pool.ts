@@ -16,9 +16,9 @@ import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const WORLD_SCALE = TILE_SIZE / 4;
 export const GROTTO_POOL_BIG_ID = 'grotto_pool_big' as const;
@@ -114,11 +114,8 @@ export interface GrottoGlassSaveState {
 export interface GrottoPoolWorld {
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
-  fx: Pick<WorldFx, 'spawn'>;
   /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
-  /** SpawnPrefab for the layout children and the mist. */
-  spawnPrefab(prefab: ChildId | typeof GROTTO_POOL_MIST_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** A pool's child: spawned by setup_children, or a saved entity on_load_postpass finds in `newents`. */
@@ -177,7 +174,7 @@ export class GrottoPoolInstance extends PrefabInstance {
 
 /** makebigmist / makesmallmist: the steam entity, removed with its pool (proxy:ListenForEvent("onremove")). */
 function makemist(inst: GrottoPoolInstance): void {
-  const mist = inst.world.spawnPrefab(GROTTO_POOL_MIST_ID, inst.position);
+  const mist = SpawnPrefab(GROTTO_POOL_MIST_ID, inst.position)!;
   mist.entityParent = inst;
   mist.sprite.start(
     inst.prefab === GROTTO_POOL_BIG_ID ? 'steam_big' : `steam_small${1 + Math.floor(Math.random() * 2)}`,
@@ -226,7 +223,7 @@ function setup_children(inst: GrottoPoolInstance): void {
       : [{ name: SMALL_WATERFALLS[Math.floor(Math.random() * SMALL_WATERFALLS.length)], x: 0, z: 0 }];
   layout.forEach(({ name, x, z }, slot) => {
     if (inst._children[slot] === undefined) {
-      inst._children[slot] = inst.world.spawnPrefab(
+      inst._children[slot] = SpawnPrefab(
         name,
         new THREE.Vector3(inst.position.x + x * WORLD_SCALE, 0, inst.position.z + z * WORLD_SCALE),
       );
@@ -361,7 +358,7 @@ export class GrottoGlassInstance extends PrefabInstance {
   }
 }
 
-type GrottoGlassWorld = Pick<GrottoPoolWorld, 'fx' | 'spawnGroundItem'>;
+type GrottoGlassWorld = Pick<GrottoPoolWorld, 'spawnGroundItem'>;
 
 function on_mined(inst: GrottoGlassInstance, worker: Worker | undefined, workleft: number): void {
   if (workleft > 0) {
@@ -392,7 +389,7 @@ function set_full(inst: GrottoGlassInstance): void {
   inst.physicsRadiusOverride = MINEABLES[inst.prefab].physicsRadius;
   inst.removeTag('NOCLICK');
   inst.components.workable!.SetWorkLeft(ROCKS_MINE);
-  inst.world.fx.spawn('halloween_moonpuff', inst.transform.model.position);
+  SpawnPrefab('halloween_moonpuff', inst.transform.model.position);
   inst.sprite.start(inst._anim);
 }
 

@@ -1,3 +1,4 @@
+import type { EvergreenInstance } from './evergreens';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -9,7 +10,6 @@ import { Waxable } from '../../componets/src/oceantreeSignatures';
 import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
-import type { EvergreenInstance } from './evergreens';
 import {
   PINECONE_SAPLING_CONFIG as CONFIG,
   type digup as DigUp,
@@ -29,6 +29,7 @@ import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, WORLD_SCALE } from 
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const clip = CONFIG.clips[CONFIG.initialClip].name;
 export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
@@ -36,7 +37,6 @@ export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
 export interface PineconeSaplingWorld {
   fire: FireFxHost;
-  spawnPrefab(prefab: typeof CONFIG.growPrefab, position: ReadonlyVector3): EvergreenInstance | undefined;
   spawnGroundItem: SpawnGroundItem;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   isOcean(position: ReadonlyVector3): boolean;
@@ -58,7 +58,7 @@ export class PineconeSaplingInstance extends PrefabInstance {
 }
 
 const growtree: GrowTree = inst => {
-  const tree = inst.world.spawnPrefab(CONFIG.growPrefab, inst.position);
+  const tree = SpawnPrefab(CONFIG.growPrefab, inst.position) as EvergreenInstance | undefined;
   if (tree) {
     tree.growfromseed();
     inst.remove();
@@ -129,8 +129,8 @@ export function configurePineconeEntity(inst: ItemEntity): void {
     inst,
     'deployable',
     Deployable,
-    (point, _deployer, map) => {
-      const sapling = map.SpawnPrefab(CONFIG.prefab, point);
+    point => {
+      const sapling = SpawnPrefab(CONFIG.prefab, point);
       if (!(sapling instanceof PineconeSaplingInstance)) {
         return false;
       }

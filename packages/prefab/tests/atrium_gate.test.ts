@@ -37,7 +37,6 @@ function setup(pathfinder?: Pathfinder) {
     atriumGatePrefabs({
       pathfinder,
       spawnGroundItem: () => undefined,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),

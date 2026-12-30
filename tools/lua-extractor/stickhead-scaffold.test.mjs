@@ -180,9 +180,8 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
 
   // What is done with an entity is code, and its type declares the ported components that PrefabInstance does not.
   assert.match(output, /\ninst\.SoundEmitter!\.KillSound\("hiss"\);/);
-  // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
-  assert.match(output, /\ninst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
-  assert.match(output, /\ninst\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
+  assert.match(output, /\nSpawnPrefab\("explode_small", inst\.getPosition\(\)\);/);
+  assert.match(output, /\nSpawnPrefab\("ash", owner\.getPosition\(\)\);/);
   assert.match(output, /\ninst\.components\.explosive!\.OnBurnt\(\);/);
   assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
   // Compared with nil, the field keeps its plain form.

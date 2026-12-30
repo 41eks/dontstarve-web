@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import type { ReadonlySignal } from '../../signals/src';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { IsAnyPlayerInRange } from '../../prefab/src/simutil';
 import type { TurfMap } from '../../prefab/src/turfMap';
 import type { WorldEvents } from '../../prefab/src/worldContext';
 import { DataGrid, type DataGridEntry } from './datagrid';
@@ -70,8 +71,6 @@ export interface FarmingWorld {
   spawnOverlay(position: Vector3): NutrientsOverlay;
   /** TheWorld.components.worldsettingstimer, which times and saves the lord of the fruit flies. */
   readonly worldsettingstimer: WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>;
-  /** EntityScript:IsNearPlayer. */
-  IsNearPlayer(inst: PrefabInstance, range: number, isalive: boolean): boolean;
   /** SpawnPrefab("lordfruitfly") at a point. */
   spawnLordFruitFly(position: Vector3): LandingFly;
 }
@@ -306,7 +305,7 @@ export class FarmingManager {
       plant.IsAsleep() ||
       worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME) ||
       TheSim.FindFirstEntityWithTag('lordfruitfly') !== undefined ||
-      (data.check_others === true && !this.inst.IsNearPlayer(plant, dstUnitsToWorld(15), true))
+      (data.check_others === true && !IsAnyPlayerInRange(plant.getPosition(), dstUnitsToWorld(15), true))
     ) {
       return;
     }

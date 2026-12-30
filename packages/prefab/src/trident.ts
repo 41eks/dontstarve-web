@@ -6,6 +6,7 @@ import { SpellCaster } from '../../componets/src/spellcaster';
 import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { TILE_SIZE } from './tile';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const TRIDENT_ID = 'trident';
 // tuning.lua: wilson_attack = 34; TRIDENT = { DAMAGE = wilson_attack * 1.5, USES = 200, SPELL = { USE_COUNT = 50, RADIUS = 2.75 } }.
@@ -34,8 +35,7 @@ function create_water_explosion(
   position: THREE.Vector3 | undefined,
 ): boolean {
   const map = inst.worldServices?.map;
-  const fx = inst.worldServices?.fx;
-  if (!map || !fx || !position || inst.isRemoved || !inst.components.inventoryitem.owner) {
+  if (!map || !position || inst.isRemoved || !inst.components.inventoryitem.owner) {
     return false;
   }
   // GetRandomWithVariance(-45, 20)
@@ -46,7 +46,7 @@ function create_water_explosion(
     point.x += FX_RADIUS * Math.cos((angle * Math.PI) / 180);
     point.z -= FX_RADIUS * Math.sin((angle * Math.PI) / 180);
     if (map.isOceanAtPoint(point)) {
-      fx.spawn('crab_king_waterspout', point);
+      SpawnPrefab('crab_king_waterspout', point);
     }
   }
   return inst.components.finiteuses.use(COST_PER_EXPLOSION);

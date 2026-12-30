@@ -15,6 +15,7 @@ import { Machine } from '../../componets/src/machine';
 import { listenInventoryEvents } from './inventoryEvents';
 import { PlaySound, type SoundHandle } from './sound';
 import { RECORD_ID, RECORD_SONGS, configureRecordEntity, isPhonographRecord } from './records';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PHONOGRAPH_ID = 'phonograph';
 export const PHONOGRAPH_PLAY_TIME = 64;
@@ -253,7 +254,7 @@ function onhammered(inst: ItemEntity): void {
   const controller = inst.components.phonograph!;
   controller.DropRecord();
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.getPosition(), 'wood');
+  SpawnPrefab('collapse_small', inst.getPosition())?.SetMaterial('wood');
   inst.remove();
 }
 

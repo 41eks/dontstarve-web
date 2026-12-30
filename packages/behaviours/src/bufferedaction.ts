@@ -1,6 +1,8 @@
+import type { Vector3 } from 'three';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { weighted_random_choice } from '../../prefab/src/util';
 import type { BrainEntity, BrainInst, Vec3 } from './types';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * actions.lua fn tables for the actions the brains push. EAT's soul and oceanfishable branches are not ported. GOHOME's
@@ -65,9 +67,9 @@ const ACTION_FNS: Readonly<
   // actions.lua Lua 5502-5519
   PLANTWEED: (doer, targ) => {
     if (targ?.hasTag('soil')) {
-      const new_weed = doer.world.SpawnPrefab!(
+      const new_weed = SpawnPrefab(
         weighted_random_choice(doer.world.weighted_seed_table!),
-        targ.getPosition(),
+        targ.getPosition() as Vector3,
       )!;
       new_weed.SoundEmitter?.PlaySound('dontstarve/common/plant');
       new_weed.PushEvent('on_planted', { in_soil: true, doer });

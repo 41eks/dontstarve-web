@@ -52,9 +52,13 @@ function world(saved?: {
   const lord = { setPosition: vi.fn(), physics: { Teleport: vi.fn() }, sg: { goToState: vi.fn() } };
   const spawnLordFruitFly = vi.fn(() => lord);
   const near = { player: true, lord: false };
+  // The player stands on the crop it is asked about.
+  const player = new PrefabInstance('wilson', new SpriteState({ name: '', none: true }));
   const ents: EntityQuery = {
-    FindEntities: (x, y, z, radius) =>
-      spawners.filter(e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius) as never,
+    FindEntities: (x, y, z, radius, musttags) =>
+      (musttags?.includes('player') ? (near.player ? [player] : []) : spawners).filter(
+        e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius,
+      ) as never,
     FindFirstEntityWithTag: () => (near.lord ? spawners[0] : undefined) as never,
   };
   TheSim.BindEnts(ents);
@@ -70,7 +74,6 @@ function world(saved?: {
       return overlay;
     },
     worldsettingstimer,
-    IsNearPlayer: () => near.player,
     spawnLordFruitFly,
   });
   if (saved) {

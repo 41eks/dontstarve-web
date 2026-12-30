@@ -48,7 +48,7 @@ function setup() {
     atriumPillarPrefabs(),
     archivePillarPrefabs(),
     monkeyPillarPrefabs(),
-    vaultPillarPrefabs({ spawnPrefab: (id, position) => prefabs.spawn(id, position) }),
+    vaultPillarPrefabs(),
   ]) {
     prefabs.register(declared);
   }
