@@ -20,6 +20,14 @@
   "aqol/new_test/paper",
   "dontstarve_DLC001/common/HUD_wet_open",
   "dontstarve_DLC001/common/HUD_wet_close",
+  "dontstarve/winter/freeze_1st",
+  "dontstarve/winter/freeze_2nd",
+  "dontstarve/winter/freeze_3rd",
+  "dontstarve/winter/freeze_4th",
+  "dontstarve_DLC001/common/HUD_hot_level1",
+  "dontstarve_DLC001/common/HUD_hot_level2",
+  "dontstarve_DLC001/common/HUD_hot_level3",
+  "dontstarve_DLC001/common/HUD_hot_level4",
   "dontstarve/HUD/click_move",
   "dontstarve/HUD/click_negative",
   "dontstarve/HUD/health_up",
@@ -5645,6 +5653,7 @@
    "dontstarve/music/gramaphone_creepyforest",
    "dontstarve/music/gramaphone_drstyle",
    "dontstarve/music/gramaphone_efs",
+   "dontstarve/music/gramaphone_wintersfeast2026",
    "dontstarve/music/gramaphone_hallowednights"
   ],
   "red_cap": [

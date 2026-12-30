@@ -343,7 +343,7 @@ def main():
     add('lantern', 'lantern', 'lantern', 'idle_off', 'mininglantern')
     assets.add('anim/swap_lantern.zip')
     # phonograph.lua and records.lua: source world poses, with independent inventory atlases.
-    add('phonograph', 'phonograph', 'phonograph', 'idle', 'phonograph')
+    add('phonograph', 'phonograph', 'decor_phonograph', 'idle', 'phonograph')
     # anim.bin's snow placeholder has no build art; seasonal engine snow is hidden.
     items['phonograph']['hiddenSymbols'] = ['snow']
     assets.add('anim/structure_collapse_fx.zip')

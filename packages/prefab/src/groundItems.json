@@ -4532,6 +4532,7 @@
         "fence_fantasy_item": "dynamic/fence_fantasy.zip",
         "fence_gingerbread_item": "dynamic/fence_gingerbread.zip",
         "fence_gothic_item": "dynamic/fence_gothic.zip",
+        "fence_hallowed_item": "dynamic/fence_hallowed.zip",
         "fence_picketbrown_item": "dynamic/fence_picketbrown.zip",
         "fence_pickettan_item": "dynamic/fence_pickettan.zip",
         "fence_picketwhite_item": "dynamic/fence_picketwhite.zip",
@@ -5136,6 +5137,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "torch_advent": "dynamic/torch_advent.zip",
         "torch_barber": "dynamic/torch_barber.zip",
         "torch_carrat": "dynamic/torch_carrat.zip",
         "torch_carrat_alt": "dynamic/torch_carrat.zip",
@@ -5159,7 +5161,8 @@
         "projectile",
         "complexprojectile",
         "special_action_toss",
-        "keep_equip_toss"
+        "keep_equip_toss",
+        "torch"
       ],
       "floater": {
         "size": "med",
@@ -5180,6 +5183,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "backpack_advent": "dynamic/backpack_advent.zip",
         "backpack_babybeef": "dynamic/backpack_babybeef.zip",
         "backpack_basic_blue_catcoon": "dynamic/backpack_basic_blue_catcoon.zip",
         "backpack_basic_green_olive": "dynamic/backpack_basic_green_olive.zip",
@@ -5241,6 +5245,7 @@
       "skinArchives": {
         "krampus_sack_basket": "dynamic/krampus_sack_basket.zip",
         "krampus_sack_garden": "dynamic/krampus_sack_garden.zip",
+        "krampus_sack_shadow": "dynamic/krampus_sack_shadow.zip",
         "krampus_sack_voidbag": "dynamic/krampus_sack_voidbag.zip"
       },
       "floater": {
@@ -5303,6 +5308,7 @@
       "symbolOverrides": {},
       "skinArchives": {
         "lantern_crystal": "dynamic/lantern_crystal.zip",
+        "lantern_dessert": "dynamic/lantern_dessert.zip",
         "lantern_flower": "dynamic/lantern_flower.zip",
         "lantern_flower_alt": "dynamic/lantern_flower.zip",
         "lantern_gothic": "dynamic/lantern_gothic.zip",
@@ -5329,15 +5335,16 @@
       "name": "留声机",
       "icon": "phonograph.tex",
       "atlas": "images/inventoryimages3.xml",
-      "animationArchive": "phonograph.zip",
+      "animationArchive": "decor_phonograph.zip",
       "buildArchives": [
-        "phonograph.zip"
+        "decor_phonograph.zip"
       ],
       "bank": "phonograph",
       "animation": "idle",
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "decor_phonograph_advent": "dynamic/decor_phonograph_advent.zip",
         "decor_phonograph_cawnival": "dynamic/decor_phonograph_cawnival.zip",
         "decor_phonograph_fantasy": "dynamic/decor_phonograph_fantasy.zip",
         "decor_phonograph_hallowed": "dynamic/decor_phonograph_hallowed.zip",
@@ -5368,6 +5375,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "record_advent": "dynamic/record_advent.zip",
         "record_creepyforest": "dynamic/record_creepyforest.zip",
         "record_drstyle": "dynamic/record_drstyle.zip",
         "record_efs": "dynamic/record_efs.zip",
@@ -5657,6 +5665,7 @@
       "skinArchives": {
         "boat_nautical_item": "dynamic/boat_nautical.zip",
         "boat_pirate_skin_item": "dynamic/boat_pirate_skin.zip",
+        "boat_shadow_item": "dynamic/boat_shadow.zip",
         "boat_tesla_item": "dynamic/boat_tesla.zip",
         "boat_wagstaff_item": "dynamic/boat_wagstaff.zip"
       },
@@ -6062,6 +6071,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "starstaff_chess": "dynamic/starstaff_chess.zip",
         "starstaff_crystal": "dynamic/starstaff_crystal.zip",
         "starstaff_portal": "dynamic/starstaff_portal.zip",
         "starstaff_relic": "dynamic/starstaff_relic.zip",
@@ -6102,6 +6112,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "moonstaff_chess": "dynamic/starstaff_chess.zip",
         "moonstaff_crystal": "dynamic/starstaff_crystal.zip",
         "moonstaff_portal": "dynamic/starstaff_portal.zip",
         "moonstaff_relic": "dynamic/starstaff_relic.zip",
@@ -6142,6 +6153,7 @@
       "symbolOverrides": {},
       "skinArchives": {
         "greenstaff_an": "dynamic/greenstaff_an.zip",
+        "greenstaff_chess": "dynamic/greenstaff_chess.zip",
         "greenstaff_clockwork": "dynamic/greenstaff_clockwork.zip",
         "greenstaff_planet": "dynamic/greenstaff_planet.zip"
       },
@@ -6180,6 +6192,8 @@
       "symbolOverrides": {},
       "skinArchives": {
         "firestaff_bee": "dynamic/firestaff_bee.zip",
+        "firestaff_chess": "dynamic/firestaff_chess.zip",
+        "firestaff_dessert": "dynamic/firestaff_dessert.zip",
         "firestaff_flamelash": "dynamic/firestaff_flamelash.zip",
         "firestaff_gungnir": "dynamic/firestaff_gungnir.zip",
         "firestaff_hockey": "dynamic/firestaff_hockey.zip",
@@ -6226,6 +6240,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "telestaff_chess": "dynamic/telestaff_chess.zip",
         "telestaff_crystal": "dynamic/telestaff_crystal.zip",
         "telestaff_mystical": "dynamic/telestaff_mystical.zip",
         "telestaff_shadowbeam": "dynamic/telestaff_shadowbeam.zip"
@@ -6266,6 +6281,7 @@
       "skinArchives": {
         "orangestaff_ancient": "dynamic/orangestaff_ancient.zip",
         "orangestaff_candycane": "dynamic/orangestaff_candycane.zip",
+        "orangestaff_chess": "dynamic/orangestaff_chess.zip",
         "orangestaff_harlequin": "dynamic/orangestaff_harlequin.zip",
         "orangestaff_rodofdiscord": "dynamic/orangestaff_rodofdiscord.zip",
         "orangestaff_rose": "dynamic/orangestaff_rose.zip",
@@ -6307,6 +6323,8 @@
       "symbolOverrides": {},
       "skinArchives": {
         "icestaff_bee": "dynamic/icestaff_bee.zip",
+        "icestaff_chess": "dynamic/icestaff_chess.zip",
+        "icestaff_dessert": "dynamic/icestaff_dessert.zip",
         "icestaff_gungnir": "dynamic/icestaff_gungnir.zip",
         "icestaff_hockey": "dynamic/icestaff_hockey.zip",
         "icestaff_icerod": "dynamic/icestaff_icerod.zip",
@@ -6417,6 +6435,7 @@
       "skinArchives": {
         "ruins_bat_an": "dynamic/ruins_bat_an.zip",
         "ruins_bat_arcane": "dynamic/ruins_bat_arcane.zip",
+        "ruins_bat_chess": "dynamic/ruins_bat_chess.zip",
         "ruins_bat_heavy": "dynamic/ruins_bat_heavy.zip"
       },
       "sinks": true
@@ -6810,6 +6829,7 @@
       "skinArchives": {
         "nightsword_cotl": "dynamic/nightsword_cotl.zip",
         "nightsword_curve": "dynamic/nightsword_curve.zip",
+        "nightsword_dessert": "dynamic/nightsword_dessert.zip",
         "nightsword_lightsbane": "dynamic/nightsword_lightsbane.zip",
         "nightsword_sharp": "dynamic/nightsword_sharp.zip",
         "nightsword_wizard": "dynamic/nightsword_wizard.zip"
@@ -6866,7 +6886,8 @@
         "amulet_red_heart": "dynamic/amulet_red_heart.zip",
         "amulet_red_occulteye": "dynamic/amulet_red_occulteye.zip",
         "amulet_red_relic": "dynamic/amulet_red_relic.zip",
-        "amulet_red_rose": "dynamic/amulet_red_rose.zip"
+        "amulet_red_rose": "dynamic/amulet_red_rose.zip",
+        "amulet_red_shadow": "dynamic/amulet_red_shadow.zip"
       },
       "sinks": true,
       "tags": [
@@ -7004,6 +7025,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "goldenpitchfork_advent": "dynamic/goldenpitchfork_advent.zip",
         "goldenpitchfork_invisible": "dynamic/goldenpitchfork_invisible.zip"
       },
       "tags": [
@@ -7072,6 +7094,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "golden_farmhoe_advent": "dynamic/golden_farmhoe_advent.zip",
         "golden_farmhoe_garden": "dynamic/golden_farmhoe_garden.zip",
         "golden_farmhoe_invisible": "dynamic/golden_farmhoe_invisible.zip"
       },
@@ -7213,6 +7236,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "goldenaxe_advent": "dynamic/goldenaxe_advent.zip",
         "goldenaxe_invisible": "dynamic/goldenaxe_invisible.zip",
         "goldenaxe_northern": "dynamic/goldenaxe_northern.zip"
       },
@@ -7295,6 +7319,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "goldenpickaxe_advent": "dynamic/goldenpickaxe_advent.zip",
         "goldenpickaxe_invisible": "dynamic/goldenpickaxe_invisible.zip",
         "goldenpickaxe_northern": "dynamic/goldenpickaxe_northern.zip"
       },
@@ -7375,6 +7400,7 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
+        "goldenshovel_advent": "dynamic/goldenshovel_advent.zip",
         "goldenshovel_invisible": "dynamic/goldenshovel_invisible.zip",
         "goldenshovel_northern": "dynamic/goldenshovel_northern.zip"
       },
@@ -7491,7 +7517,8 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
-        "wall_hay_cornitem": "dynamic/wall_hay_corn.zip"
+        "wall_hay_cornitem": "dynamic/wall_hay_corn.zip",
+        "wall_hay_halloweditem": "dynamic/wall_hay_hallowed.zip"
       },
       "floater": {
         "size": "small"
@@ -11771,7 +11798,8 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {
-        "amulet_green_relic": "dynamic/amulet_green_relic.zip"
+        "amulet_green_relic": "dynamic/amulet_green_relic.zip",
+        "amulet_green_shadow": "dynamic/amulet_green_shadow.zip"
       },
       "tags": [
         "shadowlevel"
@@ -11796,7 +11824,8 @@
       "symbolOverrides": {},
       "skinArchives": {
         "amulet_orange_planet": "dynamic/amulet_orange_planet.zip",
-        "amulet_orange_relic": "dynamic/amulet_orange_relic.zip"
+        "amulet_orange_relic": "dynamic/amulet_orange_relic.zip",
+        "amulet_orange_shadow": "dynamic/amulet_orange_shadow.zip"
       },
       "tags": [
         "shadowlevel",
@@ -12450,6 +12479,7 @@
       "skinArchives": {
         "beefalohat_fantasy": "dynamic/beefalohat_fantasy.zip",
         "beefalohat_klaus": "dynamic/beefalohat_klaus.zip",
+        "beefalohat_moosegoose": "dynamic/beefalohat_moosegoose.zip",
         "beefalohat_mystical": "dynamic/beefalohat_mystical.zip",
         "beefalohat_pigking": "dynamic/beefalohat_pigking.zip",
         "beefalohat_pigking_alt": "dynamic/beefalohat_pigking.zip"
@@ -12531,6 +12561,7 @@
         "footballhat_adventure": "dynamic/footballhat_adventure.zip",
         "footballhat_combathelm": "dynamic/footballhat_combathelm.zip",
         "footballhat_combathelm2": "dynamic/footballhat_combathelm2.zip",
+        "footballhat_dessert": "dynamic/footballhat_dessert.zip",
         "footballhat_hockey": "dynamic/footballhat_hockey.zip",
         "footballhat_rw_gustree": "dynamic/footballhat_rw_gustree.zip",
         "footballhat_western": "dynamic/footballhat_western.zip",
@@ -12559,7 +12590,8 @@
       "symbolOverrides": {},
       "skinArchives": {
         "ruinshat_an": "dynamic/ruinshat_an.zip",
-        "ruinshat_arcane": "dynamic/ruinshat_arcane.zip"
+        "ruinshat_arcane": "dynamic/ruinshat_arcane.zip",
+        "ruinshat_chess": "dynamic/ruinshat_chess.zip"
       },
       "tags": [
         "hat",
@@ -13203,6 +13235,12 @@
       "icon": "amulet_red_rose.tex",
       "atlas": "images/inventoryimages1.xml"
     },
+    "amulet_red_shadow": {
+      "itemId": "amulet",
+      "name": "血色护符",
+      "icon": "amulet_red_shadow.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
     "axe_feathered": {
       "itemId": "axe",
       "name": "猎人斧",
@@ -13238,6 +13276,12 @@
       "name": "华丽斧头",
       "icon": "axe_victorian.tex",
       "atlas": "images/inventoryimages.xml"
+    },
+    "backpack_advent": {
+      "itemId": "backpack",
+      "name": "圣诞大礼包",
+      "icon": "backpack_advent.tex",
+      "atlas": "images/inventoryimages1.xml"
     },
     "backpack_babybeef": {
       "itemId": "backpack",
@@ -13479,6 +13523,12 @@
       "icon": "boat_pirate_skin_item.tex",
       "atlas": "images/inventoryimages1.xml"
     },
+    "boat_shadow_item": {
+      "itemId": "boat_item",
+      "name": "血色小舟",
+      "icon": "boat_shadow_item.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
     "boat_tesla_item": {
       "itemId": "boat_item",
       "name": "电弧焊接船",
@@ -13587,6 +13637,12 @@
       "icon": "chester_eyebone_walrus.tex",
       "atlas": "images/inventoryimages1.xml"
     },
+    "decor_phonograph_advent": {
+      "itemId": "phonograph",
+      "name": "姜饼留声机",
+      "icon": "decor_phonograph_advent.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "decor_phonograph_cawnival": {
       "itemId": "phonograph",
       "name": "鸦年华氛围机",
@@ -13683,6 +13739,12 @@
       "icon": "fence_gothic_item.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "fence_hallowed_item": {
+      "itemId": "fence_item",
+      "name": "南瓜地栅栏",
+      "icon": "fence_hallowed_item.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "fence_picketbrown_item": {
       "itemId": "fence_item",
       "name": "胡桃尖篱笆",
@@ -13736,6 +13798,18 @@
       "name": "怒蜂魔杖",
       "icon": "firestaff_bee.tex",
       "atlas": "images/inventoryimages.xml"
+    },
+    "firestaff_chess": {
+      "itemId": "firestaff",
+      "name": "烈焰皇家魔杖",
+      "icon": "firestaff_chess.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "firestaff_dessert": {
+      "itemId": "firestaff",
+      "name": "烈焰莓果甜筒",
+      "icon": "firestaff_dessert.tex",
+      "atlas": "images/inventoryimages2.xml"
     },
     "firestaff_flamelash": {
       "itemId": "firestaff",
@@ -13815,6 +13889,12 @@
       "icon": "glasscutter_terraprisma.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "golden_farmhoe_advent": {
+      "itemId": "golden_farm_hoe",
+      "name": "薄荷金园艺锄",
+      "icon": "golden_farmhoe_advent.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "golden_farmhoe_garden": {
       "itemId": "golden_farm_hoe",
       "name": "订制园艺锄",
@@ -13825,6 +13905,12 @@
       "itemId": "golden_farm_hoe",
       "name": "拟真黄金园艺锄",
       "icon": "golden_farmhoe_invisible.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "goldenaxe_advent": {
+      "itemId": "goldenaxe",
+      "name": "薄荷金斧头",
+      "icon": "goldenaxe_advent.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "goldenaxe_invisible": {
@@ -13839,6 +13925,12 @@
       "icon": "goldenaxe_northern.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "goldenpickaxe_advent": {
+      "itemId": "goldenpickaxe",
+      "name": "薄荷金鹤嘴锄",
+      "icon": "goldenpickaxe_advent.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "goldenpickaxe_invisible": {
       "itemId": "goldenpickaxe",
       "name": "拟真黄金鹤嘴锄",
@@ -13851,10 +13943,22 @@
       "icon": "goldenpickaxe_northern.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "goldenpitchfork_advent": {
+      "itemId": "goldenpitchfork",
+      "name": "薄荷金干草叉",
+      "icon": "goldenpitchfork_advent.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "goldenpitchfork_invisible": {
       "itemId": "goldenpitchfork",
       "name": "拟真黄金干草叉",
       "icon": "goldenpitchfork_invisible.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "goldenshovel_advent": {
+      "itemId": "goldenshovel",
+      "name": "薄荷金铲子",
+      "icon": "goldenshovel_advent.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "goldenshovel_invisible": {
@@ -13873,6 +13977,12 @@
       "itemId": "greenstaff",
       "name": "新拆解器",
       "icon": "greenstaff_an.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "greenstaff_chess": {
+      "itemId": "greenstaff",
+      "name": "英勇拆解魔杖",
+      "icon": "greenstaff_chess.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "greenstaff_clockwork": {
@@ -13953,6 +14063,18 @@
       "icon": "icestaff_bee.tex",
       "atlas": "images/inventoryimages.xml"
     },
+    "icestaff_chess": {
+      "itemId": "icestaff",
+      "name": "寒冰女王魔杖",
+      "icon": "icestaff_chess.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "icestaff_dessert": {
+      "itemId": "icestaff",
+      "name": "冰霜奶油甜筒",
+      "icon": "icestaff_dessert.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "icestaff_gungnir": {
       "itemId": "icestaff",
       "name": "冰冷尖刺魔杖",
@@ -14007,6 +14129,12 @@
       "icon": "krampus_sack_garden.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "krampus_sack_shadow": {
+      "itemId": "krampus_sack",
+      "name": "血色大袋",
+      "icon": "krampus_sack_shadow.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "krampus_sack_voidbag": {
       "itemId": "krampus_sack",
       "name": "虚空袋",
@@ -14017,6 +14145,12 @@
       "itemId": "lantern",
       "name": "盐灯",
       "icon": "lantern_crystal.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "lantern_dessert": {
+      "itemId": "lantern",
+      "name": "小熊软糖灯",
+      "icon": "lantern_dessert.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "lantern_flower": {
@@ -14109,6 +14243,12 @@
       "icon": "lucy_punk.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "moonstaff_chess": {
+      "itemId": "opalstaff",
+      "name": "主教月光魔杖",
+      "icon": "moonstaff_chess.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "moonstaff_crystal": {
       "itemId": "opalstaff",
       "name": "棱镜唤月者魔杖",
@@ -14149,6 +14289,12 @@
       "itemId": "nightsword",
       "name": "扭曲匕首",
       "icon": "nightsword_curve.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "nightsword_dessert": {
+      "itemId": "nightsword",
+      "name": "暗鳞军刀",
+      "icon": "nightsword_dessert.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "nightsword_lightsbane": {
@@ -14197,6 +14343,12 @@
       "itemId": "orangestaff",
       "name": "糖果懒人魔杖",
       "icon": "orangestaff_candycane.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "orangestaff_chess": {
+      "itemId": "orangestaff",
+      "name": "城堡探索者",
+      "icon": "orangestaff_chess.tex",
       "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_harlequin": {
@@ -14297,7 +14449,7 @@
     },
     "pitchfork_fork": {
       "itemId": "pitchfork",
-      "name": "pitchfork_fork",
+      "name": "巨人餐叉",
       "icon": "pitchfork_fork.tex",
       "atlas": "images/inventoryimages3.xml"
     },
@@ -14329,6 +14481,12 @@
       "itemId": "razor",
       "name": "折叠式剃刀",
       "icon": "razor_straight.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "record_advent": {
+      "itemId": "record",
+      "name": "冬季盛宴",
+      "icon": "record_advent.tex",
       "atlas": "images/inventoryimages3.xml"
     },
     "record_creepyforest": {
@@ -14391,6 +14549,12 @@
       "icon": "ruins_bat_arcane.tex",
       "atlas": "images/inventoryimages3.xml"
     },
+    "ruins_bat_chess": {
+      "itemId": "ruins_bat",
+      "name": "棋士球棒",
+      "icon": "ruins_bat_chess.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
     "ruins_bat_heavy": {
       "itemId": "ruins_bat",
       "name": "守门人之锤",
@@ -14429,7 +14593,7 @@
     },
     "shovel_spoon": {
       "itemId": "shovel",
-      "name": "shovel_spoon",
+      "name": "巨人汤匙",
       "icon": "shovel_spoon.tex",
       "atlas": "images/inventoryimages3.xml"
     },
@@ -14438,6 +14602,12 @@
       "name": "华丽铲子",
       "icon": "shovel_victorian.tex",
       "atlas": "images/inventoryimages.xml"
+    },
+    "starstaff_chess": {
+      "itemId": "yellowstaff",
+      "name": "烈焰主教魔杖",
+      "icon": "starstaff_chess.tex",
+      "atlas": "images/inventoryimages3.xml"
     },
     "starstaff_crystal": {
       "itemId": "yellowstaff",
@@ -14463,6 +14633,12 @@
       "icon": "starstaff_swamp.tex",
       "atlas": "images/inventoryimages3.xml"
     },
+    "telestaff_chess": {
+      "itemId": "telestaff",
+      "name": "皇家进军魔杖",
+      "icon": "telestaff_chess.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
     "telestaff_crystal": {
       "itemId": "telestaff",
       "name": "巫师法杖",
@@ -14479,6 +14655,12 @@
       "itemId": "telestaff",
       "name": "暗影束",
       "icon": "telestaff_shadowbeam.tex",
+      "atlas": "images/inventoryimages3.xml"
+    },
+    "torch_advent": {
+      "itemId": "torch",
+      "name": "拐杖糖火炬",
+      "icon": "torch_advent.tex",
       "atlas": "images/inventoryimages3.xml"
     },
     "torch_barber": {
@@ -14589,6 +14771,12 @@
       "icon": "wall_hay_cornitem.tex",
       "atlas": "images/inventoryimages4.xml"
     },
+    "wall_hay_halloweditem": {
+      "itemId": "wall_hay_item",
+      "name": "南瓜地围墙",
+      "icon": "wall_hay_halloweditem.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
     "wall_moonrock_victorianitem": {
       "itemId": "wall_moonrock_item",
       "name": "月光维多利亚墙",
@@ -14687,6 +14875,7 @@
     }
   },
   "staffMorphSkins": {
+    "starstaff_chess": "moonstaff_chess",
     "starstaff_crystal": "moonstaff_crystal",
     "starstaff_portal": "moonstaff_portal",
     "starstaff_relic": "moonstaff_relic",
