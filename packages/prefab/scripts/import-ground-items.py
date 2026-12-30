@@ -649,9 +649,14 @@ def main():
             add(entry[1] + '_dried', dried[1], dried[1], 'dried_' + entry[1], 'veggies')
 
     # preparedfoods.lua overrides swap_food; later foods use additional builds.
-    foods = (scripts / 'preparedfoods.lua').read_text()
+    # Of preparedfoods_warly.lua's, only the foods preparedfoods_warly.ts ports.
+    foods = (scripts / 'preparedfoods.lua').read_text() + (scripts / 'preparedfoods_warly.lua').read_text()
+    not_ported = {'nightmarepie', 'glowberrymousse', 'dragonchilisalad', 'gazpacho', 'potatosouffle', 'monstertartare',
+                  'freshfruitcrepes', 'bonesoup', 'moqueca'}
     entries = list(re.finditer(r'^(?:\t| {4})(\w+)\s*=\s*\n(?:\t| {4})\{', foods, re.M))
     for index, entry in enumerate(entries):
+        if entry[1] in not_ported:
+            continue
         body = foods[entry.end():entries[index + 1].start() if index + 1 < len(entries) else len(foods)]
         override = re.search(r'overridebuild\s*=\s*"([^"]+)"', body)
         basename = re.search(r'basename\s*=\s*"([^"]+)"', body)
@@ -659,6 +664,13 @@ def main():
         add(entry[1], 'cook_pot_food', build, 'idle', 'preparedfoods',
             animation_archive='cook_pot_food.zip',
             overrides={'swap_food': {'archive': build + '.zip', 'symbol': basename[1] if basename else entry[1]}})
+
+    # preparedfoods.lua fn of spicedfoods.lua's foods, which groundItems.ts makes of every prepared food: the spice's
+    # image over the food's, and STRINGS.NAMES[spice.."_FOOD"].
+    spices = {spice: {'foodName': messages[f'STRINGS.NAMES.{spice.upper()}_FOOD'],
+                      'icon': spice + '_over.tex', 'atlas': icons[spice + '_over.tex']}
+              for spice in re.findall(r'^\s*(SPICE_\w+)\s*=\s*\{', (scripts / 'spicedfoods.lua').read_text().lower(), re.M | re.I)}
+    assets.update(['anim/plate_food.zip', 'anim/spices.zip'])
 
     # pocketwatch.lua / pocketwatch_portal.lua: PocketWatchCommon.common_fn("pocketwatch", <build>, ...), and the idle clip.
     for watch, build in (('heal', 'marble'), ('revive', 'wood'), ('warp', 'warp'), ('recall', 'recall')):
@@ -749,7 +761,7 @@ def main():
     assets.update(['anim/float_fx.zip', 'anim/splash.zip'])
 
     output = package / 'src/groundItems.json'
-    serialized = json.dumps({'items': items, 'staticItems': static_items, 'staticVariants': static_variants,
+    serialized = json.dumps({'items': items, 'spices': spices, 'staticItems': static_items, 'staticVariants': static_variants,
                              'skinSpecs': skin_specs, 'staffMorphSkins': staff_morph_skins}, ensure_ascii=False, indent=2) + '\n'
     if args.check:
         if output.read_text() != serialized:

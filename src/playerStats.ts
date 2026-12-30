@@ -20,6 +20,9 @@ export function getPlayerStats(data = playerInstance.GetPersistData()): NonNulla
     sanity: sanity.current,
     ...(moisture?.moisture ? { moisture: moisture.moisture } : {}),
     ...(temperature ? { temperature: temperature.current } : {}),
+    ...(temperature?.bellytemperaturedelta === undefined
+      ? {}
+      : { belly: { delta: temperature.bellytemperaturedelta, time: temperature.bellytime! } }),
     ...(health.penalty ? { penalty: health.penalty } : {}),
     ...(sanity.sane ? {} : { sanitySane: false }),
     ...(sanity.mode === 0 ? {} : { sanityMode: sanity.mode }),

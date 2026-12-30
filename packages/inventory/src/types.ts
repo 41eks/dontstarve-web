@@ -28,6 +28,8 @@ export interface InventoryItemSpec {
   maxStack: number;
   icon: string;
   atlas?: string;
+  /** inst.inv_image_bg: the image a slot draws under the item's own. */
+  imageBackground?: { readonly icon: string; readonly atlas: string };
   equippable?: EquipmentKind;
   canGoInContainer?: boolean;
   maxUses?: number;

@@ -15,6 +15,7 @@ import { ComponentTimer, type TimerSnapshot } from './timer';
 export const TOTAL_DAY_TIME = 30 * 16;
 export const PERISH_SUPERFAST = 3 * TOTAL_DAY_TIME;
 export const PERISH_FAST = 6 * TOTAL_DAY_TIME;
+export const PERISH_FASTISH = 8 * TOTAL_DAY_TIME;
 export const PERISH_MED = 10 * TOTAL_DAY_TIME;
 export const PERISH_SLOW = 15 * TOTAL_DAY_TIME;
 export const PERISH_PRESERVED = 20 * TOTAL_DAY_TIME;

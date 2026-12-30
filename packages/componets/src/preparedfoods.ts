@@ -18,32 +18,52 @@ export interface PreparedFoodRecipe {
   readonly perishtime?: number;
   /** In a pot, instead of `perishtime`; 0 never spoils there. Of the sources only preparednonfoods.lua's batnosehat has it. */
   readonly cookpot_perishtime?: number;
-  readonly cookbook_category: 'cookpot';
+  readonly cookbook_category: 'cookpot' | 'portablecookpot' | `spiced_${string}`;
   readonly foodtype?: string;
   readonly secondaryfoodtype?: string;
   readonly overridebuild?: string;
   readonly overridesymbolname?: string;
   readonly potlevel?: 'low' | 'high';
   readonly tags?: readonly string[];
+  /** edible's temperaturedelta, and temperatureduration in seconds. */
+  readonly temperature?: number;
+  readonly temperatureduration?: number;
+  /** The heat stays however long the food is chilled. */
+  readonly nochill?: boolean;
+  /** spicedfoods.lua: the spice's name, and the food it is on. */
+  readonly spice?: SpiceName;
+  readonly basename?: string;
   /** prefabs/preparedfoods.lua: edible:SetOnEatenFn(data.oneatenfn). */
   readonly oneatenfn?: (inst: unknown, eater: unknown) => void;
   readonly card_def?: { readonly ingredients: readonly (readonly [string, number])[] };
 }
 
-interface PreparedFood extends PreparedFoodRecipe {
+/** spicedfoods.lua SPICES. */
+export type SpiceName = 'SPICE_GARLIC' | 'SPICE_SUGAR' | 'SPICE_CHILI' | 'SPICE_SALT';
+
+export interface PreparedFood extends PreparedFoodRecipe {
   readonly health: number;
   readonly hunger: number;
   readonly sanity: number;
 }
 
-type PreparedFoodDefinition = Omit<PreparedFood, 'name' | 'cookbook_category' | 'priority' | 'weight' | 'cooktime'> &
+export type PreparedFoodDefinition = Omit<
+  PreparedFood,
+  'name' | 'cookbook_category' | 'priority' | 'weight' | 'cooktime'
+> &
   Partial<Pick<PreparedFoodRecipe, 'priority' | 'weight' | 'cooktime'>>;
 
+// tuning.lua
+export const HOT_FOOD_BONUS_TEMP = 40;
+export const COLD_FOOD_BONUS_TEMP = -40;
+export const FOOD_TEMP_BRIEF = 5;
+export const FOOD_TEMP_AVERAGE = 10;
+export const FOOD_TEMP_LONG = 15;
 /** TUNING.PANFLUTE_SLEEPTIME */
 const PANFLUTE_SLEEPTIME = 20;
 
 // Lua treats 0 as true. Missing name/tag entries remain undefined, not zero.
-function present<T extends number | boolean | undefined>(value: T): value is Exclude<T, undefined | false> {
+export function present<T extends number | boolean | undefined>(value: T): value is Exclude<T, undefined | false> {
   return value !== undefined && value !== false;
 }
 
@@ -134,6 +154,8 @@ const definitions = {
     health: 3,
     hunger: 37.5,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_BRIEF,
     perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
@@ -191,6 +213,8 @@ const definitions = {
     health: 30,
     hunger: 75,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_SLOW,
     tags: ['honeyed'],
     card_def: {
@@ -209,6 +233,8 @@ const definitions = {
     health: 40,
     hunger: 75,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
@@ -231,6 +257,8 @@ const definitions = {
     health: 3,
     hunger: 37.5,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SLOW,
     potlevel: 'high',
     card_def: {
@@ -312,6 +340,8 @@ const definitions = {
     health: 20,
     hunger: 75,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_FAST,
     potlevel: 'high',
     card_def: {
@@ -353,6 +383,8 @@ const definitions = {
     health: 20,
     hunger: 25,
     sanity: 5,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_BRIEF,
     perishtime: PERISH_FAST,
     potlevel: 'low',
   },
@@ -488,6 +520,8 @@ const definitions = {
     health: 0,
     hunger: 25,
     sanity: 50,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
   },
@@ -505,6 +539,8 @@ const definitions = {
     health: 3,
     hunger: 12.5,
     sanity: 20,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
   },
@@ -546,6 +582,8 @@ const definitions = {
     health: 20,
     hunger: 37.5,
     sanity: 0,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_MED,
     potlevel: 'low',
     card_def: {
@@ -680,6 +718,8 @@ const definitions = {
     health: 20,
     hunger: 12.5,
     sanity: 33,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_SUPERFAST,
     potlevel: 'low',
     card_def: {
@@ -703,6 +743,8 @@ const definitions = {
     health: 30,
     hunger: 18.75,
     sanity: 15,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food9',
     tags: ['fooddrink'],
@@ -732,6 +774,8 @@ const definitions = {
     health: 20,
     hunger: 25,
     sanity: 5,
+    temperature: COLD_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_AVERAGE,
     perishtime: PERISH_MED,
   },
   salsa: {
@@ -762,6 +806,8 @@ const definitions = {
     health: 30,
     hunger: 25,
     sanity: -5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SLOW,
     card_def: {
       ingredients: [
@@ -1014,6 +1060,8 @@ const definitions = {
     health: 3,
     hunger: 0,
     sanity: 15,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_BRIEF,
     perishtime: PERISH_SUPERFAST,
     overridebuild: 'cook_pot_food7',
     potlevel: 'low',
@@ -1069,6 +1117,8 @@ const definitions = {
     health: 20,
     hunger: 37.5,
     sanity: 10,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
@@ -1089,6 +1139,8 @@ const definitions = {
     health: 20,
     hunger: 25,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_LONG,
     perishtime: PERISH_SLOW,
     overridebuild: 'cook_pot_food8',
     potlevel: 'high',
@@ -1102,6 +1154,8 @@ const definitions = {
     health: 20,
     hunger: 37.5,
     sanity: 5,
+    temperature: HOT_FOOD_BONUS_TEMP,
+    temperatureduration: FOOD_TEMP_BRIEF,
     perishtime: PERISH_MED,
     overridebuild: 'cook_pot_food9',
     card_def: {
@@ -1224,19 +1278,27 @@ const definitions = {
   },
 } satisfies Record<string, PreparedFoodDefinition>;
 
-export const foods = Object.fromEntries(
-  Object.entries(definitions).map(([name, definition]) => [
-    name,
-    Object.freeze({
-      ...definition,
+/** The loop that ends each recipe file: `name`, `cookbook_category`, and the defaults of `weight` and `priority`. */
+export function finishRecipes<Definitions extends Record<string, PreparedFoodDefinition>>(
+  definitions: Definitions,
+  cookbook_category: PreparedFoodRecipe['cookbook_category'],
+): { readonly [Name in keyof Definitions]: PreparedFood & { readonly name: Name } } {
+  return Object.fromEntries(
+    Object.entries(definitions).map(([name, definition]) => [
       name,
-      cookbook_category: 'cookpot' as const,
-      priority: definition.priority ?? 0,
-      weight: ('weight' in definition ? definition.weight : undefined) ?? 1,
-      cooktime: definition.cooktime ?? 1,
-    }),
-  ]),
-) as { readonly [Name in keyof typeof definitions]: PreparedFood & { readonly name: Name } };
+      Object.freeze({
+        ...definition,
+        name,
+        cookbook_category,
+        priority: definition.priority ?? 0,
+        weight: definition.weight ?? 1,
+        cooktime: definition.cooktime ?? 1,
+      }),
+    ]),
+  ) as { readonly [Name in keyof Definitions]: PreparedFood & { readonly name: Name } };
+}
+
+export const foods = finishRecipes(definitions, 'cookpot');
 
 export type PreparedFoodId = keyof typeof foods;
 export default foods;
