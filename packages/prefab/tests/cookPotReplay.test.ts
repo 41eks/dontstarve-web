@@ -349,11 +349,8 @@ function run(
     // The recording runs the stewer's task when it is due; here the scheduler does, at its tick.
     const { task } = stewer!;
     expect(task).toBeDefined();
-    scheduler.advance(Math.max(0, stewer!.targettime! - GetTime() - 1 / 30));
-    for (let tick = 0; stewer!.task === task; tick++) {
-      expect(tick).toBeLessThan(4);
-      scheduler.advance(1 / 30);
-    }
+    scheduler.advanceTo(task!.NextTime()!);
+    expect(stewer!.task).not.toBe(task);
     return;
   }
   if (step.time !== undefined) {

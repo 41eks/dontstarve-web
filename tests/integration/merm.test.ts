@@ -492,21 +492,23 @@ const fixtures: Record<string, ((fixture: Fixture) => void)[]> = {
 };
 
 type Timed = [value: unknown, tick: number];
-/** The same values in the same order, each within two ticks of Lua's, whose timeline compares float sums of dt. */
+/** The same values in the same order, each within a tick of the recording's: its tick is exactly 1 / 30, where the
+ * engine's float wakes a graph on the tick itself (SGManager.Sleep). */
 function expectNear(actual: readonly Timed[], expected: readonly Timed[]) {
   expect(actual.map(([value]) => value)).toEqual(expected.map(([value]) => value));
   actual.forEach(([value, at], i) =>
-    expect(Math.abs(at - expected[i][1]), `${value} at ${at}, Lua ${expected[i][1]}`).toBeLessThanOrEqual(2),
+    expect(Math.abs(at - expected[i][1]), `${value} at ${at}, Lua ${expected[i][1]}`).toBeLessThanOrEqual(1),
   );
 }
-/** The same, or as far from the one before it: a loop of timeouts adds up the ticks they are apart. */
-function expectPaced(actual: readonly Timed[], expected: readonly Timed[]) {
+/** The same, or as far from the one before it, `apart` ticks aside: a loop of timeouts adds up the ticks they are
+ * apart. */
+function expectPaced(actual: readonly Timed[], expected: readonly Timed[], apart = 1) {
   const since = (entries: readonly Timed[], i: number) => entries[i][1] - (entries[i - 1]?.[1] ?? 0);
   expectNear(
     actual.map(
       ([value, at], i): Timed => [
         value,
-        expected[i] && Math.abs(since(actual, i) - since(expected, i)) <= 2 ? expected[i][1] : at,
+        expected[i] && Math.abs(since(actual, i) - since(expected, i)) <= apart ? expected[i][1] : at,
       ],
     ),
     expected,
@@ -806,7 +808,8 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
           .concat(until(sounds).slice(heard))
           .filter(([, when]) => when < last - 2),
       ).toEqual([]);
-      expectNear(sounds.slice(0, heard), played.slice(0, heard));
+      // Two timeouts of a run may lie between one sound and the next.
+      expectPaced(sounds.slice(0, heard), played.slice(0, heard), 2);
       // The recording's combat has no BattleCry, and picks each line's strid with its own seeded random.
       // The contest's pickup ends on a tick its priority node is due in Lua only: that alone delays the next line, or not.
       const said = (entries: readonly Timed[]) =>
@@ -816,7 +819,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         );
       expectNear(said(chatter), said(calls('Chatter').map(o => [o.args[0], o.tick])));
       expectNear(until(attacks), until(calls('DoAttack').map(o => ['DoAttack', o.tick])));
-      expectNear(
+      expectPaced(
         until(performed),
         until(own.filter(o => o.kind === 'actionResult').map(o => [o.args[0] === true, o.tick])),
       );

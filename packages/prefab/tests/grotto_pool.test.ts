@@ -142,7 +142,7 @@ it('a small pool sets up its mist, waterfall and sound on its first frame; minin
     expect(pool.minimap.icon).toBe('grotto_pool_small.png');
     expect(s.ids()).toEqual(['grotto_pool_small']);
     // DoTaskInTime(0, ...): the mist, register_pool and setup_children.
-    scheduler.advance(0.01);
+    scheduler.advance(1 / 30);
     expect(s.ids()).toEqual(['grotto_pool_small', 'grotto_waterfall_small2']);
     const mist = s.find(GROTTO_POOL_MIST_ID),
       fall = s.find<GrottoGlassInstance>('grotto_waterfall_small2');
@@ -197,7 +197,7 @@ it(
       expect(
         (await executeDebugCommand('c_spawn("grotto_pool_big")', first.inventory, id => first.registry.spawn(id))).ok,
       ).toBe(true);
-      scheduler.advance(0.01);
+      scheduler.advance(1 / 30);
       const pool = first.find<GrottoPoolInstance>('grotto_pool_big');
       expect(pool._children.map(child => child!.prefab)).toEqual([
         'grotto_waterfall_big',
@@ -256,7 +256,7 @@ it(
       );
       expect(pool._children[4]).toBeUndefined();
       expect(second.registry.exportRecords().grotto_pool_big).toEqual(records.grotto_pool_big);
-      scheduler.advance(0.01);
+      scheduler.advance(1 / 30);
       // setup_children fills the empty slot only.
       expect(pool._children[4]!.prefab).toBe('grotto_moonglass_4');
       expect(second.ids().filter(id => id === 'grotto_moonglass_4')).toHaveLength(2);
@@ -303,7 +303,7 @@ it('a pool outside the tickingarea sleeps while its mist, which cannot sleep, st
   const s = setup();
   try {
     const pool = s.prefabs.spawn('grotto_pool_big', new THREE.Vector3(2, 0, 3));
-    scheduler.advance(0.01);
+    scheduler.advance(1 / 30);
     const mist = s.find(GROTTO_POOL_MIST_ID);
     s.awake.set(false);
     await turn();

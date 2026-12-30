@@ -86,7 +86,7 @@ describe('nightmare rocks', () => {
         second = neighbour.transform.model;
       expect(prefabInstance(first)).toBe(instance);
       const neighbourDisplay = prefabDisplay(second)!;
-      scheduler.advance(0);
+      scheduler.advance(1 / 30);
       expect(instance.sg.inst).toBe(instance);
       expect(instance.active_queue).toBe(true);
       expect(instance.active).toBe(false);

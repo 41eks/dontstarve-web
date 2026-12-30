@@ -180,7 +180,8 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
     const rock = manager.spawn('sanityrock', new THREE.Vector3(12, 0, 6)),
       model = rock.transform.model;
     await prefabDisplay(model)!.artLoaded();
-    scheduler.advance(0);
+    // refresh, then its DoTaskInTime(math.random(), dotransition) on the tick after.
+    scheduler.advance(2 / 30);
     expect(rock.sg.stateName).toBe('raise');
     const instance = prefabInstance(model)!,
       records = manager.exportRecords();

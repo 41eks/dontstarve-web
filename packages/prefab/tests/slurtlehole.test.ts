@@ -255,7 +255,7 @@ it('runs the wake, quake, hit, ignite and death callbacks in Lua order', async (
     hole.components.health.Kill();
     expect(hole.components.childspawner).toBeUndefined();
     expect(hole.sprite.currentAnimation).toBe('idle_broken');
-    scheduler.advance(0.66);
+    scheduler.advance(20 / 30);
     expect(drop).toHaveBeenCalled();
     expect(sound).toHaveBeenCalledWith('dontstarve/creatures/slurtle/mound_explode');
   } finally {

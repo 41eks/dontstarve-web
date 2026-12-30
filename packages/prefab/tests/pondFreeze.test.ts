@@ -34,7 +34,7 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
   try {
     const first = ponds.spawn(POND_ID, new THREE.Vector3());
     // pond.lua's inst:DoTaskInTime(0, OnInit) runs on the next scheduler pass.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(first.frozen).toBe(false);
     expect(first.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
     expect(first.hasTag('slipperyfeettarget')).toBe(false);
@@ -48,7 +48,7 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
     expect(first.sprite.sprite.value.clip).toMatchObject({ name: 'frozen', loop: false });
     expect(first.hasTag('fishable')).toBe(false);
     const later = ponds.spawn(POND_ID, new THREE.Vector3(5, 0, 0));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(later.frozen).toBe(true);
     expect([first, later].map(pond => pond.hasTag('slipperyfeettarget'))).toEqual([true, true]);
     snow.set(0);
@@ -80,7 +80,7 @@ it('sleeps with its tile, keeps freezing while asleep and is drawn at its spawn 
   const ponds = prefabManager(new PrefabDisplayGroup(scene), '/dst/data/anim', { tickingarea }, pondPrefabs);
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(12, 3, -4));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const model = scene.children.find(child => prefabInstance(child) === pond)!;
     expect(model.position.toArray()).toEqual([12, 0, -4]);
     await prefabDisplay(model)!.artLoaded();
@@ -114,7 +114,7 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
   const ponds = prefabManager(new PrefabDisplayGroup(new THREE.Scene()), '/dst/data/anim', { physics }, pondPrefabs);
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(30, 0, 6));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(pond.hasTag('blocker')).toBe(true);
     expect(pond.getPhysicsRadius()).toBeCloseTo(1.95 * 3);
     expect(pond.minimap.icon).toBe('pond.png');
@@ -126,7 +126,7 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
     expect(pond.physicsBody!.collisionResponse).toBe(false);
     // Spawned into a frozen world: declaring the collider must not undo the ice.
     const later = ponds.spawn(POND_ID, new THREE.Vector3(60, 0, 6));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(later.physics.json.value).toMatchObject({
       group: COLLISION.LAND_OCEAN_LIMITS,
       mask: COLLISION.WORLD | COLLISION.ITEMS,
