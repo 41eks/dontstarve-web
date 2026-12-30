@@ -58,7 +58,7 @@ export class PocketWatch_Dismantler<Inst extends object = object> {
       // conventions-allow prefab-id-branch: pocketwatch_dismantler.lua compares the same prefab.
       if (prefab !== 'nightmarefuel') {
         // Lua 33-37
-        const item = receiver && doer.worldServices?.spawnItem?.({ itemId: prefab, count: 1 });
+        const item = receiver && (SpawnPrefab(prefab) as ItemEntity | undefined);
         if (receiver && item) {
           receiver.GiveItem(item);
         } else {

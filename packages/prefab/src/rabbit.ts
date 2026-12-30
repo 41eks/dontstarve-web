@@ -37,8 +37,6 @@ import { RABBIT_CONFIG } from './generated/rabbit.schema';
 import type * as RabbitLua from './generated/rabbit.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { groundLootSpawner } from './groundPrefab';
-import { spawnWorldItem } from './worldContext';
 import {
   MakeCharacterPhysics,
   MakeHauntablePanic,
@@ -339,24 +337,14 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
   // The product is SpawnPrefab'd in the rabbit's world; ACTIONS.COOK gives it to the cook.
-  const cookable = addComponent(
-    inst,
-    'cookable',
-    Cookable<RabbitInstance, unknown, RabbitObserver | undefined>,
-    prefab => spawnWorldItem(inst, { itemId: prefab, count: 1 }),
-  );
+  const cookable = addComponent(inst, 'cookable', Cookable<RabbitInstance, unknown, RabbitObserver | undefined>);
   cookable.product = GetCookProductFn;
   cookable.SetOnCookedFn(OnCookedFn);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer);
   addComponent(inst, 'health', Health, CONFIG.health).murdersound = getmurdersound;
   inst.incineratesound = getincineratesound;
-  const lootdropper = addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
   addComponent(inst, 'combat', Combat);

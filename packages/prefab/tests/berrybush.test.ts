@@ -57,7 +57,6 @@ function setup() {
   const { season, snowLevel, bind } = bindTestWorld();
   const bushes = plantManager(berrybushPrefabs, scene, {
     physics,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.berrybushes, {

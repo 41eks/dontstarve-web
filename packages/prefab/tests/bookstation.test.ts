@@ -55,11 +55,6 @@ function stationWorld(tags: string[] = [], playerAt = new THREE.Vector3()) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    spawnItem: (state: Parameters<typeof inventory.entities.create>[0]) => {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
     restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);

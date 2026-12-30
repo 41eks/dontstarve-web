@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -33,12 +34,9 @@ it('preserves cave fern poses and components across residency, then picks foliag
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.8);
   camerarotation.set(rotation);
   const given: string[] = [];
+  mockItemSpawner(prefab => void given.push(prefab));
   const ferns = plantManager(caveFernPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: ({ itemId }) => {
-      given.push(itemId);
-      return undefined;
-    },
   });
 
   const fern = await ferns.spawn('cave_fern', new THREE.Vector3(2, 0, 3)).transform.model;

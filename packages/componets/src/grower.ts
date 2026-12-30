@@ -1,6 +1,7 @@
 import type { Vector3 } from 'three';
 import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
 import type { DerivedTags } from './derivedTags';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { LuaFn } from './luaFn';
 
 const INFERTILE_TAGS: readonly string[] = Object.freeze(['infertile']);
@@ -70,15 +71,11 @@ export interface GrowerInst<Burnt extends GrowerBurntProduct = GrowerBurntProduc
 }
 
 /** What grower spawns in the farm plot's world. */
-export interface GrowerWorld<Crop extends GrowerCrop, Burnt extends GrowerBurntProduct> {
+export interface GrowerWorld<Crop extends GrowerCrop> {
   /** SpawnPrefab("plant_normal"). */
   spawnCrop(): Crop;
   /** SpawnSaveRecord of a saved crop; undefined when it cannot be spawned. */
   spawnSaveRecord(record: GrowerCropRecord): Crop | undefined;
-  /** SpawnPrefab of a burnt product or a matured crop's product; undefined when the prefab does not exist. */
-  spawnItem(prefab: string): Burnt | undefined;
-  /** burntproduct.Transform:SetPosition of a product just spawned: it is set down in the world there. */
-  placeItem(item: Burnt, position: Vector3): void;
   /** TheWorld:PushEvent("itemplanted", { doer, pos }). */
   itemPlanted?(doer: unknown, pos: Vector3): void;
 }
@@ -114,9 +111,9 @@ export class Grower<
   /** grower.onplantfn(item). */
   onplantfn?: LuaFn<[item: GrowerPlantItem]>;
   readonly derivedTags: ReadonlySignal<readonly string[]>;
-  private readonly world: GrowerWorld<Crop, Burnt>;
+  private readonly world: GrowerWorld<Crop>;
 
-  constructor(inst: Inst, world: GrowerWorld<Crop, Burnt>) {
+  constructor(inst: Inst, world: GrowerWorld<Crop>) {
     this.inst = inst;
     this.world = world;
     this.derivedTags = readonlySignal(
@@ -277,15 +274,16 @@ export class Grower<
         let burntproduct: Burnt | undefined;
         const crop = k.components.crop;
         if (crop?.matured && crop.product_prefab !== undefined) {
-          const temp = this.world.spawnItem(crop.product_prefab);
+          const temp = SpawnPrefab(crop.product_prefab) as Burnt | undefined;
           const cooked = temp?.components.cookable?.product;
-          burntproduct = this.world.spawnItem(typeof cooked === 'string' ? cooked : 'ash');
+          burntproduct = SpawnPrefab(typeof cooked === 'string' ? cooked : 'ash', this.inst.getPosition()) as
+            | Burnt
+            | undefined;
           temp?.remove();
         } else {
-          burntproduct = this.world.spawnItem('seeds_cooked');
+          burntproduct = SpawnPrefab('seeds_cooked', this.inst.getPosition()) as Burnt | undefined;
         }
         if (burntproduct !== undefined) {
-          this.world.placeItem(burntproduct, this.inst.getPosition());
           this.inst.ListenForEvent('onpickup', () => this.inst.removeTag('NOCLICK'), burntproduct);
           this.inst.ListenForEvent('onremove', () => this.inst.removeTag('NOCLICK'), burntproduct);
         }

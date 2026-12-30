@@ -15,7 +15,6 @@ import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer'
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
-import type { SpawnGroundItem } from './groundPrefab';
 import type { FireFxHost } from './treeFire';
 import type { ReadonlyVector3 } from './transform';
 import { WORLD_SCALE } from './tile';
@@ -27,7 +26,6 @@ export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, H
 
 export interface HiveWorld {
   fire?: FireFxHost;
-  spawnGroundItem?: SpawnGroundItem;
   isOcean?(position: ReadonlyVector3): boolean;
 }
 
@@ -130,14 +128,7 @@ export function addHiveBurnable(
   burnable.SetFXSpawner(() => world.fire?.spawn(inst));
   burnable.SetSmokeSpawner(data => world.fire?.spawnSmoke(inst, data));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
-  burnable.SetOnBurntFn(() => {
-    const { spawnGroundItem, isOcean } = world;
-    if (spawnGroundItem) {
-      DefaultBurntFn(inst, { spawnGroundItem, isOcean });
-    } else {
-      inst.remove();
-    }
-  });
+  burnable.SetOnBurntFn(() => DefaultBurntFn(inst));
   return burnable;
 }
 

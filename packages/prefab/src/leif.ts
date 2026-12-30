@@ -13,7 +13,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -46,10 +46,7 @@ export type LeifId = (typeof LEIF_IDS)[number];
 const { tuning } = CONFIG;
 
 /** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
-export type LeifWorld = Pick<PrefabWorldContext, 'physics'> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    spawnLoot: LootSpawn;
-  };
+export type LeifWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate; the clips whose sides differ in length count the first facing's frames. */
@@ -327,7 +324,7 @@ function common_fn(
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   // Lua 182-183
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(CONFIG.loot);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
 
   // Lua 187. Not ported (Lua 188): inspectable:RecordViews(), which fills the scrapbook's recorded views.
   addComponent(inst, 'inspectable', Inspectable);

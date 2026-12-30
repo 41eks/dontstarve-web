@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -6,7 +6,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { DAYWALKER_PILLAR_ID, daywalkerPillarPrefabs, DaywalkerPillarInstance } from '../src/daywalker_pillar';
-import type { SpawnGroundItem } from '../src/groundPrefab';
 import { placeEntity } from './mapEntitiesFixture';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -23,13 +22,10 @@ function setup() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const spawnGroundItem = vi.fn<SpawnGroundItem>();
+  const spawnGroundItem = vi.fn<(prefab: string) => undefined>();
+  mockItemSpawner(spawnGroundItem);
   mockSpawnPrefab(() => undefined);
-  prefabs.register(
-    daywalkerPillarPrefabs({
-      spawnGroundItem,
-    }),
-  );
+  prefabs.register(daywalkerPillarPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3());
   registry.registerPrefabs(PREFAB_DEFINITIONS.daywalkerPillars);
   return {
@@ -105,7 +101,7 @@ it('works down its three levels, drops marble and falls when finished', () => {
     inst.components.workable.WorkedBy({}, 3);
     expect(inst.level).toBe('lowest');
     expect(s.spawnGroundItem.mock.calls.length).toBeGreaterThanOrEqual(1);
-    expect(s.spawnGroundItem.mock.calls.every(([definition]) => definition.itemId === 'marble')).toBe(true);
+    expect(s.spawnGroundItem.mock.calls.every(([prefab]) => prefab === 'marble')).toBe(true);
     // The Daywalker in sinkhole form is not clamped by OnWorked, so the finish callback runs.
     expect(inst.components.workable.WorkedBy(sinkhole, 1)).toBe(true);
     expect(inst.sprite.currentAnimation).toBe('pillar_fall');

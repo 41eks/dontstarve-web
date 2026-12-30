@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { createMemo, scheduler } from '@dontstarve-web/signals';
@@ -37,19 +38,12 @@ function setup(position: Vector3) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile),
   });
-  prefabs.register(
-    fruitDragonPrefabs({
-      spawnLoot,
-    }),
-  );
-  prefabs.register(
-    grassGekkoPrefabs({
-      spawnLoot,
-    }),
-  );
+  prefabs.register(fruitDragonPrefabs({}));
+  prefabs.register(grassGekkoPrefabs({}));
   prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fruitDragons);

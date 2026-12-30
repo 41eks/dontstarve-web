@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -19,7 +20,7 @@ import { serializeSave } from '../../../src/save/serialize';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { sceneActions, sceneDoer } from '../../../tests/fixtures/sceneActions';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', async importOriginal => ({
   ...(await importOriginal<object>()),
@@ -35,6 +36,7 @@ const played = () => vi.mocked(PlaySound).mock.calls.map(([path]) => path);
 
 /** A world whose building containers are addressed in `inventory`, as the scene registers them. */
 function setup(inventory = createPickupInventory(), dropLoot = vi.fn()) {
+  mockDropLoot(dropLoot);
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -53,7 +55,6 @@ function setup(inventory = createPickupInventory(), dropLoot = vi.fn()) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   return { inventory, dropLoot, placement: managedBuildings(world, { consume: () => false }) };

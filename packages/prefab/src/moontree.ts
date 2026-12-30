@@ -114,10 +114,7 @@ export class MoonTreeInstance extends PrefabInstance {
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(on_chop_tree);
     workable.SetOnFinishCallback(on_chop_tree_down);
-    addComponent(this, 'lootdropper', LootDropper, prefab => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     const growable = addComponent(this, 'growable', Growable);
     growable.stages = MOON_TREE_SIZES.map((size, index) => ({
       time: () => MOON_TREE_GROWTH_TIME[index].base + (random() * 2 - 1) * MOON_TREE_GROWTH_TIME[index].random,

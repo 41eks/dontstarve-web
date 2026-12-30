@@ -1,7 +1,7 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel } from '../../componets/src/componentutil';
 import { Workable, type Worker } from '../../componets/src/workable';
@@ -31,11 +31,6 @@ const THE_WORLD: Worker = {};
 export interface StatueMaxwellSaveState {
   charlies_work?: true;
   charlie_test?: true;
-}
-
-export interface StatueMaxwellWorld {
-  /** lootdropper:SpawnLootPrefab; a prefab the project does not have spawns nothing. */
-  readonly spawnLoot: LootSpawn;
 }
 
 export class StatueMaxwellInstance extends PrefabInstance {
@@ -125,7 +120,7 @@ const OnLoad: OnLoadSignature = (inst, data) => {
 };
 
 /** fn. It takes the world and the sprite resources: the display reads the vine override build from the archive cache. */
-function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellInstance {
+function fn(sprites: SpriteResources): StatueMaxwellInstance {
   const inst = new StatueMaxwellInstance(
     STATUEMAXWELL_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
@@ -139,7 +134,7 @@ function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellI
   inst.minimap.SetIcon(CONFIG.minimapIcon);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable('statue_maxwell');
   addComponent(inst, 'inspectable', Inspectable);
   const workable = addComponent(inst, 'workable', Workable<StatueMaxwellInstance>);
@@ -162,12 +157,12 @@ function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellI
 }
 
 /** The Prefab statuemaxwell.lua returns. */
-export function statueMaxwellPrefabs(
-  world: StatueMaxwellWorld,
-): Readonly<Record<typeof STATUEMAXWELL_ID, PrefabEntityDefinition<StatueMaxwellInstance>>> {
+export function statueMaxwellPrefabs(): Readonly<
+  Record<typeof STATUEMAXWELL_ID, PrefabEntityDefinition<StatueMaxwellInstance>>
+> {
   return {
     [STATUEMAXWELL_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       assets: { animationArchive: CONFIG.archive, buildArchives: [CONFIG.build, CONFIG.vineBuild], bank: CONFIG.bank },
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physicsRadius },
       minimapIcon: CONFIG.minimapIcon,

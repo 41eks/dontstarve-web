@@ -9,7 +9,6 @@ import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { WorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -144,7 +143,7 @@ function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance
   inst.sprite.playOnce(`idle${inst.style}`);
 
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable('chess_junk');
 
   const workable = addComponent(inst, 'workable', Workable);

@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { LuaFn } from './luaFn';
 
 /** The cooked item: its perishable takes the cooked freshness. */
@@ -12,9 +13,6 @@ export interface CookableInst {
   readonly components: { readonly perishable?: { GetPercent(): number } };
 }
 
-/** SpawnPrefab for the product; undefined when the prefab does not exist. */
-export type CookableSpawn = (prefab: string) => CookProduct | undefined;
-
 /**
  * cookable.lua: the item advertises the cookable tag, and Cook makes its product, which keeps half the freshness the raw
  * item lost unless the item is a small creature.
@@ -24,11 +22,9 @@ export class Cookable<Inst extends CookableInst = CookableInst, Cooker = unknown
   /** cookable.product: the product's prefab, or a function of (inst, cooker, chef) that returns it. */
   product?: string | LuaFn<[inst: Inst, cooker: Cooker, chef: Chef], string>;
   oncooked?: LuaFn<[inst: Inst, cooker: Cooker, chef: Chef]>;
-  private readonly spawn: CookableSpawn;
 
-  constructor(inst: Inst, spawn: CookableSpawn) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.spawn = spawn;
     inst.addTag('cookable');
   }
 
@@ -46,7 +42,9 @@ export class Cookable<Inst extends CookableInst = CookableInst, Cooker = unknown
     if (this.product === undefined) {
       return undefined;
     }
-    const prod = this.spawn(typeof this.product === 'string' ? this.product : this.product(this.inst, cooker, chef));
+    const prod = SpawnPrefab(
+      typeof this.product === 'string' ? this.product : this.product(this.inst, cooker, chef),
+    ) as CookProduct | undefined;
     if (!prod) {
       return undefined;
     }

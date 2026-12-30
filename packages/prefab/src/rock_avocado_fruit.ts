@@ -9,10 +9,8 @@ import { MakeHauntableLaunchAndPerish } from './standardcomponents';
 import { Deployable } from '../../componets/src/deployable';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
-import type { ItemPrefabWorld, SpawnGroundItem } from './groundPrefab';
+import type { ItemPrefabWorld } from './groundPrefab';
 import { LaunchAt } from './physics';
-import catalog from './groundItems.json' with { type: 'json' };
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_AVOCADO_ITEM_IDS = [
@@ -28,17 +26,11 @@ export function rockAvocadoProduct(roll: number): Product {
 }
 /** tuning.lua TUNING.ROCK_FRUIT_LOOT: LaunchAt's angle offset, speed multiplier (negative: away from the miner) and height. */
 const ROCK_FRUIT_LOOT = { ANGLE: 65, SPEED: -1.8, HEIGHT: 0.5 } as const;
-interface FruitPresentation {
-  sprite: ArchiveSpriteCommands;
-  spawnGroundItem: SpawnGroundItem;
-}
-
 /** rock_avocado_fruit.lua on_mine and stack_size_changed; the inst owns work and consumption. */
 export class RockAvocadoFruit {
   readonly workable: Workable;
   private readonly entity: ItemEntity;
   private readonly cleanups: (() => void)[] = [];
-  private presentation?: FruitPresentation;
   constructor(entity: ItemEntity) {
     this.entity = entity;
     entity.addTag('molebait');
@@ -51,23 +43,12 @@ export class RockAvocadoFruit {
     const count = watchSignal(entity.components.stackable.size, stop => this.cleanups.push(stop));
     createEffect(() => this.workable.SetWorkLeft(count.get()));
   }
-  bind(presentation: FruitPresentation): void {
-    this.presentation = presentation;
-  }
-  release(presentation: FruitPresentation): void {
-    if (this.presentation === presentation) {
-      this.presentation = undefined;
-    }
-  }
   private mine(worker: Worker, workdone: number): void {
-    const presentation = this.presentation;
-    if (!presentation) {
-      throw new Error('Stone fruit mining requires a world to spawn its products');
-    }
+    const { sprite } = this.entity;
     const count = this.entity.components.stackable.stacksize;
     const worked = Math.max(1, Math.min(count, Math.ceil(workdone)));
     if (count > worked) {
-      presentation.sprite.playOnce('mined', () => presentation.sprite.playOnce('idle'));
+      sprite.playOnce('mined', () => sprite.playOnce('idle'));
     }
     const counts = new Map<Product, number>(PRODUCTS.map(id => [id, 0]));
     for (let i = 0; i < worked; i++) {
@@ -77,21 +58,33 @@ export class RockAvocadoFruit {
     const origin = this.entity.getPosition();
     const miner = worker;
     for (const [prefab, amount] of counts) {
-      if (!amount) {
-        continue;
-      }
-      const product = presentation.spawnGroundItem({ ...catalog.items[prefab], itemId: prefab, count: amount }, origin);
-      LaunchAt(
-        product,
-        this.entity,
-        miner,
-        ROCK_FRUIT_LOOT.SPEED,
-        ROCK_FRUIT_LOOT.HEIGHT,
-        undefined,
-        ROCK_FRUIT_LOOT.ANGLE,
-      );
-      if (prefab === 'rock_avocado_fruit_ripe') {
-        product?.PushEvent('split_open', undefined);
+      let i = 1;
+      while (i <= amount) {
+        const loot = SpawnPrefab(prefab, origin) as ItemEntity | undefined;
+        if (loot === undefined) {
+          break;
+        }
+        const { stackable } = loot.components;
+        const room = stackable.RoomLeft();
+        if (room > 0) {
+          const stacksize = Math.min(amount - i, room) + 1;
+          stackable.SetStackSize(stacksize);
+          i = i + stacksize;
+        } else {
+          i = i + 1;
+        }
+        LaunchAt(
+          loot,
+          this.entity,
+          miner,
+          ROCK_FRUIT_LOOT.SPEED,
+          ROCK_FRUIT_LOOT.HEIGHT,
+          undefined,
+          ROCK_FRUIT_LOOT.ANGLE,
+        );
+        if (prefab === 'rock_avocado_fruit_ripe') {
+          loot.PushEvent('split_open', undefined);
+        }
       }
     }
     if (worked === count) {
@@ -119,7 +112,6 @@ export class RockAvocadoFruit {
   dispose(): void {
     this.cleanups.splice(0).forEach(stop => stop());
     this.workable.dispose();
-    this.presentation = undefined;
   }
 }
 
@@ -178,17 +170,7 @@ export function rockAvocadoFruitPrefabs(world: ItemPrefabWorld): Record<string, 
       },
     }),
     rock_avocado_fruit: groundItemPrefab('rock_avocado_fruit', world, {
-      configure: inst => {
-        const { spawnGroundItem } = world;
-        if (!spawnGroundItem) {
-          throw new Error('Stone fruit needs a world to spawn its products');
-        }
-        configureRockAvocadoFruitEntity(inst);
-        const controller = inst.getComponent<RockAvocadoFruit>('rock_avocado_fruit')!;
-        const presentation = { sprite: inst.sprite, spawnGroundItem };
-        controller.bind(presentation);
-        inst.onRemove(() => controller.release(presentation));
-      },
+      configure: configureRockAvocadoFruitEntity,
     }),
   };
 }

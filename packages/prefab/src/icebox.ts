@@ -6,7 +6,6 @@ import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingContainer, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -66,7 +65,7 @@ export class IceBoxInstance extends PrefabInstance {
     workable.SetWorkLeft(2);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

@@ -21,12 +21,12 @@ import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
 import { CARRAT_CONFIG as CONFIG } from './generated/carrat.schema';
 import type * as Lua from './generated/carrat.schema';
-import { groundLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import {
-  DefaultBurntFnInWorld,
+  DefaultBurntFn,
   DefaultExtinguishFn,
   MakeCharacterPhysics,
   addBurnable,
@@ -35,7 +35,6 @@ import {
   MakeHauntablePanic,
   MakeTinyFreezableCharacter,
 } from './standardcomponents';
-import { spawnWorldItem } from './worldContext';
 
 const { tuning, clips } = CONFIG;
 const lengths = new Map(Object.entries(CONFIG.clipSeconds));
@@ -192,7 +191,7 @@ const go_to_submerged: Lua.go_to_submerged = luaFunction('go_to_submerged', (ins
   burnable.canlight = true;
   burnable.SetOnIgniteFn(() => on_submerged_ignite(inst));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
-  burnable.SetOnBurntFn(() => DefaultBurntFnInWorld(inst));
+  burnable.SetOnBurntFn(() => DefaultBurntFn(inst));
   propagator.acceptsheat = true;
   hauntable.SetCooldown(undefined);
   hauntable.SetOnHauntFn(() => on_submerged_haunt_fn(inst));
@@ -232,20 +231,13 @@ function addLocomotor(inst: CarratInstance) {
   loco.runspeed = dstUnitsToWorld(tuning.RUN_SPEED);
 }
 function addCookable(inst: CarratInstance) {
-  const cook = addComponent(inst, 'cookable', Cookable<CarratInstance>, prefab =>
-    spawnWorldItem(inst, { itemId: prefab, count: 1 }),
-  );
+  const cook = addComponent(inst, 'cookable', Cookable<CarratInstance>);
   cook.product = CONFIG.cookProduct;
   cook.SetOnCookedFn(on_cooked_fn);
 }
 function addLoot(inst: CarratInstance) {
-  const { spawnGroundItem } = inst.itemWorld;
-  addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    spawnGroundItem ? groundLootSpawner({ spawnGroundItem }) : () => undefined,
-  ).SetChanceLootTable(CONFIG.prefab);
+  const {} = inst.itemWorld;
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.prefab);
 }
 function addSleeper(inst: CarratInstance) {
   addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

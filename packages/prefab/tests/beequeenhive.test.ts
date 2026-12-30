@@ -77,7 +77,7 @@ function setup(spawned: Spawned = () => {}) {
   };
   mockSpawnPrefab(spawnPrefab);
   mockWorldFx({});
-  prefabs.register(beeQueenHivePrefabs({}));
+  prefabs.register(beeQueenHivePrefabs());
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(2, 0, 3));
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHives);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHiveBases);

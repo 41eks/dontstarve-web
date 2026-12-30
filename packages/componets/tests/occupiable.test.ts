@@ -1,8 +1,8 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ItemEntity, type InventoryStack } from '../../inventory/src';
-import { Inventory } from '../src/inventory';
+import { ItemEntity } from '../../inventory/src';
 import { Occupiable } from '../src/occupiable';
 import { Shelf } from '../src/shelf';
 import { Trader } from '../src/trader';
@@ -120,7 +120,6 @@ describe('caged birds', () => {
     const dropItem = vi.fn();
     const world = {
       dropItem,
-      spawnItem: (state: InventoryStack) => testItem(state),
       restoreItem: (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
     } as unknown as WorldContext;
     const instance = new BirdcageInstance(world);
@@ -169,26 +168,6 @@ describe('caged birds', () => {
     expect(instance.CAGE_STATE).toBe('_empty');
     expect(components.occupiable).toBeDefined();
     instance.remove();
-  });
-
-  it('leaves a perished item in a creature inventory that was given no spawner', () => {
-    const inventory = new Inventory(
-      {
-        id: 'mole',
-        hasTag: () => false,
-        getPosition: () => new THREE.Vector3(),
-        PushEvent: vi.fn(),
-        AddChild() {},
-        RemoveChild() {},
-      },
-      1,
-      vi.fn(),
-    );
-    const meat = testItem({ itemId: 'smallmeat', count: 1 });
-    inventory.GiveItem(meat);
-    expect(meat.components.inventoryitem.slot!.replace('spoiled_food')).toBe(false);
-    expect(inventory.GetItemInSlot(1)).toBe(meat);
-    inventory.dispose();
   });
 
   it('stores the cursor-held bird itself through USEITEM.occupier and ACTIONS.STORE at the short-action frame', () => {
@@ -294,7 +273,7 @@ describe('caged birds', () => {
     const bird = createCaughtBird('canary');
     const loot = testItem({ itemId: 'smallmeat', count: 1 });
     const spawnItem = vi.fn(() => loot);
-    bird.BindWorld({ spawnItem });
+    mockItemSpawner(spawnItem);
     const replace = vi.fn(() => true),
       remove = vi.fn(() => true),
       GiveItem = vi.fn(() => true),
@@ -319,7 +298,7 @@ describe('caged birds', () => {
       random.mockRestore();
     }
     // standardcomponents.lua onperish: the loot is spawned, the bird removed, then the loot given to the holder.
-    expect(spawnItem).toHaveBeenCalledWith({ itemId: 'smallmeat', count: 1 });
+    expect(spawnItem).toHaveBeenCalledWith('smallmeat', expect.anything());
     // A held inst is removed by the slot holding it.
     expect(remove).toHaveBeenCalledTimes(1);
     expect(GiveItem).toHaveBeenCalledWith(loot);

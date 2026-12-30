@@ -90,7 +90,7 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
       fxLevel: CONFIG.burnable.fxLevel,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

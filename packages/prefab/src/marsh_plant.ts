@@ -3,7 +3,6 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeHauntableIgnite } from './standardcomponents';
 import { BurnableBinding, type FireFxHost } from './treeFire';
@@ -27,7 +26,6 @@ const VARIANTS: Readonly<Record<MarshPlantId, { archive: string; bank: string; b
 export interface MarshPlantWorld {
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
-  spawnGroundItem: SpawnGroundItem;
   tickingarea?: TileStateQuery;
 }
 
@@ -49,7 +47,7 @@ export class MarshPlantInstance extends PrefabInstance {
         fxLevel: BURN_FX_LEVEL,
         onIgnite: () => DefaultBurnFn(this),
         onExtinguish: () => DefaultExtinguishFn(this),
-        onBurnt: () => DefaultBurntFn(this, world),
+        onBurnt: () => DefaultBurntFn(this),
       },
       world,
     );

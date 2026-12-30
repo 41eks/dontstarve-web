@@ -40,7 +40,7 @@ function setup(position: Vector3) {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
   const walkableplatformmanager = new WalkablePlatformManager({ IsVisualGroundAtPoint: x => x < 0 });
-  const definitions = boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager });
+  const definitions = boatPrefabs({ walkableplatformmanager });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.boats);

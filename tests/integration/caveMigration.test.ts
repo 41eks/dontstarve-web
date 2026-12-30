@@ -65,7 +65,6 @@ function shard(worldid: 'Master' | 'Caves') {
   prefabs.register(
     caveEntrancePrefabs({
       shard: shardLink,
-      spawnGroundItem: () => undefined,
     }),
   );
   prefabs.register(caveExitPrefabs({ shard: shardLink }));

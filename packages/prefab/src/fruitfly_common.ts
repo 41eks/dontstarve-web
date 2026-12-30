@@ -10,7 +10,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import type { LootDropper, LootSpawn } from '../../componets/src/lootdropper';
+import type { LootDropper } from '../../componets/src/lootdropper';
 import type { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
 import type { FruitFlyGraph } from '../../stategraphs/src/SGfruitfly';
@@ -32,9 +32,7 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
-  spawnLoot: LootSpawn;
-};
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */

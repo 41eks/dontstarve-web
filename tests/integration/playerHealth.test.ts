@@ -58,7 +58,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
   const ghost = instance.ghostMode,
     death = vi.fn(),
     hud = { Show: vi.fn(), Hide: vi.fn() };
-  const skeleton = new SkeletonInstance(SKELETON_PLAYER_ID, { spawnGroundItem: vi.fn() }, new Vector3());
+  const skeleton = new SkeletonInstance(SKELETON_PLAYER_ID, new Vector3());
   const spawned = vi.fn((prefab: string) => (prefab === SKELETON_PLAYER_ID ? skeleton : undefined));
   mockSpawnPrefab(spawned);
   instance.components.playeractionpicker = picker;

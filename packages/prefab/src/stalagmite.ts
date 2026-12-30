@@ -87,11 +87,6 @@ for (const [name, entries] of Object.entries(LOOT)) {
   SetSharedLootTable(name, entries);
 }
 
-/** Neither prefab has OnSave / OnLoad and workable.savestate stays false: a record holds only identity and transform. */
-export interface StalagmiteWorld {
-  spawnLoot: ConstructorParameters<typeof LootDropper>[1];
-}
-
 /** Source commonfn + fullrock/medrock/lowrock: synchronous logical construction, including when restoring a save. */
 export class StalagmiteInstance extends PrefabInstance<SpriteState> {
   readonly prefabId: StalagmiteId;
@@ -100,7 +95,7 @@ export class StalagmiteInstance extends PrefabInstance<SpriteState> {
   readonly prefabNameOverride: 'stalagmite' | 'stalagmite_tall';
   readonly scrapbookAnimation: 'full' | 'full_1';
 
-  constructor(id: StalagmiteId, world: StalagmiteWorld, position: ReadonlyVector3) {
+  constructor(id: StalagmiteId, position: ReadonlyVector3) {
     const tall = id.startsWith('stalagmite_tall'),
       stage = initialStage(id);
     const type = tall ? (Math.random() < 0.5 ? '_1' : '_2') : '';
@@ -115,7 +110,7 @@ export class StalagmiteInstance extends PrefabInstance<SpriteState> {
     this.sprite.playOnce(stage + type); // PlayAnimation(anim) / PlayAnimation(anim..inst.type), never looping.
     const colour = 0.5 + Math.random() * 0.5;
     this.sprite.setColour([colour, colour, colour]);
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, world.spawnLoot);
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('MINE');
     workable.SetWorkLeft(WORK.full);
@@ -144,14 +139,12 @@ export class StalagmiteInstance extends PrefabInstance<SpriteState> {
 }
 
 /** The Prefabs stalagmite.lua and stalagmite_tall.lua return. */
-export function stalagmitePrefabs(
-  world: StalagmiteWorld,
-): Readonly<Record<StalagmiteId, PrefabEntityDefinition<StalagmiteInstance>>> {
+export function stalagmitePrefabs(): Readonly<Record<StalagmiteId, PrefabEntityDefinition<StalagmiteInstance>>> {
   const prefabs = {} as Record<StalagmiteId, PrefabEntityDefinition<StalagmiteInstance>>;
   for (const id of STALAGMITE_IDS) {
     const bank = stalagmiteBank(id);
     prefabs[id] = {
-      fn: position => new StalagmiteInstance(id, world, position),
+      fn: position => new StalagmiteInstance(id, position),
       assets: { animationArchive: `${bank}.zip`, buildArchives: [`${bank}.zip`], bank },
       // colour: [1,1,1] gives each instance its own tint in the batch, without changing the shared frames.
       assetOptions: { instancedAnimations: 'all', colour: [1, 1, 1] },

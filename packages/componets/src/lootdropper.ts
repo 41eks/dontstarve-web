@@ -1,6 +1,7 @@
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import groundItems from '../../prefab/src/groundItems.json' with { type: 'json' };
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { Physics, TryTeleportToLaunchPos, type LaunchedInst } from '../../prefab/src/physics';
 import { getRecipe, type DeconstructionRecipe } from './recipes';
 
@@ -69,12 +70,6 @@ export interface LootEntity extends LaunchedInst {
   PushEvent(name: string, data: unknown): void;
 }
 
-/**
- * SpawnPrefab of a piece of loot, set down at `position`; FlingItem throws it from there. A host without the prefab, or
- * one that throws the loot itself, returns undefined.
- */
-export type LootSpawn = (prefab: string, position: ReadonlyVector3, skinId?: string) => LootEntity | undefined;
-
 interface WeightedLoot {
   readonly prefab: string;
   readonly weight: number;
@@ -117,7 +112,7 @@ function PrefabExists(name: string): boolean {
 /** Lua 404. */
 const DONT_BURN_LOOT_TAGS = ['tree', 'boulder'];
 
-/** Lua 1-19: components/lootdropper.lua `LootDropper`. `spawn` is SpawnPrefab in the inst's world. */
+/** Lua 1-19: components/lootdropper.lua `LootDropper`. */
 export class LootDropper {
   readonly inst: LootInst;
   numrandomloot?: number;
@@ -143,12 +138,10 @@ export class LootDropper {
   y_speed_variance?: number;
   y_offset?: number;
   spawn_loot_inside_prefab?: boolean;
-  private readonly spawn: LootSpawn;
 
-  constructor(inst: LootInst, spawn: LootSpawn) {
+  constructor(inst: LootInst) {
     // Lua 2: self.inst = inst
     this.inst = inst;
-    this.spawn = spawn;
   }
 
   /** Lua 26-28. */
@@ -494,7 +487,7 @@ export class LootDropper {
   /** Lua 372-402. */
   SpawnLootPrefab(lootprefab: string, pt?: ReadonlyVector3, skinId?: string): LootEntity | undefined {
     // Lua 374: local loot = SpawnPrefab( lootprefab, linked_skinname, skin_id, userid )
-    const loot = this.spawn(lootprefab, pt ?? this.inst.getPosition(), skinId);
+    const loot = SpawnPrefab(lootprefab, pt ?? this.inst.getPosition(), skinId) as unknown as LootEntity | undefined;
     if (loot !== undefined) {
       // Lua 376: loot.components.inventoryitem ~= nil
       if (loot.components.inventoryitem !== undefined) {

@@ -22,7 +22,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { Named } from '../../componets/src/named';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -61,10 +61,8 @@ import { SpawnPrefab } from './SpawnPrefab';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
-    spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const normalArchive = `${CONFIG.build}.zip`;
@@ -463,9 +461,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     inst.erosion.start(2);
   });
   inst.onRemove(() => inst.erosion.dispose());
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(LootSetupFunction);
+  addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(LootSetupFunction);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer, ['forcenightmare']);
   const trader = addComponent(inst, 'trader', Trader);

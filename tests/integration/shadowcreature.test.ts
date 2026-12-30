@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -76,12 +77,8 @@ async function setup() {
   addComponent(player, 'combat', Combat);
   const sanity = addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
-  registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
-    spawnLoot: prefab => {
-      loot.push(prefab);
-      return undefined;
-    },
-  });
+  mockItemSpawner(prefab => void loot.push(prefab));
+  registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {});
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
   await area.visit(position);

@@ -29,7 +29,6 @@ import {
   type start_reset_task as StartResetTask,
   type trap_starfish as TrapStarfishFn,
 } from './generated/trap_starfish.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -48,11 +47,6 @@ const FRAME_RATE = 30;
 const LENGTHS = new Map(Object.values(CLIPS).map(({ name, frames }) => [name, frames / FRAME_RATE]));
 /** DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT]: deployable's default spacing, in DST units. */
 const DEPLOYSPACING_DEFAULT = 2;
-
-export interface TrapStarfishWorld {
-  /** lootdropper:SpawnLootPrefab's dug_trap_starfish. */
-  readonly spawnGroundItem: SpawnGroundItem;
-}
 
 /** What do_snap attacks: a visible creature with combat, and health when it has some. */
 interface SnapTarget {
@@ -232,7 +226,7 @@ function followSleep(inst: TrapStarfishInstance): void {
   );
 }
 
-function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> {
+function trap_starfish_fn(): ReturnType<TrapStarfishFn> {
   const inst = new TrapStarfishInstance();
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
@@ -250,7 +244,7 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
   inspectable.nameoverride = CONFIG.nameoverride;
   inspectable.getstatus = () => get_status(inst);
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable<TrapStarfishInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
@@ -325,12 +319,12 @@ export function configureTrapStarfishItemEntity(inst: ItemEntity): void {
 }
 
 /** The trap_starfish Prefab; dug_trap_starfish is the ground item of the item catalog. */
-export function trapStarfishPrefabs(
-  world: TrapStarfishWorld,
-): Readonly<Record<typeof CONFIG.prefab, PrefabEntityDefinition<TrapStarfishInstance>>> {
+export function trapStarfishPrefabs(): Readonly<
+  Record<typeof CONFIG.prefab, PrefabEntityDefinition<TrapStarfishInstance>>
+> {
   return {
     [CONFIG.prefab]: {
-      fn: () => trap_starfish_fn(world),
+      fn: () => trap_starfish_fn(),
       assets: { animationArchive: CONFIG.archive, buildArchives: TRAP_STARFISH_ARCHIVES, bank: CONFIG.bank },
       assetOptions: { instancedAnimations: 'all' },
       minimapIcon: CONFIG.minimapIcon,

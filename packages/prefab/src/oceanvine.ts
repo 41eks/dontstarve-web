@@ -6,7 +6,6 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Propagator } from '../../componets/src/propagator';
 import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
 export const OCEANVINE_ID = 'oceanvine' as const;
@@ -15,11 +14,6 @@ export const OCEANVINE_REGROW_TIME = 480 * 2.5;
 const BURN_DURATION = 2;
 /** tuning.lua HAUNT_COOLDOWN_MEDIUM, from MakeHauntableIgnite. */
 const HAUNT_COOLDOWN_MEDIUM = 5;
-
-export interface OceanVineWorld {
-  /** SpawnPrefab of what a picker takes. */
-  spawnGroundItem: SpawnGroundItem;
-}
 
 /** oceanvine.lua commonfn. */
 export class OceanVineInstance extends PrefabInstance {
@@ -65,10 +59,9 @@ function onloadpostpass(inst: OceanVineInstance): void {
  * hauntable's SetOnHauntFn, fall_down_fn / fall / placegoffgrids, the
  * SoundEmitter and the oceanvine_patch Prefab.
  */
-function commonfn(world: OceanVineWorld): OceanVineInstance {
+function commonfn(): OceanVineInstance {
   // SetBank / SetBuild("oceanvine"), PlayAnimation("idle_fruit", true).
   const inst = new OceanVineInstance(OCEANVINE_ID, new SpriteState({ name: 'idle_fruit', billboard: true }));
-  inst.BindWorld({ spawnGroundItem: world.spawnGroundItem });
   // Lua 270, 276
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.addTag('hangingvine');
@@ -97,12 +90,10 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
 }
 
 /** The oceanvine Prefab oceanvine.lua returns; oceanvine_patch is not ported. */
-export function oceanVinePrefabs(
-  world: OceanVineWorld,
-): Readonly<Record<typeof OCEANVINE_ID, PrefabEntityDefinition<OceanVineInstance>>> {
+export function oceanVinePrefabs(): Readonly<Record<typeof OCEANVINE_ID, PrefabEntityDefinition<OceanVineInstance>>> {
   return {
     [OCEANVINE_ID]: {
-      fn: () => commonfn(world),
+      fn: () => commonfn(),
       assets: { animationArchive: 'oceanvine.zip', buildArchives: ['oceanvine.zip'], bank: 'oceanvine' },
       // The source loops idle_fruit / idle_nofruit; instanced, each vine keeps its own progress.
       assetOptions: { instancedAnimations: 'all' },

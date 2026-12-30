@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { Vector3 } from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -25,7 +26,8 @@ function setup() {
   const fire = FireFxHost.create('/dst/data/anim');
   const { season, unbind } = bindTestWorld();
   const spawnGroundItem = vi.fn();
-  const world: PlantPrefabWorld = { fire, spawnGroundItem };
+  mockItemSpawner(spawnGroundItem);
+  const world: PlantPrefabWorld = { fire };
   const position = new Vector3(3, 0, 6);
   /** The prefab's fn, then SpawnPrefab's SetPosition, without a manager or display. */
   const spawn = <T extends PrefabInstance<SpriteState, object>>(definition: PrefabEntityDefinition<T>): T => {
@@ -70,7 +72,7 @@ it('registers grass callbacks without a manager or display, including winter pau
     const workable = grass.components.workable!;
     expect(workable.WorkedBy(testPlayer())).toBe(true);
     expect(grass.isRemoved).toBe(true);
-    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['cutgrass', 'dug_grass']);
+    expect(s.spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(['cutgrass', 'dug_grass']);
     scheduler.advance(GRASS_REGROW_TIME * 2);
     expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
     expect(s.fetch).not.toHaveBeenCalled();
@@ -88,7 +90,7 @@ it('keeps the rock avocado burning callback on its inst and restores a burning m
     bush.SetPersistData({ burning: true, growable: { stage: 3 } });
     expect(bush.entityId).toBe('burning-bush');
     expect(bush.isRemoved).toBe(true);
-    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual([
+    expect(s.spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual([
       'rock_avocado_fruit',
       'rock_avocado_fruit',
       'rock_avocado_fruit',

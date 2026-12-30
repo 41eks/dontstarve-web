@@ -19,7 +19,7 @@ import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
 import type { FarmingManager } from '../packages/componets/src/farming_manager';
 import { registerScenePrefabs } from './scenePrefabs.generated';
 import { createScenePrefabRegistry } from './scenePrefabs/registry';
-import { bindDugTurf, createGroundItems, type ScenePrefabServices } from './scenePrefabs/services';
+import { bindDugTurf, type ScenePrefabServices } from './scenePrefabs/services';
 import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
@@ -145,7 +145,6 @@ export async function startScene(
   );
   const registry = createScenePrefabRegistry(prefabs, ConsoleWorldPosition, prefabDisplays);
   const target = { prefabs, registry };
-  const groundItems = createGroundItems(inventory);
   // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
   const prefabDisposers: (() => void)[] = [];
   const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
@@ -262,7 +261,6 @@ export async function startScene(
       farming_manager,
       deerherding: deerHerd?.deerherding,
       klaussackloot,
-      groundItems,
       onBuildingInteraction,
       shardLink,
       topology: initialSave.world.map.topology,
@@ -287,7 +285,7 @@ export async function startScene(
       // weather.lua's weathertick light dims ambientlighting.lua's colour; caveweather.lua's light is always 1.
       prefabDisposers.unshift(dstLighting.bindWeatherLight(worldState.weather.light));
     }
-    stopDugTurf = bindDugTurf(turfMap, groundItems);
+    stopDugTurf = bindDugTurf(turfMap);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
     playerInstance.BindWorld({
       ...playerInstance.worldServices,
@@ -295,7 +293,6 @@ export async function startScene(
       TheCamera: followCamera,
       TheFocalPoint,
       shard: shardLink,
-      spawnItem: state => inventory.entities.create(state),
     });
     // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
@@ -506,7 +503,6 @@ export async function startScene(
     farming_manager,
     registry,
     prefabs,
-    groundItems,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
     moon: { SetMoonPhase: worldState.SetMoonPhase },

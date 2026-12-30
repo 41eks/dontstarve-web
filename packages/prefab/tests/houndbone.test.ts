@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
 import * as THREE from 'three';
@@ -6,7 +7,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { houndbonePrefabs, HOUNDBONE_ID } from '../src/houndbone';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
-import type { GroundItemDefinition } from '../src/groundPrefab';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 
@@ -27,20 +27,14 @@ it('hammers a hound bone once into boneshards, adds a houndstooth chance for pie
   vi.stubGlobal('window', new EventTarget());
 
   const dropped: string[] = [];
+  mockItemSpawner(prefab => void dropped.push(prefab));
   const scene = new THREE.Scene();
   const displays = new PrefabDisplayGroup(scene);
   const bones = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
   const fx = createTestWorldFx(scene);
   // The awake bones have loaded the art of the collapse their hammering spawns.
   await fx.preload('collapse_small');
-  bones.register(
-    houndbonePrefabs({
-      spawnGroundItem: (definition: GroundItemDefinition) => {
-        dropped.push(definition.itemId);
-        return undefined;
-      },
-    }),
-  );
+  bones.register(houndbonePrefabs());
 
   const record = (bonetype: number, id: string) => ({
     id,

@@ -321,8 +321,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
           trace.push(['AddSoilMoistureAtPoint', moisture]);
         },
       } as unknown as FarmingManager,
-      spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: () => {
         trace.push(['GetEntitiesOnTileAtPoint']);
         return Array.from({ length: scenario.tilePlants ?? 0 }, () => {

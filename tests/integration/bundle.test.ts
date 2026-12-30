@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -380,10 +380,9 @@ it('replays the recorded Lua wrap, unwrap and burn scenarios on the TS bundle', 
         actual.push('Remove()');
         return remove();
       });
-      const spawnGroundItem = context.world.world.spawnGroundItem!;
-      vi.spyOn(context.world.world, 'spawnGroundItem').mockImplementation((definition, at, options) => {
-        actual.push(`SpawnPrefab(${definition.itemId})`);
-        return spawnGroundItem(definition, at, options);
+      mockItemSpawner((prefab, at, skinId) => {
+        actual.push(`SpawnPrefab(${prefab})`);
+        return context.world.prefabs.spawn(prefab, at, undefined, skinId);
       });
       context.fx.spawn.mockImplementation(prefab => {
         actual.push(`SpawnPrefab(${prefab})`);
@@ -452,11 +451,6 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
     context.world.prefabs.register({
       [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
         inventory: context.inventory,
-        spawnItem: state => {
-          const item = context.inventory.entities.create(state);
-          context.inventory.configureItem(item);
-          return item;
-        },
         restoreItem: record => {
           const item = context.inventory.entities.restore(record);
           context.inventory.configureItem(item);

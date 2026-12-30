@@ -73,7 +73,6 @@ function world() {
     farmPlantPrefabs({
       // Dry, barren soil.
       farming_manager: new Proxy({}, { get: () => () => false }),
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: () => [],
       weighted_seed_table,
     } as never),

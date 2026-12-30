@@ -1,3 +1,4 @@
+import { stackRecord } from '@dontstarve-web/inventory';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent } from './components';
 import { Vector3 } from 'three';
@@ -34,7 +35,6 @@ import { animationLengths } from './animationTimings';
 import { COLLISION } from '../../componets/src/physicsState';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
 import { TheWorld } from './TheWorld';
 
 export const MOLE_ID = 'mole' as const;
@@ -48,7 +48,6 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
 export interface MoleWorld {
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
-  spawnItem(state: InventoryStack): ItemEntity;
   /** SpawnSaveRecord of an item a holder saved: a mole or its stolen items, the occupant of a hill. */
   restoreItem(record: HeldEntityRecord): ItemEntity;
   dropItem(item: ItemEntity, position: Vector3): void;
@@ -261,9 +260,8 @@ export function BindMoleWorld(
     },
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
-  addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(
-    inst.saved?.items ?? [],
-    services.spawnItem,
+  addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(inst.saved?.items ?? [], state =>
+    services.restoreItem({ prefab: state.itemId, ...stackRecord(state) }),
   );
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
@@ -494,7 +492,7 @@ export function configureMoleEntity(entity: ItemEntity): void {
   const eater = addComponent(entity, 'eater', Eater);
   eater.SetDiet(['ELEMENTAL']);
   // Lua 231-233
-  const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+  const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
   lootdropper.SetLoot(['smallmeat']);
   lootdropper.trappable = false;
   // Lua 276: onpickup and ondrop are the world form's 'onputininventory' / 'ondropped' listeners, which

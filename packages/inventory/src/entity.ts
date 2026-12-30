@@ -466,6 +466,8 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   GetSkinBuild?(): string | undefined;
   private savedPhonographRecord?: string;
   private savedInventory?: InventoryStack[];
+  /** The inst of a stack in a runtime snapshot of the pack's contents. */
+  private readonly loadPackItem: (item: InventoryStack) => ItemEntity;
   /** Compatibility projection; the prefab's inventory owns the live record. */
   get phonographRecord(): string | undefined {
     return this.components.phonograph ? this.components.phonograph.record : this.savedPhonographRecord;
@@ -499,24 +501,24 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         ? this.freshnessState.get()
         : this.components.perishable.percent.get(),
     );
+    // container:OnLoad's GiveItem: each loaded inst is SpawnPrefab'd, then OnPutInInventory takes it out of the scene.
+    const held = (child: ItemEntity) => {
+      child.RemoveFromScene();
+      return child;
+    };
+    this.loadPackItem = item => held(createItem(item.itemId, stackRecord(item)));
     if (packSlots !== undefined) {
-      // container:OnLoad's GiveItem: each loaded inst is SpawnPrefab'd, then OnPutInInventory takes it out of the scene.
-      const held = (child: ItemEntity) => {
-        child.RemoveFromScene();
-        return child;
-      };
       const container = addComponent(
         this,
         'container',
         Container<InventoryStack, ItemEntity, StorageSlot>,
         () => new StorageSlot(),
-        (item: InventoryStack) => held(createItem(item.itemId, stackRecord(item))),
         (record: HeldEntityRecord) => held(createItem(record.prefab, record)),
       );
       container.type = 'pack';
       container.openlimit = 1;
       container.SetNumSlots(packSlots);
-      container.LoadSnapshot(state.container ?? {});
+      container.LoadSnapshot(state.container ?? {}, this.loadPackItem);
     }
     this.apply(state);
   }
@@ -579,7 +581,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     if (data.stack) {
       this.apply({ ...data.stack, itemId: this.prefab, entityId: this.id });
       if (data.stack.container) {
-        this.components.container?.LoadSnapshot(data.stack.container);
+        this.components.container?.LoadSnapshot(data.stack.container, this.loadPackItem);
       }
       this.OnLoad?.(this, data);
       return;

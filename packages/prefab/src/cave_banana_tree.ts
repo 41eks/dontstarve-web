@@ -17,12 +17,10 @@ import {
   MakeObstaclePhysics,
   RemoveLunarHailBuildup,
 } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import type { EntityPersistData } from './saveRecord';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import catalog from './groundItems.json' with { type: 'json' };
 import { SpawnPrefab } from './SpawnPrefab';
 
 // Ported from the `pnpm extract:lua --scaffold prefabs/cave_banana_tree.lua` scaffold.
@@ -303,7 +301,7 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
   workable.SetOnWorkCallback(tree_chop);
 
   // Lua 160
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 161
   addComponent(inst, 'inspectable', Inspectable);
 
@@ -343,7 +341,7 @@ function stump_startburn(_inst: CaveBananaStumpInstance): void {}
 /** Lua 184-187: `local function stump_burnt`. */
 function stump_burnt(inst: CaveBananaStumpInstance): void {
   // Lua 185
-  inst.world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count: 1 }, inst.position);
+  SpawnPrefab('ash', inst.position);
   // Lua 186
   inst.remove();
 }
@@ -398,7 +396,7 @@ function stump_fn(world: CaveBananaTreeWorld): CaveBananaStumpInstance {
   inst.nameoverride = CAVE_BANANA_TREE_ID;
 
   // Lua 231
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 232
   addComponent(inst, 'inspectable', Inspectable);
 
@@ -494,7 +492,7 @@ function burnt_fn(world: CaveBananaTreeWorld): CaveBananaBurntInstance {
   // Lua 297
   addComponent(inst, 'inspectable', Inspectable);
   // Lua 298
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 300
   const workable = addComponent(inst, 'workable', Workable<CaveBananaBurntInstance>);

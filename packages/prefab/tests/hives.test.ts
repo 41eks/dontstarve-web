@@ -1,5 +1,5 @@
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -359,8 +359,13 @@ it.each(['beehive', 'wasphive'] as const)(
           .map(({ args, method }) => [method, ...args]);
       const release = vi.spyOn(hive.components.childspawner!, 'ReleaseAllChildren');
       const loot = vi.spyOn(hive.components.lootdropper, 'DropLoot');
-      const dropLoot = vi.fn();
-      hive.BindWorld({ ...hive.worldServices, dropLoot });
+      const dropped: string[] = [];
+      mockItemSpawner(prefab => {
+        // childspawner's bees are items too.
+        if (!prefab.endsWith('bee')) {
+          dropped.push(prefab);
+        }
+      });
       const display = prefabDisplay(hive.transform.model)!;
       await display.artLoaded();
       if (hive instanceof BeehiveInstance) {
@@ -414,9 +419,7 @@ it.each(['beehive', 'wasphive'] as const)(
       hive.components.combat.GetAttacked(attacker, 1000);
       expect(hive.components.childspawner).toBeUndefined();
       expect(loot).toHaveBeenCalledOnce();
-      expect(
-        dropLoot.mock.calls.flatMap(([stacks]) => stacks.map((entry: { itemId: string }) => entry.itemId)),
-      ).toEqual(['honey', 'honey', 'honey', 'honeycomb']);
+      expect(dropped).toEqual(['honey', 'honey', 'honey', 'honeycomb']);
       expect(hive.persists).toBe(false);
       expect(clip(hive)).toMatchObject({ name: 'cocoon_dead', loop: true });
       expect(animTrace()).toEqual(

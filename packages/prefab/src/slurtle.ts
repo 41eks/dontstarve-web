@@ -19,7 +19,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import type { Propagator } from '../../componets/src/propagator';
@@ -51,9 +51,7 @@ export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
 export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {
-  spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
-  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
 };
 
 // Lua 17-22
@@ -118,7 +116,6 @@ export class SlurtleInstance extends PrefabInstance {
   world!: BrainWorld;
   animstate!: AnimPlayback;
   erosion!: ErodeAway;
-  spawnItem!: SlurtleWorld['spawnItem'];
   lastmeal = 0;
   stomach = 0;
   // conventions-allow instance-method: simulation clock for BrainInst.
@@ -211,7 +208,7 @@ const OnEatElement: Lua.OnEatElement = luaFunction('OnEatElement', (inst: Slurtl
       inst.stomach = inst.stomach - SPAWN_SLIME_VALUE;
       stacksize = stacksize + 1;
     }
-    const slime = inst.spawnItem({ itemId: 'slurtleslime', count: 1 });
+    const slime = SpawnPrefab('slurtleslime') as ItemEntity;
     slime.copyPosition(inst.getPosition());
     slime.components.stackable.SetStackSize(stacksize);
   }
@@ -281,10 +278,8 @@ function commonfn(
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    spawnItem: world.spawnItem,
     fire: world.fire,
   });
-  inst.spawnItem = world.spawnItem;
 
   // Lua 112-122. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -325,7 +320,7 @@ function commonfn(
   });
 
   // Lua 153-156
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'knownlocations', KnownLocations);
 
@@ -338,7 +333,7 @@ function commonfn(
     'periodicspawner',
     PeriodicSpawner,
     () => {
-      world.spawnItem({ itemId: CONFIG.periodicspawner.prefab, count: 1 }).copyPosition(inst.getPosition());
+      (SpawnPrefab(CONFIG.periodicspawner.prefab) as ItemEntity).copyPosition(inst.getPosition());
       return { spawned: true };
     },
     () => Math.random(),
@@ -351,7 +346,7 @@ function commonfn(
 
   // Lua 167-169. inventory.lua 60: the inventory drops what it holds on "death", also when that is the explosion's.
   addComponent(inst, 'thief', Thief);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 171-175. explosiverange stays in Lua units, which the component converts.

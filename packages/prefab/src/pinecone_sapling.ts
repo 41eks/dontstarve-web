@@ -21,7 +21,6 @@ import {
 } from './generated/pinecone_sapling.schema';
 import { LEIF_CONFIG } from './generated/leif.schema';
 import type { LeifInstance } from './leif';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
@@ -37,7 +36,6 @@ export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
 export interface PineconeSaplingWorld {
   fire: FireFxHost;
-  spawnGroundItem: SpawnGroundItem;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   isOcean(position: ReadonlyVector3): boolean;
 }
@@ -172,10 +170,7 @@ export function pineconeSaplingPrefabs(
     addComponent(inst, 'inspectable', Inspectable);
     inst.addTag('inspectable');
 
-    addComponent(inst, 'lootdropper', LootDropper, (prefab, position) => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], position);
-      return undefined;
-    }).SetLoot(CONFIG.loot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
     const workable = addComponent(inst, 'workable', Workable<PineconeSaplingInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetOnFinishCallback(digup);
@@ -187,7 +182,7 @@ export function pineconeSaplingPrefabs(
         ...CONFIG.burnable,
         onIgnite: () => DefaultBurnFn(inst),
         onExtinguish: () => DefaultExtinguishFn(inst),
-        onBurnt: () => DefaultBurntFn(inst, world),
+        onBurnt: () => DefaultBurntFn(inst),
       },
       world,
     );

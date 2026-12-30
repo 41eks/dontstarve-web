@@ -1,5 +1,5 @@
 import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
 import { SpriteState } from '@dontstarve-web/display';
@@ -53,6 +53,7 @@ async function setup() {
   mockWorldFx(fx);
   const shakeCamera = vi.fn();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -64,7 +65,6 @@ async function setup() {
   prefabs.register(
     rookPrefabs({
       physics,
-      spawnLoot,
       shakeCamera,
     }),
   );

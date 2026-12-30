@@ -8,7 +8,7 @@ import { Combat } from '../../componets/src/combat';
 import { EntityTracker } from '../../componets/src/entitytracker';
 import { Health } from '../../componets/src/health';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -32,12 +32,6 @@ import { LuaMath } from './util';
  * Without one the leech runs no jump and wanders.
  */
 export const SHADOW_LEECH_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as shadow_leech.lua, its stategraph and its brain reach them. */
-export interface ShadowLeechWorld {
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
-}
 
 /**
  * The daywalker as shadow_leech.lua and SGshadow_leech.lua call it: daywalker.lua's inst.StartTrackingLeech,
@@ -163,7 +157,7 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
  * Lua 57-130: fn on the master sim, in its order. MakeCharacterPhysics and the SANITY collision (Lua 66-71) are the
  * definition's physics, and SetBank / SetBuild (Lua 83-84) its assets.
  */
-function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteResources): ShadowLeechInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): ShadowLeechInstance {
   const inst = new ShadowLeechInstance(SHADOW_LEECH_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.world = CreateBrainWorld();
@@ -209,7 +203,7 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   addComponent(inst, 'combat', Combat);
 
   // Lua 113-114
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(LOOT);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(LOOT);
 
   // Lua 116-119. The TS locomotor takes pathcaps (Lua 119) as it is made.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
@@ -250,12 +244,10 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
 }
 
 /** Prefab("shadow_leech", fn, assets, prefabs), Lua 132. */
-export function shadowLeechPrefabs(
-  world: ShadowLeechWorld,
-): Record<typeof SHADOW_LEECH_ID, PrefabEntityDefinition<ShadowLeechInstance>> {
+export function shadowLeechPrefabs(): Record<typeof SHADOW_LEECH_ID, PrefabEntityDefinition<ShadowLeechInstance>> {
   return {
     [SHADOW_LEECH_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: SHADOW_LEECH_ART,
       // SetMultColour and transparentonsanity tint and fade each leech on its own.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },

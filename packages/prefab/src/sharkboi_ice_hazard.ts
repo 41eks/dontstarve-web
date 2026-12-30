@@ -17,7 +17,6 @@ import { bindFloatFx } from './float_fx';
 import { ROCK_ICE_CONFIG } from './generated/rock_ice.schema';
 import type * as Lua from './generated/sharkboi_ice_hazard.schema';
 import { SHARKBOI_ICE_HAZARD_CONFIG as CONFIG } from './generated/sharkboi_ice_hazard.schema';
-import { instLootSpawner } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import {
@@ -50,8 +49,7 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> &
-  Required<Pick<PrefabWorldContext, 'isOcean'>>;
+export type SharkboiIceHazardWorld = Required<Pick<PrefabWorldContext, 'isOcean'>>;
 
 declare module './worldContext' {
   interface WorldEvents {
@@ -352,7 +350,7 @@ function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType
   OnStageDirty(inst);
 
   inst.SetStage = SetStage;
-  addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'savedscale', SavedScale);
   addComponent(inst, 'timer', Timer).StartTimer(CONFIG.timer, CONFIG.growTime);
 

@@ -30,7 +30,7 @@ import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -59,7 +59,6 @@ function setup() {
   const monkeytails = plantManager(monkeytailPrefabs, scene, {
     rain,
     getLocalTemperature: () => temperature,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.monkeytails, {
@@ -226,6 +225,7 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
       s.monkeytails.spawn('monkeytail', position),
     );
     mockSpawnPrefab(spawnPrefab);
+    mockItemSpawner();
     deployment = deployActor(
       s.world as never,
       s.inventory,

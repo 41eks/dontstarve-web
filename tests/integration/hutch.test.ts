@@ -84,7 +84,6 @@ function setup() {
     hutchPrefabs({
       random: () => 0.5,
       inventory,
-      spawnItem: testItem,
       restoreItem(record) {
         const item = testRestoreItem(record);
         if (item.prefab === 'lightbulb') {

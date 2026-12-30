@@ -2,12 +2,9 @@ import { stalagmiteRegistration } from '@dontstarve-web/prefab/stalagmite';
 import { RopeBridgeManager } from '../../packages/componets/src/ropebridgemanager';
 import * as THREE from 'three';
 import { WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
-import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
 import { moonglassRockRegistration, petrifiedTreeRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
 import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder';
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
-import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
-import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
 import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker';
 import { statueMarbleRegistration } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration } from '@dontstarve-web/prefab/statuemaxwell';
@@ -44,70 +41,38 @@ import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock'
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
-import { SAVE_CATALOG } from '../save/catalog';
-import { catalogLootSpawner } from './services';
 
-export function registerStalagmites(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, stalagmiteRegistration, {
-    spawnLoot: (id, position) => {
-      const definition = GROUND_ART_DEFINITIONS[id];
-      return definition
-        ? groundItems.spawnGroundItem({ ...definition, icon: definition.icon ?? '', itemId: id, count: 1 }, position)
-        : undefined;
-    },
-  });
+export function registerStalagmites(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, stalagmiteRegistration);
 }
 
-export function registerFossilStalkers(
-  target: ScenePrefabTarget,
-  {
-    groundItems,
-  }: {
-    groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
-  },
-) {
-  registerPrefabFamily(target, fossilStalkerRegistration, {
-    spawnLoot: groundLootSpawner(groundItems),
-  });
+export function registerFossilStalkers(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, fossilStalkerRegistration);
 }
 
 /**
  * statue_marble.lua, statuemaxwell.lua and sculptures.lua sculpture_knightbody. SpawnPrefab finds no
  * sculpture_knighthead, knight or shadow_knight yet.
  */
-export function registerStatues(
-  target: ScenePrefabTarget,
-  { groundItems }: { groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'> },
-) {
-  const spawnLoot = catalogLootSpawner(groundItems);
-  registerPrefabFamily(target, statueMarbleRegistration, { spawnLoot });
-  registerPrefabFamily(target, statueMaxwellRegistration, { spawnLoot });
-  registerPrefabFamily(target, sculptureRegistration, {
-    spawnLoot,
-  });
+export function registerStatues(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, statueMarbleRegistration);
+  registerPrefabFamily(target, statueMaxwellRegistration);
+  registerPrefabFamily(target, sculptureRegistration);
 }
 
-export function registerRocks(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  const spawnGroundItem: SpawnGroundItem = (definition, position, options) =>
-    groundItems.spawnGroundItem(definition, position, options);
-  registerPrefabFamily(target, rockRegistration, {
-    spawnGroundItem,
-  });
-  registerPrefabFamily(target, petrifiedTreeRegistration, {
-    spawnGroundItem,
-  });
-  registerPrefabFamily(target, caveinBoulderRegistration, { spawnGroundItem });
+export function registerRocks(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, rockRegistration);
+  registerPrefabFamily(target, petrifiedTreeRegistration);
+  registerPrefabFamily(target, caveinBoulderRegistration);
   registerPrefabFamily(target, moonrockseedRegistration);
 }
 
 /** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua; the first brings the ice_splash of all three. */
 export function registerRockIces(
   target: ScenePrefabTarget,
-  { worldState, groundItems, turfMap }: ScenePrefabInputs<'worldState' | 'groundItems' | 'turfMap'>,
+  { worldState, turfMap }: ScenePrefabInputs<'worldState' | 'turfMap'>,
 ) {
-  const world = {
-    spawnGroundItem: groundItems.spawnGroundItem,
-  };
+  const world = {};
   registerPrefabFamily(target, rockIceRegistration, {
     ...world,
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
@@ -122,19 +87,13 @@ export function registerRockIces(
   });
 }
 
-export function registerMoonglassRocks(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, moonglassRockRegistration, {
-    spawnGroundItem: groundItems.spawnGroundItem,
-  });
+export function registerMoonglassRocks(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, moonglassRockRegistration);
 }
 
-export function registerCaveHoles(
-  target: ScenePrefabTarget,
-  { view, groundItems }: ScenePrefabInputs<'view' | 'groundItems'>,
-) {
+export function registerCaveHoles(target: ScenePrefabTarget, { view }: ScenePrefabInputs<'view'>) {
   registerPrefabFamily(target, caveHoleRegistration, {
     cameraFacing: view.cameraFacing,
-    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
@@ -142,14 +101,10 @@ export function registerVaultPillars(target: ScenePrefabTarget) {
   registerPrefabFamily(target, vaultPillarRegistration);
 }
 
-export function registerGrottoPools(
-  target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
-) {
+export function registerGrottoPools(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, grottoPoolRegistration, {
     registerWaterfallPool: (position, radius, large) =>
       worldState.soundPresentation.registerWaterfallPool(position, radius, large),
-    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
@@ -157,10 +112,8 @@ export function registerLavaPonds(target: ScenePrefabTarget) {
   registerPrefabFamily(target, lavaPondRegistration, {});
 }
 
-export function registerHotsprings(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, hotspringRegistration, {
-    spawnGroundItem: groundItems.spawnGroundItem,
-  });
+export function registerHotsprings(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, hotspringRegistration, {});
 }
 
 export function registerWormholes(target: ScenePrefabTarget) {
@@ -173,13 +126,9 @@ export function registerPortals(target: ScenePrefabTarget, { worldState }: Scene
   });
 }
 
-export function registerDaywalkerPillars(
-  target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
-) {
+export function registerDaywalkerPillars(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, daywalkerPillarRegistration, {
     tickingarea: worldState.tickingarea,
-    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
@@ -188,36 +137,18 @@ const WINTER_LENGTH = 15;
 
 export function registerKlausSacks(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    klaussackloot,
-    inventory,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'klaussackloot' | 'inventory' | 'groundItems'>,
+  { worldState, klaussackloot }: ScenePrefabInputs<'worldState' | 'klaussackloot'>,
 ) {
   registerPrefabFamily(target, klausSackRegistration, {
     cycles: () => worldState.clock.value.cycles ?? 0,
     winterlength: () => WINTER_LENGTH,
     klaussackloot,
-    spawnItem(prefab) {
-      if (!SAVE_CATALOG.items[prefab] && !RENAMED_ITEM_IDS.includes(prefab)) {
-        return undefined;
-      }
-      const item = inventory.entities.create({ itemId: prefab, count: 1 });
-      inventory.configureItem(item);
-      return item;
-    },
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
-export function registerResurrectionStones(
-  target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
-) {
+export function registerResurrectionStones(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, resurrectionStoneRegistration, {
     tickingarea: worldState.tickingarea,
-    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
@@ -229,30 +160,24 @@ export function registerMoonFissures(target: ScenePrefabTarget) {
   registerPrefabFamily(target, moonFissureRegistration);
 }
 
-export function registerMoonAltars(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, moonAltarRegistration, {
-    spawnLoot: groundLootSpawner(groundItems),
-  });
+export function registerMoonAltars(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, moonAltarRegistration, {});
 }
 
 export function registerWatertreePillars(target: ScenePrefabTarget) {
   registerPrefabFamily(target, watertreePillarRegistration);
 }
 
-export function registerOceanTreePillars(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, oceanTreePillarRegistration, {
-    spawnLoot: catalogLootSpawner(groundItems),
-  });
+export function registerOceanTreePillars(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, oceanTreePillarRegistration);
 }
 
 export function registerMastMalbatross(target: ScenePrefabTarget) {
   registerPrefabFamily(target, mastMalbatrossRegistration);
 }
 
-export function registerSupportPillars(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, supportPillarRegistration, {
-    spawnGroundItem: groundItems.spawnGroundItem,
-  });
+export function registerSupportPillars(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, supportPillarRegistration);
 }
 
 export function registerNightmareRocks(target: ScenePrefabTarget) {
@@ -261,21 +186,16 @@ export function registerNightmareRocks(target: ScenePrefabTarget) {
 
 export function registerPonds(
   target: ScenePrefabTarget,
-  { worldState, world, groundItems }: ScenePrefabInputs<'worldState' | 'world' | 'groundItems'>,
+  { worldState, world }: ScenePrefabInputs<'worldState' | 'world'>,
 ) {
   registerPrefabFamily(target, pondRegistration, {
     tickingarea: worldState.tickingarea,
     physics: world,
-    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
-export function registerCaveEntrances(
-  target: ScenePrefabTarget,
-  { groundItems, shardLink }: ScenePrefabInputs<'groundItems' | 'shardLink'>,
-) {
+export function registerCaveEntrances(target: ScenePrefabTarget, { shardLink }: ScenePrefabInputs<'shardLink'>) {
   registerPrefabFamily(target, caveEntranceRegistration, {
-    spawnGroundItem: groundItems.spawnGroundItem,
     shard: shardLink,
   });
 }

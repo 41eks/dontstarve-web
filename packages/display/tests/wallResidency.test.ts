@@ -47,7 +47,6 @@ function setup() {
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    spawnItem: vi.fn((item: unknown) => item),
     dropItem: vi.fn(),
   } as unknown as WorldContext;
   return { world, awake, facing, heading };

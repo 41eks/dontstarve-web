@@ -33,7 +33,6 @@ import {
   type StopFx as StopFxFn,
   type TurnToGlassed as TurnToGlassedFn,
 } from './generated/hotspring.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -62,7 +61,6 @@ export interface HotspringSaveState {
 }
 
 export interface HotspringWorld {
-  spawnGroundItem: SpawnGroundItem;
   random?: () => number;
 }
 
@@ -400,7 +398,7 @@ export function hotspringPrefabs(
     workable.SetWorkable(false);
     workable.savestate = CONFIG.work.saved;
 
-    addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world)).SetLoot(CONFIG.loot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
     addComponent(inst, 'watersource', WaterSource<HotspringInstance>);
 
     StartFx(inst, undefined);

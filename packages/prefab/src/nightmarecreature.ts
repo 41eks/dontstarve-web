@@ -15,7 +15,7 @@ import { HomeSeeker } from '../../componets/src/homeseeker';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -95,8 +95,6 @@ export const NIGHTMARECREATURE_ART = {
 
 /** TheWorld and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
 }
@@ -380,7 +378,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   addComponent(inst, 'shadowsubmissive', ShadowSubmissive);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));

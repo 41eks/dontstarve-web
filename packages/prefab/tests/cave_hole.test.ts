@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { FACING, facingFromHeading } from '../../animation/src/facing';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -9,7 +10,6 @@ import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { CAVE_HOLE_ID, caveHolePrefabs, CaveHoleInstance } from '../src/cave_hole';
 import { bindPhysics } from '../../componets/src/physicsBinding';
 import { PhysicsState } from '../../componets/src/physicsState';
-import type { SpawnGroundItem } from '../src/groundPrefab';
 import { ItemEntity } from '../../inventory/src/entity';
 import { staticObstacleTest } from '../src/locomotor';
 import { IsGroundTargetBlocked } from '../src/mapEntities';
@@ -35,7 +35,7 @@ const record = {
   components: { allowspawn: false },
 };
 
-function setup(physics?: CANNON.World, spawnGroundItem?: SpawnGroundItem) {
+function setup(physics?: CANNON.World) {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
     cameraFacing = createSignal(facingFromHeading(90));
@@ -45,7 +45,7 @@ function setup(physics?: CANNON.World, spawnGroundItem?: SpawnGroundItem) {
     tickingarea,
     physics,
   });
-  prefabs.register(caveHolePrefabs({ cameraFacing, spawnGroundItem }));
+  prefabs.register(caveHolePrefabs({ cameraFacing }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.caveHoles);
@@ -298,12 +298,13 @@ it('spawns loot once and reconnects a saved cave hole to that same item', () => 
     items.push(item);
     return item;
   };
-  const first = setup(undefined, ({ itemId }, position) => {
+  mockItemSpawner((itemId, position) => {
     const item = createItem(itemId);
     item.setPosition(position.x, position.y, position.z);
     return item;
   });
-  const second = setup(undefined, ({ itemId }) => createItem(itemId));
+  const first = setup();
+  const second = setup();
   try {
     const hole = first.prefabs.spawnAs(CaveHoleInstance, CAVE_HOLE_ID, new THREE.Vector3(3, 0, 6));
     scheduler.advance(0);

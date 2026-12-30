@@ -5,7 +5,7 @@ import { FindWalkableOffset, PI2 } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Repairable } from '../../componets/src/repairable';
 import { Workable } from '../../componets/src/workable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -40,11 +40,6 @@ const COVERED_WORK = CONFIG.coveredWork;
 /** inst.prefab without its "body" suffix: the prefix of the piece that repairs it. */
 const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
 
-export interface SculptureWorld {
-  /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
-  readonly spawnLoot: LootSpawn;
-}
-
 export class SculptureInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
     inspectable: Inspectable;
@@ -61,7 +56,6 @@ export class SculptureInstance extends PrefabInstance {
   ismoon?: () => boolean;
   /** TheWorld.state.isnewmoon. */
   isnewmoon?: () => boolean;
-  declare world: SculptureWorld;
 }
 
 SetSharedLootTable(
@@ -269,12 +263,11 @@ function watchMoon(inst: SculptureInstance): void {
  * client-only pointofinterest marker and the scrapbook fields are not ported; onloadpostpass belongs to the
  * two-piece sculpture_knight only.
  */
-function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance {
+function fn(sprites: SpriteResources): SculptureInstance {
   const inst = new SculptureInstance(
     SCULPTURE_KNIGHTBODY_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.world = world;
   inst.AddSoundEmitter();
   // statue, sculpture, chess_moonevent, antlion_sinkhole_blocker, then MakeObstaclePhysics' blocker.
   for (const tag of CONFIG.tags) {
@@ -291,7 +284,7 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
   inst.sprite.setDepthOffset(CONFIG.finalOffset > 0);
   inst.minimap.SetIcon(CONFIG.minimapIcon);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('sculptures_loot');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('sculptures_loot');
   addComponent(inst, 'inspectable', Inspectable).getstatus = viewed =>
     viewed instanceof SculptureInstance ? getstatus(viewed) : undefined;
 
@@ -316,12 +309,12 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
 }
 
 /** The Prefab sculptures.lua's makesculpture("knight", ...) returns for sculpture_knightbody. */
-export function sculpturePrefabs(
-  world: SculptureWorld,
-): Readonly<Record<typeof SCULPTURE_KNIGHTBODY_ID, PrefabEntityDefinition<SculptureInstance>>> {
+export function sculpturePrefabs(): Readonly<
+  Record<typeof SCULPTURE_KNIGHTBODY_ID, PrefabEntityDefinition<SculptureInstance>>
+> {
   return {
     [SCULPTURE_KNIGHTBODY_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       assets: { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank },
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physicsRadius },
       minimapIcon: CONFIG.minimapIcon,

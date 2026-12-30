@@ -16,7 +16,6 @@ import {
   onsaveBurnt,
   PreventCharacterCollisionsWithPlacedObjects,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -152,7 +151,7 @@ function fn(world: PrefabWorldContext): WardrobeInstance {
   wardrobe.onclosefn = onclose;
 
   // Lua 120
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 121-125
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');

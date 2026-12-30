@@ -7,7 +7,7 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Timer } from '../../componets/src/timer';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -56,8 +56,6 @@ export interface LightningGoatWorld {
   /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
   constrainPosition(position: THREE.Vector3): void;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
   /** math.random. */
   random?: () => number;
 }
@@ -246,7 +244,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE).SetResistance(4);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('lightninggoat');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('lightninggoat');
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 

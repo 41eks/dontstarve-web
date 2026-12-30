@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { expect, it, vi } from 'vitest';
 import { Cookable, type CookProduct } from '../src/cookable';
 
@@ -19,8 +20,9 @@ it('cooks through oncooked, then the product function, keeping half the lost fre
     calls.push(`spawn ${prefab}`);
     return { components: { perishable: { SetPercent } } };
   });
+  mockItemSpawner(spawn);
   const inst = host([], 0.5);
-  const cookable = new Cookable(inst, spawn);
+  const cookable = new Cookable(inst);
   expect(inst.tags.has('cookable')).toBe(true);
   expect(cookable.Cook('fire', 'chef')).toBeUndefined();
   expect(spawn).not.toHaveBeenCalled();
@@ -31,7 +33,7 @@ it('cooks through oncooked, then the product function, keeping half the lost fre
   expect(calls).toEqual(['oncooked fire crazy', 'spawn cookedmonstermeat']);
   expect(SetPercent).toHaveBeenCalledWith(0.75);
 
-  const creature = new Cookable(host(['smallcreature'], 0.5), spawn);
+  const creature = new Cookable(host(['smallcreature'], 0.5));
   creature.product = 'cookedsmallmeat';
   SetPercent.mockClear();
   expect(creature.Cook('fire', undefined)).toBeDefined();

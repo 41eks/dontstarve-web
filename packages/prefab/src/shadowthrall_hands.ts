@@ -10,7 +10,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -40,11 +40,6 @@ import { AllPlayers } from './AllPlayers';
  * 127-132, 281; lootdropper.lua 437-455 is not ported).
  */
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHandsWorld = {
-  spawnLoot: LootSpawn;
-};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -251,11 +246,7 @@ export const CreateFabricFx = luaFunction(
 );
 
 /** Lua 191-296: fn on the master sim, in its order. */
-function fn(
-  world: ShadowThrallHandsWorld,
-  position: ReadonlyVector3,
-  sprites: SpriteResources,
-): ShadowThrallHandsInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): ShadowThrallHandsInstance {
   const inst = new ShadowThrallHandsInstance(
     SHADOWTHRALL_HANDS_ID,
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
@@ -337,7 +328,7 @@ function fn(
   addComponent(inst, 'planardamage', PlanarDamage).SetBaseDamage(CONFIG.planarDamage);
 
   // Lua 279-284. Not ported (Lua 281): GetWintersFeastOrnaments.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(SHADOWTHRALL_HANDS_ID);
   lootdropper.y_speed = CONFIG.lootdropper.ySpeed;
   lootdropper.y_speed_variance = CONFIG.lootdropper.ySpeedVariance;
@@ -375,12 +366,13 @@ function fn(
 }
 
 /** Prefab("shadowthrall_hands", fn, assets, prefabs), Lua 298. */
-export function shadowThrallHandsPrefabs(
-  world: ShadowThrallHandsWorld,
-): Record<typeof SHADOWTHRALL_HANDS_ID, PrefabEntityDefinition<ShadowThrallHandsInstance>> {
+export function shadowThrallHandsPrefabs(): Record<
+  typeof SHADOWTHRALL_HANDS_ID,
+  PrefabEntityDefinition<ShadowThrallHandsInstance>
+> {
   return {
     [SHADOWTHRALL_HANDS_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: SHADOWTHRALL_HANDS_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

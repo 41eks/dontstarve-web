@@ -5,7 +5,6 @@ import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -51,7 +50,7 @@ export class PigHouseInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

@@ -34,7 +34,7 @@ function setup() {
   );
   const scene = new THREE.Scene(),
     awake = createSignal(true);
-  const world = { tickingarea: () => createMemo(() => awake.get()), spawnLoot: () => undefined };
+  const world = { tickingarea: () => createMemo(() => awake.get()) };
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = prefabManager(displays, '/dst/data/anim', world, stalagmitePrefabs);
   const registry = new EntityRegistry([], prefabs as never, () => new THREE.Vector3(12, 0, -6)),
@@ -82,11 +82,7 @@ it('constructs saved ordinary and tall rocks with their source poses, colour, ta
   const s = setup();
   vi.spyOn(Math, 'random').mockReturnValue(0.75);
   try {
-    const logical = new StalagmiteInstance(
-      'stalagmite_tall_low',
-      s.world,
-      new THREE.Vector3(...record.transform.position),
-    );
+    const logical = new StalagmiteInstance('stalagmite_tall_low', new THREE.Vector3());
     expect(fetch).not.toHaveBeenCalled(); // Source construction declares art without loading it.
     expect(logical.sprite.sprite.value.clip).toMatchObject({ name: 'low_2', loop: false });
     expect(logical.sprite.sprite.value.queue).toEqual([]);

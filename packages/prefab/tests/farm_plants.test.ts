@@ -66,7 +66,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   prefabs.register(
     farmPlantPrefabs({
       farming_manager,
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       weighted_seed_table,
     }),

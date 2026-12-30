@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -21,7 +22,6 @@ import { PREFAB_DEFINITIONS } from '../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
-import { catalogLootSpawner, createGroundItems } from '../../src/scenePrefabs/services';
 import snapshot from '../../tools/profile/snapshots/klaus_sack.json' with { type: 'json' };
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
@@ -82,26 +82,16 @@ async function setup() {
   const state = { cycles };
   const loot = new KlausSackLoot();
   const spawned: string[] = [];
-  const spawnLoot = catalogLootSpawner(createGroundItems(inventory));
+  mockSpawnPrefab((prefab, at, skinId) => {
+    spawned.push(prefab);
+    const id = STAND_INS[prefab] ?? prefab;
+    return world.prefabs.has(id) ? world.prefabs.spawn(id, at, undefined, skinId) : undefined;
+  });
   world.prefabs.register(
     klausSackRegistration.create({
       cycles: () => state.cycles,
       winterlength: () => winterlength,
       klaussackloot: loot,
-      spawnItem(prefab) {
-        spawned.push(prefab);
-        const itemId = STAND_INS[prefab] ?? prefab;
-        if (!SAVE_CATALOG.items[itemId]) {
-          return undefined;
-        }
-        const item = inventory.entities.create({ itemId, count: 1 });
-        inventory.configureItem(item);
-        return item;
-      },
-      spawnLoot(prefab, at) {
-        spawned.push(prefab);
-        return spawnLoot(prefab, at);
-      },
     }),
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);

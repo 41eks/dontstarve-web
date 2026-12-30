@@ -141,7 +141,7 @@ function fn(): MastMalbatrossInstance {
   addComponent(inst, 'mast', Mast);
 
   // The loot comes from the uncraftable recipe through SetLootSetupFn, which is not ported.
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');

@@ -14,7 +14,7 @@ import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { Timer } from '../../componets/src/timer';
@@ -39,9 +39,7 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const LAVAE_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
-export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
-  spawnLoot: LootSpawn;
-};
+export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -219,7 +217,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   // Lua 138-144
   const health = addComponent(inst, 'health', Health, undefined);
   const combat = addComponent(inst, 'combat', Combat);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   addComponent(inst, 'homeseeker', HomeSeeker<PrefabInstance>);

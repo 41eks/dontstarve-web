@@ -34,7 +34,6 @@ import {
   MakeSnowCoveredPristine,
   WORLD_SCALE,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -204,7 +203,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): ResurrectionSt
   inst.scrapbook_specialinfo = CONFIG.scrapbookSpecialinfo;
   // Lua 147-149
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 151-156
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction(CONFIG.workable.action);

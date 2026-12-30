@@ -28,9 +28,7 @@ it('spawns grass through the debug command using its source bank and build, then
 
   const scene = new THREE.Scene();
   const { season } = bindTestWorld();
-  const grasses = plantManager(grassPrefabs, scene, {
-    spawnGroundItem: () => undefined,
-  });
+  const grasses = plantManager(grassPrefabs, scene, {});
   const registry = new EntityRegistry([], undefined, () => new THREE.Vector3(4, 0, -6));
   registry.register(PREFAB_DEFINITIONS.grasses, {
     restore: (_, record) =>

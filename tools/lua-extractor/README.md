@@ -751,8 +751,8 @@ with the imports of both.
   other function a service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity that such a
   function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a Lua name
   `world`, or that the Lua stores in a field, takes no `world` and keeps the hole.
-- `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
-  `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
+- `LootDropper` takes the entity only: it spawns its loot with the global `SpawnPrefab`. A `unitsPerMeter`, `unitScale` or
+  `worldScale` is `WORLD_SCALE`.
 - `Equippable` starts with `'hand'`, as the Lua constructor does; `equipslot = 'body';` follows where the Lua sets it.
 - An item is a special case: the constructor of `ItemEntity` adds `perishable`, and `inst.AddFueled()` and
   `inst.AddTemperature()` add components that the item follows.

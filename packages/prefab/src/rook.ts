@@ -15,7 +15,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -52,7 +52,6 @@ export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
 export type RookWorld = Pick<PrefabWorldContext, 'physics'> &
   Pick<PrefabWorldContext, 'fire'> & {
-    spawnLoot: LootSpawn;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
     shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
   };
@@ -298,7 +297,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   // Lua 202-205
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 207-211
   const locomotor = addComponent(inst, 'locomotor', LocoMotor);

@@ -3,7 +3,6 @@ import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import type { ItemEntity } from '../../inventory/src/entity';
-import type { InventoryStack } from '../../inventory/src/types';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DragonflyBrain } from '../../brains/src/dragonflybrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -27,7 +26,7 @@ import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Moisture } from '../../componets/src/moisture';
 import type { Propagator } from '../../componets/src/propagator';
@@ -75,9 +74,7 @@ const { tuning: TUNING } = CONFIG;
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   /** Map:IsSurroundedByWater, with the radius in DST units. */
   isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
-  spawnLoot: LootSpawn;
   dropItem(item: ItemEntity, position: Vector3): void;
-  spawnItem(state: InventoryStack): ItemEntity;
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
 };
@@ -624,9 +621,9 @@ function fn(
   const health = addComponent(inst, 'health', Health, undefined);
   const healthtrigger = addComponent(inst, 'healthtrigger', HealthTrigger<DragonflyInstance>);
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
   addComponent(inst, 'knownlocations', KnownLocations);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     pathcaps: { ignorewalls: true, allowocean: true },
   });
@@ -656,7 +653,7 @@ function fn(
   const DoBreakOff: Lua.DoBreakOff = luaFunction('DoBreakOff', (dragonfly: DragonflyInstance): void => {
     const player = FindClosestPlayerToInst(dragonfly, Infinity);
     LaunchAt(
-      world.spawnLoot('dragon_scales', dragonfly.getPosition()) as LaunchedInst | undefined,
+      SpawnPrefab('dragon_scales', dragonfly.getPosition()) as LaunchedInst | undefined,
       dragonfly,
       player,
       1,

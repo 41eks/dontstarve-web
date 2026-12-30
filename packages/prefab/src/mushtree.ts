@@ -1,7 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import * as THREE from 'three';
 import {
   createEffect,
   createRenderEffect,
@@ -245,10 +244,7 @@ export class MushtreeInstance extends PrefabInstance {
       falloff: 0.5,
     });
     addComponent(this, 'workable', Workable);
-    addComponent(this, 'lootdropper', LootDropper, (prefab, point) => {
-      this.dropCatalogLoot([prefab], new THREE.Vector3(point.x, point.y, point.z));
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     this.components.lootdropper.SetLoot(data.loot);
     this.watchSeason();
     this.bindBurn();

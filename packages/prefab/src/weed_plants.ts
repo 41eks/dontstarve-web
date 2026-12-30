@@ -18,7 +18,6 @@ import { Pickable } from './components/pickable';
 import type { FarmWorld } from './farm_plow';
 import { WEED_FORGETMELOTS_CONFIG as CONFIG } from './generated/weed_forgetmelots.schema';
 import type * as Lua from './generated/weed_forgetmelots.schema';
-import { instLootSpawner } from './groundPrefab';
 import {
   GetTaskRemaining,
   POPULATING,
@@ -53,7 +52,7 @@ export const WEED_FORGETMELOTS_ART = {
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
   extends Pick<FarmWorld, 'map'>,
-    Required<Pick<PrefabWorldContext, 'fire' | 'spawnGroundItem' | 'farming_manager'>>,
+    Required<Pick<PrefabWorldContext, 'fire' | 'farming_manager'>>,
     Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
@@ -204,7 +203,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
 /** Lua 81-88 */
 const onburnt: Lua.onburnt = inst => {
   // Lua 82
-  instLootSpawner(inst)('ash', inst.getPosition());
+  SpawnPrefab('ash', inst.getPosition());
   // Lua 83-85
   if (inst.components.lootdropper !== undefined) {
     inst.components.lootdropper.DropLoot();
@@ -672,7 +671,6 @@ const MakeWeed =
       farming_manager: world.farming_manager,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      spawnGroundItem: world.spawnGroundItem,
       isOcean: world.isOcean,
     });
 
@@ -729,7 +727,7 @@ const MakeWeed =
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
 
     // Lua 568-569
-    addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst)).SetLootSetupFn(SetupLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(SetupLoot(inst));
 
     // Lua 571-574
     const workable = addComponent(inst, 'workable', Workable<WeedPlantInstance>);

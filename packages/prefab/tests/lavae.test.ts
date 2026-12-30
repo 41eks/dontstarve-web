@@ -1,5 +1,5 @@
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createSignal, scheduler } from '@dontstarve-web/signals';
@@ -50,6 +50,7 @@ async function setup() {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string) => undefined);
+  mockItemSpawner(spawnLoot);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -58,11 +59,8 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(
-    lavaePrefabs({
-      spawnLoot,
-    }),
-  );
+  mockSpawnPrefab((prefab, at) => (prefab === 'houndfire' ? spawnLoot(prefab) : prefabs.spawn(prefab, at)));
+  prefabs.register(lavaePrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaes);
   return {

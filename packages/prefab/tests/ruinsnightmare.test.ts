@@ -1,6 +1,6 @@
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { spawnedFx, mockSpawnPrefab, mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -57,6 +57,7 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
+  mockItemSpawner(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -66,7 +67,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      spawnLoot: () => undefined,
       riftspawner: { IsShadowPortalActive: () => rift.open },
       ...services,
     }),

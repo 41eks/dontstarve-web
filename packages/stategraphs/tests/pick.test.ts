@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
@@ -11,7 +12,6 @@ import { PlayerController } from '../src/playercontroller';
 import { Pickable } from '../../prefab/src/components/pickable';
 import { Locomotor } from '../../prefab/src/locomotor';
 import { WORLD_SCALE } from '../../prefab/src/tile';
-import type { SpawnGroundItem } from '../../prefab/src/groundPrefab';
 import type { ActionWorldContext } from '../src/actionContext';
 import type { PointerRaycaster } from '../src/pointerRaycaster';
 import { EventEmitter } from '../../signals/src/EventEmitter';
@@ -31,7 +31,6 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   const { instance, display } = createEmptyEntity('grass');
   const model = display.model;
   scene.add(model);
-  instance.BindWorld({ spawnGroundItem: () => undefined });
   instance.addTag('plant');
   instance.addTag('custom');
   const component = addComponent(instance, 'pickable', Pickable);
@@ -103,8 +102,8 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory',
   } as unknown as ActionWorldContext;
   // pickable:Pick spawns the product and the picker's own inventory takes it.
   const inventory = createInventoryStore([]);
-  const spawnGroundItem = vi.fn<SpawnGroundItem>(({ itemId, count }) => inventory.entities.create({ itemId, count }));
-  instance.BindWorld({ spawnGroundItem });
+  const spawnItem = vi.fn((itemId: string) => inventory.entities.create({ itemId, count: 1 }));
+  mockItemSpawner(spawnItem);
   const give = vi.spyOn(inventory, 'GiveItem');
   const doer = testPlayer({ model: withEntity(player, 'wilson'), inventory });
   let manual = false;
@@ -127,8 +126,8 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory',
     locomotor.update(16, 1 / 30);
     expect(stategraph.stateName).toBe('dolongaction');
     scheduler.advance(1);
-    expect(spawnGroundItem).toHaveBeenCalledOnce();
-    expect(give).toHaveBeenCalledWith(spawnGroundItem.mock.results[0].value, new THREE.Vector3(20, 0, 0));
+    expect(spawnItem).toHaveBeenCalledOnce();
+    expect(give).toHaveBeenCalledWith(spawnItem.mock.results[0].value, new THREE.Vector3(20, 0, 0));
     expect(inventory.count('log')).toBe(2);
     expect(component.OnSave()).toMatchObject({ picked: true });
 

@@ -20,7 +20,6 @@ vi.mock('../../prefab/src/sound', () => ({
   PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-const spawnGroundItem = () => undefined;
 const meshes = (model: THREE.Object3D) => {
   const found: THREE.Mesh[] = [];
   model.traverse(o => {
@@ -52,7 +51,6 @@ it('restores portal ground layers, its shadow child and statue work state withou
   });
   prefabs.register(
     archivePropsPrefabs({
-      spawnGroundItem,
       cameraFacing,
     }),
   );
@@ -122,7 +120,7 @@ it('restores portal ground layers, its shadow child and statue work state withou
 it('grows an unloaded marble shrub on waking and keeps shape, colour and the scheduled mined-removal deadline', async () => {
   const scene = new THREE.Scene(),
     awake = createSignal(false);
-  const manager = marbleShrubWorld(scene, { spawnGroundItem }, { tickingarea: () => createMemo(() => awake.get()) });
+  const manager = marbleShrubWorld(scene, { tickingarea: () => createMemo(() => awake.get()) });
   try {
     const instance = manager.spawn('marbleshrub', new THREE.Vector3(12, 0, 24), {
       id: 'growing-shrub',

@@ -266,9 +266,7 @@ function Recall_OnGemGiven(inst: PocketWatchInstance, giver: object | undefined)
   const { slot } = inst.components.inventoryitem;
   const at = inst.getPosition().clone();
   // Lua 261: on the ground it is spawned where Lua 270-272 puts it.
-  const portal_watch = slot
-    ? inst.worldServices?.spawnItem?.({ itemId: 'pocketwatch_portal', count: 1 })
-    : (SpawnPrefab('pocketwatch_portal', at) as ItemEntity | undefined);
+  const portal_watch = SpawnPrefab('pocketwatch_portal', at) as ItemEntity | undefined;
   if (portal_watch === undefined) {
     return;
   }

@@ -10,7 +10,6 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import type { Propagator } from '../../componets/src/propagator';
 import { WORMLIGHT_PLANT_CONFIG as CONFIG } from './generated/wormlight_plant.schema';
-import { groundLootSpawner } from './groundPrefab';
 import type { PrefabLocalLight } from './localLight';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -98,7 +97,7 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
   pickable.onpickedfn = () => onpickedfn(inst);
   pickable.makeemptyfn = () => makeemptyfn(inst);
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   addComponent(inst, 'inspectable', Inspectable);
 
@@ -111,7 +110,7 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
       fxLevel: CONFIG.burnable.fxLevel,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

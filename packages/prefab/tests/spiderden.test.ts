@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -21,7 +22,6 @@ import { createBufferedAction } from '../../stategraphs/src/actionfns';
 import { ItemEntity } from '../../inventory/src/entity';
 import { Shaver } from '../../componets/src/shaver';
 import { addComponent } from '../src/components';
-import type { SpawnGroundItem } from '../src/groundPrefab';
 import { actionDoer } from '../../../tests/fixtures/actionDoer';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
@@ -43,7 +43,7 @@ const importedRecord = (id: string, position: [number, number, number]): EntityS
 });
 const clip = (inst: PrefabInstance) => inst.sprite.sprite.value.clip;
 const queue = (inst: PrefabInstance) => inst.sprite.sprite.value.queue;
-function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGroundItem) {
+function setup(playerPosition = new THREE.Vector3()) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -58,7 +58,7 @@ function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGrou
   // TheWorld.GroundCreep over open land around the player, which wakes its chunks.
   const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true });
   setAllPlayers({ position: playerPosition });
-  const definitions = spiderdenPrefabs({ groundCreep, spawnGroundItem });
+  const definitions = spiderdenPrefabs({ groundCreep });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.spiderDens);
@@ -355,7 +355,8 @@ it('revalidates SHAVE, gives the prize and saves a downgraded den', async () => 
   };
   const razor = spawn('razor');
   addComponent(razor, 'shaver', Shaver);
-  const { spiderden, dispose } = setup(new THREE.Vector3(), definition => spawn(definition.itemId));
+  const { spiderden, dispose } = setup();
+  mockItemSpawner(spawn);
   try {
     const den = spiderden(importedRecord('shaved-den', [0, 0, 0]));
     scheduler.advance(0);

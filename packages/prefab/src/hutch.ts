@@ -584,7 +584,6 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
     'container',
     Container<InventoryStack, ItemEntity, ItemSlot>,
     () => new StorageSlot(),
-    world.spawnItem,
     world.restoreItem,
   );
   container.type = 'chest';

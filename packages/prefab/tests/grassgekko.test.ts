@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { GRASSGEKKOHERD_ID, HerdInstance, herdPrefabs } from '../src/herds';
@@ -53,14 +54,11 @@ function setup(position: Vector3) {
   const displays = new PrefabDisplayGroup(scene);
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  prefabs.register(
-    grassGekkoPrefabs({
-      spawnLoot,
-    }),
-  );
+  prefabs.register(grassGekkoPrefabs({}));
   prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
@@ -210,7 +208,7 @@ it('round-trips the real c_spawn and c_save path with the dropped tail, and refu
     // scare: frame 4 drops the tail as cutgrass loot and starts the regrow timer; leaving hides the tail.
     spawned.sg.goToState('scare');
     scheduler.advance(5 / 30);
-    expect(first.spawnLoot).toHaveBeenCalledWith('cutgrass', spawned.getPosition(), undefined);
+    expect(first.spawnLoot).toHaveBeenCalledWith('cutgrass', spawned.getPosition());
     expect(spawned.hasTail).toBe(false);
     spawned.sg.goToState('idle');
     expect(tailHidden(spawned)).toBe(true);

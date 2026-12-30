@@ -33,7 +33,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const fire = FireFxHost.create('/dst/data/anim');
   const definitions = catcoondenPrefabs({
     fire,
-    spawnGroundItem: () => undefined,
   });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

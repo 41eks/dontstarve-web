@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { LuaFn } from './luaFn';
 
 /** A point in scene units. */
@@ -48,8 +49,6 @@ export interface UnwrappableWorld<Item extends UnwrappableItem> {
    * undefined when none is found.
    */
   findWalkableOffset?(position: UnwrapPoint, angle: number, radius: number, attempts: number): UnwrapPoint | undefined;
-  /** SpawnPrefab(v) of a prefab name WrapItems is given, so its save record can be taken. */
-  spawnItem?(prefab: string): Item | undefined;
 }
 
 /** components/unwrappable.lua OnSave: the wrapped items' save records and the session that wrapped them. */
@@ -155,7 +154,7 @@ export class Unwrappable<
       this.itemdata = [];
       for (const v of items) {
         const is_string = typeof v === 'string';
-        const item = is_string ? this.world.spawnItem?.(v) : v;
+        const item = is_string ? (SpawnPrefab(v) as Item | undefined) : v;
         if (item === undefined) {
           throw new Error(`SpawnPrefab(${String(v)}) made nothing to wrap`);
         }

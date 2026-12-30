@@ -9,14 +9,12 @@ import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper
 import { WaterSource } from '../../componets/src/watersource';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -114,8 +112,6 @@ export interface GrottoGlassSaveState {
 export interface GrottoPoolWorld {
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
-  /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
 }
 
 /** A pool's child: spawned by setup_children, or a saved entity on_load_postpass finds in `newents`. */
@@ -275,13 +271,11 @@ export class GrottoGlassInstance extends PrefabInstance {
   readonly prefabNameOverride = 'moonglass_rock';
   /** `_anim`, or `"water_small".._type`. */
   readonly _anim: string;
-  readonly world: GrottoGlassWorld;
   private readonly stopMoonWatch: (() => void)[] = [];
 
-  constructor(world: GrottoGlassWorld, prefab: MineableId, position: ReadonlyVector3) {
+  constructor(prefab: MineableId, position: ReadonlyVector3) {
     const definition = MINEABLES[prefab];
     super(prefab, new SpriteState({ name: definition.animation, billboard: true }));
-    this.world = world;
     this._anim = definition.animation;
     this.setPosition(position.x, 0, position.z);
     if ('lightOverride' in definition) {
@@ -301,12 +295,7 @@ export class GrottoGlassInstance extends PrefabInstance {
         set_mined(this);
       }
     });
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, (itemId, point) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 },
-        new THREE.Vector3(point.x, point.y, point.z),
-      ),
-    );
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable('moonglass_prop');
 
     this.sprite.setFrameAt(Math.random());
@@ -358,8 +347,6 @@ export class GrottoGlassInstance extends PrefabInstance {
   }
 }
 
-type GrottoGlassWorld = Pick<GrottoPoolWorld, 'spawnGroundItem'>;
-
 function on_mined(inst: GrottoGlassInstance, worker: Worker | undefined, workleft: number): void {
   if (workleft > 0) {
     return;
@@ -405,7 +392,7 @@ export function grottoPoolPrefabs(
     minimapIcon: `${prefab}.png`,
   });
   const mineable = (prefab: MineableId): PrefabEntityDefinition<PrefabInstance> => ({
-    fn: position => new GrottoGlassInstance(world, prefab, position),
+    fn: position => new GrottoGlassInstance(prefab, position),
     assets: PROP_ASSETS,
     assetOptions: INSTANCED,
     onSpawned: inst => {

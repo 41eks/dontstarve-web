@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -27,7 +28,8 @@ async function createPlacement() {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const dropLoot = vi.fn(),
-    spawnGroundItem = vi.fn(() => undefined);
+    spawnGroundItem = vi.fn((_prefab: string) => undefined);
+  mockItemSpawner(spawnGroundItem);
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
@@ -138,9 +140,7 @@ it('accepts one marble or cutstone, hands it back on PICK and restores it from a
     expect(pickable!.Pick(doer)).toBe(true);
     expect(play).toHaveBeenCalledTimes(3);
     expect(play).toHaveBeenLastCalledWith(itemSound, model.position);
-    expect(spawnGroundItem.mock.calls).toEqual([
-      [expect.objectContaining({ itemId: 'marble', count: 1 }), model.position],
-    ]);
+    expect(spawnGroundItem.mock.calls).toEqual([['marble', model.position]]);
     expect(heldBlock(model)).toBeUndefined();
     expect(prefabInstance(model)!.listTags()).not.toContain('pickable');
     expect(pickable!.Pick(doer)).toBe(false);
@@ -157,7 +157,7 @@ it('accepts one marble or cutstone, hands it back on PICK and restores it from a
 });
 
 it('drops the held block with the recipe loot when hammered', async () => {
-  const { placement, dropLoot } = await createPlacement();
+  const { placement, spawnGroundItem } = await createPlacement();
   try {
     await placement.spawn(SCULPTING_TABLE_ID);
     const [{ model }] = workTargets('HAMMER');
@@ -167,9 +167,8 @@ it('drops the held block with the recipe loot when hammered', async () => {
     for (let hit = 0; hit < 4; hit++) {
       target.work();
     }
-    const items = dropLoot.mock.calls.flatMap(([items]) => items) as { itemId: string; count: number }[];
-    expect(items).toContainEqual({ itemId: 'marble', count: 1 });
-    expect(items.some(({ itemId }) => itemId === 'boards')).toBe(true);
+    const items = spawnGroundItem.mock.calls.map(([prefab]) => prefab);
+    expect(items).toEqual(expect.arrayContaining(['marble', 'boards']));
     expect(placement.exportRecords()).toEqual([]);
     expect(prefabInstance(model)!.isRemoved).toBe(true);
   } finally {

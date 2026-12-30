@@ -18,7 +18,6 @@ import {
   MakeSnowCoveredPristine,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -120,7 +119,7 @@ function fn(world: PrefabWorldContext): SaltBoxInstance {
   addComponent(inst, 'preserver', Preserver).SetPerishRateMultiplier(CONFIG.perishRate);
 
   // Lua 89
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 90-94
   const workable = addComponent(inst, 'workable', Workable<SaltBoxInstance>);
   workable.SetWorkAction(CONFIG.workable.action);

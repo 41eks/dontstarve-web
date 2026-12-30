@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockDropLoot } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -47,6 +47,7 @@ function setup() {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const collapse = vi.fn();
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const onInteraction = vi.fn();
   const player = new Group();
   player.position.copy(POS);
@@ -72,7 +73,6 @@ function setup() {
   prefabs.register(
     chesterPrefabs({
       inventory,
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
       getShadowContainer: shadow,
       mountFx: display => registry.mountPrefabDisplay(display),

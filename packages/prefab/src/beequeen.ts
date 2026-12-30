@@ -21,7 +21,7 @@ import type { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -70,7 +70,6 @@ const { tuning: TUNING } = CONFIG;
 export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   /** Map:IsOceanAtPoint. */
   isOceanAtPoint(position: ReadonlyVector3): boolean;
-  spawnLoot: LootSpawn;
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
 };
@@ -519,7 +518,7 @@ function fn(
 
   // Lua 402-406
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(BEEQUEEN_ID);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(BEEQUEEN_ID);
 
   // Lua 408-412
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

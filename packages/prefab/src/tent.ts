@@ -29,7 +29,6 @@ import {
   onsaveBurnt,
   SetLunarHailBuildupAmountLarge,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -270,7 +269,7 @@ function common_fn(
 
   // Lua 170-172
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 173-177
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction(CONFIG.workable.action);

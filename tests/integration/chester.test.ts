@@ -101,7 +101,6 @@ function setup() {
     chesterPrefabs({
       random: () => 0.5,
       inventory,
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
       getShadowContainer: shadow,
       mountFx: display => registry.mountPrefabDisplay(display),

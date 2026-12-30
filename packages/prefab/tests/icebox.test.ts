@@ -247,7 +247,6 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
@@ -258,7 +257,6 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
         restored.registerContainer(...args),
       unregisterContainer: (...args: Parameters<typeof restored.unregisterContainer>) =>
         restored.unregisterContainer(...args),
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
     } as unknown as WorldContext,
     { consume: () => false },

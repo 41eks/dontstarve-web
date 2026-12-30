@@ -48,7 +48,6 @@ function setup(position: Vector3, ocean = false) {
   const oarDefinition = itemPrefabs(
     {
       newItem,
-      spawnItem: state => inventory.entities.create(state),
       restoreItem: record => inventory.entities.restore(record),
       isInventoryItem: prefab => inventory.hasItemSpec(prefab),
       configureItem: entity => {
@@ -61,7 +60,6 @@ function setup(position: Vector3, ocean = false) {
       firefliesWorld: {},
       fire,
       map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true, isVisualGroundAtPoint: () => !ocean },
-      spawnGroundItem: () => undefined,
     },
     [],
   )[OAR_ID];

@@ -1,7 +1,7 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { Repairable } from '../../componets/src/repairable';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
@@ -30,10 +30,6 @@ export interface FossilStalkerSaveState {
   wrong?: boolean;
 }
 
-interface FossilStalkerWorld {
-  spawnLoot: LootSpawn;
-}
-
 export class FossilStalkerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
     inspectable: Inspectable;
@@ -44,7 +40,6 @@ export class FossilStalkerInstance extends PrefabInstance {
   };
   declare moundsize: number;
   declare form: number;
-  declare world: FossilStalkerWorld;
 }
 
 const UpdateFossileMound: UpdateMound = (inst, size, checkforwrong) => {
@@ -102,15 +97,15 @@ const onload: OnLoad = (inst, data) => {
   UpdateFossileMound(inst, size, false);
 };
 
-export function fossilStalkerPrefabs(
-  world: FossilStalkerWorld,
-): Record<typeof FOSSIL_STALKER_ID, PrefabEntityDefinition<FossilStalkerInstance>> {
+export function fossilStalkerPrefabs(): Record<
+  typeof FOSSIL_STALKER_ID,
+  PrefabEntityDefinition<FossilStalkerInstance>
+> {
   const fn: LuaFactory = () => {
     const inst = new FossilStalkerInstance(
       CONFIG.prefab,
       new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: !CONFIG.loop, billboard: true }),
     );
-    inst.world = world;
     inst.AddSoundEmitter();
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
     inst.physicsRadiusOverride = CONFIG.physicsRadius;
@@ -120,7 +115,7 @@ export function fossilStalkerPrefabs(
 
     addComponent(inst, 'inspectable', Inspectable).getstatus = viewed =>
       viewed instanceof FossilStalkerInstance ? getstatus(viewed) : undefined;
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(lootsetfn);
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(lootsetfn);
     const workable = addComponent(inst, 'workable', Workable<FossilStalkerInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetMaxWork(CONFIG.size.max);

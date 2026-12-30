@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { fixedCamera } from '../src/followcamera';
 import { prefabDisplay } from '@dontstarve-web/display';
@@ -48,6 +49,7 @@ afterEach(() => {
 
 async function setup(id: (typeof RESEARCH_LAB_IDS)[number], skinId?: string) {
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const scene = new THREE.Scene(),
     fx = createTestWorldFx(scene);
   // The lab has woken and loaded the art of the collapse its hammering spawns.

@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
@@ -51,6 +52,7 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const spawnLoot = vi.fn((_prefab: string, _at: ReadonlyVector3) => undefined);
+  mockItemSpawner(spawnLoot);
   const ground = { passable: true };
   worldMap({ IsPassableAtPoint: () => ground.passable });
   const { instance: player } = createEmptyEntity('wilson');
@@ -61,11 +63,7 @@ async function setup() {
     tickingarea: area.query,
     physics,
   });
-  prefabs.register(
-    shadowLeechPrefabs({
-      spawnLoot,
-    }),
-  );
+  prefabs.register(shadowLeechPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.shadowLeeches);
   return {

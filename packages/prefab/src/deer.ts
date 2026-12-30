@@ -15,7 +15,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SaltLicker } from '../../componets/src/saltlicker';
@@ -66,7 +66,6 @@ declare module '../../componets/src/entityEvents' {
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
 export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   groundCreep?: PrefabWorldContext['groundCreep'];
-  spawnLoot: LootSpawn;
   /** TheWorld.components.deerherding, which only a forest has. */
   deerherding?: DeerHerding;
 };
@@ -443,7 +442,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   sleeper.SetResistance(CONFIG.sleepResistance);
 
   // Lua 535-536
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(DEER_ID);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(DEER_ID);
 
   // Lua 538-539
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);

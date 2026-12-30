@@ -23,8 +23,6 @@ import {
   type UnregisterPathFinding as UnregisterPathFindingFn,
   type UpdateLevel as UpdateLevelFn,
 } from './generated/support_pillar.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -58,10 +56,6 @@ export interface SupportPillarSaveState {
   reinforced?: number;
 }
 
-export interface SupportPillarWorld {
-  spawnGroundItem: SpawnGroundItem;
-}
-
 /** support_pillar.lua MakePillar's fn: the fields it sets on inst. */
 export class SupportPillarInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -72,7 +66,6 @@ export class SupportPillarInstance extends PrefabInstance {
     workable: Workable;
   };
   declare SoundEmitter: SoundEmitter;
-  declare world: SupportPillarWorld;
   /** inst._level (net_tinybyte): 0 full of material .. 4 empty. */
   _level = 4;
   /** inst.suffix: the idle / hit / quake / repair clips' level suffix. */
@@ -254,9 +247,7 @@ const onhammered: OnHammered = inst => {
   lootdropper.y_speed = undefined;
   lootdropper.SetFlingTarget(undefined, undefined);
   lootdropper.DropLoot(inst.position);
-  constructionsite.DropAllMaterials((itemId, count) =>
-    inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count }, inst.position, { fling: true }),
-  );
+  constructionsite.DropAllMaterials(inst.position);
   SpawnPrefab('collapse_big', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
@@ -352,12 +343,11 @@ function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
  * support_pillar.lua MakePillar("support_pillar", ...) fn. Not ported, for want of what calls it: the quake watching
  * (the quaker's startquake), OnConstructed (the CONSTRUCT action), MakeReinforced (the scaffold) and onsink (the antlion sinkhole).
  */
-function fn(world: SupportPillarWorld): SupportPillarInstance {
+function fn(): SupportPillarInstance {
   const inst = new SupportPillarInstance(
     SUPPORT_PILLAR_ID,
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.world = world;
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   inst.SetEightFaced();
@@ -373,7 +363,7 @@ function fn(world: SupportPillarWorld): SupportPillarInstance {
   addComponent(inst, 'deployhelper', DeployHelper<SupportPillarInstance>).onenablehelper = OnEnableHelper;
   addComponent(inst, 'constructionsite', ConstructionSite).SetConstructionPrefab(CONFIG.constructionPrefab);
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFn);
   lootdropper.y_speed = CONFIG.lootSpeedY;
 
@@ -408,15 +398,13 @@ function MakeDebris(position: ReadonlyVector3): PrefabInstance {
 const ASSETS = { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank };
 
 /** The support_pillar Prefab support_pillar.lua returns; the dreadstone pillar, the scaffolds and placers are not ported. */
-export function supportPillarPrefabs(
-  world: SupportPillarWorld,
-): Readonly<
+export function supportPillarPrefabs(): Readonly<
   Record<typeof SUPPORT_PILLAR_ID, PrefabEntityDefinition<SupportPillarInstance>> &
     Record<typeof SUPPORT_PILLAR_DEBRIS_ID | typeof SUPPORT_PILLAR_HELPER_ID, PrefabEntityDefinition<PrefabInstance>>
 > {
   return {
     [SUPPORT_PILLAR_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: ASSETS,
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physics.radius, height: CONFIG.physics.height },
       minimapIcon: CONFIG.minimapIcon,

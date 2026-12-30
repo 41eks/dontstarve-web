@@ -31,7 +31,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
-import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -51,6 +51,7 @@ async function setup(deerherding?: DeerHerding) {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _at: Vector3) => undefined);
+  mockItemSpawner(spawnLoot);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -61,7 +62,6 @@ async function setup(deerherding?: DeerHerding) {
   });
   const deerWorld: DeerWorld = {
     physics,
-    spawnLoot: spawnLoot as never,
     deerherding,
   };
   prefabs.register(deerPrefabs(deerWorld));

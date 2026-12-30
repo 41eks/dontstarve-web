@@ -1,3 +1,4 @@
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { clockstate, createEffect, createMemo, moonphasestate, watchSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
@@ -302,7 +303,7 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
     return;
   }
   // Lua 690-694
-  const lucy = inst.worldServices?.spawnItem?.({ itemId: 'lucy', count: 1 });
+  const lucy = SpawnPrefab('lucy') as ItemEntity;
   if (!lucy) {
     return;
   }

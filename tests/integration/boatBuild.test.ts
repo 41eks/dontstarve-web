@@ -53,7 +53,7 @@ function deck() {
   }));
   const turf = new TurfMap(240, tiles);
   const platforms = new WalkablePlatformManager(turf);
-  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }));
+  prefabs.register(boatPrefabs({ walkableplatformmanager: platforms }));
   const center = 90;
   return {
     buildings,

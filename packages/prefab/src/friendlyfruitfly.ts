@@ -142,7 +142,7 @@ function friendlyfn(
   sleeper.SetWakeTest((_, cycle) => FriendlyShouldWakeUp(inst, cycle));
 
   // Lua 448
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 450-451
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;

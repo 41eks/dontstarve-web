@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { addComponent } from './components';
@@ -41,7 +42,6 @@ import type { LightFlierFlowerInstance } from './lightflier_flower';
 import { WORLD_SCALE, MakeGhostPhysics, MakeSmallFreezableCharacter } from './standardcomponents';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
@@ -93,7 +93,6 @@ export interface LightFlierServices {
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
-  spawnItem(state: InventoryStack): ItemEntity;
   dropLoot(prefab: string, count: number, position: Vector3): void;
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
   getHomes(): Iterable<LightFlierFlowerInstance>;
@@ -120,7 +119,7 @@ export class LightFlierHabitat {
     if (this.disposed) {
       throw new Error('Lightflier habitat unavailable');
     }
-    const fly = this.services.spawnItem({ itemId: LIGHTFLIER_ID, count: 1 });
+    const fly = SpawnPrefab(LIGHTFLIER_ID) as ItemEntity;
     if (!(fly instanceof LightFlier)) {
       throw new Error('SpawnPrefab("lightflier") made no lightflier');
     }
@@ -719,7 +718,7 @@ export function configureLightFlierEntity(entity: ItemEntity): void {
   eater.SetDiet(['VEGGIE']);
   // Lua 497-498
   if (!entity.components.lootdropper) {
-    addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity)).SetChanceLootTable('lightflier');
+    addComponent(entity, 'lootdropper', LootDropper).SetChanceLootTable('lightflier');
   }
   // Lua 526: OnPutInInventory and OnDropped are the world form's 'onputininventory' / 'ondropped' listeners, which
   // inventoryitem.lua pushes right after these callbacks.

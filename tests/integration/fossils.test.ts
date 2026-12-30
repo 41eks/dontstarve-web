@@ -51,14 +51,7 @@ async function setup() {
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const collapse = vi.fn();
   mockWorldFx({ collapse });
-  registerFossilStalkers(
-    { prefabs: world.prefabs, registry },
-    {
-      groundItems: {
-        spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),
-      },
-    },
-  );
+  registerFossilStalkers({ prefabs: world.prefabs, registry });
   return {
     area,
     collapse,

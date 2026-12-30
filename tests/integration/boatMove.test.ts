@@ -66,7 +66,7 @@ async function voyage() {
   prefabs.track(player);
   const platforms = new WalkablePlatformManager(turf);
   prefabs.register({
-    ...boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }),
+    ...boatPrefabs({ walkableplatformmanager: platforms }),
     ...seastackPrefabs(),
     ...mastMalbatrossPrefabs(),
   });

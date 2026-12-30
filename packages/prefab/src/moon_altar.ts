@@ -4,7 +4,7 @@ import { createSignal, GetTime } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { MoonAltarLinkTarget, type MoonAltarLinkWorld } from '../../componets/src/moonaltarlinktarget';
 import { Prototyper } from '../../componets/src/prototyper';
@@ -58,7 +58,6 @@ export interface MoonAltarWorld {
       SetModifier(source: PrefabInstance, chance: number, name: string): void;
     };
   };
-  spawnLoot: LootSpawn;
 }
 
 export class MoonAltarInstance extends PrefabInstance {
@@ -472,7 +471,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   inst._force_on = CONFIG.initialForceOn;
   inst.set_stage_fn = set_stage;
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable<MoonAltarInstance>);
   workable.SetWorkAction(CONFIG.workable.action);

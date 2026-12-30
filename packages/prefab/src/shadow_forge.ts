@@ -65,7 +65,7 @@ function fn(): ShadowForgeInstance {
   prototyper.trees = CreateTechTree(SHADOW_FORGE_TREES);
 
   // Lootdropper to drop recipe components on hammer
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');

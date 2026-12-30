@@ -50,7 +50,7 @@ export class ArchiveCentipedeHuskInstance extends PrefabInstance {
     const hauntable = addComponent(this, 'hauntable', Hauntable);
     // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so a haunt does nothing.
     hauntable.SetOnHauntFn(() => false);
-    addComponent(this, 'lootdropper', LootDropper, () => undefined);
+    addComponent(this, 'lootdropper', LootDropper);
     addComponent(this, 'inspectable', Inspectable);
     this.addCombat();
 

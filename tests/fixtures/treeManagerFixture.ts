@@ -1,3 +1,4 @@
+import { mockDropLoot } from './mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -23,6 +24,7 @@ export function treeWorld<Extra extends object>(
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
   const world = { ...services(prefabs), ...extra };
+  mockDropLoot(world.dropLoot);
   prefabs.register(define(world));
   prefabs.register(worldFxPrefabs());
   let disposed = false;

@@ -169,7 +169,6 @@ function structureFixture(onInteraction?: (change: PlaceableBuildingInteractionC
     scene = new THREE.Scene(),
     dropLoot = vi.fn();
   const world: WorldContext = {
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
     scene,
     player: new THREE.Group(),

@@ -15,7 +15,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -47,10 +47,7 @@ import type { PrefabWorldContext } from './worldContext';
 export const KNIGHT_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
-export type KnightWorld = Pick<PrefabWorldContext, 'physics'> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    spawnLoot: LootSpawn;
-  };
+export type KnightWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -197,7 +194,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
 
   // Lua 143, 145. Not ported (Lua 144): drownable.
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 147-150
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

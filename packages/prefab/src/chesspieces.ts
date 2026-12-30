@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import { groundLootSpawner } from './groundPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Equippable } from '../../componets/src/equippable';
@@ -11,7 +10,6 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { Submersible } from '../../componets/src/submersible';
 import { SymbolSwapData } from '../../componets/src/symbolswapdata';
 import { Workable } from '../../componets/src/workable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHeavyObstaclePhysics } from './standardcomponents';
@@ -33,10 +31,6 @@ export interface ChesspieceSaveState {
 export interface SubmersibleSaveState {
   force_no_repositioning: boolean;
 }
-export interface ChesspieceWorld {
-  /** lootdropper:SpawnLootPrefab when the piece is hammered; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
 
 /**
  * chesspieces.lua makepiece(malbatross, marble). PIECES.malbatross has moonevent = false, so it never gets the
@@ -50,7 +44,7 @@ export class ChesspieceInstance extends PrefabInstance {
     submersible: Submersible;
   };
 
-  constructor(world: ChesspieceWorld) {
+  constructor() {
     // fn: SetBank("chesspiece"), SetBuild("swap_chesspiece_malbatross_marble"), PlayAnimation("idle") without looping.
     super(CHESSPIECE_MALBATROSS_MARBLE_ID, new SpriteState({ name: 'idle', billboard: true }));
     this.sprite.playOnce('idle');
@@ -64,7 +58,7 @@ export class ChesspieceInstance extends PrefabInstance {
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(() => this.onworkfinished());
     // SetMaterial: MATERIALS[marble].prefab.
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, groundLootSpawner(world));
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetLoot(['marble']);
     const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetHauntValue(TUNING_HAUNT_TINY);
@@ -94,12 +88,12 @@ export class ChesspieceInstance extends PrefabInstance {
 }
 
 /** The chesspiece_malbatross_marble Prefab chesspieces.lua returns; the other pieces and materials are not ported. */
-export function chesspiecePrefabs(
-  world: ChesspieceWorld,
-): Readonly<Record<typeof CHESSPIECE_MALBATROSS_MARBLE_ID, PrefabEntityDefinition<ChesspieceInstance>>> {
+export function chesspiecePrefabs(): Readonly<
+  Record<typeof CHESSPIECE_MALBATROSS_MARBLE_ID, PrefabEntityDefinition<ChesspieceInstance>>
+> {
   return {
     [CHESSPIECE_MALBATROSS_MARBLE_ID]: {
-      fn: () => new ChesspieceInstance(world),
+      fn: () => new ChesspieceInstance(),
       assets: {
         animationArchive: 'chesspiece.zip',
         buildArchives: ['swap_chesspiece_malbatross_marble.zip'],

@@ -33,7 +33,6 @@ import { TILE_SIZE } from './tile';
 import { animationLengths } from './animationTimings';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -97,7 +96,7 @@ export function configureButterflyEntity(entity: ItemEntity): void {
   }
   if (entity.prefab === BUTTERFLY_ID && !entity.components.lootdropper) {
     // Lua 158-161
-    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
     lootdropper.AddRandomLoot('butter', 0.1);
     lootdropper.AddRandomLoot('butterflywings', 5);
     lootdropper.numrandomloot = 1;

@@ -1,3 +1,4 @@
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
@@ -7,8 +8,6 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { ObjectSpawner } from '../../componets/src/objectspawner';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PlayerProx } from '../../componets/src/playerprox';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { setMouseTargetEnabled } from './mouseTargets';
 import { TILE_SIZE } from './tile';
@@ -28,7 +27,6 @@ const ASSETS = { animationArchive: 'cave_hole.zip', buildArchives: ['cave_hole.z
 export interface CaveHoleWorld {
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
-  spawnGroundItem?: SpawnGroundItem;
 }
 
 /** build_hole_collision_mesh's walls around the origin, each segment two triangles; both loops run to `segments` inclusive. */
@@ -93,11 +91,7 @@ export class CaveHoleInstance extends PrefabInstance {
       this,
       'objectspawner',
       ObjectSpawner<CaveHoleInstance, PrefabInstance>,
-      (prefab, skinId) =>
-        world.spawnGroundItem?.(
-          { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1, skinId },
-          this.getPosition(),
-        ),
+      (prefab, skinId) => SpawnPrefab(prefab, this.getPosition(), skinId) as ItemEntity,
     );
     objectspawner.onnewobjectfn = SetObjectInHole;
     const playerprox = addComponent(this, 'playerprox', PlayerProx);
@@ -193,15 +187,13 @@ export function caveHolePrefabs(
       // Nothing here has a scene action, and a hit on the hole would hide the ground point that BLINK needs (GetRightClickActions).
       onSpawned: inst => {
         setMouseTargetEnabled(inst.transform.model, false);
-        if (world.spawnGroundItem) {
-          inst.DoTaskInTime(0, tryspawn);
-          inst.onRemove(
-            TheWorld.ListenForEvent('resetruins', () => {
-              inst.allowspawn = true;
-              inst.DoTaskInTime(Math.random() * 0.75, tryspawn);
-            }),
-          );
-        }
+        inst.DoTaskInTime(0, tryspawn);
+        inst.onRemove(
+          TheWorld.ListenForEvent('resetruins', () => {
+            inst.allowspawn = true;
+            inst.DoTaskInTime(Math.random() * 0.75, tryspawn);
+          }),
+        );
       },
     },
     [CAVE_HOLE_SURFACE_ID]: { fn: () => createSurfaceAnim(world), assets: ASSETS, targetable: false },

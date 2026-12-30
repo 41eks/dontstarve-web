@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent, removeComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
@@ -153,7 +152,7 @@ export class BirdcageInstance extends PrefabInstance {
     MakeSnowCoveredPristine(this);
 
     addComponent(this, 'inspectable', Inspectable).getstatus = () => GetStatus(this);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     AddOccupiable(this);
 
     const workable = addComponent(this, 'workable', Workable<BirdcageInstance>);
@@ -171,13 +170,8 @@ export class BirdcageInstance extends PrefabInstance {
 
     addComponent(this, 'sanityaura', SanityAura).aurafn = (_inst, observer) => GetBirdSanityAura(this, observer);
 
-    const inventory = addComponent(
-      this,
-      'inventory',
-      Inventory,
-      CONFIG.inventorySlots,
-      (item, position) => world.dropItem?.(item, position),
-      world.spawnItem,
+    const inventory = addComponent(this, 'inventory', Inventory, CONFIG.inventorySlots, (item, position) =>
+      world.dropItem?.(item, position),
     );
 
     const shelf = addComponent(this, 'shelf', Shelf<ItemEntity, BirdcageInstance>, inventory);
@@ -442,7 +436,7 @@ const OnBirdStarve: OnBirdStarveFn = (inst, bird) => {
   // Needed here because OnEmptied is called before this callback, which clears the build override.
   SetBirdType(inst, inst.bird_type);
   // Put loot on "shelf".
-  const loot = inst.worldServices?.spawnItem?.({ itemId: BIRDCAGE_STARVE_LOOT, count: 1 });
+  const loot = SpawnPrefab(BIRDCAGE_STARVE_LOOT) as ItemEntity;
   if (loot) {
     inst.components.inventory.GiveItem(loot);
     inst.components.shelf.PutItemOnShelf(loot);

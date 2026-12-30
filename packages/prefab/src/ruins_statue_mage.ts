@@ -193,7 +193,7 @@ function fn(prefab: RuinsStatueId, position: ReadonlyVector3): RuinsStatueInstan
   workable.SetWorkAction('MINE');
   workable.SetWorkLeft(MARBLEPILLAR_MINE);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => ShowWorkState(inst, workleft));
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);

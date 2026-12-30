@@ -52,7 +52,6 @@ function setup() {
   prefabs.register(
     bulbPlantPrefabs({
       getLightLevel,
-      spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(1, 0, 2));

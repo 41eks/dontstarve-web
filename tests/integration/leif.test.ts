@@ -87,9 +87,7 @@ function setup() {
   addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {
-    spawnLoot: vi.fn(),
-  } as unknown as LeifWorld;
+  const world = {} as unknown as LeifWorld;
   registerPrefabFamily({ prefabs, registry }, leifRegistration, world);
   return {
     active,
@@ -175,7 +173,6 @@ function forest(context: ReturnType<typeof setup>, days: number) {
   mockSpawnPrefab(spawnPrefab);
   const world = {
     camera: new PerspectiveCamera(),
-    spawnGroundItem: vi.fn(),
     isOcean: () => false,
     dropLoot: vi.fn(),
   };

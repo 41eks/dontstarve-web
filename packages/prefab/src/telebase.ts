@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
@@ -8,8 +7,6 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { ObjectSpawner } from '../../componets/src/objectspawner';
 import { SavedRotation } from '../../componets/src/savedrotation';
 import { Workable } from '../../componets/src/workable';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
 export const TELEBASE_ID = 'telebase' as const;
@@ -20,12 +17,6 @@ export const TELEBASE_SKINS = ['telebase_crystal', 'telebase_hallowpylon', 'tele
 const TELEBASE_WORK = 4;
 /** LAYER_BACKGROUND with SetSortOrder(3): flat on the ground above the turf. */
 const BACKGROUND_MESH_ORDER = -0.5 + (3 - 3) * 0.01;
-
-export interface TelebaseWorld {
-  /** hauntable.lua's cooldown timer. */
-  /** lootdropper:SpawnLootPrefab; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
 
 /**
  * telebase.lua commonfn. Not ported: every callback it registers (workable's onhit / ondestroyed, objectspawner's
@@ -47,7 +38,7 @@ export class TelebaseInstance extends PrefabInstance {
   scrapbook_speechstatus?: string;
 }
 
-function commonfn(world: TelebaseWorld): TelebaseInstance {
+function commonfn(): TelebaseInstance {
   // SetBuild / SetBank("staff_purple_base_ground") are the definition's assets; PlayAnimation("idle") plays once.
   const inst = new TelebaseInstance(TELEBASE_ID, new SpriteState({ name: 'idle' }));
   inst.sprite.playOnce('idle');
@@ -68,12 +59,7 @@ function commonfn(world: TelebaseWorld): TelebaseInstance {
   // MakeHauntableWork(inst): the cooldown; its haunt fn is not registered.
   addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_SMALL);
 
-  addComponent(inst, 'lootdropper', LootDropper, (prefab, position) =>
-    world.spawnGroundItem(
-      { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
-      new THREE.Vector3(position.x, position.y, position.z),
-    ),
-  );
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // SpawnObject("gemsocket"): gemsocket is not ported, so no object is spawned.
   addComponent(inst, 'objectspawner', ObjectSpawner<TelebaseInstance, PrefabInstance>, () => undefined);
@@ -83,12 +69,10 @@ function commonfn(world: TelebaseWorld): TelebaseInstance {
 }
 
 /** The Prefab telebase.lua returns, with its PREFAB_SKINS. */
-export function telebasePrefabs(
-  world: TelebaseWorld,
-): Readonly<Record<typeof TELEBASE_ID, PrefabEntityDefinition<TelebaseInstance>>> {
+export function telebasePrefabs(): Readonly<Record<typeof TELEBASE_ID, PrefabEntityDefinition<TelebaseInstance>>> {
   return {
     [TELEBASE_ID]: {
-      fn: () => commonfn(world),
+      fn: () => commonfn(),
       assets: {
         animationArchive: 'staff_purple_base_ground.zip',
         buildArchives: ['staff_purple_base_ground.zip'],
