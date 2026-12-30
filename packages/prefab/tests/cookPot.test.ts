@@ -20,7 +20,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -47,7 +47,6 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: canvas },
-    restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const changed = vi.fn();
   const placement = managedBuildings(world, { onInteraction: changed });
@@ -223,7 +222,6 @@ it('keeps a spawned pot, what it cooks and how fresh that is through c_save, and
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world);
   const spawn = async (id: string) => {

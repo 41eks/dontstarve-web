@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { farmPrefabs, FARM_DECOR_IDS, FARM_PLOW_ID } from '../../packages/prefab/src/farm_plow';
@@ -23,7 +22,6 @@ export function farmFixture(
   turf: TurfMap,
   options: {
     random?: () => number;
-    spawnSaveRecord?: (position: THREE.Vector3, item: HeldEntityRecord) => void;
     plants?: Partial<FarmPlantWorld>;
   } = {},
 ) {
@@ -33,9 +31,7 @@ export function farmFixture(
   const map = createFarmMap({ turf, entities: prefabs });
   prefabs.register(
     farmPrefabs({
-      map,
       random: options.random,
-      spawnSaveRecord: options.spawnSaveRecord ?? (() => {}),
     }),
   );
   prefabs.register(herdPrefabs({}));

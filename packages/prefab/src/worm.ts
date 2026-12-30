@@ -34,7 +34,6 @@ import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { AddHauntableCustomReaction, MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
 
@@ -44,8 +43,6 @@ import { FindEntity } from '../../behaviours/src/simutil';
  */
 export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
-
-export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem'> & {};
 
 // Lua 55-62
 SetSharedLootTable(CONFIG.chanceLootTable, [
@@ -374,13 +371,10 @@ function BindDeathFadeAndClock(inst: WormInstance): void {
 }
 
 // Lua 266-400: default_fn over fncommon, on the master sim.
-function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResources): WormInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): WormInstance {
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new WormInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
-  inst.BindWorld({
-    restoreItem: world.restoreItem,
-  });
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -481,13 +475,13 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   return inst;
 }
 
-export function wormPrefabs(world: WormWorld): Record<typeof WORM_ID, PrefabEntityDefinition<WormInstance>> {
+export function wormPrefabs(): Record<typeof WORM_ID, PrefabEntityDefinition<WormInstance>> {
   return {
     [WORM_ID]: {
       assets: WORM_ART,
       // health.lua's erosion of the dead worm fades it alone.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
         radius: CONFIG.physics.radius,

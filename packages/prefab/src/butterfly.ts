@@ -1,3 +1,4 @@
+import { ConstrainToWorld } from './worldBounds';
 import { GetTime } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -128,12 +129,6 @@ export function configureMoonButterflyEntity(entity: ItemEntity): void {
   };
 }
 
-/** TheWorld as the butterflies read it besides TheSim: the day cycle and the world's edge. */
-export interface ButterflyWorld {
-  /** Flying creatures ignore obstacles, but cannot leave the world. */
-  constrainPosition?(position: THREE.Vector3): void;
-}
-
 export type ButterflyState = ButterflyStateName | 'removed';
 
 export interface ButterflyAnimation {
@@ -212,7 +207,6 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   animation!: ButterflyAnimation;
   /** The engine's animover, buffered like SG events in stategraph.lua and handled on the next stategraph update. */
   animationOver = false;
-  butterflyWorld!: ButterflyWorld;
   cycle?: WorldContentSignal<WorldPhase>;
   randomSource: () => number = Math.random;
   readonly scratch = new THREE.Vector3();
@@ -237,14 +231,9 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
 }
 
 /** butterfly.lua fn()'s creature: tags, locomotor, knownlocations, pollinator, SetStateGraph and SetBrain. */
-export function MakeButterflyCreature(
-  inst: ButterflyEntity,
-  butterflyWorld: ButterflyWorld,
-  services: ButterflyServices,
-): void {
+export function MakeButterflyCreature(inst: ButterflyEntity, services: ButterflyServices): void {
   const { definition } = inst;
   inst.animation = services.animation ?? inst.sprite;
-  inst.butterflyWorld = butterflyWorld;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   if (services.random) {
     inst.randomSource = services.random;
@@ -318,7 +307,7 @@ function stepMotor(inst: ButterflyEntity, dt: number): void {
   const position = inst.scratch.copy(inst.transform.position);
   position.x += Math.cos(radians) * speed * dt;
   position.z -= Math.sin(radians) * speed * dt;
-  inst.butterflyWorld.constrainPosition?.(position);
+  ConstrainToWorld(position, 0.5);
   inst.transform.setPosition(position.x, position.y, position.z);
 }
 
@@ -362,7 +351,7 @@ export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefab
       if (!(inst instanceof ButterflyEntity)) {
         return;
       }
-      MakeButterflyCreature(inst, world.butterflyWorld, {});
+      MakeButterflyCreature(inst, {});
       const flicker = prefab === MOONBUTTERFLY_ID ? bindMoonButterfly(inst) : undefined;
       inst.StartUpdatingComponent({
         OnUpdate: dt => {

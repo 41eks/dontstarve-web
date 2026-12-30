@@ -20,7 +20,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
-import { restoreWorldItem, type PrefabWorldContext } from './worldContext';
+import { type PrefabWorldContext } from './worldContext';
 import {
   BIRDCAGE_CONFIG as CONFIG,
   type GetBirdSanityAura as GetBirdSanityAuraFn,
@@ -444,9 +444,7 @@ const OnBirdStarve: OnBirdStarveFn = (inst, bird) => {
 
 /** The occupiable fn registers, and OnLoseShelfItem registers again after OnGetShelfItem removed it. */
 function AddOccupiable(inst: BirdcageInstance): void {
-  const occupiable = addComponent(inst, 'occupiable', Occupiable<ItemEntity, BirdcageInstance>, record =>
-    restoreWorldItem(inst, record),
-  );
+  const occupiable = addComponent(inst, 'occupiable', Occupiable<ItemEntity, BirdcageInstance>);
   occupiable.occupanttype = CONFIG.occupantType;
   occupiable.onoccupied = OnOccupied;
   occupiable.onemptied = inst => OnEmptied(inst, undefined);

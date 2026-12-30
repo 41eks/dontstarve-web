@@ -1,3 +1,4 @@
+import type { SaveRecord } from '../../packages/prefab/src/SpawnSaveRecord';
 import { SpriteState } from '@dontstarve-web/display';
 import type { InventoryStack } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
@@ -115,4 +116,9 @@ export function mockWorldFx(fx: WorldFxMock): void {
 export function spawnedFx(prefab: string): PrefabInstance | undefined {
   const { calls, results } = vi.mocked(TheSim.SpawnPrefab).mock;
   return results[calls.findLastIndex(([name]) => name === prefab)]?.value;
+}
+
+/** Makes what SpawnSaveRecord returns with `restore` for the current test. */
+export function mockSpawnSaveRecord(restore: (saved: SaveRecord) => PrefabInstance | undefined) {
+  return vi.spyOn(TheSim, 'SpawnSaveRecord').mockImplementation(restore);
 }

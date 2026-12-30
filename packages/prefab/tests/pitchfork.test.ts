@@ -102,7 +102,7 @@ describe('pitchfork source art and TERRAFORM timing', () => {
     expect(map.exportTiles()).toEqual([{ col: -1, row: 1, tileId: WORLD_TILES.DIRT }]);
     const restored = new TurfMap(1000, map.exportTiles());
     restored.setOriginalTile(point, WORLD_TILES.WOODFLOOR);
-    expect(restored.canTerraform(point)).toBe(false);
+    expect(restored.CanTerraformAtPoint(point.x, 0, point.z)).toBe(false);
     const restoredDisplay = await drawGround(restored);
     const dirt = layerGeometry(display, 'DIRT');
     expect(layerGeometry(restoredDisplay, 'DIRT').getAttribute('position').array).toEqual(

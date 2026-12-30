@@ -1,3 +1,4 @@
+import { ConstrainToWorld } from './worldBounds';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
@@ -77,7 +78,6 @@ export interface BeefaloWorld extends FootstepWorld {
   secondsUntilNextDay(now: number): number;
   /** beard.lua SpawnPrefab(prize) launched from the beefalo's position. */
   spawnPrize(prefab: string, count: number, position: THREE.Vector3): void;
-  constrainPosition(position: THREE.Vector3): void;
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
@@ -424,7 +424,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
       const position = inst.position
         .clone()
         .add(new THREE.Vector3(-Math.cos(heading) * WORLD_SCALE, 0, Math.sin(heading) * WORLD_SCALE));
-      world.constrainPosition(position);
+      ConstrainToWorld(position, BEEFALO_BEHAVIOR.radius);
       world.spawnPoop(position);
       return { spawned: true };
     },
@@ -487,14 +487,14 @@ function CustomOnHaunt(inst: BeefaloInstance): boolean {
 }
 
 /** The engine's physics step: the beefalo follows its body. Its locomotor and brain update themselves. */
-function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld): void {
+function OnUpdate(inst: BeefaloInstance): void {
   if (inst.status.value !== 'active') {
     return;
   }
   const body = inst.physicsBody;
   if (body) {
     const position = new THREE.Vector3(body.position.x, 0, body.position.z);
-    world.constrainPosition(position);
+    ConstrainToWorld(position, BEEFALO_BEHAVIOR.radius);
     inst.setPosition(position.x, 0, position.z);
     if (body.position.x !== position.x || body.position.z !== position.z) {
       body.position.x = position.x;
@@ -528,7 +528,7 @@ export function beefaloPrefabs(
       fn: position => {
         const inst = fn(world);
         const placed = new THREE.Vector3(position.x, 0, position.z);
-        world.constrainPosition(placed);
+        ConstrainToWorld(placed, BEEFALO_BEHAVIOR.radius);
         inst.copyPosition(placed);
         return inst;
       },
@@ -541,7 +541,7 @@ export function beefaloPrefabs(
         radius: CONFIG.physics.radius,
       },
       onSpawned: inst => {
-        inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst, world) });
+        inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst) });
       },
     },
   };

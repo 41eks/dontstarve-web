@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { bindWorldContent } from '@dontstarve-web/signals';
@@ -146,11 +147,10 @@ function fixture() {
   };
   bindWorldContent(sources);
   const state = { ground: true };
+  worldMap({ IsVisualGroundAtPoint: () => state.ground });
   const world = {
     wind,
     random: () => 0.5,
-    isOnValidGround: () => state.ground,
-    constrainPosition: () => undefined,
   };
   mockItemSpawner((prefab, position) => void drops.push({ prefab, position: position.clone() }));
   const manager = tumbleweedManager(scene, physics, world, () => createMemo(() => awake.get()));

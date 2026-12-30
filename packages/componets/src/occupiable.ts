@@ -1,3 +1,5 @@
+import { SpawnSaveRecord } from '../../prefab/src/SpawnSaveRecord';
+import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
 import { createSignal, readonlySignal } from '../../signals/src';
 
 export interface OccupiableInst {
@@ -58,12 +60,9 @@ export class Occupiable<Item extends OccupantItem<OccupiableInst>, Inst extends 
   onemptied?: (inst: Inst) => void;
   onperishfn?: (inst: Inst, occupant: Item) => void;
   private readonly inst: Inst;
-  /** SpawnSaveRecord, for OnLoad's occupant: the owner's world spawns it. */
-  private readonly spawnSaveRecord?: (record: OccupantRecord<Item>) => Item | undefined;
 
-  constructor(inst: Inst, spawnSaveRecord?: (record: OccupantRecord<Item>) => Item | undefined) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.spawnSaveRecord = spawnSaveRecord;
   }
 
   get occupanttype(): string | undefined {
@@ -150,7 +149,7 @@ export class Occupiable<Item extends OccupantItem<OccupiableInst>, Inst extends 
   /** Occupiable:OnLoad: SpawnSaveRecord of the saved occupant, which then occupies. */
   OnLoad(data: OccupiableSave<OccupantRecord<Item>>): void {
     if (data.occupant !== undefined) {
-      const occupant = this.spawnSaveRecord?.(data.occupant);
+      const occupant = SpawnSaveRecord(data.occupant as unknown as HeldEntityRecord) as unknown as Item | undefined;
       if (occupant !== undefined) {
         this.Occupy(occupant);
       }

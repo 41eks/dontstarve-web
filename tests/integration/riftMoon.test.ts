@@ -44,7 +44,7 @@ it('loads lunar rift ground as hard land drawn with its own noise, keeping the r
     expect(map.GetTile(RIFT.col, RIFT.row)).toBe(WORLD_TILES.RIFT_MOON);
     expect(map.IsPassableAtPoint(centre.x, centre.y, centre.z)).toBe(true);
     // tiledefs.lua: cannotbedug and hard.
-    expect(map.canTerraform(centre)).toBe(false);
+    expect(map.CanTerraformAtPoint(centre.x, 0, centre.z)).toBe(false);
     expect(map.canDeployPlantAtPoint(centre)).toBe(false);
     // The meteor atlas with ground_noise_lunarrift, in its own layer.
     const layer = map.groundLayers().find(declaration => declaration.tileId === WORLD_TILES.RIFT_MOON)!;

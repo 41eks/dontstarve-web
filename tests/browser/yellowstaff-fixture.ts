@@ -1,7 +1,6 @@
 import { TurfMap } from '../../packages/prefab/src/turfMap';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { TheSim } from '../../packages/prefab/src/TheSim';
-import { prefabWorldMap } from '../fixtures/prefabWorldMapFixture';
 import * as CANNON from 'cannon-es';
 import { testInventoryStore } from '../fixtures/testInventory';
 import { wortox } from '../../packages/prefab/src/wortox';
@@ -23,9 +22,6 @@ import { staffLightPrefabs, DWARF_STAR_DURATION, POLAR_LIGHT_DURATION } from '..
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { PrewarmSounds } from '../../packages/prefab/src/sound';
-
-/** The inst.Light a model's entity declares. */
-const getDeclaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
 import { executeDebugCommand } from '../../src/debugCommands';
 import { INVENTORY_ITEM_SPECS } from '../../src/inventoryItems';
 import { HandSlot, InventorySlot, equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
@@ -33,6 +29,9 @@ import { serializeSave } from '../../src/save/serialize';
 import { deserializeSave } from '../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { clockstate, seasonstate } from '@dontstarve-web/signals';
+
+/** The inst.Light a model's entity declares. */
+const getDeclaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
 
 export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   clockstate.set({ phase: 'night', timeinphase: 0 });
@@ -147,17 +146,11 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
       return star;
     },
   });
-  entity.BindWorld({
-    ...entity.worldServices,
-    map: prefabWorldMap({
-      isAboveGroundAtPoint: point => Math.abs(point.x) <= 130 && Math.abs(point.z) <= 130,
-    }),
-  });
   // The player inst as act.doer: spellcaster.lua reads its position, tags and sanity; the point is in CASTSPELL range.
   const doer = testPlayer({ model: player, inventory });
   // The player's own locomotor: the cast point is within reach, so the walk arrives at once.
-  // The walk reads TheWorld.Pathfinder: land everywhere.
-  TheWorld.BindMap(new TurfMap(1000));
+  // The walk and the cast read TheWorld.Map: land up to 132 from the centre.
+  TheWorld.BindMap(new TurfMap(264));
   const walker = testLocomotor(player);
   animation.stats.sanity.SetCurrent(100);
   const casting = new PlayerController(

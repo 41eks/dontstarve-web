@@ -1,20 +1,19 @@
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { describe, expect, it, vi } from 'vitest';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { Container } from '../src/container';
-import { StorageSlot } from '../../inventory/src';
+import { StorageSlot, type ItemEntity } from '../../inventory/src';
 import { Vector3 } from 'three';
 import { createSignal } from '@dontstarve-web/signals';
 import { scheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
 import { createBuildingContainer, type StorageBuildingId } from '../../prefab/src/containers';
-import { testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
-import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
+import { testItem } from '../../../tests/fixtures/testInventory';
 
-/** A chest's container whose SpawnSaveRecord is `restoreItem`. */
-function createContainer(restoreItem = (record: HeldEntityRecord) => testSavedItem(record.prefab, record)) {
-  return new Container(createEmptyEntity('treasurechest').instance, () => new StorageSlot(), restoreItem);
+function createContainer() {
+  return new Container(createEmptyEntity('treasurechest').instance, () => new StorageSlot());
 }
 
 describe('Lua container component', () => {
@@ -54,11 +53,7 @@ describe('Lua container component', () => {
 
   it('pushes itemget and itemlose on its inst with the fields of container.lua', () => {
     const { instance, display } = createEmptyEntity('treasurechest');
-    const container = new Container(
-      instance,
-      () => new StorageSlot(),
-      (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
-    );
+    const container = new Container(instance, () => new StorageSlot());
     container.SetNumSlots(2);
     const events = vi.fn();
     instance.ListenForEvent('itemget', (_, data) => events('itemget', data.slot, data.item));
@@ -187,20 +182,20 @@ describe('Lua container component', () => {
     expect(restored.OnSave()).toEqual(saved);
     expect(restored.GetOpeners()).toEqual([]);
     saved.items[8].components.fueled = { fuel: 1 };
-    expect(container.GetItemInSlot(8)!.snapshot().remainingFuel).toBe(12.5);
+    expect((container.GetItemInSlot(8) as ItemEntity).snapshot().remainingFuel).toBe(12.5);
     container.dispose();
     restored.dispose();
   });
 
   it('validates loads before changing slots and disposes prepared items if restoration fails', () => {
     const prepared = testItem({ itemId: 'log', count: 1 });
-    const restoreItem = vi.fn((record: HeldEntityRecord) => {
+    const restoreItem = mockSpawnSaveRecord(record => {
       if (record.prefab === 'missing') {
         throw new Error('Missing prefab');
       }
       return prepared;
     });
-    const container = createContainer(restoreItem);
+    const container = createContainer();
     container.SetNumSlots(2);
     expect(() => container.OnLoad({ items: { 3: { id: 'outside', prefab: 'log', components: {} } } })).toThrow(
       RangeError,

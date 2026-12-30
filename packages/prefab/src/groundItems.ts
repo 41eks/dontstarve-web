@@ -375,13 +375,11 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
   let services = ITEM_WORLD_SERVICES.get(world);
   if (!services) {
     services = Object.freeze({
-      map: world.actionMap,
       topology: world.topology,
       shard: world.shard,
       physics: world.physics,
       reskinEffects: world.reskinEffects,
       fire: world.fire,
-      restoreItem: record => world.restoreItem(record),
     } satisfies Partial<PrefabWorldContext>);
     ITEM_WORLD_SERVICES.set(world, services);
   }

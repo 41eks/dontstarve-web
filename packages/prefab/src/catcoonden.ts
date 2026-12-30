@@ -58,8 +58,6 @@ export interface CatcoonDenWorld {
   fire: import('./treeFire').FireFxHost;
   /** SpawnPrefab of the den's children; undefined while catcoon is not ported, as a missing prefab spawns nothing. */
   spawnCatcoon?: () => CatcoonChild | undefined;
-  /** SpawnSaveRecord of a cached inventory item, for the inventory's OnLoad. */
-  restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => ItemEntity;
 }
 
 /** catcoonden.lua inst. */

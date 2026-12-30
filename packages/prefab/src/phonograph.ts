@@ -1,3 +1,4 @@
+import { SpawnSaveRecord } from './SpawnSaveRecord';
 import { stackRecord } from '@dontstarve-web/inventory';
 import { FurnitureDecor } from '../../componets/src/furnituredecor';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -6,7 +7,6 @@ import type * as THREE from 'three';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld, GroundItemDefinition } from './groundPrefab';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { restoreWorldItem } from './worldContext';
 import { GetTaskRemaining, type EntityTask } from './prefabInstance';
 import { Inventory } from '../../componets/src/inventory';
 import { Trader } from '../../componets/src/trader';
@@ -221,7 +221,7 @@ export function configurePhonographEntity(entity: ItemEntity): void {
           ]
         : []);
     inventory.LoadSnapshot(items, state => {
-      const item = restoreWorldItem(entity, { prefab: state.itemId, ...stackRecord(state) });
+      const item = SpawnSaveRecord({ prefab: state.itemId, ...stackRecord(state) }) as ItemEntity;
       configureRecordEntity(item);
       return item;
     });

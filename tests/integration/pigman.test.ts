@@ -68,10 +68,7 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
-  const world = {
-    restoreItem: bag.entities.restore.bind(bag.entities),
-    FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }),
-  };
+  const world = {};
   registerPrefabFamily({ prefabs, registry }, pigmanRegistration, world);
   return {
     active,

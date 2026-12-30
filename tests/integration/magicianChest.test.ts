@@ -25,7 +25,7 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { managedBuildings } from '../fixtures/managedBuildings';
-import { testInventoryStore, testItem, testRestoreItem } from '../fixtures/testInventory';
+import { testInventoryStore, testItem } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 
@@ -72,7 +72,6 @@ function setup() {
   prefabs.register(
     chesterPrefabs({
       inventory,
-      restoreItem: testRestoreItem,
       getShadowContainer: shadow,
       mountFx: display => registry.mountPrefabDisplay(display),
     }),

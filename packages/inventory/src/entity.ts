@@ -512,7 +512,6 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         'container',
         Container<InventoryStack, ItemEntity, StorageSlot>,
         () => new StorageSlot(),
-        (record: HeldEntityRecord) => held(createItem(record.prefab, record)),
       );
       container.type = 'pack';
       container.openlimit = 1;

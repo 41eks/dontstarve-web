@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { TheWorld } from '../src/TheWorld';
 import { Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -60,7 +61,8 @@ it('does nothing for an inst without an active body, and does not teleport into 
   expect(held.launches).toHaveLength(0);
 
   TheWorld.Reset(['cave']);
-  const cave = item(new Vector3(), { map: { isLandTileAtPoint: () => false } as never });
+  worldMap({ IsLandTileAtPoint: () => false });
+  const cave = item();
   expect(TryTeleportToLaunchPos(cave.inst, 5, 1, 5)).toBe(false);
   expect(cave.position.x).toBe(0);
   // The flight still starts, from where the body is.

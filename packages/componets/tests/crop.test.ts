@@ -1,3 +1,4 @@
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../../prefab/src/TheSim';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -210,13 +211,13 @@ describe('grower', () => {
       isValid: () => true,
       components: {} as { grower?: { RemoveCrop(crop: TestPlant): void } },
     };
+    mockSpawnSaveRecord(record => {
+      const plant = new TestPlant();
+      plant.components.crop.OnLoad((record as unknown as ReturnType<TestPlant['GetSaveRecord']>).crop);
+      return plant as never;
+    });
     const grower = new Grower<typeof inst, TestPlant, TestProduct>(inst, {
       spawnCrop: () => new TestPlant(),
-      spawnSaveRecord: record => {
-        const plant = new TestPlant();
-        plant.components.crop.OnLoad((record as ReturnType<TestPlant['GetSaveRecord']>).crop);
-        return plant;
-      },
       itemPlanted: (doer, pos) => void planted.push([doer, pos]),
     });
     inst.components.grower = grower;

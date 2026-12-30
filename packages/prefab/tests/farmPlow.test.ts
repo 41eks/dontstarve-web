@@ -1,3 +1,6 @@
+import type { PrefabInstance } from '../src/prefabInstance';
+import type { SaveRecord } from '../src/SpawnSaveRecord';
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -58,10 +61,15 @@ function setup() {
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
-  const returnItem = vi.fn(() => {});
+  const returnItem = vi.fn((_position: THREE.Vector3, _record: SaveRecord) => {});
+  mockSpawnSaveRecord(
+    record =>
+      ({
+        setPosition: (x: number, y: number, z: number) => returnItem(new THREE.Vector3(x, y, z), record),
+      }) as unknown as PrefabInstance,
+  );
   const farm = farmFixture(world.scene, turf, {
     random: () => 0.5,
-    spawnSaveRecord: returnItem,
   });
   return { turf, world, returnItem, farm, advance: farm.advance };
 }

@@ -95,9 +95,7 @@ function setup() {
   addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {
-    restoreItem: bag.entities.restore.bind(bag.entities),
-  } as unknown as SlurtleWorld;
+  const world = {} as unknown as SlurtleWorld;
   registerPrefabFamily({ prefabs, registry }, slurtleRegistration, world);
   return {
     active,
@@ -557,7 +555,6 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
             'container',
             Container<InventoryStack, ItemEntity, ItemSlot>,
             () => new StorageSlot(),
-            context.bag.entities.restore.bind(context.bag.entities),
           );
           container.SetNumSlots(9);
           context.bag.registerContainer('chest', container);

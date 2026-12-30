@@ -15,12 +15,6 @@ export interface SpellCastDoer {
   };
 }
 
-/** The TheWorld.Map queries CanCast makes at a point. */
-export interface SpellCastMap {
-  isAboveGroundAtPoint(position: THREE.Vector3, allowWater: boolean): boolean;
-  isGroundTargetBlocked(position: THREE.Vector3): boolean;
-}
-
 /** `pos` is BufferedAction:GetActionPoint(): nil for a cast from the inventory, which has no target either. */
 export interface SpellCasterComponent {
   CanCast(doer: SpellCastDoer, target: SpellTarget | undefined, pos: THREE.Vector3 | undefined): boolean;
@@ -165,7 +159,6 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
   >;
   canuseondead: boolean;
   can_cast_fn?: SpellCanCastFn<Inst>;
-  private readonly map: (inst: Inst) => SpellCastMap | undefined;
   private readonly props: {
     spell?: SpellFn<Inst>;
     canusefrominventory: boolean;
@@ -287,8 +280,7 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
     onspelltype(this, value, old);
   }
 
-  constructor(inst: Inst, map: (inst: Inst) => SpellCastMap | undefined = () => undefined) {
-    this.map = map;
+  constructor(inst: Inst) {
     this.inst = inst;
     this.onspellcast = undefined;
     this.canusefrominventory = false;
@@ -306,15 +298,6 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
     this.veryquickcast = false;
 
     this.spelltype = undefined;
-  }
-
-  /** TheWorld.Map, which a point-cast prefab passes to addComponent. */
-  private Map(): SpellCastMap {
-    const map = this.map(this.inst);
-    if (map === undefined) {
-      throw new Error('A spellcaster that casts on points needs TheWorld.Map');
-    }
-    return map;
   }
 
   /** Lua 105-116. */
@@ -382,11 +365,13 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
         }
 
         if (this.canuseonpoint) {
-          const Map = this.Map();
-          return Map.isAboveGroundAtPoint(pos, this.canuseonpoint_water) && !Map.isGroundTargetBlocked(pos);
+          const { Map } = TheWorld;
+          return (
+            Map.IsAboveGroundAtPoint(pos.x, pos.y, pos.z, this.canuseonpoint_water) && !Map.IsGroundTargetBlocked(pos)
+          );
         } else if (this.canuseonpoint_water) {
-          const Map = this.Map();
-          return TheWorld.Map.IsOceanAtPoint(pos.x, pos.y, pos.z) && !Map.isGroundTargetBlocked(pos);
+          const { Map } = TheWorld;
+          return Map.IsOceanAtPoint(pos.x, pos.y, pos.z) && !Map.IsGroundTargetBlocked(pos);
         } else {
           return false;
         }

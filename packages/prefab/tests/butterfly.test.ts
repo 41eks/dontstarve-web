@@ -7,13 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '../../display/src';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  BUTTERFLY_DEFINITIONS,
-  ButterflyEntity,
-  MakeButterflyCreature,
-  UpdateButterfly,
-  type ButterflyWorld,
-} from '../src/butterfly';
+import { BUTTERFLY_DEFINITIONS, ButterflyEntity, MakeButterflyCreature, UpdateButterfly } from '../src/butterfly';
 
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -46,7 +40,6 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly') {
     },
   };
   const { cycle, unbind } = bindTestWorld();
-  const world: ButterflyWorld = {};
   // TheSim: the butterfly, its flowers and the player are the entities one manager finds.
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {});
@@ -57,7 +50,7 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly') {
     testSavedItem,
   );
   prefabs.track(entity);
-  MakeButterflyCreature(entity, world, { animation, random: () => 0 });
+  MakeButterflyCreature(entity, { animation, random: () => 0 });
   (prefab === 'butterfly' ? configureButterflyEntity : configureMoonButterflyEntity)(entity);
   const controller = entity;
   const add = (prefab: string, tags: readonly string[], position: THREE.Vector3) => {
@@ -79,7 +72,6 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly') {
     cycle,
     animation,
     controller,
-    world,
     entity,
     position: () => entity.transform.position.clone(),
     addThreat: (position: THREE.Vector3) => add('wilson', ['player', 'scarytoprey'], position),

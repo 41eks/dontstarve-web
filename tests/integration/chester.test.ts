@@ -28,7 +28,7 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
-import { testInventoryStore, testItem, testRestoreItem } from '../fixtures/testInventory';
+import { testInventoryStore, testItem } from '../fixtures/testInventory';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 
 const POS = new Vector3(8, 0, -12);
@@ -101,7 +101,6 @@ function setup() {
     chesterPrefabs({
       random: () => 0.5,
       inventory,
-      restoreItem: testRestoreItem,
       getShadowContainer: shadow,
       mountFx: display => registry.mountPrefabDisplay(display),
     }),

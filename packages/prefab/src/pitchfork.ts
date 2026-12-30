@@ -42,8 +42,7 @@ export const pitchforkVisual: EquipmentVisualFactory = item => {
 export function configurePitchforkEntity(inst: ItemEntity): void {
   inst.addTag('sharp');
   const weapon = AddWeapon(inst, PITCHFORK_DAMAGE, false);
-  const terraformer = addComponent(inst, 'terraformer', Terraformer);
-  terraformer.map = inst.worldServices?.map;
+  addComponent(inst, 'terraformer', Terraformer);
   if (inst.prefab === 'goldenpitchfork') {
     weapon.attackwear = 1 / GOLDENTOOLFACTOR;
   }

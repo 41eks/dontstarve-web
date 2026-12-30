@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import {
   FALLOFF_EDGES,
   type FalloffEdge,
@@ -19,6 +19,16 @@ import {
   type GroundTileName,
 } from './groundTiles';
 import { groundTileLayerQuads, isLandTile, isOceanTile } from './groundTileQuads';
+import {
+  FARM_TILL_SPACING,
+  IsDeployPointClear,
+  IsGroundTargetBlocked,
+  IsNearOther,
+  TILLSOIL_IGNORE_TAGS,
+} from './mapEntities';
+import { TheSim } from './TheSim';
+import type { ReadonlyVector3 } from './transform';
+import { dstUnitsToWorld } from '../../animation/src/units';
 import { FirstPlatformCovers, GetPlatformAtPoint } from './walkablePlatformMap';
 
 // tiledefs.lua preserves these vanilla GROUND IDs in WORLD_TILES.
@@ -550,12 +560,34 @@ export class TurfMap implements GroundTerrain {
     return () => this.terrainListeners.delete(listener);
   }
 
-  canTerraform(world: Vector2): boolean {
-    const tile = this.GetTileAtPoint(world.x, 0, world.z);
+  CanTerraformAtPoint(x: number, y: number, z: number): boolean {
+    const tile = this.GetTileAtPoint(x, y, z);
     return (
       tile !== WORLD_TILES.DIRT &&
       !isOceanTile(tile) &&
       Object.values(GROUND_TILE_DEFINITIONS).some(definition => definition.tileId === tile && !definition.cannotBeDug)
+    );
+  }
+
+  /** map.lua 227-238; `range` in world units. */
+  IsGroundTargetBlocked(pt: ReadonlyVector3, range?: number): boolean {
+    return IsGroundTargetBlocked(pt, range);
+  }
+
+  /** map.lua 178-183. */
+  CollapseSoilAtPoint(x: number, y: number, z: number): void {
+    for (const v of TheSim.FindEntities(x, y, z, FARM_TILL_SPACING, ['soil'])) {
+      // GetDistanceSqToPoint < till_spacing * 0.5, a squared distance against Lua units.
+      const distsq = (v.position.x - x) ** 2 + (v.position.z - z) ** 2;
+      v.PushEvent(distsq < dstUnitsToWorld(FARM_TILL_SPACING) * 0.5 ? 'collapsesoil' : 'breaksoil');
+    }
+  }
+
+  /** map.lua 209-212. */
+  CanTillSoilAtPoint(x: number, y: number, z: number, ignore_tile_type?: boolean): boolean {
+    return (
+      (ignore_tile_type ? this.canPlant({ x, z }) : this.GetTileAtPoint(x, y, z) === WORLD_TILES.FARMING_SOIL) &&
+      IsDeployPointClear(new THREE.Vector3(x, y, z), undefined, FARM_TILL_SPACING, IsNearOther, TILLSOIL_IGNORE_TAGS)
     );
   }
 
@@ -603,7 +635,7 @@ export class TurfMap implements GroundTerrain {
 
   /** terraformer.lua: SetTile(..., WORLD_TILES.DIRT); dirt cannot be dug again. */
   dig(world: Vector2): boolean {
-    if (!this.canTerraform(world)) {
+    if (!this.CanTerraformAtPoint(world.x, 0, world.z)) {
       return false;
     }
     const originalTileId = this.GetTileAtPoint(world.x, 0, world.z);

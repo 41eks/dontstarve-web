@@ -1,3 +1,4 @@
+import { ConstrainToWorld } from './worldBounds';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
@@ -55,7 +56,6 @@ export interface LightningGoatWorld {
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
-  constrainPosition(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
 }
@@ -280,14 +280,14 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 }
 
 /** The engine's physics step: the goat follows its body. Its locomotor and brain update themselves. */
-function OnUpdate(inst: LightningGoatInstance, world: LightningGoatWorld): void {
+function OnUpdate(inst: LightningGoatInstance): void {
   if (inst.status.value !== 'active') {
     return;
   }
   const body = inst.physicsBody;
   if (body) {
     const position = new THREE.Vector3(body.position.x, 0, body.position.z);
-    world.constrainPosition(position);
+    ConstrainToWorld(position, LIGHTNING_GOAT_RADIUS);
     inst.setPosition(position.x, 0, position.z);
     if (body.position.x !== position.x || body.position.z !== position.z) {
       body.position.x = position.x;
@@ -306,7 +306,7 @@ export function lightningGoatPrefabs(
       fn: position => {
         const inst = fn(world);
         const placed = new THREE.Vector3(position.x, 0, position.z);
-        world.constrainPosition(placed);
+        ConstrainToWorld(placed, LIGHTNING_GOAT_RADIUS);
         inst.copyPosition(placed);
         return inst;
       },
@@ -314,7 +314,7 @@ export function lightningGoatPrefabs(
       // MakeCharacterPhysics(inst, 100, .5)
       physics: { make: (inst, radius) => MakeCharacterPhysics(inst, 100, radius), radius: 0.5 },
       onSpawned: inst => {
-        inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst, world) });
+        inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst) });
       },
     },
   };

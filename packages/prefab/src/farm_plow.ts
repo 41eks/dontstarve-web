@@ -1,3 +1,5 @@
+import { SpawnSaveRecord } from './SpawnSaveRecord';
+import { TheWorld } from './TheWorld';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import * as THREE from 'three';
@@ -46,8 +48,6 @@ export interface FarmDebrisSaveState {
 
 /** In scene units: map.lua's distances are in Lua units, a quarter tile each. */
 export const FARM_SCALE = TILE_SIZE / 4;
-/** tuning.lua FARM_TILL_SPACING. */
-export const FARM_TILL_SPACING = 1.25 * FARM_SCALE;
 const soilOverride = { soil01: { archive: 'farm_soil.zip', symbol: 'soil01' } };
 /** farm_soil_debris.lua chance_loot. */
 const DEBRIS_LOOT = [
@@ -60,19 +60,7 @@ const DEBRIS_LOOT = [
 /** tuning.lua FARM_SOIL_DEBRIS_LOOT_CHANCE. */
 const DEBRIS_LOOT_CHANCE = 0.25;
 
-/** TheWorld.Map's soil functions the farm prefabs call. */
-export interface FarmSoilMap {
-  /** map.lua CanTillSoilAtPoint(x, y, z, ignore_tile_type). */
-  CanTillSoilAtPoint(point: THREE.Vector3, ignoreTileType?: boolean): boolean;
-  /** map.lua CollapseSoilAtPoint. */
-  CollapseSoilAtPoint(point: THREE.Vector3): void;
-  /** terraformer:Terraform with turf FARMING_SOIL and plow = true. */
-  Terraform(point: THREE.Vector3): boolean;
-}
 export interface FarmWorld {
-  map: FarmSoilMap;
-  /** SpawnSaveRecord(deploy_item_save_record) at the position. */
-  spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   random?: () => number;
 }
@@ -120,7 +108,7 @@ function onhammered(inst: FarmPlowInstance): void {
   const position = inst.position.clone();
   SpawnPrefab('collapse_small', position);
   if (inst.deploy_item_save_record) {
-    inst.world.spawnSaveRecord(position, structuredClone(inst.deploy_item_save_record));
+    SpawnSaveRecord(structuredClone(inst.deploy_item_save_record))?.setPosition(position.x, 0, position.z);
   }
   inst.remove();
 }
@@ -152,7 +140,7 @@ function Fold(inst: FarmPlowInstance): void {
     if (inst.isRemoved || !inst.deploy_item_save_record) {
       return;
     }
-    inst.world.spawnSaveRecord(inst.position.clone(), structuredClone(inst.deploy_item_save_record));
+    SpawnSaveRecord(structuredClone(inst.deploy_item_save_record))?.setPosition(inst.position.x, 0, inst.position.z);
     inst.remove();
   });
 }
@@ -174,7 +162,7 @@ function OnTerraform(inst: FarmPlowInstance): void {
       continue;
     }
     spawned.push(position);
-    world.map.CollapseSoilAtPoint(position);
+    TheWorld.Map.CollapseSoilAtPoint(position.x, 0, position.z);
     SpawnPrefab('farm_soil_debris', position);
   }
   for (const [dx, dz] of [
@@ -214,8 +202,8 @@ function dirt_anim(inst: FarmPlowInstance, quad: number, timer: number): void {
   }
   if (x * x + z * z > 0.75 * 0.75) {
     const position = inst.position.clone().add(new THREE.Vector3(x * FARM_SCALE, 0, z * FARM_SCALE));
-    if (world.map.CanTillSoilAtPoint(position, true)) {
-      world.map.CollapseSoilAtPoint(position);
+    if (TheWorld.Map.CanTillSoilAtPoint(position.x, 0, position.z, true)) {
+      TheWorld.Map.CollapseSoilAtPoint(position.x, 0, position.z);
       const soil = SpawnPrefab('farm_soil', position);
       if (soil instanceof FarmSoilInstance) {
         SetPlowing(soil, inst);
@@ -249,7 +237,7 @@ function timerdone(inst: FarmPlowInstance, data: EntityEventData['timerdone']): 
   if (data.name !== 'drilling') {
     return;
   }
-  if (inst.world.map.Terraform(inst.position.clone())) {
+  if (TheWorld.Map.plow(inst.position)) {
     OnTerraform(inst);
   } else {
     Finished(inst);

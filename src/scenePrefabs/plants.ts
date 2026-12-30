@@ -1,6 +1,5 @@
 import { TUNING } from '../tuning';
 import { GetTemperatureAtXZ } from '../../packages/componets/src/temperatureoverrider';
-import * as THREE from 'three';
 import { moonTreeRegistration } from '@dontstarve-web/prefab/moontree';
 import { farmPlantRegistration } from '@dontstarve-web/prefab/farm_plants';
 import { farmRegistration } from '@dontstarve-web/prefab/farm_plow';
@@ -44,7 +43,6 @@ import { saplingRegistration } from '@dontstarve-web/prefab/sapling';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { flowerRegistration } from '@dontstarve-web/prefab/flower';
 import { flowerEvilRegistration } from '@dontstarve-web/prefab/flower_evil';
-import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { deciduousRegistration } from '@dontstarve-web/prefab/deciduoustrees';
 import { livingTreeRegistration } from '@dontstarve-web/prefab/livingtree';
 import { evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
@@ -229,19 +227,8 @@ export function registerCacti(
   });
 }
 
-export function registerTumbleweeds(
-  target: ScenePrefabTarget,
-  { mapHalfSize, turfMap }: ScenePrefabInputs<'mapHalfSize' | 'turfMap'>,
-) {
-  registerPrefabFamily(target, tumbleweedRegistration, {
-    // EntityScript:IsOnValidGround.
-    isOnValidGround: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
-    constrainPosition: position => {
-      const edge = mapHalfSize - WORLD_SCALE;
-      position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
-      position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
-    },
-  });
+export function registerTumbleweeds(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, tumbleweedRegistration, {});
 }
 
 export function registerEvergreens(
@@ -335,18 +322,9 @@ export function prepareFarmMap(
   return map;
 }
 
-/** farm_plow, farm_soil, farm_soil_debris and the sown seeds, with TheWorld.Map's soil functions they share. */
-export function registerFarm(
-  target: ScenePrefabTarget,
-  { inventory }: ScenePrefabInputs<'inventory'>,
-  farmMap: FarmMap,
-) {
-  registerPrefabFamily(target, farmRegistration, {
-    map: farmMap,
-    spawnSaveRecord: (position, item) => {
-      inventory.entities.restore(item).setPosition(position.x, 0, position.z);
-    },
-  });
+/** farm_plow, farm_soil, farm_soil_debris and the sown seeds. */
+export function registerFarm(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, farmRegistration, {});
 }
 
 /** farm_plants.lua: the sown seeds, the crops and the weeds an unknown seed may turn out to be. */
@@ -363,15 +341,13 @@ export function registerFarmPlants(target: ScenePrefabTarget, { prefabFire }: Sc
 export function registerWeeds(
   target: ScenePrefabTarget,
   { worldState, prefabFire }: ScenePrefabInputs<'worldState' | 'prefabFire'>,
-  farmMap: FarmMap,
 ) {
   const world: WeedWorld = {
-    map: farmMap,
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
   };
   registerPrefabFamily(target, weedPlantRegistration, world);
-  registerPrefabFamily(target, forgetmelotsRegistration, world);
+  registerPrefabFamily(target, forgetmelotsRegistration);
 }
 
 export function registerMoonTrees(
@@ -410,9 +386,7 @@ export function registerPlantNormal(
 }
 
 export function registerFarmPlots(target: ScenePrefabTarget, { prefabFire }: ScenePrefabInputs<'prefabFire'>) {
-  const { prefabs } = target;
   registerPrefabFamily(target, farmPlotRegistration, {
     fire: prefabFire,
-    restorePrefab: (id, record) => prefabs.restore(id, record),
   });
 }

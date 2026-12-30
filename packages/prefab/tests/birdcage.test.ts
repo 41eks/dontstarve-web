@@ -1,3 +1,4 @@
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -14,7 +15,6 @@ import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { testItem } from '../../../tests/fixtures/testInventory';
-import type { HeldEntityRecord } from '../src/saveRecord';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -96,13 +96,13 @@ it('draws the bird slot across reskin, sleep and restore, and clears it when the
     return item;
   };
   // SpawnSaveRecord of a bird: SetPersistData, then the configuration its prefab's fn gives it.
-  const restoreItem = (record: HeldEntityRecord) => {
+  mockSpawnSaveRecord(record => {
     const item = testItem({ itemId: record.prefab, count: 1, entityId: record.id });
     item.SetPersistData(record.components);
     item.configure({ perishTime: BIRD_PERISH_TIME, configureEntity: configureBirdEntity });
     items.push(item);
     return item;
-  };
+  });
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
@@ -110,7 +110,6 @@ it('draws the bird slot across reskin, sleep and restore, and clears it when the
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
     spawnItem,
-    restoreItem,
     tickingarea: () => createMemo(() => awake.get()),
   } as unknown as WorldContext;
   const placement = managedBuildings(world);

@@ -77,11 +77,6 @@ function setup(world: Partial<WorldContext> = {}) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
     ...world,
   } as unknown as WorldContext);
   cleanups.push(() => {

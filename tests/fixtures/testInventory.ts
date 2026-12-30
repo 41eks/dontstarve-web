@@ -63,14 +63,25 @@ export function createInventoryStore(definitions: readonly InventoryItemDefiniti
 
 /** SpawnPrefab of an item makes it in `store`, unless the test has an item world. */
 function spawnItemsIn(store: InventoryStore): void {
-  bindItemSpawner('inventory', (prefab, skinId) => {
-    if (!isItem(prefab)) {
-      return undefined;
-    }
-    const item = store.entities.create(stackOf(prefab, skinId));
-    store.configureItem(item);
-    return item;
-  });
+  bindItemSpawner(
+    'inventory',
+    (prefab, skinId) => {
+      if (!isItem(prefab)) {
+        return undefined;
+      }
+      const item = store.entities.create(stackOf(prefab, skinId));
+      store.configureItem(item);
+      return item;
+    },
+    record => {
+      if (!isItem(record.prefab)) {
+        return undefined;
+      }
+      const item = store.entities.restore(record);
+      store.configureItem(item);
+      return item;
+    },
+  );
 }
 
 /** Puts a test registry in a test scene's world, or takes it out again with `undefined`; `first` makes it the one that
@@ -87,6 +98,7 @@ export function bindTestItemWorld(entities: ItemEntityRegistry, world: ItemWorld
     bindItemSpawner(
       'world',
       (prefab, skinId) => (isItem(prefab) ? entities.create(stackOf(prefab, skinId)) : undefined),
+      record => (isItem(record.prefab) ? entities.restore(record) : undefined),
       first,
     );
 }
@@ -94,16 +106,14 @@ export function bindTestItemWorld(entities: ItemEntityRegistry, world: ItemWorld
 /** An item inst outside any world and registry, for tests of the inst alone; a backpack loads its contents the same way. */
 export function testItem(state: InventoryStack, perishWorld?: PerishWorld): ItemEntity {
   const restore = (prefab: string, saved: SpawnedItemRecord) => testSavedItem(prefab, saved, perishWorld);
-  const inst = newItemEntity(state, perishWorld, restore);
-  // What the inst itself loads (a phonograph's record) is spawned the same way.
-  inst.BindWorld({
-    ...inst.worldServices,
-    restoreItem: record => restore(record.prefab, record),
-  });
-  return inst;
+  return newItemEntity(state, perishWorld, restore);
 }
 
-bindItemSpawner('alone', (prefab, skinId) => (isItem(prefab) ? testItem(stackOf(prefab, skinId)) : undefined));
+bindItemSpawner(
+  'alone',
+  (prefab, skinId) => (isItem(prefab) ? testItem(stackOf(prefab, skinId)) : undefined),
+  record => (isItem(record.prefab) ? testSavedItem(record.prefab, record) : undefined),
+);
 
 /** SpawnSaveRecord of a test inst outside any world: the record's skin, then SetPersistData. */
 export function testSavedItem(prefab: string, saved: SpawnedItemRecord, perishWorld?: PerishWorld): ItemEntity {
@@ -113,11 +123,6 @@ export function testSavedItem(prefab: string, saved: SpawnedItemRecord, perishWo
   }
   inst.SetPersistData(saved.components);
   return inst;
-}
-
-/** SpawnSaveRecord of a held record in a test world without an item registry. */
-export function testRestoreItem(record: { prefab: string } & SpawnedItemRecord): ItemEntity {
-  return testSavedItem(record.prefab, record);
 }
 
 /** `slot` holding a new test inst of `state`. */

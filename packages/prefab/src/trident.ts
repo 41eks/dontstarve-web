@@ -1,7 +1,6 @@
 import { TheWorld } from './TheWorld';
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { spellCastMap } from './worldContext';
 import type * as THREE from 'three';
 import { SpellCaster } from '../../componets/src/spellcaster';
 import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
@@ -63,7 +62,7 @@ export function configureTridentEntity(inst: ItemEntity): void {
   }
   inst.components.finiteuses.setMaxUses(TRIDENT_USES);
   inst.components.finiteuses.setOnFinished(on_uses_finished);
-  const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>, spellCastMap);
+  const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>);
   spellcaster.SetSpellFn(create_water_explosion);
   spellcaster.canuseonpoint_water = true;
 }

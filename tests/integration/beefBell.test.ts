@@ -96,7 +96,6 @@ async function setup() {
     random: () => 0,
     secondsUntilNextDay: () => 480,
     spawnPrize: vi.fn(),
-    constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
   };
   items.prefabs.register({ ...beefaloPrefabs(world), ...herdPrefabs(world) });
