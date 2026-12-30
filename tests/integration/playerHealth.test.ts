@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../fixtures/itemWorldFixture';
 import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { advancePlayer } from '../fixtures/playerVisual';
 import { testPlayer } from '../fixtures/testPlayer';
@@ -76,6 +77,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     expect(instance.components.hunger).toBe(stats.hunger);
     expect(instance.components.sanity).toBe(stats.sanity);
     expect(health).toBeInstanceOf(Health);
+    inventoryItemWorld(inventory);
     inventory.add('red_cap', 8);
     const slot = inventorySlotAddress(0),
       cap = inventory.getEntity(slot)!;

@@ -137310,13 +137310,6 @@
         ]
       },
       {
-        "path": "inventory.equip.body.container.8",
-        "prefab": "green_cap",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.equip.body.container.13",
         "prefab": "voidclothhat",
         "components": [

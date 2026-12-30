@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -49,6 +50,7 @@ function setup() {
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ looping: false, stop: vi.fn(), isPlaying: () => false, setVolume: vi.fn() });
   const inventory = createPickupInventory();
+  inventoryItemWorld(inventory);
   const collapse = vi.fn();
   mockWorldFx({ spawn: vi.fn(), collapse });
   const world = {

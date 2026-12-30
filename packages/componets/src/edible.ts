@@ -82,6 +82,7 @@ export class Edible {
   private foodtypeValue?: string;
   private secondaryfoodtypeValue?: string;
   oneaten?: EdibleOnEatenFn;
+  spoiledfood = false;
   private gethealthfn?: EdibleGetValueFn;
   private getsanityfn?: EdibleGetValueFn;
   degrades_with_spoilage: boolean;
@@ -331,33 +332,18 @@ export class Edible {
   //   TODO<void>(158);
   // }
 
-  // /** Lua 161-169. */
-  // SetForceSpoiledFood(spoiled: unknown): void {
-  //   void [spoiled];
-  //   if (
-  //     // Lua 162: spoiled
-  //     // JS draft: spoiled
-  //     TODO<boolean>(162)
-  //   ) {
-  //     // Lua 163: self.inst:AddTag("spoiledfood")
-  //     // JS draft: this.inst.addTag("spoiledfood");
-  //     TODO<void>(163);
-  //     // Lua 164: self.spoiledfood = true
-  //     // JS draft: this.spoiledfood = true;
-  //     TODO<void>(164);
-  //   } else if (
-  //     // Lua 165: self.spoiledfood
-  //     // JS draft: this.spoiledfood
-  //     TODO<boolean>(165)
-  //   ) {
-  //     // Lua 166: self.inst:RemoveTag("spoiledfood")
-  //     // JS draft: this.inst.removeTag("spoiledfood");
-  //     TODO<void>(166);
-  //     // Lua 167: self.spoiledfood = false
-  //     // JS draft: this.spoiledfood = false;
-  //     TODO<void>(167);
-  //   }
-  // }
+  /** Lua 161-169. */
+  SetForceSpoiledFood(spoiled: boolean): void {
+    if (spoiled) {
+      // Lua 163-164
+      this.inst.addTag('spoiledfood');
+      this.spoiledfood = true;
+    } else if (this.spoiledfood) {
+      // Lua 166-167
+      this.inst.removeTag('spoiledfood');
+      this.spoiledfood = false;
+    }
+  }
 
   // /** Lua 171-173. */
   // IsSpoiledFood(): unknown {

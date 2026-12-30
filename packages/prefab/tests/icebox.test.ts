@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -24,7 +25,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 
 import { createInventorySlotItem } from '../../../src/inventorySlotItem';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
 
 let testWorld: ReturnType<typeof bindTestWorld>;
 beforeEach(() => {
@@ -48,6 +49,7 @@ it('uses the fridge multiplier while closed, settles the old holder on transfer 
   box.addTag('fridge');
   const container = createBuildingContainer('icebox', box);
   inventory.registerContainer(chilled.containerId, container);
+  inventoryItemWorld(inventory);
   try {
     inventory.add('red_cap', 2);
     const item = inventory.getEntity(held)!,
@@ -236,6 +238,8 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
   const ambient = testWorld.temperature,
     perishWorld = createPerishWorld(ambient),
     clock = perishWorld.perishClock;
+  inventoryItemWorld(inventory);
+  inventoryItemWorld(restored);
   inventory.entities.bindPerishWorld(perishWorld);
   const scene = new THREE.Scene();
   const world = {
@@ -248,7 +252,7 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    restoreItem: testRestoreItem,
+    restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => inventory.entities.restore(record),
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   const restoredPlacement = managedBuildings(
@@ -258,7 +262,7 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
         restored.registerContainer(...args),
       unregisterContainer: (...args: Parameters<typeof restored.unregisterContainer>) =>
         restored.unregisterContainer(...args),
-      restoreItem: testRestoreItem,
+      restoreItem: (record: Parameters<typeof restored.entities.restore>[0]) => restored.entities.restore(record),
     } as unknown as WorldContext,
     { consume: () => false },
   );

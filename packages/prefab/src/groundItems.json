@@ -4266,12 +4266,6 @@
       "symbolOverrides": {},
       "skinArchives": {},
       "pickupSound": "vegetation_firm",
-      "tags": [
-        "deployedplant",
-        "deployedfarmplant",
-        "cookable",
-        "oceanfishing_lure"
-      ],
       "floater": {
         "size": "small",
         "scale": 0.8

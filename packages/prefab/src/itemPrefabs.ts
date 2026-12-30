@@ -6,7 +6,33 @@ import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
 import { BUNDLE_ID, BUNDLEWRAP_ID, bundlePrefab, bundlewrapPrefab } from './bundle';
-import { MUSHROOM_ITEM_IDS } from './food';
+import { boatpatchPrefabs } from './boatpatch';
+import { carnivalFoodPrefabs } from './carnival_food';
+import { cutlichenPrefabs } from './cutlichen';
+import { eggPrefabs } from './egg';
+import { foliagePrefabs } from './foliage';
+import { forgetmelotsItemPrefabs } from './forgetmelots';
+import { froglegsPrefabs } from './froglegs';
+import { fumaroleToolPrefabs } from './fumaroletools';
+import { goatmilkPrefabs } from './goatmilk';
+import { hambatPrefabs } from './hambat';
+import { honeyPrefabs } from './honey';
+import { meatPrefabs } from './meats';
+import { milkywhitesPrefabs } from './milkywhites';
+import { moonMushroomPrefabs } from './moon_mushroom';
+import { moonglassPrefabs } from './moonglass';
+import { MUSHROOM_PERISH, mushroomPrefabs } from './mushrooms';
+import { petalsPrefabs } from './petals';
+import { petalsEvilPrefabs } from './petals_evil';
+import { royalJellyPrefabs } from './royal_jelly';
+import { seedPrefabs } from './seeds';
+import { spoiledfoodPrefabs } from './spoiledfood';
+import { succulentPickedPrefabs } from './succulent_plant';
+import { tillweedPrefabs } from './tillweed';
+import { trunkPrefabs } from './trunk';
+import { wormlightPrefabs } from './wormlight';
+import { yotpFoodPrefabs } from './yotp_food';
+import { yotrFoodPrefabs } from './yotr_food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
 import { TRINKET_IDS } from './trinkets';
@@ -206,6 +232,33 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     poopPrefabs(world),
     rockAvocadoFruitPrefabs(world),
     gunpowderPrefabs(world),
+    boatpatchPrefabs(world),
+    carnivalFoodPrefabs(world),
+    cutlichenPrefabs(world),
+    eggPrefabs(world),
+    foliagePrefabs(world),
+    forgetmelotsItemPrefabs(world),
+    froglegsPrefabs(world),
+    fumaroleToolPrefabs(world),
+    goatmilkPrefabs(world),
+    hambatPrefabs(world),
+    honeyPrefabs(world),
+    meatPrefabs(world),
+    milkywhitesPrefabs(world),
+    moonMushroomPrefabs(world),
+    moonglassPrefabs(world),
+    mushroomPrefabs(world),
+    petalsPrefabs(world),
+    petalsEvilPrefabs(world),
+    royalJellyPrefabs(world),
+    seedPrefabs(world),
+    spoiledfoodPrefabs(world),
+    succulentPickedPrefabs(world),
+    tillweedPrefabs(world),
+    trunkPrefabs(world),
+    wormlightPrefabs(world),
+    yotpFoodPrefabs(world),
+    yotrFoodPrefabs(world),
   );
 }
 
@@ -260,7 +313,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       ...VEGGIE_ITEM_IDS,
       ...OVERSIZED_VEGGIE_IDS,
       ...Object.keys(foods),
-      ...MUSHROOM_ITEM_IDS,
+      ...Object.keys(MUSHROOM_PERISH),
       'spoiled_food',
       'farm_hoe',
       'golden_farm_hoe',
@@ -348,7 +401,9 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'opalstaff',
       'opalpreciousgem',
       // c_spawn of a wall item places its wall, which the buildings register.
-      ...Object.keys(BURNABLE_ITEM_DEFINITIONS).filter(id => !WALL_ITEM_IDS.some(item => item === id)),
+      ...Object.keys(BURNABLE_ITEM_DEFINITIONS).filter(
+        id => Object.hasOwn(GROUND_ART_DEFINITIONS, id) && !WALL_ITEM_IDS.some(item => item === id),
+      ),
       'ash',
     ]),
   ]);

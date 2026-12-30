@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
@@ -75,6 +76,7 @@ it('renders the original ground seed pose and commits quick eating once at frame
   // The player's hunger burns on the game clock its graph shares; paused, only eating moves it.
   instance.stats.hunger.Pause();
   const seeds = inventoryUse(world, animation.sg, testPlayer({ entity: instance, inventory: store }));
+  inventoryItemWorld(store);
   store.add('seeds', 2);
   const slot = inventorySlotAddress(0),
     source = store.getEntity(slot)!;

@@ -27,6 +27,9 @@ import { TILE_SIZE } from './tile';
 /** The fire is attached only while the item burns, so it is always shown. */
 const SHOWN = readonlySignal(createSignal(true));
 
+/** mushrooms.lua's caps and cooked caps. */
+const MUSHROOM_CAPS = ['red_cap', 'green_cap', 'blue_cap'].flatMap(cap => [cap, `${cap}_cooked`]);
+
 const WALL_ITEMS = WALLS_CONFIG.items;
 // Item prefabs use MakeSmallBurnable and MakeSmallPropagator unless specified below.
 export const BURNABLE_ITEM_DEFINITIONS: Readonly<
@@ -120,6 +123,29 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   wereitem_beaver: { burnTime: 10, tags: [] },
   wereitem_moose: { burnTime: 10, tags: [] },
   wereitem_goose: { burnTime: WEREITEM_GOOSE_CONFIG.burnable.burnTime, tags: [] },
+  // The foods whose modules port their fn, tags included: MakeSmallBurnable(TINY_BURNTIME) and MakeSmallPropagator.
+  ...Object.fromEntries(
+    ['foliage', 'succulent_picked', 'petals', 'petals_evil', 'moon_cap', ...MUSHROOM_CAPS].map(id => [
+      id,
+      { burnTime: 3, tags: [] },
+    ]),
+  ),
+  // The same with SMALL_BURNTIME.
+  ...Object.fromEntries(
+    [
+      'seeds',
+      'seeds_cooked',
+      'rottenegg',
+      'spoiled_food',
+      'spoiled_fish',
+      'spoiled_fish_small',
+      'carnivalfood_corntea',
+      'boatpatch_kelp',
+    ].map(id => [id, { burnTime: 30 * 0.25, tags: [] }]),
+  ),
+  // tillweed.lua, forgetmelots.lua: MakeSmallBurnable(inst), whose burn time defaults to 10.
+  tillweed: { burnTime: 10, tags: [] },
+  forgetmelots: { burnTime: 10, tags: [] },
   // fruitfly.lua OnLoseChild: only a dead fruit is MakeSmallBurnable(SMALL_BURNTIME) and MakeSmallPropagator.
   fruitflyfruit: { burnTime: FRUITFLYFRUIT_CONFIG.dead.burnable.burnTime, tags: [] },
 };

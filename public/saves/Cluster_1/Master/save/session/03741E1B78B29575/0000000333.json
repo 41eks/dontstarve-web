@@ -849853,6 +849853,9 @@
                   "components": {
                     "stackable": {
                       "stack": 2
+                    },
+                    "perishable": {
+                      "time": 2290.1531429985
                     }
                   }
                 },
@@ -849862,6 +849865,9 @@
                   "components": {
                     "stackable": {
                       "stack": 2
+                    },
+                    "perishable": {
+                      "time": 3368.7189400418
                     }
                   }
                 }

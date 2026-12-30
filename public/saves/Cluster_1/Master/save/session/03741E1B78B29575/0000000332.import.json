@@ -137892,20 +137892,6 @@
         "components": [
           "anim"
         ]
-      },
-      {
-        "path": "saltbox.id_115666.container.8",
-        "prefab": "monstermeat",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
-        "path": "saltbox.id_115666.container.9",
-        "prefab": "green_cap",
-        "components": [
-          "perishable"
-        ]
       }
     ]
   },

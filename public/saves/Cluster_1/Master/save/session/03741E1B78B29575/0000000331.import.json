@@ -137905,13 +137905,6 @@
         "components": [
           "anim"
         ]
-      },
-      {
-        "path": "saltbox.id_115666.container.8",
-        "prefab": "monstermeat",
-        "components": [
-          "perishable"
-        ]
       }
     ]
   },
@@ -137963,20 +137956,6 @@
         ]
       },
       {
-        "path": "inventory.items.6",
-        "prefab": "cookedmeat",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
-        "path": "inventory.items.7",
-        "prefab": "monstermeat",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.items.11",
         "prefab": "beef_bell",
         "components": [
@@ -137990,13 +137969,6 @@
         "prefab": "ruinshat",
         "components": [
           "armor"
-        ]
-      },
-      {
-        "path": "inventory.equip.body.container.8",
-        "prefab": "green_cap",
-        "components": [
-          "perishable"
         ]
       },
       {

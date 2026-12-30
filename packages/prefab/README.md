@@ -121,6 +121,7 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `c_give("icebox")` 被拒绝。`c_save()` 保存位置、皮肤（`icebox_advent`、`_coffin`、`_crystal`、`_kitchen`、`_porcelain`、`_victorian`）、
 `container.items`（9 格）和 `lunarhailbuildup`。槽位按 `params.icebox.itemtestfn` 读物品标签。冷气皮肤打开后播放 `icebox_frost_fx.ts` 的特效直到关闭，
 `icebox_coffin` 每 1.3 秒最多放出一次蝙蝠（`icebox_coffin_bat_fx.ts`）；这些特效不存档。
+冰箱接受的食物（肉类、菌盖、种子、花瓣、蜂蜜等）由各自 Lua 文件的同名模块组装，都支持 `c_give`，例如 `c_give("blue_cap", 5)`；`petals_evil`、`seeds_cooked` 也支持 `c_spawn`。
 
 盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
 `c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和

@@ -470,6 +470,41 @@ function configureHatTemperature(entity: ItemEntity): void {
   }
 }
 
+/** Lua 1659-1669: `local function ice_custom_init`. */
+function ice_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('frozen');
+  inst.addTag('icebox_valid');
+  inst.addTag('HASHEATER');
+  inst.addTag('waterproofer');
+}
+
+/** Lua 1738-1747: `fns.watermelon_custom_init`. */
+function watermelon_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('icebox_valid');
+  inst.addTag('HASHEATER');
+  inst.addTag('waterproofer');
+}
+
+/** `fns.pumpkin_custom_init`. Not ported: waxing and carving, which take the tags away again. */
+function pumpkin_custom_init(inst: ItemEntity): void {
+  inst.addTag('show_spoilage');
+  inst.addTag('icebox_valid');
+  inst.addTag('goggles');
+  inst.addTag('spook_protection');
+  inst.addTag('fullhelm_hat');
+  inst.addTag('waterproofer');
+  inst.addTag('waxable');
+}
+
+/** hats.lua simple()'s custom_init of the hats that spoil. Not ported: their perishable component. */
+const HAT_CUSTOM_INITS: Readonly<Record<string, (inst: ItemEntity) => void>> = {
+  icehat: ice_custom_init,
+  watermelonhat: watermelon_custom_init,
+  pumpkinhat: pumpkin_custom_init,
+};
+
 /** hats.lua simple(): the head equippable and its onequip/onunequip; dreadstone's wrap them as fns.dreadstone does. */
 export function configureHatEntity(entity: ItemEntity): void {
   if (entity.prefab === DREADSTONEHAT_ID) {
@@ -488,6 +523,7 @@ export function configureHatEntity(entity: ItemEntity): void {
   const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'head');
   equippable.SetOnEquip((_inst, owner) => hat.onequip(owner));
   equippable.SetOnUnequip((_inst, owner) => hat.onunequip(owner));
+  HAT_CUSTOM_INITS[entity.prefab]?.(entity);
   configureHatTemperature(entity);
   if (entity.prefab === EYEBRELLAHAT_ID) {
     configureEyebrellaHatEntity(entity);

@@ -99,7 +99,7 @@ export const isIrreplaceable = (itemId: string) => IRREPLACEABLE_ITEMS.has(itemI
  * both mushroom lights take a `lightcontainer` (alterguardianhatshard) and mushroom_light2 a `spore`, neither of them
  * ported.
  */
-export const LIGHT_BATTERY_ITEMS = ['lightbulb', 'wormlight_lesser', 'lightflier'] as const;
+export const LIGHT_BATTERY_ITEMS = ['lightbulb', 'wormlight', 'wormlight_lesser', 'lightflier'] as const;
 export const isLightBatteryItem = (itemId: string) => LIGHT_BATTERY_ITEMS.some(id => id === itemId);
 
 /** RemoveComponent("container") for a building, together with the slots registered in the world's inventory. */

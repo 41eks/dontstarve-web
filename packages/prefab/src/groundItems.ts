@@ -302,6 +302,33 @@ export function noArtItemPrefab(itemId: string, world: ItemPrefabWorld): ItemPre
   };
 }
 
+/**
+ * An item whose module ports its prefab's fn: the shared art, drop and inventory parts, then what `construct` adds to
+ * the inst, before its saved state loads. `configure` runs once it has loaded, as ItemPrefabParts.configure does.
+ */
+export function constructedItemPrefab(
+  itemId: string,
+  world: ItemPrefabWorld,
+  construct: (inst: ItemEntity) => void,
+  configure?: (inst: ItemEntity) => void,
+): ItemPrefabDefinition {
+  const definition = Object.hasOwn(GROUND_ART_DEFINITIONS, itemId)
+    ? groundItemPrefab(itemId, world)
+    : noArtItemPrefab(itemId, world);
+  return {
+    ...definition,
+    fn: (position, sprites) => {
+      const inst = definition.fn(position, sprites);
+      construct(inst);
+      return inst;
+    },
+    onSpawned: inst => {
+      definition.onSpawned?.(inst);
+      configure?.(inst);
+    },
+  };
+}
+
 const ITEM_WORLD_SERVICES = new WeakMap<ItemPrefabWorld, Readonly<Partial<PrefabWorldContext>>>();
 
 /** TheWorld as the item prefabs' callbacks reach it: one frozen object per item world, shared by all its items. */

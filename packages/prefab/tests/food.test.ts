@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { advancePlayer } from '../../../tests/fixtures/playerVisual';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
@@ -55,6 +56,7 @@ async function fixture(itemId = 'bananajuice') {
   const slot = inventorySlotAddress(0),
     store = createPickupInventory();
   const actions = inventoryUse(world, animation.sg, testPlayer({ entity: playerInstance, inventory: store }));
+  inventoryItemWorld(store);
   store.add(itemId, 2);
   const entity = store.getEntity(slot)!;
   return { animation, actions, store, slot, entity };
