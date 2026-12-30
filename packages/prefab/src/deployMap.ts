@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { DeployMap } from '../../componets/src/deployable';
-import { createDockWorld } from './dock_kit';
+import { createDockMap } from './dock_kit';
 import {
   BOAT_NO_BUILD_BORDER_RADIUS,
   DEPLOY_IGNORE_TAGS,
@@ -95,12 +95,11 @@ export function createDeployMap({
   };
   getCameraHeading?: () => number;
 }): DeployPlacerMap {
-  const docks = createDockWorld(turf, ents);
+  const docks = createDockMap(turf, ents);
   return {
     canDeployPlow: (point, inst) => farm?.canDeploy(point, inst) ?? false,
     deployPlow: (point, inst) => inst instanceof ItemEntity && (farm?.deploy(point, inst) ?? false),
     canDeployDock: point => docks.canDeployDock(point),
-    createDock: point => docks.createDock(point),
     isPassableAtPoint: point => turf.IsPassableAtPoint(point.x, point.y, point.z),
     isOceanTileAtPoint: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
     canPlaceTurf: point => turf.canPlaceTurf(point),

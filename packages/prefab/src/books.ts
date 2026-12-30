@@ -33,10 +33,6 @@ export interface BookWorld {
     readonly preciptype: ReadonlySignal<string>;
     ForcePrecipitation(enable: boolean): void;
   };
-  readonly farming_manager: Pick<
-    import('../../componets/src/farming_manager').FarmingManager,
-    'AddSoilMoistureAtPoint'
-  >;
   /** TheWorld.state.moonphase and the `ms_setmoonphase` event. */
   readonly moon: {
     SetMoonPhase(phase: WorldMoonPhase): void;
@@ -130,7 +126,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
       // the 9 x 9 points on it, which fills it. A point off farming soil has no moisture to add to.
       for (let i = -4; i <= 4; i++) {
         for (let j = -4; j <= 4; j++) {
-          world.farming_manager.AddSoilMoistureAtPoint(
+          TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(
             new THREE.Vector3(x + dstUnitsToWorld(i), 0, z + dstUnitsToWorld(j)),
             100,
           );

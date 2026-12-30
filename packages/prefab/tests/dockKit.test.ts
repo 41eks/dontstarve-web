@@ -2,7 +2,7 @@ import { mapEntities, placeEntity } from './mapEntitiesFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createDockWorld } from '../src/dock_kit';
+import { createDockMap, dockMapOf } from '../src/dock_kit';
 import { createDeployMap } from '../src/deployMap';
 import { DeployPlacer } from '../src/deployPlacer';
 import { deployActor } from './deployActor';
@@ -21,6 +21,7 @@ import definitions from '../src/definitions.json' with { type: 'json' };
 import type { WorldContext } from '../src/worldContext';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '@dontstarve-web/signals';
+import { TheWorld } from '../src/TheWorld';
 
 const setParameter = vi.hoisted(() => vi.fn());
 vi.mock('../src/sound', () => ({
@@ -56,7 +57,8 @@ function setup(tiles = oceanTiles()) {
     mouseActions: new PlayerActionPicker(new PointerRaycaster({ camera, renderer })),
   } as unknown as WorldContext;
   const ents = mapEntities(world.scene);
-  return { turf, world, ents, docks: createDockWorld(turf, ents) };
+  const dockmanager = TheWorld.AddComponent('dockmanager', new DockManager(dockMapOf(turf), WORLD_TILES));
+  return { turf, world, ents, dockmanager, docks: createDockMap(turf, ents) };
 }
 
 it('is a 20-stack inventory item with its own ground art and icon', () => {
@@ -64,25 +66,25 @@ it('is a 20-stack inventory item with its own ground art and icon', () => {
 });
 
 it('deploys only on ocean touching land or a dock, covers the ocean tile and survives a save round trip', () => {
-  const { turf, docks } = setup();
+  const { turf, docks, dockmanager } = setup();
   expect(docks.canDeployDock(centre(-1, 0))).toBe(false); // land
   expect(docks.canDeployDock(centre(2, 0))).toBe(false); // open water, no adjacent land or dock
   expect(docks.canDeployDock(centre(0, 0))).toBe(true); // shore
-  docks.createDock(centre(0, 0));
+  dockmanager.CreateDockAtPoint(centre(0, 0), WORLD_TILES.MONKEY_DOCK);
   expect(turf.GetTile(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
   expect(turf.underTileAtCell(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
   expect(turf.IsOceanTileAtPoint(6, 0, 6)).toBe(false);
-  expect(docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
+  expect(dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
 
   // The new dock extends the reach one tile at a time.
   expect(docks.canDeployDock(centre(1, 0))).toBe(true);
-  docks.createDock(centre(1, 0));
-  expect(docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false); // touches only the dock at (0, 0)
+  dockmanager.CreateDockAtPoint(centre(1, 0), WORLD_TILES.MONKEY_DOCK);
+  expect(dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false); // touches only the dock at (0, 0)
 
   const restored = setup(turf.exportTiles());
   expect(restored.turf.GetTile(1, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
-  expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
-  expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false);
+  expect(restored.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
+  expect(restored.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false);
   expect(restored.docks.canDeployDock(centre(2, 0))).toBe(true);
 });
 

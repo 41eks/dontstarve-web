@@ -5,14 +5,12 @@ import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { IsAnyPlayerInRange } from '../../prefab/src/simutil';
 import { GetRandomWithVariance } from '../../prefab/src/util';
-import type { DeerHerding } from './deerherding';
 import { ComponentTimer } from './timer';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** TheWorld as deerherdspawner.lua reaches it. */
 export interface DeerHerdSpawnerWorld {
-  /** TheWorld.components.deerherding. */
-  readonly deerherding: DeerHerding;
   /** TheWorld.state's season, for isautumn and iswinter. */
   readonly season: ReadonlySignal<{ readonly season: WorldSeason }>;
   /** TheWorld.state.cycles. */
@@ -130,7 +128,7 @@ export class DeerHerdSpawner {
 
     let spawnpt: Vector3 | undefined;
     if (existingherd) {
-      spawnpt = this.world.deerherding.herdlocation.clone();
+      spawnpt = TheWorld.components.deerherding!.herdlocation.clone();
 
       const notnearplayers = (pt: { x: number; y: number; z: number }): boolean =>
         !IsAnyPlayerInRange(spawnpt!.clone().set(pt.x, pt.y, pt.z), HERD_SPAWN_DIST);
@@ -180,7 +178,7 @@ export class DeerHerdSpawner {
       }
 
       if (num_spawned > 0) {
-        this.world.deerherding.Init(spawnpt, this);
+        TheWorld.components.deerherding!.Init(spawnpt, this);
       }
     }
   }

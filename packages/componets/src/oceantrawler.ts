@@ -379,8 +379,7 @@ export class OceanTrawler {
     if (this.lowered && container && !this.fishescaped) {
       // Lua 313-317
       const pt = this.inst.getPosition();
-      const world = this.inst.worldServices;
-      const schoolspawner = world?.schoolspawner;
+      const { schoolspawner } = TheWorld.components;
       if (!schoolspawner) {
         return;
       }

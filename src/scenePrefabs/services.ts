@@ -40,14 +40,6 @@ export interface ScenePrefabServices {
   readonly dynamicMusic: DynamicMusic;
   /** TheWorld.GroundCreep. */
   readonly groundCreep: GroundCreep;
-  /** TheWorld.components.walkableplatformmanager. */
-  readonly walkableplatformmanager: import('../../packages/componets/src/walkableplatform').WalkablePlatformManager;
-  /** TheWorld.components.farming_manager. */
-  readonly farming_manager: import('../../packages/componets/src/farming_manager').FarmingManager;
-  /** TheWorld.components.deerherding, which only a forest has. */
-  readonly deerherding: import('../../packages/componets/src/deerherding').DeerHerding | undefined;
-  /** TheWorld.components.klaussackloot. */
-  readonly klaussackloot: import('../../packages/componets/src/klaussackloot').KlausSackLoot;
   readonly groundItems: ReturnType<typeof createGroundItems>;
   readonly onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   readonly shardLink: import('./terrain').ShardLink;

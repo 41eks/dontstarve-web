@@ -31,6 +31,7 @@ import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
+import { TheWorld } from '../src/TheWorld';
 
 useTestTileMap();
 
@@ -416,13 +417,11 @@ it('does what the recorded Lua does in every state, in the same order', async ()
       >),
     };
     mockWorldFx({ spawn: prefab => log('SpawnPrefab', prefab, []) });
-    const s = setup(
-      scenario.state.nightmarephase,
-      {
-        ...(scenario.worldComponents.shadowthrallmanager ? { shadowthrallmanager: manager } : {}),
-      },
-      !scenario.asleep,
-    );
+    TheWorld.Reset();
+    if (scenario.worldComponents.shadowthrallmanager) {
+      TheWorld.AddComponent('shadowthrallmanager', manager);
+    }
+    const s = setup(scenario.state.nightmarephase, {}, !scenario.asleep);
     try {
       inst = s.fissure(scenario.name.startsWith('fissure_lower') ? 'fissure_lower' : 'fissure');
       await settle();
@@ -495,7 +494,8 @@ it('shows the controlled rift, its dreadstone and a temp fissure that erodes whe
     OnFissureAnimationsFinished: vi.fn(),
     OnFissureMinedFinished: vi.fn(),
   };
-  const s = setup('calm', { shadowthrallmanager: manager });
+  TheWorld.AddComponent('shadowthrallmanager', manager);
+  const s = setup('calm');
   const show = (inst: FissureInstance, phase: FissurePhase) => {
     inst.OnNightmarePhaseChanged(inst, phase, false, undefined);
     scheduler.advance(1);

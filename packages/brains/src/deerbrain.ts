@@ -24,6 +24,7 @@ import { FindClosestPlayerToInst } from '../../prefab/src/simutil';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 // Lua 16-23, 100. Not ported (Lua 13, 24, 52-54, 62-65): WANDER_DIST_DAY, KEEP_ALERT_DIST, GetWanderDistFn and
 // ShouldMoveAsHerd, which the source's tree does not use.
@@ -37,15 +38,15 @@ const DEGREES = Math.PI / 180;
 
 // Lua 25-29
 const ResetData = luaFunction('ResetData', (inst: Inst): void => {
-  if (inst.deerherding !== undefined) {
-    inst.deerherding.SetHerdAlertTarget(inst, FindClosestPlayerToInst(inst, START_ALERT_DIST, true));
+  if (TheWorld.components.deerherding !== undefined) {
+    TheWorld.components.deerherding.SetHerdAlertTarget(inst, FindClosestPlayerToInst(inst, START_ALERT_DIST, true));
   }
 });
 
 // Lua 31-35
 const GetAlertTargetFn = luaFunction('GetAlertTargetFn', (inst: Inst): BrainEntity | undefined => {
   if (inst.isValid()) {
-    return inst.deerherding!.GetClosestHerdAlertTarget(inst) as unknown as BrainEntity | undefined;
+    return TheWorld.components.deerherding!.GetClosestHerdAlertTarget(inst) as unknown as BrainEntity | undefined;
   }
   return undefined;
 });
@@ -53,7 +54,7 @@ const GetAlertTargetFn = luaFunction('GetAlertTargetFn', (inst: Inst): BrainEnti
 // Lua 37-41
 const KeepAlertTargetFn = luaFunction('KeepAlertTargetFn', (inst: Inst, _target: BrainEntity): boolean => {
   if (inst.isValid()) {
-    return inst.deerherding!.HerdHasAlertTarget();
+    return TheWorld.components.deerherding!.HerdHasAlertTarget();
   }
   return false;
 });
@@ -74,7 +75,7 @@ const KeepNonHerdingFaceTargetFn = luaFunction(
 
 /** herdpt + offset * scale, or nothing while the deer has no place in the herd. */
 function herdLocation(inst: Inst, scale: number): Vector3 | undefined {
-  const herdpt = inst.deerherding!.herdlocation;
+  const herdpt = TheWorld.components.deerherding!.herdlocation;
   const offset = inst.components.knownlocations.GetLocation('herdoffset');
   return offset && new Vector3(offset.x, offset.y, offset.z).multiplyScalar(scale).add(herdpt);
 }
@@ -94,7 +95,9 @@ const GetGrazingAngle = luaFunction('GetGrazingAngle', (inst: Inst): number => {
 });
 
 // Lua 78-81
-const IsHerdGrazing = luaFunction('IsHerdGrazing', (self: DeerBrain): boolean => self.inst.deerherding!.IsGrazing());
+const IsHerdGrazing = luaFunction('IsHerdGrazing', (_self: DeerBrain): boolean =>
+  TheWorld.components.deerherding!.IsGrazing(),
+);
 
 // Lua 83-86
 const GetRunAwayTarget = luaFunction('GetRunAwayTarget', (inst: Inst): BrainEntity | undefined => {
@@ -179,7 +182,10 @@ const OnStart = luaFunction('DeerBrain:OnStart', (self: DeerBrain): void => {
       ),
 
       WhileNode(
-        luaFunction('function@130', () => inst.deerherding !== undefined && inst.deerherding.IsActiveInHerd(inst)),
+        luaFunction(
+          'function@130',
+          () => TheWorld.components.deerherding !== undefined && TheWorld.components.deerherding.IsActiveInHerd(inst),
+        ),
         'Herd Mentality',
         herdmentality,
       ),

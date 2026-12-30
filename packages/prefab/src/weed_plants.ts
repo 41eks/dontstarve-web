@@ -53,7 +53,7 @@ export const WEED_FORGETMELOTS_ART = {
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
   extends Pick<FarmWorld, 'map'>,
-    Required<Pick<PrefabWorldContext, 'fire' | 'spawnGroundItem' | 'farming_manager'>>,
+    Required<Pick<PrefabWorldContext, 'fire' | 'spawnGroundItem'>>,
     Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
@@ -148,10 +148,10 @@ const GetResearchStage: Lua.GetResearchStage = inst => inst._research_stage + 1;
 /** Lua 36-38 */
 const GetPlantRegistryKey: Lua.GetPlantRegistryKey = inst => inst.plantregistrykey;
 
-/** Lua 40-45. Lua 41: this world always has its farming_manager. */
+/** Lua 40-45. */
 const ConsumeNutrients: Lua.ConsumeNutrients = inst => {
-  // Lua 42-43
-  inst.weedWorld.farming_manager.CycleNutrientsAtPoint(
+  // Lua 41-44
+  TheWorld.components.farming_manager?.CycleNutrientsAtPoint(
     inst.getPosition(),
     inst.weed_def.nutrient_consumption,
     undefined,
@@ -561,7 +561,7 @@ const domagicgrowthfn: Lua.domagicgrowthfn = inst => {
     if (inst.components.farmsoildrinker !== undefined) {
       const remaining_time = timer.targettime - GetTime();
       const drink = remaining_time * inst.components.farmsoildrinker.GetMoistureRate();
-      inst.weedWorld.farming_manager.AddSoilMoistureAtPoint(inst.getPosition(), drink);
+      TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), drink);
     }
     // Lua 379
     const magic_tending = inst.magic_tending;
@@ -669,7 +669,6 @@ const MakeWeed =
     const inst = new WeedPlantInstance(weed_def, world);
     inst.BindWorld({
       fire: world.fire,
-      farming_manager: world.farming_manager,
       tickingarea: world.tickingarea,
       physics: world.physics,
       spawnGroundItem: world.spawnGroundItem,

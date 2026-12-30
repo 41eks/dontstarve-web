@@ -11,7 +11,6 @@ import {
   type SeasonState,
 } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
-import type { FarmingManager } from '../../componets/src/farming_manager';
 import { FARM_PLANT_STRESS, FarmPlantStress } from '../../componets/src/farmplantstress';
 import { FarmPlantTendable } from '../../componets/src/farmplanttendable';
 import { FarmSoilDrinker } from '../../componets/src/farmsoildrinker';
@@ -116,7 +115,6 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  farming_manager?: FarmingManager;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
   /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
@@ -426,7 +424,7 @@ const MoistureStressTest: Lua.MoistureStressTest = inst =>
 
 // Lua 211-217
 const NutrientsStressTest: Lua.NutrientsStressTest = (inst, _currentstress, apply) => {
-  const { farming_manager } = inst.world;
+  const { farming_manager } = TheWorld.components;
   // Lua 213-215: farm_plant_defs.lua 126-131 derives nutrient_restoration as the unconsumed ones.
   if (farming_manager !== undefined) {
     const { nutrientConsumption } = inst.plant_def;
@@ -819,7 +817,7 @@ const domagicgrowthfn: Lua.domagicgrowthfn = inst => {
     const timer = inst.components.growable.timer.value;
     const remaining_time = timer.status === 'scheduled' ? timer.targettime - GetTime() : 0;
     const drink = remaining_time * inst.components.farmsoildrinker.GetMoistureRate();
-    inst.world.farming_manager?.AddSoilMoistureAtPoint(inst.getPosition(), drink);
+    TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), drink);
     // Lua 606
     const magic_tending = inst.magic_tending;
     // Lua 608-611
@@ -1003,7 +1001,6 @@ const MakePlant =
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
     inst.BindWorld({
-      farming_manager: world.farming_manager,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,
     });

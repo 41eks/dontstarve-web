@@ -38,7 +38,6 @@ import type { RuinsNightmareHornAttackInstance } from './ruinsnightmare_horn_att
 import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { AllPlayers } from './AllPlayers';
 
@@ -97,8 +96,6 @@ export const NIGHTMARECREATURE_ART = {
 export interface NightmareCreatureWorld {
   /** lootdropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
-  /** TheWorld.components.riftspawner, read at Lua 142. */
-  riftspawner?: PrefabWorldContext['riftspawner'];
 }
 
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
@@ -279,7 +276,7 @@ const RuinsNightmare_OnNewState: Lua.RuinsNightmare_OnNewState = luaFunction(
 const RuinsNightmare_CheckRift: Lua.RuinsNightmare_CheckRift = luaFunction(
   'RuinsNightmare_CheckRift',
   (inst: NightmareCreatureInstance): void => {
-    const riftspawner = inst.worldServices?.riftspawner;
+    const { riftspawner } = TheWorld.components;
     const { rift, loot, walkspeed, multColour } = RUINSNIGHTMARE_CONFIG;
     if (riftspawner !== undefined && riftspawner.IsShadowPortalActive()) {
       if (inst.components.planarentity === undefined) {
@@ -330,7 +327,6 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.

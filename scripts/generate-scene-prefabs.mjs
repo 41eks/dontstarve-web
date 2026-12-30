@@ -93,7 +93,7 @@ const steps = [
   family(
     'boat',
     'boatRegistration',
-    '{ spawnGroundItem: services.groundItems.spawnGroundItem, walkableplatformmanager: services.walkableplatformmanager, followCamera: services.followCamera }',
+    '{ spawnGroundItem: services.groundItems.spawnGroundItem, followCamera: services.followCamera }',
   ),
   step('terrain', 'registerPortals'),
   step('terrain', 'registerResurrectionStones'),

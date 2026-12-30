@@ -1,6 +1,7 @@
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { WaterSource } from '../../componets/src/watersource';
 import { addComponent } from './components';
+import { TheWorld } from './TheWorld';
 
 export const ICE_ID = 'ice';
 /** tuning.lua ICE_MELT_GROUND_MOISTURE_AMOUNT. */
@@ -28,7 +29,7 @@ export function configureIceEntity(entity: ItemEntity): void {
       entity.remove();
       return;
     }
-    entity.worldServices?.farming_manager?.AddSoilMoistureAtPoint(
+    TheWorld.components.farming_manager?.AddSoilMoistureAtPoint(
       entity.getPosition(),
       entity.components.stackable.stacksize * ICE_MELT_GROUND_MOISTURE_AMOUNT,
     );

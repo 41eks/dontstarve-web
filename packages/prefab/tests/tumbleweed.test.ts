@@ -185,10 +185,7 @@ function fixture() {
 
 it('rolls with the wind, stops for a long action and restarts, is picked for loot and a break fx, and reloads by position', async () => {
   const { scene, drops, state, world, manager, step, modelOf, artLoaded, dispose } = fixture();
-  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), {
-    ...world,
-    wind: undefined,
-  });
+  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), world);
   TheSim.BindEnts(manager.prefabs);
   try {
     // SpawnPrefab is synchronous: the entity rolls and is pickable before its art arrives.

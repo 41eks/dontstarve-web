@@ -102,6 +102,7 @@ export function registerOceanWaves(
     Map: turfMap,
     TheCamera: { GetDistance: () => followCamera.getDistance() / WORLD_SCALE },
   });
+  TheWorld.AddComponent('wavemanager', forest.components.wavemanager);
   retain(() => forest.remove());
 }
 
