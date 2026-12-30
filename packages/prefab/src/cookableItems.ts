@@ -45,6 +45,8 @@ const OTHER_COOKABLE_ITEMS = [
   'robin',
   'robin_winter',
   'canary',
+  // tallbirdegg.lua 174
+  'tallbirdegg',
 ];
 
 /** Whether an item has the `cookable` tag, by prefab. */
@@ -57,7 +59,7 @@ const SALTBOX_VALID_ITEMS = ['spoiled_food', 'spoiled_fish', 'spoiled_fish_small
 /**
  * containers.lua 1049-1055, params.saltbox.itemtestfn, by prefab: a perishable, cookable item that is not deployable, no
  * small creature and has no health, or one with the `saltbox_valid` tag. Of the cookable items, the seeds are deployable,
- * and of OTHER_COOKABLE_ITEMS the acorn is too, the mandrake does not perish and the animals are small creatures.
+ * and of OTHER_COOKABLE_ITEMS the acorn is too, the mandrake and the tallbird egg do not perish and the animals are small creatures.
  */
 export const isSaltBoxItem = (itemId: string) =>
   SALTBOX_VALID_ITEMS.includes(itemId) ||

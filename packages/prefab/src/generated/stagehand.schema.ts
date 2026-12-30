@@ -83,7 +83,7 @@ export const STAGEHAND_CONFIG = {
     place: {
       name: 'place',
       facings: ['right', 'up', 'left', 'down', 'upright', 'upleft', 'downright', 'downleft'],
-      frames: 29,
+      frames: 27,
     },
     sleep: {
       name: 'sleep',
@@ -120,7 +120,7 @@ export const STAGEHAND_CONFIG = {
     idle_loop_01: 1.4,
     peeking_idle_loop_01: 1.4666666666666666,
     peeking_idle_loop_02: 1.8,
-    place: 0.9666666666666667,
+    place: 0.9,
     sleep: 1.0666666666666667,
     walk_loop: 0.8,
     walk_pre: 0.4,

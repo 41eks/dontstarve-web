@@ -473,6 +473,9 @@
       "previewAnimation": "preview",
       "name": "FirePit",
       "skinArchives": {
+        "firepit_advent": "dynamic/firepit_advent.zip",
+        "firepit_baker": "dynamic/firepit_baker.zip",
+        "firepit_chess": "dynamic/firepit_chess.zip",
         "firepit_fanged": "dynamic/firepit_fanged.zip",
         "firepit_fangedp": "dynamic/firepit_fanged.zip",
         "firepit_firebird": "dynamic/firepit_firebird.zip",
@@ -548,6 +551,7 @@
       "buildLabel": "科学机器",
       "name": "ResearchLab",
       "skinArchives": {
+        "researchlab_chess": "dynamic/researchlab_chess.zip",
         "researchlab_gothic": "dynamic/researchlab_gothic.zip",
         "researchlab_green": "dynamic/researchlab_green.zip",
         "researchlab_party": "dynamic/researchlab_party.zip",
@@ -569,6 +573,7 @@
       "name": "ResearchLab2",
       "skinArchives": {
         "researchlab2_alchemytable": "dynamic/researchlab2_alchemytable.zip",
+        "researchlab2_chess": "dynamic/researchlab2_chess.zip",
         "researchlab2_crystal": "dynamic/researchlab2_crystal.zip",
         "researchlab2_gothic": "dynamic/researchlab2_gothic.zip",
         "researchlab2_pod": "dynamic/researchlab2_pod.zip",
@@ -856,8 +861,10 @@
       "idleAnimation": "idle",
       "name": "PigHouse",
       "skinArchives": {
+        "pighouse_advent": "dynamic/pighouse_advent.zip",
         "pighouse_cabin": "dynamic/pighouse_cabin.zip",
         "pighouse_gothic": "dynamic/pighouse_gothic.zip",
+        "pighouse_hallowed": "dynamic/pighouse_hallowed.zip",
         "pighouse_logcabin": "dynamic/pighouse_logcabin.zip"
       }
     },
@@ -938,6 +945,7 @@
       "idleAnimation": "idle",
       "name": "SculptingTable",
       "skinArchives": {
+        "sculptingtable_chess": "dynamic/sculptingtable_chess.zip",
         "sculptingtable_gothic": "dynamic/sculptingtable_gothic.zip",
         "sculptingtable_swamp": "dynamic/sculptingtable_swamp.zip"
       }
