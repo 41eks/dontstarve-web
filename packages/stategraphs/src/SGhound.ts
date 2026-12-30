@@ -18,6 +18,7 @@ import {
   type StateDefinition,
 } from './stategraph';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /**
  * stategraphs/SGhound.lua, for the hound, firehound, icehound, moonhound, mutatedhound and warglet. Not ported, as none of
@@ -306,7 +307,7 @@ const onworkmoonbase = luaFunction(
 
 // Lua 126-142
 const SpawnHound = luaFunction('SpawnHound', (inst: Inst): void => {
-  const hounded = inst.worldServices?.hounded;
+  const { hounded } = TheWorld.components;
   if (hounded !== undefined) {
     let num = inst.NumHoundsToSpawn!(inst);
     if (inst.max_hound_spawns !== undefined) {

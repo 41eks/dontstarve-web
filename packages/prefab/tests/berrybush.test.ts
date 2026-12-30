@@ -229,7 +229,6 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,

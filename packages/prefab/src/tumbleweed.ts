@@ -8,7 +8,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { DEFAULT_RUN_SPEED, DEFAULT_WALK_SPEED, LocoMotor } from '../../componets/src/locomotor';
-import type { WorldWind, WorldWindChange } from '../../componets/src/worldwind';
+import type { WorldWindChange } from '../../componets/src/worldwind';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -82,8 +82,6 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 }
 
 export interface TumbleweedWorld {
-  /** `TheWorld.components.worldwind`. */
-  wind?: WorldWind;
   isOnValidGround(position: ReadonlyVector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
   /** Spawn the rolled loot items at the tumbleweed's position. Items the world cannot spawn are the caller's concern. */

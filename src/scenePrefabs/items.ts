@@ -30,7 +30,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'turfMap'
   | 'shardLink'
   | 'topology'
-  | 'farming_manager'
   | 'dstLighting'
 >;
 
@@ -105,7 +104,6 @@ function createItemWorld(
     turfMap,
     shardLink,
     topology,
-    farming_manager,
     dstLighting,
   }: ItemWorldInputs,
   companions: ItemCompanionWorlds,
@@ -152,7 +150,6 @@ function createItemWorld(
     },
     topology,
     shard: shardLink,
-    farming_manager,
     reskinEffects,
     physics: world,
     ...companions,

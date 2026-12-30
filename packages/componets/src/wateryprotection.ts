@@ -2,10 +2,10 @@ import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from '../../prefab/src/TheSim';
 import type { Burnable } from './burnable';
-import type { FarmingManager } from './farming_manager';
 import type { Freezable } from './freezable';
 import type { Temperature } from './temperature';
 import type { Witherable } from './witherable';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** An entity SpreadProtectionAtPoint finds: the components ApplyProtectionToEntity reaches on it. */
 export interface WateryProtectionTarget {
@@ -17,16 +17,11 @@ export interface WateryProtectionTarget {
   };
 }
 
-/** TheWorld as the owner reaches it. */
-export interface WateryProtectionOwner {
-  readonly worldServices?: { readonly farming_manager?: Pick<FarmingManager, 'AddSoilMoistureAtPoint'> };
-}
-
 /**
  * components/wateryprotection.lua. Not ported: DoDeltaMoistureToEntity (no moisture component; items keep only a wet flag), and
  * inventoryitem:AddTemperature on items without a temperature.
  */
-export class WateryProtection<Inst extends WateryProtectionOwner = WateryProtectionOwner> {
+export class WateryProtection<Inst = unknown> {
   private readonly inst: Inst;
   witherprotectiontime = 0;
   temperaturereduction = 0;
@@ -75,7 +70,7 @@ export class WateryProtection<Inst extends WateryProtectionOwner = WateryProtect
       this.ApplyProtectionToEntity(ent, noextinguish);
     }
     // Lua 49-51
-    this.inst.worldServices?.farming_manager?.AddSoilMoistureAtPoint(point, this.addwetness);
+    TheWorld.components.farming_manager?.AddSoilMoistureAtPoint(point, this.addwetness);
     this.onspreadprotectionfn?.(this.inst, point.x, point.y, point.z);
   }
 

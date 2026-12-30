@@ -511,28 +511,31 @@ export function createDeerHerd(
   systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
 ) {
   const theWorld: UpdatingEntity = { updatecomponents: new Map(), StopUpdatingComponent_Deferred() {} };
-  const deerherding = new DeerHerding({
-    StartUpdatingComponent: cmp => {
-      theWorld.updatecomponents!.set(cmp, 'deerherding');
-      UpdatingEnts.add(theWorld);
-    },
-  });
-  const deerherdspawner = new DeerHerdSpawner({
-    deerherding,
-    season: worldState.season,
-    cycles: () => worldState.clock.value.cycles ?? 0,
-  });
+  const deerherding = TheWorld.AddComponent(
+    'deerherding',
+    new DeerHerding({
+      StartUpdatingComponent: cmp => {
+        theWorld.updatecomponents!.set(cmp, 'deerherding');
+        UpdatingEnts.add(theWorld);
+      },
+    }),
+  );
+  const deerherdspawner = TheWorld.AddComponent(
+    'deerherdspawner',
+    new DeerHerdSpawner({
+      season: worldState.season,
+      cycles: () => worldState.clock.value.cycles ?? 0,
+    }),
+  );
   deerherdspawner.OnLoad(systems.deerherdspawner);
   deerherding.OnLoad(systems.deerherding);
   return {
-    deerherding,
-    deerherdspawner,
     postInit() {
       if (systems.deerherdspawner !== undefined) {
         deerherdspawner.LoadPostPass(id => prefabs.get(id), systems.deerherdspawner);
       }
       if (systems.deerherding !== undefined) {
-        deerherding.LoadPostPass(deerherdspawner);
+        deerherding.LoadPostPass();
       }
       deerherdspawner.OnPostInit();
     },
@@ -551,15 +554,13 @@ export function registerDeer(
     groundItems,
     groundCreep,
     prefabFire,
-    deerherding,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep' | 'prefabFire' | 'deerherding'>,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, deerRegistration, {
     fire: prefabFire,
     physics: world,
     groundCreep,
     spawnLoot: catalogLootSpawner(groundItems),
-    deerherding,
   });
 }
 
@@ -728,11 +729,14 @@ export function registerHounds(
   }: ScenePrefabInputs<'worldState' | 'world' | 'groundItems' | 'prefabFire'>,
 ) {
   const { prefabs } = target;
-  const hounded = new Hounded({
-    has_ocean: !TheWorld.HasTag('cave'),
-    getSeason: () => worldState.season.value.season,
-    isPointNearHole: point => IsPointNearHole(point),
-  });
+  const hounded = TheWorld.AddComponent(
+    'hounded',
+    new Hounded({
+      has_ocean: !TheWorld.HasTag('cave'),
+      getSeason: () => worldState.season.value.season,
+      isPointNearHole: point => IsPointNearHole(point),
+    }),
+  );
   if (TheWorld.HasTag('cave')) {
     // prefabs/cave.lua 509-511: a howl in the caves summons worms.
     hounded.SetSpawnData(WORM_SPAWN);
@@ -740,7 +744,6 @@ export function registerHounds(
   const houndWorld: HoundWorld = {
     fire: prefabFire,
     physics: world,
-    hounded,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
     spawnGroundItem: groundItems.spawnGroundItem,
   };
