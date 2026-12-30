@@ -9,6 +9,7 @@ export const RECORD_ID = 'record';
 // records.lua's default and skinprefabs.lua's record_init_fn song overrides.
 export const RECORD_SONGS: Readonly<Record<string, SoundEventPath>> = {
   record: 'dontstarve/music/gramaphone_ragtime',
+  record_advent: 'dontstarve/music/gramaphone_wintersfeast2026',
   record_creepyforest: 'dontstarve/music/gramaphone_creepyforest',
   record_drstyle: 'dontstarve/music/gramaphone_drstyle',
   record_efs: 'dontstarve/music/gramaphone_efs',

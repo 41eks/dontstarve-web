@@ -4098,6 +4098,13 @@ const sounds = {
     volume: 0.25118863582611084,
     fadeOut: 2,
   },
+  'dontstarve/music/gramaphone_wintersfeast2026': {
+    bank: 'gramaphone',
+    streams: [5],
+    loop: true,
+    volume: 0.3162277638912201,
+    fadeOut: 2,
+  },
   'dontstarve/music/gramaphone_hallowednights': {
     bank: 'music_frontend_hallowednights2024',
     streams: [1],
