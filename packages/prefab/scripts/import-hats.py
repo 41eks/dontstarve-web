@@ -25,6 +25,11 @@ FOLLOW = {
     'inspectacles': {'animation': 'off', 'loop': False,
                      'symbolLightOverrides': {'led_on': .5}, 'blooms': ['led_on']},
     'rabbit': {'animation': 'idle', 'extraBuilds': ['rabbit_build.zip']},
+    # CreateFxFollowFrame plays idle1-3 once; autojiggle's other clips are not ported.
+    # bat_bosscorpse_onequip clears swap_hat: the build's own swap_hat is a part of its follow frames.
+    'bat_bosscorpse': {'animation': 'idle', 'loop': False, 'clearOverrideSymbol': True},
+    'iceskater': {'animation': 'idle', 'loop': False},
+    'iceskater_wf': {'animation': 'idle', 'loop': False},
 }
 ACTIVATED = {
     'alterguardian': {

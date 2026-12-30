@@ -716,6 +716,11 @@ A field that holds a function is code as well ([function-fields.mjs](function-fi
 - `inst._onremove = _onremove;` of a prefab without a TS class, when every assignment to the field in the file is a function
   of the file or nil. The interface declares it, `_onremove?(source: unknown): void;`. A read such as a listener is
   `inst._onremove!`.
+- `inst:CanMakeNewHome()` of such a field is `inst.CanMakeNewHome!(inst)`: as a statement, and as a condition or a value when the
+  function gives only true, false or nil. Where the Lua scripts only ever call the field as a method, the function's first
+  parameter is the entity that holds it, `CanMakeNewHome(inst: TallbirdInstance)`. The state comment says
+  `function call EntityScript.CanMakeNewHome() (the function the prefab gives inst)`. A function that another file's prefab
+  gives its entity, `nest:StartNesting()`, keeps its hole.
 - A field that a ported class or `PrefabInstance` would have to declare, and one that also holds other values, keeps its hole.
 
 `// API map: entityscript.lua reads inst.displaynamefn. No TS code does yet.` marks a field that Lua files outside the prefab
@@ -738,7 +743,7 @@ same functions. Drafts call them too, without an import.
 the coordinates of a position or numbers in scope; `x + 4`, whose length is in DST units, leaves the call a hole.
 
 `TheSim:FindEntities(x, y, z, 4, { "_combat" })` drafts as the call of the global `TheSim` of `packages/prefab/src/TheSim.ts`,
-`TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`. The code keeps its hole, as its radius is a length.
+`TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`, and `TheSim:CountEntities(...)` alike. The code keeps its hole, as its radius is a length.
 
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
 ([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'herdmember', HerdMember, TODO<HerdSpawn>(12));`,

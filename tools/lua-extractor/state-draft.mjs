@@ -756,14 +756,15 @@ export function createStateDrafter(
   /**
    * `TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags)` as
    * `TheSim.FindEntities(x, y, z, dstUnitsToWorld(radius), ...)`, the coordinates in world units and nil tag lists
-   * undefined. Null when an argument has no draft; undefined for another call.
+   * undefined, and `TheSim:CountEntities(...)`, which takes the same, alike. Null when an argument has no draft;
+   * undefined for another call.
    */
   function findEntities(node, self) {
     const { base } = node;
     if (
       base.type !== 'MemberExpression' ||
       base.indexer !== ':' ||
-      base.identifier.name !== 'FindEntities' ||
+      !['FindEntities', 'CountEntities'].includes(base.identifier.name) ||
       !isGlobal(base.base, 'TheSim')
     ) {
       return undefined;
@@ -786,7 +787,7 @@ export function createStateDrafter(
     while (lists.at(-1) === 'undefined') {
       lists.pop();
     }
-    return `TheSim.FindEntities(${[...at, worldRange, ...lists].join(', ')})`;
+    return `TheSim.${base.identifier.name}(${[...at, worldRange, ...lists].join(', ')})`;
   }
 
   /**

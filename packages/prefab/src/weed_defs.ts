@@ -67,13 +67,13 @@ export const WEED_DEFS = {
         // Lua 92: local x, y, z = inst.Transform:GetWorldPosition()
         const pos = inst.getPosition();
         // Lua 93: TheSim:CountEntities(x, y, z, 12, WEED_FORGETMELOTS_RESPAWNER_TAG)
-        const num_respawners = TheSim.FindEntities(
+        const num_respawners = TheSim.CountEntities(
           pos.x,
           pos.y,
           pos.z,
           RESPAWNER_COUNT_RADIUS * WORLD_SCALE,
           WEED_FORGETMELOTS_RESPAWNER_TAG,
-        ).length;
+        );
         // Lua 94
         const chance = 1 - (num_respawners + 1) / 4;
         // Lua 95: TryLuckRoll(worker, chance, ForgetMeLotsSpreadChanceMult) is the plain chance: this project has no

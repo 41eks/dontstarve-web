@@ -19,7 +19,7 @@ import {
   stackRemoval,
   stackSplit,
 } from './component-calls.mjs';
-import { slotField } from './function-fields.mjs';
+import { fieldCall, slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
 import { fileTypes } from '../lua-types/file-types.mjs';
@@ -897,7 +897,21 @@ export function scaffoldFunctionBody(
   };
   /** The type of the hole for a value that the type table knows to be an entity, without its nil. */
   hole.entity = node => (isEntity(node) ? OWNER.type : undefined);
-  hole.query = node => queryCall(node, conditionBinding, read) ?? componentQuery(node, entityContext);
+  /** A call of a function that the prefab gives its entity (fieldCall). */
+  const ownFieldCall = node =>
+    fieldCall(node, {
+      bindingOf: conditionBinding,
+      read,
+      hole,
+      argument: (arg, type) => knownArgument(arg, type, entityContext),
+    });
+  /** One that gives only true, false or nil, as the condition it is. */
+  const ownFieldQuery = node => {
+    const found = ownFieldCall(node);
+    return /^boolean( \| undefined)?$/.test(found?.returns) ? found.code : undefined;
+  };
+  hole.query = node =>
+    queryCall(node, conditionBinding, read) ?? componentQuery(node, entityContext) ?? ownFieldQuery(node);
   hole.test = node => {
     const binding = conditionBinding(node);
     if (binding?.isMemory) {
@@ -1037,6 +1051,11 @@ export function scaffoldFunctionBody(
     const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
     return found?.parameters <= accepted ? found.name : undefined;
   };
+  /** functionName of a listener. One whose first parameter may be nil does not take the entity that a listener gets. */
+  const listenerName = (node, accepted) => {
+    const field = node.type === 'MemberExpression' ? conditionBinding(node) : undefined;
+    return / \| undefined$/.test(field?.signature?.types[0]) ? undefined : functionName(node, accepted);
+  };
   /**
    * A call statement of a function of the file as code, with a hole for each argument that is not known. `never` fits
    * a parameter whose type is open in the function's own signature.
@@ -1112,6 +1131,13 @@ export function scaffoldFunctionBody(
     const known = asInstance(conditionBinding(value));
     if (known) {
       return known.isMemory ? undefined : known;
+    }
+    const own = ownFieldCall(value);
+    if (own) {
+      const isOptional = / \| undefined$/.test(own.returns);
+      return own.returns === 'boolean' || own.returns === 'boolean | undefined'
+        ? { name: own.code, kind: 'boolean', type: own.returns, optional: isOptional }
+        : undefined;
     }
     const query = hole.query(value);
     if (query) {
@@ -1350,7 +1376,7 @@ export function scaffoldFunctionBody(
       const entityCode =
         parentAssignment(statement.expression, entityContext) ??
         entityCall(statement.expression, entityContext) ??
-        listenCall(statement.expression, entityContext, functionName) ??
+        listenCall(statement.expression, entityContext, listenerName) ??
         componentCall(statement.expression, entityContext, callbackName) ??
         stackRemoval(statement.expression, entityContext, callbackName) ??
         listInsert(statement.expression, entityContext);
@@ -1375,6 +1401,10 @@ export function scaffoldFunctionBody(
       if (placed) {
         return placed;
       }
+      const own = ownFieldCall(statement.expression);
+      if (own) {
+        return { code: `${own.code};`, open: own.open };
+      }
       const local = callsFunctions ? localCall(statement.expression) : undefined;
       if (local) {
         return local;
@@ -1397,7 +1427,8 @@ export function scaffoldFunctionBody(
         return { ...removed, code: `return ${removed.code} as ${returnType};` };
       }
       const known = takesReturns ? knownRead(value) : undefined;
-      if (known) {
+      // The uses of a field may tell that it can be nil where the type table gives the function no nil: the port says.
+      if (known && !(known.optional && ['boolean', 'number', 'string'].includes(returnType))) {
         return { code: `return ${known.name};` };
       }
       const kind = valueKind(value, valueBinding);

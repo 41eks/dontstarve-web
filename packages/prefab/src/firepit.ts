@@ -41,6 +41,9 @@ const SECTION_STATUS = ['OUT', 'EMBERS', 'LOW', 'NORMAL', 'HIGH'] as const;
 
 /** skinprefabs.lua: each skin's firepit_init_fn fxoffset. */
 const SKIN_FX_OFFSET: Readonly<Record<string, number>> = {
+  firepit_advent: -30,
+  firepit_baker: -30,
+  firepit_chess: -30,
   firepit_fanged: 20,
   firepit_fangedp: 20,
   firepit_firebird: -5,

@@ -31,6 +31,8 @@ local env = {
   tonumber = tonumber, tostring = tostring, type = type, getmetatable = getmetatable, setmetatable = setmetatable,
   rawget = rawget, rawset = rawset, rawequal = rawequal, unpack = table.unpack, print = function() end,
   math = math, string = string, table = table,
+  -- The engine's own locale-independent string comparison, which util.lua's orderedPairs sorts by.
+  stringidsorter = function(a, b) return a < b end,
   Asset = function(kind, path, parameter) return { type = kind, path = path, parameter = parameter } end,
   Prefab = function(name, fn, assets, dependencies)
     local prefab = { name = name, fn = fn, assets = assets, deps = dependencies }
@@ -77,6 +79,7 @@ env.require = function(name)
   return loaded[name]
 end
 env.math.atan2 = math.atan
+env.table.getn = function(list) return #list end
 -- The modules main.lua requires before it loads prefab files, those a top level reads.
 for _, name in ipairs({ "class", "vector3", "tuning", "strings", "constants", "util", "vecutil", "tiledefs", "worldtiledefs",
   "tilegroups", "standardcomponents", "componentutil", "mathutil", "cooking", "prefabutil" }) do
