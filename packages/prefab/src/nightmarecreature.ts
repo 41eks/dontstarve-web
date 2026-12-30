@@ -41,6 +41,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { AllPlayers } from './AllPlayers';
 
 export const NIGHTMARECREATURE_IDS = ['crawlingnightmare', 'nightmarebeak', 'ruinsnightmare'] as const;
 export type NightmareCreatureId = (typeof NIGHTMARECREATURE_IDS)[number];
@@ -93,11 +94,9 @@ export const NIGHTMARECREATURE_ART = {
   ruinsnightmare: { ...art('ruinsnightmare'), pointFiltering: true },
 };
 
-/** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
+/** TheWorld and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
   pathfinder?: LocoMotorPathfinder;
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
   /** TheWorld.Map:IsPassableAtPoint, and the ground the brain's Wander stays on. */
   isPassableAtPoint(position: Vector3): boolean;
   /** lootdropper:SpawnLootPrefab. */
@@ -139,7 +138,6 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   world!: BrainWorld;
   isPassableAtPoint!: (position: Vector3) => boolean;
   HostileToPlayerTest!: (player: { hasTag(tag: string): boolean }) => boolean;
-  getPlayers!: () => readonly PrefabInstance[];
   /** retargetfn's legacy flag: SGruinsnightmare sets it, and nothing in nightmarecreature.lua reads it. */
   forceretarget?: boolean;
   /** Read by the stategraphs; nightmarecreature.lua never sets either. */
@@ -191,7 +189,7 @@ function retargetfn(inst: NightmareCreatureInstance): [CombatInst | undefined, b
     rangesq2 = Infinity;
   let target1: PrefabInstance | undefined, target2: PrefabInstance | undefined;
   const { combat, shadowsubmissive } = inst.components;
-  for (const v of inst.getPlayers()) {
+  for (const v of AllPlayers) {
     if (/* v.components.sanity:IsCrazy() and */ !v.hasTag('playerghost')) {
       const distsq = v.getPosition().distanceToSquared(inst.getPosition());
       if (distsq < rangesq) {
@@ -360,7 +358,6 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
   inst.isPassableAtPoint = world.isPassableAtPoint;
   inst.world = CreateBrainWorld(world);
 

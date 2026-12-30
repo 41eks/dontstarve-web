@@ -13,6 +13,7 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from './components';
 import type { Pathfinder } from './pathfinder';
+import { AllPlayers } from './AllPlayers';
 
 export const NIGHTMAREROCK_IDS = ['sanityrock', 'insanityrock'] as const;
 export type NightmareRockId = (typeof NIGHTMAREROCK_IDS)[number];
@@ -25,8 +26,6 @@ export interface NightmareRockPlayer {
 }
 
 export interface NightmareRockWorld {
-  /** AllPlayers. */
-  getPlayers(): readonly NightmareRockPlayer[];
   /** TheWorld.Pathfinder. */
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
 }
@@ -67,7 +66,7 @@ export class NightmareRockInstance extends PrefabInstance implements NightmareRo
   declare sg: NightmareRockStateGraph;
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
   animstate!: AnimPlayback;
-  /** TheWorld and AllPlayers, as this rock's callbacks reach them. */
+  /** TheWorld, as this rock's callbacks reach them. */
   world!: NightmareRockWorld;
   OnActiveStateChanged!: (inst: NightmareRockInstance) => void;
   OnConcealStateChanged!: (inst: NightmareRockInstance) => void;
@@ -169,9 +168,9 @@ function refresh(inst: NightmareRockInstance): void {
   } else {
     // A raised rock lets go only beyond FAR_DIST, a lowered one rises within NEAR_DIST.
     const limit = inst.active ? FAR_DIST_SQ : NEAR_DIST_SQ;
-    inst.active_queue = inst.world
-      .getPlayers()
-      .some(player => matchessanity(inst, player) && player.position.distanceToSquared(inst.position) < limit);
+    inst.active_queue = (AllPlayers as readonly NightmareRockPlayer[]).some(
+      player => matchessanity(inst, player) && player.position.distanceToSquared(inst.position) < limit,
+    );
   }
   if (
     (inst.conceal !== inst.conceal_queued || inst.active_queue !== inst.active) &&

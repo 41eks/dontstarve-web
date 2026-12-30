@@ -25,7 +25,7 @@ import { addComponent } from './components';
 import { SHADOWTHRALL_HORNS_CONFIG as CONFIG } from './generated/shadowthrall_horns.schema';
 import type * as Lua from './generated/shadowthrall_horns.schema';
 import { definePrefabIds } from './prefabRegistration';
-import { prefabInstance, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import { CreateWingFx } from './shadowthrall_fx';
 import { FindClosestPlayerInRange } from './simutil';
@@ -33,6 +33,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { AllPlayers } from './AllPlayers';
 
 /**
  * prefabs/shadowthrall_horns.lua. Not ported: drownable and the void fall it drives (Lua 260), colouradder,
@@ -42,14 +43,13 @@ import type { PrefabWorldContext } from './worldContext';
 export const SHADOWTHRALL_HORNS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_horns.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHornsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** TheWorld.Map:IsPassableAtPoint, for the jump's landing and the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-    spawnLoot: LootSpawn;
-  };
+export type ShadowThrallHornsWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
+  /** TheWorld.Map:IsPassableAtPoint, for the jump's landing and the brain's Wander. */
+  isWalkable(position: Vector3): boolean;
+  /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+  spawnLoot: LootSpawn;
+};
 
 /** A member of the thrall team (hands, horns or wings), as the others read it. The wings is not ported. */
 export type ShadowThrallTeammate = PrefabInstance & {
@@ -227,8 +227,8 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
 });
 
 // Lua 115-117
-export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', (inst: ShadowThrallHornsInstance) => {
-  const ThePlayer = prefabInstance<PrefabInstance>(inst.worldServices?.player);
+export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', () => {
+  const ThePlayer = AllPlayers[0] as PrefabInstance | undefined;
   return ThePlayer !== undefined && ThePlayer.hasTag('player_shadow_aligned')
     ? STRINGS.NAMES.SHADOWTHRALL_HORNS_ALLEGIANCE
     : undefined;
@@ -267,7 +267,6 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ player: world.player });
   inst.isPassableAtPoint = world.isWalkable;
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });

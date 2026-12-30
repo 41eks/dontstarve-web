@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
@@ -46,9 +47,9 @@ function create(ocean: number, player?: Vector3) {
   };
   mockSpawnPrefab(SpawnPrefab);
   const world = entity('forest') as PrefabInstance & { components: { wavemanager: WaveManager } };
+  setAllPlayers(...(player ? [{ getPosition: () => player }] : []));
   const manager = addComponent(world, 'wavemanager', WaveManager, {
     Map: mapOf(ocean),
-    ThePlayer: () => player && { getPosition: () => player },
     TheCamera: { GetDistance: () => 30 },
   });
   return { world, manager, spawned };

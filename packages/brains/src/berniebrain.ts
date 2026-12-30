@@ -1,6 +1,7 @@
 import { ActionNode, BT, IfNode, PriorityNode, type BehaviourContext } from '../../behaviours/src/behaviourtree';
 import { Brain } from './brain';
 import type { Vector3 } from 'three';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** A ground position, compared with distanceToSquared. */
 type Position = Readonly<Pick<Vector3, 'x' | 'y' | 'z' | 'distanceToSquared'>>;
@@ -24,8 +25,6 @@ export interface BernieBrainInst extends BehaviourContext {
   readonly position: Position;
   readonly sg: { hasStateTag(tag: string): boolean; goToState(name: 'deactivate'): void };
   readonly components: { readonly timer: { TimerExists(name: string): boolean } };
-  /** AllPlayers */
-  getPlayers(): readonly BerniePlayer[];
   /** bernie_common.lua isleadercrazy; the hotheaded skill branch is not ported. */
   isleadercrazy(leader: BerniePlayer): boolean;
 }
@@ -60,7 +59,7 @@ export class BernieBrain extends Brain<BernieActiveBrainInst> {
   private FindLeader(): BerniePlayer | undefined {
     this._leader = undefined;
     let rangesq = (LOSE_LEADER_DIST * this.scale) ** 2;
-    for (const v of this.inst.getPlayers()) {
+    for (const v of AllPlayers as readonly BerniePlayer[]) {
       if (this.inst.isleadercrazy(v) && v.IsVisible()) {
         const d = v.position.distanceToSquared(this.inst.position);
         if (d < rangesq) {
@@ -74,7 +73,7 @@ export class BernieBrain extends Brain<BernieActiveBrainInst> {
 
   private ShouldGoBig(): boolean {
     this._leader = undefined;
-    for (const v of this.inst.getPlayers()) {
+    for (const v of AllPlayers as readonly BerniePlayer[]) {
       if (
         v.hasTag('bernieowner') &&
         v.bigbernies === undefined &&
@@ -176,7 +175,7 @@ export class BernieBigBrain extends Brain<BernieBigBrainInst> {
       }
     }
     if (!this._leader) {
-      for (const v of this.inst.getPlayers()) {
+      for (const v of AllPlayers as readonly BerniePlayer[]) {
         if (
           !v.hasTag('bernieowner') ||
           !(v.bigbernies === undefined || v.bigbernies.has(this.inst)) ||

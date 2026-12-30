@@ -24,6 +24,7 @@ import { BEEQUEEN_CONFIG as CONFIG } from '../../prefab/src/generated/beequeen.s
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { CommonHandlers } from '../../stategraphs/src/commonstates';
 import { Brain } from './brain';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 const { tuning: TUNING } = CONFIG;
 const FLEE_DELAY = 15;
@@ -190,7 +191,7 @@ const ShouldDodge = luaFunction('ShouldDodge', (self: BeeQueenBrain): boolean =>
             test.at.set(nx * along + pos.x, 0, nz * along + pos.z);
           }
           let danger = 0;
-          for (const v of inst.AllPlayers()) {
+          for (const v of AllPlayers) {
             if (!v.hasTag('playerghost') && v.IsVisible()) {
               const at = v.getPosition();
               if (at.distanceToSquared(dest) < DANGER_RANGE_SQ) {

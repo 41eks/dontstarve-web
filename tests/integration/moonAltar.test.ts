@@ -76,7 +76,7 @@ async function setup() {
   world.prefabs.register(moonAltarPrefabs({ spawnLoot }));
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonAltars);
   world.prefabs.register(moonFissurePrefabs());
-  world.prefabs.register({ collapse_small: worldFxPrefabs({ AllPlayers: () => [] }).collapse_small });
+  world.prefabs.register({ collapse_small: worldFxPrefabs().collapse_small });
   const doer: PlayerActionDoer = {
     position,
     getPosition: () => position,

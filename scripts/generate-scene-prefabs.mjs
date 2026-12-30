@@ -19,7 +19,7 @@ const steps = [
   step('buildings', 'registerBuildings', { result: 'buildingPlacement' }),
   step('presentation', 'registerReskinEffects', { result: 'reskinEffects' }),
   step('plants', 'registerFlowers'),
-  family('world_fx', 'worldFxRegistration', '{ AllPlayers: () => [services.playerInstance] }'),
+  family('world_fx', 'worldFxRegistration'),
   family('staff_projectile', 'staffProjectileRegistration'),
   family('spider_web_spit', 'spiderWebSpitRegistration'),
   family('moonspider_spike', 'moonspiderSpikeRegistration'),

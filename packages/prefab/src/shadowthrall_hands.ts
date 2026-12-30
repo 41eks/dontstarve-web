@@ -25,7 +25,7 @@ import { addComponent } from './components';
 import { SHADOWTHRALL_HANDS_CONFIG as CONFIG } from './generated/shadowthrall_hands.schema';
 import type * as Lua from './generated/shadowthrall_hands.schema';
 import { definePrefabIds } from './prefabRegistration';
-import { prefabInstance, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import { CreateWingFx } from './shadowthrall_fx';
 import type { ShadowThrallTeammate } from './shadowthrall_horns';
@@ -34,6 +34,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { AllPlayers } from './AllPlayers';
 
 /**
  * prefabs/shadowthrall_hands.lua. Not ported: drownable and the void fall it drives (Lua 258), colouradder,
@@ -43,12 +44,11 @@ import type { PrefabWorldContext } from './worldContext';
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
+  /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
+  isWalkable(position: Vector3): boolean;
+  spawnLoot: LootSpawn;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -225,8 +225,8 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
 });
 
 // Lua 121-123
-export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', (inst: ShadowThrallHandsInstance) => {
-  const ThePlayer = prefabInstance<PrefabInstance>(inst.worldServices?.player);
+export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', () => {
+  const ThePlayer = AllPlayers[0] as PrefabInstance | undefined;
   return ThePlayer !== undefined && ThePlayer.hasTag('player_shadow_aligned')
     ? STRINGS.NAMES.SHADOWTHRALL_HANDS_ALLEGIANCE
     : undefined;
@@ -265,7 +265,6 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ player: world.player });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.

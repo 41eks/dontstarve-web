@@ -65,15 +65,14 @@ declare module '../../componets/src/entityEvents' {
 }
 
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
-export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    groundCreep?: PrefabWorldContext['groundCreep'];
-    /** Map:IsAboveGroundAtPoint, for the brain's walks. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    /** TheWorld.components.deerherding, which only a forest has. */
-    deerherding?: DeerHerding;
-  };
+export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> & {
+  groundCreep?: PrefabWorldContext['groundCreep'];
+  /** Map:IsAboveGroundAtPoint, for the brain's walks. */
+  isWalkable(position: Vector3): boolean;
+  spawnLoot: LootSpawn;
+  /** TheWorld.components.deerherding, which only a forest has. */
+  deerherding?: DeerHerding;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -394,7 +393,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.BindWorld({
     fire: world.fire,
     groundCreep: world.groundCreep,
-    player: world.player,
   });
   inst.deerherding = world.deerherding;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });

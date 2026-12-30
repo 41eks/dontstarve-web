@@ -81,6 +81,7 @@ import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
 import { TheWorld } from './TheWorld';
+import { AllPlayers } from './AllPlayers';
 
 /** tuning.lua WILSON_HEALTH / WILSON_HUNGER / WILSON_SANITY, the player_common.lua defaults. Older saves may omit all stats. */
 export const WILSON_HEALTH = 150;
@@ -1168,7 +1169,7 @@ function RegisterMasterEventListeners(inst: PlayerInstance): void {
 
 /** Lua 1163-1208: `local function OnRemoveEntity`. */
 function OnRemoveEntity(inst: PlayerInstance): void {
-  // Not ported (Lua 1164-1197): the application owns player registration and there is no network classified.
+  // Not ported (Lua 1164-1184): there is no network classified.
   //   if inst.jointask ~= nil then
   //   inst.jointask:Cancel()
   //   end
@@ -1188,7 +1189,12 @@ function OnRemoveEntity(inst: PlayerInstance): void {
   //   inst:DetachClassified()
   //   end
   //   end
-  //   table.removearrayvalue(AllPlayers, inst)
+  // Lua 1186
+  const index = AllPlayers.indexOf(inst);
+  if (index >= 0) {
+    AllPlayers.splice(index, 1);
+  }
+  // Not ported (Lua 1188-1197): the application announces the players who leave.
   //   TheWorld:PushEvent("playerexited", inst)
   //   if TheWorld.ismastersim then
   //   TheWorld:PushEvent("ms_playerleft", inst)
@@ -1384,8 +1390,8 @@ function fn(
 ): PlayerInstance {
   // Lua 2412
   const inst = new PlayerInstance(name, new SpriteState({ name: '', none: true, billboard: true }));
-  // Not ported (Lua 2414-2414): the application tracks the local player in the world.
-  //   table.insert(AllPlayers, inst)
+  // Lua 2414
+  AllPlayers.push(inst);
   // Lua 2416-2417. The constructor owns Transform and AnimState.
   const resources = new SpriteResources(assetBaseUrl);
   inst.resources = resources;

@@ -51,7 +51,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem' | 'fire'> & {
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'restoreItem' | 'fire'> & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -284,7 +284,6 @@ function commonfn(
   inst.BindWorld({
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
-    player: world.player,
     fire: world.fire,
   });
   inst.spawnItem = world.spawnItem;

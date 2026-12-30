@@ -53,7 +53,7 @@ function setup(tickingarea?: TileStateQuery, random?: () => number) {
   const physics = new PhysicsWorld();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
+  prefabs.register(worldFxPrefabs());
   prefabs.register(
     hotspringPrefabs({
       spawnGroundItem: (definition, position) => {

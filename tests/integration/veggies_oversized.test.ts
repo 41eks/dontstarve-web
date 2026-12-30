@@ -86,7 +86,6 @@ async function setup() {
   );
   world.prefabs.register(
     lordFruitFlyPrefabs({
-      player: new Group(),
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),

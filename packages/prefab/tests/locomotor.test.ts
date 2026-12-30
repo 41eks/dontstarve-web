@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -323,9 +324,8 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
 
 it('slows a walker on creep, alerts the triggered dens and itself once, and pushes walkoffcreep when it leaves', () => {
   const tile = (col: number) => new THREE.Vector3((col + 0.5) * TILE_SIZE, 0, 0.5 * TILE_SIZE);
-  const creep = new GroundCreep({ cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true }, () => [
-    { position: tile(0) },
-  ]);
+  const creep = new GroundCreep({ cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true });
+  setAllPlayers({ position: tile(0) });
   const den = { position: tile(0), PushEvent: vi.fn() };
   new GroundCreepEntity(den, creep).SetRadius(5 * WORLD_SCALE);
   creep.FastForward();

@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
@@ -199,6 +200,7 @@ it('round-trips c_spawn and c_save through the save reader and rejects c_give', 
     expect(inst.fenceid).toBeLessThanOrEqual(5);
     // The fence is closed before saving, but only the shape is a persisted field.
     TheSim.BindEnts(first.prefabs);
+    setAllPlayers(first.player);
     first.player.setPosition(3 + 8 * WORLD_SCALE, 0, -6);
     scheduler.advance(1.5);
     expect(inst.closed).toBe(true);

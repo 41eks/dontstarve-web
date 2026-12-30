@@ -44,7 +44,7 @@ import { FindEntity } from '../../behaviours/src/simutil';
 export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
 
-export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem'> & {
+export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'restoreItem'> & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -385,7 +385,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   inst.BindWorld({
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
-    player: world.player,
   });
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.

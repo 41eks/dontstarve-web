@@ -169,13 +169,9 @@ function createItemWorld(
   };
 }
 
-/** AllPlayers and SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
-export function createBernieWorld({
-  groundItems,
-  playerInstance,
-}: ScenePrefabInputs<'groundItems' | 'playerInstance'>): BernieWorld {
+/** SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
+export function createBernieWorld({ groundItems }: ScenePrefabInputs<'groundItems'>): BernieWorld {
   return {
-    getPlayers: () => [playerInstance],
     spawnInactive: (position, skinId) =>
       groundItems.spawnGroundItem(
         {

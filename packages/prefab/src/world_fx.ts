@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { FX_LUA_PREFABS } from './generated/fxDefinitions';
 import { SpriteState } from '@dontstarve-web/display';
 import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
-import { LIGHTNING_ID, lightningPrefab, type LightningWorld } from './lightning';
+import { LIGHTNING_ID, lightningPrefab } from './lightning';
 import { THUNDER_CLOSE_ID, thunderClosePrefab } from './thunder_close';
 import { THUNDER_FAR_ID, thunderFarPrefab } from './thunder_far';
 import { voidclothUmbrellaFxPrefabs } from './voidcloth_umbrella';
@@ -550,16 +550,16 @@ export function TurnFx(inst: PrefabInstance, rotation: number): void {
 }
 
 /** The transient effects fx.lua and its siblings return, always awake for the moment they play: they draw wherever they are spawned. */
-export function worldFxPrefabs(
-  world: LightningWorld,
-): Readonly<Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>> {
+export function worldFxPrefabs(): Readonly<
+  Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>
+> {
   const prefabs = Object.fromEntries(
     Object.entries<FxDefinition>({ ...FX_PREFABS, ...COLLAPSE_PREFABS }).map(([prefab, definition]) => [
       prefab,
       define(prefab, definition),
     ]),
   ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
-  prefabs[LIGHTNING_ID] = lightningPrefab(world);
+  prefabs[LIGHTNING_ID] = lightningPrefab();
   prefabs[THUNDER_CLOSE_ID] = thunderClosePrefab();
   prefabs[THUNDER_FAR_ID] = thunderFarPrefab();
   prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();

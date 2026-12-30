@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -52,6 +53,7 @@ async function setup() {
   const ground = { passable: true };
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -59,7 +61,6 @@ async function setup() {
   });
   prefabs.register(
     shadowLeechPrefabs({
-      getPlayer: () => undefined,
       isPassableAtPoint: () => ground.passable,
       spawnLoot,
     }),
