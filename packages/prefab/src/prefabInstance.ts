@@ -258,6 +258,7 @@ export interface PrefabComponents extends ActionComponents {
     | 'StopRegen'
     | 'SpawnChild'
     | 'ReleaseAllChildren'
+    | 'CountChildrenOutside'
   >;
   spawner?: { GoHome(child: never): boolean; TakeOwnership(child: never): void } & Pick<
     import('../../componets/src/spawner').Spawner<import('../../componets/src/spawner').SpawnerChild>,
@@ -1622,6 +1623,12 @@ export class PrefabInstance<
       this,
       this.status,
     );
+  }
+
+  /** EntityScript:GetPositionAdjacentTo: the point `distance` world units from the target, towards this entity. */
+  GetPositionAdjacentTo(target: Pick<PrefabInstance, 'getPosition'>, distance: number): Vector3 {
+    const p2 = target.getPosition();
+    return this.getPosition().clone().sub(p2).normalize().multiplyScalar(distance).add(p2);
   }
 
   /** EntityScript:GetPhysicsRadius(default), in world units. */

@@ -50,6 +50,11 @@ export interface WorldEvents {
   ms_riftremovedfrompool: { rift: import('./prefabInstance').PrefabInstance };
   /** TheWorld.net's endquake: slurtlehole.lua starts spawning again after it. */
   endquake: undefined;
+  /** mermkingmanager.lua: a merm king came to the throne of this shard or another, and the last one is gone. */
+  onmermkingcreated_anywhere: undefined;
+  onmermkingdestroyed_anywhere: undefined;
+  /** SGmerm.lua: the candidate sat down on the throne. */
+  oncandidatekingarrived: { candidate: import('./prefabInstance').PrefabInstance };
   /** oceantrawler.lua: a fish of the shoal was caught; without a shoal nearby its sleeping catch still says so. */
   ms_shoalfishhooked: import('./prefabInstance').PrefabInstance | undefined;
 }
@@ -65,6 +70,11 @@ export interface WorldComponents {
   dockmanager?: import('../../componets/src/dockmanager').DockManager;
   farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
   hounded?: import('../../componets/src/hounded').Hounded;
+  /**
+   * Not ported: no world has one yet, so no merm goes to a throne. Its methods are mermkingmanager.lua's, as merm.lua,
+   * SGmerm.lua and mermbrain.lua call them.
+   */
+  mermkingmanager?: MermKingManager;
   klaussackloot?: import('../../componets/src/klaussackloot').KlausSackLoot;
   /** Not ported: no world has one yet. */
   riftspawner?: { IsShadowPortalActive(): boolean };
@@ -85,6 +95,19 @@ export interface WorldComponents {
     typeof import('../../componets/src/farming_manager').LORDFRUITFLY_TIMERNAME
   >;
   worldwind?: import('../../componets/src/worldwind').WorldWind;
+}
+
+/** components/mermkingmanager.lua as the merms read it. */
+export interface MermKingManager {
+  king?: import('./prefabInstance').PrefabInstance;
+  HasKingAnywhere(): boolean;
+  IsCandidate(merm: import('./prefabInstance').PrefabInstance): boolean;
+  GetThrone(merm?: import('./prefabInstance').PrefabInstance): import('./prefabInstance').PrefabInstance | undefined;
+  ShouldGoToThrone(
+    merm: import('./prefabInstance').PrefabInstance,
+    throne?: import('./prefabInstance').PrefabInstance,
+  ): boolean;
+  ShouldTransform(merm: import('./prefabInstance').PrefabInstance): boolean;
 }
 
 /** TheWorld.Map services read by item and action components. */

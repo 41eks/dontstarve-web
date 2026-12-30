@@ -1,8 +1,10 @@
 import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { LUNARTHRALL_PLANT_CONFIG } from '../packages/prefab/src/generated/lunarthrall_plant.schema';
+import { MERM_CONFIG } from '../packages/prefab/src/generated/merm.schema';
 import { ROCKY_CONFIG } from '../packages/prefab/src/generated/rocky.schema';
 import { BEEQUEENHIVEGROWN_CONFIG } from '../packages/prefab/src/generated/beequeenhivegrown.schema';
 import { BEEQUEENHIVE_CONFIG } from '../packages/prefab/src/generated/beequeenhive.schema';
+import { mermRegistration } from '@dontstarve-web/prefab/merm';
 import { ROCKY_ART, rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { BUNNYMAN_CONFIG } from '../packages/prefab/src/generated/bunnyman.schema';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
@@ -3008,6 +3010,53 @@ const WORLD_PREFAB_DEFINITIONS = {
       return components;
     },
     [{ animation: ROCKY_ART.animationArchive, build: ROCKY_ART.buildArchives[0] }],
+  ),
+  // merm.lua OnSave (wantstoteleport, mummy), mermcandidate.lua and the other components' OnSaves.
+  merms: describePrefabs(
+    mermRegistration.families.merms,
+    (value, path, context) => {
+      const { wantstoteleport, mummy, mermcandidate, ...rest } = object(value, path, [
+        'health',
+        'inventory',
+        'named',
+        'knownlocations',
+        'eater',
+        'timer',
+        'wantstoteleport',
+        'mummy',
+        'mermcandidate',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'inventory', 'named', 'knownlocations', 'eater', 'timer'],
+        componentHealth: true,
+        inventorySlots: 15,
+        headEquipment: true,
+        // mermbrain.lua's facetime, merm.lua's dontfacetime and yotb_stager.lua's contest_panic.
+        timers: {
+          facetime: MERM_CONFIG.brain.FACETIME_BASE + MERM_CONFIG.brain.FACETIME_RAND,
+          dontfacetime: 10,
+          contest_panic: 8,
+        },
+      })(rest, path, context);
+      for (const [key, flag] of Object.entries({ wantstoteleport, mummy })) {
+        if (flag !== undefined) {
+          if (flag !== true) {
+            fail(`${path}.${key}`, 'expected true');
+          }
+          components[key as 'wantstoteleport' | 'mummy'] = true;
+        }
+      }
+      if (mermcandidate !== undefined) {
+        const p = `${path}.mermcandidate`;
+        const saved = object(mermcandidate, p, ['calories', 'transformation_calories']);
+        components.mermcandidate = {
+          calories: number(saved.calories, `${p}.calories`, -Number.MAX_SAFE_INTEGER),
+          transformation_calories: number(saved.transformation_calories, `${p}.transformation_calories`, 0),
+        };
+      }
+      return components;
+    },
+    MERM_CONFIG.buildArchives.map(build => ({ animation: MERM_CONFIG.animationArchives[0], build })),
   ),
   bunnymen: describePrefabs(
     bunnymanRegistration.families.bunnymen,

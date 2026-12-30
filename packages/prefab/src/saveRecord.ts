@@ -330,6 +330,10 @@ export interface EntityPersistData {
   /** Legacy bunnyman field present in Cluster_65. */
   _vampireinitialized?: boolean;
   vampire?: boolean;
+  /** merm.lua OnSave: it lost its leader and heads home, and it is or was a Hallowed Nights mummy. */
+  wantstoteleport?: boolean;
+  mummy?: boolean;
+  mermcandidate?: import('../../componets/src/mermcandidate').MermCandidateSave;
   _frankeninitialized?: boolean;
   franken?: boolean;
   werebeast?: { time: number };

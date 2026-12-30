@@ -34,6 +34,7 @@
     "./shadow_leech": "./src/shadow_leech.ts",
     "./hound": "./src/hound.ts",
     "./warglet": "./src/warglet.ts",
+    "./merm": "./src/merm.ts",
     "./rocky": "./src/rocky.ts",
     "./slurtle": "./src/slurtle.ts",
     "./worm": "./src/worm.ts",

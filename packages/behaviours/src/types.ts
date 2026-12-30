@@ -30,6 +30,12 @@ export interface BrainComponents {
   hauntable?: { panic?: boolean };
   /** combat.lua DropTarget, and TryRetarget for ACTIONS.INVESTIGATE. */
   combat?: { DropTarget(): void; TryRetarget(): void };
+  /** talker.lua Chatter, by which a ChattyNode's inst talks. */
+  talker?: Pick<import('../../componets/src/talker').Talker, 'Chatter'>;
+  /** The work an assisting follower finds. */
+  workable?: { CanBeWorked(): boolean; GetWorkAction(): string | undefined };
+  /** Not ported: components/markable.lua, a YOTB post ACTIONS.MARK marks; nothing has it yet. */
+  markable?: { Mark(doer: BrainInst): readonly [can: boolean, fail?: string] };
   skilltreeupdater?: { IsActivated(skill: string): boolean };
   /** spawner.lua and childspawner.lua, which ACTIONS.GOHOME and the brains' FindHome call on a home. */
   spawner?: { GoHome(child: BrainInst): boolean };
@@ -69,6 +75,9 @@ export interface BrainInst extends BrainEntity {
   /** FindFarmPlant: the farm plant it is heading to. */
   planttarget?: BrainEntity;
   brain?: { ForceUpdate(): void };
+  /** The tree or stump the leader's work suggested, which the assist nodes take first (suggest_tree_target). */
+  tree_target?: BrainEntity;
+  stump_target?: BrainEntity;
   /** inst.force_onwenthome_message: ACTIONS.GOHOME pushes onwenthome on the doer first. */
   readonly force_onwenthome_message?: boolean;
 }

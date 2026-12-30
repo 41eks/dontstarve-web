@@ -794,6 +794,22 @@ def rocky_scaler(value, context):
     context.write('scaler', {'scale': state['scale']})
 
 
+def merm_health_limit(context):
+    if context.data['health']['health'] <= 500:
+        return 500
+    return 600 if context.data.get('mummy') else 560
+
+
+def merm_candidate(value, context):
+    """mermcandidate.lua OnSave: the calories eaten on the throne, and how many make a king."""
+    fields = ('calories', 'transformation_calories')
+    state = table(value, context, 'mermcandidate', fields, fields)
+    if not in_range(state['calories'], -math.inf, math.inf) \
+            or not in_range(state['transformation_calories'], 0, math.inf):
+        context.fail('mermcandidate', state)
+    context.write('mermcandidate', state)
+
+
 @needs_items
 def den_inventory(value, context):
     """catcoonden.lua inventory: cached items by one-based slot; nothing is equipped."""
@@ -1722,6 +1738,16 @@ ENTITIES = {
                      'knownlocations': known_locations(names=('herd',), unique=True, plus_zero=True),
                      'eater': creature_eater, 'inventory': creature_inventory, 'acidlevel': ignored,
                      'timer': timers({'bouldercd': anything})}),
+    # merm.lua OnSave (wantstoteleport, mummy) plus the component OnSaves. merm.lua loads into MERM_HEALTH: the
+    # port has no king and no Hallowed Nights to raise it. More than that was saved with a king (MERM_HEALTH_KINGBONUS)
+    # or as a mummy (HN_MONSTER_HEALTH).
+    'merm': entity({'wantstoteleport': flag('wantstoteleport'), 'mummy': flag('mummy'), 'named': pig_name,
+                    'health': health(merm_health_limit, shape='max', positive=True),
+                    'mermcandidate': merm_candidate,
+                    'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                    'eater': creature_eater, 'inventory': creature_inventory,
+                    'timer': timers({'facetime': ordered(4), 'dontfacetime': ordered(10), 'contest_panic': ordered(8)},
+                                    into='timer', write_empty=False)}),
     'bunnyman': entity({'vampire': boolean('vampire'), '_vampireinitialized': boolean('_vampireinitialized'), 'named': pig_name,
                         'health': health(lambda ctx: 600 if ctx.data.get('vampire') else 200, shape='max', positive=True),
                         'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
