@@ -276,7 +276,7 @@ function RestoreBooks(inst: BookstationInstance): void {
   // Lua 131: local x, y, z = inst.Transform:GetWorldPosition()
   const position = inst.getPosition();
   // Lua 132: local players = FindPlayersInRange(x, y, z, TUNING.BOOKSTATION_BONUS_RANGE, true)
-  const players = FindPlayersInRange(position, BOOKSTATION_BONUS_RANGE, true, inst.worldServices);
+  const players = FindPlayersInRange(position, BOOKSTATION_BONUS_RANGE, true);
   // Lua 134: ipairs(players)
   for (const player of players) {
     if (

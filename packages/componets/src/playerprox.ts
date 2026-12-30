@@ -14,7 +14,7 @@ import {
 import { GetTileCoordsAtPoint, TileTracker } from './tileManager';
 import { GetTickTime, scheduler } from './gameTimeScheduler';
 import { TILE_SIZE } from '../../prefab/src/tile';
-import { TheSim } from '../../prefab/src/TheSim';
+import { FindClosestPlayerInRange } from '../../prefab/src/simutil';
 import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** Lua: self.period = 10 * FRAMES */
@@ -135,15 +135,6 @@ export class PlayerProx<
   SetPlayerAliveMode(mode: 'AliveOnly'): void {
     this.aliveOnly = mode === 'AliveOnly';
   }
-  /** simutil.lua FindClosestPlayerInRange(x, y, z, range, isalive) over the players of TheSim, which come nearest first. */
-  private FindClosestPlayerInRange(origin: ReadonlyVector3, range: number): Target | undefined {
-    return TheSim.FindEntities<Target>(origin.x, origin.y, origin.z, range, ['player']).find(
-      player =>
-        player.IsVisible() &&
-        player.getPosition().distanceToSquared(origin) < range ** 2 &&
-        (!this.aliveOnly || (!player.hasTag('playerghost') && !player.components.health?.IsDead())),
-    );
-  }
   private CancelRecheck(): void {
     this.recheck?.();
     this.recheck = undefined;
@@ -175,7 +166,9 @@ export class PlayerProx<
       return point.distanceToSquared(origin) < distance ** 2;
     });
     // The entities are searched only once a player's position is in range.
-    const target = inRange ? this.FindClosestPlayerInRange(origin, distance) : undefined;
+    const target = inRange
+      ? FindClosestPlayerInRange<Target>(origin, distance, this.aliveOnly || undefined)
+      : undefined;
     const isClose = target !== undefined;
     this.CancelRecheck();
     if (inRange && !isClose) {

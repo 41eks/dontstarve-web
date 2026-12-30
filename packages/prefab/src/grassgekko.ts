@@ -49,16 +49,15 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
+import { FindClosestPlayer } from './simutil';
 import { TheWorld } from './TheWorld';
 
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
-/** TheWorld, AllPlayers and SpawnPrefab as grassgekko.lua and its brain reach them. */
+/** TheWorld as grassgekko.lua and its brain reach them. */
 export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-    /** AllPlayers. */
-    getPlayers(): readonly PrefabInstance[];
     /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -115,7 +114,6 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
   world!: BrainWorld;
   /** TheWorld.state.israining. */
   preciptype?: ReadonlySignal<'none' | 'rain' | 'snow'>;
-  getPlayers!: GrassGekkoWorld['getPlayers'];
   erosion?: ErodeAway;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
@@ -128,20 +126,9 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
     return Math.random();
   }
 
-  // conventions-allow instance-method: EntityScript:GetNearestPlayer over AllPlayers, read by the emerge state.
+  // conventions-allow instance-method: EntityScript:GetNearestPlayer, read by the emerge state.
   GetNearestPlayer(): GrassGekkoPlayer | undefined {
-    let closest: PrefabInstance | undefined,
-      rangesq = Infinity;
-    for (const player of this.getPlayers()) {
-      if (player.IsVisible()) {
-        const distsq = player.getPosition().distanceToSquared(this.position);
-        if (distsq < rangesq) {
-          rangesq = distsq;
-          closest = player;
-        }
-      }
-    }
-    return closest;
+    return FindClosestPlayer(this.position);
   }
 
   // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
@@ -254,7 +241,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   }
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
-  inst.getPlayers = world.getPlayers;
   inst.preciptype = TheWorld.state.watch(WorldContentKey.PrecipType, cleanup);
   inst.world = CreateBrainWorld(world, TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
 

@@ -16,7 +16,6 @@ import {
 import { FarmingManager, LORDFRUITFLY_TIMERNAME } from '../../packages/componets/src/farming_manager';
 import { WorldSettingsTimer } from '../../packages/componets/src/worldsettingstimer';
 import { LORDFRUITFLY_ID, LordFruitFlyInstance } from '@dontstarve-web/prefab/lordfruitfly';
-import { FindPlayersInRange } from '../../packages/prefab/src/simutil';
 import type { SaveDocument } from '../save/types';
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
 import { WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
@@ -427,7 +426,7 @@ export function registerLivingTrees(
  */
 export function createFarmingManager(
   { prefabs }: ScenePrefabTarget,
-  { turfMap, worldState, player }: ScenePrefabInputs<'turfMap' | 'worldState' | 'player'>,
+  { turfMap, worldState }: ScenePrefabInputs<'turfMap' | 'worldState'>,
   systems: Pick<SaveDocument['world']['systems'], 'farming_manager' | 'worldsettingstimer'>,
 ): {
   farming_manager: FarmingManager;
@@ -445,8 +444,6 @@ export function createFarmingManager(
     GetTemperatureAtXZ: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
     spawnOverlay: position => prefabs.spawnAs(NutrientsOverlayInstance, NUTRIENTS_OVERLAY_ID, position),
     worldsettingstimer,
-    IsNearPlayer: (inst, range, isalive) =>
-      FindPlayersInRange(inst.getPosition(), range, isalive, { player }).length > 0,
     spawnLordFruitFly: position => prefabs.spawnAs(LordFruitFlyInstance, LORDFRUITFLY_ID, position),
   });
   farming_manager.OnLoad(

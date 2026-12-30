@@ -410,12 +410,9 @@ const IsTradingWithMe = luaFunction('IsTradingWithMe', (inst: ClockworkInstance,
 
 // Lua 314-322
 const FindNearestTrader = luaFunction('FindNearestTrader', (inst: ClockworkInstance): PrefabInstance | undefined =>
-  FindPlayersInRangeSortedByDistance(
-    inst.getPosition(),
-    dstUnitsToWorld(SEE_TRADER_DIST),
-    true,
-    inst.worldServices,
-  ).find(v => IsTradingWithMe(inst, v)),
+  FindPlayersInRangeSortedByDistance(inst.getPosition(), dstUnitsToWorld(SEE_TRADER_DIST), true).find(v =>
+    IsTradingWithMe(inst, v),
+  ),
 );
 
 // Lua 324-326
