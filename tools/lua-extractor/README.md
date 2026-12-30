@@ -184,6 +184,12 @@ setter only copies to the replica, the TS class has an accessor, or the setter o
 With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
 state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
 
+A component field that TS types with a parameter of the class, such as HomeSeeker's `home?: T`, holds an entity when
+`inst.components` of a PrefabInstance gives that parameter `PrefabInstance` (`homeseeker?: Pick<HomeSeeker<PrefabInstance>,
+…>`), or when it has no default or constraint. The components of the entity it holds are then read and called as those of
+`inst` are, `home.components.pickable!.CanBePicked()`, also through a local. A field that only one prefab's class declares,
+such as the `thief` of a nest, stays unknown there. In the component's own file its Lua decides.
+
 A `not`, `and` or `or` gets a state draft when the types of its operands say when they are true. `a or b` as a value is `a ?? b`,
 or `a || b` for an `a` that is only a boolean or nil, and `c and v or d` is `c ? v : d`, with `??` for a `v` that may be nil. A `v`
 that may be false, a default in another unit and an argument that the TS parameter cannot take keep the hole. The uses of a
