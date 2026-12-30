@@ -4,6 +4,7 @@
  */
 import { LIST_FIELD, listFields } from './list-fields.mjs';
 import { returnsValue, walkLua } from './lua-source.mjs';
+import { instanceField } from './prefab-callbacks.mjs';
 import { isInstance } from './scaffold-types.mjs';
 import { fieldOwners, fieldWrites } from './spawn-prefab.mjs';
 import { entityMemberNames, entitySlots } from './ts-components.mjs';
@@ -12,25 +13,36 @@ import { ENTITY_TYPE, nodeType } from './node-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 
 /** `(inst: A, data: unknown): void` of a field that holds any of `functions`. */
-function signatureOf(functions, parametersOf) {
+function signatureOf(functions, parametersOf, returnsOf) {
   const lists = functions.map(parametersOf);
   const longest = lists.reduce((a, b) => (b.length > a.length ? b : a));
   const parameters = longest.map(({ name, type }, index) => {
     const isSame = lists.every(list => !list[index] || list[index].type === type);
     return `${name}: ${isSame ? (type ?? 'unknown') : 'unknown'}`;
   });
+  const [returns, ...others] = functions.map(returnsOf);
+  const result = functions.some(fn => returnsValue(fn.body))
+    ? others.every(type => type === returns)
+      ? (returns ?? 'unknown')
+      : 'unknown'
+    : 'void';
   return {
-    text: `(${parameters.join(', ')}): ${functions.some(fn => returnsValue(fn.body)) ? 'unknown' : 'void'}`,
+    text: `(${parameters.join(', ')}): ${result}`,
     parameters: parameters.length,
+    signature: {
+      types: longest.map(({ type }, index) => (parameters[index].endsWith(': unknown') ? 'unknown' : type)),
+      returns: result,
+    },
   };
 }
 
 /**
  * Declares the fields of unported prefabs that only ever hold a function of the file or nil: adds their TS method
  * signatures as `functions` to the members of the callbacks' instances, and to `fields` of the instances.
- * `parametersOf(fn)` gives `{ name, type }` of each parameter, without a type for an unknown one.
+ * `parametersOf(fn)` gives `{ name, type }` of each parameter, without a type for an unknown one, and `returnsOf(fn)` the
+ * plain TS type of what it returns, undefined for another.
  */
-export function declareFunctionFields(chunk, callbacks, parametersOf) {
+export function declareFunctionFields(chunk, callbacks, parametersOf, returnsOf = () => undefined) {
   const functions = new Map();
   const changed = new Set();
   const define = (id, fn) => {
@@ -68,7 +80,7 @@ export function declareFunctionFields(chunk, callbacks, parametersOf) {
     if (isTaken || !values.length || !isPlain) {
       continue;
     }
-    signatures.set(name, signatureOf(values, parametersOf));
+    signatures.set(name, signatureOf(values, parametersOf, returnsOf));
     for (const { target } of writes) {
       for (const member of owners.get(variableOf(target.base))?.members ?? []) {
         (member.functions ??= new Map()).set(name, signatures.get(name).text);
@@ -80,9 +92,9 @@ export function declareFunctionFields(chunk, callbacks, parametersOf) {
     const type = instance.members.length > 1 && !instance.alias ? `(${instance.type})` : instance.type;
     instance.fields = new Map([
       ...(instance.fields ?? []),
-      ...shared.map(([name, { parameters }]) => [
+      ...shared.map(([name, { parameters, signature }]) => [
         name,
-        { type: `${type}["${name}"]`, optional: true, isFunction: true, parameters },
+        { type: `${type}["${name}"]`, optional: true, isFunction: true, parameters, signature },
       ]),
     ]);
   }
@@ -288,4 +300,64 @@ export function slotField(entity, name) {
   return parameters === undefined
     ? undefined
     : { type: `PrefabInstance["${name}"]`, optional: true, isFunction: true, isSlot: true, parameters };
+}
+
+const PLAIN_RETURN = /^(?:(?:number|string|boolean|undefined)(?: \| |$))+$/;
+/** A return type (return-types.mjs tableReturn) that a field's signature can name: of plain values only. */
+export const plainReturn = ({ open, type }) => (!open && PLAIN_RETURN.test(type) ? type : undefined);
+
+/** `(inst: X, enable: boolean) => boolean | undefined` of a class's field as `{ types, returns }`, or undefined. */
+function classSignature(type) {
+  const [, list, returns] = /^\(([^()<>{}]*)\) => ([^()=]+)$/.exec(type?.replace(/ \| undefined$/, '') ?? '') ?? [];
+  return (
+    returns && {
+      types: list
+        .split(', ')
+        .filter(Boolean)
+        .map(text => text.replace(/^\w+\??: /, '')),
+      returns,
+    }
+  );
+}
+
+/**
+ * `inst:MakeNewHome(...)` of a function that the prefab gives its entity, `inst.MakeNewHome = MakeNewHome`, as the call of
+ * that field with the entity as its first argument (lua-api-map.md): `{ code, open, returns }`. The field is one that
+ * declareFunctionFields declares, or that the class of a ported prefab does. A slot of PrefabInstance is not one: the
+ * entity calls those itself. Undefined for another call, and for one with arguments that TS does not take.
+ */
+export function fieldCall(node, { bindingOf, read, hole, argument }) {
+  if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
+    return undefined;
+  }
+  const { name } = node.base.identifier;
+  const entity = bindingOf(node.base.base);
+  if (!isInstance(entity) || entityMemberNames().has(name)) {
+    return undefined;
+  }
+  const field = entity.fields?.get(name);
+  const declared = field ? undefined : instanceField(entity.members ?? [], name);
+  const signature = field?.signature ?? (declared?.private ? undefined : classSignature(declared?.type));
+  const args = node.arguments;
+  if (
+    !signature?.types.length ||
+    args.length !== signature.types.length - 1 ||
+    args.some(({ type }) => ['VarargLiteral', 'FunctionDeclaration'].includes(type))
+  ) {
+    return undefined;
+  }
+  let open = false;
+  const written = args.map((arg, index) => {
+    const type = signature.types[index + 1];
+    const known = argument(arg, type === 'unknown' ? undefined : type);
+    open ||= known === undefined;
+    return known ?? hole(arg.loc.start.line, type);
+  });
+  const isOptional = field ? field.optional : declared.optional || / \| undefined$/.test(declared.type);
+  const inst = read(entity);
+  return {
+    code: `${inst}.${name}${isOptional ? '!' : ''}(${[inst, ...written].join(', ')})`,
+    open,
+    returns: signature.returns,
+  };
 }

@@ -61,6 +61,8 @@ export interface HatDefinition extends HatArtDefinition {
       readonly animation: string;
       /** PlayAnimation's loop, true unless it is false. */
       readonly loop?: boolean;
+      /** onequip clears the worn symbol instead of overriding it, and pushes no equipskinneditem. */
+      readonly clearOverrideSymbol?: boolean;
       readonly extraBuilds?: readonly string[];
       /** The follow frame's SetLightOverride, SetSymbolLightOverride and SetSymbolBloom in hats.lua. */
       readonly lightOverride?: number;
@@ -700,7 +702,9 @@ export function hatVisual(
     onequip(equipper) {
       owner = equipper;
       const anim = owner.AnimState;
-      if (skin && item.skinId) {
+      if (follow?.clearOverrideSymbol) {
+        anim.ClearOverrideSymbol(symbol);
+      } else if (skin && item.skinId) {
         owner.PushEvent('equipskinneditem', item.skinId);
         anim.OverrideItemSkinSymbol(symbol, skin, definition.equip.symbol, item.id, fname);
       } else {

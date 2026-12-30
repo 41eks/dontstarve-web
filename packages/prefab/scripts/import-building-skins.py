@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox"]
+SKINNED_PREFABS = ["campfire", "cookpot", "firepit", "pighouse", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox", "hambat"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -64,6 +64,12 @@ EXTRA_ARCHIVES = {
 }
 
 
+def skinned_entry(definitions, prefab):
+    """The definitions.json row that lists the prefab's skins."""
+    return next(definitions[section][prefab] for section in ("creatures", "equipment", "animatedBuildings")
+                if prefab in definitions[section])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -81,7 +87,7 @@ def main():
         f"anim/{archive}"
         for prefab in (SKINNED_PREFABS if args.prefab is None else [args.prefab])
         if not args.base_only
-        for archive in (definitions["creatures"] if prefab in EXTRA_ARCHIVES else definitions["animatedBuildings"])[prefab]["skinArchives"].values()
+        for archive in skinned_entry(definitions, prefab)["skinArchives"].values()
     })
     files = {}
     with zipfile.ZipFile(args.source / "databundles/anim_dynamic.zip") as bundle:
