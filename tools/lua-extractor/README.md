@@ -731,6 +731,10 @@ same functions. Drafts call them too, without an import.
 [scaffold-js-api.mjs](scaffold-js-api.mjs)). A lone `pt:Get()` is `pt.x, pt.y, pt.z`. The arguments have to be literals,
 the coordinates of a position or numbers in scope; `x + 4`, whose length is in DST units, leaves the call a hole.
 
+`TheWorld.state.isnight` is `TheWorld.state.isnight.value`, as code and in drafts, with the same import. So are the other
+variables of worldstate.lua that `TheWorld.state` has as a signal (`WORLD_STATE_SIGNALS` of scaffold-js-api.mjs); one
+without a signal, such as `cycles`, keeps its hole and gets a hint that says so.
+
 `TheSim:FindEntities(x, y, z, 4, { "_combat" })` drafts as the call of the global `TheSim` of `packages/prefab/src/TheSim.ts`,
 `TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`. The code keeps its hole, as its radius is a length.
 

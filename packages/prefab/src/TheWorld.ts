@@ -1,7 +1,155 @@
-import { EventEmitter, getWatchWorldContent, peekWorldContent } from '@dontstarve-web/signals';
+import {
+  createSignal,
+  EventEmitter,
+  getWatchWorldContent,
+  getWorldStates,
+  peekWorldContent,
+  type WorldStates,
+} from '@dontstarve-web/signals';
 import { Pathfinder } from './pathfinder';
 import type { TurfMap } from './turfMap';
 import type { WorldComponents, WorldEvents } from './worldContext';
+
+/**
+ * worldstate.lua in a cave: the clock and moon events set only the `cave` variables, so these keep their first values.
+ */
+const CAVE_STATES = {
+  phase: createSignal('night'),
+  isday: createSignal(false),
+  isdusk: createSignal(false),
+  isnight: createSignal(true),
+  moonphase: createSignal('new'),
+  iswaxingmoon: createSignal(true),
+  isfullmoon: createSignal(false),
+  isnewmoon: createSignal(false),
+} satisfies Partial<{ [K in keyof WorldStates]: unknown }> as Pick<
+  WorldStates,
+  'phase' | 'isday' | 'isdusk' | 'isnight' | 'moonphase' | 'iswaxingmoon' | 'isfullmoon' | 'isnewmoon'
+>;
+
+/**
+ * TheWorld.state: worldstate.lua's variables under their Lua names, each a signal of the bound world, read with `value`
+ * or, in an effect or memo, `get()`. One the project publishes no source for, such as `cycles`, is not here.
+ */
+class WorldState {
+  /** WatchWorldState over a source the world bound with bindWorldContent, as a signal of the caller's own. */
+  readonly watch = getWatchWorldContent;
+  /** The current value of such a source. */
+  readonly peek = peekWorldContent;
+
+  private readonly iscave: () => boolean;
+
+  constructor(iscave: () => boolean) {
+    this.iscave = iscave;
+  }
+
+  private get surface(): Pick<WorldStates, keyof typeof CAVE_STATES> {
+    return this.iscave() ? CAVE_STATES : getWorldStates();
+  }
+
+  get phase(): WorldStates['phase'] {
+    return this.surface.phase;
+  }
+  get isday(): WorldStates['isday'] {
+    return this.surface.isday;
+  }
+  get isdusk(): WorldStates['isdusk'] {
+    return this.surface.isdusk;
+  }
+  get isnight(): WorldStates['isnight'] {
+    return this.surface.isnight;
+  }
+  get moonphase(): WorldStates['moonphase'] {
+    return this.surface.moonphase;
+  }
+  get iswaxingmoon(): WorldStates['iswaxingmoon'] {
+    return this.surface.iswaxingmoon;
+  }
+  get isfullmoon(): WorldStates['isfullmoon'] {
+    return this.surface.isfullmoon;
+  }
+  get isnewmoon(): WorldStates['isnewmoon'] {
+    return this.surface.isnewmoon;
+  }
+  get nightmarephase(): WorldStates['nightmarephase'] {
+    return getWorldStates().nightmarephase;
+  }
+  get season(): WorldStates['season'] {
+    return getWorldStates().season;
+  }
+  get isautumn(): WorldStates['isautumn'] {
+    return getWorldStates().isautumn;
+  }
+  get iswinter(): WorldStates['iswinter'] {
+    return getWorldStates().iswinter;
+  }
+  get isspring(): WorldStates['isspring'] {
+    return getWorldStates().isspring;
+  }
+  get issummer(): WorldStates['issummer'] {
+    return getWorldStates().issummer;
+  }
+  get precipitation(): WorldStates['precipitation'] {
+    return getWorldStates().precipitation;
+  }
+  get israining(): WorldStates['israining'] {
+    return getWorldStates().israining;
+  }
+  get issnowing(): WorldStates['issnowing'] {
+    return getWorldStates().issnowing;
+  }
+  get isacidraining(): WorldStates['isacidraining'] {
+    return getWorldStates().isacidraining;
+  }
+  get issnowcovered(): WorldStates['issnowcovered'] {
+    return getWorldStates().issnowcovered;
+  }
+  get iswet(): WorldStates['iswet'] {
+    return getWorldStates().iswet;
+  }
+  get temperature(): WorldStates['temperature'] {
+    return getWorldStates().temperature;
+  }
+  get moisture(): WorldStates['moisture'] {
+    return getWorldStates().moisture;
+  }
+  get moistureceil(): WorldStates['moistureceil'] {
+    return getWorldStates().moistureceil;
+  }
+  get precipitationrate(): WorldStates['precipitationrate'] {
+    return getWorldStates().precipitationrate;
+  }
+  get snowlevel(): WorldStates['snowlevel'] {
+    return getWorldStates().snowlevel;
+  }
+  get wetness(): WorldStates['wetness'] {
+    return getWorldStates().wetness;
+  }
+  get cavephase(): WorldStates['phase'] {
+    return getWorldStates().phase;
+  }
+  get iscaveday(): WorldStates['isday'] {
+    return getWorldStates().isday;
+  }
+  get iscavedusk(): WorldStates['isdusk'] {
+    return getWorldStates().isdusk;
+  }
+  get iscavenight(): WorldStates['isnight'] {
+    return getWorldStates().isnight;
+  }
+  get cavemoonphase(): WorldStates['moonphase'] {
+    return getWorldStates().moonphase;
+  }
+  get iscavewaxingmoon(): WorldStates['iswaxingmoon'] {
+    return getWorldStates().iswaxingmoon;
+  }
+  get iscavefullmoon(): WorldStates['isfullmoon'] {
+    return getWorldStates().isfullmoon;
+  }
+  get iscavenewmoon(): WorldStates['isnewmoon'] {
+    return getWorldStates().isnewmoon;
+  }
+}
 
 /**
  * The Lua's global TheWorld, of which `Map`, `Pathfinder`, `components`, `state`, the tags and the events are ported
@@ -16,11 +164,7 @@ class World {
   private readonly tags = new Set<string>();
   private worldcomponents: WorldComponents = {};
 
-  /**
-   * TheWorld.state, over the sources the world bound with bindWorldContent: `watch` is WatchWorldState, as a signal of
-   * the caller's own, and `peek` reads the current value.
-   */
-  readonly state = { watch: getWatchWorldContent, peek: peekWorldContent } as const;
+  readonly state = new WorldState(() => this.HasTag('cave'));
 
   /** TheWorld.components: those the current world has. One it was not given is undefined, as the Lua's is nil. */
   get components(): Readonly<WorldComponents> {
