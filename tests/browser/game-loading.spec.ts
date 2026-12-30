@@ -63,7 +63,7 @@ test('keeps the loading page visible until the complete game renders and preserv
   });
   let waitingForSound = false;
   // A global event absent from the empty save must still be ready for a later summon (prefabSounds.json global).
-  await page.route('**/dst/data/sound/sfx.fsb-796.ogg', async route => {
+  await page.route('**/dst/data/sound/sfx.fsb-797.ogg', async route => {
     waitingForSound = true;
     await pendingSound;
     await route.continue();
