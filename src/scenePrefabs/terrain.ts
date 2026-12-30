@@ -266,12 +266,8 @@ export function registerSupportPillars(
   });
 }
 
-export function registerNightmareRocks(
-  target: ScenePrefabTarget,
-  { playerInstance, pathfinder }: ScenePrefabInputs<'playerInstance' | 'pathfinder'>,
-) {
+export function registerNightmareRocks(target: ScenePrefabTarget, { pathfinder }: ScenePrefabInputs<'pathfinder'>) {
   registerPrefabFamily(target, nightmareRockRegistration, {
-    getPlayers: () => [playerInstance],
     pathfinder,
   });
 }

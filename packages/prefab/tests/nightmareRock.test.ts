@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { nowhere } from '../../../tests/fixtures/nowhere';
 import { prefabInstance } from '../src/prefabInstance';
 import * as CANNON from 'cannon-es';
@@ -53,7 +54,8 @@ async function setup() {
     components: { sanity },
   };
   const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
-  const manager = nightmareRockWorld(new THREE.Scene(), { getPlayers: () => [player], pathfinder }, { physics });
+  setAllPlayers(player);
+  const manager = nightmareRockWorld(new THREE.Scene(), { pathfinder }, { physics });
   const fx = manager.spawnPrefab;
   const run = (seconds: number) => {
     for (let elapsed = 0; elapsed < seconds; elapsed += 1 / 30) {
@@ -75,7 +77,8 @@ describe('nightmare rocks', () => {
       hasTag: () => false,
       components: { sanity: { IsSane: () => true, IsInsane: () => false } },
     };
-    const manager = nightmareRockWorld(scene, { getPlayers: () => [player] }, { physics });
+    setAllPlayers(player);
+    const manager = nightmareRockWorld(scene, {}, { physics });
     const fx = manager.spawnPrefab;
     try {
       const instance = manager.spawn('sanityrock', new THREE.Vector3());
@@ -212,7 +215,8 @@ describe('nightmare rocks', () => {
         hasTag: () => false,
         components: { sanity: { IsSane: () => true, IsInsane: () => false } },
       };
-      const rocks = nightmareRockWorld(scene, { getPlayers: () => [player] }, { physics });
+      setAllPlayers(player);
+      const rocks = nightmareRockWorld(scene, {}, { physics });
       const registry = new EntityRegistry([], rocks.prefabs, () => position);
       registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareRocks);
       const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
@@ -300,7 +304,7 @@ it('ends its clips on game time while its art never loads', async () => {
     'fetch',
     vi.fn(() => new Promise<Response>(() => {})),
   );
-  const manager = nightmareRockWorld(new THREE.Scene(), { getPlayers: () => [] }, { physics: new CANNON.World() });
+  const manager = nightmareRockWorld(new THREE.Scene(), {}, { physics: new CANNON.World() });
   const rock = manager.spawn('sanityrock', new THREE.Vector3());
   try {
     // lower is 37 frames; its animover returns SGnightmarerock to idle.

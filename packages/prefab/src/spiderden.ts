@@ -45,7 +45,6 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
-import type { PrefabWorldContext } from './worldContext';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -79,8 +78,6 @@ export interface SpiderdenWorld {
   groundCreep?: GroundCreep;
   spawnGroundItem?: SpawnGroundItem;
   fire?: FireFxHost;
-  /** ThePlayer, for IsNearPlayer. */
-  player?: PrefabWorldContext['player'];
   isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
   /** FindWalkableOffset's test, and SpawnQueen's Map:IsPassableAtPoint. */
   isWalkable?(position: Vector3): boolean;
@@ -848,7 +845,6 @@ const MakeSpiderDenFn =
     inst.den = world;
     inst.BindWorld({
       fire: world.fire,
-      player: world.player,
       spawnGroundItem: world.spawnGroundItem,
       isOcean: world.isOcean,
     });

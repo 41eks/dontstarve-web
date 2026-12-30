@@ -131,7 +131,7 @@ export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
 export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<Pick<PrefabWorldContext, 'player' | 'spawnGroundItem'>> & {
+  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
     /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -554,7 +554,6 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
     hounded: world.hounded,
   });
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.

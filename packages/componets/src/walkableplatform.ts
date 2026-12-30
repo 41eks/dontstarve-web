@@ -4,6 +4,7 @@ import type { NetBool } from './netbool';
 import { COLLISION } from './physicsState';
 import type { WalkablePlatformPlayer } from './walkableplatformplayer';
 import { TheSim } from '../../prefab/src/TheSim';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** walkableplatform.lua OnSave. */
 export interface WalkablePlatformSaveData {
@@ -39,15 +40,12 @@ export interface WalkablePlatformMap {
 export class WalkablePlatformManager {
   /** TheWorld.Map. */
   readonly map: WalkablePlatformMap;
-  /** The global AllPlayers. */
-  private readonly AllPlayers: () => readonly PlatformPlayer[];
   lastuid = -1;
   private readonly walkable_platforms = new Set<Platform>();
   private readonly platforms = new Map<number, Platform>();
 
-  constructor(map: WalkablePlatformMap, AllPlayers: () => readonly PlatformPlayer[]) {
+  constructor(map: WalkablePlatformMap) {
     this.map = map;
-    this.AllPlayers = AllPlayers;
   }
 
   GetNewUID(): number {
@@ -108,7 +106,7 @@ export class WalkablePlatformManager {
       }
     }
     // Lua 66
-    for (const v of this.AllPlayers()) {
+    for (const v of AllPlayers as readonly PlatformPlayer[]) {
       // Lua 67-68
       v.components.walkableplatformplayer?.TestForPlatform();
     }

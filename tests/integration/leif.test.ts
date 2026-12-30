@@ -1,3 +1,4 @@
+import { addPlayer } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -81,12 +82,12 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    player: playerDisplay.model,
     isWalkable: () => true,
     spawnLoot: vi.fn(),
   } as unknown as LeifWorld;

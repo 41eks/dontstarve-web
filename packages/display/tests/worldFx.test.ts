@@ -219,7 +219,7 @@ it('draws the source tint, alpha and final offset in the batches, and is release
 it('leaves an fx out of mouse targets, entity queries and saves', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     await Promise.all([manager.preloadArt('explode_small'), manager.preloadArt('collapse_small')]);
     SpawnPrefab('explode_small', new THREE.Vector3(1, 0, 2));
@@ -242,7 +242,7 @@ it('leaves an fx out of mouse targets, entity queries and saves', async () => {
 it('turns a faced fx.lua effect with its rotation, and leaves a nofaced one a billboard', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     // shock_arc_fx is eightfaced; honey_splash is nofaced.
     await Promise.all([manager.preloadArt('shock_arc_fx'), manager.preloadArt('honey_splash')]);
@@ -260,7 +260,7 @@ it('turns a faced fx.lua effect with its rotation, and leaves a nofaced one a bi
 it('attaches an effect to its parent, which it retires with, and to the symbol it follows', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     await Promise.all([manager.preloadArt('explode_small'), manager.preloadArt('splash')]);
     const parent = manager.spawn('explode_small', new THREE.Vector3(1, 0, 2));

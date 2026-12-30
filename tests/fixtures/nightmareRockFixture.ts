@@ -27,7 +27,7 @@ export function nightmareRockWorld(
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', options);
   const spawnPrefab = vi.fn((prefab: string, position: ReadonlyVector3) => prefabs.spawn(prefab, position));
   mockSpawnPrefab(spawnPrefab);
-  prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
+  prefabs.register(worldFxPrefabs());
   prefabs.register(nightmareRockPrefabs({ ...world }));
   return {
     prefabs,

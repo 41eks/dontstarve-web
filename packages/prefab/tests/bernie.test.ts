@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -62,8 +63,8 @@ function setup() {
     DoTaskInTime: (time, fn) => ({ Cancel: scheduler.schedule(time, fn) }),
   };
   const inactive: ItemEntity[] = [];
+  setAllPlayers(player);
   const world: BernieWorld = {
-    getPlayers: () => [player],
     spawnInactive: (position, skinId) => {
       const item = testItem({ itemId: BERNIE_ITEM_ID, count: 1, skinId });
       item.setPosition(position.x, 0, position.z);

@@ -1,3 +1,4 @@
+import { addPlayer } from '../fixtures/mockAllPlayers';
 import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -69,12 +70,12 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    player: playerDisplay.model,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),

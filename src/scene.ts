@@ -202,7 +202,7 @@ export async function startScene(
     );
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
-    const groundCreep = createGroundCreep(turfMap, () => [playerInstance]);
+    const groundCreep = createGroundCreep(turfMap);
     groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
     // The player's locomotor reads TheWorld.GroundCreep in UpdateGroundSpeedMultiplier.
     const unbindPlayerCreep = locomotor.BindGroundCreep(groundCreep, playerInstance);
@@ -240,7 +240,7 @@ export async function startScene(
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
     // world.lua: TheWorld.components.walkableplatformmanager.
-    walkableplatformmanager = new WalkablePlatformManager(turfMap, () => [playerInstance]);
+    walkableplatformmanager = new WalkablePlatformManager(turfMap);
     world.limits = createOceanLimits(turfMap);
     prefabDisposers.push(() => {
       world.limits = undefined;

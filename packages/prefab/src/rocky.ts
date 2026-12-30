@@ -57,14 +57,13 @@ const GROWTH_PERIOD = 60;
 const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
 
-export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-  };
+export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
+  isWalkable(position: Vector3): boolean;
+  spawnLoot: LootSpawn;
+  restoreItem: PrefabWorldContext['restoreItem'];
+  dropItem: ConstructorParameters<typeof Inventory>[2];
+  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
+};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const FRAME_RATES = new Map(
@@ -522,7 +521,6 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    player: world.player,
   });
 
   // Lua 189-197. MakeCharacterPhysics is the definition's physics.

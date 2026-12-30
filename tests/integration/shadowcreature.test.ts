@@ -7,7 +7,6 @@ import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { Sanity } from '../../packages/componets/src/sanity';
 import { addComponent } from '../../packages/prefab/src/components';
-import type { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { CRAWLINGHORROR_CONFIG as CONFIG } from '../../packages/prefab/src/generated/crawlinghorror.schema';
 import { ShadowCreatureInstance, shadowCreatureRegistration } from '../../packages/prefab/src/shadowcreature';
 import { PlaySound } from '../../packages/prefab/src/sound';
@@ -78,8 +77,6 @@ async function setup() {
   const sanity = addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
-    // The test player draws through archive sprite commands; the creature only reads its tags, position and components.
-    getPlayers: () => [player as unknown as PrefabInstance],
     isPassableAtPoint: () => true,
     isVisualGroundAtPoint: () => true,
     spawnLoot: prefab => {

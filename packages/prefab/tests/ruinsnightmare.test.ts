@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -53,7 +54,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   await area.visit(position);
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
-  const players: PrefabInstance[] = [];
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -65,7 +65,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      getPlayers: () => players,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       riftspawner: { IsShadowPortalActive: () => rift.open },
@@ -78,7 +77,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
     area,
     fetch,
     fx,
-    players,
     prefabs,
     registry,
     rift,
@@ -457,7 +455,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       addComponent(entity, 'combat', Combat);
     }
     if (entity.hasTag('player')) {
-      context.players.push(entity);
+      addPlayer(entity);
     }
     entity.ListenForEvent('onwenthome', () => line('onwenthome', e.id));
     entity.ListenForEvent('knockback', () => line('knockback', e.id));

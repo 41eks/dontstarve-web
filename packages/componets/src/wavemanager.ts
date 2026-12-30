@@ -1,13 +1,13 @@
 import type { WaveShoreInstance } from '../../prefab/src/wave_shore';
 import { TILE_SIZE, dstUnitsToWorld } from '../../animation/src/units';
 import { DEGREES } from '../../behaviours/src/simutil';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { IsSurroundedByWater } from '../../prefab/src/deployMap';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { WORLD_TILES, isLandTile, type TurfMap } from '../../prefab/src/turfMap';
 import { LuaMath } from '../../prefab/src/util';
 import { Vector3 } from 'three';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** TheWorld.Map as the waves read it. */
 export type WaveMap = Pick<TurfMap, 'GetTileAtPoint' | 'GetTileCoordsAtPoint' | 'GetTile' | 'IsOceanTileAtPoint'>;
@@ -16,8 +16,6 @@ export type WaveMap = Pick<TurfMap, 'GetTileAtPoint' | 'GetTileCoordsAtPoint' | 
 export interface WaveWorld {
   /** TheWorld.Map */
   readonly Map: WaveMap;
-  /** ThePlayer; undefined while there is none. */
-  ThePlayer(): { getPosition(): ReadonlyVector3 } | undefined;
   readonly TheCamera: {
     /** FollowCamera:GetDistance(), in DST units. */
     GetDistance(): number;
@@ -244,7 +242,7 @@ export class WaveManager {
   /** Lua 164-196 */
   OnUpdate(dt: number): void {
     // Lua 165
-    const ThePlayer = this.world.ThePlayer();
+    const ThePlayer = AllPlayers[0];
     if (ThePlayer === undefined) {
       return;
     }

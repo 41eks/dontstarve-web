@@ -48,7 +48,6 @@ const { tuning } = CONFIG;
 
 /** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
 export type LeifWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -253,7 +252,6 @@ function common_fn(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
