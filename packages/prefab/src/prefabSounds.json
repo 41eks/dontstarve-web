@@ -399,7 +399,8 @@
   "dontstarve/characters/woodie/lucy_warn_3",
   "dontstarve/characters/woodie/moose/footstep",
   "dontstarve/characters/woodie/moose/punch",
-  "dontstarve/characters/woodie/moose/slide"
+  "dontstarve/characters/woodie/moose/slide",
+  "wolfgang1/mightygym/item_removed"
  ],
  "prefabs": {
   "acorn": [
@@ -1415,6 +1416,12 @@
   ],
   "charlie_boss_vines": [
    "rifts/lunarthrall/vine_spawn"
+  ],
+  "charlie_snap": [
+   "meta4/shadow_snap/snap"
+  ],
+  "charlie_snap_solid": [
+   "meta4/shadow_snap/snap"
   ],
   "charliearena_spike": [
    "dontstarve/impacts/lava_arena/fossilized_break"
@@ -4206,6 +4213,24 @@
   ],
   "lavalight": [
    "dontstarve/common/forestfire"
+  ],
+  "leafpile_red_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_red_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
+  ],
+  "leafpile_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
+  ],
+  "leafpile_yellow_shatter_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_sfx_os"
+  ],
+  "leafpile_yellow_spawn_fx": [
+   "dontstarve_DLC001/fall/leaf_rustle_spawn_grow"
   ],
   "leif": [
    "dontstarve/pig/grunt",
