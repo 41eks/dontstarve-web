@@ -8097,6 +8097,23 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
+  // flamethrower_fx.lua
+  'rifts3/mutated_varg/blast_lp': {
+    bank: 'rifts3',
+    streams: [148, 147, 146],
+    playMode: 'randomNoRepeat',
+    loop: true,
+    volume: 1,
+    fadeIn: 0.1,
+    fadeOut: 0.1,
+  },
+  'rifts3/mutated_varg/blast_pst': {
+    bank: 'rifts3',
+    streams: [155, 156, 157],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5623413324356079,
+  },
   'rifts3/wagpunk_armor/upgrade': {
     bank: 'rifts3',
     streams: [193, 194, 195],

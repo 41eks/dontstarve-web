@@ -1,4 +1,5 @@
 import { SpawnPrefab } from './SpawnPrefab';
+import { willowEmberPrefab } from './willow_ember';
 import { wortoxSoulPrefab } from './wortox_soul';
 import { moonrockidolPrefab } from './moonrockidol';
 import { TRAP_ID, trapPrefab } from './trap';
@@ -142,6 +143,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     prefabs,
     {
       wortox_soul: wortoxSoulPrefab(world),
+      willow_ember: willowEmberPrefab(world),
       moonrockidol: moonrockidolPrefab(world),
       [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
@@ -357,6 +359,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'moonrocknugget',
       'moonrockidol',
       'wortox_soul',
+      'willow_ember',
       FOSSIL_PIECE_CONFIG.prefab,
       'moonglass',
       'hammer',

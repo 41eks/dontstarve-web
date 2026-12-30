@@ -2563,7 +2563,9 @@
    "dontstarve/common/destroy_pot"
   ],
   "claywarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "coldfire": [
    "dontstarve/common/fireAddFuel"
@@ -3379,7 +3381,9 @@
    "dontstarve/impacts/lava_arena/fossilized_break"
   ],
   "flamethrower_fx": [
-   "dontstarve/common/fireAddFuel"
+   "dontstarve/common/fireAddFuel",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "flies": [
    "dontstarve/common/flies"
@@ -3744,7 +3748,9 @@
    "dontstarve/common/together/packaged"
   ],
   "gingerbreadwarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "glass_fx": [
    "dontstarve/creatures/together/antlion/sfx/sand_to_glass"
@@ -5080,7 +5086,9 @@
    "dontstarve/common/destroy_pot"
   ],
   "mutatedwarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "nightlight_flame": [
    "dontstarve/common/nightlight"
@@ -7436,7 +7444,9 @@
    "dontstarve/common/wardrobe_craft"
   ],
   "warg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "warglet": [
    "dontstarve/creatures/hound/pant",

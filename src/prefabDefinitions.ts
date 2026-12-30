@@ -93,6 +93,9 @@ import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projec
 import { spiderWebSpitRegistration } from '@dontstarve-web/prefab/spider_web_spit';
 import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_spike';
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
+import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
+import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
+import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
 import { SPIDER_WATER_CONFIG } from '../packages/prefab/src/generated/spider_water.schema';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
 import { staffCastFxRegistration } from '@dontstarve-web/prefab/staffcastfx';
@@ -3980,6 +3983,10 @@ const WORLD_PREFAB_DEFINITIONS = {
   spiderWebSpits: describePrefabs(spiderWebSpitRegistration.families.spiderWebSpits, empty),
   // moonspider_spike.lua: persists = false; only the moon spider's DoSpikeAttack spawns it.
   moonspiderSpikes: describePrefabs(moonspiderSpikeRegistration.families.moonspiderSpikes, empty),
+  // spellbookcooldown.lua, flamethrower_fx.lua, warg_mutated_fx.lua: inst.persists = false; a cast spell spawns them.
+  spellbookcooldowns: describePrefabs(spellbookcooldownRegistration.families.spellbookcooldowns, empty),
+  flamethrowerFx: describePrefabs(flamethrowerFxRegistration.families.flamethrowerFx, empty),
+  wargMutatedFx: describePrefabs(wargMutatedFxRegistration.families.wargMutatedFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.
   ruinsNightmareHornAttacks: describePrefabs(
     ruinsNightmareHornAttackRegistration.families.ruinsNightmareHornAttacks,

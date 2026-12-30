@@ -2387,6 +2387,22 @@
       "symbolOverrides": {},
       "skinArchives": {}
     },
+    "willow_ember": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/willow_ember.lua",
+      "name": "以太余烬",
+      "icon": "willow_ember.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "willow_embers.zip",
+      "buildArchives": [
+        "willow_embers.zip"
+      ],
+      "bank": "willow_embers",
+      "animation": "idle_loop",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "pickupSound": "NONE"
+    },
     "deer_antler1": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/deer_antler.lua",
       "name": "鹿角",

@@ -159,6 +159,11 @@ def main():
     # wortox_soul.lua 274-277
     add('wortox_soul', 'wortox_soul_ball', 'wortox_soul_ball', 'idle_loop', 'wortox_soul', loop=True)
 
+    # willow_ember.lua fn: bank and build willow_embers.
+    add('willow_ember', 'willow_embers', 'willow_embers', 'idle_loop', 'willow_ember', loop=True)
+    # warg_mutated_fx.lua: the bank and build of the lunar flame's breath and embers.
+    assets.add('anim/warg_mutated_breath_fx.zip')
+
     # deer_antler.lua MakeAntler(antlertype, trueklaussackkey): SetPrefabNameOverride names the plain antlers.
     for number, item in enumerate(('deer_antler1', 'deer_antler2', 'deer_antler3', 'klaussackkey'), 1):
         add(item, 'deer_antler', 'deer_antler', f'idle{number}', 'deer_antler')

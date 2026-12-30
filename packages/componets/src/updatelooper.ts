@@ -70,14 +70,16 @@ export function ResetPostUpdates(): void {
 
 /**
  * components/updatelooper.lua: generic update loops of an entity, since DoPeriodicTask(0) does not run precisely every
- * frame. Not ported: the long and wall update functions, which no ported prefab adds.
+ * frame. Not ported: the long update functions, which no ported prefab adds.
  */
 export class UpdateLooper {
   private readonly inst: PrefabInstance;
   private readonly onupdatefns: UpdateFn<never>[];
-  // Not ported (Lua 9-10): longupdatefns and onwallupdatefns.
+  // Not ported (Lua 9): longupdatefns.
+  private readonly onwallupdatefns: UpdateFn<never>[];
   private readonly postupdatefns: (PostUpdateFn<never> | undefined)[];
   private OnUpdatesToRemove?: UpdateFn<never>[];
+  private OnWallUpdatesToRemove?: UpdateFn<never>[];
 
   /** Lua 6-12. */
   constructor(inst: PrefabInstance) {
@@ -85,6 +87,8 @@ export class UpdateLooper {
     this.inst = inst;
     // Lua 8
     this.onupdatefns = [];
+    // Lua 10
+    this.onwallupdatefns = [];
     // Lua 11
     this.postupdatefns = [];
   }
@@ -93,7 +97,8 @@ export class UpdateLooper {
   OnRemoveFromEntity(): void {
     // Lua 15
     this.inst.StopUpdatingComponent(this);
-    // Not ported (Lua 16): self.inst:StopWallUpdatingComponent(self), for the wall update functions.
+    // Lua 16
+    this.inst.StopWallUpdatingComponent(this);
     // Lua 17
     _PostUpdates.delete(this.inst);
   }
@@ -200,76 +205,54 @@ export class UpdateLooper {
   //   }
   // }
 
-  // Not ported: no ported prefab adds one.
-  // /** Lua 84-89. */
-  // AddOnWallUpdateFn(fn: UpdateFn<never>): void {
-  //   if (
-  //     // Lua 85: #self.onwallupdatefns <= 0
-  //     this.onwallupdatefns.length <= 0
-  //   ) {
-  //     // Lua 86: self.inst:StartWallUpdatingComponent(self)
-  //     TODO<void>(86);
-  //   }
-  //   // Lua 88: table.insert(self.onwallupdatefns, fn)
-  //   this.onwallupdatefns.push(fn);
-  // }
+  /** Lua 84-89. */
+  AddOnWallUpdateFn<Inst extends PrefabInstance>(fn: UpdateFn<Inst>): void {
+    // Lua 85
+    if (this.onwallupdatefns.length <= 0) {
+      // Lua 86
+      this.inst.StartWallUpdatingComponent(this);
+    }
+    // Lua 88
+    this.onwallupdatefns.push(fn);
+  }
 
-  // Not ported: no ported prefab adds one.
-  // /** Lua 91-98. */
-  // RemoveOnWallUpdateFn(fn: UpdateFn<never>): void {
-  //   if (
-  //     // Lua 92: #self.onwallupdatefns > 0
-  //     this.onwallupdatefns.length > 0
-  //   ) {
-  //     if (
-  //       // Lua 93: not self.OnWallUpdatesToRemove
-  //       !(this.OnWallUpdatesToRemove !== undefined)
-  //     ) {
-  //       // Lua 94: self.OnWallUpdatesToRemove = {}
-  //       this.OnWallUpdatesToRemove = [];
-  //     }
-  //     // Lua 96: table.insert(self.OnWallUpdatesToRemove, fn)
-  //     this.OnWallUpdatesToRemove!.push(fn);
-  //   }
-  // }
+  /** Lua 91-98. */
+  RemoveOnWallUpdateFn<Inst extends PrefabInstance>(fn: UpdateFn<Inst>): void {
+    // Lua 92
+    if (this.onwallupdatefns.length > 0) {
+      // Lua 93-96
+      (this.OnWallUpdatesToRemove ??= []).push(fn);
+    }
+  }
 
-  // Not ported: no ported prefab adds one.
-  // /** Lua 100-117. */
-  // OnWallUpdate(dt: number): void {
-  //   if (
-  //     // Lua 101: TheNet:IsServerPaused()
-  //     TODO<boolean>(101)
-  //   ) {
-  //     // Lua 101: return
-  //     return;
-  //   }
-  //   if (
-  //     // Lua 103: self.OnWallUpdatesToRemove
-  //     this.OnWallUpdatesToRemove !== undefined
-  //   ) {
-  //     // Lua 104: for i = 1, #self.OnWallUpdatesToRemove
-  //     for (let i = 1, last = this.OnWallUpdatesToRemove!.length; i <= last; i++) {
-  //       // Lua 105: local fn = self.OnWallUpdatesToRemove[i]
-  //       TODO<void>(105);
-  //       // Lua 106: table.removearrayvalue(self.onwallupdatefns, fn)
-  //       TODO<void>(106);
-  //     }
-  //     if (
-  //       // Lua 108: #self.onwallupdatefns <= 0
-  //       this.onwallupdatefns.length <= 0
-  //     ) {
-  //       // Lua 109: self.inst:StopWallUpdatingComponent(self)
-  //       TODO<void>(109);
-  //     }
-  //     // Lua 111: self.OnWallUpdatesToRemove = nil
-  //     this.OnWallUpdatesToRemove = undefined;
-  //   }
-  //   // Lua 114: for i = 1, #self.onwallupdatefns
-  //   for (let i = 1, last = this.onwallupdatefns.length; i <= last; i++) {
-  //     // Lua 115: self.onwallupdatefns[i](self.inst, dt)
-  //     TODO<void>(115);
-  //   }
-  // }
+  /** Lua 100-117. `paused` is TheNet:IsServerPaused(), which the update pass knows. */
+  OnWallUpdate(dt: number, paused = false): void {
+    // Lua 101
+    if (paused) {
+      return;
+    }
+    // Lua 103
+    if (this.OnWallUpdatesToRemove) {
+      // Lua 104-107
+      for (const fn of this.OnWallUpdatesToRemove) {
+        const index = this.onwallupdatefns.indexOf(fn);
+        if (index >= 0) {
+          this.onwallupdatefns.splice(index, 1);
+        }
+      }
+      // Lua 108
+      if (this.onwallupdatefns.length <= 0) {
+        // Lua 109
+        this.inst.StopWallUpdatingComponent(this);
+      }
+      // Lua 111
+      this.OnWallUpdatesToRemove = undefined;
+    }
+    // Lua 114-116
+    for (let i = 0; i < this.onwallupdatefns.length; i++) {
+      this.onwallupdatefns[i](this.inst as never, dt);
+    }
+  }
 
   /** Lua 123-128. */
   AddPostUpdateFn<Inst extends PrefabInstance>(fn: PostUpdateFn<Inst>): void {

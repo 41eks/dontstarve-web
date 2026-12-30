@@ -180,7 +180,7 @@
 
 源码根目录：`/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts/`。下文 `prefabs/*.lua`、`components/*.lua` 等路径均相对于该目录，行号对应本次读取的源码版本。
 
-清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 236 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态，2026-12-30 补充核对 `book_tentacles`。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
+清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 237 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态，2026-12-30 补充核对 `book_tentacles` 和 `willow_ember`。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
 
 ## 分类汇总
 
@@ -199,7 +199,7 @@
 
 `c_spawn("moonrockidol")` 和 `c_give("moonrockidol", 1)` 创建同一个物品 prefab。可对 `c_spawn("multiplayer_portal_moonrock")` 生成的地表传送门供奉。见 `tests/integration/moonPortal.test.ts` 的地面与手持物品存档往返、洞穴拒绝、引导中断和角色替换测试。
 
-换为沃拓克斯时的初始物品 `wortox_soul` 支持 `c_give("wortox_soul", 2)` 和 `c_spawn("wortox_soul")`，前者存档，后者在地面触发治疗并消失。
+换为沃拓克斯时的初始物品 `wortox_soul` 支持 `c_give("wortox_soul", 2)` 和 `c_spawn("wortox_soul")`，前者存档，后者在地面触发治疗并消失。`willow_ember` 同样可 `c_give` 和 `c_spawn`：随身的存档，地面的一天后消散、不存档。
 
 ## 命令实现与判断依据
 
@@ -406,6 +406,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `book_rain` | 可生成 | 可入栏 | `prefabs/books.lua:809`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:3052` 的 `fx_book_rain` |
 | `book_moon` | 可生成 | 可入栏 | `prefabs/books.lua:845`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:2926` 的 `fx_book_moon` |
 | `book_tentacles` | 可生成 | 可入栏 | `prefabs/books.lua:206`（`MakeBook` 共享构造）；仅带 `reader` 标签的玩家可 READ；成功阅读在读者周围生成三根 `tentacle` |
+| `willow_ember` | 可生成 | 可入栏 | `prefabs/willow_ember.lua:920`；`persists` 随入袋和落地切换，地面余烬不能拾取，480 秒后消散；目前只移植了技能 `willow_allegiance_lunar_fire` 的月焰 |
 | `hammer` | 可生成 | 可入栏 | `prefabs/hammer.lua:86` |
 | `bugnet` | 可生成 | 可入栏 | `prefabs/bugnet.lua:74` |
 | `razor` | 可生成 | 可入栏 | `prefabs/razor.lua:30`、`:32` 的 `inventoryitem` 与 `shaver`；无 `stackable`、`equippable` 或 `finiteuses`，由鼠标举着对睡着的牛使用 |
