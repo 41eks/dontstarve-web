@@ -99,6 +99,10 @@ from its own read) and outlive the evidence that came later, and the result does
 `--order <seed>` of `baseline.mjs` checks that. Tables nest at most three deep in a fact, so a recursive structure
 settles. A unit walked more than 500 times is an error naming its function and the slot it last changed.
 
+A call of an overloaded TS function gives what the first overload that takes the string it passes first returns:
+`SpawnPrefab("shatter")` is a `ShatterFxInstance | undefined`. A string that is not known gives what the implementation
+returns, which covers every overload.
+
 One slot can be asked for alone: `slotType(declarations, { kind, id, key })` of table.mjs gives the type of a parameter,
 local or result as the table of the whole file has it, without solving the others. The solve starts from the units that
 write the slot and adds those that write what a walk read; when a later stage finds another, it starts again with it, so
