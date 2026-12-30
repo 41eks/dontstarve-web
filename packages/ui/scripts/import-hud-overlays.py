@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror the original playerhud.lua CreateOverlays animations, or verify paths and bytes."""
+"""Mirror the original playerhud.lua CreateOverlays art, or verify paths and bytes."""
 import argparse
 import shutil
 from pathlib import Path
@@ -9,8 +9,11 @@ parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
 target = Path(__file__).resolve().parents[3] / 'public' / 'dst' / 'data'
-# The sanity vignette (vig) and the wetness drops (drops_vig).
-OVERLAYS = ('anim/vig.zip', 'anim/paddle_over.zip')
+# The sanity vignette (vig), the wetness drops (drops_vig), IceOver and HeatOver.
+OVERLAYS = (
+    'anim/vig.zip', 'anim/paddle_over.zip',
+    'images/fx.xml', 'images/fx.tex', 'images/fx2.xml', 'images/fx2.tex',
+)
 for relative in OVERLAYS:
     source, output = args.source / relative, target / relative
     if args.check:

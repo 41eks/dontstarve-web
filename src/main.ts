@@ -13,6 +13,8 @@ import {
   SanityVignette,
   DropsVignette,
   WereOverlay,
+  IceOver,
+  HeatOver,
   SetUIAnimRoot,
   UpdateUIAnims,
   type GameUiEventMap,
@@ -35,6 +37,7 @@ import {
   OnHeavyLiftingDirty,
   playBuild,
 } from '@dontstarve-web/prefab/player_common';
+import { SoundEmitter } from '@dontstarve-web/prefab/soundEmitter';
 import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
 import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
 import { cursorUi, renderer, scene } from './universal';
@@ -222,10 +225,16 @@ try {
   const sanityVignette = await SanityVignette.create(playerSanity.insane, animRoot);
   // playerhud.lua CreateOverlays: drops_vig above vig.
   const dropsVignette = new DropsVignette(playerInstance, animRoot);
+  // Lua 198, 201, with TheFrontEnd:GetSound(), which no distance attenuates.
+  const frontEndSound = new SoundEmitter();
+  const iceover = new IceOver(playerInstance, frontEndSound);
+  const heatover = new HeatOver(playerInstance, frontEndSound);
   const wereOverlay = new WereOverlay(playerInstance.weremode);
-  const stopVignetteUpdate = registerFrontTask(dt => {
+  const stopVignetteUpdate = registerFrontTask((dt, unpausedDt = dt) => {
     sanityVignette.update(dt);
     dropsVignette.update(dt);
+    iceover.Update(unpausedDt);
+    heatover.Update(unpausedDt);
   });
   // player_common.lua ActivateHUD (Lua 746-749): the camera updates the drops each frame, except in caves. Not ported:
   // hud:UpdateClouds(camera).
@@ -236,9 +245,18 @@ try {
     stopVignetteUpdate();
     sanityVignette.dispose();
     dropsVignette.dispose();
+    iceover.Kill();
+    heatover.Kill();
+    frontEndSound.KillAllSounds();
     wereOverlay.dispose();
   };
-  document.body.append(sanityVignette.canvas, dropsVignette.canvas, wereOverlay.element);
+  document.body.append(
+    sanityVignette.canvas,
+    dropsVignette.canvas,
+    iceover.element,
+    heatover.element,
+    wereOverlay.element,
+  );
   applicationBindings.bindScene(sceneResources);
   if (playerInstance.wortox) {
     wortox = WortoxPlayer.create({

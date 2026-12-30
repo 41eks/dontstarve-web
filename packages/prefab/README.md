@@ -132,7 +132,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 保存。低于 0 度每秒扣 1.25 点生命（死因 `cold`），高于 70 度同样（`hot`）；低于 5 度或高于 60 度时待机动作换成发抖或擦汗。热源是 10 单位内带
 `HASHEATER` 的实体：营火和火坑的 `campfirefire`（70～115）、燃烧物的 `fire`（30～240）、龙鳞火炉、岩浆池、温泉、矮星和暖石；暖石放在物品栏、
 背包或拿在手上时按 2.1 倍生效。冬帽、牛角帽等帽子、虚空布伞、伍迪的胡子和变身形态提供隔热，冰帽和西瓜帽降温。鬼魂的体温固定在 35 度。
-没有 HUD 冰霜／过热边框和角色台词；食物的温度、树荫（`sheltered`）未移植。
+屏幕边缘的冰霜（低于 5、0、-5、-10 度）和热浪（高于 65、70、75、80 度）各分四级，每升一级播放一次声音，见 `packages/widget` 的 `IceOver`、`HeatOver`。
+没有角色台词；食物的温度、树荫（`sheltered`）未移植。
 
 遮阳篷 `siestahut`（同在 `tent.ts`，数据来自 `generated/siestahut.schema.ts`）：`c_spawn("siestahut")` 在鼠标位置生成满耐久（15）的遮阳篷，
 无额外参数；`c_give("siestahut")` 被拒绝。存档字段与 `tent` 相同，皮肤为 `siestahut_cawnival`、`_mystical`、`_swamp`。它只能白天睡，

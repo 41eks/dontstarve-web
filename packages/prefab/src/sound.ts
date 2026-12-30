@@ -809,6 +809,20 @@ const sounds = {
   // moisturemeter.lua: DLC001 common sound definitions 98 and 99.
   'dontstarve_DLC001/common/HUD_wet_open': { bank: 'stuff', streams: [28], loop: false, volume: 0.25118863582611084 },
   'dontstarve_DLC001/common/HUD_wet_close': { bank: 'stuff', streams: [27], loop: false, volume: 0.25118863582611084 },
+  // iceover.lua (dontstarve.fev sounddefs 561-564) and heatover.lua (dontstarve_DLC001.fev sounddefs 100-103).
+  'dontstarve/winter/freeze_1st': { bank: 'common', streams: [10], loop: false, volume: 0.19952623546123505 },
+  'dontstarve/winter/freeze_2nd': { bank: 'common', streams: [11], loop: false, volume: 0.223872110247612 },
+  'dontstarve/winter/freeze_3rd': { bank: 'common', streams: [12], loop: false, volume: 0.25118863582611084 },
+  'dontstarve/winter/freeze_4th': { bank: 'common', streams: [13], loop: false, volume: 0.2818382978439331 },
+  'dontstarve_DLC001/common/HUD_hot_level1': { bank: 'stuff', streams: [46], loop: false, volume: 0.2818382978439331 },
+  'dontstarve_DLC001/common/HUD_hot_level2': { bank: 'stuff', streams: [47], loop: false, volume: 0.2818382978439331 },
+  'dontstarve_DLC001/common/HUD_hot_level3': { bank: 'stuff', streams: [48], loop: false, volume: 0.2818382978439331 },
+  'dontstarve_DLC001/common/HUD_hot_level4': {
+    bank: 'amb_stream',
+    streams: [124],
+    loop: false,
+    volume: 0.2818382978439331,
+  },
   'dontstarve/HUD/click_move': { bank: 'sfx', streams: [82], loop: false, volume: 0.5888436436653137 },
   'dontstarve/HUD/click_negative': { bank: 'sfx', streams: [83], loop: false, volume: 0.5888436436653137 },
   // statusdisplays.lua WerenessDelta and wandaagebadge.lua Pulse: dontstarve.fev sounddefs 507 and 508.
