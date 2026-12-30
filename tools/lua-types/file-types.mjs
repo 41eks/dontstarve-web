@@ -2,9 +2,15 @@
 import { walkLua } from '../lua-extractor/lua-source.mjs';
 
 import { indexDeclarations } from './declarations.mjs';
+import { recent } from './recent.mjs';
 import { mergeTables } from './table.mjs';
 
-const cache = new Map();
+/**
+ * How many files' tables are kept. Each holds the syntax tree and the facts of its solve, which add up to gigabytes over
+ * the scripts; one scaffold reads its own file and a few others.
+ */
+const MAX_FILES = 8;
+const tables = recent(MAX_FILES, () => ({}));
 
 /**
  * The static type table of `file` (path below `sourceRoot`, the DST scripts) with `source` as its text:
@@ -14,8 +20,8 @@ const cache = new Map();
  */
 export function fileTypes(file, source, sourceRoot) {
   const key = `${sourceRoot}\0${file}`;
-  const cached = cache.get(key);
-  if (cached?.source === source) {
+  const cached = tables(key);
+  if (cached.source === source) {
     return cached.types;
   }
   const index = indexDeclarations(file, source, { sourceRoot });
@@ -37,6 +43,7 @@ export function fileTypes(file, source, sourceRoot) {
       return typeOf.get(key);
     },
   };
-  cache.set(key, { source, types });
+  cached.source = source;
+  cached.types = types;
   return types;
 }
