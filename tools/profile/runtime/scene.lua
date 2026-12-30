@@ -330,7 +330,7 @@ return function(scene, read_source, clips)
             AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
             AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = plain("Light", { GetDisableOnSceneRemoval = function() return true end }),
             AddLightWatcher = plain("LightWatcher", { IsInLight = function() return true end, GetLightValue = function() return 1 end }),
-            AddFollower = plain("Follower"),
+            AddFollower = plain("Follower"), AddPhysicsWaker = plain("PhysicsWaker"),
             Hide = function() visible = false end, Show = function() visible = true end,
             IsVisible = function() return visible and not limbo end,
             IsValid = function() return valid end,
@@ -442,7 +442,8 @@ return function(scene, read_source, clips)
         GetServerModsEnabled = function() return false end, GetDefaultPVPSetting = function() return false end,
     })
     env.TileGroupManager = engine_object(function() end, "TileGroupManager", {
-        IsLandTile = function() return true end, IsOceanTile = function() return false end, IsInvalidTile = function() return false end,
+        IsLandTile = function() return not scene.ocean end, IsOceanTile = function() return scene.ocean == true end,
+        IsInvalidTile = function() return false end, IsImpassableTile = function() return false end,
     })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
     env.TheCamera = engine_object(function() end, "TheCamera", {})
@@ -502,7 +503,7 @@ return function(scene, read_source, clips)
         -- The scene's world state never changes, so its watchers are never called.
         env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
     end
-    env.TheWorld.Map = engine_object(function() end, "Map", {
+    local map = {
         IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end,
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
         IsAboveGroundAtPoint = function() return true end, IsValidTileAtPoint = function() return true end,
@@ -527,7 +528,21 @@ return function(scene, read_source, clips)
             end
             return env.Map.IsDeployPointClear(self, ...)
         end,
-    })
+    }
+    if scene.ocean then
+        -- Open ocean without a shore: the engine answers for the tile, and the original component for the platforms on it.
+        env.Map = { SetTile = function() end }
+        env.require("components/map")
+        for _, name in ipairs({ "IsPassableAtPoint", "IsPassableAtPointWithPlatformRadiusBias", "IsAboveGroundAtPoint", "IsLandTileAtPoint",
+            "IsOceanTileAtPoint", "IsOceanAtPoint", "GetPlatformAtPoint", "GetNearestPlatformInDirection" }) do
+            map[name] = assert(env.Map[name], name)
+        end
+        map.IsVisualGroundAtPoint = function() return false end
+        map.GetTileAtPoint = function() return env.WORLD_TILES.OCEAN_ROUGH end
+        map.GetTile = map.GetTileAtPoint
+        env.TheWorld:AddComponent("walkableplatformmanager")
+    end
+    env.TheWorld.Map = engine_object(function() end, "Map", map)
 
     -- The shard's count of players, which sanity asks for ghosts.
     env.TheWorld.shard = { components = { shard_players = {
@@ -606,6 +621,8 @@ return function(scene, read_source, clips)
         inst:AddComponent("combat"):SetDefaultDamage(config.damage)
         if config.inventory then inst:AddComponent("inventory") end
         for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
+        -- walkableplatformmanager looks for the platform of every player of the world.
+        if inst.components.walkableplatformplayer then table.insert(env.AllPlayers, inst) end
         if config.planarDamage then inst:AddComponent("planardamage"):SetBaseDamage(config.planarDamage) end
         if config.damageBonus then
             local bonus = inst:AddComponent("damagetypebonus")
@@ -652,6 +669,8 @@ return function(scene, read_source, clips)
             env.Update(1 / 30)
             wall_update(1 / 30)
             engine_update(moving)
+            -- Who stands on which platform, once everything has moved.
+            if scene.ocean then env.PostPhysicsWallUpdate(1 / 30) end
             engine_update(animated)
         end
     end
@@ -708,6 +727,12 @@ return function(scene, read_source, clips)
     -- Puts an item in a container, in the first slot that takes it: { item, container }.
     function handlers.store(names)
         assert(entities[names[2]].components.container:GiveItem(entities[names[1]]), names[2] .. " refused " .. names[1])
+    end
+    -- { id, health }: as a save restores it.
+    function handlers.health(args) entities[args[1]].components.health:SetVal(args[2]) end
+    -- A hole in a boat, as a cookie cutter drills it: { boat, "small_leak" or "med_leak", x, z }.
+    function handlers.leak(args)
+        entities[args[1]]:PushEvent("spawnnewboatleak", { pt = env.Vector3(args[3], 0, args[4]), leak_size = args[2], playsoundfx = true })
     end
     -- What ACTIONS.CASTAOE does with the spell picked on the wheel: { book, caster, spell, x, z }.
     function handlers.cast(args)

@@ -1431,6 +1431,9 @@ share. A scene declares:
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
   `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way.
+- `ocean`: open ocean instead of the field, without a shore. The original `components/map.lua` tells which platform a
+  point is on, and `walkableplatformmanager` who stands on it; the steps `health: [id, health]` and
+  `leak: [boat, size, x, z]` damage a boat. A player on it needs the component `walkableplatformplayer`.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
@@ -1440,7 +1443,7 @@ condition, target and state of every declared entity after each step. A spawned 
 
 The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
 by GUID, tasks and other instances in the order they were made), so that a recording repeats; keys it cannot order stop
-it. Nothing collides, and a hit given by a step runs before its tick's update, not
+it. Nothing collides and nothing falls: what is flung up, as the loot of a building is, never lands. A hit given by a step runs before its tick's update, not
 within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
 
 A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
@@ -2272,6 +2275,12 @@ The `master` scenario records the boat's skins and, with `childSkins: ['walkingp
 boat skin must have the `walkingplank` skin ondeploy derives from it (`"walkingplank" .. string.sub(skinname, 5)`). The
 plank skins go to `BOAT_CONFIG.plank.skins` and to `animatedBuildings.boat.plankSkinArchives`, which the save converter
 reads for `hull.plank_skinname`.
+
+The scene `boat-breaks` (`tools/profile/boat-scenes.mjs`, see [Scenes of several entities](#scenes-of-several-entities))
+sinks a boat with one health left and a medium leak: `death`, `abandon_ship` to all aboard, `snapping` 23 ticks later with
+`onpresink` to the player, `popping` 90 ticks after that, then `onsink`. The boat destroys the pot on it, the meat floats
+and the cut stone sinks. The player is a plain one without `drownable` or `SGwilson`, so nobody drowns, and `onsink`
+carries no `shore_pt`. The boat stands still: nothing carries its passengers along.
 
 ## Celestial Altar
 
