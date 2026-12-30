@@ -6,6 +6,101 @@ import { PrefabDependencies } from './prefabDependencies';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // merm.lua and SGmerm.lua: dontstarve.fev creatures/merm, of merm.fsb and wurt.fsb, and characters/wurt/merm.
+  // Nothing plays its sounds.talk (characters/wurt/merm/warrior/talk).
+  'dontstarve/creatures/merm/attack': {
+    bank: 'merm',
+    streams: [1, 2, 3, 4, 5, 6, 7],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/merm/death': {
+    bank: 'merm',
+    streams: [8, 9, 10, 11],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'dontstarve/creatures/merm/hurt': {
+    bank: 'merm',
+    streams: [12, 14, 15, 16, 17, 18, 19, 20, 21, 13],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/merm/sleep': {
+    bank: 'merm',
+    streams: [32, 33, 34, 35, 36, 37, 38, 39],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.1258925348520279,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'dontstarve/creatures/merm/eat': {
+    bank: 'wurt',
+    streams: [79, 86, 80, 81, 82, 83, 84, 85],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.06309573352336884,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/merm/mermummy_attack': {
+    bank: 'merm',
+    streams: [1, 3, 2, 4],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.6309573650360107,
+    pitchOctaves: -0.3125,
+  },
+  // The FEV playlist also has bat.fsb 55, 67 ms of silence: one idle in six says nothing, which a one-bank list lacks.
+  'dontstarve/creatures/merm/mermummy_idle': {
+    bank: 'merm',
+    streams: [24, 28, 27, 26, 25],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4466835856437683,
+    pitchOctaves: -0.3125,
+  },
+  'dontstarve/characters/wurt/merm/warrior/yell': {
+    bank: 'wurt',
+    streams: [65, 67, 66],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.23442287743091583,
+  },
+  'dontstarve/characters/wurt/merm/buff': {
+    bank: 'quagmire',
+    streams: [241],
+    loop: false,
+    volume: 0.3162277638912201,
+    layers: [
+      { bank: 'quagmire', streams: [242, 244, 243], playMode: 'randomNoRepeat' },
+      { bank: 'sfx', streams: [408, 409, 410, 411, 412], playMode: 'randomNoRepeat' },
+      { bank: 'sfx', streams: [404, 407, 405, 406], playMode: 'randomNoRepeat' },
+    ],
+  },
+  'dontstarve/characters/wurt/merm/transform_pre': {
+    bank: 'wurt',
+    streams: [5],
+    loop: false,
+    volume: 0.5495408773422241,
+    pitchOctaves: -0.1666666716337204,
+    layers: [
+      { bank: 'wurt', streams: [8] },
+      { bank: 'wurt', streams: [10] },
+      { bank: 'wurt', streams: [61, 64, 62, 63], playMode: 'randomNoRepeat' },
+    ],
+  },
+  // commonstates.lua PlayMiningFX on something frozen.
+  'dontstarve_DLC001/common/iceboulder_hit': {
+    bank: 'stuff',
+    streams: [20, 21, 22, 23, 24],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4466835856437683,
+  },
   'dontstarve/creatures/bunnyman/idle_med': {
     bank: 'bunnyman',
     streams: [44, 45, 46, 47],
@@ -8514,6 +8609,40 @@ const sounds = {
     fadeOut: 0.2,
     spawn: { minSeconds: 0.5, maxSeconds: 0.6, maxSpawned: 1 },
   },
+  'meta4/shadow_snap/snap': {
+    bank: 'meta4',
+    streams: [303],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: 0.0833333358168602,
+  },
+  'wolfgang1/mightygym/item_removed': {
+    bank: 'wolfgang1',
+    streams: [26, 25, 27, 28],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.2426610141992569,
+  },
+  'dontstarve_DLC001/fall/leaf_rustle_spawn_grow': {
+    bank: 'amb_stream',
+    streams: [89, 93, 92, 91, 90],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5011872053146362,
+    fadeOut: 0.2,
+    layers: [
+      { bank: 'deciduous', streams: [61, 63, 62], playMode: 'randomNoRepeat' },
+      { bank: 'amb_stream', streams: [125, 127, 126, 128], playMode: 'randomNoRepeat' },
+      { bank: 'amb_stream', streams: [89] },
+    ],
+  },
+  'dontstarve_DLC001/fall/leaf_rustle_sfx_os': {
+    bank: 'amb_stream',
+    streams: [89, 91, 92, 93, 94, 95, 96, 97, 98, 90],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
 } as const;
 export type SoundEventPath = keyof typeof sounds;
 /** Whether the FMOD project has `path`: a script that builds an event name plays nothing for one it lacks. */
@@ -8661,6 +8790,8 @@ const PCM_BANKS: ReadonlySet<string> = new Set([
   'rifts',
   'rifts3',
   'skin_sfx',
+  'wolfgang1',
+  'wurt',
 ]);
 
 function soundFiles(layer: SoundLayer): string[] {

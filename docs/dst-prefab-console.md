@@ -712,6 +712,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
 | `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复；疯猪形态由 `SGwerepig` 和 `werepigbrain` 驱动 |
 | `bunnyman` | 可生成 | 不能入栏 | `prefabs/bunnyman.lua:521`，支持名字、生命、库存、强制噩梦计时器与外观的存档恢复 |
+| `merm` | 可生成 | 不能入栏 | `prefabs/merm.lua`、`stategraphs/SGmerm.lua` 与 `brains/mermbrain.lua`，技能树除外。没有 inventoryitem，`c_give` 拒绝。用 `c_spawn("merm")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、携带物与帽子、计时器、`mermcandidate`、`wantstoteleport`、`mummy`） |
 | `pig_token` | 可生成 | 可入栏 | `prefabs/pig_token.lua`，猪人的腰带，最多堆叠 40 |
 | `pigguard` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
 | `moonpig` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/pigman.lua:748–914,1007–1045`（`common(true)`、`moon`）。没有月台时 5 秒后死亡（`moonbeastbrain.lua` 的 `LostMoonBase`）。用 `c_spawn("moonpig")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、物品栏、记住的月台）；`c_give("moonpig")` 被拒绝 |

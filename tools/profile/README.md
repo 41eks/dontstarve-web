@@ -20,6 +20,7 @@ Shared readers live in `config-helpers.mjs`:
 `profile.brainConstants` lists numeric `local` constants to read from the brain into `declarations.brainConstants`:
 an array of names for a prefab with one brain module, or `{ file: names }` for several brains or a shared helper
 (`bee.lua`'s `beebrain`, `killerbeebrain` and `beecommon`). `profile.prefabConstants` reads the prefab file's.
+`profile.stringTables` names tables of `strings.lua`, such as the lines a `ChattyNode` says, for `snapshot.stringTables`.
 
 A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
 from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.

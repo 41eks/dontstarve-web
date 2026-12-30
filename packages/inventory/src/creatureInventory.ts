@@ -434,6 +434,16 @@ export class CreatureInventory {
       }
     }
   }
+  /** Lua 1919-1927. Not ported: keepBackpack and keepPreventUnequipping, which no creature's caller passes. */
+  DropEquipped(): void {
+    for (const item of [...this.equipslots.values()]) {
+      this.DropItem(item, true, true);
+    }
+  }
+  /** Lua `pairs(self.equipslots)`: what it wears and holds. */
+  GetEquippedItems(): ItemEntity[] {
+    return [...this.equipslots.values()];
+  }
   /** The items' runtime stacks, as a held creature or machine carries its contents in its own stack. */
   GetSnapshot(): InventoryStack[] {
     return this.GetItems().map(item => {

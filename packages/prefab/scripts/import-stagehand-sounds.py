@@ -186,6 +186,13 @@ EVENTS_BY_PREFAB = {
     'rocky': (('dontstarve', tuple(f'creatures/rocklobster/{event}' for event in (
         'idle', 'foley', 'taunt', 'attack', 'hide', 'sleep', 'clawsnap_small', 'clawsnap', 'attack_whoosh', 'hurt',
         'death', 'explode', 'footstep'))),),
+    # merm.lua sounds and SGmerm.lua, with the mummy's; the mummy's hn_attack swings with the bearger's swhoosh.
+    'merm': (
+        ('dontstarve', (*(f'creatures/merm/{event}' for event in (
+            'attack', 'death', 'hurt', 'sleep', 'eat', 'mermummy_attack', 'mermummy_idle')),
+            *(f'characters/wurt/merm/{event}' for event in ('warrior/yell', 'buff', 'transform_pre')))),
+        ('dontstarve_DLC001', ('creatures/bearger/swhoosh', 'common/iceboulder_hit')),
+    ),
     # slurtle.lua and SGslurtle.lua: dontstarve.fev creatures/slurtle, of slurtle.fsb.
     'slurtle': (('dontstarve', tuple(f'creatures/slurtle/{event}' for event in (
         'idle', 'taunt', 'hide', 'emerge', 'bite', 'eat', 'slide_out', 'slide_in', 'death', 'rattle', 'shatter',
@@ -223,6 +230,9 @@ EVENTS_BY_PREFAB = {
         'wakeup', 'spike', 'break'))),),
 }
 
+# creatures/merm/mermummy_idle's playlist also names 67 ms of silence, which sound.ts leaves out.
+SILENT = {('bat', 55)}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -237,7 +247,7 @@ def main():
         for definitions in (parse(args.source / f'{project}.fev'),)
         for event in events for _, files in definitions[event]
         for _, bank, index, _ in files
-    })
+    } - SILENT)
     mirror_stream = runpy.run_path(str(SCRIPT.with_name('fsb-streams.py')))['mirror_stream']
     for bank, index in streams:
         mirror_stream(args.source / f'{bank}.fsb', index, DESTINATION, args.check)

@@ -10,8 +10,8 @@ export interface FollowerLeader {
 
 /**
  * components/follower.lua: whom the inst follows. Not ported: leashing (StartLeashing with its teleport to a player or
- * item leader), the player leader cached across a save with the loyalty time OnSave keeps for it, item owners, roll calls
- * and neverexpire (Lua 366, 403), which nothing ported sets.
+ * item leader), the player leader cached across a save with the loyalty time OnSave keeps for it, item owners and
+ * roll calls (Lua 205-211, a leader's leaderrollcall).
  */
 export class Follower<Target> {
   leader?: Target;
@@ -21,6 +21,10 @@ export class Follower<Target> {
   keepdeadleader?: boolean;
   /** Read by others, as SGtornado.lua does; KeepLeaderOnAttacked and LoseLeaderOnAttacked write it. */
   keepleaderonattacked?: boolean;
+  /** Lua 31: the loyalty never wears off, and more is not counted. */
+  neverexpire?: boolean;
+  /** Lua 201-203: whether a leader's roll call may summon the inst. */
+  canberollcalledfn?: (inst: Follower<Target>['inst'], leader: Target) => boolean;
   private stopLeader?: () => void;
   private stopAttacked?: () => void;
   private readonly inst: {
@@ -64,6 +68,11 @@ export class Follower<Target> {
     }
   }
 
+  // Lua 201-203
+  SetCanBeRollCalledFn(fn: Follower<Target>['canberollcalledfn']): void {
+    this.canberollcalledfn = fn;
+  }
+
   /** The end of the loyalty task, and the most loyalty AddLoyaltyTime gives. */
   targettime?: number;
   maxfollowtime?: number;
@@ -78,6 +87,9 @@ export class Follower<Target> {
   }
   // Lua 365-389. Not ported (Lua 370-373): leader.loyaltyeffectiveness, which nothing ported sets.
   AddLoyaltyTime(time: number): void {
+    if (this.neverexpire) {
+      return;
+    }
     const inst = this.inst as unknown as PrefabInstance;
     const current_time = GetTime();
     const maxfollowtime = this.maxfollowtime ?? 0;
@@ -179,6 +191,9 @@ export class Follower<Target> {
   }
   // Lua 401-412
   StopFollowing(): void {
+    if (this.neverexpire) {
+      return;
+    }
     if ((this.inst as { isValid?(): boolean }).isValid?.() ?? true) {
       this.targettime = undefined;
       this.inst.PushEvent('loseloyalty', { leader: this.leader });

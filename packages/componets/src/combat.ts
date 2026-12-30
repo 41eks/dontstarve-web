@@ -21,6 +21,7 @@ import {
   GetWallImpactSound,
 } from './componentutil';
 import { TheSim } from '../../prefab/src/TheSim';
+import { DiffAngle } from '../../prefab/src/simutil';
 
 // Not ported (Lua 113): AREA_EXCLUDE_TAGS; area damage (SetAreaDamage, DoAreaAttack) is not ported.
 //   local AREA_EXCLUDE_TAGS = { "INLIMBO", "notarget", "noattack", "flight", "invisible", "playerghost" }
@@ -57,6 +58,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   /** Ground contact. */
   getPosition(): Vector3;
   getPhysicsRadius(): number;
+  /** Transform:GetRotation() in degrees, for the hit arc. */
+  readonly rotation?: number;
   hasTag(tag: string): boolean;
   PushEvent?(name: string, data?: unknown): void;
   /** inst.SoundEmitter, which GetAttacked plays the hurt sound on. */
@@ -118,7 +121,7 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
     /** sanity: IsValidTarget lets only an inst with sanity target shadows, and a sane one no ghosts. */
     sanity?: { DoDelta(delta: number): void; IsSane?(): boolean; IsCrazy?(): boolean };
     /** talker:Say, for a battle cry the combat's GetBattleCryString words. */
-    talker?: { Say(script: string, time?: number): void };
+    talker?: { Say(script: string, time?: number): void; Chatter?(strtbl: string, strid: number, time?: number): void };
     inventory?: {
       /** inventory:GetEquippedItem(EQUIPSLOTS.HANDS), which GetWeapon reads. */
       GetEquippedItem?(eslot: 'hand'): CombatWeapon | null;
@@ -263,6 +266,8 @@ export class Combat {
   readonly inst: CombatOwner;
   nextbattlecrytime?: number;
   battlecryenabled: boolean;
+  /** The arc SetHitArc set; without one the inst hits all around. */
+  hitarc?: number;
   /** combat.battlecryinterval: ResetBattleCryCooldown's base interval, 5 when unset. */
   battlecryinterval?: number;
   attackrange: number;
@@ -357,9 +362,10 @@ export class Combat {
     this.attackrange = dstUnitsToWorld(3);
     // Lua 30
     this.hitrange = dstUnitsToWorld(3);
-    // Not ported (Lua 31-32): areahitrange and hitarc; SetAreaDamage and SetHitArc are not ported.
+    // Not ported (Lua 31): areahitrange; SetAreaDamage is not ported.
     //   self.areahitrange = nil
-    //   self.hitarc = nil
+    // Lua 32
+    this.hitarc = undefined;
     // Lua 33
     this.temprange = undefined;
     // Not ported (Lua 35): areahitdamagepercent, for area damage.
@@ -471,10 +477,11 @@ export class Combat {
     this.hitrange = hit ?? this.attackrange;
   }
 
-  // /** Lua 153-155. */
-  // SetHitArc(arc: number): void {
-  //   // Lua 154: self.hitarc = arc
-  // }
+  /** Lua 153-155: the arc in degrees, centred on the inst's facing, that its attacks reach. */
+  SetHitArc(arc: number | undefined): void {
+    // Lua 154
+    this.hitarc = arc;
+  }
 
   /** Lua 157-159. */
   SetPlayerStunlock(stunlock: number): void {
@@ -1067,10 +1074,10 @@ export class Combat {
   }
 
   /** Lua 535-537. */
-  GetBattleCryString(target: CombatInst | undefined): string | undefined {
+  GetBattleCryString(target: CombatInst | undefined): readonly [cry?: string, strid?: number] {
     void target;
     // Lua 536
-    return undefined;
+    return [];
   }
 
   /** Lua 539-541. */
@@ -1092,14 +1099,17 @@ export class Combat {
         // Lua 548
         if (this.inst.components.talker !== undefined) {
           // Lua 549
-          const cry = this.GetBattleCryString(this.target);
+          const [cry, strid] = this.GetBattleCryString(this.target);
           // Lua 550
           if (cry !== undefined) {
-            // Not ported (Lua 551-552): talker:Chatter for a cry with a string id; GetBattleCryString returns no id.
-            //   if strid ~= nil then
-            //     self.inst.components.talker:Chatter(cry, strid, 2, nil, echotochatpriority)
-            // Lua 554
-            this.inst.components.talker.Say(cry, 2);
+            // Lua 551
+            if (strid !== undefined) {
+              // Lua 552
+              this.inst.components.talker.Chatter?.(cry, strid, 2);
+            } else {
+              // Lua 554
+              this.inst.components.talker.Say(cry, 2);
+            }
           }
         } else if (this.inst.sg?.hasState?.('taunt') && !this.inst.sg.hasStateTag('busy')) {
           // Lua 558
@@ -1646,8 +1656,18 @@ export class Combat {
       const dsq3d = targetpos.distanceToSquared(pos);
       // Lua 1064
       if (dsq3d <= this.CalcHitRangeSq(target)) {
-        // Lua 1065-1066. Not ported (Lua 1068-1072): the hit arc; SetHitArc is not ported, so hitarc is nil.
-        return true;
+        const dx = targetpos.x - pos.x;
+        const dz = targetpos.z - pos.z;
+        // Lua 1090
+        if (this.hitarc === undefined || (dx === 0 && dz === 0)) {
+          return true;
+        }
+        // Lua 1093-1095
+        const rot = this.inst.rotation ?? 0;
+        const rot1 = (Math.atan2(-dz, dx) * 180) / Math.PI;
+        if (DiffAngle(rot, rot1) * 2 <= this.hitarc) {
+          return true;
+        }
       }
       // Not ported (Lua 1076-1085): a thrown weapon's own hit distance; no weapon with a projectile component is ported.
       //   if weapon and weapon.components.projectile then
