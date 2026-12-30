@@ -66,9 +66,12 @@ TheSim.SpawnPrefab = function (prefab: string, position: ReadonlyVector3, skinId
 
 const restoreInEnts = TheSim.SpawnSaveRecord;
 TheSim.SpawnSaveRecord = function (saved: SaveRecord) {
-  const { ents } = this as unknown as { ents?: { isDisposed?: boolean } };
+  const { ents } = this as unknown as { ents?: { has?(prefab: string): boolean; isDisposed?: boolean } };
   if (!ents?.isDisposed) {
-    const restore = restorers.world.at(-1) ?? restorers.inventory.at(-1) ?? restorers.alone.at(-1);
+    // An application world has the item prefabs in its Ents and its own registry.
+    const restore =
+      restorers.world.at(-1) ??
+      (ents?.has?.(saved.prefab) ? undefined : (restorers.inventory.at(-1) ?? restorers.alone.at(-1)));
     const item = restore?.(saved);
     if (item !== undefined) {
       item.setPosition(saved.x ?? 0, 0, saved.z ?? 0);
