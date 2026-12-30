@@ -637,7 +637,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 用 `c_spawn("bunnyman")` 在鼠标位置生成兔人。`c_give("bunnyman")` 拒绝无 inventoryitem 的世界实体。`c_save()` 保存兔人位置、名字、生命、库存和强制噩梦计时器，重载时按计时器恢复外观。
 
-用 `c_spawn("pigman", 1)` 在鼠标位置创建普通猪人，第二个参数指定数量。新实例从两套普通外观中随机选择。`c_give("pigman")` 会被拒绝。猪人携带的金腰带也能用 `c_give("pig_token", 2)` 放入玩家物品栏。`c_save()` 导出世界和玩家数据，重载可恢复猪人位置、名字、外观、物品栏和变身剩余时间。
+用 `c_spawn("pigman", 1)` 在鼠标位置创建普通猪人，第二个参数指定数量。新实例从两套普通外观中随机选择。`c_give("pigman")` 会被拒绝。猪人携带的金腰带也能用 `c_give("pig_token", 2)` 放入玩家物品栏。`c_save()` 导出世界和玩家数据，重载可恢复猪人位置、名字、外观、物品栏和变身剩余时间。 收到 `knockback` 事件（如远古梦魇犄角攻击的击退）时进入 `SGpig` 的 `knockback` 状态：播 `smacked`，按击退者的距离和强度被推开，第 3 帧嚎叫，之后回到 `idle`；死亡后不再被击退。
 
 满月、累计进食怪物肉或作祟会让猪人变成疯猪（`SetWerePig`，状态图 `SGwerepig`，大脑 `werepigbrain.lua`）：生命 525、伤害 40，吃地上的肉，追击 `werepig` 以外的可攻击实体，被击中时叫 30 单位内的其他疯猪帮忙。死亡掉 2 个 `meat`、1 个 `pigskin`。
 
