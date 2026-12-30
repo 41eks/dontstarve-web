@@ -115,6 +115,7 @@ export async function generateProfile(sourceRoot, prefab, generated, { check, in
     replayAnimationSeconds: profile.replayAnimationSeconds?.(),
     brainConstants: profile.brainConstants,
     prefabConstants: profile.prefabConstants,
+    stringTables: profile.stringTables,
     includeCallbackSource: includeCallbackSource,
   });
   const json = JSON.stringify(snapshot, null, 2) + '\n';

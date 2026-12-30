@@ -1663,6 +1663,169 @@
     "SLIGHTDELAY": 1,
     "LOW_HEALTH_PERCENT": 0.2
   },
+  "stringTables": {
+    "MERM_BATTLECRY": [
+      [
+        "Glorp! Go away!",
+        "Glorp! Glorpy glup!"
+      ],
+      [
+        "Destroy you!",
+        "Wult glut!"
+      ]
+    ],
+    "MERM_TALK_CONTEST_OOOH": [
+      "Such taste.",
+      "Nicely done.",
+      "Such beauty."
+    ],
+    "MERM_TALK_CONTEST_PANIC": [
+      "Must choose!",
+      "How decide?!"
+    ],
+    "MERM_TALK_FIND_FOOD": [
+      [
+        "Will come with you.",
+        "Flort glut."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "This do fine.",
+        "Glort grolt flut."
+      ],
+      [
+        "Find something tasty!",
+        "Glurt florpy flut!"
+      ]
+    ],
+    "MERM_TALK_FOLLOWWILSON": [
+      [
+        "Will come with you.",
+        "Flort glut."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "You help Mermfolk!",
+        "Glut Glurtsu flopt!"
+      ],
+      [
+        "You okay.",
+        "Florpy flort."
+      ]
+    ],
+    "MERM_TALK_GET_HEALED": [
+      [
+        "Feel good.",
+        "Blurt Blorpy."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "This do fine.",
+        "Glort grolt flut."
+      ],
+      [
+        "You make feel better.",
+        "Glut flort florp."
+      ]
+    ],
+    "MERM_TALK_HELP_CHOP_WOOD": [
+      [
+        "Will come with you.",
+        "Flort glut."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "Chop, choppy, chop!",
+        "Grop, groppy, grop!"
+      ],
+      [
+        "Work hard, florp!",
+        "Glort blut, florp!"
+      ]
+    ],
+    "MERM_TALK_HELP_MINE_ROCK": [
+      [
+        "Will come with you.",
+        "Flort glut."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "Break rock, easy!",
+        "Wult wop, florty flort!"
+      ],
+      [
+        "Work hard, florp!",
+        "Glort blut, florp!"
+      ]
+    ],
+    "MERM_TALK_HELP_TILL": [
+      [
+        "Will come with you.",
+        "Flort glut."
+      ],
+      [
+        "Make Mermfolk strong!",
+        "Blut gloppy Glurtsu!"
+      ],
+      [
+        "Dig, diggy, dig!",
+        "Grop, groppy, grop!"
+      ],
+      [
+        "Work hard, florp!",
+        "Glort blut, florp!"
+      ]
+    ],
+    "MERM_TALK_PANICBOSS": [
+      [
+        "Something coming!",
+        "Gloppy flort!"
+      ],
+      [
+        "Aaah!! Bad thing! Bad thing!",
+        "Gloooorph!! Glurph glot! Glurph glot!"
+      ],
+      [
+        "It come to destroy us!",
+        "Flort wult Glurtsu!"
+      ]
+    ],
+    "MERM_TALK_PANICBOSS_KING": [
+      [
+        "Rally to King!",
+        "Glurtsen blut flort!"
+      ],
+      [
+        "Hurry! Protect kingdom!",
+        "Flurph flrot! Gloppy Glurtsam!"
+      ],
+      [
+        "S-stay brave!!",
+        "G-glop blut flrot!!"
+      ]
+    ],
+    "MERM_TALK_PANICELECTRICITY": [
+      [
+        "Bad tingle! Bad tingle!",
+        "Glurph flirks! Glurph flirks!"
+      ]
+    ]
+  },
   "unexecuted": [
     {
       "kind": "branch",

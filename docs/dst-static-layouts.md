@@ -310,6 +310,10 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 `prefabs/spider.lua:813–840`（`create_hider`）的活体以物品 ID `spider_hider` 存取，字段与 `spider` 相同（`create_common`），生命上限为 `SPIDER_HIDER_HEALTH` 225；壳盾的减伤与 `halloweenmoonmutable` 不存档，读档后从 `idle` 开始。未知字段报错。Cluster_1 最新 Master 与 Caves 源与导入均为 0。
 
+### merm
+
+`prefabs/merm.lua` 的 `OnSave` 写 `wantstoteleport` 与 `mummy`（只写 `true`）。组件存档为 `health`、`named`、`mermcandidate`（`calories`、`transformation_calories`）、`knownlocations.home`、`inventory`、`eater` 和 `timer`（`facetime` 4 秒、`dontfacetime` 10 秒、`contest_panic` 8 秒）。生命上限按 `MERM_HEALTH` 写入；源存档的生命超过它时，按鱼人王加成或万圣夜木乃伊的上限写入。没有万圣夜活动时 `mummy` 记为曾是木乃伊，再次保存时保留。未知字段报错。Cluster_1 最新 Master 源与导入均为 21（9 只带 `mummy`），Caves 均为 0。
+
 ### rocky
 
 `prefabs/rocky.lua` 的 `onsave` 写 `colour`（1～3）；组件存档为 `scaler.scale`（0.75～1.2）、`health`（上限 3000 × 体型）、`knownlocations.herd`、`inventory` 和 `eater`。源存档里部分石虾带 `acidlevel` 和计时器 `bouldercd`，当前 `rocky.lua` 不添加对应组件，读档会丢弃，导入时也丢弃。头上的 `shadow_thrall_parasitehat` 尚未移植，按未知物品跳过。其他未知字段报错。`rockyherd` 迁移 `herd.members`（最多 6 个）和 `periodicspawner.time`（最多 1920 秒）。Cluster_1 最新 Caves 源与导入为 `rocky` 26／26、`rockyherd` 3／3，Master 均为 0。

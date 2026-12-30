@@ -473,3 +473,12 @@
 - `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换，状态图分别是 `SGpig.ts` 和 `SGwerepig.ts`；`moonpig` 用 `SGmoonpig.ts` 和 `MoonBeastBrain`，没有 werebeast 和 trader。保存的 time 取剩余整秒。
 - CreatureInventory 在 PutInSlot 和 RemoveItem 后分别向宿主发送 itemget 和 itemlose。腰带由猪人的回调用 AnimState.OverrideSymbol / ClearOverrideSymbol 声明。
 - CommonStates.AddIdle 查询已有 clip 的时长并维护超时。AddSimpleActionState 在 timeline 指定时间调用 performbufferedaction，animover 以 AnimDone 为条件。
+
+### merm
+
+- `talker:MakeChatter()`、`talker.resolvechatterfn`、`talker:Chatter(strtbl, strid, time, forcetext)` 用 `Talker` 的同名成员，台词表在 `strings.ts` 的 `STRINGS`；没有聊天记录，`echotochatpriority` 不实现。`combat.GetBattleCryString` 返回 `[台词表, strid]`，有 `strid` 时 `BattleCry` 经 `Chatter` 说出。
+- `ChattyNode`（`behaviours/src/chattynode.ts`）、`IfThenDoWhileNode`、`MultiConditionNode`（`behaviourtree.ts`）和 `BrainCommon.NodeAssistLeaderDoAction`、`PanicWhenScared(inst, loseloyaltychance, chatty)` 与 Lua 同名同参。`NodeAssistLeaderDoAction` 的 `TILL` 未移植。
+- `combat:SetHitArc(arc)`、`follower:SetCanBeRollCalledFn(fn)`、`homeseeker:GetHomeDirectTravelTime()`、`foodaffinity`、`mermcandidate` 是同名组件方法和组件。`FOODGROUP.VEGETARIAN` 在 `eater.ts`。
+- `inst:GetPositionAdjacentTo(target, distance)` 用 `PrefabInstance` 的同名方法，距离为世界单位；`inventory:DropEquipped()` 用 `CreatureInventory` 的同名方法。
+- `CommonStates.AddSimpleState(states, name, anim, …)` 与 `PlayMiningFX` 在 `commonstates.ts`。
+- `TheWorld.components.mermkingmanager` 只有 `worldContext.ts` 的 `MermKingManager` 接口，尚无实现，读它的位置都判空。

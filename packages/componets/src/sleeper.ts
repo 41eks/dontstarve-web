@@ -75,6 +75,11 @@ export interface SleeperSave {
 export const DefaultSleepTest: SleeperTest = (inst, cycle) => StandardSleepChecks(inst) && cycle === 'night';
 export const DefaultWakeTest: SleeperTest = (inst, cycle) => StandardWakeChecks(inst) || cycle !== 'night';
 
+/** Lua 113-118: a nocturnal sleeper sleeps in the day, wherever its home. */
+export const NocturnalSleepTest: SleeperTest = (inst, cycle) => StandardSleepChecks(inst) && cycle === 'day';
+/** Lua 120-125: it wakes once it is not day. */
+export const NocturnalWakeTest: SleeperTest = (inst, cycle) => StandardWakeChecks(inst) || cycle !== 'day';
+
 /** sleeper.lua tests run on game time; an effect also tests day/night signal changes. */
 export class Sleeper {
   sleeptestfn: SleeperTest = DefaultSleepTest;
@@ -153,8 +158,8 @@ export class Sleeper {
   watchlight = false;
 
   SetNocturnal(nocturnal: boolean): void {
-    this.sleeptestfn = nocturnal ? (inst, cycle) => StandardSleepChecks(inst) && cycle === 'day' : DefaultSleepTest;
-    this.waketestfn = nocturnal ? (inst, cycle) => StandardWakeChecks(inst) || cycle !== 'day' : DefaultWakeTest;
+    this.sleeptestfn = nocturnal ? NocturnalSleepTest : DefaultSleepTest;
+    this.waketestfn = nocturnal ? NocturnalWakeTest : DefaultWakeTest;
   }
 
   /** Sleeper:SetWakeTest(fn, time): the new test, and testing restarted, the first after `time` for an asleep inst. */

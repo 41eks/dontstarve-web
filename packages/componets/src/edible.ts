@@ -1,3 +1,4 @@
+import type { FoodAffinity, FoodAffinityFood } from './foodaffinity';
 import type { LuaFn } from './luaFn';
 
 // tuning.lua
@@ -7,10 +8,10 @@ const STALE_FOOD_HEALTH = 0.333;
 const SPOILED_FOOD_HEALTH = 0;
 const SANITY_SMALL = 10;
 
-export interface EdibleInstance {
+export interface EdibleInstance extends FoodAffinityFood {
   /** Lua `not inst:IsValid()`. */
   readonly isRemoved: boolean;
-  readonly components: {
+  readonly components: FoodAffinityFood['components'] & {
     perishable?: { IsStale(): boolean; IsSpoiled(): boolean };
     /** stackable:Get():Remove(). */
     stackable?: { Consume(): boolean };
@@ -251,11 +252,15 @@ export class Edible {
         multiplier = this.spoiled_hunger;
       }
     }
-    // Not ported (Lua 111-116): the eater's foodaffinity bonus; no foodaffinity component is ported.
-    //   if eater ~= nil and eater.components.foodaffinity ~= nil then
-    //       local affinity_bonus = eater.components.foodaffinity:GetAffinity(self.inst)
-    //       ...
-    //   end
+    // Lua 111-116
+    const { foodaffinity } =
+      (eater as { components?: { foodaffinity?: Pick<FoodAffinity, 'GetAffinity'> } } | undefined)?.components ?? {};
+    if (foodaffinity !== undefined) {
+      const affinity_bonus = foodaffinity.GetAffinity(this.inst);
+      if (affinity_bonus !== undefined) {
+        multiplier *= affinity_bonus;
+      }
+    }
     // Lua 118: return hungervalue * multiplier
     return hungervalue * multiplier;
   }

@@ -676,6 +676,7 @@
     "pigman",
     "moonpig",
     "rocky",
+    "merm",
     "bunnyman",
     "monkey",
     "slurtle",
@@ -1968,6 +1969,10 @@
     "rocky": {
       "source": 0,
       "imported": 0
+    },
+    "merm": {
+      "source": 21,
+      "imported": 21
     },
     "bunnyman": {
       "source": 0,
@@ -105239,6 +105244,258 @@
         75.669
       ],
       "sourceNode": "Speak to the king:BG_79:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113124",
+      "prefab": "merm",
+      "sourceIndex": 1,
+      "sourceId": 113124,
+      "sourcePosition": [
+        -658.674,
+        0,
+        130.62
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113125",
+      "prefab": "merm",
+      "sourceIndex": 2,
+      "sourceId": 113125,
+      "sourcePosition": [
+        -284.841,
+        0,
+        -248.019
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113126",
+      "prefab": "merm",
+      "sourceIndex": 3,
+      "sourceId": 113126,
+      "sourcePosition": [
+        -284.814,
+        0,
+        -218.928
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113127",
+      "prefab": "merm",
+      "sourceIndex": 4,
+      "sourceId": 113127,
+      "sourcePosition": [
+        -277.186,
+        0,
+        -230.041
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113128",
+      "prefab": "merm",
+      "sourceIndex": 5,
+      "sourceId": 113128,
+      "sourcePosition": [
+        -303.825,
+        0,
+        -119.075
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113129",
+      "prefab": "merm",
+      "sourceIndex": 6,
+      "sourceId": 113129,
+      "sourcePosition": [
+        -308.375,
+        0,
+        -97.264
+      ],
+      "sourceNode": "Squeltch:BG_100:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113130",
+      "prefab": "merm",
+      "sourceIndex": 7,
+      "sourceId": 113130,
+      "sourcePosition": [
+        -394.039,
+        0,
+        -250.881
+      ],
+      "sourceNode": "Squeltch:COVE_2:Blank"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113131",
+      "prefab": "merm",
+      "sourceIndex": 8,
+      "sourceId": 113131,
+      "sourcePosition": [
+        31.543,
+        0,
+        -49.635
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113132",
+      "prefab": "merm",
+      "sourceIndex": 9,
+      "sourceId": 113132,
+      "sourcePosition": [
+        1.859,
+        0,
+        -28.758
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113133",
+      "prefab": "merm",
+      "sourceIndex": 10,
+      "sourceId": 113133,
+      "sourcePosition": [
+        -660.896,
+        0,
+        132.845
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113134",
+      "prefab": "merm",
+      "sourceIndex": 11,
+      "sourceId": 113134,
+      "sourcePosition": [
+        -656.973,
+        0,
+        131.854
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113135",
+      "prefab": "merm",
+      "sourceIndex": 12,
+      "sourceId": 113135,
+      "sourcePosition": [
+        -655.552,
+        0,
+        135.573
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113136",
+      "prefab": "merm",
+      "sourceIndex": 13,
+      "sourceId": 113136,
+      "sourcePosition": [
+        -333.346,
+        0,
+        -215.696
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113137",
+      "prefab": "merm",
+      "sourceIndex": 14,
+      "sourceId": 113137,
+      "sourcePosition": [
+        -315.138,
+        0,
+        -120.485
+      ],
+      "sourceNode": "Squeltch:BG_101:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113138",
+      "prefab": "merm",
+      "sourceIndex": 15,
+      "sourceId": 113138,
+      "sourcePosition": [
+        -392.833,
+        0,
+        -234.559
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113139",
+      "prefab": "merm",
+      "sourceIndex": 16,
+      "sourceId": 113139,
+      "sourcePosition": [
+        -58.798,
+        0,
+        -35.894
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113140",
+      "prefab": "merm",
+      "sourceIndex": 17,
+      "sourceId": 113140,
+      "sourcePosition": [
+        -331.932,
+        0,
+        -209.916
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113141",
+      "prefab": "merm",
+      "sourceIndex": 18,
+      "sourceId": 113141,
+      "sourcePosition": [
+        -0.574,
+        0,
+        -40.003
+      ],
+      "sourceNode": "Magic meadow:BG_24:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113142",
+      "prefab": "merm",
+      "sourceIndex": 19,
+      "sourceId": 113142,
+      "sourcePosition": [
+        -389.724,
+        0,
+        -224.229
+      ],
+      "sourceNode": "Squeltch:BG_102:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113143",
+      "prefab": "merm",
+      "sourceIndex": 20,
+      "sourceId": 113143,
+      "sourcePosition": [
+        -387.924,
+        0,
+        -246.45
+      ],
+      "sourceNode": "Squeltch:6:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_merm_id_113144",
+      "prefab": "merm",
+      "sourceIndex": 21,
+      "sourceId": 113144,
+      "sourcePosition": [
+        -332.847,
+        0,
+        -221.048
+      ],
+      "sourceNode": "Squeltch:BG_98:BGMarsh"
     },
     {
       "id": "dst_03741E1B78B29575_grassgekko_id_113306",

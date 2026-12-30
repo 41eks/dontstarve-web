@@ -196,6 +196,26 @@ export class ConditionNode extends BehaviourNode {
   }
 }
 
+/** Lua 218-236: `start` decides until it holds, then `keep` while it does. */
+export class MultiConditionNode extends BehaviourNode {
+  private readonly start: () => boolean;
+  private readonly keep: () => boolean;
+  running = false;
+  constructor(start: () => boolean, keep: () => boolean, name = 'Condition') {
+    super(name);
+    this.start = start;
+    this.keep = keep;
+  }
+  override Visit(): void {
+    if (!this.running) {
+      this.running = this.start();
+    } else {
+      this.running = this.keep();
+    }
+    this.status = this.running ? SUCCESS : FAILED;
+  }
+}
+
 export class ConditionWaitNode extends BehaviourNode {
   private readonly fn: () => boolean;
   constructor(fn: () => boolean, name = 'Wait') {
@@ -557,6 +577,19 @@ export class EventNode extends BehaviourNode {
 /** Once the condition passes the sequence keeps running its node until that node succeeds or fails. */
 export function IfNode(cond: () => boolean, name: string, node: BehaviourNode): BehaviourNode {
   return new SequenceNode([new ConditionNode(cond, name), node]);
+}
+
+/**
+ * Lua 792-799: `ifcond` starts the node and `whilecond` keeps it. A MultiConditionNode is no ConditionNode, so once it
+ * holds the parallel does not ask it again while the node runs; the node checks `whilecond` itself where it matters.
+ */
+export function IfThenDoWhileNode(
+  ifcond: () => boolean,
+  whilecond: () => boolean,
+  name: string,
+  node: BehaviourNode,
+): BehaviourNode {
+  return new ParallelNode([new MultiConditionNode(ifcond, whilecond, name), node]);
 }
 
 /** The condition is re-checked on every visit while the node runs. */
