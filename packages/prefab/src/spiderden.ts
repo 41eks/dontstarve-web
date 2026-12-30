@@ -897,15 +897,6 @@ const MakeSpiderDenFn =
     childspawner.SetGoHomeFn(OnGoHome);
     childspawner.ConfigureRelease({
       valid: () => inst.isValid() && !inst.components.health.IsDead(),
-      nearbyPlayers: radius =>
-        TheSim.FindEntities(
-          inst.position.x,
-          inst.position.y,
-          inst.position.z,
-          radius * WORLD_SCALE,
-          ['player'],
-          ['playerghost'],
-        ).length,
       spawn: (prefab, target) => SpawnChild(inst, prefab, target),
       resolve: child => (child instanceof SpiderInstance ? child : undefined),
     });

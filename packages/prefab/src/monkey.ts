@@ -67,7 +67,6 @@ type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
     spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-    getPoopPositions(): Iterable<ReadonlyVector3>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 SetSharedLootTable(
@@ -437,8 +436,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
       return { spawned: true };
     },
     Math.random,
-    world.getPoopPositions,
   );
+  spawner.prefab = CONFIG.spawn.prefab;
   spawner.SetRandomTimes(...CONFIG.spawn.times);
   spawner.SetDensityInRange(CONFIG.spawn.density[0] * WORLD_SCALE, CONFIG.spawn.density[1]);
   spawner.SetMinimumSpacing(CONFIG.spawn.spacing * WORLD_SCALE);

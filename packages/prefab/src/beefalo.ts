@@ -89,8 +89,6 @@ export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldCo
   /** Whether a beefalo can stand here: on land and clear of colliders. */
   isWalkable(point: THREE.Vector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
-  /** Logical ground/pending manure positions for periodicspawner's density and spacing rules. */
-  getPoopPositions(): Iterable<ReadonlyVector3>;
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
@@ -453,8 +451,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
       return { spawned: true };
     },
     random,
-    () => world.getPoopPositions(),
   );
+  periodicspawner.prefab = CONFIG.periodicspawner.prefab;
   periodicspawner.SetRandomTimes(...CONFIG.periodicspawner.randomTimes);
   periodicspawner.SetDensityInRange(BEEFALO_BEHAVIOR.poopDensityRadius, CONFIG.periodicspawner.density[1]);
   periodicspawner.SetMinimumSpacing(BEEFALO_BEHAVIOR.poopSpacing);

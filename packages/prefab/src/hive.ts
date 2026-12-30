@@ -124,15 +124,6 @@ export function configureHiveRelease<Home extends HiveBody<Home>>(
 ): void {
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health?.IsDead(),
-    nearbyPlayers: radius =>
-      TheSim.FindEntities(
-        inst.position.x,
-        inst.position.y,
-        inst.position.z,
-        radius * WORLD_SCALE,
-        ['player'],
-        ['playerghost'],
-      ).length,
     spawn: (prefab, target) => DoSpawnChild(inst, world, physicsRadius, prefab, target),
     resolve: resolveHiveChild,
   });

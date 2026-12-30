@@ -34,7 +34,6 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
-import { TheSim } from './TheSim';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -216,15 +215,6 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   spawner.SetRareChild(CONFIG.childSpawner.rareChild, CONFIG.tuning.SLURTLEHOLE_RARECHILD_CHANCE);
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health.IsDead(),
-    nearbyPlayers: radius =>
-      TheSim.FindEntities(
-        inst.position.x,
-        inst.position.y,
-        inst.position.z,
-        radius * WORLD_SCALE,
-        ['player'],
-        ['playerghost'],
-      ).length,
     spawn: (prefab, target) => SpawnChild(inst, world, prefab, target),
     resolve: child => (child instanceof SlurtleInstance ? child : undefined),
   });

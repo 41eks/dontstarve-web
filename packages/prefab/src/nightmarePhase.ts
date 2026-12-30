@@ -91,7 +91,7 @@ export interface NightmareChild<Home> extends ChildSpawnerChild<Home> {
 type Spawner = 'StartSpawning' | 'StopSpawning' | 'StartRegen' | 'StopRegen' | 'childrenoutside';
 interface SpawnsNightmares {
   readonly components: {
-    readonly childspawner: Pick<ChildSpawner<unknown, NightmareChild<unknown>>, Spawner>;
+    readonly childspawner: Pick<ChildSpawner<{ getPosition(): Vector3 }, NightmareChild<unknown>>, Spawner>;
   };
 }
 

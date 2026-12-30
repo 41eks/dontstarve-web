@@ -147,12 +147,8 @@ function rockyherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance {
       return { spawned: true };
     },
     world.random,
-    () =>
-      TheSim.FindEntities(...inst.getPosition().toArray(), range, undefined, ['INLIMBO'])
-        // conventions-allow prefab-id-branch: periodicspawner.lua counts the entities of the prefab it spawns.
-        .filter(entity => entity.prefab === 'rocky')
-        .map(entity => entity.getPosition()),
   );
+  periodicspawner.prefab = 'rocky';
   periodicspawner.SetSpawnTestFn(() => CanSpawn(inst));
   periodicspawner.SetDensityInRange(range, ROCKY_TUNING.ROCKYHERD_SPAWNER_DENSITY);
   periodicspawner.Start();

@@ -350,7 +350,6 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
 
   spawner.ConfigureRelease({
     valid: () => canspawn(inst),
-    nearbyPlayers: () => 0,
     spawn: () => undefined,
     resolve: () => undefined,
   });

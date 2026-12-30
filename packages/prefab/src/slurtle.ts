@@ -58,8 +58,6 @@ export type SlurtleWorld = Pick<
   spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
   spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-  /** Where each slurtleslime lies, for periodicspawner's density test. */
-  getSlimePositions(): Iterable<ReadonlyVector3>;
 };
 
 // Lua 17-22
@@ -351,8 +349,8 @@ function commonfn(
       return { spawned: true };
     },
     () => Math.random(),
-    world.getSlimePositions,
   );
+  periodicspawner.prefab = CONFIG.periodicspawner.prefab;
   periodicspawner.SetRandomTimes(CONFIG.periodicspawner.basetime, CONFIG.periodicspawner.randtime);
   periodicspawner.SetDensityInRange(dstUnitsToWorld(CONFIG.periodicspawner.range), CONFIG.periodicspawner.density);
   periodicspawner.SetMinimumSpacing(dstUnitsToWorld(CONFIG.periodicspawner.spacing));
