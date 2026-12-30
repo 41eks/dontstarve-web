@@ -18,6 +18,7 @@ import {
   subclassMethod,
 } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
+import { worldStateRead } from './scaffold-js-api.mjs';
 import {
   componentName,
   derivedRead,
@@ -504,6 +505,17 @@ export function analyzeState(
     const known = access === 'read' && constant(node, scope);
     if (known) {
       return known;
+    }
+    const state = access === 'read' ? worldStateRead(node) : undefined;
+    if (state) {
+      record(node, scope, {
+        kind: 'world-state',
+        access,
+        owner: `TheWorld.state.${state.name}`,
+        type: state.type ?? 'unknown',
+        ...(state.code ? { tsOwner: state.code } : { note: 'TheWorld.state has no signal of it yet' }),
+      });
+      return state.type ? { ...temporary, valueType: state.type } : unknown;
     }
     const base = expression(node.base, scope);
     const name = node.identifier?.name ?? stringValue(node.index);
