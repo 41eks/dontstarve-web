@@ -362,7 +362,7 @@ test('a global or component call returns what TS declares: same exports, SpawnPr
   local hat = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
   return fx, dead, hat
 end`);
-  // SpawnPrefab is the world's spawnPrefab; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
+  // SpawnPrefab is overloaded by the prefab's name; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
   assert.equal(fns.f.locals.fx, 'PrefabInstance | undefined');
   assert.equal(fns.f.locals.dead, 'boolean');
   // inventory.ts re-exports CreatureInventory as Inventory.

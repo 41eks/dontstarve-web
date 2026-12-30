@@ -28,25 +28,23 @@ const instance = 'PrefabInstance';
 const SCHEDULER = 'packages/signals/src/gameTimeScheduler.ts';
 /**
  * Global functions and what TS declares their results as, besides those PUBLIC_FUNCTIONS records as `same` (the module
- * exports them under their Lua name): a module's export, or a member of an interface. mainfunctions.lua SpawnPrefab is
- * the world's spawnPrefab.
+ * exports them under their Lua name): the module that exports each, and with `arity` how many arguments Lua passes for
+ * this result, where TS takes others.
  */
 const globals = new Map([
   ['CreateEntity', 'packages/prefab/src/prefabInstance.ts'],
   ['GetTime', SCHEDULER],
   ['GetTick', SCHEDULER],
   ['GetTickTime', SCHEDULER],
-  // Only SpawnPrefab(name): the world's spawnPrefab takes no skin, skin id or creator.
-  ['SpawnPrefab', { member: ['packages/prefab/src/worldContext.ts', 'WorldContext', 'spawnPrefab'], arity: 1 }],
+  // Only SpawnPrefab(name): Lua's other arguments are a skin, skin id and creator, the port's a position and a skin.
+  ['SpawnPrefab', { module: 'packages/prefab/src/SpawnPrefab.ts', arity: 1 }],
 ]);
 
 /** What TS declares a global function to return, or undefined. */
 function globalResult(name, arity) {
   const declared = globals.get(name);
   if (typeof declared === 'object') {
-    // Lua and TS pass different arguments (a position the world adds): `arity` is what Lua passes for this result.
-    const member = arity === declared.arity && interfaceMethod(...declared.member);
-    return member ? declaredResult(member, member.required) : undefined;
+    return arity === declared.arity ? exportedReturnType(declared.module, name) : undefined;
   }
   const fn = PUBLIC_FUNCTIONS.get(name);
   const module = declared ?? (fn?.port === 'same' ? fn.module : undefined);

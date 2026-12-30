@@ -307,7 +307,10 @@ function literalUnion(path, name) {
   return target && literalUnion(target, name);
 }
 
-/** Only an explicit return annotation on a single exported, non-generic function is a contract. */
+/**
+ * Only an explicit return annotation on an exported, non-generic function is a contract. Of an overloaded one it is that
+ * of the implementation, which covers what each overload returns.
+ */
 export function exportedReturnType(path, name) {
   const declarations = sourceOf(path).statements.filter(
     node =>
@@ -315,8 +318,11 @@ export function exportedReturnType(path, name) {
       node.name?.text === name &&
       ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export,
   );
-  const [fn] = declarations;
-  return declarations.length === 1 && !fn.typeParameters && fn.type ? typeText(fn.type) : undefined;
+  const implementations = declarations.filter(node => node.body);
+  const [fn] = implementations;
+  return implementations.length === 1 && !declarations.some(node => node.typeParameters) && fn.type
+    ? typeText(fn.type)
+    : undefined;
 }
 
 /**
@@ -325,15 +331,8 @@ export function exportedReturnType(path, name) {
  */
 export function interfaceMethod(path, name, method) {
   const node = sourceOf(path).statements.find(s => ts.isInterfaceDeclaration(s) && s.name.text === name);
-  // A method, or a property that holds a function: `spawnPrefab?: (prefab: string, …) => PrefabInstance | undefined`.
-  const signature = m =>
-    ts.isMethodSignature(m)
-      ? m
-      : ts.isPropertySignature(m) && m.type && ts.isFunctionTypeNode(m.type)
-        ? m.type
-        : undefined;
-  const members = node?.members.filter(m => m.name?.getText() === method && signature(m)) ?? [];
-  const member = members.length === 1 ? signature(members[0]) : undefined;
+  const members = node?.members.filter(m => ts.isMethodSignature(m) && m.name.getText() === method) ?? [];
+  const [member] = members.length === 1 ? members : [];
   if (!member || member.typeParameters || !member.type) {
     return undefined;
   }
