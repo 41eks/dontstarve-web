@@ -7,6 +7,7 @@ export const archives = [
   'ds_pig_basic',
   'ds_pig_actions',
   'ds_pig_attacks',
+  'ds_pig_elite',
   'ds_pig_boat_jump',
   'werepig_basic',
   'werepig_actions',

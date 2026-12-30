@@ -1335,6 +1335,10 @@ CookingrecipecardSaveData = with_config(STRICT)(TypedDict("CookingrecipecardSave
     "r": str,
 }))
 
+CookpotSaveData = with_config(STRICT)(TypedDict("CookpotSaveData", {
+    "burnt": NotRequired[StrictBool],
+}))
+
 CotlTabernacleLevel1SaveData = with_config(STRICT)(TypedDict("CotlTabernacleLevel1SaveData", {
     "queued_charcoal": NotRequired[StrictBool],
 }))
@@ -2048,7 +2052,8 @@ MastYotdSaveData = with_config(STRICT)(TypedDict("MastYotdSaveData", {
 }))
 
 MermSaveData = with_config(STRICT)(TypedDict("MermSaveData", {
-    "mummy": StrictBool,
+    "mummy": NotRequired[StrictBool],
+    "wantstoteleport": NotRequired[StrictBool],
 }))
 
 MermheadSaveData = with_config(STRICT)(TypedDict("MermheadSaveData", {
@@ -3727,6 +3732,7 @@ PREFAB_SAVE_DATA = {
     "clayhound": ClayhoundSaveData,
     "compostingbin": CompostingbinSaveData,
     "cookingrecipecard": CookingrecipecardSaveData,
+    "cookpot": CookpotSaveData,
     "cotl_tabernacle_level1": CotlTabernacleLevel1SaveData,
     "cotl_tabernacle_level2": CotlTabernacleLevel2SaveData,
     "cotl_tabernacle_level3": CotlTabernacleLevel3SaveData,

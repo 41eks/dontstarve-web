@@ -1179,7 +1179,6 @@
    "skin_sfx/common/bundle_metal_wrap"
   ],
   "bunnyman": [
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
    "dontstarve/creatures/bunnyman/idle_med",
    "dontstarve/creatures/bunnyman/angry_idle",
    "dontstarve/creatures/bunnyman/happy",
@@ -1189,7 +1188,8 @@
    "dontstarve/creatures/bunnyman/eat",
    "dontstarve/creatures/bunnyman/hurt",
    "dontstarve/creatures/bunnyman/hop",
-   "dontstarve/creatures/bunnyman/sleep"
+   "dontstarve/creatures/bunnyman/sleep",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "burnt_marsh_bush": [
    "dontstarve/forest/treeCrumble"
@@ -4468,8 +4468,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_lunar": [
    "dontstarve/creatures/merm/attack",
@@ -4482,8 +4482,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_shadow": [
    "dontstarve/creatures/merm/attack",
@@ -4496,8 +4496,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard": [
    "dontstarve/creatures/merm/attack",
@@ -4510,8 +4510,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_lunar": [
    "dontstarve/creatures/merm/attack",
@@ -4524,8 +4524,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_shadow": [
    "dontstarve/creatures/merm/attack",
@@ -4538,8 +4538,8 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "minotaur": [
    "dontstarve/creatures/rook/idle",
@@ -4784,17 +4784,20 @@
    "dontstarve/common/destroy_pot"
   ],
   "moonpig": [
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
    "dontstarve/pig/attack",
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "moonspider_spike": [
    "turnoftides/creatures/together/spider_moon/spike",
@@ -5343,17 +5346,20 @@
    "dontstarve/pig/sleep"
   ],
   "pigguard": [
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
    "dontstarve/pig/attack",
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pigking": [
    "dontstarve/pig/PigKingThrowGold",
@@ -5362,17 +5368,20 @@
    "dontstarve/wilson/equip_item_gold"
   ],
   "pigman": [
-   "dontstarve_DLC001/creatures/bearger/swhoosh",
    "dontstarve/pig/attack",
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pillowfight_confetti_fx": [
    "summerevent/cannon/fire1"

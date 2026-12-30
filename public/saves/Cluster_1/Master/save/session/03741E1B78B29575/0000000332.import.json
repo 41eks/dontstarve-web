@@ -673,6 +673,7 @@
     "rockyherd",
     "lightninggoat",
     "pigman",
+    "moonpig",
     "rocky",
     "merm",
     "bunnyman",
@@ -1962,6 +1963,10 @@
     "pigman": {
       "source": 16,
       "imported": 16
+    },
+    "moonpig": {
+      "source": 0,
+      "imported": 0
     },
     "rocky": {
       "source": 0,

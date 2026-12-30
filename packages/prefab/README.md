@@ -631,6 +631,10 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 用 `c_spawn("pigman", 1)` 在鼠标位置创建普通猪人，第二个参数指定数量。新实例从两套普通外观中随机选择。`c_give("pigman")` 会被拒绝。猪人携带的金腰带也能用 `c_give("pig_token", 2)` 放入玩家物品栏。`c_save()` 导出世界和玩家数据，重载可恢复猪人位置、名字、外观、物品栏和变身剩余时间。
 
+满月、累计进食怪物肉或作祟会让猪人变成疯猪（`SetWerePig`，状态图 `SGwerepig`，大脑 `werepigbrain.lua`）：生命 525、伤害 40，吃地上的肉，追击 `werepig` 以外的可攻击实体，被击中时叫 30 单位内的其他疯猪帮忙。死亡掉 2 个 `meat`、1 个 `pigskin`。
+
+用 `c_spawn("moonpig")` 在鼠标位置生成一只月台疯猪（`pigman.lua` 的 `moon`），第二个参数是数量，`c_give("moonpig")` 会被拒绝。它用 build `werepig_build`，由充能中的 `moonbase` 生成，或由月台 30 单位内的疯猪变成（保留名字和物品栏），并记住该月台：近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内离开月台追击；离月台 15 单位内才主动索敌，超过 30 单位就放弃目标。单独生成的个体没有月台，5 秒后按 `LOST_TIME` 死亡。充能结束后收到 `moonpetrify`，丢下物品并移除。`c_save()` 导出后重载可恢复 ID、位置、名字、生命、物品栏、进食间隔和记住的月台。默认 `Cluster_1` 的 Master 和 Caves 都没有 `moonpig`。未接入：石像 `gargoyle_*`（石化时直接移除，也不会从石像复活）、跳船、溺水与坠入虚空、吐根糖浆、万圣节外观。
+
 ### 调试胡萝卜鼠
 
 `c_spawn("carrat")` 在鼠标位置生成一只出土的胡萝卜鼠。`c_give("carrat", 2)` 向物品栏放入两只活体，每只一格，数量默认 1。两条命令都不接受颜色或赛事参数。地面暂停腐败，入栏后开始计时，丢下时进入眩晕。用 `c_save()` 导出后重载可恢复位置、颜色、生命、进食与腐败计时。钻地个体从 `planted` 恢复，采摘或挖掘可令其出土。当前世界没有鼠年赛事管理器，比赛报名、训练和领奖流程尚未接通。详见[回放与移植记录](../../tools/lua-extractor/carrat-port.md)。
@@ -813,9 +817,9 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 - 作祟：`hound`、`firehound`、`icehound` 有 50% 概率变成另外两种之一（各 25%），变出的个体恐慌 3 秒；失败时进入冷却。
 - `moonhound`：由充能中的 `moonbase` 生成并记住该月台。近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内追击攻击者。用 `c_spawn("moonhound")` 单独生成的月犬没有月台，5 秒后按 `LOST_TIME` 死亡。
 
-袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬，把普通猎犬变成月犬并唤醒／解冻被控制的个体，再在边缘补 1–2 只，最多 6 只。充能结束后月犬收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
+袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬和疯猪，把普通猎犬变成月犬、疯猪变成 `moonpig`，并唤醒／解冻被控制的个体，再在边缘补 1–2 只月犬或 `moonpig`，最多 6 只。充能结束后它们收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、疯猪变月猪 `moonpig`、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
 
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 

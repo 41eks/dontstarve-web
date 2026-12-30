@@ -1729,6 +1729,12 @@ ENTITIES = {
                       'health': health(pig_health_limit, shape='max', positive=True), 'werebeast': werebeast,
                       'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
                       'eater': creature_eater, 'inventory': creature_inventory}),
+    # pigman.lua moon: no OnSave of its own; TUNING.WEREPIG_HEALTH and the moon base entitytracker holds.
+    'moonpig': entity({'named': pig_name, 'health': health(350 * 1.5, shape='max', positive=True),
+                       'knownlocations': known_locations(names=('home',), unique=True, plus_zero=True),
+                       'entitytracker': entity_tracker(('moonbase',), keep=True),
+                       'eater': creature_eater, 'inventory': creature_inventory},
+                      defaults={'health': {'health': 350 * 1.5}}),
     # rocky.lua onsave (colour) plus the component OnSaves; its health is out of TUNING.ROCKY_HEALTH times the scale. The
     # acidlevel and the bouldercd timer some of the source's rockies hold belong to components this rocky.lua does not
     # add, so its load drops them.

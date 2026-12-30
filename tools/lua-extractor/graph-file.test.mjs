@@ -79,7 +79,7 @@ test('calls the ported CommonStates and CommonHandlers builders and names the ot
     'CommonHandlers.OnAttacked<Inst, StateName, DefaultStateGraphSpec>(undefined, 3)',
     "'stategraphs/commonstates.lua#CommonHandlers.OnSink'",
     'CommonStates.AddFrozenStates<Inst, StateName, DefaultStateGraphSpec>(states);',
-    'CommonStates.AddSimpleActionState<Inst, StateName>(states, "pickup", "pig_pickup",',
+    'CommonStates.AddSimpleActionState<Inst, StateName, DefaultStateGraphSpec>(states, "pickup", "pig_pickup",',
     'walktimeline: [',
     'CommonStates.AddHopStates has no TS port',
     "import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';",

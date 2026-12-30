@@ -5367,7 +5367,7 @@ Both graphs share these scenarios. Numbers are seeds for either prefab, and tick
 | `replay-target-howl` (83) | `newcombattarget`, `giveuptarget` | The idle grunt, or `howl` below .3; giving up always howls. |
 | `replay-hit` (84) | `attacked` | Two `ShareTarget(30, 5)`; `hit` 2 → `idle` 15. |
 | `replay-sleep` (85), `-freeze` (86), `-electrocute` (87) | `gotosleep` … `onwakeup`, `freeze` … `unfreeze`, `electrocute` | The commonstates paths; the snore 36 ticks into `sleeping`. |
-| `replay-knockback` (89) | `knockback` from a player at 2, radius 3 | `knockback` 2 plays `smacked`, which the bank lacks; `idle` 22. |
+| `replay-knockback` (89) | `knockback` from a player at 2, radius 3 | `knockback` 2 plays `smacked` (`ds_pig_elite.zip`); `idle` 22. |
 | `replay-death` (88) | `death` | The grunt, `death`, `DropDeathLoot`. |
 
 | Werepig scenario | Input | Expected result |
@@ -5395,7 +5395,7 @@ Both graphs share these scenarios. Numbers are seeds for either prefab, and tick
 | `replay-reanimate` (69) / `-howl` (70) / `-dead` (71) | `GoToState("reanimate", …)` | Paused until `GARGOYLE_REANIMATE_DELAY`, then `howl` / `idle` / `death`. |
 | `replay-moontransformed` (72) | `moontransformed` from a named werepig | `SetName`, `TransferInventory`, `howl` 1. |
 
-`clipsNotInBank` holds `smacked` and Halloween clips. The dynamic clips are `pushanim`, which nothing in either graph
+`clipsNotInBank` holds only Halloween clips. The dynamic clips are `pushanim`, which nothing in either graph
 passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl`), which `prefabs/gargoyles.lua` passes.
 
 Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
