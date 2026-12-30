@@ -11,6 +11,10 @@ import { sparksPrefabs } from './sparks';
 import { PlaySound, type SoundEventPath } from './sound';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
+const FRAMES = 1 / 30;
+
+const OWN_COLOUR = { colour: [1, 1, 1], opacity: 1 } as const;
+
 interface FxDefinition {
   /** The build's archive, fx.lua `build`; also the clip's unless `animArchive` names another. */
   readonly archive: string;
@@ -32,7 +36,7 @@ interface FxDefinition {
   readonly facings?: 4 | 6 | 8;
   readonly opacity?: number;
   readonly scale?: number;
-  /** AnimState:SetScale(x, y) in the entry's fn, asked for each effect. */
+  /** fx.lua `transform`, or AnimState:SetScale(x, y) in the entry's fn, asked for each effect. */
   readonly animScale?: () => readonly [number, number];
   readonly tint?: readonly [number, number, number];
   /** AnimState:SetFinalOffset: drawn after what shares its foot point, or before it when negative. */
@@ -50,6 +54,10 @@ interface FxDefinition {
   readonly ground?: boolean;
   /** A DoTaskInTime(frames * FRAMES, inst.Remove) that removes it if its animover has not, as boat_water_fx.lua's. */
   readonly removeAfterFrames?: number;
+  /** The entry's `fn` calls AnimState:SetMultColour, so the sprite has a colour of its own to change. */
+  readonly ownColour?: boolean;
+  /** What the entry's `fn` does beyond the fields above. Its tasks end with the effect, as `onrecyclefn` ends them. */
+  readonly fn?: (inst: PrefabInstance) => void;
 }
 
 /** fx.lua: SetScale(math.random() < .5 and scale or -scale, scale). */
@@ -60,6 +68,46 @@ const WANDA_ATTACK_FX = {
   bank: 'pocketwatch_weapon_fx',
   facings: 4,
   finalOffset: 1,
+} as const;
+
+/** fx.lua chestupgrade_stacksize_fx's fn: the dust turns from blue to green, and fades once the chest has changed. */
+function FadeChestUpgrade(inst: PrefabInstance): void {
+  // treasurechest.lua waits as long before it changes the chest [CUHIDERFRAMES].
+  const total_hide_frames = 6;
+  const [gmin, gmax] = [0.75, 1];
+  const [bmin, bmax] = [1, 0.6];
+  const [amin, amax] = [1, 0];
+  const r = 0.5;
+  const length = 48;
+  inst.AnimState.SetMultColour(r, gmin, bmin, amin);
+  // The source's thread: each Yield() resumes it on the next tick.
+  let t = 0;
+  const fadetask = inst.DoPeriodicTask(FRAMES, () => {
+    t++;
+    if (t >= length + total_hide_frames) {
+      inst.AnimState.SetMultColour(r, gmax, bmax, amax);
+      fadetask.Cancel();
+      return;
+    }
+    const p = Math.min(1, t / length);
+    const gc = (gmax - gmin) * p + gmin;
+    const bc = (bmax - bmin) * p + bmin;
+    const ac = (amax - amin) * Math.max(0, (t - total_hide_frames) / length) + amin;
+    inst.AnimState.SetMultColour(r, gc, bc, ac);
+  });
+}
+
+const CHESTUPGRADE_STACKSIZE_FX = {
+  archive: 'cavein_dust_fx.zip',
+  bank: 'cavein_dust_fx',
+  anim: 'dust_low',
+  sound: 'qol1/chest_upgrade/poof',
+  sound2: 'wolfgang1/mightygym/item_removed',
+  sound2Delay: 6 * FRAMES,
+  facings: 4,
+  finalOffset: 3,
+  ownColour: true,
+  fn: FadeChestUpgrade,
 } as const;
 
 const WEREGOOSE_SPLASH = {
@@ -353,6 +401,9 @@ const FX_PREFABS = {
   slow_steam_fx3: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam3', finalOffset: 1 },
   slow_steam_fx4: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam4', finalOffset: 1 },
   slow_steam_fx5: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam5', finalOffset: 1 },
+  // fx.lua chestupgrade_stacksize_fx (treasurechest.lua OnUpgrade), and the taller one of the dragonfly chest.
+  chestupgrade_stacksize_fx: CHESTUPGRADE_STACKSIZE_FX,
+  chestupgrade_stacksize_taller_fx: { ...CHESTUPGRADE_STACKSIZE_FX, animScale: () => [1, 1.3] },
 } as const satisfies Record<string, FxDefinition>;
 /**
  * lightning.lua, thunder_close.lua, thunder_far.lua and bomb_lunarplant.lua have modules of their own (lightning.ts,
@@ -409,8 +460,6 @@ function SetLevel(inst: ShatterFxInstance, level: number): void {
   inst.sprite.playOnce(anim, () => inst.remove());
 }
 
-const FRAMES = 1 / 30;
-
 export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
   return (
     Object.hasOwn(FX_PREFABS, prefab) ||
@@ -443,6 +492,8 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     levels,
     ground,
     removeAfterFrames,
+    ownColour,
+    fn,
   } = definition;
   return {
     fn: () => {
@@ -487,6 +538,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
           inst.DoTaskInTime(lingerFrames * FRAMES, inst => inst.remove());
         });
       }
+      fn?.(inst);
       return inst;
     },
     assets: {
@@ -497,7 +549,9 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     },
     // A one-shot that only plays its clip in the archive's tint is drawn by the shared batches; hidden layers make the
     // frame the entity's own, which the batches cannot share, and ground art lies flat outside them.
-    ...(hideLayers || ground || overrideSymbol ? {} : { assetOptions: { instancedAnimations: 'all' } as const }),
+    ...(hideLayers || ground || overrideSymbol
+      ? {}
+      : { assetOptions: { instancedAnimations: 'all' as const, ...(ownColour ? OWN_COLOUR : {}) } }),
     targetable: false,
     alwaysActive: true,
     loadsWithDependents: true,
