@@ -841,11 +841,24 @@ export function analyzeState(
       }
       return { receiver: 'entities', found };
     }
+    if (base.receiver === 'TheSim' && method === 'CountEntities') {
+      record(node, scope, {
+        kind: 'query',
+        access: 'read',
+        owner: 'TheSim.CountEntities',
+        ...typeOf(numeric),
+        ...argumentsOf(args, values),
+      });
+      return { ...temporary, ...numeric };
+    }
     const info = receiverAPI(base, method);
     const api =
       (base.receiver === 'component' ? base.owner : (base.receiver ?? luaText(source, node.base.base))) + ':' + method;
 
     const { result, kind, owner, access, tsOwner, note } = info ?? unknown;
+    // `inst.MakeNewHome = MakeNewHome` in this file: no method of EntityScript.
+    const prefabFunction =
+      !info && base.receiver === 'EntityScript' && fieldTypes.get(`EntityScript.${method}`)?.startsWith('function');
     const isMissing = !info && base.receiver === 'component' && lacksComponentMethod(base.owner, method);
     // An entity of a class of its own, as SpawnPrefab("collapse_small") gives, has the methods that class declares.
     const [held, ...rest] = nodeType(node.base.base)?.atoms.filter(atom => atom !== 'nil') ?? [];
@@ -862,6 +875,9 @@ export function analyzeState(
       ...argumentsOf(args, values),
       ...calleeOf(base, method, tsOwner, args.length),
       ...(own ? { kind: 'function', ...own } : {}),
+      ...(prefabFunction
+        ? { kind: 'function', owner: `EntityScript.${method}`, note: 'the function the prefab gives inst' }
+        : {}),
       access: access ?? 'call',
       api,
       ...inputs(values),

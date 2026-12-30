@@ -31,9 +31,13 @@
   "boat": [
     "boat_nautical",
     "boat_pirate_skin",
+    "boat_shadow",
     "boat_tesla"
   ],
   "firepit": [
+    "firepit_advent",
+    "firepit_baker",
+    "firepit_chess",
     "firepit_fanged",
     "firepit_fangedp",
     "firepit_firebird",
@@ -63,6 +67,21 @@
     "cookpot_survival",
     "cookpot_tureen"
   ],
+  "tent": [
+    "tent_an",
+    "tent_ancient",
+    "tent_beach",
+    "tent_chess",
+    "tent_circus",
+    "tent_kid",
+    "tent_leaf",
+    "tent_spider"
+  ],
+  "siestahut": [
+    "siestahut_cawnival",
+    "siestahut_mystical",
+    "siestahut_swamp"
+  ],
   "dragonflyfurnace": [
     "dragonflyfurnace_adventure",
     "dragonflyfurnace_antique",
@@ -72,6 +91,7 @@
     "bookstation_house"
   ],
   "campfire": [
+    "campfire_advent",
     "campfire_cabin"
   ],
   "saltbox": [
@@ -99,6 +119,7 @@
     "mushroom_light_tiffany"
   ],
   "sculptingtable": [
+    "sculptingtable_chess",
     "sculptingtable_gothic",
     "sculptingtable_swamp"
   ],
