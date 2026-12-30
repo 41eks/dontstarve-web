@@ -470,7 +470,8 @@ return function(scene, read_source, clips)
     for _, file in ipairs(scene.prefabFiles) do register(file) end
     env.TheWorld = env.CreateEntity("TheWorld")
     env.TheWorld.entity:AddTransform()
-    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false }
+    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25 }
+    env.TheWorld.net = { components = {} }
     -- The scene's world state never changes, so its watchers are never called.
     env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
     env.TheWorld.Map = engine_object(function() end, "Map", {
@@ -486,6 +487,18 @@ return function(scene, read_source, clips)
         IsGroundTargetBlocked = function() return false end, CanCastAtPoint = function() return true end,
         IsLandTileAtPoint = function() return true end, IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
+        IsXZWithThicknessInWagPunkArenaAndBarrierIsUp = function() return false end,
+        -- What stands in the way is asked of the original component, which extends the engine's Map.
+        IsDeployPointClear = function(self, ...)
+            if rawget(env, "Map") == nil then
+                env.Map = { SetTile = function() end }
+                -- Its tables name every tile, which tiledefs.lua numbers; the scene has none but grass.
+                setmetatable(env.WORLD_TILES, { __index = function(_, name) return name end })
+                env.require("components/map")
+                setmetatable(env.WORLD_TILES, nil)
+            end
+            return env.Map.IsDeployPointClear(self, ...)
+        end,
     })
 
     -- The shard's count of players, which sanity asks for ghosts.
@@ -565,6 +578,11 @@ return function(scene, read_source, clips)
         inst:AddComponent("combat"):SetDefaultDamage(config.damage)
         if config.inventory then inst:AddComponent("inventory") end
         for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
+        if config.planarDamage then inst:AddComponent("planardamage"):SetBaseDamage(config.planarDamage) end
+        if config.damageBonus then
+            local bonus = inst:AddComponent("damagetypebonus")
+            for tag, multiplier in env.pairs(config.damageBonus) do bonus:AddBonus(tag, inst, multiplier) end
+        end
         if config.skills then
             -- The skill tree itself is not run: only which skills are on.
             local active = {}
@@ -584,6 +602,16 @@ return function(scene, read_source, clips)
             if updates[id] then updates[id]() end
         end
     end
+    -- update.lua's WallUpdate, of which a server runs the components: spell cooldowns count down in it.
+    local function wall_update(dt)
+        for _, inst in env.pairs(env.WallUpdatingEnts) do
+            for component in env.pairs(inst.wallupdatecomponents or {}) do
+                if component.OnWallUpdate then component:OnWallUpdate(dt) end
+            end
+        end
+        for id, inst in env.pairs(env.NewWallUpdatingEnts) do env.WallUpdatingEnts[id] = inst end
+        env.NewWallUpdatingEnts = {}
+    end
     local function advance(ticks)
         for _ = 1, ticks do
             tick = tick + 1
@@ -594,6 +622,7 @@ return function(scene, read_source, clips)
                 if inst:IsValid() then env.OnEntityWake(inst.GUID) end
             end
             env.Update(1 / 30)
+            wall_update(1 / 30)
             engine_update(moving)
             engine_update(animated)
         end
@@ -655,6 +684,9 @@ return function(scene, read_source, clips)
         assert(book.components.aoespell:CanCast(caster, position), args[2] .. " cannot cast " .. args[1])
         assert(book.components.aoespell:CastSpell(caster, position))
     end
+    -- What ACTIONS.READ does: { book, reader }.
+    function handlers.read(names) assert(entities[names[2]].components.reader:Read(entities[names[1]])) end
+    function handlers.stopChannel(name) assert(entities[name].components.channelcaster:StopChanneling()) end
     function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
     -- What the action TOSS does with an item of one: { item, thrower, x, z }.
     function handlers.throw(args)

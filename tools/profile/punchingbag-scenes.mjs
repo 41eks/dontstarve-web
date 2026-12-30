@@ -61,4 +61,21 @@ export const punchingbagScenes = [
     animations: pigmanAnimations,
     steps: [{ give: ['armor', 'bag', 'pig'] }, { engage: ['pig', 'bag'] }, { advance: 240 }],
   }),
+  // The aligned bags are planar entities, which dampen a hit of 34 but not planar damage; `vsShadow` has Willow's bonus.
+  scene('planar-bags', 42, {
+    entities: [
+      bag,
+      { id: 'lunar', prefab: 'punchingbag_lunar', position: [0, 0, 1] },
+      { id: 'shadow', prefab: 'punchingbag_shadow', position: [0, 0, -1] },
+      attacker,
+      { ...attacker, id: 'planar', planarDamage: 10 },
+      { ...attacker, id: 'vsShadow', planarDamage: 10, damageBonus: { shadow_aligned: 1.1 } },
+    ],
+    prefabFiles: ['prefabs/fx.lua'],
+    animations: { planar_resist_fx: ['planar_resist_fx.zip'] },
+    steps: ['attacker', 'planar', 'vsShadow'].flatMap(from => [
+      ...['bag', 'lunar', 'shadow'].map(target => ({ attack: [from, target] })),
+      { advance: 10 },
+    ]),
+  }),
 ];

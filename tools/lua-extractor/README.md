@@ -1416,6 +1416,7 @@ share. A scene declares:
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
   (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
   `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
+  What a skill's `onactivate` adds is given by hand: `damageBonus` (`damagetypebonus` by tag) and `planarDamage`.
 - `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
   `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
   (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
@@ -1424,7 +1425,7 @@ share. A scene declares:
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
-  `face: [id, degrees]`. A step may name a spawned entity.
+  `face: [id, degrees]`, `read: [book, reader]` and `stopChannel: id`. A step may name a spawned entity.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
@@ -1454,6 +1455,11 @@ have none; in their scenes a plain player with the tags and components asked for
 | | `bomb-self` | the thrower within its own blast, hurt |
 | | `bomb-stack` | a stack of three, set off by `ExplodeOnChew`: 150 damage |
 | | `bomb-knockback` | the speed of `SGpig`'s knockback, tick by tick, facing the bomb and turned away from it |
+| `book_tentacles` | `tentacles-pigmen` | On Tentacles read among six pigmen: where and when the three tentacles rise, and the fight |
+| | `tentacles-alone` | the tentacles without a target |
+| `willow_ember` | `flame-pigmen` | the lunar flame of `willow_allegiance_lunar_fire`: 20 and 30 planar damage every 11 ticks for 5 s, over pigmen |
+| | `flame-bags` | the flame over `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` |
+| | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 
@@ -3866,6 +3872,7 @@ The scenes put the bag under real attacks, over the original combat, health, inv
 | `bramble-blocked` | A hit of 0, then 10 from the bag itself | `blocked` releases thorns too; the bag's own damage does not. |
 | `bramble-breaks` | A 34 hit on an armor of condition 20 | It absorbs the full 27.2 and is unequipped before `attacked`, so no thorns; the next hit deals 34. |
 | `bramble-pigman` | The original pigman engages the bag | `attack` strikes at tick 14 of the state and drops `busy`; the thorns, 4 ticks later, put it into `hit`, then `idle`. |
+| `planar-bags` | A hit of 34, plain, with 10 planar damage, and with a bonus of 1.1 against `shadow_aligned`, on `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` | The aligned bags are planar entities: 34 becomes 24.57 and spawns `planar_resist_fx`; planar damage goes through whole and the bonus multiplies both. |
 
 `bramble-pigman` uses `engage` because no NPC picks a bag by itself: `Combat:ShouldAggro` refuses a target whose
 `minhealth` is above 0 unless it is `hostile`, a player, a companion or follows one.
