@@ -155,7 +155,7 @@ const WORLD_STATES = {
   iscavefullmoon: { type: 'boolean', port: signal('iscavefullmoon') },
   israining: { type: 'boolean', port: signal('israining') },
   issnowing: { type: 'boolean', port: signal('issnowing') },
-  cycles: { type: 'number', port: NO_SIGNAL },
+  cycles: { type: 'number', port: signal('cycles') },
   snowlevel: { type: 'number', port: `${signal('snowlevel')} with createRenderEffect (pond.ts)` },
   issnowcovered: { type: 'boolean', port: signal('issnowcovered') },
   isacidraining: { type: 'boolean', port: signal('isacidraining') },

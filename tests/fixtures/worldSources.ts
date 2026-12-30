@@ -22,6 +22,7 @@ export function createTestWorldSources() {
     season,
     snowLevel,
     cycle,
+    cycles: createSignal(0),
     nightmarephase: createSignal<WorldNightmarePhase>('none'),
     moon,
     playerpositions,

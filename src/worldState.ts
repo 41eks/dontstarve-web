@@ -126,6 +126,7 @@ export function createWorldState(
     nightmareclock?.phase ?? readonlySignal(createSignal<WorldNightmarePhase>('none'));
   const moon = createMemo(() => ({ phase: moonphasestate.get(), waxing: clockstate.get().waxing ?? true }));
   const cycle = createMemo(() => clockstate.get().phase);
+  const cycles = createMemo(() => clockstate.get().cycles ?? 0);
   const portalRez = createSignal(true);
   const playerpositions = createSignal<Vector3[]>([]);
   const soundPresentation = new SoundPresentationScheduler(readonlySignal(playerpositions));
@@ -136,6 +137,7 @@ export function createWorldState(
   const worldContent: WorldContentEnvironment = Object.freeze({
     temperature,
     cycle: readonlySignal(cycle),
+    cycles: readonlySignal(cycles),
     nightmarephase,
     moon: readonlySignal(moon),
     season: readonlySignal(seasonstate),
@@ -231,6 +233,7 @@ export function createWorldState(
       moon.dispose();
       isNight.dispose();
       cycle.dispose();
+      cycles.dispose();
       weather.dispose();
       perishClock.dispose();
       worldtemperature.dispose();
