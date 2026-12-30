@@ -30,9 +30,20 @@ return function(scene, read_source, clips)
         env[name] = _G[name]
     end
     env._G, env.unpack, env.print = env, table.unpack, function() end
+    -- The order in which class instances and coroutines were made, for env.pairs over a table keyed by them.
+    local created, count_created = setmetatable({}, { __mode = "k" }), 0
+    local function number_created(object)
+        if created[object] == nil then
+            count_created = count_created + 1
+            created[object] = count_created
+        end
+        return object
+    end
+    env.setmetatable = function(object, meta) return setmetatable(number_created(object), meta) end
     -- A coroutine starts without the hook of the one that made it.
     env.coroutine = setmetatable({ create = function(fn)
         local thread = coroutine.create(fn)
+        number_created(thread)
         debug.sethook(thread, cover, "cl")
         return thread
     end }, { __index = coroutine })
@@ -54,7 +65,8 @@ return function(scene, read_source, clips)
     math.randomseed(scene.seed)
 
     -- The game walks a table in the order of its hash: of an address for an entity or component, of a seed for a string.
-    -- A recording needs one order, so keys come sorted: numbers, strings, then objects by GUID and component name.
+    -- A recording needs one order, so keys come sorted: numbers, strings, entities and components by GUID and
+    -- component name, then other instances and coroutines in the order they were made.
     local function key_rank(key)
         local kind = type(key)
         if kind == "number" then return 1, key end
@@ -67,7 +79,8 @@ return function(scene, read_source, clips)
                 return 3, string.format("%08d %s", inst.GUID, component)
             end
         end
-        return 4, kind
+        if created[key] then return 4, created[key] end
+        return 5, kind
     end
     env.pairs = function(object)
         local keys = {}
@@ -78,6 +91,7 @@ return function(scene, read_source, clips)
         table.sort(keys, function(a, b)
             if a.rank ~= b.rank then return a.rank < b.rank end
             if a.order ~= b.order then return a.order < b.order end
+            if a.rank == 5 and a.index ~= b.index then error("env.pairs has no order for two keys of type " .. a.order) end
             return a.index < b.index
         end)
         local index = 0
@@ -248,6 +262,7 @@ return function(scene, read_source, clips)
     end
 
     local animated, moving, scripts = {}, {}, {}
+    local asleep = {} -- Spawned since the last tick.
     local function engine_entity()
         guid = guid + 1
         local id, tags, visible, valid, limbo = guid, {}, true, true, false
@@ -270,7 +285,15 @@ return function(scene, read_source, clips)
         local function plain(name, methods, recorded)
             return add(name, function() return engine_object(owner, name, methods or {}, recorded) end)
         end
+        -- A point beside the entity, turned with it.
+        local function to_world(_, dx, dy, dz)
+            local x, y, z = owner().Transform:GetWorldPosition()
+            local angle = math.rad(owner().Transform:GetRotation())
+            local cos, sin = math.cos(angle), math.sin(angle)
+            return x + dx * cos + dz * sin, y + dy, z + dz * cos - dx * sin
+        end
         return engine_object(owner, "entity", {
+            LocalToWorldSpace = to_world, LocalToWorldSpaceIncParent = to_world,
             GetGUID = function() return id end,
             AddTag = function(_, tag) tags[tag] = true end,
             RemoveTag = function(_, tag) tags[tag] = nil end,
@@ -307,13 +330,15 @@ return function(scene, read_source, clips)
 
     -- Globals the engine binds -------------------------------------------------------------------------------------
 
-    local function net_variable()
-        local value
+    local net_defaults = { bool = false, string = "" }
+    local function net_variable(name)
+        local value = net_defaults[name]
+        if value == nil and name ~= "entity" and not name:match("array$") then value = 0 end
         return { set = function(_, new) value = new end, set_local = function(_, new) value = new end, value = function() return value end, push = function() end }
     end
     for _, name in ipairs({ "bool", "tinybyte", "smallbyte", "byte", "shortint", "ushortint", "int", "uint", "float", "hash", "string",
         "entity", "bytearray", "smallbytearray", "event", "tinybytearray" }) do
-        env["net_" .. name] = net_variable
+        env["net_" .. name] = function() return net_variable(name) end
     end
     env.BRANCH, env.APP_VERSION, env.PLATFORM = "release", "0", "LINUX_STEAM"
     for _, name in ipairs({ "IsConsole", "IsPS4", "IsPS5", "IsXB1", "IsNotConsole", "IsRail", "IsSteam", "IsLinux", "IsWin32", "IsSteamDeck", "IsSwitch",
@@ -445,10 +470,16 @@ return function(scene, read_source, clips)
         GetTileCenterPoint = function(_, x, y, z) return x, y, z end, GetTileCoordsAtPoint = function() return 0, 0 end,
         GetVirtualRoomSetHashes = function() return {} end, GetVirtualRoomSetNameAtPoint = function() end,
         IsOceanTileAtPoint = function() return false end, IsNotValidGroundAtPoint = function() return false end,
+        IsGroundTargetBlocked = function() return false end, CanCastAtPoint = function() return true end,
         IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
     })
 
+    -- The shard's count of players, which sanity asks for ghosts.
+    env.TheWorld.shard = { components = { shard_players = {
+        GetNumPlayers = function() return #env.AllPlayers end, GetNumGhosts = function() return 0 end,
+        GetNumAlive = function() return #env.AllPlayers end,
+    } } }
     env.TheWorld.GroundCreep = engine_object(function() end, "GroundCreep", {
         OnCreep = function() return false end, GetTriggeredCreepSpawners = function() return {} end,
     })
@@ -465,7 +496,8 @@ return function(scene, read_source, clips)
     local push = Entity.PushEvent_Internal
     Entity.PushEvent_Internal = function(self, event, data, immediate)
         -- health:StartRegen reports each period, 10 times a second for a bag that is full: kept when it changed anything.
-        local idle = event == "healthdelta" and data.overtime and data.oldpercent == data.newpercent
+        -- So does sanity's own update, every tick.
+        local idle = (event == "healthdelta" or event == "sanitydelta") and data.overtime and data.oldpercent == data.newpercent
         if not idle and not quiet[event] then record(self, "event", event, data ~= nil and { data = describe(data) } or nil) end
         return push(self, event, data, immediate)
     end
@@ -496,6 +528,7 @@ return function(scene, read_source, clips)
         if inst ~= nil and not name:match("_classified$") then
             spawn_counts[name] = (spawn_counts[name] or 0) + 1
             name_entity(inst, name .. "#" .. spawn_counts[name])
+            asleep[#asleep + 1] = inst
             record(inst, "call", "SpawnPrefab")
         end
         return inst
@@ -541,6 +574,12 @@ return function(scene, read_source, clips)
     local function advance(ticks)
         for _ = 1, ticks do
             tick = tick + 1
+            -- The engine wakes what was spawned near a player once it stands where it was put.
+            local spawned = asleep
+            asleep = {}
+            for _, inst in ipairs(spawned) do
+                if inst:IsValid() then env.OnEntityWake(inst.GUID) end
+            end
             env.Update(1 / 30)
             engine_update(moving)
             engine_update(animated)
@@ -591,6 +630,15 @@ return function(scene, read_source, clips)
         owner:PushModule(module.components.upgrademodule:GetType(), module)
         assert(module.components.upgrademodule.activated, args[1] .. " is not active")
     end
+    function handlers.carry(names) assert(entities[names[2]].components.inventory:GiveItem(entities[names[1]])) end
+    -- What ACTIONS.CASTAOE does with the spell picked on the wheel: { book, caster, spell, x, z }.
+    function handlers.cast(args)
+        local book, caster, position = entities[args[1]], entities[args[2]], env.Vector3(args[4], 0, args[5])
+        assert(book.components.spellbook:SelectSpell(args[3]), args[1] .. " has no spell " .. args[3])
+        assert(book.components.aoespell:CanCast(caster, position), args[2] .. " cannot cast " .. args[1])
+        assert(book.components.aoespell:CastSpell(caster, position))
+    end
+    function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
     function handlers.moveTo(args) entities[args[1]].Transform:SetPosition(args[2], args[3], args[4]) end
     function handlers.armorCondition(args) entities[args[1]].components.armor:SetCondition(args[2]) end
     local states = {}

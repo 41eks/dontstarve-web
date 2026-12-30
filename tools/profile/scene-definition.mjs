@@ -33,12 +33,16 @@ const modules = [
 
 /**
  * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
- * ones of the inventory replicas; `calls`, the component methods it records besides the hits.
+ * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it records besides the hits.
  */
-export const defineScene = (name, seed, { entities, steps, prefabFiles = [], animations = {}, calls = {} }) => ({
+export const defineScene = (
   name,
   seed,
-  modules,
+  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [] },
+) => ({
+  name,
+  seed,
+  modules: [...modules, ...extraModules],
   prefabFiles: [...prefabFiles, 'prefabs/inventoryitem_classified.lua', 'prefabs/inventory_classified.lua'],
   animations,
   // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.

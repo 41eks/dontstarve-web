@@ -1420,19 +1420,22 @@ share. A scene declares:
   `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
   (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
   `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
-  (`upgrademoduleowner:PushModule`, once charged).
+  (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
+  `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
+  `timeLeft: [id, timer, seconds]`. A step may name a spawned entity.
 - `calls`: the component methods to record by component, and `quiet`: the events to leave out.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
 condition, target and state of every declared entity after each step. A spawned entity is named `<prefab>#<n>`.
 
 The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
-by GUID), so that a recording repeats. Nothing collides, and a hit given by a step runs before its tick's update, not
+by GUID, tasks and other instances in the order they were made), so that a recording repeats; keys it cannot order stop
+it. Nothing collides, and a hit given by a step runs before its tick's update, not
 within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
 
 A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
-`*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. The two that do record armor and a module that hit back, on a plain player with the tags and components
-they ask for, not on the whole of `player_common.lua`:
+`*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. These profiles
+have none; in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
 
 | Profile | Scene | Records |
 | --- | --- | --- |
@@ -1441,6 +1444,9 @@ they ask for, not on the whole of `player_common.lua`:
 | `wx78module_taser` | `taser-shock` | `electrocute`, then 30 electric damage, at most every 0.1 s |
 | | `taser-insulated`, `taser-wet` | nothing for an attacker in a raincoat; 50 damage for a wet one |
 | | `taser-pigman` | `SGpig` electrocuted in its attack, and the fork to a second pigman 11 ticks later, without damage |
+| `waxwelljournal` | `trap-pigmen` | the shadow trap: set by the third spell, woken by a pigman within 6, set off by one within 3; panic and 2/3 speed for 12 s for each within 6 that can panic |
+| | `trap-rabbit` | a rabbit forced into its nightmare state, without panic |
+| | `trap-expires` | the trap dispelled at the end of its lifetime |
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 
