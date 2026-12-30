@@ -117,6 +117,11 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 面板并回到 `idle_empty`；槽位内容随存档保存和恢复。面板的烹饪按钮经
 `PlaceableBuildingPlacement.performContainerAction()` 对打开的实体执行 `ACTIONS.COOK`。
 
+冰箱 `icebox`（`icebox.ts`）按 `icebox.lua` 组装，数据来自 `generated/icebox.schema.ts`。`c_spawn("icebox")` 在鼠标位置生成空冰箱，无额外参数；
+`c_give("icebox")` 被拒绝。`c_save()` 保存位置、皮肤（`icebox_advent`、`_coffin`、`_crystal`、`_kitchen`、`_porcelain`、`_victorian`）、
+`container.items`（9 格）和 `lunarhailbuildup`。槽位按 `params.icebox.itemtestfn` 读物品标签。冷气皮肤打开后播放 `icebox_frost_fx.ts` 的特效直到关闭，
+`icebox_coffin` 每 1.3 秒最多放出一次蝙蝠（`icebox_coffin_bat_fx.ts`）；这些特效不存档。
+
 盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
 `c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和
 `lunarhailbuildup`（工作量上限 2）。槽位只收可烹饪的易腐生食、鸟蛋和腐烂食物（`isSaltBoxItem`），里面的食物按 0.25 倍速度腐坏。开合播放

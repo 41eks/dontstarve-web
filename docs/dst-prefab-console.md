@@ -670,7 +670,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `coldfirepit` | 可生成 | 不能入栏 | `prefabs/coldfirepit.lua` |
 | `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua`：`fueled` 4 段、`campfirefire`、雨天加速消耗、作祟加燃料，燃尽留下灰烬或木炭后消散；项目存档 `fueled.fuel`（满燃料时省略）、`queued_charcoal` |
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
-| `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua` |
+| `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
@@ -1025,3 +1025,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-29 新增 `siestahut`（遮阳篷）。`prefabs/tent.lua` 以 `Prefab("siestahut", siestahut, siestahut_assets)` 注册，没有 `inventoryitem`，原版可 `c_spawn("siestahut")`，不能放入物品栏；`c_give("siestahut")` 拒绝。存档字段与 `tent` 相同：`building.burnt`、`finiteuses.uses`、`lunarhailbuildup`；`skinname` 限三个 `siestahut_*` 皮肤。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。`siestahut_cawnival` 的特效 `carnival_sparkle_bush` 随皮肤生成，不单独注册，不能 `c_spawn`。验证见 `packages/prefab/tests/tent.test.ts`。
 
 2026-12-29 按 schema 重写 `saltbox`（盐盒）。`prefabs/saltbox.lua` 以 `Prefab("saltbox", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("saltbox")`，不能放入物品栏；`c_give("saltbox")` 拒绝。命令语法不变。存档字段新增 `lunarhailbuildup`，`container.items` 不变；`skinname` 限四个 `saltbox_*` 皮肤。槽位按 `containers.lua` 的 `params.saltbox.itemtestfn` 只收可烹饪的易腐生食和腐烂食物，本项目旧存档的盐盒里若有其他物品会读档报错。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。验证见 `packages/prefab/tests/saltbox.test.ts`。
+
+2026-12-30 按 schema 重写 `icebox`（冰箱）。`prefabs/icebox.lua` 以 `Prefab("icebox", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("icebox")`，不能放入物品栏；`c_give("icebox")` 拒绝。命令语法不变。存档字段新增 `lunarhailbuildup`，`container.items` 不变；`skinname` 限六个 `icebox_*` 皮肤（新增 `icebox_advent`）。槽位按 `containers.lua` 的 `params.icebox.itemtestfn` 读物品实例的标签，本项目旧存档的冰箱里若有不符合的物品会读档报错；`blue_cap`、`monstermeat`、`seeds` 等在本项目还没有 `perishable` 的食物因此暂时放不进去。皮肤特效 `icebox_*_fx`、`icebox_coffin_bat_fx` 随开箱生成，不存档，不是 `c_spawn` 命令支持的 ID。`Cluster_65` 最新快照 Master 1 条、Caves 2 条，全部导入。验证见 `packages/prefab/tests/icebox.test.ts` 和 `iceboxReplay.test.ts`。

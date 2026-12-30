@@ -702,7 +702,8 @@ end
                     'stewer': {'chef_id': 'KU_1', 'ingredient_prefabs': ['kelp', 'kelp', 'kelp', 'kelp']}}},
             ],
             'icebox': [{'id': 4, 'x': 4, 'z': 4, 'skinname': 'icebox_kitchen',
-                        'data': {'container': {'items': {1: {'prefab': 'log'}}}}}],
+                        'data': {'container': {'items': {1: {'prefab': 'log'}}},
+                                 'lunarhailbuildup': {'workleft': 3, 'buildupcurrent': 0.83125}}}],
             'saltbox': [{'id': 5, 'x': 5, 'z': 5, 'data': {'lunarhailbuildup': {'workleft': 2, 'buildupcurrent': 0.83125}}}],
             'dragonflychest': [
                 {'id': 7, 'x': 7, 'z': 7, 'skinname': 'dragonflychest_fantasy', 'data': {
@@ -746,10 +747,10 @@ end
         self.assertEqual(burnt['components'], {'building': {'burnt': True}})
         # stewer.lua OnLoad ignores a harvested pot's remaining ingredients.
         self.assertEqual(harvested['components'], {'container': {'items': {}}, 'building': {}})
-        # icebox.lua / saltbox.lua save only container.lua's items; preserver.lua saves nothing.
+        # icebox.lua / saltbox.lua save only container.lua's items and the hail's record; preserver.lua saves nothing.
         self.assertEqual(entities['icebox'][0]['components'], {
             'container': {'items': {'1': {'id': 'dst_CONT_icebox_id_4_0', 'prefab': 'log', 'components': {}}}},
-            'building': {}})
+            'building': {}, 'lunarhailbuildup': {'workleft': 3, 'buildupcurrent': 0.83125}})
         self.assertEqual(entities['icebox'][0]['skinname'], 'icebox_kitchen')
         # MakeSnowCovered's hail on the salt box saves its own record.
         self.assertEqual(entities['saltbox'][0]['components'], {
@@ -785,6 +786,7 @@ end
                 ('cookpot', {'stewer': {'product': 'meatballs', 'done': 'yes'}}, None),
                 ('cookpot', {}, 'cookpot_unknown'),
                 ('icebox', {'preserver': {}}, None),
+                ('icebox', {'lunarhailbuildup': {'workleft': 4}}, None),
                 ('icebox', {}, 'icebox_unknown'),
                 ('saltbox', {'burnt': True}, None),
                 ('saltbox', {'lunarhailbuildup': {'workleft': 3}}, None),

@@ -175,8 +175,14 @@ export class Perishable {
     onpercent(this.inst, perishPercent(this.perishTimeState.value, timer));
   }
 
+  /** Lua 56-58. */
+  OnRemoveEntity(): void {
+    this.dispose();
+  }
+
   /** Lua 50-54. */
   OnRemoveFromEntity(): void {
+    this.dispose();
     for (const stage of PERISH_STAGES) {
       this.inst.removeTag?.(stage);
     }

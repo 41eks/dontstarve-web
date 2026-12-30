@@ -57,8 +57,11 @@ it('restores container contents, drops their live entities at the building foot 
           items: {
             1: {
               id: 'stored_food',
-              prefab: 'seeds',
-              components: { stackable: { stack: 3 }, perishable: { time: 0.6 * SAVE_CATALOG.items.seeds.perishTime! } },
+              prefab: 'potato_seeds',
+              components: {
+                stackable: { stack: 3 },
+                perishable: { time: 0.6 * SAVE_CATALOG.items.potato_seeds.perishTime! },
+              },
             },
           },
         },

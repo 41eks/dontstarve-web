@@ -13,7 +13,7 @@ import { TheSim } from '../src/TheSim';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
 import { Heater } from '../../componets/src/heater';
 import { createBuildingContainer } from '../src/containers';
-import { createEmptyEntity } from '../src/prefabInstance';
+import { createEmptyEntity, prefabInstance } from '../src/prefabInstance';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { HeatRock } from '../src/heatrock';
 import type { WorldContext } from '../src/worldContext';
@@ -272,13 +272,15 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
         id: 'fridge',
         transform: { position: [3, 0, -6], rotationY: 0 },
         skinname: 'icebox_crystal',
-        components: { building: {} },
+        components: { building: {}, lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 } },
       });
       return true;
     };
     expect(
       (await executeDebugCommand('c_spawn("icebox"); c_give("heatrock"); c_give("red_cap", 2)', inventory, spawn)).ok,
     ).toBe(true);
+    // Only the building exists: there is no ice box item.
+    expect((await executeDebugCommand('c_give("icebox")', inventory)).ok).toBe(false);
     const stone = inventory.getEntity(held)!,
       food = inventory.getEntity(inventorySlotAddress(1))!;
     stone.skinId = 'heatrock_fantasy';
@@ -314,6 +316,10 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
       record = save.world.entities.icebox[0];
     expect(record.transform.position).toEqual([3, 0, -6]);
     expect(record.skinname).toBe('icebox_crystal');
+    expect(record.components).toMatchObject({ lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 } });
+    const overfull = JSON.parse(json);
+    overfull.world.entities.icebox[0].components.lunarhailbuildup.workleft = 4;
+    expect(() => deserializeSave(JSON.stringify(overfull), SAVE_CATALOG)).toThrow(/lunarhailbuildup/);
     // A structure's record.skinname names one of its own skins: another prefab's is refused.
     const foreign = JSON.parse(json) as { world: { entities: { icebox: { skinname?: string }[] } } };
     foreign.world.entities.icebox[0].skinname = 'cookpot_candy';
@@ -321,7 +327,9 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
     const restoredWorld = createPerishWorld(ambient, save.world.elapsedSeconds);
     restoredClock = restoredWorld.perishClock;
     restored.entities.bindPerishWorld(restoredWorld);
-    restoredPlacement.spawnFromSave('icebox', record);
+    const box = prefabInstance(restoredPlacement.spawnFromSave('icebox', record))!;
+    expect([box.skinId, box.AnimState.IsCurrentAnimation('closed')]).toEqual(['icebox_crystal', true]);
+    expect(box.components.lunarhailbuildup!.OnSave()).toEqual({ workleft: 2, buildupcurrent: 0.5 });
     const loaded = restored.getEntity(chilled)!;
     expect(loaded.snapshot()).toEqual(stone.snapshot());
     expect(loaded.getComponent<HeatRock>('heatrock')!.range.value).toBe(1);
