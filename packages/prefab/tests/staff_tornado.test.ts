@@ -190,9 +190,7 @@ function cast(uses: number, skinId?: string) {
     physics: new PhysicsWorld(),
   });
   prefabs.register(tornadoPrefabs({ fx: { spawn: vi.fn(), collapse: vi.fn() } as never, isWalkable: () => true }));
-  staff.BindWorld({
-    spawnPrefab: (prefab, at, skin) => prefabs.spawn(prefab, at as THREE.Vector3, undefined, skin),
-  });
+  staff.BindWorld({});
   // atk_pre and atk of player_actions_atk.zip: 0.1 and 0.5 seconds.
   const player = wilsonPlayer(name => (name === 'atk_pre' ? 0.1 : 0.5));
   addComponent(player, 'combat', Combat);

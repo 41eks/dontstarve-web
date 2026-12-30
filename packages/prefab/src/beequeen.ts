@@ -45,6 +45,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -73,8 +74,6 @@ export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 
     /** Map:IsOceanAtPoint. */
     isOceanAtPoint(position: ReadonlyVector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the guards and the honey. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
     shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
   };
@@ -180,7 +179,7 @@ export class BeeQueenInstance extends PrefabInstance {
 
   // conventions-allow instance-method: SpawnPrefab("beeguard"), which the stategraph then places.
   SpawnGuard(position: ReadonlyVector3): BeeGuardInstance {
-    return this.beeWorld.spawnPrefab(BEEGUARD_ID, position) as BeeGuardInstance;
+    return SpawnPrefab(BEEGUARD_ID, position) as BeeGuardInstance;
   }
 
   // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
@@ -216,7 +215,7 @@ const TrySpawnHoney: Lua.TrySpawnHoney = luaFunction(
   (inst: BeeQueenInstance, x, z, min_scale, max_scale, duration): void => {
     const position = new Vector3(x, 0, z);
     if (inst.beeWorld.isPassableAtPoint(position)) {
-      const fx = inst.beeWorld.spawnPrefab(HONEY_TRAIL_ID, position) as HoneyTrailInstance;
+      const fx = SpawnPrefab(HONEY_TRAIL_ID, position) as HoneyTrailInstance;
       const variation = PickHoney(inst);
       const scale = min_scale + inst.random() * (max_scale - min_scale);
       fx.SetVariation(fx, variation, scale, duration + inst.random() * 0.5);

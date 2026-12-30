@@ -6,6 +6,7 @@ import { DEER_CONFIG as CONFIG } from '../../prefab/src/generated/deer.schema';
 import { PlayFootstep } from '../../prefab/src/worldtiledefs';
 import { CommonHandlers, CommonStates } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGdeer.lua for the deer without a gem (inst.gem == nil). Not ported: the gemmed deer's branches and
@@ -235,7 +236,7 @@ const states: StateDefinition<Inst, Name, DeerSpec>[] = [
         'animover',
         luaFunction('function@219', (inst: Inst): void => {
           if (inst.AnimState.AnimDone()) {
-            const fx = inst.spawnPrefab(CONFIG.growantlerFx.prefab, inst.getPosition());
+            const fx = SpawnPrefab(CONFIG.growantlerFx.prefab, inst.getPosition());
             fx?.setRotation(inst.rotation);
 
             inst.sg.goToState('unshackle_pst');

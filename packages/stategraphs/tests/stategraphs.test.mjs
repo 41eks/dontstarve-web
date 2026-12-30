@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab.ts';
 import {
   ActionHandler,
   BufferedAction,
@@ -64,6 +65,7 @@ const bugnet = taggedObject('bugnet', ['NET_tool']);
  */
 function createEntity(host = {}) {
   let animationLength = 1;
+  mockSpawnPrefab(() => host.castLight?.());
   return {
     SoundEmitter: {
       PlaySound: (cue, name) => {
@@ -108,7 +110,6 @@ function createEntity(host = {}) {
     Show() {},
     IsVisible: () => true,
     ShowHUD: show => host.showHud?.(show),
-    SpawnPrefab: () => host.castLight?.(),
     bookFx: { spawn: (prefab, follow) => host.spawnFx?.(prefab, follow) },
     deathHost: host.deathHost,
     controllerEnabled: true,
@@ -764,9 +765,9 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
   const { graph, entity, played, sounds } = actor();
   const spawned = [],
     equipped = [];
-  entity.SpawnPrefab = prefab => {
+  mockSpawnPrefab(prefab => {
     spawned.push(prefab);
-  };
+  });
   entity.components.inventory = {
     FindItem: predicate =>
       predicate({ prefab: 'bugnet', components: { equippable: {} } }) ? { prefab: 'bugnet' } : undefined,

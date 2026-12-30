@@ -46,7 +46,7 @@ export function registerItems(
   farmMap: FarmMap,
   reskinEffects: PrefabWorldContext['reskinEffects'],
 ) {
-  const world = createItemWorld(target, services, companions, farmMap, reskinEffects);
+  const world = createItemWorld(services, companions, farmMap, reskinEffects);
   registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, noArtItemIds());
 }
 
@@ -94,7 +94,6 @@ export function registerBundleContainer(
 
 /** TheWorld as the item prefabs reach it. */
 function createItemWorld(
-  { registry }: ScenePrefabTarget,
   {
     worldState,
     world,
@@ -156,7 +155,6 @@ function createItemWorld(
     topology,
     shard: shardLink,
     farming_manager,
-    spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),
     reskinEffects,
     physics: world,
     fx: worldFx,
@@ -175,15 +173,12 @@ function createItemWorld(
 }
 
 /** AllPlayers and SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
-export function createBernieWorld(
-  target: ScenePrefabTarget,
-  { groundItems, playerInstance }: ScenePrefabInputs<'groundItems' | 'playerInstance'>,
-): BernieWorld {
-  const { prefabs } = target;
+export function createBernieWorld({
+  groundItems,
+  playerInstance,
+}: ScenePrefabInputs<'groundItems' | 'playerInstance'>): BernieWorld {
   return {
     getPlayers: () => [playerInstance],
-    spawnPrefab: (prefab, position, skinId) =>
-      prefabs.spawn(prefab, new THREE.Vector3(position.x, 0, position.z), undefined, skinId),
     spawnInactive: (position, skinId) =>
       groundItems.spawnGroundItem(
         {

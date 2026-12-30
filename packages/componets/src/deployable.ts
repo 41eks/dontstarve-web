@@ -32,8 +32,6 @@ export interface DeployMap {
   snapWallPoint?(point: Vector3): Vector3;
   /** TheCamera:GetHeading, for the deploy placer's camera-aligned rotation. */
   GetCameraHeading?(): number;
-  /** SpawnPrefab(prefab, skin) followed by Transform:SetPosition; undefined when the world can no longer spawn. */
-  SpawnPrefab(prefab: string, position: Vector3, skinId?: string): DeploySpawned | undefined;
   /** dock_kit.lua's CLIENT_CanDeployDockKit, reaching Map:CanDeployDockAtPoint. */
   canDeployDock(point: Vector3): boolean;
   /** dock_kit.lua on_deploy: TheWorld.components.dockmanager:CreateDockAtPoint and ResolveDockSafetyAtPoint. */

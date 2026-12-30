@@ -28,7 +28,7 @@ const steps = [
   step('creatures', 'registerLightFlierFlowers', { args: 'target, services, retain', result: 'lightflierWorld' }),
   step('creatures', 'createRabbitWorld', { args: 'services', result: 'rabbitWorld' }),
   // The item factories use these habitats and share BernieWorld with the active forms.
-  step('items', 'createBernieWorld', { result: 'bernieWorld' }),
+  step('items', 'createBernieWorld', { args: 'services', result: 'bernieWorld' }),
   step('plants', 'prepareFarmMap', { args: 'target, services, retain', result: 'farmMap' }),
   step('items', 'registerItems', {
     args: 'target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld, bernieWorld }, farmMap, reskinEffects',
@@ -38,11 +38,7 @@ const steps = [
   step('presentation', 'registerStaffCastingLights', { args: 'target' }),
   family('staffcastfx', 'staffCastFxRegistration'),
   family('pocketwatch_marker', 'pocketWatchMarkerRegistration'),
-  family(
-    'pocketwatch_portal',
-    'pocketWatchPortalRegistration',
-    '{ shard: services.shardLink, spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position) }',
-  ),
+  family('pocketwatch_portal', 'pocketWatchPortalRegistration', '{ shard: services.shardLink }'),
   step('plants', 'registerBulbPlants'),
   step('terrain', 'registerStalagmites'),
   step('terrain', 'registerFossilStalkers'),
@@ -183,7 +179,7 @@ const steps = [
   family(
     'beehive',
     'beehiveRegistration',
-    '{ fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
+    '{ fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
   ),
   step('creatures', 'registerSlurtleholes'),
   family('shadow_forge', 'shadowForgeRegistration'),
@@ -193,7 +189,7 @@ const steps = [
   family(
     'wasphive',
     'wasphiveRegistration',
-    '{ fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
+    '{ fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
   ),
   family('oceanvine_deco', 'oceanVineDecoRegistration'),
   step('buildings', 'registerAtriumFence'),

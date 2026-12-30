@@ -30,6 +30,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { SCULPTURE_KNIGHTBODY_CONFIG } from './generated/sculpture_knightbody.schema';
 export const SCULPTURE_KNIGHTBODY_ID = 'sculpture_knightbody' as const;
@@ -42,11 +43,6 @@ const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
 export interface SculptureWorld {
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
   readonly spawnLoot: LootSpawn;
-  /**
-   * SpawnPrefab for the head piece and the reanimated creature. Neither sculpture_knighthead nor knight / shadow_knight
-   * is registered in the project, so the scene's spawner returns undefined for them.
-   */
-  readonly spawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
   /** TheWorld.Map:IsAboveGroundAtPoint for FindWalkableOffset, at a scene position; without it every candidate passes. */
   readonly isAboveGroundAtPoint?: (point: THREE.Vector3) => boolean;
 }
@@ -189,7 +185,7 @@ const onworkfinished: OnWorkFinishedSignature = inst => {
   const offset = found
     ? new THREE.Vector3(found.offset.x, found.offset.y, found.offset.z)
     : new THREE.Vector3(...CONFIG.pieceSearch.fallbackOffset).multiplyScalar(WORLD_SCALE);
-  inst.world.spawnPrefab?.(CONFIG.piece, offset.add(pos));
+  SpawnPrefab(CONFIG.piece, offset.add(pos));
 };
 
 const onworkload: OnWorkLoadSignature = inst => {
@@ -245,7 +241,7 @@ const Reanimate: ReanimateSignature = (inst, forceshadow) => {
       lootdropper.SpawnLootPrefab(gear);
     }
   }
-  const creature = inst.world.spawnPrefab?.(creaturename, inst.getPosition());
+  const creature = SpawnPrefab(creaturename, inst.getPosition());
   creature?.setRotation(inst.rotation);
 };
 

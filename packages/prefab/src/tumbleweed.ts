@@ -11,6 +11,7 @@ import { DEFAULT_RUN_SPEED, DEFAULT_WALK_SPEED, LocoMotor } from '../../componet
 import type { WorldWind, WorldWindChange } from '../../componets/src/worldwind';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const TUMBLEWEED_ID = 'tumbleweed' as const;
 export const TUMBLEWEED_BREAKFX_ID = 'tumbleweedbreakfx' as const;
@@ -81,8 +82,6 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 }
 
 export interface TumbleweedWorld {
-  /** SpawnPrefab("tumbleweedbreakfx"). */
-  spawnPrefab(prefab: typeof TUMBLEWEED_BREAKFX_ID, position: ReadonlyVector3): unknown;
   /** `TheWorld.components.worldwind`. */
   wind?: WorldWind;
   isOnValidGround(position: ReadonlyVector3): boolean;
@@ -234,7 +233,7 @@ export class TumbleweedInstance extends PrefabInstance {
     }
     const position = this.position.clone();
     this.world.dropLoot(this.loot, position);
-    this.world.spawnPrefab(TUMBLEWEED_BREAKFX_ID, position);
+    SpawnPrefab(TUMBLEWEED_BREAKFX_ID, position);
     this.remove();
     return true;
   }

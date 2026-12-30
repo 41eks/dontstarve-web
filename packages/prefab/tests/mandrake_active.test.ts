@@ -32,6 +32,7 @@ import { WORLD_SCALE } from '../src/tile';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const readSave = async (file: string) =>
   JSON.parse(await readFile(new URL(`../../../public/saves/${file}`, import.meta.url), 'utf8'));
@@ -61,11 +62,11 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
     spawned.push(item);
     return item;
   });
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     mandrakeActivePrefabs({
       getPlayers,
       isWalkable: () => true,
-      spawnPrefab,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

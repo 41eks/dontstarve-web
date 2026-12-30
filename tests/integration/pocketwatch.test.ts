@@ -78,12 +78,9 @@ async function setup() {
   });
   const migratePlayer = vi.fn();
   const shard = { worldid: 'Master', isWorldAvailable: vi.fn(() => true), isWorldFull: () => false, migratePlayer };
-  const spawnPrefab = (name: string, position: { x: number; y: number; z: number }) =>
-    items.prefabs.spawn(name, new THREE.Vector3(position.x, position.y, position.z));
-  items.prefabs.register(pocketWatchPortalPrefabs({ shard, spawnPrefab }));
+  items.prefabs.register(pocketWatchPortalPrefabs({ shard }));
   Object.assign(items.world, { shard });
-  inst.BindWorld({ spawnPrefab: items.world.spawnPrefab, shard });
-  inst.SpawnPrefab = (name, position) => items.prefabs.spawn(name, position);
+  inst.BindWorld({ shard });
   testPlayer({ entity: inst, inventory });
   addComponent(inst, 'talker', Talker);
   inst.OnNewSpawn!(inst);

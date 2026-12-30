@@ -51,7 +51,6 @@ async function setup() {
     prefab.model,
   );
   inst.BindWorld({
-    spawnPrefab: items.world.spawnPrefab,
     spawnItem: state => inventory.entities.create(state),
   });
   testPlayer({ entity: inst, inventory });

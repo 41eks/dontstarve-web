@@ -60,14 +60,9 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       getPlayers,
       isWalkable: () => true,
       spawnLoot,
-      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     }),
   );
-  prefabs.register(
-    herdPrefabs({
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    }),
-  );
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
   registry.registerPrefabs(PREFAB_DEFINITIONS.herds);

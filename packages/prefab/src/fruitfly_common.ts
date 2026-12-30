@@ -33,7 +33,7 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'spawnPrefab'> &
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
@@ -125,12 +125,10 @@ export function common<Inst extends FruitFlyEntity>(
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    spawnPrefab: world.spawnPrefab,
   });
   inst.world = {
     ...CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint }),
     weighted_seed_table,
-    SpawnPrefab: (prefab, { x, y, z }) => world.spawnPrefab?.(prefab, inst.getPosition().clone().set(x, y, z)),
   };
   inst.AddSoundEmitter();
   // Lua 62: each fly sets its size.

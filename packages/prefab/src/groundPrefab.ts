@@ -57,7 +57,7 @@ export interface GroundFx {
  * configured with, the game-time services, and the spawns, fx and habitats its callbacks use.
  */
 export interface ItemPrefabWorld
-  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'> {
+  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'reskinEffects' | 'farming_manager'> {
   /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
   actionMap?: PrefabWorldContext['map'];
   /**

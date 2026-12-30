@@ -25,13 +25,7 @@ type SceneResources = Awaited<ReturnType<typeof startScene>>;
 export function bindPlayerComponents(
   player: PlayerInstance,
   root: WorldContext['scene'],
-  {
-    weather,
-    moon,
-    farming_manager,
-    worldFx,
-    prefabs,
-  }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx' | 'prefabs'>,
+  { weather, moon, farming_manager, worldFx }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
@@ -39,7 +33,6 @@ export function bindPlayerComponents(
     weather,
     moon,
     farming_manager,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     spawnFx(prefab, reader) {
       const { x, z } = reader.getPosition();
       if (isWorldFx(prefab)) {
@@ -80,12 +73,7 @@ interface PlayerInteractionOptions {
 
 export function bindPlayerInteraction(
   { view, playerEntity, locomotor, inventory, isActionInterrupting, turfMap }: PlayerInteractionOptions,
-  {
-    registry,
-    prefabs,
-    farmMap,
-    buildingPlacement,
-  }: Pick<SceneResources, 'registry' | 'prefabs' | 'farmMap' | 'buildingPlacement'>,
+  { prefabs, farmMap, buildingPlacement }: Pick<SceneResources, 'prefabs' | 'farmMap' | 'buildingPlacement'>,
   retain: (dispose: () => void) => void,
 ): void {
   if (!hasPlayerInventory(playerEntity)) {
@@ -174,7 +162,6 @@ export function bindPlayerInteraction(
     ents: prefabs,
     farm: farmMap,
     getCameraHeading: () => view.cameraHeading.value,
-    spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),
   });
   playerEntity.Map = deployMap;
   let deployPlacer: DeployPlacer | undefined;

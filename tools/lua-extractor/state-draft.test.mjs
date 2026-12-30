@@ -267,10 +267,10 @@ end`;
   const file = 'prefabs/frog.lua';
   const text = emitPrefabScaffold(source, file, options);
   // The lengths 1 and 2 have no draft.
-  assert.equal(drafts(text), '// JS draft: inst.worldServices?.spawnPrefab?.(id, inst.getPosition());');
-  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("impact", inst.getPosition\(\)\);/);
-  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\(TODO<string>\(5\), inst.getPosition\(\)\);/);
-  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("impact", TODO<Vector3>\(6\)\);/);
+  assert.equal(drafts(text), '// JS draft: SpawnPrefab(id, inst.getPosition());');
+  assert.match(text, /\nSpawnPrefab\("impact", inst.getPosition\(\)\);/);
+  assert.match(text, /\nSpawnPrefab\(TODO<string>\(5\), inst.getPosition\(\)\);/);
+  assert.match(text, /\nSpawnPrefab\("impact", TODO<Vector3>\(6\)\);/);
 });
 
 test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabName maps to the same method', () => {

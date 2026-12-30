@@ -1,7 +1,7 @@
+import type { MarbleShrubInstance } from './marbleshrub';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ItemEntity } from '@dontstarve-web/inventory';
@@ -10,12 +10,12 @@ import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { configureBurnableItemEntity } from './burnableItems';
 import type { SpawnGroundItem } from './groundPrefab';
-import type { MarbleShrubInstance } from './marbleshrub';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import catalog from './groundItems.json' with { type: 'json' };
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MARBLEBEAN_SAPLING_ID = 'marblebean_sapling' as const;
 const DAY_TIME = 300; // tuning.lua day_time.
@@ -24,8 +24,6 @@ export const MARBLEBEAN_GROW_TIME = { base: 0.75 * DAY_TIME, random: 0.25 * DAY_
 const GROW = 'grow';
 
 export interface MarbleBeanSaplingWorld {
-  /** growtree's SpawnPrefab(inst.growprefab); the shrub's display loads its art. */
-  spawnPrefab(prefab: 'marbleshrub_short', position: THREE.Vector3): MarbleShrubInstance;
   /** digup's marblebean; its display loads the art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -40,8 +38,8 @@ export function configureMarbleBeanEntity(entity: ItemEntity): void {
     entity,
     'deployable',
     Deployable,
-    (point, _deployer, map) => {
-      if (!map.SpawnPrefab(MARBLEBEAN_SAPLING_ID, point)) {
+    point => {
+      if (!SpawnPrefab(MARBLEBEAN_SAPLING_ID, point)) {
         return false;
       }
       PlaySound('dontstarve/wilson/plant_tree', point);
@@ -100,7 +98,7 @@ export class MarbleBeanSaplingInstance extends PrefabInstance {
 
   /** growtree: SpawnPrefab("marbleshrub_short") at the sapling, tree:growfromseed(), then the sapling is removed. */
   private growtree(): void {
-    this.world.spawnPrefab('marbleshrub_short', this.position.clone()).growfromseed();
+    (SpawnPrefab('marbleshrub_short', this.position.clone()) as MarbleShrubInstance).growfromseed();
     this.remove();
   }
 

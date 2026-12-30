@@ -34,6 +34,7 @@ import catalog from './groundItems.json' with { type: 'json' };
 import { animationTiming } from './animationTimings';
 import type { EntityPersistData } from './saveRecord';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MUSHTREE_MOON_ID = 'mushtree_moon' as const;
 export const MUSHTREE_MEDIUM_ID = 'mushtree_medium' as const;
@@ -151,8 +152,6 @@ export interface MushtreeWorld {
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
   sprites?: SpriteResources;
-  /** SpawnPrefab for the burnt fx. */
-  spawnPrefab(prefab: MushtreeBurntFxId, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** mushtree.lua maketree(name, data, state)'s inst; source tasks, components and build declarations survive visual unloading. */
@@ -333,7 +332,7 @@ export class MushtreeInstance extends PrefabInstance {
       this.world.dropLoot([{ itemId: 'charcoal', count: 1 }], position);
     }
     const bloom = this.treestate === 'bloom';
-    this.world.spawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
+    SpawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
     this.remove();
   }
 

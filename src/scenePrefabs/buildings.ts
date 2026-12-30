@@ -61,8 +61,6 @@ export function registerBuildings(
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
       fx: worldFx,
       getShadowContainer: () => getShadowContainer(prefabs),
-      // SpawnPrefab of a world prefab a building makes (researchlab4's rabbit).
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
       spawnGroundItem: groundItems.spawnGroundItem,
       spawnItem: state => {
         const entity = inventory.entities.create(state);
@@ -106,12 +104,10 @@ export function registerArchiveProps(
   target: ScenePrefabTarget,
   { worldFx, groundItems, view }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'view'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, archivePropsRegistration, {
     cameraFacing: view.cameraFacing,
     spawnGroundItem: groundItems.spawnGroundItem,
     fx: worldFx,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
 
@@ -165,10 +161,8 @@ export function registerAtriumGate(
   target: ScenePrefabTarget,
   { pathfinder, groundItems }: ScenePrefabInputs<'pathfinder' | 'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
     pathfinder,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }

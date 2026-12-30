@@ -62,8 +62,6 @@ export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'>
     /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for herdmember's herd. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -280,7 +278,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   playerprox.SetOnPlayerNear(onnear);
 
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.testperiod = GetRandomWithVariance(inst, CONFIG.sleepTestPeriod.base, CONFIG.sleepTestPeriod.variance);

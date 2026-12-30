@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { headingCamera } from '../src/followcamera';
 import { SpriteState, PrefabDisplayGroup, prefabDisplay } from '../../display/src';
 import { PrefabEntityManager, PrefabInstance, prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -246,13 +247,13 @@ it('previews against the camera, swaps banks as it rotates, places on click and 
     turf: landTurf({}),
     ents: prefabs,
     getCameraHeading: () => heading.value,
-    spawnPrefab: (id, point, skin) => registry.SpawnPrefab(id, point, skin),
   });
   const placer = new DeployPlacer(world, map, () => inventory.GetActiveItem(), prefabs);
   const player = deployActor(world, inventory, map);
   vi.spyOn(PointerRaycaster.prototype, 'isOverGround', 'get').mockReturnValue(true);
   vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(new THREE.Vector3(7.2, 0, -4.1));
   const restored = setup();
+  TheSim.BindEnts(prefabs);
   vi.spyOn(PointerRaycaster.prototype, 'pickMouseTarget').mockReturnValue(undefined);
   try {
     expect(inventory.add('fence_item', 1, 'fence_rose_item')).toBe(true);

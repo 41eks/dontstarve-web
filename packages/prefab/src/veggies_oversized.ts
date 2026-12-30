@@ -24,6 +24,7 @@ import {
   MakeMediumBurnable,
   MakeMediumPropagator,
 } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { POTATO_OVERSIZED_CONFIG } from './generated/potato_oversized.schema';
 
@@ -68,10 +69,7 @@ const lootSpawner = (inst: OversizedVeggie): LootSpawn => {
   const spawn = instLootSpawner(inst);
   return (prefab, position, skinId) => {
     if (prefab === LORDFRUITFLY_CONFIG.minionPrefab) {
-      return inst.worldServices?.spawnPrefab?.(
-        prefab,
-        new Vector3().copy(position),
-      ) as unknown as ReturnType<LootSpawn>;
+      return SpawnPrefab(prefab, new Vector3().copy(position)) as unknown as ReturnType<LootSpawn>;
     }
     return Object.hasOwn(GROUND_ITEM_DEFINITIONS, prefab) ? spawn(prefab, position, skinId) : undefined;
   };

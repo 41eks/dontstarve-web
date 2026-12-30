@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../src/SpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
@@ -306,7 +307,6 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
   const map = createDeployMap({
     turf: new TurfMap(240, tiles),
     ents: context.prefabs,
-    spawnPrefab: (prefab, point, skinId) => context.registry.SpawnPrefab(prefab, point, skinId),
   });
   const deployer = { position: new Vector3(54, 0, 6), PushEvent: vi.fn() };
   try {
@@ -335,7 +335,7 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
     expect(deployable.CanDeploy(position, map)).toBe(true);
 
     // A boat already in the water loads the boat art, so the placed boat draws its transitions rather than settling them.
-    expect(context.registry.SpawnPrefab(ID, new Vector3(66, 0, -24))).toBeInstanceOf(BoatInstance);
+    expect(SpawnPrefab(ID, new Vector3(66, 0, -24))).toBeInstanceOf(BoatInstance);
     const [loadedBoat] = context.prefabs.instances(ID);
     await prefabDisplay(loadedBoat!.transform.model)!.artLoaded();
     expect(deployable.Deploy(position, deployer, map)).toBe(true);

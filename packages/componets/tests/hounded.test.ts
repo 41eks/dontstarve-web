@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { Hounded, WORM_SPAWN, type HoundedWorld } from '../src/hounded';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -9,13 +10,13 @@ function setup(options: Partial<HoundedWorld> = {}, ageInDays = 100) {
   const FadeIn = vi.fn();
   const FacePoint = vi.fn();
   const spawnPrefab = vi.fn(() => ({ FacePoint, components: { spawnfader: { FadeIn } } }) as never);
+  mockSpawnPrefab(spawnPrefab);
   const hounded = new Hounded({
     has_ocean: true,
     getSeason: () => 'autumn',
     getPlayers: () => [{ components: { age: { GetAgeInDays: () => ageInDays } } } as never],
     isAboveGroundAtPoint: () => true,
     isPointNearHole: () => false,
-    spawnPrefab,
     ...options,
   });
   return { hounded, spawnPrefab, FadeIn, FacePoint };
@@ -54,8 +55,9 @@ it('summons nothing beside a hole or for a prefab that is not ported', () => {
   const hole = setup({ isPointNearHole: () => true });
   expect(hole.hounded.SummonSpawn(pt)).toBeUndefined();
   expect(hole.spawnPrefab).not.toHaveBeenCalled();
+  const cave = setup({ has_ocean: false });
   const spawnPrefab = vi.fn(() => undefined);
-  const cave = setup({ has_ocean: false, spawnPrefab });
+  mockSpawnPrefab(spawnPrefab);
   cave.hounded.SetSpawnData(WORM_SPAWN);
   expect(cave.hounded.SummonSpawn(pt)).toBeUndefined();
   expect(spawnPrefab).toHaveBeenCalledWith('worm', expect.anything());

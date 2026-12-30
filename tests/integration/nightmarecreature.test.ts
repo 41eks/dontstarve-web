@@ -88,7 +88,6 @@ async function setup() {
   });
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
     isPassableAtPoint,
-    spawnChild: (prefab, point) => prefabs.spawnAs(NightmareCreatureInstance, prefab, point),
     resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   });
   await area.ready;

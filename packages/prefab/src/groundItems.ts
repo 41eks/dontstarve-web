@@ -314,7 +314,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       shard: world.shard,
       physics: world.physics,
       farming_manager: world.farming_manager,
-      spawnPrefab: world.spawnPrefab,
       reskinEffects: world.reskinEffects,
       fx: world.fx,
       fire: world.fire,

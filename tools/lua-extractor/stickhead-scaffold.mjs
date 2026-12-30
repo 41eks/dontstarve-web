@@ -1705,7 +1705,7 @@ export function scaffoldFunctionBody(
       return `${luaComment(source, statement)}\n// Ported: the ${taken.part} takes (Lua ${taken.line}).`;
     }
     if (spawns.placedBy(statement) !== undefined) {
-      return `${luaComment(source, statement)}\n// Ported: the position spawnPrefab takes (Lua ${spawns.placedBy(statement)}).`;
+      return `${luaComment(source, statement)}\n// Ported: the position SpawnPrefab takes (Lua ${spawns.placedBy(statement)}).`;
     }
     if (statement.type === 'IfStatement') {
       const branch = (clause, index) => {
@@ -1890,7 +1890,7 @@ export function scaffoldFunctionBody(
       "// the child's display as packages/prefab/docs/lua-api-map.md says for entity:SetParent.",
     );
   }
-  if (readsGlobalExport) {
+  if (readsGlobalExport || statements.includes('SpawnPrefab(')) {
     globalExportsIn(statements).forEach(([name, path]) => componentTypes.set(name, componentModule(path, file)));
   }
   return {

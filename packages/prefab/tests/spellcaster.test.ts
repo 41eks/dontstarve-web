@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -63,7 +64,7 @@ function fixture(itemId: LightStaffId, remainingUses?: number) {
     isGroundTargetBlocked: () => blocked,
   });
   const spawn = vi.fn(),
-    worldServices = { map, spawnPrefab: spawn };
+    worldServices = { map };
   store.add(itemId, 1, undefined, undefined, remainingUses);
   store.transfer(inventorySlotAddress(0), hand, 1);
   const entity = store.getEntity(hand)!;
@@ -72,12 +73,10 @@ function fixture(itemId: LightStaffId, remainingUses?: number) {
   const castingLight = new CastingLight('staff_castinglight', new SpriteState({ name: '' }));
   vi.spyOn(castingLight, 'remove');
   const casting = vi.fn((_prefab: string, _position: THREE.Vector3) => castingLight);
-  const inst = wilsonPlayer(
-    name => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30,
-    inst => {
-      inst.SpawnPrefab = casting;
-    },
+  mockSpawnPrefab((prefab, position) =>
+    prefab.startsWith('staff_castinglight') ? casting(prefab, position) : spawn(prefab, position),
   );
+  const inst = wilsonPlayer(name => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30);
   const sound = inst.SoundEmitter.PlaySound;
   const graph = inst.sg,
     player = inst.transform.model;

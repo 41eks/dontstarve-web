@@ -6,7 +6,7 @@ import { isInstance, valueCode } from './scaffold-types.mjs';
 import { ownerMember } from './ts-components.mjs';
 import { variableOf } from './lua-bindings.mjs';
 
-/** What `worldServices.spawnPrefab` returns, and so the type of a name or field that holds it. */
+/** What the global `SpawnPrefab` returns, and so the type of a name or field that holds it. */
 export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | undefined', optional: true });
 
 /** A vector expression as code, or undefined if a part of it is not known. */
@@ -378,10 +378,11 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
     }
     return {};
   };
-  /** The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. */
+  /**
+   * The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. An effect of world_fx.ts goes through
+   * the world of an entity, and any other prefab through the global SpawnPrefab.
+   */
   const spawnCall = (prefab, at, world, line, material, scale) => {
-    const own = world ? undefined : ownWorld();
-    const services = world ? `${read(world)}.worldServices?.` : `${own ?? hole(line, 'PrefabWorldContext')}.`;
     const name = bindingOf(prefab);
     const id =
       prefab.type === 'StringLiteral'
@@ -389,6 +390,14 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
         : name?.kind === 'string'
           ? read(name)
           : undefined;
+    if (!isWorldFx(prefab)) {
+      return {
+        code: `SpawnPrefab(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')})`,
+        open: id === undefined || at === undefined,
+      };
+    }
+    const own = world ? undefined : ownWorld();
+    const services = world ? `${read(world)}.worldServices?.` : `${own ?? hole(line, 'PrefabWorldContext')}.`;
     const size = collapseSize(prefab);
     if (size) {
       // structure_collapse_fx.lua: the material the spawner then sets (fx:SetMaterial) picks its sound.
@@ -398,11 +407,10 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
         open: !(world || own) || at === undefined,
       };
     }
-    const spawner = isWorldFx(prefab) ? 'fx?.spawn' : 'spawnPrefab?.';
     // WorldFx.spawn takes the scale the spawner then gives the effect's Transform.
     const scaled = scale ? `, ${scale}` : '';
     return {
-      code: `${services}${spawner}(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')}${scaled})`,
+      code: `${services}fx?.spawn(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')}${scaled})`,
       open: !(world || own) || id === undefined || at === undefined,
     };
   };
@@ -484,7 +492,8 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
       const prefab = spawnedPrefab(move.entity);
       if (prefab) {
         const known = entities().filter(binding => isInstance(binding) && !binding.optional);
-        if (!known.length) {
+        // Three coordinates without an entity to spawn at stay the draft of the chain.
+        if (!known.length && (isWorldFx(prefab) || move.args.length === 3)) {
           return undefined;
         }
         const world = known.find(binding => !binding.unbound);
@@ -512,7 +521,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
     takenBy: statement => materials.get(statement),
     /**
      * `target = SpawnPrefab(id)`: `{ code }` of the value, or `{ statement }` for an effect of world_fx.ts that the Lua
-     * only places. Undefined when no entity in scope leads to the world, or for an effect that the Lua goes on to use.
+     * only places. Undefined for an effect when no entity in scope leads to the world, or when the Lua goes on to use it.
      */
     write(statement, target, value) {
       const prefab = spawnedPrefab(value);
@@ -520,7 +529,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
       const known = [holder, ...entities()].filter(binding => isInstance(binding) && !binding.optional);
       // A prefab's fn gets its world from the port: its own entity has none yet (create-entity.mjs).
       const world = known.find(binding => !binding.unbound);
-      if (!prefab || !known.length) {
+      if (!prefab || (!known.length && isWorldFx(prefab))) {
         return undefined;
       }
       facts ??= functionFacts(fn);

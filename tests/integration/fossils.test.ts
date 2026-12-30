@@ -246,7 +246,6 @@ it('round-trips spawned fossils and repairs the mound using a held fossil stack'
     const map = createDeployMap({
       turf: new TurfMap(1000),
       ents: restored.world.prefabs,
-      spawnPrefab: (id, at) => restored.registry.SpawnPrefab(id, at),
     });
     const doer = { position, PushEvent: vi.fn() };
     expect(restoredHeld?.components.deployable?.Deploy(point, doer, map)).toBe(true);

@@ -44,10 +44,6 @@ export interface EntityRegistration<PrefabId extends string> {
    * Transform:SetPosition at `position`, ConsoleWorldPosition().
    */
   debugSpawn?: (prefabId: PrefabId, position: THREE.Vector3) => unknown;
-  /** SpawnPrefab(id, skin) then Transform:SetPosition for the source prefabs this family owns, synchronously. */
-  spawnPrefab?: Readonly<
-    Record<string, (position: THREE.Vector3, skinId?: string) => THREE.Object3D | PrefabInstance | undefined>
-  >;
   exportRecords: () => readonly EntityRecord[];
   beforePhysics?: (dt: number) => void;
   update?: (dt: number, cameraQuaternion: THREE.Quaternion) => void;
@@ -68,7 +64,6 @@ export class EntityRegistry {
     (record: EntitySaveRecord) => ReturnType<NonNullable<EntityRegistration<string>['restore']>>
   >();
   private readonly creators = new Map<string, (position: THREE.Vector3) => unknown>();
-  private readonly spawners = new Map<string, NonNullable<EntityRegistration<string>['spawnPrefab']>[string]>();
   private readonly registrations: (EntityRegistration<string> & { definition: PrefabDefinition })[] = [];
   private readonly displays = new Set<PrefabDisplay>();
   private readonly lifecycleOrder: ReadonlyMap<PrefabDefinition, number>;
@@ -121,12 +116,6 @@ export class EntityRegistry {
     }
     for (const id of debugIds) {
       this.creators.set(id, position => registration.debugSpawn!(id, position));
-    }
-    for (const [id, spawn] of Object.entries(registration.spawnPrefab ?? {})) {
-      if (this.spawners.has(id)) {
-        throw new Error('Duplicate entity registration');
-      }
-      this.spawners.set(id, spawn);
     }
     // Prefab IDs have been bound above; lifecycle callbacks no longer accept IDs.
     this.registrations.push({ ...registration, definition, restore: undefined, debugSpawn: undefined });
@@ -182,19 +171,6 @@ export class EntityRegistry {
         throw new Error(`Unbound prefab definition: ${definition.prefabIds.join(', ') || 'transient effects'}`);
       }
     }
-  }
-
-  /** SpawnPrefab for game code: the logical inst exists now and its display loads the art. */
-  SpawnPrefab(prefabId: string, position: THREE.Vector3, skinId?: string): PrefabInstance | undefined {
-    if (this.prefabs?.has(prefabId)) {
-      return this.prefabs.spawn(prefabId, position, undefined, skinId);
-    }
-    const spawn = this.spawners.get(prefabId);
-    if (!spawn) {
-      throw new Error(`No SpawnPrefab registered for ${prefabId}`);
-    }
-    const spawned = spawn(position, skinId);
-    return spawned instanceof PrefabInstance ? spawned : spawned && prefabInstance(spawned);
   }
 
   async spawn(prefabId: string): Promise<boolean> {

@@ -34,6 +34,7 @@ import { WEED_DEFS, type WeedDef } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -51,7 +52,7 @@ export const WEED_FORGETMELOTS_ART = {
 
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
-  extends Pick<FarmWorld, 'map' | 'spawnPrefab'>,
+  extends Pick<FarmWorld, 'map'>,
     Required<Pick<PrefabWorldContext, 'fire' | 'fx' | 'spawnGroundItem' | 'farming_manager'>>,
     Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
 
@@ -189,7 +190,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
   // Lua 68: TheWorld.Map:GetTileAtPoint(x, y, z)
   if (TheWorld.Map.GetTileAtPoint(pos.x, pos.y, pos.z) === WORLD_TILES.FARMING_SOIL) {
     // Lua 69-71
-    const soil = inst.weedWorld.spawnPrefab('farm_soil', pos);
+    const soil = SpawnPrefab('farm_soil', pos)!;
     soil.PushEvent('breaksoil');
   }
   // Lua 74-76
@@ -505,7 +506,7 @@ const OnTrySpread: Lua.OnTrySpread = inst => {
   // Lua 324
   if (spawn !== undefined) {
     // Lua 325-327
-    const new_weed = inst.weedWorld.spawnPrefab(inst.prefab, spawn);
+    const new_weed = SpawnPrefab(inst.prefab, spawn)!;
     new_weed.PushEvent('on_planted', { in_soil, doer: inst });
     // Lua 329
     min_delay_mult = 2;

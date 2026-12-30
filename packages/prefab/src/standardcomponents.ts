@@ -48,6 +48,7 @@ import {
 } from '../../componets/src/lunarhailbuildup';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -123,7 +124,7 @@ function DoChangePrefab(
   if (!nofx) {
     inst.worldServices?.fx?.spawn('small_puff', position);
   }
-  const _new = inst.worldServices?.spawnPrefab?.(
+  const _new = SpawnPrefab(
     typeof newprefab === 'string' ? newprefab : newprefab[Math.floor(Math.random() * newprefab.length)],
     position,
   );

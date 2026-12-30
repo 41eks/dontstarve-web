@@ -25,7 +25,6 @@ export async function checkArchiveStatueInstancing() {
     archivePropsPrefabs({
       spawnGroundItem: () => undefined,
       fx: { collapse: () => {} },
-      spawnPrefab: (id, position) => manager.spawn(id, position),
     }),
   );
   const tick = () => new Promise(resolve => setTimeout(resolve, 0));

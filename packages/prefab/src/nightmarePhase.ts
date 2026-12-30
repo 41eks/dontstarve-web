@@ -13,6 +13,7 @@ import type { ChildSpawner, ChildSpawnerChild } from '../../componets/src/childs
 import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * inst:WatchWorldState("nightmarephase", fn) for an appearance nothing saves: fn runs when the phase changes while the
@@ -114,8 +115,6 @@ export function returnNightmares(inst: SpawnsNightmares): void {
 
 /** The world a nightmarelight or a fissure releases its children into. */
 export interface NightmareChildWorld<Child> {
-  /** SpawnPrefab(childname) at a point; undefined for a prefab the world does not have. */
-  readonly spawnChild?: (prefab: string, position: Vector3) => Child | undefined;
   /** The ground FindWalkableOffset tests. */
   readonly isPassableAtPoint?: (position: Vector3) => boolean;
   /** The saved entity a childrenoutside id names, if it is a child the spawner can own. */
@@ -128,12 +127,9 @@ export interface NightmareChildWorld<Child> {
  */
 export function spawnNightmareChild<Child>(
   inst: PrefabInstance,
-  { spawnChild, isPassableAtPoint }: NightmareChildWorld<Child>,
+  { isPassableAtPoint }: NightmareChildWorld<Child>,
   prefab: string,
 ): Child | undefined {
-  if (!spawnChild) {
-    return undefined;
-  }
   const pos = inst.getPosition();
   const at = (offset: { x: number; z: number }) => pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
   // FindWalkableOffset(Vector3(x, 0, z), math.random() * TWOPI, 0.5 + inst:GetPhysicsRadius(0), 8, false, true, NoHoles).
@@ -143,5 +139,5 @@ export function spawnNightmareChild<Child>(
     8,
     offset => isPassableAtPoint?.(at(offset)) ?? true,
   );
-  return found ? spawnChild(prefab, at(found.offset)) : undefined;
+  return found ? (SpawnPrefab(prefab, at(found.offset)) as Child | undefined) : undefined;
 }

@@ -14,6 +14,7 @@ import { PrefabInstance, type EntityEventListener } from './prefabInstance';
 import { GetShardId } from './shard';
 import { MakeHauntableLaunch } from './standardcomponents';
 import type { RecallMarkerInstance } from './pocketwatch_marker';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const POCKETWATCH_IDS = [
   'pocketwatch_heal',
@@ -184,10 +185,9 @@ function recallmarker_create(inst: PocketWatchInstance): void {
       // Lua 120
       if (position !== undefined) {
         // Lua 121-122
-        const marker = inst.worldServices?.spawnPrefab?.(
-          'pocketwatch_recall_marker',
-          new Vector3(position.x, position.y, position.z),
-        ) as RecallMarkerInstance | undefined;
+        const marker = SpawnPrefab('pocketwatch_recall_marker', new Vector3(position.x, position.y, position.z)) as
+          | RecallMarkerInstance
+          | undefined;
         if (marker === undefined) {
           return;
         }

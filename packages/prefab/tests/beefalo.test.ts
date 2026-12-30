@@ -86,7 +86,6 @@ function beefaloWorld({
     isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(

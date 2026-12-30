@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from './mockSpawnPrefab';
 import { createEquipmentExistenceState } from '../../packages/signals/src';
 import {
   PlayerController,
@@ -23,10 +24,11 @@ const live = new Set<{ dispose(): void }>();
 export function placingPlayer(
   world: WorldContext,
   placement: PlayerPlacement,
-  spawn: NonNullable<BuilderWorld['placement']>['SpawnPrefab'],
+  spawn: Parameters<typeof mockSpawnPrefab>[0],
   inventory?: InventoryStore,
   canBuildAtPoint: NonNullable<BuilderWorld['placement']>['CanDeployRecipeAtPoint'] = () => true,
 ) {
+  mockSpawnPrefab(spawn);
   const items = inventory ?? createInventoryStore();
   const animation = bufferingStategraph(),
     walk = testLocomotor(world.player),
@@ -35,7 +37,6 @@ export function placingPlayer(
     placement: {
       recipe: id => ({ productId: id, buffered: true }),
       CanDeployRecipeAtPoint: canBuildAtPoint,
-      SpawnPrefab: spawn,
     },
   });
   const controller = new PlayerController(

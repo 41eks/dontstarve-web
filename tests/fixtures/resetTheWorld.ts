@@ -1,4 +1,4 @@
-import { beforeEach } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import { TILE_SIZE } from '../../packages/animation/src/units';
 import { bindWorldContent } from '../../packages/signals/src';
 import { createTestWorldSources } from './worldSources';
@@ -33,6 +33,9 @@ const LAND = {
 // So is TheSim: each test starts without entities, until it builds a PrefabEntityManager.
 const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefined };
 beforeEach(() => {
+  if (vi.isMockFunction(TheSim.SpawnPrefab)) {
+    vi.mocked(TheSim.SpawnPrefab).mockRestore();
+  }
   TheSim.BindEnts(NO_ENTS);
   TheWorld.Reset();
   bindWorldContent(createTestWorldSources());

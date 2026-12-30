@@ -1,3 +1,4 @@
+import type { WaveShoreInstance } from '../../prefab/src/wave_shore';
 import { TILE_SIZE, dstUnitsToWorld } from '../../animation/src/units';
 import { DEGREES } from '../../behaviours/src/simutil';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -5,9 +6,8 @@ import { IsSurroundedByWater } from '../../prefab/src/deployMap';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { WORLD_TILES, isLandTile, type TurfMap } from '../../prefab/src/turfMap';
 import { LuaMath } from '../../prefab/src/util';
-import type { WaveShimmerId } from '../../prefab/src/wave_shimmer';
-import type { WaveShoreInstance } from '../../prefab/src/wave_shore';
 import { Vector3 } from 'three';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** TheWorld.Map as the waves read it. */
 export type WaveMap = Pick<TurfMap, 'GetTileAtPoint' | 'GetTileCoordsAtPoint' | 'GetTile' | 'IsOceanTileAtPoint'>;
@@ -22,9 +22,6 @@ export interface WaveWorld {
     /** FollowCamera:GetDistance(), in DST units. */
     GetDistance(): number;
   };
-  /** SpawnPrefab and Transform:SetPosition. One whose tile sleeps is removed by its OnEntitySleep before this returns. */
-  SpawnPrefab(prefab: WaveShimmerId, position: ReadonlyVector3): PrefabInstance;
-  SpawnPrefab(prefab: 'wave_shore', position: ReadonlyVector3): WaveShoreInstance;
 }
 
 type TrySpawn = (self: WaveManager, map: WaveMap, x: number, y: number, z: number) => void;
@@ -130,7 +127,7 @@ export function GetWaveBearing(map: WaveMap, ex: number, _ey: number, ez: number
 }
 
 /** Lua 78-90 */
-function TrySpawnWavesOrShore(self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
+function TrySpawnWavesOrShore(_self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
   const bearing = GetWaveBearing(map, x, y, z);
   if (bearing === false) {
     return;
@@ -138,10 +135,10 @@ function TrySpawnWavesOrShore(self: WaveManager, map: WaveMap, x: number, y: num
 
   if (bearing === true) {
     // Lua 83
-    self.world.SpawnPrefab('wave_shimmer', new Vector3(x, y, z));
+    SpawnPrefab('wave_shimmer', new Vector3(x, y, z));
   } else {
     // Lua 85-86
-    const wave = self.world.SpawnPrefab('wave_shore', new Vector3(x, y, z));
+    const wave = SpawnPrefab('wave_shore', new Vector3(x, y, z)) as WaveShoreInstance;
     // The engine sleeps a new entity after this returns; here one in a sleeping tile is already gone.
     if (!wave.isValid()) {
       return;
@@ -153,16 +150,16 @@ function TrySpawnWavesOrShore(self: WaveManager, map: WaveMap, x: number, y: num
 }
 
 /** Lua 92-97 */
-function TrySpawnWaveShimmerMedium(self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
+function TrySpawnWaveShimmerMedium(_self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
   if (IsSurroundedByWater(map, x, z, 4)) {
-    self.world.SpawnPrefab('wave_shimmer_med', new Vector3(x, y, z));
+    SpawnPrefab('wave_shimmer_med', new Vector3(x, y, z));
   }
 }
 
 /** Lua 99-104 */
-function TrySpawnWaveShimmerDeep(self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
+function TrySpawnWaveShimmerDeep(_self: WaveManager, map: WaveMap, x: number, y: number, z: number): void {
   if (IsSurroundedByWater(map, x, z, 5)) {
-    self.world.SpawnPrefab('wave_shimmer_deep', new Vector3(x, y, z));
+    SpawnPrefab('wave_shimmer_deep', new Vector3(x, y, z));
   }
 }
 

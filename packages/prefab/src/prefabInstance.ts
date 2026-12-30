@@ -2156,6 +2156,9 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
   private readonly byEntityId = new Map<string, Instance>();
   private readonly byPrefab = new Map<string, Set<Instance>>();
   private disposed = false;
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
   private readonly displays: PrefabDisplayGroup;
   private readonly tickingarea?: TileStateQuery;
   private readonly physicsWorld?: CANNON.World;

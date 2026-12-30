@@ -24,6 +24,7 @@ import { PlaySound } from './sound';
 import { MOONROCKSEED_ID } from './moonrockseed';
 import { ROCK1_CONFIG as CONFIG } from './generated/rock1.schema';
 import { ROCK_PETRIFIED_TREE_CONFIG as PETRIFIED } from './generated/rock_petrified_tree.schema';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_PREFABS = [
   'rock1',
@@ -132,8 +133,6 @@ export function rockArchives(prefab: RockPrefabId) {
 export interface RockWorld {
   /** lootdropper:SpawnLootPrefab when the rock is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
-  /** SpawnPrefab for the shell's moonrock seed and the petrified trees' collapse FX. */
-  spawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
 }
 
 export type RockShellWorld = RockWorld;
@@ -211,14 +210,12 @@ function OnWork(inst: RockInstance, _worker: unknown, workleft: number): void {
 
 /** rocks.lua rock_moon_shell: the shell outlives its work to break open around a celestial orb. */
 export class RockMoonShellInstance extends RockInstance {
-  private readonly world: RockShellWorld;
   /** DoTaskInTime(2, ErodeAway), once the shell breaks. */
   readonly erode: ErodeAway;
 
   constructor(world: RockShellWorld) {
     const { anim, tag } = ROCKS.rock_moon_shell;
     super('rock_moon_shell', world, anim, tag);
-    this.world = world;
     this.components.lootdropper.SetChanceLootTable('rock_moon_shell');
     this.doNotRemoveOnWorkDone = true;
     this.erode = new ErodeAway(
@@ -231,7 +228,7 @@ export class RockMoonShellInstance extends RockInstance {
   }
 
   spawnSeed(): void {
-    this.world.spawnPrefab?.(MOONROCKSEED_ID, this.position.clone());
+    SpawnPrefab(MOONROCKSEED_ID, this.position.clone());
   }
 }
 

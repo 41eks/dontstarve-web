@@ -90,7 +90,6 @@ async function setup() {
       fx: { spawn: () => {}, shatter: () => {}, collapse: () => {} } as never,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
-      spawnPrefab: (prefab, at) => world.prefabs.spawn(prefab, at),
     }),
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);

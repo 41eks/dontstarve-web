@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -66,7 +67,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
       getPlayers: () => players,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
-      spawnHornAttack: at => prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, at),
       riftspawner: { IsShadowPortalActive: () => rift.open },
       fx: fx as never,
       ...services,
@@ -423,19 +423,19 @@ async function replay({ scenario, replay: recorded }: Recording) {
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
   const context: Context = await setup({
     isPassableAtPoint: () => !ocean,
-    spawnHornAttack(point) {
-      const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
-      const { SetUp } = horn;
-      horn.SetUp = (inst, owner, target, other) => {
-        const [x, , z] = local(target.getPosition());
-        const [x1, , z1] = placed!.args as Triple;
-        const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
-        vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
-        SetUp(inst, owner, target, other);
-        vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
-      };
-      return horn;
-    },
+  });
+  mockSpawnPrefab((_prefab, point) => {
+    const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
+    const { SetUp } = horn;
+    horn.SetUp = (inst, owner, target, other) => {
+      const [x, , z] = local(target.getPosition());
+      const [x1, , z1] = placed!.args as Triple;
+      const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
+      vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
+      SetUp(inst, owner, target, other);
+      vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
+    };
+    return horn;
   });
   context.rift.open = scenario.worldReturns?.IsShadowPortalActive ?? false;
   scheduler.advance(input.startTick * dt);

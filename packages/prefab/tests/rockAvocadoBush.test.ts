@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -159,6 +160,8 @@ it('digs three separate fruits and a root, transplants, fertilizes and stops aft
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  // The world whose entities the test plays; `restored` only loads its save.
+  TheSim.BindEnts(s.bushes);
   try {
     const position = new THREE.Vector3(24, 0, 36);
     await drawn(s.bushes.spawn('rock_avocado_bush', position).transform.model);
@@ -190,7 +193,6 @@ it('digs three separate fruits and a root, transplants, fertilizes and stops aft
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: (_prefab: string, point: THREE.Vector3) => s.bushes.spawn('rock_avocado_bush', point),
         },
       ),
     ).toBe(true);

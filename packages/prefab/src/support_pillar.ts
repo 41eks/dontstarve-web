@@ -33,6 +33,7 @@ import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SUPPORT_PILLAR_ID = CONFIG.prefab;
 /** OnDebrisFXDirty's CreateEntity has no prefab name; the manager that draws it needs one. */
@@ -63,10 +64,6 @@ export interface SupportPillarWorld {
   fx: Pick<WorldFx, 'collapse'>;
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   spawnGroundItem: SpawnGroundItem;
-  spawnPrefab(
-    prefab: typeof SUPPORT_PILLAR_DEBRIS_ID | typeof SUPPORT_PILLAR_HELPER_ID,
-    position: Vector3,
-  ): PrefabInstance;
 }
 
 /** support_pillar.lua MakePillar's fn: the fields it sets on inst. */
@@ -113,7 +110,7 @@ const RegisterPathFinding: RegisterPathFindingFn = inst => {
 
 /** PushDebrisFX and OnDebrisFXDirty: a debris entity at the pillar. The quake's debris comes with the unported quakes. */
 function PushDebrisFX(inst: SupportPillarInstance, clip: DebrisClip): void {
-  const fx = inst.world.spawnPrefab(SUPPORT_PILLAR_DEBRIS_ID, inst.position.clone());
+  const fx = SpawnPrefab(SUPPORT_PILLAR_DEBRIS_ID, inst.position.clone())!;
   if (clip === CONFIG.debris.collapseClip) {
     fx.SetEightFaced();
     fx.AnimState.PlayAnimation(clip);
@@ -340,7 +337,7 @@ function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
       inst.helper === undefined
     ) {
       // Lua 64: inst.helper = CreateHelperRadiusCircle()
-      inst.helper = inst.world.spawnPrefab(SUPPORT_PILLAR_HELPER_ID, inst.getPosition());
+      inst.helper = SpawnPrefab(SUPPORT_PILLAR_HELPER_ID, inst.getPosition())!;
       // Lua 66: inst.helper.entity:SetParent(inst.entity)
       inst.helper.entityParent = inst;
     }

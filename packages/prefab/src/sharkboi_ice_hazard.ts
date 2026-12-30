@@ -49,7 +49,7 @@ import { TheWorld } from './TheWorld';
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab' | 'fx'> &
+export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'fx'> &
   Required<Pick<PrefabWorldContext, 'isOcean'>>;
 
 declare module './worldContext' {

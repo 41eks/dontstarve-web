@@ -83,12 +83,10 @@ async function setup() {
   };
   registerPrefabFamily({ prefabs, registry }, plantNormalRegistration, {
     fire,
-    spawnPrefab: (id, point) => prefabs.spawn(id, point),
     ...items,
   });
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
     fire,
-    spawnPrefab: (id, point) => prefabs.spawn(id, point),
     restorePrefab: (id, record) => prefabs.restore(id, record),
     ...items,
   });

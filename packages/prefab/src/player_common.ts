@@ -545,8 +545,6 @@ export class PlayerInstance extends PrefabInstance {
   remoterezsource = false;
   /** OnGotNewAttunement / OnAttunementLost: attuned to a resurrector, as the last attunement fx showed. */
   _isrezattuned = false;
-  /** SpawnPrefab: the scene's registry, for what the player's states and death spawn. */
-  SpawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
   /** The scene takes the display of an FX entity that left the player, such as book_fx after its SetParent(nil). */
   mountFx?: (display: PrefabDisplay) => void;
   /** inst.HUD, set by the front end while the player has one. */

@@ -7,6 +7,7 @@ import { addComponent } from '../components';
 import type { EntityTask, NewEnts, PrefabInstance } from '../prefabInstance';
 import { TheSim } from '../TheSim';
 import { TheWorld } from '../TheWorld';
+import { SpawnPrefab } from '../SpawnPrefab';
 
 const TRAP_NO_TAGS = ['INLIMBO', 'untrappable'];
 const INLIMBO_TAGS = ['INLIMBO'];
@@ -413,7 +414,7 @@ export class Trap {
   }
 
   private SpawnLoot(prefab: string, position: Vector3): Loot | undefined {
-    return this.inst.worldServices?.spawnPrefab?.(prefab, position);
+    return SpawnPrefab(prefab, position);
   }
 
   /** Lua 400–425. Bait is a separate world entity with its own save reference. */

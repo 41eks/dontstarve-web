@@ -185,7 +185,7 @@ export function registerScenePrefabs(
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);
-  const bernieWorld = createBernieWorld(target, services);
+  const bernieWorld = createBernieWorld(services);
   const farmMap = prepareFarmMap(target, services, retain);
   registerItems(
     target,
@@ -199,10 +199,7 @@ export function registerScenePrefabs(
   registerStaffCastingLights(target);
   registerPrefabFamily(target, staffCastFxRegistration);
   registerPrefabFamily(target, pocketWatchMarkerRegistration);
-  registerPrefabFamily(target, pocketWatchPortalRegistration, {
-    shard: services.shardLink,
-    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
-  });
+  registerPrefabFamily(target, pocketWatchPortalRegistration, { shard: services.shardLink });
   registerBulbPlants(target, services);
   registerStalagmites(target, services);
   registerFossilStalkers(target, services);
@@ -343,7 +340,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position),
     isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerSlurtleholes(target, services);
@@ -355,7 +351,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position),
     isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerPrefabFamily(target, oceanVineDecoRegistration);

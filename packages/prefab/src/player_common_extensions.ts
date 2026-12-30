@@ -15,6 +15,7 @@ import { isGhostValidAction } from '../../stategraphs/src/actions';
 import { AddSlipperyFeet, cancelEmote, type PlayerInstance, type PlayerWithInventory } from './player_common';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { GetShardId } from './shard';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** Lua 22-38: `local function ConfigurePlayerLocomotor`. */
 export function ConfigurePlayerLocomotor(inst: PlayerInstance): void {
@@ -204,7 +205,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
   if (inst.skeleton_prefab === undefined) {
     return;
   }
-  const skel = inst.SpawnPrefab?.(inst.skeleton_prefab, position);
+  const skel = SpawnPrefab(inst.skeleton_prefab, position);
   if (skel instanceof SkeletonInstance) {
     skel.SetSkeletonDescription(inst.prefab, inst.transform.model.name, inst.deathcause);
   }
@@ -227,7 +228,7 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
     SpawnDeathProduct(inst, position);
   }
   if (!loading) {
-    inst.SpawnPrefab?.('die_fx', position);
+    SpawnPrefab('die_fx', position);
   }
 
   makeGhost(inst, loading);
@@ -463,7 +464,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
     revertMove(inst);
     return;
   }
-  inst.SpawnPrefab?.('die_fx', position);
+  SpawnPrefab('die_fx', position);
   setHidden(inst, false);
   Teleport(inst, position);
   SetGhostMode(inst, false);

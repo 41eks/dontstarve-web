@@ -45,9 +45,7 @@ function setup(physics?: CANNON.World, spawnGroundItem?: SpawnGroundItem) {
     tickingarea,
     physics,
   });
-  prefabs.register(
-    caveHolePrefabs({ cameraFacing, spawnGroundItem, spawnPrefab: (id, position) => prefabs.spawn(id, position) }),
-  );
+  prefabs.register(caveHolePrefabs({ cameraFacing, spawnGroundItem }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.caveHoles);

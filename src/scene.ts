@@ -224,8 +224,6 @@ export async function startScene(
       TheWorld.ListenForEvent('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
       worldState.weather.BindWorld({
         PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
-        // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
-        SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
       }),
     );
     const farming = createFarmingManager(target, { turfMap, worldState, player }, initialSave.world.systems);
@@ -306,12 +304,11 @@ export async function startScene(
       TheCamera: followCamera,
       TheFocalPoint,
       shard: shardLink,
-      spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
       spawnItem: state => inventory.entities.create(state),
       // What the player's states and callbacks SpawnPrefab at it or parented to it.
       fx: worldFx,
     });
-    // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
+    // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     const deactivatePlayer = playerInstance.OnPlayerActivated?.(playerInstance);
     if (deactivatePlayer) {
@@ -348,7 +345,6 @@ export async function startScene(
     placement: {
       recipe: id => (isManagedBuildingId(id) ? INVENTORY_RECIPES[id] : undefined),
       CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
-      SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
     entitiesChanged: prefabs.entitiesChanged,
   });

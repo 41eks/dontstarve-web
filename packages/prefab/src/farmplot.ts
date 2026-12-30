@@ -1,7 +1,6 @@
 import { SpriteState, prefabDisplay, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Grower } from '../../componets/src/grower';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -36,6 +35,7 @@ import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FARMPLOT_IDS = ['slow_farmplot', 'fast_farmplot'] as const;
 export type FarmPlotId = (typeof FARMPLOT_IDS)[number];
@@ -57,7 +57,6 @@ export const FARMPLOT_ARCHIVES = [
 /** What a farm plot reaches in its world: SpawnPrefab of its crops and products, and SpawnSaveRecord of its crops. */
 export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
   readonly fire: FireFxHost;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** SpawnSaveRecord of a world entity's record. */
   restorePrefab(prefab: string, record: EntitySaveRecord): PrefabInstance | undefined;
   spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
@@ -250,7 +249,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
 
   const grower = addComponent(inst, 'grower', Grower<FarmPlotInstance, PlantNormalInstance, ItemEntity>, {
     spawnCrop: () => {
-      const crop = world.spawnPrefab(PLANT_NORMAL_ID, inst.position);
+      const crop = SpawnPrefab(PLANT_NORMAL_ID, inst.position);
       if (!(crop instanceof PlantNormalInstance)) {
         throw new Error('SpawnPrefab("plant_normal") made no plant');
       }

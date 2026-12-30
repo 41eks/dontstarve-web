@@ -1,3 +1,5 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import { RUINSNIGHTMARE_HORN_ATTACK_ID } from './ruinsnightmare_horn_attack';
 import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -100,8 +102,6 @@ export interface NightmareCreatureWorld {
   isPassableAtPoint(position: Vector3): boolean;
   /** lootdropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
-  /** SpawnPrefab("ruinsnightmare_horn_attack"); its SetUp then places it. */
-  spawnHornAttack?(position: Vector3): RuinsNightmareHornAttackInstance;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
   /** SpawnPrefab of planarentity.lua's effects. */
@@ -377,8 +377,8 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   locomotor.walkspeed = dstUnitsToWorld(creature.walkspeed);
   inst.sounds = creature.sounds;
 
-  const { spawnHornAttack } = world;
-  inst.SpawnHornAttack = spawnHornAttack && (() => spawnHornAttack(inst.getPosition()));
+  inst.SpawnHornAttack = () =>
+    SpawnPrefab(RUINSNIGHTMARE_HORN_ATTACK_ID, inst.getPosition()) as RuinsNightmareHornAttackInstance;
   if (id === 'ruinsnightmare') {
     inst.SetStateGraph(entity => RuinsNightmareStateGraph(entity));
   } else {

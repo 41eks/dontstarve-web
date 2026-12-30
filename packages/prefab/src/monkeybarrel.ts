@@ -23,6 +23,7 @@ import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MONKEYBARREL_ID = CONFIG.prefab;
 export const MONKEYBARREL_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -33,9 +34,7 @@ SetSharedLootTable(
 );
 
 /** What the scene injects into the barrel beyond the plant services. */
-export interface MonkeyBarrelWorld extends PlantPrefabWorld {
-  spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
-}
+export interface MonkeyBarrelWorld extends PlantPrefabWorld {}
 
 /** A monkey child: the monkey prefab is not ported, so only what the barrel's callbacks use. */
 export interface MonkeyChild extends ChildSpawnerChild<MonkeyBarrelInstance> {
@@ -93,7 +92,7 @@ function onhammered(inst: MonkeyBarrelInstance): void {
   }
   inst.components.lootdropper.DropLoot();
   // SpawnPrefab("collapse_small") and fx:SetMaterial("wood"): the collapse FX is not registered in the project.
-  inst.world.spawnPrefab?.('collapse_small', new Vector3(inst.position.x, 0, inst.position.z));
+  SpawnPrefab('collapse_small', new Vector3(inst.position.x, 0, inst.position.z));
   inst.remove();
 }
 

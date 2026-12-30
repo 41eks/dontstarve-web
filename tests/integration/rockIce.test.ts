@@ -93,7 +93,6 @@ async function setup({ ocean = false } = {}) {
   const temperature = { value: 20 };
   const services = {
     spawnGroundItem: createGroundItems(inventory).spawnGroundItem,
-    spawnPrefab: (prefab: string, at: Vector3) => world.prefabs.spawn(prefab, at),
   };
   world.prefabs.register(rockIceRegistration.create({ ...services, secondsUntilNextDay: now => DAY - (now % DAY) }));
   world.prefabs.register(

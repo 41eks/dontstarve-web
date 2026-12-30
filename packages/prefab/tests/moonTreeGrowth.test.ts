@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import type { Timer } from '../../componets/src/timer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -84,16 +85,12 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     renderer: { domElement: canvas },
   } as unknown as WorldContext;
   const canPlant = vi.fn(() => true);
-  const spawnPrefab = vi.fn((_prefab: string, position: THREE.Vector3) =>
-    s.prefabs.spawn('moonbutterfly_sapling', position),
-  );
   const planting = deployActor(
     world,
     inventory,
     createDeployMap({
       turf: landTurf({ canDeployPlantAtPoint: canPlant }),
       ents: s.prefabs,
-      spawnPrefab,
     }),
   );
   const { graph, locomotor } = planting;
@@ -158,6 +155,7 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     expect(restored.saplings()).toEqual(s.saplings());
     expect(restoredInventory.exportState()).toEqual(inventory.exportState());
     s.bind();
+    TheSim.BindEnts(s.prefabs);
     scheduler.advance(225);
     expect(s.saplings()).toEqual([]);
     const tree = prefabInstance(

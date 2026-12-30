@@ -12,6 +12,7 @@ import {
 } from '../../packages/prefab/src/nightmarerock';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
+import { mockSpawnPrefab } from './mockSpawnPrefab';
 
 /**
  * nightmarerock.lua's sanityrock and insanityrock on one world's PrefabEntityManager, with the fx prefabs their stategraph
@@ -25,8 +26,9 @@ export function nightmareRockWorld(
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', options);
   const spawnPrefab = vi.fn((prefab: string, position: ReadonlyVector3) => prefabs.spawn(prefab, position));
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
-  prefabs.register(nightmareRockPrefabs({ ...world, spawnPrefab }));
+  prefabs.register(nightmareRockPrefabs({ ...world }));
   return {
     prefabs,
     spawnPrefab,

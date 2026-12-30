@@ -19,6 +19,7 @@ import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type BurnSpec, type FireFxHost } from './treeFire';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MOON_TREE_ID = 'moon_tree' as const;
 export const MOONBUTTERFLY_SAPLING_ID = 'moonbutterfly_sapling' as const;
@@ -70,8 +71,6 @@ const UNIT = TILE_SIZE / 4;
 export interface MoonTreeWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** SpawnPrefab for the petals a chop throws off and the tree a sapling grows into. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -332,7 +331,7 @@ function on_chop_tree(inst: MoonTreeInstance): void {
   playSound(inst, 'dontstarve/wilson/use_axe_tree');
   inst.sprite.playOnce(`chop_${size}`, () => inst.sprite.start(`sway1_loop_${size}`));
   const { x, z } = inst.position;
-  const fx = inst.world.spawnPrefab('tree_petal_fx_chop', inst.position);
+  const fx = SpawnPrefab('tree_petal_fx_chop', inst.position)!;
   fx.setPosition(
     x,
     (size === 'short' ? 0.25 : size === 'normal' ? 0.8 + inst.random() * 0.25 : 2 + inst.random() * 0.25) * UNIT,
@@ -463,7 +462,7 @@ function dig_up_sapling(inst: MoonButterflySaplingInstance): void {
 }
 
 function grow_sapling(inst: MoonButterflySaplingInstance): void {
-  const tree = inst.world.spawnPrefab('moon_tree_short', inst.position);
+  const tree = SpawnPrefab('moon_tree_short', inst.position);
   if (!(tree instanceof MoonTreeInstance)) {
     throw new Error('moon_tree_short did not spawn a moon tree');
   }

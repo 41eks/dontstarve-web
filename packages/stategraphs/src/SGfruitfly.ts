@@ -17,6 +17,7 @@ import {
   type DefaultStateGraphSpec,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** stategraphs/SGfruitfly.lua: the lordfruitfly, its fruitflies and the friendlyfruitfly. */
 export type FruitFlyStateName =
@@ -76,7 +77,7 @@ const SpawnFruitFly = luaFunction('SpawnFruitFly', (inst: Inst): void => {
   for (let i = 1; i <= num; i++) {
     const x = pt.x + dstUnitsToWorld(GetRandomWithVariance(0, 10));
     const z = pt.z + dstUnitsToWorld(GetRandomWithVariance(0, 10));
-    const fruitfly = inst.worldServices!.spawnPrefab!(CONFIG.minionPrefab, new Vector3(x, 0, z)) as FruitFlyInstance;
+    const fruitfly = SpawnPrefab(CONFIG.minionPrefab, new Vector3(x, 0, z)) as FruitFlyInstance;
     fruitfly.setPosition(x, dstUnitsToWorld(20), z);
     fruitfly.physics.Teleport();
     fruitfly.sg.goToState('land');

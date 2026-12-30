@@ -65,7 +65,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
       tickingarea,
       sprites: new SpriteResources('/dst/data/anim'),
       dropLoot: items => drops.push(...items),
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),

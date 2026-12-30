@@ -30,6 +30,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -61,7 +62,6 @@ async function setup(deerherding?: DeerHerding) {
     player: playerDisplay.model,
     isWalkable: () => true,
     spawnLoot: spawnLoot as never,
-    spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     deerherding,
   };
   prefabs.register(deerPrefabs(deerWorld));
@@ -220,8 +220,8 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
   }
 });
 
-/** TheWorld for the two herd components, over a context's manager. */
-function herdWorld(prefabs: () => PrefabEntityManager<string, PrefabInstance>, players: PrefabInstance[] = []) {
+/** TheWorld for the two herd components. */
+function herdWorld(players: PrefabInstance[] = []) {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
   const near = (at: Vector3, range: number) => players.filter(p => p.position.distanceTo(at) < range);
   const deerherding = new DeerHerding({
@@ -236,14 +236,13 @@ function herdWorld(prefabs: () => PrefabEntityManager<string, PrefabInstance>, p
       season,
       cycles: () => 5,
       IsAnyPlayerInRange: (at, range) => near(at, range).length > 0,
-      SpawnPrefab: (prefab, at) => prefabs().spawn(prefab, at),
     });
   return { deerherding, season, spawner };
 }
 
 it('keeps a saved herd together, shares its attackers, grazes and roams, and leaves in winter', async () => {
   const context: { current?: Context } = {};
-  const world = herdWorld(() => context.current!.prefabs);
+  const world = herdWorld();
   context.current = await setup(world.deerherding);
   const { prefabs, registry } = context.current;
   const spawner = world.spawner();
@@ -371,7 +370,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
   const fixture = scenario.steps?.find(step => step.fixture)?.fixture;
   const herd = fixture === undefined ? undefined : readHerd(fixture);
   const holder: { context?: Context } = {};
-  const deerherding = herd && herdWorld(() => holder.context!.prefabs).deerherding;
+  const deerherding = herd && herdWorld().deerherding;
   const context = (holder.context = await setup(deerherding));
   let tick = 0;
   const targets = new Map<string, Actor>();
@@ -496,11 +495,10 @@ async function replay({ scenario, replay: recorded }: Recording) {
   const GetVelocity = inst.physics.GetVelocity.bind(inst.physics);
   vi.spyOn(inst.physics, 'GetVelocity').mockImplementation(() => velocity ?? GetVelocity());
   const spawned: Timed<string>[] = [];
-  const spawnPrefab = inst.spawnPrefab;
-  inst.spawnPrefab = (prefab, where) => {
+  mockSpawnPrefab((prefab, where) => {
     spawned.push([prefab, tick]);
-    return spawnPrefab(prefab, where);
-  };
+    return context.prefabs.spawn(prefab, where);
+  });
   animations.length = 0;
   sounds.length = 0;
   calls.length = 0;

@@ -201,7 +201,7 @@ return Prefab("zzhut", fn)`,
   // fx.lua defines spawn_fx_medium, which world_fx.ts has yet to port: the port adds it to FX_PREFABS.
   assert.match(text, /inst\.worldServices\?\.fx\?\.spawn\("spawn_fx_medium", inst\.getPosition\(\)\);/);
   // impact.lua is a prefab of its own.
-  assert.match(text, /inst\.worldServices\?\.spawnPrefab\?\.\("impact", inst\.getPosition\(\)\)/);
+  assert.match(text, /SpawnPrefab\("impact", inst\.getPosition\(\)\)/);
 });
 
 test('an effect spawned and scaled spawns through fx.spawn with that scale', () => {

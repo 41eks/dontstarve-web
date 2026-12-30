@@ -1,4 +1,5 @@
 import type { PrefabInstance } from './prefabInstance';
+import type { ReadonlyVector3 } from './transform';
 
 /** The queries of TheSim over the world's Ents, answered by its PrefabEntityManager. Coordinates and radius are world units. */
 export interface EntityQuery {
@@ -12,6 +13,11 @@ export interface EntityQuery {
     mustoneoftags?: readonly string[],
   ): PrefabInstance[];
   FindFirstEntityWithTag(tag: string): PrefabInstance | undefined;
+  /** Whether Prefabs has the name, and SpawnPrefab of one that does, at its position. */
+  has?(prefab: string): boolean;
+  /** Its world is going: its entities are being removed, and none is spawned. */
+  readonly isDisposed?: boolean;
+  spawn?(prefab: string, position: ReadonlyVector3, saved?: undefined, skinId?: string): PrefabInstance;
   /** Puts an entity made without SpawnPrefab in the Ents until it is removed. */
   track?(inst: PrefabInstance): void;
   /** The animation archive a registered prefab's definition draws from, which GetVisualHeight reads its frames by. */
@@ -19,7 +25,7 @@ export interface EntityQuery {
 }
 
 /**
- * The Lua's global TheSim, of which only the entity queries are ported here; its clock is GetTick() and GetTickTime()
+ * The Lua's global TheSim, of which only the entity queries and SpawnPrefab are ported here; its clock is GetTick() and GetTickTime()
  * of gameTimeScheduler.ts. There is one, as there is one `TheWorld`: the PrefabEntityManager that is built last holds
  * the world's Ents.
  */
@@ -58,6 +64,21 @@ class Sim {
   /** TheSim:FindFirstEntityWithTag: an entity anywhere in the world, awake or asleep. */
   FindFirstEntityWithTag(tag: string): PrefabInstance | undefined {
     return this.Ents.FindFirstEntityWithTag(tag);
+  }
+
+  /** TheSim:SpawnPrefab with its position, for the global SpawnPrefab: undefined for a prefab that is not registered. */
+  SpawnPrefab(prefab: string, position: ReadonlyVector3, skinId?: string): PrefabInstance | undefined {
+    const { Ents } = this;
+    if (Ents.isDisposed) {
+      // What an entity's removal spawns in its place (a warp marker's) does not outlive the world.
+      return undefined;
+    }
+    if (!Ents.has?.(prefab)) {
+      // SpawnPrefabFromSim prints it and returns nil.
+      console.warn(`Can't find prefab ${prefab}`);
+      return undefined;
+    }
+    return Ents.spawn!(prefab, position, undefined, skinId);
   }
 
   /** CreateEntity: an entity its prefab makes outside the manager's SpawnPrefab enters the Ents too. */

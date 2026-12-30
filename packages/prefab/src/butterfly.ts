@@ -35,6 +35,7 @@ import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BUTTERFLY_ID = 'butterfly';
 export const MOONBUTTERFLY_ID = 'moonbutterfly';
@@ -55,9 +56,9 @@ export function configureButterflyEntity(entity: ItemEntity): void {
         entity,
         'deployable',
         Deployable,
-        (point, _deployer, map) => {
+        point => {
           // moonbutterfly.lua OnDeploy.
-          if (!map.SpawnPrefab('moonbutterfly_sapling', point)) {
+          if (!SpawnPrefab('moonbutterfly_sapling', point)) {
             return false;
           }
           PlaySound('dontstarve/wilson/plant_tree', point);
@@ -75,9 +76,9 @@ export function configureButterflyEntity(entity: ItemEntity): void {
         entity,
         'deployable',
         Deployable,
-        (point, deployer, map) => {
+        (point, deployer) => {
           // butterfly.lua OnDeploy.
-          const flower = map.SpawnPrefab('planted_flower', point);
+          const flower = SpawnPrefab('planted_flower', point);
           if (!flower) {
             return false;
           }

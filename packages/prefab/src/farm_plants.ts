@@ -58,6 +58,7 @@ import type { WeedPlantInstance } from './weed_plants';
 import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning } = CONFIG;
 
@@ -122,7 +123,6 @@ export interface FarmPlantWorld {
   spawnGroundItem?: SpawnGroundItem;
   /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
   spawnLoot: LootSpawn;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -358,7 +358,7 @@ const pickfarmplant = (inst: FarmPlantInstance): ReturnType<Lua.pickfarmplant> =
 const ReplaceWithPlant: Lua.ReplaceWithPlant = inst => {
   // Lua 152-154
   const plant_prefab = inst._identified_plant_type ?? pickfarmplant(inst);
-  const plant = inst.world.spawnPrefab(plant_prefab, inst.getPosition());
+  const plant = SpawnPrefab(plant_prefab, inst.getPosition());
   // Lua 156-163: only this file's plants have a plant_def.
   if (plant instanceof FarmPlantInstance) {
     plant.no_oversized = true;
@@ -515,7 +515,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
   // Lua 288-293
   const position = inst.getPosition();
   if (TheWorld.Map.GetTileAtPoint(position.x, position.y, position.z) === WORLD_TILES.FARMING_SOIL) {
-    const soil = inst.world.spawnPrefab('farm_soil', position);
+    const soil = SpawnPrefab('farm_soil', position);
     soil?.PushEvent('breaksoil');
   }
   // Lua 295-298: TryLuckRoll is the plain chance, as there is no luck stat.
@@ -524,7 +524,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
     inst.hasTag('farm_plant_killjoy') &&
     Math.random() < FARMPLANT_SPAWN_FRUITFLY_ON_WEED_CHANCE
   ) {
-    inst.world.spawnPrefab('fruitfly', position);
+    SpawnPrefab('fruitfly', position);
   }
   // Lua 300
   call_for_reinforcements(inst, doer);
@@ -1106,7 +1106,7 @@ const MakePlant =
 
     // Lua 892-894
     addComponent(inst, 'knownlocations', KnownLocations);
-    addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
+    addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
     // Lua 896-902
     if (!plant_def.fireproof) {

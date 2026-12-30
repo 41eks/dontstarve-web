@@ -24,6 +24,7 @@ import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const NIGHTMAREGROWTH_ID = CONFIG.prefab;
 export const NIGHTMAREGROWTH_CRACK_ID = CONFIG.crack.prefab;
@@ -45,8 +46,6 @@ export interface NightmareGrowthViewer {
 }
 
 export interface NightmareGrowthWorld {
-  /** SpawnPrefab("nightmaregrowth_crack"). */
-  spawnPrefab(prefab: typeof NIGHTMAREGROWTH_CRACK_ID, position: Vector3): NightmareGrowthCrackInstance;
   /** SpawnPrefab("collapse_small") where SpawnCrack destroys something. */
   fx: Pick<WorldFx, 'collapse'>;
   random?: () => number;
@@ -120,10 +119,10 @@ const SpawnCrack: SpawnCrackFn = inst => {
   }
   if (!inst._crack?.isValid()) {
     // Not parented: the crack is its own unsaved entity, which OnRemove removes.
-    const crack = (inst._crack = world.spawnPrefab(
+    const crack = (inst._crack = SpawnPrefab(
       NIGHTMAREGROWTH_CRACK_ID,
       new Vector3(inst.position.x, 0, inst.position.z),
-    ));
+    ) as NightmareGrowthCrackInstance);
     if (inst._crack_rotation !== undefined) {
       crack.SetRotation(inst._crack_rotation);
       inst._crack_rotation = undefined;

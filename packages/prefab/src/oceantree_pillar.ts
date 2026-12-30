@@ -19,12 +19,12 @@ import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeWaterObstaclePhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const OCEANTREE_PILLAR_ID = 'oceantree_pillar' as const;
 export const OCEANTREE_PILLAR_RIPPLES_ID = 'oceantree_pillar_ripples' as const;
 export const OCEANTREE_PILLAR_ROOTS_ID = 'oceantree_pillar_roots' as const;
 export const OCEANTREE_PILLAR_LEAVES_ID = 'oceantree_pillar_leaves' as const;
-type OceanTreePillarChildId = typeof OCEANTREE_PILLAR_RIPPLES_ID | typeof OCEANTREE_PILLAR_ROOTS_ID;
 /** Asset("ANIM", ...): the bank's archive, SetBuild's and AddOverrideBuild's. */
 export const OCEANTREE_PILLAR_ARCHIVES = [
   'oceantree_pillar_small.zip',
@@ -55,8 +55,6 @@ export interface OceanTreePillarSaveState {
 export interface OceanTreePillarWorld {
   /** LootDropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
-  /** SpawnPrefab for the ripples and roots children. */
-  spawnPrefab(prefab: OceanTreePillarChildId, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** oceantree_pillar.lua fn: the fields it sets on inst. */
@@ -141,9 +139,9 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   addComponent(inst, 'propagator', Propagator, 'medium');
   burnable.SetFXLevel(6);
 
-  inst._ripples = world.spawnPrefab(OCEANTREE_PILLAR_RIPPLES_ID, position);
+  inst._ripples = SpawnPrefab(OCEANTREE_PILLAR_RIPPLES_ID, position)!;
   inst._ripples.entityParent = inst;
-  inst.roots = world.spawnPrefab(OCEANTREE_PILLAR_ROOTS_ID, position);
+  inst.roots = SpawnPrefab(OCEANTREE_PILLAR_ROOTS_ID, position)!;
   inst.roots.entityParent = inst;
 
   inst.OnSave = OnSave;

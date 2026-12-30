@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, assert, expect, it, vi } from 'vitest';
@@ -39,7 +40,7 @@ function setup() {
     player,
   );
   // Chester is another prefab family; this fixture only exercises the eyebone's failed summon.
-  ground.world.spawnPrefab = () => undefined;
+  mockSpawnPrefab(() => undefined);
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,
@@ -160,10 +161,9 @@ it('held, the bone is where the player is: Chester follows it there and is summo
   player.setPosition(400, 0, -300);
   inventory.bindActor(player);
   const summoned: THREE.Vector3[] = [];
-  ground.world.spawnPrefab = (_prefab, position) => {
-    summoned.push(new THREE.Vector3(position!.x, position!.y, position!.z));
-    return undefined;
-  };
+  mockSpawnPrefab((_prefab, position) => {
+    summoned.push(position.clone());
+  });
   try {
     const inst = spawn();
     // On the ground without a Chester, FixChester only closes the eye.

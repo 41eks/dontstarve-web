@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabDisplay, PrefabDisplayGroup } from '../src';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
@@ -151,6 +152,7 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
   const shrubs = marbleShrubWorld(env.scene, shrubWorld, { physics: env.physics, tickingarea: env.tickingarea });
   const { saplings } = shrubs;
   const restored = marbleShrubWorld(env.scene, shrubWorld, { tickingarea: env.tickingarea });
+  TheSim.BindEnts(shrubs.prefabs);
   try {
     const bean = saplings.spawn(new THREE.Vector3(12, 0, 24));
     await drawn(workTargets('DIG')[0].model);
@@ -233,12 +235,9 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
 it('keeps a sprout completion task alive without visual reload and cancels a second dormant sprout when dug', async () => {
   const env = environment();
   const spawnBush = vi.fn();
-  const bushes = {
-    spawn: (_prefab: string, position: THREE.Vector3) => {
-      spawnBush(position.clone());
-      return new THREE.Group();
-    },
-  };
+  mockSpawnPrefab((_prefab, position) => {
+    spawnBush(position.clone());
+  });
   const displays = new PrefabDisplayGroup(env.scene),
     fire = FireFxHost.create('/dst/data/anim');
   const sprouts = prefabManager(
@@ -247,7 +246,6 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
     {
       tickingarea: env.tickingarea,
       fire,
-      spawnPrefab: (id: string, position: ReadonlyVector3) => bushes.spawn(id, position as THREE.Vector3),
       spawnGroundItem: env.spawnGroundItem,
     },
     rockAvocadoSaplingPrefabs,

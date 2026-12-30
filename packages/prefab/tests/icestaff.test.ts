@@ -59,7 +59,7 @@ function setup() {
   const combat = addComponent(attacker, 'combat', Combat);
   combat.SetRange(2);
   expect(inventory.EquipFromInventory(staff)).toBe(true);
-  staff.BindWorld({ spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position) });
+  staff.BindWorld({});
   const hive = prefabs.spawnAs(BeehiveInstance, BEEHIVE_ID, new THREE.Vector3(12, 0, 0));
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {

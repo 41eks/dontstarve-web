@@ -69,14 +69,12 @@ function setup(initialAwake: boolean) {
       isWalkable: () => true,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at as THREE.Vector3),
       dropItem: vi.fn(),
       spawnItem: vi.fn(),
     }),
   );
   prefabs.register(
     dragonflySpawnerPrefabs({
-      spawnDragonfly: point => prefabs.spawn(DRAGONFLY_ID, point) as DragonflyInstance,
       isPassable: () => true,
     }),
   );

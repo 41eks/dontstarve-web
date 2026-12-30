@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { CombatActor } from '../../componets/src/combat';
@@ -8,6 +7,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeProjectilePhysics, MoveByMotor } from './standardcomponents';
 import type { WorldFx } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SPIDER_WEB_SPIT_ID = 'spider_web_spit' as const;
 export const SPIDER_WEB_SPIT_ACIDINFUSED_ID = 'spider_web_spit_acidinfused' as const;
@@ -120,17 +120,15 @@ export const spiderWebSpitRegistration = {
 
 /**
  * weapon.lua LaunchProjectile (Lua 129-145) for the spitter's weapon: SpawnPrefab(self.projectile) at the attacker,
- * projectile:Throw(weapon, target, attacker), then DelayVisibility(weapon.projectiledelay). `spawn` is the world's
- * SpawnPrefab.
+ * projectile:Throw(weapon, target, attacker), then DelayVisibility(weapon.projectiledelay).
  */
 export function LaunchSpiderWebSpit(
-  spawn: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined,
   prefab: string,
   owner: ProjectileOwner & { readonly projectiledelay?: number },
   target: ProjectileTarget,
   attacker: CombatActor,
 ): SpiderWebSpitInstance {
-  const inst = spawn(prefab, attacker.getPosition().clone());
+  const inst = SpawnPrefab(prefab, attacker.getPosition().clone());
   if (!(inst instanceof SpiderWebSpitInstance)) {
     throw new Error(`Unable to spawn ${prefab}`);
   }

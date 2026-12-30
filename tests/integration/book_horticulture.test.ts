@@ -67,15 +67,13 @@ function world() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, undefined, {
     tickingarea: () => createMemo(() => true),
   });
-  const spawnPrefab = (prefab: string, position: Vector3) => prefabs.spawn(prefab, position);
   prefabs.register(bookHorticultureSpellPrefabs());
-  prefabs.register(herdPrefabs({ spawnPrefab } as never));
+  prefabs.register(herdPrefabs({} as never));
   prefabs.register(
     farmPlantPrefabs({
       // Dry, barren soil.
       farming_manager: new Proxy({}, { get: () => () => false }),
       spawnLoot: () => undefined,
-      spawnPrefab,
       GetEntitiesOnTileAtPoint: () => [],
       weighted_seed_table,
     } as never),
@@ -99,7 +97,7 @@ function world() {
     prefabs,
     registry,
     DoDelta,
-    read: () => new Reader<typeof reader, BookWorld>(reader, { spawnPrefab } as unknown as BookWorld).Read(book),
+    read: () => new Reader<typeof reader, BookWorld>(reader, {} as unknown as BookWorld).Read(book),
     spells: () => [...prefabs.instances(BOOK_HORTICULTURE_SPELL_ID)] as BookHorticultureSpell[],
     dispose() {
       registry.dispose();
