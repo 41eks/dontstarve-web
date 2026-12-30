@@ -1,3 +1,4 @@
+import { SpawnSaveRecord } from './SpawnSaveRecord';
 import { stackRecord } from '@dontstarve-web/inventory';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent } from './components';
@@ -10,7 +11,7 @@ import {
   type ReadonlySignal,
   GetTime,
 } from '@dontstarve-web/signals';
-import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
+import type { EntityPersistData } from './saveRecord';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { Eater } from '../../componets/src/eater';
@@ -48,8 +49,6 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
 export interface MoleWorld {
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
-  /** SpawnSaveRecord of an item a holder saved: a mole or its stolen items, the occupant of a hill. */
-  restoreItem(record: HeldEntityRecord): ItemEntity;
   makeHome(mole: Mole): MolehillInstance;
   registerMole(mole: Mole): () => void;
   spawnMoveFx(position: Vector3): void;
@@ -257,9 +256,9 @@ export function BindMoleWorld(
       return cycle.value === 'day';
     },
   };
-  inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
-  addComponent(inst, 'inventory', Inventory, 3).LoadSnapshot(inst.saved?.items ?? [], state =>
-    services.restoreItem({ prefab: state.itemId, ...stackRecord(state) }),
+  addComponent(inst, 'inventory', Inventory, 3).LoadSnapshot(
+    inst.saved?.items ?? [],
+    state => SpawnSaveRecord({ prefab: state.itemId, ...stackRecord(state) }) as ItemEntity,
   );
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,

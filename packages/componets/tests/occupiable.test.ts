@@ -16,8 +16,7 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import * as THREE from 'three';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
-import { createInventoryStore, testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
-import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
+import { createInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
 
 /** The test's one world session, which every bird perishes in. */
 let perishWorld: ReturnType<typeof createPerishWorld>;
@@ -117,9 +116,7 @@ describe('caged birds', () => {
   });
 
   it('keeps the starved bird meat in its inventory slot, replaces it when it rots and drops it from a failed take', () => {
-    const world = {
-      restoreItem: (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
-    } as unknown as WorldContext;
+    const world = {} as unknown as WorldContext;
     const instance = new BirdcageInstance(world);
     const { components } = instance;
     const bird = createCaughtBird();

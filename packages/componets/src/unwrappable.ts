@@ -1,3 +1,6 @@
+import { SpawnSaveRecord } from '../../prefab/src/SpawnSaveRecord';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
+import { dstUnitsToWorld } from '../../animation/src/units';
 import { Vector3 } from 'three';
 import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
@@ -35,20 +38,6 @@ export interface UnwrappableInst {
 export interface UnwrapDoer {
   getPosition(): UnwrapPoint;
   readonly rotation: number;
-}
-
-/**
- * What Unwrap reaches through TheWorld: SpawnPrefab of a saved record with SetPersistData, and
- * FindWalkableOffset.
- */
-export interface UnwrappableWorld<Item extends UnwrappableItem> {
-  /** SpawnPrefab(v.prefab, v.skinname, v.skin_id, creator) and item:SetPersistData(v.data). */
-  restoreItem(record: HeldEntityRecord): Item | undefined;
-  /**
-   * FindWalkableOffset(pos, angle, radius, attempts, false, true), `radius` in DST units and the offset in scene units;
-   * undefined when none is found.
-   */
-  findWalkableOffset?(position: UnwrapPoint, angle: number, radius: number, attempts: number): UnwrapPoint | undefined;
 }
 
 /** components/unwrappable.lua OnSave: the wrapped items' save records and the session that wrapped them. */
@@ -99,12 +88,10 @@ export class Unwrappable<
   origin?: string;
   peekcontainer?: string;
   private canbeunwrappedValue = true;
-  private readonly world: UnwrappableWorld<Item>;
 
-  constructor(inst: Inst, world: UnwrappableWorld<Item>) {
+  constructor(inst: Inst) {
     // Lua 10: self.inst = inst
     this.inst = inst;
-    this.world = world;
     // Lua 12: self.canbeunwrapped = true
     this.canbeunwrapped = true;
     // Not ported (Lua 15): self.unwrapdelayfn = nil; no ported bundle sets a delay.
@@ -184,8 +171,7 @@ export class Unwrappable<
           // Not ported (Lua 88-96): a pocketdimension_container owner; no pocket-dimension container is ported.
           if (owner === doer) {
             const doerpos = doer.getPosition();
-            // Units: radius 1 is in DST units; findWalkableOffset takes DST units and returns scene units.
-            const offset = this.world.findWalkableOffset?.(doerpos, doer.rotation * DEGREES, 1, 8);
+            const offset = FindWalkableOffset(doerpos, doer.rotation * DEGREES, dstUnitsToWorld(1), 8)?.offset;
             if (offset !== undefined) {
               pos.x = doerpos.x + offset.x;
               pos.z = doerpos.z + offset.z;
@@ -198,7 +184,7 @@ export class Unwrappable<
       }
       // Not ported (Lua 116): the creator session of an item wrapped in another session; sessions are not modelled.
       for (const v of this.itemdata) {
-        const item = this.world.restoreItem(v);
+        const item = SpawnSaveRecord(v) as unknown as Item | undefined;
         if (item !== undefined && item.isValid()) {
           // Lua 116-124
           item.setPosition(pos.x, 0, pos.z);

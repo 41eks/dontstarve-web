@@ -25,7 +25,7 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { prefabInstance } from '../src/prefabInstance';
 import { addComponent } from '../src/components';
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
@@ -171,7 +171,6 @@ function structureFixture(onInteraction?: (change: PlaceableBuildingInteractionC
     dropLoot = vi.fn();
   mockDropLoot(dropLoot);
   const world: WorldContext = {
-    restoreItem: testRestoreItem,
     scene,
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),

@@ -56,11 +56,6 @@ function stationWorld(tags: string[] = [], playerAt = new THREE.Vector3()) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   } as unknown as WorldContext;
   // The buildings' manager holds the Ents, the player among them.
   const buildings = managedBuildings(world);

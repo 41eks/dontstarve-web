@@ -45,7 +45,6 @@ import {
   MakeHauntablePanic,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 
 export const ROCKY_ID = CONFIG.prefab;
@@ -55,10 +54,6 @@ const SHADOW_SIZE = CONFIG.shadow;
 const GROWTH_PERIOD = 60;
 const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
-
-export type RockyWorld = Pick<PrefabWorldContext, 'physics'> & {
-  restoreItem: PrefabWorldContext['restoreItem'];
-};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const FRAME_RATES = new Map(
@@ -510,13 +505,10 @@ function BindDeathFadeAndClock(inst: RockyInstance): void {
 }
 
 // Lua 186-320
-function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResources): RockyInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): RockyInstance {
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new RockyInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
-  inst.BindWorld({
-    restoreItem: world.restoreItem,
-  });
 
   // Lua 189-197. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -672,13 +664,13 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   return inst;
 }
 
-export function rockyPrefabs(world: RockyWorld): Record<typeof ROCKY_ID, PrefabEntityDefinition<RockyInstance>> {
+export function rockyPrefabs(): Record<typeof ROCKY_ID, PrefabEntityDefinition<RockyInstance>> {
   return {
     [ROCKY_ID]: {
       assets: ROCKY_ART,
       // Each rocky draws with its own colour, and spawnfader's opacity.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
         radius: CONFIG.physics.radius,

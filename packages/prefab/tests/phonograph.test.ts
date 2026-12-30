@@ -242,6 +242,7 @@ it('preserves a loaded skinned record across reskin, pickup, inventory transfer,
       restoredManager.dispose();
       restoredInventory.dispose();
     }
+    manager.bind();
     // Cancelling before frame 13 never ejects the old record or stops music; only its 13 frames of playback pass.
     const [before] = manager.exportRecords();
     expect(give(model, plain, true)).toBe(false);

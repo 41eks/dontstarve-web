@@ -50,7 +50,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {};
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 // Lua 17-22
 SetSharedLootTable(SLURTLE_CONFIG.chanceLootTable, [
@@ -275,7 +275,6 @@ function commonfn(
   const inst = new SlurtleInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    restoreItem: world.restoreItem,
     fire: world.fire,
   });
 

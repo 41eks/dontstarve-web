@@ -1,1 +1,1 @@
-export type { SpellCastDoer, SpellCastMap, SpellCasterComponent } from '../../componets/src/spellcaster.ts';
+export type { SpellCastDoer, SpellCasterComponent } from '../../componets/src/spellcaster.ts';

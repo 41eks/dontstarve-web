@@ -197,7 +197,6 @@ export {
   type ButterflyServices,
   BUTTERFLY_ID,
   MOONBUTTERFLY_ID,
-  type ButterflyWorld,
   type ButterflyState,
 } from './butterfly';
 export { listenInventoryEvents, type PrefabInventoryEventMap } from './inventoryEvents';

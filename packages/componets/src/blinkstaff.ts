@@ -1,19 +1,8 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import * as THREE from 'three';
 import type { LuaFn } from './luaFn';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
-
-/** TheWorld.Map as blinkstaff.lua and its componentactions entry read it. */
-export interface BlinkStaffMap {
-  isLandTileAtPoint(position: THREE.Vector3): boolean;
-  isPassableAtPoint(position: THREE.Vector3): boolean;
-  isGroundTargetBlocked(position: THREE.Vector3): boolean;
-}
-
-/** TheWorld as the component reaches it: the map and SpawnPrefab for its fx. */
-export interface BlinkStaffWorld {
-  readonly map?: BlinkStaffMap;
-}
 
 /** The entity that blinks: Transform, Physics, SoundEmitter and its stategraph's statemem callbacks. */
 export interface BlinkCaster {
@@ -60,17 +49,10 @@ export class BlinkStaff<Inst extends BlinkStaffInst = BlinkStaffInst> {
   presound = '';
   postsound = '';
   readonly inst: Inst;
-  private readonly getWorld: LuaFn<[inst: Inst], BlinkStaffWorld | undefined>;
 
-  constructor(inst: Inst, world: LuaFn<[inst: Inst], BlinkStaffWorld | undefined>) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.getWorld = world;
     this.ResetSoundFX();
-  }
-
-  /** TheWorld: its map and SpawnPrefab, once the scene has one. */
-  get world(): BlinkStaffWorld | undefined {
-    return this.getWorld(this.inst);
   }
 
   SetFX(front?: string, back?: string): void {
@@ -97,13 +79,12 @@ export class BlinkStaff<Inst extends BlinkStaffInst = BlinkStaffInst> {
   }
 
   Blink(pt: THREE.Vector3, caster: BlinkCaster): boolean {
-    const map = this.world?.map;
+    const { Map } = TheWorld;
     if (
-      !map ||
       this.inst.isRemoved ||
       (caster.sg !== undefined && caster.sg.stateName !== 'quicktele') ||
-      !map.isPassableAtPoint(pt) ||
-      map.isGroundTargetBlocked(pt)
+      !Map.IsPassableAtPoint(pt.x, pt.y, pt.z) ||
+      Map.IsGroundTargetBlocked(pt)
     ) {
       return false;
     }
@@ -133,8 +114,8 @@ function OnBlinked(caster: BlinkCaster, self: BlinkStaff, pt: THREE.Vector3): vo
   } else {
     caster.sg.statemem.onstopblinking?.();
   }
-  const map = self.world?.map;
-  if (map && map.isPassableAtPoint(pt) && !map.isGroundTargetBlocked(pt)) {
+  const { Map } = TheWorld;
+  if (Map.IsPassableAtPoint(pt.x, pt.y, pt.z) && !Map.IsGroundTargetBlocked(pt)) {
     caster.setPosition(pt.x, pt.y, pt.z);
     caster.physics.Teleport();
   }

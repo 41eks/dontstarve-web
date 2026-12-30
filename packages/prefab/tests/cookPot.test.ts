@@ -15,7 +15,7 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -42,7 +42,6 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: canvas },
-    restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const changed = vi.fn();
   const placement = managedBuildings(world, { onInteraction: changed });

@@ -1,3 +1,5 @@
+import { TheWorld } from '../src/TheWorld';
+import { FarmTiller } from '../../componets/src/farmtiller';
 import { TheSim } from '../src/TheSim';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer } from '../../../tests/fixtures/playerVisual';
@@ -13,7 +15,6 @@ import { PlayerActionPicker } from '../../stategraphs/src/playeractionpicker';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
-import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { actionTool } from '../../../tests/fixtures/actionFixtures';
 import { playerDoer } from '../../../tests/fixtures/playerDoer';
 import { createEquipmentExistenceState } from '../../signals/src';
@@ -56,6 +57,7 @@ function setup(player = new THREE.Group()) {
   const farm = farmFixture(world.scene, turf);
   return { farm, turf, world };
 }
+const canTill = ({ x, y, z }: THREE.Vector3) => TheWorld.Map.CanTillSoilAtPoint(x, y, z);
 function advance(animation: PlayerInstance, frames: number) {
   for (let i = 0; i < frames; i++) {
     advancePlayer(animation, 1 / 30);
@@ -108,16 +110,16 @@ it('retills broken soil at the exact point, preserves blockers and crops, and re
   const { farm, turf, world } = setup();
   const point = new THREE.Vector3(3, 0, 3);
   try {
-    expect(farm.map.canTill(point)).toBe(false);
+    expect(canTill(point)).toBe(false);
     turf.plow(point);
     farm.spawn('farm_soil', point, { farmSoil: { broken: true } }, 'broken');
     farm.spawn('farm_soil', new THREE.Vector3(6, 0, 3), { farmSoil: { broken: false } }, 'neighbour');
     const blocker = placeEntity(farm.prefabs, point);
-    expect(farm.map.canTill(point)).toBe(false);
+    expect(canTill(point)).toBe(false);
     blocker.addTag('FX');
-    expect(farm.map.canTill(point)).toBe(true);
+    expect(canTill(point)).toBe(true);
     expect(farm.decor().map(({ record }) => record.id)).toEqual(['broken', 'neighbour']);
-    expect(farm.map.till(point)).toBe(true);
+    expect(new FarmTiller().Till(point)).toBe(true);
     const records = farm.decor();
     expect(records.some(({ record }) => record.id === 'broken')).toBe(false);
     expect(records.find(({ record }) => record.id === 'neighbour')?.record.components.farmSoil?.broken).toBe(true);
@@ -134,13 +136,14 @@ it('retills broken soil at the exact point, preserves blockers and crops, and re
       restored.farm.dispose();
     }
     TheSim.BindEnts(farm.prefabs);
+    TheWorld.BindMap(turf);
     farm.spawn(FARM_PLANT_RANDOMSEED_ID, point, {}, 'crop');
     const crops = farm.plants();
-    expect(farm.map.canTill(point)).toBe(false);
-    expect(farm.map.till(point)).toBe(false);
+    expect(canTill(point)).toBe(false);
+    expect(new FarmTiller().Till(point)).toBe(false);
     expect(farm.plants()).toEqual(crops);
     farm.spawn('farm_soil_debris', new THREE.Vector3(9, 0, 9), { farmDebris: { animation: 'f1' } });
-    expect(farm.map.canTill(new THREE.Vector3(9, 0, 9))).toBe(false);
+    expect(canTill(new THREE.Vector3(9, 0, 9))).toBe(false);
   } finally {
     farm.dispose();
   }
@@ -158,13 +161,7 @@ it('takes TILL at the point, creates one hole at till_loop frame 11, and drops a
   const body = { position: player.position, velocity: new THREE.Vector3() };
   const locomotor = new Locomotor(body, { physicsRadius: 0.5 * WORLD_SCALE });
   const hand = createEquipmentExistenceState('HANDS');
-  const tool = actionTool(
-    'golden_farm_hoe',
-    prefabWorldMap({
-      canTill: point => farm.map.canTill(point),
-      till: point => farm.map.till(point),
-    }),
-  );
+  const tool = actionTool('golden_farm_hoe');
   const controller = new PlayerController(world, animation.sg, locomotor, hand, playerDoer(player));
   const point = new THREE.Vector3(3, 0, 3);
   vi.spyOn(PointerRaycaster.prototype, 'trackPointer').mockImplementation(() => {});

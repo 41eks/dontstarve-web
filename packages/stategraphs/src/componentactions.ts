@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { IsEntityDead } from '../../componets/src/componentutil';
 import type { Workable, WorkInst, WorkAction, Worker } from '../../componets/src/workable';
 import type { Tool } from '../../componets/src/tool';
@@ -81,10 +82,6 @@ export interface ComponentActionEntity extends WorkInst {
     blinkstaff?: import('../../componets/src/blinkstaff').BlinkStaff;
     complexprojectile?: {
       Launch(targetPos: Vector3, attacker: import('../../componets/src/combat').CombatActor): void;
-      /** The thrown inst, whose worldServices.map is TheWorld.Map. */
-      readonly inst: {
-        readonly worldServices?: { readonly map?: { isGroundTargetBlocked(position: Vector3): boolean } };
-      };
     };
     equippable?: { IsRestricted(target: { hasTag(tag: string): boolean }): boolean };
     finiteuses?: {
@@ -866,13 +863,11 @@ export const COMPONENT_ACTIONS: {
       }
     },
     // GetPlatformAtPoint is not ported (no boats); IsTeleportingPermittedFromPointToPoint always permits.
-    blinkstaff: (inst, doer, pos, actions, right) => {
-      const map = inst.components.blinkstaff?.world?.map;
+    blinkstaff: (_inst, doer, pos, actions, right) => {
       if (
         right &&
-        map &&
-        map.isLandTileAtPoint(pos) &&
-        !map.isGroundTargetBlocked(pos) &&
+        TheWorld.Map.IsLandTileAtPoint(pos.x, pos.y, pos.z) &&
+        !TheWorld.Map.IsGroundTargetBlocked(pos) &&
         !doer.hasTag('steeringboat') &&
         !doer.hasTag('rotatingboat')
       ) {
@@ -884,11 +879,9 @@ export const COMPONENT_ACTIONS: {
      * ported projectile has them.
      */
     complexprojectile: (inst, doer, pos, actions, right) => {
-      const map = inst.components.complexprojectile?.inst.worldServices?.map;
       if (
         right &&
-        map &&
-        !map.isGroundTargetBlocked(pos) &&
+        !TheWorld.Map.IsGroundTargetBlocked(pos) &&
         !doer.hasTag('steeringboat') &&
         !doer.hasTag('rotatingboat') &&
         !(doer && inst.components.equippable?.IsRestricted(doer)) &&
@@ -908,7 +901,7 @@ export const COMPONENT_ACTIONS: {
       }
     },
     farmtiller: (inst, _doer, pos, actions, right) => {
-      if (right && inst.components.farmtiller?.CanTillSoilAtPoint(pos)) {
+      if (right && inst.components.farmtiller && TheWorld.Map.CanTillSoilAtPoint(pos.x, pos.y, pos.z)) {
         actions.push('TILL');
       }
     },
@@ -919,7 +912,7 @@ export const COMPONENT_ACTIONS: {
     },
     // The plow branch (CanPlowAtPoint) is not ported.
     terraformer: (inst, _doer, pos, actions, right) => {
-      if (right && inst.components.terraformer?.CanTerraformAtPoint(pos)) {
+      if (right && inst.components.terraformer && TheWorld.Map.CanTerraformAtPoint(pos.x, pos.y, pos.z)) {
         actions.push('TERRAFORM');
       }
     },
@@ -945,12 +938,10 @@ export const COMPONENT_ACTIONS: {
      * CanTossInWorld and ShouldPreventUnequipping.
      */
     complexprojectile: (inst, doer, target, actions, right) => {
-      const map = inst.components.complexprojectile?.inst.worldServices?.map;
       if (
         right &&
-        map &&
         !target.hasTag('nohighlight') &&
-        !map.isGroundTargetBlocked(target.getPosition()) &&
+        !TheWorld.Map.IsGroundTargetBlocked(target.getPosition()) &&
         !(doer && inst.components.equippable?.IsRestricted(doer)) &&
         !(inst.hasTag('special_action_toss') || inst.hasTag('deployable'))
       ) {

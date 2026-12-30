@@ -1,3 +1,4 @@
+import { SpawnSaveRecord } from '../../prefab/src/SpawnSaveRecord';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { InventorySlot } from './slots';
 import type { ItemEntity } from './entity';
@@ -5,7 +6,7 @@ import type { EquipmentKind, InventoryStack } from './types';
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ContainerInst } from '../../componets/src/container';
-import type { CreatureInventorySave, HeldEntityRecord } from '../../prefab/src/saveRecord';
+import type { CreatureInventorySave } from '../../prefab/src/saveRecord';
 import type { EquipmentOwner } from '../../signals/src/equipment';
 
 /** inventory.lua's EQUIPSLOTS names, which OnSave keys equip by, for each equippable's equipslot. */
@@ -33,8 +34,6 @@ export interface CreatureInventoryInst {
   /** EntityScript:AddChild / RemoveChild: its items are its children. */
   AddChild(child: object): void;
   RemoveChild(child: object): void;
-  /** SpawnSaveRecord of an item, in the creature's world, for OnLoad. */
-  readonly worldServices?: { readonly restoreItem?: (record: HeldEntityRecord) => ItemEntity };
   /** The creature as an equipped inst's callbacks see it: a slot of its AnimState for the item's art. */
   OpenEquipmentView?: EquipmentOwner['OpenEquipmentView'];
 }
@@ -473,14 +472,10 @@ export class CreatureInventory {
   }
   /** inventory.lua OnLoad: SpawnSaveRecord of each item, then GiveItem(inst, slot); then each equipped one is Equip'd. */
   OnLoad(data: Partial<CreatureInventorySave> | undefined): void {
-    const restore = this.inst.worldServices?.restoreItem;
     const entries = Object.entries(data?.items ?? {});
     const equipped = Object.entries(data?.equip ?? {});
     if (!entries.length && !equipped.length) {
       return;
-    }
-    if (!restore) {
-      throw new Error(`${this.inst.id} has no world to load its inventory in`);
     }
     this.isloading = true;
     try {
@@ -489,10 +484,16 @@ export class CreatureInventory {
         if (!Number.isSafeInteger(index) || !this.slots[index] || this.slots[index].getEntity()) {
           throw new RangeError(`Invalid or occupied inventory slot ${slot} for ${record.prefab}`);
         }
-        this.PutInSlot(index, restore(record));
+        const inst = SpawnSaveRecord(record) as ItemEntity | undefined;
+        if (inst !== undefined) {
+          this.PutInSlot(index, inst);
+        }
       }
       for (const [equipslot, record] of equipped) {
-        const item = restore(record);
+        const item = SpawnSaveRecord(record) as ItemEntity | undefined;
+        if (item === undefined) {
+          continue;
+        }
         if (LUA_EQUIPSLOTS[item.components.equippable?.equipslot ?? 'hand'] !== equipslot || !this.Equip(item)) {
           throw new RangeError(`${record.prefab} cannot be equipped in ${equipslot}`);
         }

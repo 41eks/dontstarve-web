@@ -20,7 +20,7 @@ import {
   type onsave as OnSaveFn,
   type setfertilityfn as SetFertilityFn,
 } from './generated/slow_farmplot.schema';
-import { PlantNormalInstance, PLANT_NORMAL_ID, type PlantNormalRecord } from './plant_normal';
+import { PlantNormalInstance, PLANT_NORMAL_ID } from './plant_normal';
 import { definePrefabIds } from './prefabRegistration';
 import {
   createArchiveEntity,
@@ -28,7 +28,6 @@ import {
   type PrefabComponents,
   type PrefabEntityDefinition,
 } from './prefabInstance';
-import type { EntitySaveRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
 import { BurnableBinding, type FireFxHost } from './treeFire';
@@ -53,11 +52,9 @@ export const FARMPLOT_ARCHIVES = [
   ).values(),
 ] as const;
 
-/** What a farm plot reaches in its world: SpawnPrefab of its crops and products, and SpawnSaveRecord of its crops. */
+/** What a farm plot reaches in its world. */
 export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
   readonly fire: FireFxHost;
-  /** SpawnSaveRecord of a world entity's record. */
-  restorePrefab(prefab: string, record: EntitySaveRecord): PrefabInstance | undefined;
 }
 
 /** farm_decor.lua makefn's inst: a non-networked piece of the plot's decor. */
@@ -251,11 +248,6 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
         throw new Error('SpawnPrefab("plant_normal") made no plant');
       }
       return crop;
-    },
-    spawnSaveRecord: record => {
-      const { x, z, prefab: _prefab, ...saved } = record as PlantNormalRecord;
-      const crop = world.restorePrefab(PLANT_NORMAL_ID, { ...saved, transform: { position: [x, 0, z], rotationY: 0 } });
-      return crop instanceof PlantNormalInstance ? crop : undefined;
     },
     itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   });

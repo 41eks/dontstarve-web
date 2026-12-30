@@ -45,12 +45,7 @@ import { MoonbaseEffects } from '../src/moonbaseFx';
 import { PrefabInstance } from '../src/prefabInstance';
 import { SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { FRAMES } from '../../stategraphs/src/stategraph';
-import {
-  createInventoryStore,
-  testItem,
-  testRestoreItem,
-  testItemRegistry,
-} from '../../../tests/fixtures/testInventory';
+import { createInventoryStore, testItem, testItemRegistry } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const components = (model: THREE.Object3D) => prefabInstance(model)!.components;
@@ -100,7 +95,6 @@ it('spawns moonbase through the debug command using its source art and restores 
     TheCamera: fixedCamera(90),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;
   world.player.position.set(30, 0, 40);
@@ -190,7 +184,6 @@ async function createMoonbase(
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     ...options,
-    restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });

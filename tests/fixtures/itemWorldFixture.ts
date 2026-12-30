@@ -71,7 +71,7 @@ export class ItemWorldFixture {
     inventory: InventoryStore,
     animationBaseUrl: string,
     _player: THREE.Object3D,
-    butterflyWorld: ItemPrefabWorld['butterflyWorld'] = {},
+    _butterflyWorld?: unknown,
     firefliesWorld: ItemPrefabWorld['firefliesWorld'] = {},
     _bernieWorld?: unknown,
     _entities?: ItemEntityRegistry,
@@ -101,7 +101,6 @@ export class ItemWorldFixture {
     }
     this.world = {
       newItem,
-      restoreItem: record => inventory.entities.restore(record),
       isInventoryItem: prefab => inventory.hasItemSpec(prefab),
       configureItem: entity => {
         inventory.entities.adopt(entity);
@@ -115,7 +114,6 @@ export class ItemWorldFixture {
       lightflierWorld,
       rabbitWorld,
       birdWorld: rabbitWorld,
-      butterflyWorld,
       firefliesWorld,
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));

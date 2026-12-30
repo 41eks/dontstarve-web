@@ -1,5 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
-import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { addComponent } from '../src/components';
@@ -59,16 +59,11 @@ function fixture(itemId: LightStaffId, remainingUses?: number) {
     ),
   );
   let blocked = false;
-  const map = prefabWorldMap({
-    isAboveGroundAtPoint: vi.fn(() => true),
-    isGroundTargetBlocked: () => blocked,
-  });
-  const spawn = vi.fn(),
-    worldServices = { map };
+  const map = worldMap({ IsAboveGroundAtPoint: () => true, IsGroundTargetBlocked: () => blocked });
+  const spawn = vi.fn();
   store.add(itemId, 1, undefined, undefined, remainingUses);
   store.transfer(inventorySlotAddress(0), hand, 1);
   const entity = store.getEntity(hand)!;
-  entity.BindWorld(worldServices);
   // SpawnPrefab("staff_castinglight") on the player inst; the castspell state sets it up.
   const castingLight = new CastingLight('staff_castinglight', new SpriteState({ name: '' }));
   vi.spyOn(castingLight, 'remove');
@@ -105,7 +100,7 @@ function fixture(itemId: LightStaffId, remainingUses?: number) {
     hand,
     entity,
     world,
-    worldServices,
+    map,
     graph,
     input,
     spawn,
@@ -153,7 +148,7 @@ it('uses source capabilities and the real invobject, approaches distant points, 
     expect(s.doDelta).toHaveBeenCalledExactlyOnceWith(-20);
     scheduler.advance(16 / 30);
     expect(s.graph.hasStateTag('busy')).toBe(false);
-    expect(s.worldServices.map.isAboveGroundAtPoint).toHaveBeenCalledWith(new THREE.Vector3(90, 0, 0), true);
+    expect(s.map.IsAboveGroundAtPoint).toHaveBeenCalledWith(90, 0, 0, true);
   } finally {
     s.dispose();
   }

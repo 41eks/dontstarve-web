@@ -1,3 +1,4 @@
+import { SpawnSaveRecord, type SaveRecord } from '../../prefab/src/SpawnSaveRecord';
 import type { Vector3 } from 'three';
 import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
 import type { DerivedTags } from './derivedTags';
@@ -74,8 +75,6 @@ export interface GrowerInst<Burnt extends GrowerBurntProduct = GrowerBurntProduc
 export interface GrowerWorld<Crop extends GrowerCrop> {
   /** SpawnPrefab("plant_normal"). */
   spawnCrop(): Crop;
-  /** SpawnSaveRecord of a saved crop; undefined when it cannot be spawned. */
-  spawnSaveRecord(record: GrowerCropRecord): Crop | undefined;
   /** TheWorld:PushEvent("itemplanted", { doer, pos }). */
   itemPlanted?(doer: unknown, pos: Vector3): void;
 }
@@ -193,7 +192,7 @@ export class Grower<
       for (const v of data.crops) {
         this.isempty = false;
         this.inst.addTag('NOCLICK');
-        const child = this.world.spawnSaveRecord(v);
+        const child = SpawnSaveRecord(v as unknown as SaveRecord) as unknown as Crop | undefined;
         if (child !== undefined) {
           child.components.crop!.grower = this.inst;
           child.setPosition(v.x ?? 0, v.y ?? 0, v.z ?? 0);

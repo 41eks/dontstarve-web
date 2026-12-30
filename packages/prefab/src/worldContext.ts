@@ -3,9 +3,6 @@ import type * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import type { ActionWorldContext } from '@dontstarve-web/stategraphs/actionContext';
 import type { EventEmitter, WorldContentContext } from '@dontstarve-web/signals';
-import type { SpellCastMap } from '../../componets/src/spellcaster';
-import type { TerraformerMap } from '../../componets/src/terraformer';
-import type { FarmTillerMap } from '../../componets/src/farmtiller';
 
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
@@ -87,18 +84,11 @@ export interface WorldComponents {
   worldwind?: import('../../componets/src/worldwind').WorldWind;
 }
 
-/** TheWorld.Map services read by item and action components. */
-export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTillerMap {
-  isLandTileAtPoint(position: THREE.Vector3): boolean;
-  isPassableAtPoint(position: THREE.Vector3): boolean;
-}
-
 /**
  * Application inputs for placement wiring. The scene is handed directly to display owners during
  * construction; retained prefab services and behavior callbacks use PrefabWorldContext without it.
  */
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
-  map?: PrefabWorldMap;
   /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
   shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
@@ -139,8 +129,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   secondsUntilNextDay?: (now: number) => number;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
-  /** SpawnSaveRecord of an item a container or inventory held: a configured inst that nothing owns yet. */
-  restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnPrefab for a planted crop; the farm prefab owner creates its logical instance and display. */
   spawnFarmPlant?: import('../../componets/src/farmplantable').FarmPlantWorld['spawnFarmPlant'];
 }
@@ -182,20 +170,3 @@ export type PointerContext = Pick<WorldContext, 'camera' | 'renderer'>;
 
 /** Long-lived prefab services exclude the application-owned scene. */
 export type PrefabWorldContext = Omit<WorldContext, 'scene'>;
-
-/** SpawnSaveRecord of an item a prefab loads into a container or inventory, in the inst's own world. */
-export function restoreWorldItem(
-  inst: { readonly prefab: string; readonly worldServices?: Pick<WorldContext, 'restoreItem'> },
-  record: import('./saveRecord').HeldEntityRecord,
-): import('@dontstarve-web/inventory').ItemEntity {
-  const restore = inst.worldServices?.restoreItem;
-  if (!restore) {
-    throw new Error(`${inst.prefab} has no world to load ${record.prefab} in`);
-  }
-  return restore(record);
-}
-
-/** Point spells read the map bound to the casting item. */
-export function spellCastMap(inst: { worldServices?: Pick<PrefabWorldContext, 'map'> }): SpellCastMap | undefined {
-  return inst.worldServices?.map;
-}

@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
@@ -8,7 +9,6 @@ import { addComponent } from './components';
 import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import type { WeedWorld } from './weed_plants';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
@@ -22,51 +22,43 @@ const FORGETMELOTS_RESPAWNER_VAR = 1440;
 /** The longest the regenover timer runs. */
 export const FORGETMELOTS_RESPAWNER_MAX = FORGETMELOTS_RESPAWNER_MIN + FORGETMELOTS_RESPAWNER_VAR;
 
-export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map'>;
-
 export class WeedForgetmelotsRespawnerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { timer: Timer };
-  readonly weedWorld: WeedForgetmelotsRespawnerWorld;
-  constructor(world: WeedForgetmelotsRespawnerWorld) {
+  constructor() {
     // The Lua adds no AnimState: nothing is drawn.
     super(WEED_FORGETMELOTS_RESPAWNER_ID, new SpriteState({ name: '', none: true, billboard: true }));
-    this.weedWorld = world;
   }
 }
 
-/** Lua 73-75. `inst` reaches TheWorld, a global in the Lua. */
-const respawner_test_point =
-  (inst: WeedForgetmelotsRespawnerInstance) =>
-  (pt: { readonly x: number; readonly y: number; readonly z: number }): boolean => {
-    // Lua 74
-    const point = new Vector3(pt.x, pt.y, pt.z);
-    return !IsPointNearHole(point) && inst.weedWorld.map.CanTillSoilAtPoint(point);
-  };
+/** Lua 73-75. */
+const respawner_test_point = (pt: { readonly x: number; readonly y: number; readonly z: number }): boolean => {
+  // Lua 74
+  const point = new Vector3(pt.x, pt.y, pt.z);
+  return !IsPointNearHole(point) && TheWorld.Map.CanTillSoilAtPoint(point.x, 0, point.z);
+};
 
 /** Lua 77-103 */
 function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: EventData<'timerdone'>): void {
   // Lua 78
   if (data.name === 'regenover') {
-    const { map } = inst.weedWorld;
     // Lua 79
     let pos: Vector3 | undefined = inst.getPosition().clone();
     // Lua 81
-    if (!map.CanTillSoilAtPoint(pos)) {
+    if (!TheWorld.Map.CanTillSoilAtPoint(pos.x, 0, pos.z)) {
       // Lua 82-83
       const pt = pos;
       const angle = Math.random() * PI2;
       // Lua 85-86: check_los and ignore_walls (true, true) are not modelled by FindWalkableOffset.
-      const test = respawner_test_point(inst);
       const found =
-        FindWalkableOffset(pt, angle, dstUnitsToWorld(2), 8, test, false) ??
-        FindWalkableOffset(pt, angle, dstUnitsToWorld(3), 8, test, false);
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(2), 8, respawner_test_point, false) ??
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(3), 8, respawner_test_point, false);
       // Lua 87-93
       pos = found === undefined ? undefined : pt.clone().add(found.offset);
     }
     // Lua 96
     if (pos !== undefined) {
       // Lua 97-98
-      map.CollapseSoilAtPoint(pos);
+      TheWorld.Map.CollapseSoilAtPoint(pos.x, 0, pos.z);
       SpawnPrefab('weed_forgetmelots', pos);
     }
     // Lua 101
@@ -75,9 +67,9 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
 }
 
 /** Lua 105-127 */
-function respawner_fn(world: WeedForgetmelotsRespawnerWorld): WeedForgetmelotsRespawnerInstance {
+function respawner_fn(): WeedForgetmelotsRespawnerInstance {
   // Lua 106, 115. Not ported (Lua 108-113): the client's removal; there is one simulation.
-  const inst = new WeedForgetmelotsRespawnerInstance(world);
+  const inst = new WeedForgetmelotsRespawnerInstance();
   // Lua 118-120
   inst.addTag('NOBLOCK');
   inst.addTag('CLASSIFIED');
@@ -93,10 +85,10 @@ function respawner_fn(world: WeedForgetmelotsRespawnerWorld): WeedForgetmelotsRe
   return inst;
 }
 
-export function forgetmelotsPrefabs(
-  world: WeedForgetmelotsRespawnerWorld,
-): Readonly<Record<typeof WEED_FORGETMELOTS_RESPAWNER_ID, PrefabEntityDefinition<WeedForgetmelotsRespawnerInstance>>> {
-  return { [WEED_FORGETMELOTS_RESPAWNER_ID]: { fn: () => respawner_fn(world) } };
+export function forgetmelotsPrefabs(): Readonly<
+  Record<typeof WEED_FORGETMELOTS_RESPAWNER_ID, PrefabEntityDefinition<WeedForgetmelotsRespawnerInstance>>
+> {
+  return { [WEED_FORGETMELOTS_RESPAWNER_ID]: { fn: respawner_fn } };
 }
 
 export const forgetmelotsRegistration = {

@@ -59,11 +59,6 @@ function setup() {
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
-    restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
-      const entity = inventory.entities.restore(record);
-      inventory.configureItem(entity);
-      return entity;
-    },
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),

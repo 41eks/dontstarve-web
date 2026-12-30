@@ -62,7 +62,6 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import type { SoundEmitter } from './soundEmitter';
-import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
 import { TheWorld } from './TheWorld';
 
@@ -151,7 +150,6 @@ type ChesterLeader = PrefabInstance & {
 export interface ChesterWorld extends FootstepWorld {
   isInLight?(point: Vector3): boolean;
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer' | 'transfer' | 'DropItem'>;
-  restoreItem(record: HeldEntityRecord): ItemEntity;
   getShadowContainer(): ShadowContainerInstance;
   mountFx(display: PrefabDisplay): void;
   onContainerInteraction?(change: {
@@ -489,7 +487,7 @@ export function containerId(inst: PrefabInstance): string {
   return `world:${inst.prefab}:${String(inst.entityId)}`;
 }
 
-function ConfigureStorage(inst: PrefabInstance, world: ChesterWorld, slots: number): Storage {
+function ConfigureStorage(inst: PrefabInstance, slots: number): Storage {
   const storage = addComponent(
     inst,
     'container',
@@ -500,7 +498,6 @@ function ConfigureStorage(inst: PrefabInstance, world: ChesterWorld, slots: numb
           ? (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId)
           : undefined,
       ),
-    world.restoreItem,
   );
   storage.type = 'chest';
   storage.SetNumSlots(slots);
@@ -539,7 +536,7 @@ function AttachShadowContainer(inst: ChesterInstance): void {
 
 function SwitchToContainer(inst: ChesterInstance): void {
   if (inst.components.container === undefined) {
-    const container = ConfigureStorage(inst, inst.chesterWorld, CONFIG.containers.normalSlots);
+    const container = ConfigureStorage(inst, CONFIG.containers.normalSlots);
     container.onopenfn = ContainerOpen;
     container.onclosefn = ContainerClose;
     container.SetAutoClose(WORLD_SCALE * 3);
@@ -962,7 +959,7 @@ export function chesterPrefabs(world: ChesterWorld) {
       inst.addTag('CLASSIFIED');
       inst.addTag('irreplaceable');
       inst.addTag('spoiler');
-      ConfigureStorage(inst, world, CONFIG.containers.shadowSlots);
+      ConfigureStorage(inst, CONFIG.containers.shadowSlots);
       return inst;
     },
     onSpawned(inst) {

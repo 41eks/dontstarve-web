@@ -1,3 +1,5 @@
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
+import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from './TheSim';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { Vector3 } from 'three';
@@ -12,7 +14,6 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { ChesterInstance } from './chester';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
-import { WORLD_SCALE } from './tile';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -25,9 +26,6 @@ if (ART.atlas === undefined) {
 const INVENTORY_ATLAS: string = ART.atlas;
 /** EyeboneState values, in the order Morph*Eyebone selects them. */
 type EyeboneState = keyof typeof CONFIG.eye;
-
-/** What the eyebone needs from its world beyond the item services. */
-export interface EyeboneWorld extends ItemPrefabWorld {}
 
 /** chester_eyebone.lua's inst fields and callbacks. */
 export class ChesterEyeboneInstance extends ItemEntity {
@@ -47,7 +45,6 @@ export class ChesterEyeboneInstance extends ItemEntity {
   fixtask?: EntityTask;
   scrapbook_anim?: string;
   scrapbook_specialinfo?: string;
-  eyeboneWorld!: EyeboneWorld;
   MorphNormalEyebone!: () => void;
   MorphSnowEyebone!: () => void;
   MorphShadowEyebone!: () => void;
@@ -144,39 +141,16 @@ function MorphNormalEyebone(inst: ChesterEyeboneInstance): void {
   inst.EyeboneState = 'NORMAL';
 }
 
-/** util.lua FindWalkableOffset, sampled around the ring with the injected map. */
-function FindWalkableOffset(
-  inst: ChesterEyeboneInstance,
-  pt: Readonly<{ x: number; z: number }>,
-  theta: number,
-  radius: number,
-  attempts: number,
-  requireWalkable: boolean,
-): Vector3 | undefined {
-  const map = inst.eyeboneWorld.actionMap;
-  for (let i = 0; i < attempts; i++) {
-    const angle = theta + (i / attempts) * 2 * Math.PI;
-    const offset = new Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius).multiplyScalar(WORLD_SCALE);
-    const candidate = new Vector3(pt.x + offset.x, 0, pt.z + offset.z);
-    if (!requireWalkable || !map || map.isPassableAtPoint(candidate)) {
-      return offset;
-    }
-  }
-  return undefined;
-}
-
 /** chester_eyebone.lua GetSpawnPoint: a walkable 30-unit ring offset. */
 function GetSpawnPoint(inst: ChesterEyeboneInstance): Vector3 | undefined {
   const theta = Math.random() * 2 * Math.PI;
   const offset = FindWalkableOffset(
-    inst,
     inst.position,
     theta,
-    CONFIG.spawn.distance,
+    dstUnitsToWorld(CONFIG.spawn.distance),
     CONFIG.spawn.attempts,
-    CONFIG.spawn.requireWalkable,
-  );
-  return offset === undefined ? undefined : inst.position.clone().add(offset);
+  )?.offset;
+  return offset === undefined ? undefined : inst.position.clone().add(new Vector3(offset.x, 0, offset.z));
 }
 
 /** chester_eyebone.lua SpawnChester: spawn Chester at the walkable offset, facing the bone. */
@@ -292,9 +266,8 @@ function GetStatus(inst: ChesterEyeboneInstance): string | undefined {
 }
 
 /** chester_eyebone.lua fn. */
-function fn(world: EyeboneWorld): ChesterEyeboneInstance {
+function fn(world: ItemPrefabWorld): ChesterEyeboneInstance {
   const inst = world.newItem(CHESTER_EYEBONE_ID, (...args) => new ChesterEyeboneInstance(...args));
-  inst.eyeboneWorld = world;
   inst.sprite.resetPresentation({ name: CONFIG.initialClip, billboard: true });
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
   inst.scrapbook_specialinfo = CONFIG.scrapbookSpecialInfo;
@@ -333,7 +306,7 @@ function fn(world: EyeboneWorld): ChesterEyeboneInstance {
 }
 
 /** chester_eyebone.lua's Prefab. */
-export function chesterEyebonePrefabs(world: EyeboneWorld): Record<string, ItemPrefabDefinition> {
+export function chesterEyebonePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
     [CHESTER_EYEBONE_ID]: {
       fn: () => fn(world),

@@ -54,7 +54,6 @@ type PigmanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
-    restoreItem: PrefabWorldContext['restoreItem'];
   };
 
 import { WerePigBrain } from '../../brains/src/werepigbrain';
@@ -439,7 +438,6 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

@@ -59,11 +59,7 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type MonkeyWorld = Pick<PrefabWorldContext, 'physics'> &
-  FootstepWorld &
-  AreaAwareWorld & {
-    restoreItem: PrefabWorldContext['restoreItem'];
-  };
+type MonkeyWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & AreaAwareWorld & {};
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 SetSharedLootTable(
   CONFIG.prefab,
@@ -374,7 +370,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

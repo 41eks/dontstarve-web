@@ -1,3 +1,4 @@
+import { TheSim } from '@dontstarve-web/prefab/TheSim';
 import {
   INVENTORY_SLOT_COUNT,
   BodySlot,
@@ -83,7 +84,7 @@ export function createInventoryStore(
     { address: equipmentSlotAddress('body'), slot: new BodySlot() },
     { address: equipmentSlotAddress('head'), slot: new HeadSlot() },
   ];
-  return new InventoryStore(
+  const store = new InventoryStore(
     [
       ...inventorySlots,
       ...equipmentSlots,
@@ -93,4 +94,13 @@ export function createInventoryStore(
     INVENTORY_SKIN_SPECS,
     entities,
   );
+  TheSim.BindItems({
+    hasItemSpec: prefab => store.hasItemSpec(prefab),
+    restore: record => {
+      const item = entities.restore(record);
+      store.configureItem(item);
+      return item;
+    },
+  });
+  return store;
 }

@@ -80,7 +80,6 @@ function beefaloWorld({
     random,
     secondsUntilNextDay: now => DAY - (now % DAY),
     spawnPrize: vi.fn(),
-    constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
   };
   const displays = new PrefabDisplayGroup(new THREE.Scene());

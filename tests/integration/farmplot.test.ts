@@ -75,7 +75,6 @@ async function setup() {
   });
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
     fire,
-    restorePrefab: (id, record) => prefabs.restore(id, record),
   });
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;

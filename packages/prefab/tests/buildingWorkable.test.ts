@@ -13,7 +13,6 @@ import { prefabInstance } from '../src/prefabInstance';
 import type { WorldContext } from '../src/worldContext';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 
 afterEach(() => {
@@ -44,7 +43,6 @@ it('restores container contents, drops their live entities at the building foot 
     renderer: { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
-    restoreItem: testRestoreItem,
   } as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   try {
@@ -113,7 +111,6 @@ it('burns a chest through shared components, drops its live contents and restore
     renderer: { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
-    restoreItem: testRestoreItem,
   } as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   let restored: ReturnType<typeof managedBuildings> | undefined;

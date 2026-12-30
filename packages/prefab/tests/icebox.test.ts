@@ -24,7 +24,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 
 import { createInventorySlotItem } from '../../../src/inventorySlotItem';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
 
 let testWorld: ReturnType<typeof bindTestWorld>;
 beforeEach(() => {
@@ -247,7 +247,6 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   const restoredPlacement = managedBuildings(
@@ -257,7 +256,6 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
         restored.registerContainer(...args),
       unregisterContainer: (...args: Parameters<typeof restored.unregisterContainer>) =>
         restored.unregisterContainer(...args),
-      restoreItem: testRestoreItem,
     } as unknown as WorldContext,
     { consume: () => false },
   );

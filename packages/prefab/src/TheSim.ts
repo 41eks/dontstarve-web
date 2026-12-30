@@ -1,4 +1,7 @@
 import type { PrefabInstance } from './prefabInstance';
+import { Vector3 } from 'three';
+import type { SpawnedRecord } from './prefabInstance';
+import type { SaveRecord } from './SpawnSaveRecord';
 import type { ReadonlyVector3 } from './transform';
 
 /** The queries of TheSim over the world's Ents, answered by its PrefabEntityManager. Coordinates and radius are world units. */
@@ -17,11 +20,19 @@ export interface EntityQuery {
   has?(prefab: string): boolean;
   /** Its world is going: its entities are being removed, and none is spawned. */
   readonly isDisposed?: boolean;
-  spawn?(prefab: string, position: ReadonlyVector3, saved?: undefined, skinId?: string): PrefabInstance;
+  spawn?(prefab: string, position: ReadonlyVector3, saved?: SpawnedRecord, skinId?: string): PrefabInstance;
   /** Puts an entity made without SpawnPrefab in the Ents until it is removed. */
   track?(inst: PrefabInstance): void;
   /** The animation archive a registered prefab's definition draws from, which GetVisualHeight reads its frames by. */
   animationArchive?(prefab: string): string | undefined;
+}
+
+/** The world's inventory items, which its item registry keeps track of. */
+export interface ItemRecords {
+  /** Whether `prefab` is held as an item, a building or relic that has not been placed included. */
+  hasItemSpec(prefab: string): boolean;
+  /** SpawnPrefab of the item and SetPersistData of its record. */
+  restore(record: SaveRecord): PrefabInstance;
 }
 
 /**
@@ -31,6 +42,7 @@ export interface EntityQuery {
  */
 class Sim {
   private ents?: EntityQuery;
+  private items?: ItemRecords;
 
   private get Ents(): EntityQuery {
     if (!this.ents) {
@@ -42,6 +54,11 @@ class Sim {
   /** The Ents that TheSim searches from now on. */
   BindEnts(ents: EntityQuery): void {
     this.ents = ents;
+  }
+
+  /** The items SpawnSaveRecord makes held records with from now on. */
+  BindItems(items: ItemRecords): void {
+    this.items = items;
   }
 
   /**
@@ -79,6 +96,28 @@ class Sim {
       return undefined;
     }
     return Ents.spawn!(prefab, position, undefined, skinId);
+  }
+
+  /**
+   * For the global SpawnSaveRecord. A held item is the item registry's: a building or relic held under its own prefab ID
+   * would otherwise be made as the placed structure.
+   */
+  SpawnSaveRecord(saved: SaveRecord): PrefabInstance | undefined {
+    const { Ents, items } = this;
+    if (Ents.isDisposed) {
+      return undefined;
+    }
+    const { x = 0, z = 0, prefab, ...record } = saved;
+    if (items?.hasItemSpec(prefab)) {
+      const item = items.restore(saved);
+      item.setPosition(x, 0, z);
+      return item;
+    }
+    if (!Ents.has?.(prefab)) {
+      console.warn(`SpawnSaveRecord [${saved.id}, ${prefab}] FAILED`);
+      return undefined;
+    }
+    return Ents.spawn!(prefab, new Vector3(x, 0, z), record);
   }
 
   /** CreateEntity: an entity its prefab makes outside the manager's SpawnPrefab enters the Ents too. */
