@@ -1,3 +1,4 @@
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { Update } from '../src/update';
@@ -32,7 +33,6 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore, testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
-import type { HeldEntityRecord } from '../src/saveRecord';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 function molehill(inst: unknown): MolehillInstance {
@@ -78,12 +78,12 @@ async function fixture(daytime = false) {
     return item;
   };
   // SpawnSaveRecord: the inst, its record loaded once the item's prefab has configured it.
-  const restoreItem = (record: HeldEntityRecord) => {
+  mockSpawnSaveRecord(record => {
     const item = spawnItem({ itemId: record.prefab, count: 1, entityId: record.id });
     item.SetPersistData(record.components);
     item.configure({});
     return item;
-  };
+  });
   const sources: WorldContentEnvironment = {
     ...createTestWorldSources(),
     playerpositions: createSignal<import('three').Vector3[]>([]),
@@ -103,7 +103,6 @@ async function fixture(daytime = false) {
   mockWorldFx({ spawn: fx });
   const habitat = createMoleHabitat({
     cameraHeading: heading,
-    restoreItem,
     showMole: () => undefined,
   });
   prefabs.register(molehillPrefabs(habitat));
@@ -464,10 +463,9 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
   bindWorldContent(sources);
-  const habitat = (store: typeof inventory) =>
+  const habitat = () =>
     createMoleHabitat({
       cameraHeading: createSignal(0),
-      restoreItem: record => store.entities.restore(record),
       showMole: () => undefined,
     });
   const fixture = (store: typeof inventory) =>
@@ -483,7 +481,7 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
       undefined,
       undefined,
       undefined,
-      habitat(store),
+      habitat(),
     );
   const items = fixture(inventory),
     restored = fixture(restoredInventory);

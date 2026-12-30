@@ -20,7 +20,7 @@ import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound, type SoundEventPath } from './sound';
 import { WORLD_SCALE } from './standardcomponents';
 import { FIRE_PROJECTILE_ID, ICE_PROJECTILE_ID, LaunchProjectile, type StaffProjectileId } from './staff_projectile';
-import { spellCastMap, type PrefabWorldContext } from './worldContext';
+import { type PrefabWorldContext } from './worldContext';
 import { PrefabInstance } from './prefabInstance';
 import { Weapon } from '../../componets/src/weapon';
 import { BlinkStaff, type BlinkCaster } from '../../componets/src/blinkstaff';
@@ -88,7 +88,7 @@ export function configureLightStaffEntity(inst: ItemEntity): void {
   }
   inst.components.finiteuses.setMaxUses(LIGHT_STAFF_USES[inst.prefab]);
   inst.components.finiteuses.setOnFinished(onfinished);
-  const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>, spellCastMap);
+  const spellcaster = addComponent(inst, 'spellcaster', SpellCaster<ItemEntity>);
   spellcaster.SetSpellFn(createlight);
   spellcaster.canuseonpoint = true;
   spellcaster.canuseonpoint_water = true;
@@ -437,7 +437,7 @@ export const TELESTAFF_SOUND = 'dontstarve/common/staffteleport';
 /** constants.lua NODE_TYPE.SeparatedRoom: a room walled off by impassable ground. */
 const NODE_TYPE_SEPARATED_ROOM = 7;
 
-type TeleportWorld = Pick<PrefabWorldContext, 'map' | 'topology'>;
+type TeleportWorld = Pick<PrefabWorldContext, 'topology'>;
 
 /** What the staff's teleport reads and writes on the inst it moves. */
 interface Teleportee {
@@ -484,7 +484,7 @@ function getrandomposition(
   const centers: THREE.Vector3[] = [];
   for (const node of world.topology?.nodes ?? []) {
     const center = new THREE.Vector3(node.x, 0, node.z);
-    if (world.map?.isPassableAtPoint(center) && node.type !== NODE_TYPE_SEPARATED_ROOM) {
+    if (TheWorld.Map.IsPassableAtPoint(center.x, center.y, center.z) && node.type !== NODE_TYPE_SEPARATED_ROOM) {
       centers.push(center);
     }
   }
@@ -596,7 +596,7 @@ function teleport_func(
   const world = inst.worldServices;
   const casterInst = caster instanceof PrefabInstance ? (caster as Teleportee) : undefined;
   const teleportee = target instanceof PrefabInstance ? (target as Teleportee) : casterInst;
-  if (!world?.map || !teleportee || inst.isRemoved) {
+  if (!world || !teleportee || inst.isRemoved) {
     return false;
   }
   teleport_start(teleportee, inst, casterInst, teleportee.hasTag('noteleport'), world);
@@ -667,7 +667,7 @@ export function configureOrangeStaffEntity(inst: ItemEntity): void {
   // weapon.lua adds the "weapon" tag; without finiteuses the attacks cost no uses.
   addComponent(inst, 'weapon', Weapon).SetDamage(CANE_DAMAGE);
   inst.addTag('weapon');
-  const blinkstaff = addComponent(inst, 'blinkstaff', BlinkStaff<ItemEntity>, item => item.worldServices);
+  const blinkstaff = addComponent(inst, 'blinkstaff', BlinkStaff<ItemEntity>);
   blinkstaff.SetFX('sand_puff_large_front', 'sand_puff_large_back');
   blinkstaff.onblinkfn = onblink;
 }

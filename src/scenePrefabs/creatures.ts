@@ -12,7 +12,6 @@ import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
-import * as THREE from 'three';
 import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegrown';
 import { beeQueenRegistration } from '@dontstarve-web/prefab/beequeen';
 import { dragonflyRegistration } from '@dontstarve-web/prefab/dragonfly';
@@ -56,28 +55,16 @@ import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreatur
 import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
 import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
-import { BEEFALO_BEHAVIOR, beefaloRegistration, type BeefaloWorld } from '@dontstarve-web/prefab/beefalo';
-import {
-  LIGHTNING_GOAT_RADIUS,
-  lightningGoatRegistration,
-  type LightningGoatWorld,
-} from '@dontstarve-web/prefab/lightninggoat';
+import { beefaloRegistration, type BeefaloWorld } from '@dontstarve-web/prefab/beefalo';
+import { lightningGoatRegistration, type LightningGoatWorld } from '@dontstarve-web/prefab/lightninggoat';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
-export function registerMolehills(
-  target: ScenePrefabTarget,
-  { inventory, view }: ScenePrefabInputs<'inventory' | 'view'>,
-) {
+export function registerMolehills(target: ScenePrefabTarget, { view }: ScenePrefabInputs<'view'>) {
   const habitat = createMoleHabitat({
     cameraHeading: view.cameraHeading,
-    restoreItem: record => {
-      const entity = inventory.entities.restore(record);
-      inventory.configureItem(entity);
-      return entity;
-    },
     // The spawned mole is set down where it comes out, as SpawnPrefab and Transform:SetPosition do.
     showMole: (entity, position) => {
       entity.setPosition(position.x, 0, position.z);
@@ -153,25 +140,15 @@ export function registerDragonflySpawners(target: ScenePrefabTarget) {
 
 export function registerBeefalos(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    inventory,
-    mapHalfSize,
-    groundCreep,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'mapHalfSize' | 'groundCreep'>,
+  { worldState, inventory, groundCreep }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundCreep'>,
 ) {
   const { prefabs, registry } = target;
-  const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
   const beefaloWorld: BeefaloWorld = {
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
     // PlayFootstep's TheWorld.Map and TheWorld.GroundCreep.
     groundCreep,
-    constrainPosition(position) {
-      position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
-      position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
-    },
     spawnPrize(prefab, count, position) {
       flingLoot([{ itemId: prefab, count }], position);
     },
@@ -189,20 +166,12 @@ export function registerBeefalos(
   });
 }
 
-export function registerLightningGoats(
-  target: ScenePrefabTarget,
-  { worldState, mapHalfSize }: ScenePrefabInputs<'worldState' | 'mapHalfSize'>,
-) {
+export function registerLightningGoats(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   const { prefabs, registry } = target;
-  const edge = mapHalfSize - LIGHTNING_GOAT_RADIUS;
   const goatWorld: LightningGoatWorld = {
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
-    constrainPosition(position) {
-      position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
-      position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
-    },
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -231,8 +200,7 @@ export function registerPigmen(
     dstLighting,
     world,
     groundCreep,
-    inventory,
-  }: ScenePrefabInputs<'worldState' | 'dstLighting' | 'world' | 'groundCreep' | 'inventory'>,
+  }: ScenePrefabInputs<'worldState' | 'dstLighting' | 'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, pigmanRegistration, {
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
@@ -240,11 +208,6 @@ export function registerPigmen(
     groundCreep,
 
     physics: world,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   });
 }
 
@@ -254,49 +217,24 @@ export function registerHerds(target: ScenePrefabTarget) {
 }
 
 /** rocky.lua: SpawnPrefab, c_spawn, its herd and the save share its fn. */
-export function registerRockies(
-  target: ScenePrefabTarget,
-  { world, inventory }: ScenePrefabInputs<'world' | 'inventory'>,
-) {
-  registerPrefabFamily(target, rockyRegistration, {
-    physics: world,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
-  });
+export function registerRockies(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, rockyRegistration);
 }
 
 /** slurtle.lua's slurtle and snurtle: SpawnPrefab, c_spawn, their mound and the save share their fn. */
 export function registerSlurtles(
   target: ScenePrefabTarget,
-  { world, inventory, prefabFire }: ScenePrefabInputs<'world' | 'inventory' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, slurtleRegistration, {
     physics: world,
     fire: prefabFire,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   });
 }
 
 /** worm.lua's worm: SpawnPrefab, c_spawn, a warglet's howl in the caves and the save share its fn. */
-export function registerWorms(
-  target: ScenePrefabTarget,
-  { world, inventory }: ScenePrefabInputs<'world' | 'inventory'>,
-) {
-  registerPrefabFamily(target, wormRegistration, {
-    physics: world,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
-  });
+export function registerWorms(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, wormRegistration);
 }
 
 /** spiderden.lua: the den's childspawner spawns the registered spiders. */
@@ -319,45 +257,29 @@ export function registerSlurtleholes(target: ScenePrefabTarget, { prefabFire }: 
 
 export function registerBunnymen(
   target: ScenePrefabTarget,
-  { world, groundCreep, inventory }: ScenePrefabInputs<'world' | 'groundCreep' | 'inventory'>,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, bunnymanRegistration, {
     groundCreep,
 
     physics: world,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   });
 }
 
 /** merm.lua: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerMerms(
   target: ScenePrefabTarget,
-  { world, groundCreep, inventory }: ScenePrefabInputs<'world' | 'groundCreep' | 'inventory'>,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, mermRegistration, {
     groundCreep,
     physics: world,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   });
 }
 
 export function registerMonkeys(
   target: ScenePrefabTarget,
-  {
-    world,
-    topology,
-    turfMap,
-    groundCreep,
-    inventory,
-  }: ScenePrefabInputs<'world' | 'topology' | 'turfMap' | 'groundCreep' | 'inventory'>,
+  { world, topology, turfMap, groundCreep }: ScenePrefabInputs<'world' | 'topology' | 'turfMap' | 'groundCreep'>,
 ) {
   const nodes = new WorldTopology(topology);
   registerPrefabFamily(target, monkeyRegistration, {
@@ -365,11 +287,6 @@ export function registerMonkeys(
 
     physics: world,
     FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(turfMap, nodes, point),
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
   });
 }
 
@@ -646,11 +563,6 @@ export function registerChestCompanions(
     groundCreep,
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     inventory,
-    restoreItem(record) {
-      const item = inventory.entities.restore(record);
-      inventory.configureItem(item);
-      return item;
-    },
     mountFx: display => target.registry.mountPrefabDisplay(display),
     onContainerInteraction: onBuildingInteraction,
   } satisfies HutchWorld;

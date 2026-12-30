@@ -1,5 +1,4 @@
 import definitions from './definitions.json' with { type: 'json' };
-import { restoreWorldItem } from './worldContext';
 import {
   type ItemEntity,
   PreparedFoodSlot,
@@ -25,13 +24,7 @@ export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabI
     definition.singleItems
       ? new PreparedFoodSlot((_spec, itemId) => singleItemTest(prefab, itemId))
       : new StorageSlot(storageItemTest(prefab));
-  const container = addComponent(
-    inst,
-    'container',
-    Container<InventoryStack, ItemEntity, ItemSlot>,
-    createSlot,
-    record => restoreWorldItem(inst, record),
-  );
+  const container = addComponent(inst, 'container', Container<InventoryStack, ItemEntity, ItemSlot>, createSlot);
   container.type = definition.type;
   const storageTest = storageItemTest(prefab);
   container.itemtestfn = (_container, item) =>

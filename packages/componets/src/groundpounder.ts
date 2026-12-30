@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -97,7 +98,6 @@ export class GroundPounder<Prefab extends string = string> {
   ): void {
     // Lua 187-188
     const getEnts = breakobjects || dodamage;
-    const map = this.inst.worldServices?.map;
     const combat = this.inst.components.combat!;
     if (dodamage) {
       // Not ported (Lua 190, 320): combat:EnableAreaDamage; area damage is not ported, so there is none to hold back.
@@ -176,7 +176,7 @@ export class GroundPounder<Prefab extends string = string> {
     // Lua 311-317. Docks (IsDockAtPoint) are not ported.
     if (spawnfx) {
       for (const v of points) {
-        if (map?.isLandTileAtPoint(v) ?? true) {
+        if (TheWorld.Map.IsLandTileAtPoint(v.x, v.y, v.z)) {
           SpawnPrefab(this.groundpoundfx, v);
         }
       }

@@ -17,8 +17,7 @@ export type FarmHoeTool = 'farm_hoe' | 'golden_farm_hoe';
 export function configureFarmHoeEntity(inst: ItemEntity): void {
   inst.addTag('sharp');
   const weapon = AddWeapon(inst, FARM_HOE_DAMAGE, false);
-  const farmtiller = addComponent(inst, 'farmtiller', FarmTiller);
-  farmtiller.map = inst.worldServices?.map;
+  addComponent(inst, 'farmtiller', FarmTiller);
   if (inst.prefab === 'golden_farm_hoe') {
     weapon.attackwear = 1 / GOLDENTOOLFACTOR;
   }

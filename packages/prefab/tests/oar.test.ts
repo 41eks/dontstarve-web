@@ -50,7 +50,6 @@ function setup(position: Vector3, ocean = false) {
   const oarDefinition = itemPrefabs(
     {
       newItem,
-      restoreItem: record => inventory.entities.restore(record),
       isInventoryItem: prefab => inventory.hasItemSpec(prefab),
       configureItem: entity => {
         inventory.entities.adopt(entity);
@@ -58,7 +57,6 @@ function setup(position: Vector3, ocean = false) {
       },
       sprites,
       animationBaseUrl: '/dst/data/anim',
-      butterflyWorld: {},
       firefliesWorld: {},
       fire,
     },

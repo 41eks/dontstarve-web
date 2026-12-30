@@ -61,13 +61,12 @@ function setup(playerPosition = new THREE.Vector3()) {
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
   mockSpawnPrefab(spawnPrefab);
   const world = {
-    map,
     fire,
   } as unknown as WeedWorld;
   const definitions = weedPlantPrefabs(world);
-  prefabs.register(farmPrefabs({ map, spawnSaveRecord: () => {} }));
+  prefabs.register(farmPrefabs({}));
   prefabs.register(definitions);
-  prefabs.register(forgetmelotsPrefabs(world));
+  prefabs.register(forgetmelotsPrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.weedPlants);
   registry.registerPrefabs(PREFAB_DEFINITIONS.weedRespawners);
@@ -90,7 +89,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry,
     definitions,
     turf,
-    map,
     fx,
     farming_manager,
     spawnPrefab,
@@ -99,6 +97,9 @@ function setup(playerPosition = new THREE.Vector3()) {
     requested,
   };
 }
+
+/** The x, y, z a TheWorld.Map method was called with. */
+const pointOf = ([x, y, z]: readonly unknown[]) => new THREE.Vector3(x as number, y as number, z as number);
 
 // --- The Lua recording ---------------------------------------------------------------------------------------------
 
@@ -301,12 +302,12 @@ it('drops forgetmelots through its lootdropper when a full weed is picked', () =
 
 it('spreads onto open ground at the point and with the retry time of the Lua', () => {
   const lua = stepsOf('master-spread');
-  const { spawn, map, spawnPrefab } = setup();
+  const { spawn, turf, spawnPrefab } = setup();
   const [[, first], [, retry]] = callsOf(lua, 'StartTimer') as [[string, number], [string, number]];
   const inst = spawn();
   const [point] = callsOf(lua, 'CanTillSoilAtPoint');
-  const canTill = vi.spyOn(map, 'CanTillSoilAtPoint').mockReturnValue(true);
-  const collapse = vi.spyOn(map, 'CollapseSoilAtPoint');
+  const canTill = vi.spyOn(turf, 'CanTillSoilAtPoint').mockReturnValue(true);
+  const collapse = vi.spyOn(turf, 'CollapseSoilAtPoint');
   const planted = vi.fn();
   let madeClips: unknown[][] = [];
   const spawnReal = spawnPrefab.getMockImplementation()!;
@@ -325,8 +326,8 @@ it('spreads onto open ground at the point and with the retry time of the Lua', (
   inst.components.timer.StopTimer('spread');
   inst.PushEvent('timerdone', { name: 'spread' });
   expect(canTill).toHaveBeenCalledOnce();
-  expectAt(canTill.mock.calls[0]![0] as THREE.Vector3, point!);
-  expectAt(collapse.mock.calls[0]![0] as THREE.Vector3, point!);
+  expectAt(pointOf(canTill.mock.calls[0]!), point!);
+  expectAt(pointOf(collapse.mock.calls[0]!), point!);
   expect(spawnPrefab).toHaveBeenCalledOnce();
   expect(planted).toHaveBeenCalledExactlyOnceWith({ in_soil: false, doer: inst });
   expect(inst.components.timer.GetTimeLeft('spread')).toBeCloseTo(retry, 6);
@@ -356,7 +357,7 @@ it('takes over a farm soil in reach, and spawns nothing where no try fits', () =
   const blocked = second.spawn();
   blocked.components.growable.SetStage(4);
   blocked.components.timer.StopTimer('spread');
-  const canTill = vi.spyOn(second.map, 'CanTillSoilAtPoint').mockReturnValue(false);
+  const canTill = vi.spyOn(second.turf, 'CanTillSoilAtPoint').mockReturnValue(false);
   const points = callsOf(blockedLua, 'CanTillSoilAtPoint');
   const [, [, luaRetry]] = callsOf(blockedLua, 'StartTimer') as [[string, number], [string, number]];
   const left = feedRandom(LuaMath, groundDraws(points));
@@ -364,7 +365,7 @@ it('takes over a farm soil in reach, and spawns nothing where no try fits', () =
   blocked.PushEvent('timerdone', { name: 'spread' });
   expect(left).toEqual([]);
   expect(canTill).toHaveBeenCalledTimes(3);
-  points.forEach((point, index) => expectAt(canTill.mock.calls[index]![0] as THREE.Vector3, point));
+  points.forEach((point, index) => expectAt(pointOf(canTill.mock.calls[index]!), point));
   expect(second.spawnPrefab).not.toHaveBeenCalled();
   expect(blocked.components.timer.GetTimeLeft('spread')).toBeCloseTo(luaRetry, 6);
 });
@@ -454,14 +455,14 @@ it('is tended with the happy fx, and is researched by its registry key and stage
 });
 
 it('regrows from the respawner when its time is over', async () => {
-  const { registry, prefabs, turf, map } = setup();
+  const { registry, prefabs, turf } = setup();
   const position = new THREE.Vector3(TILE_SIZE * 0.5, 0, TILE_SIZE * 0.5);
   turf.plow(position);
   const inst = prefabs.spawn(WEED_FORGETMELOTS_RESPAWNER_ID, position);
   const timer = inst.GetPersistData()!.timer!.timers.regenover!;
   expect(timer.timeleft).toBeGreaterThanOrEqual(960);
   expect(timer.timeleft).toBeLessThanOrEqual(2400);
-  expect(map.CanTillSoilAtPoint(position)).toBe(true);
+  expect(turf.CanTillSoilAtPoint(position.x, 0, position.z)).toBe(true);
   scheduler.advance(timer.timeleft + 0.1);
   expect(inst.isRemoved).toBe(true);
   expect([...prefabs.instances(WEED_FORGETMELOTS_ID)].map(weed => weed.position.toArray())).toEqual([

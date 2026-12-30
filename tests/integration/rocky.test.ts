@@ -22,7 +22,7 @@ import { addComponent } from '../../packages/prefab/src/components';
 import { ROCKY_CONFIG as CONFIG } from '../../packages/prefab/src/generated/rocky.schema';
 import { HerdInstance, herdRegistration, ROCKYHERD_ID } from '../../packages/prefab/src/herds';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../../packages/prefab/src/prefabInstance';
-import { ROCKY_ID, RockyInstance, rockyRegistration, type RockyWorld } from '../../packages/prefab/src/rocky';
+import { ROCKY_ID, RockyInstance, rockyRegistration } from '../../packages/prefab/src/rocky';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
@@ -77,11 +77,8 @@ function setup() {
   player.setPosition(900, 0, 900);
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
-  const world = {
-    restoreItem: bag.entities.restore.bind(bag.entities),
-  } as unknown as RockyWorld;
-  registerPrefabFamily({ prefabs, registry }, rockyRegistration, world);
-  registerPrefabFamily({ prefabs, registry }, herdRegistration, world as never);
+  registerPrefabFamily({ prefabs, registry }, rockyRegistration);
+  registerPrefabFamily({ prefabs, registry }, herdRegistration, {});
   return {
     active,
     bag,
@@ -89,7 +86,6 @@ function setup() {
     prefabs,
     registry,
     sources,
-    world,
     rocky(id: string = ROCKY_ID): RockyInstance {
       const inst = prefabs.get(id) ?? prefabs.instances(id).next().value;
       if (!(inst instanceof RockyInstance)) {

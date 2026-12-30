@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
@@ -27,7 +28,6 @@ import { deserializeSave } from '../../src/save/deserialize';
 import { loadSavedInventory } from '../../src/save/inventoryState';
 import { serializeSave } from '../../src/save/serialize';
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
-import { prefabWorldMap } from '../fixtures/prefabWorldMapFixture';
 import { createInventoryStore } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
 import { createTestArea } from '../fixtures/tileMapFixture';
@@ -105,7 +105,7 @@ async function setup() {
     undefined,
     physics,
   );
-  items.world.actionMap = prefabWorldMap({ isGroundTargetBlocked: point => point.x > 80 });
+  worldMap({ IsGroundTargetBlocked: ({ x }) => x > 80 });
   const registry = new EntityRegistry([], undefined, () => player.position.clone());
   registry.register(PREFAB_DEFINITIONS.groundItems, items.registration());
   return {

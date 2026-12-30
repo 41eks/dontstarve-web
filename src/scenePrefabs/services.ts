@@ -31,7 +31,6 @@ export interface ScenePrefabServices {
   readonly onBuildingInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   readonly shardLink: import('./terrain').ShardLink;
   readonly topology: import('@dontstarve-web/prefab/topology').TopologySave | undefined;
-  readonly mapHalfSize: number;
   readonly camera: typeof camera;
   readonly followCamera: typeof followCamera;
   readonly groundDisplay: typeof groundDisplay;

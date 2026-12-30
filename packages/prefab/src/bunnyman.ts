@@ -59,10 +59,7 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> &
-  FootstepWorld & {
-    restoreItem: PrefabWorldContext['restoreItem'];
-  };
+type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const normalArchive = `${CONFIG.build}.zip`;
 const beardArchive = `${CONFIG.override[2]}.zip`;
@@ -390,7 +387,6 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   );
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

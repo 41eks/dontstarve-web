@@ -257,7 +257,6 @@ export async function startScene(
       onBuildingInteraction,
       shardLink,
       topology: initialSave.world.map.topology,
-      mapHalfSize: initialSave.world.map.generator.options.size / 2,
       camera,
       followCamera,
       groundDisplay,

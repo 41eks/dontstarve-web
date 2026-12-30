@@ -14,6 +14,7 @@ const NO_TILE_INFO = 0;
 // Land everywhere. It is not a TurfMap: a setup file that loads turfMap.ts loads the display and animation modules
 // before a test can mock them. A method missing here is missing on purpose: a test that needs it binds its own map.
 const LAND = {
+  size: 8192,
   GetTile: () => NO_TILE_INFO,
   GetTileAtPoint: () => NO_TILE_INFO,
   GetTileCoordsAtPoint: (x, _y, z) => [Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE)],
@@ -38,6 +39,9 @@ const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefine
 beforeEach(() => {
   if (vi.isMockFunction(TheSim.SpawnPrefab)) {
     vi.mocked(TheSim.SpawnPrefab).mockRestore();
+  }
+  if (vi.isMockFunction(TheSim.SpawnSaveRecord)) {
+    vi.mocked(TheSim.SpawnSaveRecord).mockRestore();
   }
   resetItemSpawners();
   AllPlayers.length = 0;

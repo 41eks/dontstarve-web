@@ -1,11 +1,6 @@
 import type { ItemEntity, ItemEntityFactory } from '@dontstarve-web/inventory';
-import * as THREE from 'three';
 import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
-import { WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
-import type { FarmMap } from '@dontstarve-web/prefab/farmMap';
 import type { PrefabWorldContext } from '@dontstarve-web/prefab/worldContext';
-import { IsGroundTargetBlocked } from '../../packages/prefab/src/mapEntities';
-import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import type { ItemPrefabWorld } from '@dontstarve-web/prefab/groundPrefab';
 import { BUNDLE_CONTAINER_ID, bundleContainerPrefab } from '@dontstarve-web/prefab/bundle';
 import { SAVE_CATALOG } from '../save/catalog';
@@ -24,7 +19,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'itemSprites'
   | 'prefabBaseUrl'
   | 'prefabFire'
-  | 'mapHalfSize'
   | 'turfMap'
   | 'shardLink'
   | 'topology'
@@ -39,10 +33,9 @@ export function registerItems(
   target: ScenePrefabTarget,
   services: ItemWorldInputs,
   companions: ItemCompanionWorlds,
-  farmMap: FarmMap,
   reskinEffects: PrefabWorldContext['reskinEffects'],
 ) {
-  const world = createItemWorld(services, companions, farmMap, reskinEffects);
+  const world = createItemWorld(services, companions, reskinEffects);
   registerPrefabFamily(target, ITEM_PREFAB_REGISTRATION, world, noArtItemIds());
 }
 
@@ -73,11 +66,6 @@ export function registerBundleContainer(
   prefabs.register({
     [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
       inventory,
-      restoreItem(record) {
-        const item = inventory.entities.restore(record);
-        inventory.configureItem(item);
-        return item;
-      },
       onContainerInteraction: onBuildingInteraction,
     }),
   });
@@ -92,14 +80,11 @@ function createItemWorld(
     itemSprites,
     prefabBaseUrl,
     prefabFire,
-    mapHalfSize,
-    turfMap,
     shardLink,
     topology,
     dstLighting,
   }: ItemWorldInputs,
   companions: ItemCompanionWorlds,
-  farmMap: FarmMap,
   reskinEffects: PrefabWorldContext['reskinEffects'],
 ): ItemPrefabWorld {
   function newItem(prefab: string): ItemEntity;
@@ -110,7 +95,6 @@ function createItemWorld(
   }
   return {
     newItem,
-    restoreItem: record => inventory.entities.restore(record),
     isInventoryItem: prefab => inventory.hasItemSpec(prefab),
     configureItem: entity => {
       inventory.entities.adopt(entity);
@@ -120,28 +104,11 @@ function createItemWorld(
     animationBaseUrl: prefabBaseUrl,
     fire: prefabFire,
     getLightLevel: point => dstLighting.sampleLightLevel(point),
-    actionMap: {
-      isAboveGroundAtPoint: point => turfMap.GetTileAtPoint(point.x, point.y, point.z) !== WORLD_TILES.INVALID,
-      isLandTileAtPoint: point => turfMap.IsLandTileAtPoint(point.x, point.y, point.z),
-      isPassableAtPoint: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
-      isGroundTargetBlocked: point => IsGroundTargetBlocked(point, 0.5 * WORLD_SCALE),
-      canTerraform: point => turfMap.canTerraform(point),
-      dig: point => turfMap.dig(point),
-      canTill: farmMap.canTill,
-      till: farmMap.till,
-    },
     topology,
     shard: shardLink,
     reskinEffects,
     physics: world,
     ...companions,
-    butterflyWorld: {
-      constrainPosition: position => {
-        const edge = mapHalfSize - 0.5;
-        position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
-        position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
-      },
-    },
     firefliesWorld: { tickingarea: worldState.tickingarea },
   };
 }

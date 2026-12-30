@@ -10,11 +10,10 @@ import {
 import { SpriteState } from '@dontstarve-web/display';
 import { createMemo, createRenderEffect, untrack } from '@dontstarve-web/signals';
 import * as THREE from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { BundleMaker } from '../../componets/src/bundlemaker';
 import { Container } from '../../componets/src/container';
 import { Fuel } from '../../componets/src/fuel';
-import { Unwrappable, type UnwrapDoer, type UnwrappableWorld } from '../../componets/src/unwrappable';
+import { Unwrappable, type UnwrapDoer } from '../../componets/src/unwrappable';
 import { bindBurnableItem } from './burnableItems';
 import { addComponent } from './components';
 import {
@@ -37,10 +36,8 @@ import { bindItemWorld, GROUND_ART_DEFINITIONS, type ItemPrefabDefinition } from
 import type { ItemPrefabWorld } from './groundPrefab';
 import { isIrreplaceable, type BuildingContainer } from './containers';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { HeldEntityRecord } from './saveRecord';
 import type { SoundEventPath } from './sound';
 import { MakeHauntableLaunchAndIgnite } from './standardcomponents';
-import { WORLD_SCALE } from './tile';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export { BUNDLE_CONFIG } from './generated/bundle.schema';
@@ -171,26 +168,6 @@ const onextinguish: OnExtinguish = inst => {
   asBundle(inst).components.unwrappable.canbeunwrapped = true;
 };
 
-/** What Unwrap reaches through the item world: the saved items, their drop at the bundle, and the walkable ground. */
-function unwrapWorld(world: ItemPrefabWorld): UnwrappableWorld<ItemEntity> {
-  return {
-    restoreItem: record => world.restoreItem(record),
-    findWalkableOffset: (position, angle, radius, attempts) => {
-      const map = world.actionMap;
-      // IsAboveGroundAtPoint without allow_water; NoHoles' IsPointNearHole is not modelled.
-      const found = FindValidPositionByFan(angle, radius * WORLD_SCALE, attempts, offset =>
-        map
-          ? map.isAboveGroundAtPoint(
-              new THREE.Vector3(position.x + offset.x, position.y + offset.y, position.z + offset.z),
-              false,
-            )
-          : true,
-      );
-      return found?.offset;
-    },
-  };
-}
-
 /**
  * bundle.lua MakeBundle("bundle", 3, nil, { "waxpaper" }, nil, bundle) fn: idle_large and the bundle_large image until
  * OnWrapped picks a size, unwrappable with its callbacks and peek container, and the item world. Inventoryitem's sinks
@@ -209,12 +186,7 @@ function bundleFn(world: ItemPrefabWorld): ReturnType<LuaBundle> {
   bindItemWorld(inst, world);
   const { icon, atlas } = inventoryImage(CONFIG.inventoryImage);
   inst.components.inventoryitem.ChangeImageName(icon, atlas);
-  const unwrappable = addComponent(
-    inst,
-    'unwrappable',
-    Unwrappable<ItemEntity, ItemEntity, UnwrapDoer>,
-    unwrapWorld(world),
-  );
+  const unwrappable = addComponent(inst, 'unwrappable', Unwrappable<ItemEntity, ItemEntity, UnwrapDoer>);
   unwrappable.SetOnWrappedFn(OnWrapped);
   unwrappable.SetOnUnwrappedFn(OnUnwrapped);
   unwrappable.SetPeekContainer(CONFIG.peekContainer);
@@ -325,7 +297,6 @@ export const BUNDLE_CONTAINER_ID = 'bundle_container';
 /** The bundling container's world: its slots' address and saved items, and the storage panel it opens. */
 export interface BundleContainerWorld {
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer'>;
-  restoreItem(record: HeldEntityRecord): ItemEntity;
   onContainerInteraction?(change: { buildId: string; containerId?: string; isOpen: boolean; model: THREE.Group }): void;
 }
 
@@ -371,7 +342,6 @@ export function bundleContainerPrefab(world: BundleContainerWorld): PrefabEntity
         'container',
         Container<InventoryStack, ItemEntity, ItemSlot>,
         () => new StorageSlot(BundleContainerItemTest),
-        world.restoreItem,
       );
       // WidgetSetup("bundle_container"): type "cooker" and four slots.
       container.type = 'cooker';

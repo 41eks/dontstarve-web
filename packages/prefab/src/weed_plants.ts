@@ -15,7 +15,6 @@ import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
-import type { FarmWorld } from './farm_plow';
 import { WEED_FORGETMELOTS_CONFIG as CONFIG } from './generated/weed_forgetmelots.schema';
 import type * as Lua from './generated/weed_forgetmelots.schema';
 import {
@@ -51,8 +50,7 @@ export const WEED_FORGETMELOTS_ART = {
 
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
-  extends Pick<FarmWorld, 'map'>,
-    Required<Pick<PrefabWorldContext, 'fire'>>,
+  extends Required<Pick<PrefabWorldContext, 'fire'>>,
     Pick<PrefabWorldContext, 'tickingarea' | 'physics'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
@@ -448,7 +446,6 @@ const OnTrySpread: Lua.OnTrySpread = inst => {
   // Lua 284-285
   let min_delay_mult = 1;
   const spread = inst.weed_def.spread!;
-  const { map } = inst.weedWorld;
   const tooclose_dist = dstUnitsToWorld(spread.tooclose_dist);
   /** #TheSim:FindEntities(_x, 0, _z, spread.tooclose_dist, inst.weed_def.sameweedtags) == 0 */
   const noSameWeed = (point: Vector3) =>
@@ -494,10 +491,10 @@ const OnTrySpread: Lua.OnTrySpread = inst => {
       // Lua 314: the source gives math.cos and math.sin its degrees.
       const point = new Vector3(pos.x + r * Math.cos(t), 0, pos.z + r * Math.sin(t));
       // Lua 316
-      if (map.CanTillSoilAtPoint(point) && noSameWeed(point)) {
+      if (TheWorld.Map.CanTillSoilAtPoint(point.x, 0, point.z) && noSameWeed(point)) {
         // Lua 317-319
         spawn = point;
-        map.CollapseSoilAtPoint(spawn);
+        TheWorld.Map.CollapseSoilAtPoint(spawn.x, 0, spawn.z);
         break;
       }
     }

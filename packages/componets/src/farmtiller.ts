@@ -1,30 +1,18 @@
 import type { Vector3 } from 'three';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
-/** TheWorld.Map's farm soil: CanTillSoilAtPoint, then CollapseSoilAtPoint and the new farm_soil. */
-export interface FarmTillerMap {
-  canTill(point: Vector3): boolean;
-  till(point: Vector3): boolean;
-}
-
-/** components/farmtiller.lua; the map is the running world's. */
+/** components/farmtiller.lua. */
 export class FarmTiller {
-  /** TheWorld.Map, bound while the tool is held in a world. */
-  map: FarmTillerMap | undefined;
-
-  CanTillSoilAtPoint(pt: Vector3): boolean {
-    return this.map?.canTill(pt) ?? false;
-  }
-
-  /** Till: collapse the soil near the point and spawn farm_soil there; the doer hears "tilling". */
+  /** Lua 5-17. */
   Till(pt: Vector3, doer?: { PushEvent?(name: string, data?: unknown): void }): boolean {
-    if (!this.map?.canTill(pt) || !this.map.till(pt)) {
-      return false;
-    }
-    doer?.PushEvent?.('tilling');
-    return true;
-  }
+    if (TheWorld.Map.CanTillSoilAtPoint(pt.x, 0, pt.z, false)) {
+      TheWorld.Map.CollapseSoilAtPoint(pt.x, 0, pt.z);
+      SpawnPrefab('farm_soil', pt);
 
-  dispose(): void {
-    this.map = undefined;
+      doer?.PushEvent?.('tilling');
+      return true;
+    }
+    return false;
   }
 }

@@ -39,7 +39,6 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { playerInst, createPlayer } from '../../../tests/fixtures/playerVisual';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { TurfMap, WORLD_TILES } from '../../prefab/src/turfMap';
-import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { Reader } from '../../componets/src/reader';
 import { createSignal } from '../../signals/src';
 import type { PlayerInstance } from '../../prefab/src/player_common';
@@ -63,11 +62,7 @@ afterEach(() => {
 });
 
 /** A player with a picker, a real locomotor on the player's own position and a buffering stategraph. */
-function setup(
-  tool: Parameters<typeof actionTool>[0],
-  isPaused?: () => boolean,
-  map?: Parameters<typeof actionTool>[1],
-) {
+function setup(tool: Parameters<typeof actionTool>[0], isPaused?: () => boolean) {
   const scene = new THREE.Scene(),
     canvas = new EventTarget();
   const { instance: playerInstance, display: playerDisplay } = createEmptyEntity('player');
@@ -87,7 +82,7 @@ function setup(
   const body = { position: player.position, velocity: new THREE.Vector3() };
   const locomotor = new Locomotor(body, { physicsRadius: 0.5 * WORLD_SCALE });
   const hand = createEquipmentExistenceState('HANDS');
-  const equipped = actionTool(tool, map);
+  const equipped = actionTool(tool);
   hand.set(equipped);
   const animation = bufferingStategraph();
   let manual = false;
@@ -435,14 +430,8 @@ describe('PlayerController equipped actions', () => {
 describe('PlayerController point actions', () => {
   it('takes TERRAFORM from the held terraformer at the ground point, walks there and digs the tile at the hit frame', () => {
     const map = new TurfMap(1000);
-    const s = setup(
-      'pitchfork',
-      undefined,
-      prefabWorldMap({
-        canTerraform: point => map.canTerraform(point),
-        dig: point => map.dig(point),
-      }),
-    );
+    TheWorld.BindMap(map);
+    const s = setup('pitchfork');
     const point = new THREE.Vector3(12.1, 0, 0.1);
     pickNothing(s.world.mouseActions!.pointer);
     vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(point);

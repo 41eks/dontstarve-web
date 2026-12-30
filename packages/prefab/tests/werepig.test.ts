@@ -142,9 +142,6 @@ async function setup() {
   prefabs.register(
     pigmanPrefabs({
       physics,
-      restoreItem: () => {
-        throw new Error('The replays hold no saved item');
-      },
       FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }),
     } as never),
   );

@@ -26,7 +26,6 @@ export * from './pickup.ts';
 export * from './reskin_tool.ts';
 export * from './castspell.ts';
 export * from './pointerRaycaster.ts';
-export * from './farmActions.ts';
 export { ACTIONS, getActionPriority, getActionString } from './actions.ts';
 export type { ActionDescription, MouseActionId } from './actions.ts';
 export { PlayerActionPicker } from './playeractionpicker.ts';

@@ -52,11 +52,6 @@ export function registerBuildings(
       perishClock: worldState.perishClock,
       secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
       getShadowContainer: () => getShadowContainer(prefabs),
-      restoreItem: record => {
-        const entity = inventory.entities.restore(record);
-        inventory.configureItem(entity);
-        return entity;
-      },
       registerContainer: (id, container) => inventory.registerContainer(id, container),
       unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
     },

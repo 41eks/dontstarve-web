@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 import { plantWorldServices } from './worldContext';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
@@ -22,12 +23,9 @@ import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeInventoryPhysic
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
-import type { TurfMap } from './turfMap';
 import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 
-interface BullkelpWorld extends PlantPrefabWorld {
-  map: Pick<TurfMap, 'IsOceanAtPoint' | 'IsVisualGroundAtPoint'>;
-}
+interface BullkelpWorld extends PlantPrefabWorld {}
 
 export class BullkelpPlantInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -80,16 +78,16 @@ const makeemptyfn: MakeEmptyFn = inst => {
 };
 
 /** TheWorld as a picker: it has no inventory, so the product stays at the plant. */
-const TheWorld: PickActor = { hasTag: () => false, components: {} };
+const WORLD_PICKER: PickActor = { hasTag: () => false, components: {} };
 
 const CheckBeached: CheckBeachedSignature = inst => {
   inst._checkgroundtask = undefined;
   const position = inst.getPosition();
-  if (!inst.world.map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
+  if (!TheWorld.Map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
     return;
   }
   // Lua 48: inst.components.pickable:Pick(TheWorld)
-  inst.components.pickable?.Pick(TheWorld);
+  inst.components.pickable?.Pick(WORLD_PICKER);
   inst.remove();
   SpawnPrefab(CONFIG.beach.rootPrefab, position);
 };

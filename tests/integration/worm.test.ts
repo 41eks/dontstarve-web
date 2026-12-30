@@ -24,7 +24,7 @@ import { addComponent } from '../../packages/prefab/src/components';
 import { COLLISION } from '../../packages/componets/src/physicsState';
 import { WORM_CONFIG as CONFIG } from '../../packages/prefab/src/generated/worm.schema';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../../packages/prefab/src/prefabInstance';
-import { WORM_ID, WormInstance, wormRegistration, type WormWorld } from '../../packages/prefab/src/worm';
+import { WORM_ID, WormInstance, wormRegistration } from '../../packages/prefab/src/worm';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
@@ -76,10 +76,7 @@ function setup() {
   addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {
-    restoreItem: bag.entities.restore.bind(bag.entities),
-  } as unknown as WormWorld;
-  registerPrefabFamily({ prefabs, registry }, wormRegistration, world);
+  registerPrefabFamily({ prefabs, registry }, wormRegistration);
   return {
     active,
     bag,
@@ -87,7 +84,6 @@ function setup() {
     prefabs,
     registry,
     sources,
-    world,
     worm(id: string): WormInstance {
       const inst = prefabs.get(id) ?? prefabs.instances(id).next().value;
       if (!(inst instanceof WormInstance)) {

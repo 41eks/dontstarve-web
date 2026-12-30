@@ -1,3 +1,4 @@
+import { mockSpawnSaveRecord } from '../fixtures/mockSpawnPrefab';
 import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
@@ -23,7 +24,7 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
-import { testInventoryStore, testItem, testRestoreItem } from '../fixtures/testInventory';
+import { testInventoryStore, testItem, testSavedItem } from '../fixtures/testInventory';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 
 const ID = CONFIG.prefab;
@@ -80,20 +81,19 @@ function setup() {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
+  mockSpawnSaveRecord(record => {
+    const item = testSavedItem(record.prefab, record);
+    if (item.prefab === 'lightbulb') {
+      configureLightbulbEntity(item);
+    } else if (item.prefab === 'onemanband') {
+      configureOneManBandEntity(item);
+    }
+    return item;
+  });
   prefabs.register(
     hutchPrefabs({
       random: () => 0.5,
       inventory,
-      restoreItem(record) {
-        const item = testRestoreItem(record);
-        if (item.prefab === 'lightbulb') {
-          configureLightbulbEntity(item);
-        } else if (item.prefab === 'onemanband') {
-          configureOneManBandEntity(item);
-        }
-        item.BindWorld({ ...item.worldServices });
-        return item;
-      },
       mountFx: display => registry.mountPrefabDisplay(display),
     }),
   );

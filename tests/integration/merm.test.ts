@@ -82,13 +82,7 @@ function setup() {
   player.setPosition(900, 0, 900);
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
-  const world = {
-    restoreItem(record: Parameters<typeof bag.entities.restore>[0]) {
-      const item = bag.entities.restore(record);
-      bag.configureItem(item);
-      return item;
-    },
-  } as unknown as MermWorld;
+  const world = {} as unknown as MermWorld;
   registerPrefabFamily({ prefabs, registry }, mermRegistration, world);
   return {
     active,
