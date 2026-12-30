@@ -10,6 +10,7 @@ import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { createSignal } from '../../signals/src';
 import { DisposeTileStates, GetTileStateAtPoint } from '../../componets/src/tileManager';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { movePlayers } from '../../../tests/fixtures/movePlayers';
 import { findActionEntity } from '../src/actionEntity';
 import { mouseTargets } from '../src/mouseTargets';
 import { prefabInstance } from '../src/prefabInstance';
@@ -45,7 +46,7 @@ function setup(night: boolean) {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   const { cycle, playerpositions, unbind } = bindTestWorld();
   cycle.set(night ? 'night' : 'day');
-  playerpositions.set([new THREE.Vector3(40, 0, 0)]);
+  movePlayers(playerpositions, new THREE.Vector3(40, 0, 0));
   const inventory = createPickupInventory();
   const manager = new ItemWorldFixture(
     new THREE.Scene(),
@@ -105,10 +106,10 @@ describe('fireflies.lua light, proximity and isnight', () => {
     expect(s.inst.light.peek()).toEqual(FIREFLIES_LIGHT);
 
     // playerprox SetDist(3, 5): near is strictly inside 3, far is outside 5.
-    s.playerpositions.set([new THREE.Vector3(3 * WORLD_SCALE, 0, 0)]);
+    movePlayers(s.playerpositions, new THREE.Vector3(3 * WORLD_SCALE, 0, 0));
     await settle();
     expect(s.inst._fadeval).toBe(0.5);
-    s.playerpositions.set([new THREE.Vector3(2.99 * WORLD_SCALE, 0, 0)]);
+    movePlayers(s.playerpositions, new THREE.Vector3(2.99 * WORLD_SCALE, 0, 0));
     await settle();
     expect(['swarm_pst', undefined]).toContain(s.clip());
     s.tick(0.8);
@@ -118,11 +119,11 @@ describe('fireflies.lua light, proximity and isnight', () => {
     s.tick(1.6);
     expect(s.inst.hasTag('NET_workable')).toBe(false);
 
-    s.playerpositions.set([new THREE.Vector3(4.99 * WORLD_SCALE, 0, 0)]);
+    movePlayers(s.playerpositions, new THREE.Vector3(4.99 * WORLD_SCALE, 0, 0));
     await settle();
     s.tick(1);
     expect(s.inst.light.peek()).toBeUndefined();
-    s.playerpositions.set([new THREE.Vector3(5 * WORLD_SCALE, 0, 0)]);
+    movePlayers(s.playerpositions, new THREE.Vector3(5 * WORLD_SCALE, 0, 0));
     await settle();
     expect(s.inst.hasTag('NOCLICK')).toBe(false);
     expect(s.inst.hasTag('NET_workable')).toBe(true);
@@ -183,7 +184,7 @@ describe('real fireflies archive and ground transfers', () => {
     assets();
     const { camerarotation, cycle, playerpositions, tickingarea, unbind } = bindTestWorld();
     cycle.set('night');
-    playerpositions.set([new THREE.Vector3(40, 0, 0)]);
+    movePlayers(playerpositions, new THREE.Vector3(40, 0, 0));
     const scene = new THREE.Scene(),
       inventory = createPickupInventory();
     const canvas = Object.assign(new EventTarget(), {
@@ -231,7 +232,7 @@ describe('real fireflies archive and ground transfers', () => {
     const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
     const { cycle, playerpositions, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
     cycle.set('night');
-    playerpositions.set([new THREE.Vector3()]);
+    movePlayers(playerpositions, new THREE.Vector3());
     const scene = new THREE.Scene(),
       inventory = createPickupInventory();
     const canvas = Object.assign(new EventTarget(), {
@@ -284,7 +285,7 @@ describe('real fireflies archive and ground transfers', () => {
     const target = workTargets('NET')[0];
     const nearUpdate = vi.spyOn(prefabInstance(near)!.sprite, 'update');
     position.set(new THREE.Vector3(300, 0, 0));
-    playerpositions.set([new THREE.Vector3(300, 0, 0)]);
+    movePlayers(playerpositions, new THREE.Vector3(300, 0, 0));
     await settle();
     expect(geometry(near)).toBeUndefined();
     expect(near.parent).toBeNull();
@@ -302,7 +303,7 @@ describe('real fireflies archive and ground transfers', () => {
     expect(manager.entities.get('fireflies:near')).toBe(nearEntity);
 
     position.set(new THREE.Vector3());
-    playerpositions.set([new THREE.Vector3()]);
+    movePlayers(playerpositions, new THREE.Vector3());
     await settle();
     expect(geometry(near)).toBeDefined();
     expect(geometry(far)).toBeUndefined();
