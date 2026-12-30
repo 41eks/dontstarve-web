@@ -1843,8 +1843,10 @@ export interface MastYotdSaveData {
 
 /** merm. */
 export interface MermSaveData {
-  /** save. */
-  mummy: boolean;
+  /** runtime, save. */
+  mummy?: boolean;
+  /** runtime. */
+  wantstoteleport?: boolean;
 }
 
 /** mermhead. */

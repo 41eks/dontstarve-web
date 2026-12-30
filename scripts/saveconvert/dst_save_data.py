@@ -2052,7 +2052,8 @@ MastYotdSaveData = with_config(STRICT)(TypedDict("MastYotdSaveData", {
 }))
 
 MermSaveData = with_config(STRICT)(TypedDict("MermSaveData", {
-    "mummy": StrictBool,
+    "mummy": NotRequired[StrictBool],
+    "wantstoteleport": NotRequired[StrictBool],
 }))
 
 MermheadSaveData = with_config(STRICT)(TypedDict("MermheadSaveData", {

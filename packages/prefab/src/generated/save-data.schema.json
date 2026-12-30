@@ -6436,13 +6436,17 @@
         "mummy": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "save"
+          ]
+        },
+        "wantstoteleport": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
           ]
         }
       },
-      "required": [
-        "mummy"
-      ],
       "additionalProperties": false
     },
     "mermhead": {
