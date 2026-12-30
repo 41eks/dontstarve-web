@@ -55,6 +55,38 @@ export interface WorldEvents {
 }
 export type WorldEventEmitter = EventEmitter<WorldEvents>;
 
+/**
+ * TheWorld.components, by their Lua names: what world.lua, forest.lua and cave.lua add. A world has only those its
+ * prefab adds, so each may be missing, as in the Lua's `TheWorld.components.x ~= nil`.
+ */
+export interface WorldComponents {
+  deerherding?: import('../../componets/src/deerherding').DeerHerding;
+  deerherdspawner?: import('../../componets/src/deerherdspawner').DeerHerdSpawner;
+  dockmanager?: import('../../componets/src/dockmanager').DockManager;
+  farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
+  hounded?: import('../../componets/src/hounded').Hounded;
+  klaussackloot?: import('../../componets/src/klaussackloot').KlausSackLoot;
+  /** Not ported: no world has one yet. */
+  riftspawner?: { IsShadowPortalActive(): boolean };
+  /**
+   * Not ported: no world has one yet. Map:CalcPercentOceanTilesAtPoint, an engine function only its callers need, comes
+   * with it; its radius is in DST units.
+   */
+  schoolspawner?: {
+    GetFishPrefabAtPoint(point: ReadonlyVector3): string | undefined;
+    CalcPercentOceanTilesAtPoint(point: ReadonlyVector3, radius: number): number;
+  };
+  /** Not ported: no world has one yet, so nothing controls a fissure, grows its dreadstone or makes a temp one. */
+  shadowthrallmanager?: import('./nightmarefissure').ShadowThrallManager;
+  walkableplatformmanager?: import('../../componets/src/walkableplatform').WalkablePlatformManager;
+  wavemanager?: import('../../componets/src/wavemanager').WaveManager;
+  /** Only the farming_manager's timer is ported. */
+  worldsettingstimer?: import('../../componets/src/worldsettingstimer').WorldSettingsTimer<
+    typeof import('../../componets/src/farming_manager').LORDFRUITFLY_TIMERNAME
+  >;
+  worldwind?: import('../../componets/src/worldwind').WorldWind;
+}
+
 /** TheWorld.Map services read by item and action components. */
 export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTillerMap {
   isLandTileAtPoint(position: THREE.Vector3): boolean;
@@ -67,18 +99,6 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
  */
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   map?: PrefabWorldMap;
-  /** TheWorld.components.farming_manager. */
-  farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
-  /** TheWorld.components.riftspawner, which is not ported: no world has one yet. */
-  riftspawner?: { IsShadowPortalActive(): boolean };
-  /**
-   * TheWorld.components.schoolspawner, which is not ported: no world has one yet. Map:CalcPercentOceanTilesAtPoint, an
-   * engine function only its callers need, comes with it; its radius is in DST units.
-   */
-  schoolspawner?: {
-    GetFishPrefabAtPoint(point: ReadonlyVector3): string | undefined;
-    CalcPercentOceanTilesAtPoint(point: ReadonlyVector3, radius: number): number;
-  };
   /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
   shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
@@ -121,8 +141,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** TheWorld.Map:IsOceanAtPoint. */
   isOcean?(position: ReadonlyVector3): boolean;
-  /** TheWorld.components.hounded. */
-  hounded?: import('../../componets/src/hounded').Hounded;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
   /** SpawnPrefab for an inventory item: a configured inst that nothing owns yet. */

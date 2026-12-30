@@ -14,6 +14,7 @@ import { TurfMap, WORLD_TILES, type TurfTileSave } from '../../packages/prefab/s
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
 import { wallsFixture } from '../fixtures/wallsFixture';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 let unbindTiles: () => void;
 beforeEach(() => {
@@ -52,8 +53,8 @@ function deck() {
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(240, tiles);
-  const platforms = new WalkablePlatformManager(turf);
-  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }));
+  const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
   const center = 90;
   return {
     buildings,

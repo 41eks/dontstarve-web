@@ -3,10 +3,11 @@ import { IsDeployPointClear, IsNearOther, type MapEntities, type NearOther } fro
 import * as THREE from 'three';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Deployable } from '../../componets/src/deployable';
-import { DockManager, type DockMap } from '../../componets/src/dockmanager';
+import type { DockMap } from '../../componets/src/dockmanager';
 import { PlaySound } from './sound';
 import { snapToTileCenter, TILE_SIZE } from './tile';
 import { TurfMap, WORLD_TILES, isLandTile } from './turfMap';
+import { TheWorld } from './TheWorld';
 
 export const DOCK_KIT_ID = 'dock_kit';
 /** TUNING.STACK_SIZE_MEDITEM, the stackable default dock_kit.lua sets. */
@@ -32,16 +33,11 @@ const cellOf = (point: Pick<THREE.Vector3, 'x' | 'z'>): [number, number] => [
   Math.floor(point.z / TILE_SIZE),
 ];
 
-/** TheWorld.Map:CanDeployDockAtPoint and TheWorld.components.dockmanager, as dock_kit.lua reaches them. */
-export function createDockWorld(turf: TurfMap, ents: MapEntities) {
+/** TheWorld.Map:CanDeployDockAtPoint, as dock_kit.lua reaches it. */
+export function createDockMap(turf: TurfMap, ents: MapEntities) {
   const map = dockMapOf(turf);
   const isDockNearOtherOnOcean = dockNearOtherOnOcean(turf);
-  // Built on first use: its roots come from the tiles, which a save restores after the map is wired.
-  let manager: DockManager | undefined;
   return {
-    get dockmanager(): DockManager {
-      return (manager ??= new DockManager(map, WORLD_TILES));
-    },
     /**
      * CLIENT_CanDeployDockKit followed by Map:CanDeployDockAtPoint: an ocean tile touching permanent land or a dock,
      * with no dockjammer on it and nothing standing in the water within the dock's footprint.
@@ -70,11 +66,6 @@ export function createDockWorld(turf: TurfMap, ents: MapEntities) {
       }
       return IsDeployPointClear(center, undefined, MIN_DISTANCE_FROM_ENTITIES, isDockNearOtherOnOcean);
     },
-    /** on_deploy: CreateDockAtPoint, then ResolveDockSafetyAtPoint; deployable tiles always touch land or a connected dock. */
-    createDock(point: THREE.Vector3): void {
-      this.dockmanager.CreateDockAtPoint(point, WORLD_TILES.MONKEY_DOCK);
-      this.dockmanager.ResolveDockSafetyAtPoint(point);
-    },
   };
 }
 
@@ -90,10 +81,12 @@ export function configureDockKitEntity(entity: ItemEntity): void {
     entity,
     'deployable',
     Deployable,
-    (point, deployer, map) => {
+    (point, deployer) => {
       // PlaySoundWithParams("turnoftides/common/together/boat/damage", { intensity = 0.8 }) on the deployer.
       PlaySound(DOCK_DEPLOY_SOUND, deployer.position).setParameter?.('intensity', 0.8);
-      map.createDock(point);
+      // Lua 39-42: a deployable tile always touches land or a connected dock.
+      TheWorld.components.dockmanager!.CreateDockAtPoint(point, WORLD_TILES.MONKEY_DOCK);
+      TheWorld.components.dockmanager!.ResolveDockSafetyAtPoint(point);
       entity.remove();
     },
     { mode: 'CUSTOM', spacing: 2 * SCALE, usegridplacer: true, candeploy: (point, map) => map.canDeployDock(point) },

@@ -425,8 +425,11 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
     },
     spawnLoot: (itemId: string) => line('spawn', itemId),
     dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
-    schoolspawner: { GetFishPrefabAtPoint: () => 'oceanfish_small_1', CalcPercentOceanTilesAtPoint: () => 1 },
   } as never);
+  TheWorld.AddComponent('schoolspawner', {
+    GetFishPrefabAtPoint: () => 'oceanfish_small_1',
+    CalcPercentOceanTilesAtPoint: () => 1,
+  });
   TheWorld.ListenForEvent('ms_shoalfishhooked', shoal => line('ms_shoalfishhooked', shoal?.prefab ?? 'none'));
   scheduler.advance(input.startTick * dt - scheduler.now);
   const { load, play, buildings } = context;

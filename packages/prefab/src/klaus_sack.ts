@@ -5,7 +5,6 @@ import { EntityTracker } from '../../componets/src/entitytracker';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KlausSackLock } from '../../componets/src/klaussacklock';
-import type { KlausSackLoot } from '../../componets/src/klaussackloot';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent, removeComponent } from './components';
@@ -15,6 +14,7 @@ import { LaunchAt } from './physics';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeHauntableWork, MakeSmallObstaclePhysics } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export const KLAUS_SACK_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -25,8 +25,6 @@ export interface KlausSackWorld {
   cycles(): number;
   /** TheWorld.state.winterlength, in days. */
   winterlength(): number;
-  /** TheWorld.components.klaussackloot. */
-  readonly klaussackloot: Pick<KlausSackLoot, 'GetLoot'>;
   /** SpawnPrefab of an item nothing owns yet; undefined for an item that is not ported. */
   spawnItem(prefab: string): ItemEntity | undefined;
   /** SpawnPrefab of an item on the ground. */
@@ -117,7 +115,7 @@ const onuseklauskey: Lua.onuseklauskey = (inst, key, doer) => {
       inst.SoundEmitter!.PlaySound(sound);
     }
     // Lua 66-68
-    for (const items of inst.world.klaussackloot.GetLoot()) {
+    for (const items of TheWorld.components.klaussackloot!.GetLoot()) {
       DropBundle(inst, items);
     }
     // Lua 70-72

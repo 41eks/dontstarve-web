@@ -188,17 +188,11 @@ const WINTER_LENGTH = 15;
 
 export function registerKlausSacks(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    klaussackloot,
-    inventory,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'klaussackloot' | 'inventory' | 'groundItems'>,
+  { worldState, inventory, groundItems }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, klausSackRegistration, {
     cycles: () => worldState.clock.value.cycles ?? 0,
     winterlength: () => WINTER_LENGTH,
-    klaussackloot,
     spawnItem(prefab) {
       if (!SAVE_CATALOG.items[prefab] && !RENAMED_ITEM_IDS.includes(prefab)) {
         return undefined;

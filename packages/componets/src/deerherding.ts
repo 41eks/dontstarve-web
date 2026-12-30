@@ -9,6 +9,7 @@ import type { UpdatingComponent } from '../../prefab/src/update';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerdSpawner } from './deerherdspawner';
 import { luaFunction } from './luaTrace';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** TheWorld as deerherding.lua reaches it. */
 export interface DeerHerdingWorld {
@@ -369,10 +370,10 @@ export class DeerHerding implements UpdatingComponent {
     }
   }
 
-  /** Lua 314-318: LoadPostPass, with TheWorld.components.deerherdspawner. */
-  LoadPostPass(deerherdspawner: Pick<DeerHerdSpawner, 'GetDeer'>): void {
+  /** Lua 314-318. */
+  LoadPostPass(): void {
     if (this.herdspawner === undefined) {
-      this.herdspawner = deerherdspawner;
+      this.herdspawner = TheWorld.components.deerherdspawner;
     }
   }
 }

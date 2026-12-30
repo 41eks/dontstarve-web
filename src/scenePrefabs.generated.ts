@@ -253,7 +253,6 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, trapStarfishRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
   registerPrefabFamily(target, boatRegistration, {
     spawnGroundItem: services.groundItems.spawnGroundItem,
-    walkableplatformmanager: services.walkableplatformmanager,
     followCamera: services.followCamera,
   });
   registerPortals(target, services);

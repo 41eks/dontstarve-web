@@ -32,6 +32,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
 import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 
@@ -62,8 +63,10 @@ async function setup(deerherding?: DeerHerding) {
   const deerWorld: DeerWorld = {
     physics,
     spawnLoot: spawnLoot as never,
-    deerherding,
   };
+  if (deerherding) {
+    TheWorld.AddComponent('deerherding', deerherding);
+  }
   prefabs.register(deerPrefabs(deerWorld));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.deer);
@@ -226,12 +229,7 @@ function herdWorld() {
   const deerherding = new DeerHerding({
     StartUpdatingComponent: () => undefined,
   });
-  const spawner = () =>
-    new DeerHerdSpawner({
-      deerherding,
-      season,
-      cycles: () => 5,
-    });
+  const spawner = () => TheWorld.AddComponent('deerherdspawner', new DeerHerdSpawner({ season, cycles: () => 5 }));
   return { deerherding, season, spawner };
 }
 
@@ -253,7 +251,7 @@ it('keeps a saved herd together, shares its attackers, grazes and roams, and lea
     spawner.OnLoad(data);
     world.deerherding.OnLoad({ herdlocation: { x: 4, z: -6 }, grazetimer: 1, isgrazing: true });
     spawner.LoadPostPass(id => prefabs.get(id), data);
-    world.deerherding.LoadPostPass(spawner);
+    world.deerherding.LoadPostPass();
     spawner.OnPostInit();
     const [first, second, third] = records.map(r => prefabs.get(r.id) as DeerInstance);
     expect([...spawner.GetDeer().keys()]).toEqual([first, second, third]);

@@ -64,10 +64,10 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   prefabs.register(ruinsNightmareHornAttackPrefabs());
   /** TheWorld.components.riftspawner:IsShadowPortalActive(). */
   const rift = { open: false };
+  TheWorld.AddComponent('riftspawner', { IsShadowPortalActive: () => rift.open });
   prefabs.register(
     nightmareCreaturePrefabs({
       spawnLoot: () => undefined,
-      riftspawner: { IsShadowPortalActive: () => rift.open },
       ...services,
     }),
   );

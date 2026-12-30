@@ -56,11 +56,11 @@ function setup(playerPosition = new THREE.Vector3()) {
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const farming_manager = { CycleNutrientsAtPoint: vi.fn(() => true), AddSoilMoistureAtPoint: vi.fn() };
+  TheWorld.AddComponent('farming_manager', farming_manager as never);
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
   mockSpawnPrefab(spawnPrefab);
   const world = {
     map,
-    farming_manager,
     fire,
     spawnGroundItem,
   } as unknown as WeedWorld;

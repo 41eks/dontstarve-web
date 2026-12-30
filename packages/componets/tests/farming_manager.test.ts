@@ -48,7 +48,7 @@ function world(saved?: {
   const precipitationRate = createSignal(0);
   const climate = { temperature: 0 };
   const overlays: NutrientsOverlayInstance[] = [];
-  const worldsettingstimer: Timer = new WorldSettingsTimer({});
+  const worldsettingstimer: Timer = TheWorld.AddComponent('worldsettingstimer', new WorldSettingsTimer({}));
   const spawners: PrefabInstance[] = [];
   const lord = { setPosition: vi.fn(), physics: { Teleport: vi.fn() }, sg: { goToState: vi.fn() } };
   const spawnLordFruitFly = vi.fn(() => lord);
@@ -73,9 +73,9 @@ function world(saved?: {
       overlays.push(overlay);
       return overlay;
     },
-    worldsettingstimer,
     spawnLordFruitFly,
   });
+  TheWorld.AddComponent('farming_manager', manager);
   if (saved) {
     manager.OnLoad(saved.farming);
     if (saved.timers) {
@@ -86,7 +86,6 @@ function world(saved?: {
   const plant = (position: Vector3) => {
     const inst = new PrefabInstance('farm_plant', new SpriteState({ name: '', none: true })) as Plant;
     inst.copyPosition(position);
-    inst.BindWorld({ farming_manager: manager });
     const drinker = addComponent(inst, 'farmsoildrinker', FarmSoilDrinker<Plant>);
     return {
       inst,
