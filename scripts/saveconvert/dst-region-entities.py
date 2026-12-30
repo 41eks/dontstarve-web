@@ -1609,8 +1609,8 @@ ENTITIES = {
                             order=('container', 'building', 'lunarhailbuildup', 'oceantrawler'),
                             onload=(burnt_structure('container'),), skins=building_skins()),
     # icebox.lua / saltbox.lua: neither has its own OnSave, and preserver.lua saves nothing. MakeSnowCovered's hail saves
-    # its own record (saltbox: TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL).
-    'icebox': storage(9),
+    # its own record (icebox: TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM, saltbox: _SMALL).
+    'icebox': storage(9, lunarhailbuildup=lunar_hail_buildup(3, keep=True)),
     'saltbox': storage(9, lunarhailbuildup=lunar_hail_buildup(2, keep=True)),
     # dragonfly_chest.lua has no OnSave of its own and cannot burn. Its upgrade permits oversized stacks that the current
     # container cannot restore: an upgraded chest is not imported (skippedEntities), preserving the source save.

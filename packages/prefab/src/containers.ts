@@ -20,9 +20,6 @@ export type BuildingContainer = Container<InventoryStack, ItemEntity, ItemSlot>;
 
 /** AddComponent("container") on a storage building, with containers.lua's widget setup for its prefab. */
 export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabInstance): BuildingContainer {
-  if (prefab === 'icebox') {
-    inst.addTag('fridge');
-  }
   const definition = buildingContainerDefinition(prefab);
   const createSlot = () =>
     definition.singleItems
@@ -62,11 +59,31 @@ function storageItemTest(prefab: StorageBuildingId): ConstructorParameters<typeo
     case 'dragonflyfurnace':
       // Its itemtestfn: not item:HasTag("irreplaceable").
       return (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId);
+    case 'icebox':
+      return (_spec, _itemId, item) => item !== undefined && isIceBoxItem(item);
     case 'saltbox':
       return (_spec, itemId) => itemId !== undefined && isSaltBoxItem(itemId);
     default:
       return undefined;
   }
+}
+
+/** containers.lua 1019-1041: params.icebox.itemtestfn. */
+function isIceBoxItem(item: ItemEntity): boolean {
+  // Lua 1020-1022
+  if (item.hasTag('icebox_valid') || item.hasTag('inventoryitemtemperature')) {
+    return true;
+  }
+  // Lua 1024-1027
+  if (!item.hasTag('fresh') && !item.hasTag('stale') && !item.hasTag('spoiled')) {
+    return false;
+  }
+  // Lua 1029-1031
+  if (item.hasTag('smallcreature')) {
+    return false;
+  }
+  // Lua 1033-1040: edible_<FOODTYPE>, the tags edible.lua gives the item
+  return [...item.tags.value].some(tag => tag.startsWith('edible_'));
 }
 
 /** The item prefabs whose catalog entry declares the "irreplaceable" tag. */

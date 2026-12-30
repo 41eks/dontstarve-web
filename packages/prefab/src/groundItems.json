@@ -4489,6 +4489,9 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "tags": [
+        "icebox_valid"
+      ],
       "floater": {
         "size": "med",
         "verticalOffset": 0.04,

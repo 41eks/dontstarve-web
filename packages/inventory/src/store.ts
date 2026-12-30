@@ -458,7 +458,7 @@ export class InventoryStore {
     if (
       !registration ||
       (state.count !== 1 && !entity.components.equippable?.equipstack) ||
-      !registration.slot.accepts(spec, entity.prefab) ||
+      !registration.slot.accepts(spec, entity.prefab, entity) ||
       !this.validUses(state, spec) ||
       !this.validRecord(state)
     ) {
@@ -676,11 +676,13 @@ export class InventoryStore {
       }
       entityIds.add(entity.id);
       const spec = this.requireItemSpec(stack.itemId);
+      // A slot's itemtestfn reads the tags the item's prefab gives it.
+      this.configureItem(entity);
       if (
         !Number.isSafeInteger(stack.count) ||
         stack.count <= 0 ||
         stack.count > this.loadLimit(slot, stack.itemId) ||
-        !slot.accepts(spec, stack.itemId) ||
+        !slot.accepts(spec, stack.itemId, entity) ||
         !this.validUses(stack, spec) ||
         !this.validRecord(stack)
       ) {
@@ -690,7 +692,6 @@ export class InventoryStore {
     for (const registration of pending) {
       const entity = registration.slot.getEntity();
       if (entity) {
-        this.configureItem(entity);
         this.entities.adopt(entity);
       }
       this.registrations.push(registration);
@@ -1010,7 +1011,7 @@ export class InventoryStore {
     }
 
     const spec = this.requireItemSpec(held.prefab);
-    if (!this.acceptsItem(slot, spec, held.prefab) || this.isEquipRestricted(to, held)) {
+    if (!this.acceptsItem(slot, spec, held.prefab, held) || this.isEquipRestricted(to, held)) {
       return undefined;
     }
 
@@ -1027,7 +1028,7 @@ export class InventoryStore {
     if (
       heldCount <= limit &&
       cursor &&
-      this.acceptsItem(cursor, targetSpec, target.prefab) &&
+      this.acceptsItem(cursor, targetSpec, target.prefab, target) &&
       target.components.stackable.stacksize <= this.stackLimit(cursor, target.prefab, target)
     ) {
       return { kind: 'swap' };
@@ -1135,7 +1136,7 @@ export class InventoryStore {
       const current = slot.get();
       if (
         remaining <= 0 ||
-        !slot.accepts(spec, state.itemId) ||
+        !slot.accepts(spec, state.itemId, entity) ||
         (current && !isSameStack(current, state.itemId, state.skinId))
       ) {
         continue;
@@ -1631,9 +1632,6 @@ export class InventoryStore {
         continue;
       }
 
-      if (!this.acceptsItem(slot, spec, change.itemId)) {
-        return false;
-      }
       if (current && !isSameStack(current, change.itemId, change.skinId)) {
         return false;
       }
@@ -1645,7 +1643,17 @@ export class InventoryStore {
           state.skinId === change.skinId &&
           state.count === change.delta,
       );
-      const source = sourceIndex < 0 ? undefined : moved.splice(sourceIndex, 1)[0].state;
+      const from = sourceIndex < 0 ? undefined : moved.splice(sourceIndex, 1)[0],
+        source = from?.state;
+      // The inst that goes in, or the one that its part is split from or stacks onto.
+      const item =
+        (change.entityId ? this.entities.get(change.entityId) : undefined) ??
+        (from && this.registrationByAddress.get(from.source)?.slot.getEntity()) ??
+        slot.getEntity() ??
+        undefined;
+      if (!this.acceptsItem(slot, spec, change.itemId, item)) {
+        return false;
+      }
       const limit =
         !current && source?.entityId !== undefined
           ? this.loadLimit(slot, change.itemId)
@@ -1799,10 +1807,10 @@ export class InventoryStore {
     );
   }
 
-  private acceptsItem(slot: ItemSlot, spec: InventoryItemSpec, itemId: string): boolean {
+  private acceptsItem(slot: ItemSlot, spec: InventoryItemSpec, itemId: string, item?: ItemEntity): boolean {
     return (
       !(itemId === 'backpack' && (slot instanceof StorageSlot || slot instanceof PreparedFoodSlot)) &&
-      slot.accepts(spec, itemId)
+      slot.accepts(spec, itemId, item)
     );
   }
 

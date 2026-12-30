@@ -491,6 +491,7 @@
       "idleAnimation": "closed",
       "name": "IceBox",
       "skinArchives": {
+        "icebox_advent": "dynamic/icebox_advent.zip",
         "icebox_coffin": "dynamic/icebox_coffin.zip",
         "icebox_crystal": "dynamic/icebox_crystal.zip",
         "icebox_kitchen": "dynamic/icebox_kitchen.zip",

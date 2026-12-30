@@ -44,7 +44,9 @@ it('uses the fridge multiplier while closed, settles the old holder on transfer 
     world = createPerishWorld(),
     clock = world.perishClock;
   inventory.entities.bindPerishWorld(world);
-  const container = createBuildingContainer('icebox', createEmptyEntity('icebox').instance);
+  const box = createEmptyEntity('icebox').instance;
+  box.addTag('fridge');
+  const container = createBuildingContainer('icebox', box);
   inventory.registerContainer(chilled.containerId, container);
   try {
     inventory.add('red_cap', 2);
@@ -124,10 +126,9 @@ it('stops frozen perishables in a fridge and below zero, with nocool/lowcool usi
 it('cools stones to the source floor, resumes ambient changes outside the fridge and consumes a completed cold cycle once', async () => {
   const inventory = createPickupInventory(),
     ambient = testWorld.temperature;
-  inventory.registerContainer(
-    chilled.containerId,
-    createBuildingContainer('icebox', createEmptyEntity('icebox').instance),
-  );
+  const box = createEmptyEntity('icebox').instance;
+  box.addTag('fridge');
+  inventory.registerContainer(chilled.containerId, createBuildingContainer('icebox', box));
   try {
     inventory.add('heatrock', 1);
     const item = inventory.getEntity(held)!,

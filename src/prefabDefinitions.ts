@@ -378,6 +378,7 @@ import { COOK_POT_ID } from '@dontstarve-web/prefab/cook_pot';
 import { TREASURE_CHEST_ID } from '@dontstarve-web/prefab/treasurechest';
 import { OCEAN_TRAWLER_ID } from '../packages/prefab/src/ocean_trawler';
 import { MUSHROOM_LIGHT_IDS } from '@dontstarve-web/prefab/mushroom_light';
+import { ICE_BOX_ID } from '@dontstarve-web/prefab/icebox';
 import { SALT_BOX_ID } from '@dontstarve-web/prefab/saltbox';
 import { BOOKSTATION_ID } from '@dontstarve-web/prefab/bookstation';
 import { WARDROBE_ID } from '@dontstarve-web/prefab/wardrobe';
@@ -1910,6 +1911,11 @@ const building = componentParser({ keys: ['building'] });
 const storage = componentParser({ keys: ['building', 'container'] });
 const burntBuilding = componentParser({ keys: ['building'], burntStructure: true });
 const burntStorage = componentParser({ keys: ['building', 'container'], burntStructure: true });
+/** icebox.lua has no OnSave: the container and MakeSnowCovered's hail buildup save their own records. */
+const iceBox = componentParser({
+  keys: ['building', 'container', 'lunarhailbuildup'],
+  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM,
+});
 /** saltbox.lua has no OnSave: the container and MakeSnowCovered's hail buildup save their own records. */
 const saltBox = componentParser({
   keys: ['building', 'container', 'lunarhailbuildup'],
@@ -2829,6 +2835,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     perPrefab(BUILDING_PREFAB_IDS.prefabIds, catalogBuilding(false), {
       ...mapPrefabs(BURNABLE_CATALOG_BUILDINGS, () => catalogBuilding(true)),
       [COOK_POT_ID]: cookPot,
+      [ICE_BOX_ID]: iceBox,
       [SALT_BOX_ID]: saltBox,
       ...mapPrefabs(MUSHROOM_LIGHT_IDS, () => mushroomLight),
       [OCEAN_TRAWLER_ID]: oceanTrawler,
