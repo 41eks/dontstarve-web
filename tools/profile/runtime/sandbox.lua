@@ -366,7 +366,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             ) or nil if scenario.explore then recorder.explore(entity) end -- explore: the type run calls functions no step reached (runtime/types.lua), after the declarations and replay.
             return {
                 entity = recorder.entityId(entity),
-                assets = prefab.assets,
+                assets = scenario.sortAssets and (function() local sorted = { table.unpack(prefab.assets) } table.sort(sorted, function(a, b) return a.type .. a.path < b.type .. b.path end) return sorted end)() or prefab.assets, -- sortAssets: cookpot.lua adds the recipes' builds in pairs() order.
                 prefabDependencies = scenario.sortDependencies and (function() local sorted = { table.unpack(prefab.dependencies) }; table.sort(sorted); return sorted end)() or prefab.dependencies, -- pairs() order varies between runs.
                 operations = recorder.operations,
                 skins = skins,
