@@ -145,8 +145,8 @@ it('prewarms registered sounds while suspended, waits for decoding and reuses sh
       '/dst/data/sound/common.fsb-153.ogg',
       '/dst/data/sound/common.fsb-158.ogg',
       '/dst/data/sound/common.fsb-284.ogg',
-      '/dst/data/sound/sfx.fsb-423.ogg',
-      '/dst/data/sound/sfx.fsb-424.ogg',
+      '/dst/data/sound/sfx.fsb-420.ogg',
+      '/dst/data/sound/sfx.fsb-421.ogg',
     ]),
   );
   await PrewarmSounds('forest', 'wilson');
@@ -185,7 +185,7 @@ it('prewarms the player character with its dependencies, and leaves what only an
   expect(wilsonUrls).not.toContain('/dst/data/sound/wortox.fsb-154.ogg');
   // SGwilson's portal_jumpout plays wortox/soul/hop_out from wortox.fsb, which only wortox.lua declares.
   expect(wilsonUrls).not.toContain('/dst/data/sound/wortox.fsb-70.ogg');
-  expect(wilsonUrls).not.toContain('/dst/data/sound/meta5.fsb-451.wav');
+  expect(wilsonUrls).not.toContain('/dst/data/sound/meta5.fsb-446.wav');
   // Every character lists shock_fx, which plays dontstarve_DLC001/common/shocked.
   expect(wilsonUrls).toContain('/dst/data/sound/lightninggoat.fsb-46.ogg');
   DisposeSounds();
@@ -194,9 +194,9 @@ it('prewarms the player character with its dependencies, and leaves what only an
   const wortoxUrls = wortox.fetchMock.mock.calls.map(([url]) => String(url));
   expect(wortoxUrls).toContain('/dst/data/sound/wortox.fsb-154.ogg');
   expect(wortoxUrls).toContain('/dst/data/sound/wortox.fsb-70.ogg');
-  expect(wortoxUrls).not.toContain('/dst/data/sound/meta5.fsb-451.wav');
+  expect(wortoxUrls).not.toContain('/dst/data/sound/meta5.fsb-446.wav');
   await LoadPrefabSounds('wortox_reviver');
-  expect(wortox.fetchMock.mock.calls.map(([url]) => String(url))).toContain('/dst/data/sound/meta5.fsb-451.wav');
+  expect(wortox.fetchMock.mock.calls.map(([url]) => String(url))).toContain('/dst/data/sound/meta5.fsb-446.wav');
 });
 
 it('skips prewarming without Web Audio and can prepare when it becomes available', async () => {
@@ -235,13 +235,17 @@ describe('dwarf star source sounds', () => {
     UpdateSoundListener(new THREE.Vector3());
     const near = await manager.spawn(DWARF_STAR_ID, new THREE.Vector3());
     const far = await manager.spawn(DWARF_STAR_ID, new THREE.Vector3(24, 0, 0));
-    // Each star plays staff_star_LP, then staff_star_create, at their FEV event volumes.
+    // Each star plays staff_star_LP at its FEV event volume, then staff_star_create at 1, whose only layer has its own
+    // gain: its volume envelope's value.
+    const eventGains = [0, 1, 3, 4];
+    const layerGains = [2, 5];
     const starGains = (attenuation: number[]) =>
-      expect(s.gains.slice(0, 4).map(({ gain }) => gain.value)).toEqual(
-        attenuation.map((value, index) => expect.closeTo(0.7 * [STAR_LP, STAR_CREATE][index % 2] * value)),
+      expect(eventGains.map(index => s.gains[index].gain.value)).toEqual(
+        attenuation.map((value, index) => expect.closeTo(0.7 * [STAR_LP, 1][index % 2] * value)),
       );
     starGains([1, 1, 0.25, 0.25]);
-    expect(s.sources.map(source => source.connect.mock.calls[0][0])).toEqual(s.gains);
+    expect(layerGains.map(index => s.gains[index].gain.value)).toEqual([STAR_CREATE, STAR_CREATE]);
+    expect(s.sources.map(source => source.connect.mock.calls[0][0])).toEqual([0, 2, 3, 5].map(index => s.gains[index]));
     UpdateSoundListener(new THREE.Vector3(48, 0, 0));
     starGains([1 / 16, 1 / 16, 0.25, 0.25]);
     far.setPosition(48, far.position.y, far.position.z);
@@ -256,12 +260,12 @@ describe('dwarf star source sounds', () => {
     // Player-local sounds bypass distance attenuation; SetVolume scales only their own gain.
     await PreloadSounds('dontstarve/wilson/use_gemstaff');
     const local = PlaySound('dontstarve/wilson/use_gemstaff');
-    expect(s.sources[4].connect).toHaveBeenCalledWith(s.gains[4]);
-    expect(s.gains[4].connect).toHaveBeenCalledWith(s.context.destination);
-    expect(s.gains[4].gain.value).toBeCloseTo(0.7 * GEMSTAFF);
+    expect(s.sources[4].connect).toHaveBeenCalledWith(s.gains[6]);
+    expect(s.gains[6].connect).toHaveBeenCalledWith(s.context.destination);
+    expect(s.gains[6].gain.value).toBeCloseTo(0.7 * GEMSTAFF);
     local.setVolume(0.5);
     UpdateSoundListener(new THREE.Vector3(144, 0, 0));
-    expect(s.gains[4].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
+    expect(s.gains[6].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
     expect(local.isPlaying()).toBe(true);
     local.stop();
     expect(local.isPlaying()).toBe(false);
@@ -270,21 +274,21 @@ describe('dwarf star source sounds', () => {
     manager.dispose();
     // Removal stops the loops; each staff_star_create is an unnamed one-shot, released when it ends.
     expect(s.gains[1].disconnect).not.toHaveBeenCalled();
-    expect(s.gains[3].disconnect).not.toHaveBeenCalled();
+    expect(s.gains[4].disconnect).not.toHaveBeenCalled();
     s.sources[1].onended!();
     s.sources[3].onended!();
     expect(s.gains.every(gain => gain.disconnect.mock.calls.length === 1)).toBe(true);
     UpdateSoundListener(new THREE.Vector3());
     starGains([1 / 16, 1 / 16, 1, 1]);
-    expect(s.gains[4].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
+    expect(s.gains[6].gain.value).toBeCloseTo(0.35 * GEMSTAFF);
   });
 
   it('preloads all polar light layers and stops each independent summon together', async () => {
     const s = await setup();
     await PreloadSounds('dontstarve/common/staff_coldlight_LP', 'dontstarve/common/staffteleport');
     expect(s.fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      '/dst/data/sound/sfx.fsb-796.ogg',
       '/dst/data/sound/sfx.fsb-797.ogg',
+      '/dst/data/sound/sfx.fsb-798.ogg',
       '/dst/data/sound/common.fsb-158.ogg',
       '/dst/data/sound/common.fsb-284.ogg',
     ]);
@@ -310,7 +314,7 @@ describe('dwarf star source sounds', () => {
     await PreloadSounds(event);
     expect(s.fetchMock.mock.calls.map(([url]) => url)).toEqual([
       '/dst/data/sound/common.fsb-233.ogg',
-      ...[857, 859, 861, 862, 863, 864, 865, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 858].map(
+      ...[881, 883, 885, 886, 887, 888, 889, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 882].map(
         stream => `/dst/data/sound/sfx.fsb-${stream}.ogg`,
       ),
     ]);
@@ -330,7 +334,7 @@ describe('dwarf star source sounds', () => {
     const event = 'dontstarve/wilson/flute_LP';
     const streams = new Map<AudioBuffer, number>();
     s.fetchMock.mockImplementation(async url => {
-      const stream = Number(/wilson\.fsb-(8[1-7])\.ogg$/.exec(url)?.[1] ?? 0);
+      const stream = Number(/wilson\.fsb-(9[4-9]|100)\.ogg$/.exec(url)?.[1] ?? 0);
       return new Response(Uint8Array.of(stream));
     });
     s.context.decodeAudioData.mockImplementation(async data => {
@@ -354,7 +358,7 @@ describe('dwarf star source sounds', () => {
       expect(s.sources).toHaveLength(2);
       // SGwilson stops the event 55 frames after it starts. The real samples all ring past that point.
       vi.advanceTimersByTime(1434);
-      expect(s.sources.map(source => streams.get(source.buffer!))).toEqual([87, 86, 87, 86, 87]);
+      expect(s.sources.map(source => streams.get(source.buffer!))).toEqual([100, 99, 100, 99, 100]);
       const ringing = [...s.sources];
       flute.stop();
       expect(flute.isPlaying()).toBe(false);
@@ -370,7 +374,7 @@ describe('dwarf star source sounds', () => {
 
       random.mockReturnValue(0);
       const replay = PlaySound(event);
-      expect(streams.get(s.sources.at(-1)!.buffer!)).toBe(81);
+      expect(streams.get(s.sources.at(-1)!.buffer!)).toBe(94);
       replay.stop();
     } finally {
       vi.useRealTimers();

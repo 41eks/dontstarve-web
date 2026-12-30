@@ -9,11 +9,9 @@ FSB5 stores each Vorbis sample as length-prefixed audio packets and replaces the
 CRC-32 of the setup header. The identification and comment headers are rebuilt from the sample header, the setup
 header comes from fsb-vorbis-setup.json, and the audio packets are copied unchanged into Ogg pages. The last page's
 granule position is the sample's length, so decoders trim the final block to the same samples vgmstream writes.
-Reading packet block sizes needs libvorbis.
+Granule positions need each packet's block size, which its mode number selects from the setup header's mode table.
 """
 import base64
-import ctypes
-import ctypes.util
 import json
 import struct
 import subprocess
@@ -94,75 +92,40 @@ def _setup_headers():
     return {int(crc): base64.b64decode(header) for crc, header in headers.items()}
 
 
-class _VorbisInfo(ctypes.Structure):
-    _fields_ = [
-        ('version', ctypes.c_int), ('channels', ctypes.c_int), ('rate', ctypes.c_long),
-        ('bitrate_upper', ctypes.c_long), ('bitrate_nominal', ctypes.c_long), ('bitrate_lower', ctypes.c_long),
-        ('bitrate_window', ctypes.c_long), ('codec_setup', ctypes.c_void_p),
-    ]
+def _mode_blockflags(setup):
+    """Each mode's blockflag, read from the end of a setup header.
+
+    The header ends with a 6-bit mode count minus one, 41 bits per mode (blockflag, 16-bit window type and 16-bit
+    transform type, both always 0, and an 8-bit mapping) and a framing bit; the packing is least significant bit first.
+    Codebooks, floors, residues and mappings before it have no length field, so the modes are found backwards, as
+    FFmpeg's vorbis_parser does: the longest run of modes whose count precedes it. A shorter run can match by accident,
+    where the mode before it has mapping 0.
+    """
+    bits = int.from_bytes(setup, 'little')
+    # Zero padding after the framing bit is not part of the header.
+    end = bits.bit_length() - 1
+    found = None
+    flags = []
+    for count in range(1, 65):
+        start = end - 41 * count
+        if start < 6 or (bits >> (start + 1)) & 0xFFFFFFFF:
+            break
+        flags.insert(0, (bits >> start) & 1)
+        if (bits >> (start - 6)) & 0x3F == count - 1:
+            found = tuple(flags)
+    if found is None:
+        raise ValueError('setup header has no mode table')
+    return found
 
 
-class _VorbisComment(ctypes.Structure):
-    _fields_ = [
-        ('user_comments', ctypes.c_void_p), ('comment_lengths', ctypes.c_void_p), ('comments', ctypes.c_int),
-        ('vendor', ctypes.c_char_p),
-    ]
-
-
-class _OggPacket(ctypes.Structure):
-    _fields_ = [
-        ('packet', ctypes.c_char_p), ('bytes', ctypes.c_long), ('b_o_s', ctypes.c_long), ('e_o_s', ctypes.c_long),
-        ('granulepos', ctypes.c_int64), ('packetno', ctypes.c_int64),
-    ]
-
-
-_libvorbis = None
-
-
-def _vorbis():
-    global _libvorbis
-    if _libvorbis is None:
-        name = ctypes.util.find_library('vorbis')
-        if not name:
-            raise SystemExit('libvorbis is required to read Vorbis packet block sizes')
-        _libvorbis = ctypes.CDLL(name)
-        _libvorbis.vorbis_packet_blocksize.restype = ctypes.c_long
-    return _libvorbis
-
-
-class _Decoder:
-    """libvorbis's view of the three headers, used only for vorbis_packet_blocksize."""
-
-    def __init__(self, headers):
-        lib = _vorbis()
-        self.info = _VorbisInfo()
-        self.comment = _VorbisComment()
-        lib.vorbis_info_init(ctypes.byref(self.info))
-        lib.vorbis_comment_init(ctypes.byref(self.comment))
-        for number, header in enumerate(headers):
-            packet = _packet(header, number)
-            packet.b_o_s = number == 0
-            if lib.vorbis_synthesis_headerin(ctypes.byref(self.info), ctypes.byref(self.comment), ctypes.byref(packet)):
-                raise ValueError(f'libvorbis rejected rebuilt header {number}')
-
-    def blocksize(self, data):
-        size = _vorbis().vorbis_packet_blocksize(ctypes.byref(self.info), ctypes.byref(_packet(data, 3)))
-        if size <= 0:
-            raise ValueError('libvorbis could not read an audio packet')
-        return size
-
-    def __del__(self):
-        if _libvorbis is not None:
-            _libvorbis.vorbis_comment_clear(ctypes.byref(self.comment))
-            _libvorbis.vorbis_info_clear(ctypes.byref(self.info))
-
-
-def _packet(data, number):
-    packet = _OggPacket()
-    packet.packet = data
-    packet.bytes = len(data)
-    packet.packetno = number
-    return packet
+def packet_blocksize(data, blockflags):
+    """The block size of an audio packet: its first bit is 0, then the mode number in ilog(modes - 1) bits."""
+    if not data or data[0] & 1:
+        raise ValueError('not a Vorbis audio packet')
+    mode = (data[0] >> 1) & ((1 << (len(blockflags) - 1).bit_length()) - 1)
+    if mode >= len(blockflags):
+        raise ValueError(f'audio packet uses mode {mode} of {len(blockflags)}')
+    return 1 << BLOCKSIZE_EXPONENTS[blockflags[mode]]
 
 
 def _identification_header(channels, frequency):
@@ -257,7 +220,7 @@ def vorbis_ogg(sample):
     except KeyError:
         raise SystemExit(f'No Vorbis setup header for CRC {sample.setup_crc}; add it to {SETUP_HEADERS.name}')
     headers = [_identification_header(sample.channels, sample.frequency), _comment_header(), setup]
-    decoder = _Decoder(headers)
+    blockflags = _mode_blockflags(setup)
     writer = _OggWriter()
     writer.packet(headers[0], 0)
     writer.flush()
@@ -268,7 +231,7 @@ def vorbis_ogg(sample):
     granule = 0
     previous = 0
     for i, data in enumerate(packets):
-        size = decoder.blocksize(data)
+        size = packet_blocksize(data, blockflags)
         granule = granule + (previous + size) // 4 if previous else 0
         previous = size
         last = i == len(packets) - 1

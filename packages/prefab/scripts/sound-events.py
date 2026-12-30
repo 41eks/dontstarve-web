@@ -7,6 +7,9 @@ Each entry `'<project>/<event>'` takes from `<project>.fev` (fev-events.py --pro
   fadeOut        the event's fade-out in seconds, which stop() fades over (omitted at 0)
   spawn          on the entry or the layer whose bank and streams are the sounddef's waveforms: the sounddef's spawn
                  time and maximum spawned sounds, when it spawns
+  streams        check that the entry and each of its layers play one FEV playlist, a different one each: a game update
+                 renumbers a bank's streams, and the FEV names them. FEV playlists no layer plays are listed and left
+                 alone, since a sounddef may cover only a range of the event's parameter; add those that sound at 0
   playMode       when declared on a layer, check its mode and ordered streams against the FEV playlist
 
 --check exits 1 when an entry differs; --write rewrites event parameters, then run prettier on sound.ts. Fix a
@@ -122,6 +125,19 @@ def playlist_differences(value, want):
             yield f"{bank} streams {list(streams)} with playMode {mode[1]} do not match any ordered FEV playlist"
 
 
+def stream_differences(value, want):
+    """The layers that play no FEV playlist of the event, or one another layer plays, and the FEV playlists left over."""
+    unplayed = [tuple(sorted(files)) for _, files in want['playlists']]
+    unknown = []
+    for _, _, bank, streams in layers(value):
+        playlist = tuple(sorted((bank, stream) for stream in streams))
+        if playlist in unplayed:
+            unplayed.remove(playlist)
+        else:
+            unknown.append(f'{bank} streams {list(streams)} are not a FEV playlist of their own')
+    return unknown, unplayed
+
+
 def update(value, want):
     """The entry with the expected fields, and its differences."""
     diffs = []
@@ -193,7 +209,10 @@ def main():
         diffs = [d for d in diffs if d not in unmatched]
         if diffs:
             out = out[:start] + new + out[end:]
-        playlist_diffs = list(playlist_differences(value, want))
+        unknown, unplayed = stream_differences(value, want)
+        if unplayed:
+            print(f'{path}: no layer plays FEV playlists {unplayed}; left alone')
+        playlist_diffs = [*unknown, *playlist_differences(value, want)]
         invalid_playlists |= bool(playlist_diffs)
         if diffs or playlist_diffs:
             changed.append((path, diffs + playlist_diffs))
