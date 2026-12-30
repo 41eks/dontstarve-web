@@ -1,8 +1,8 @@
+import { ConstrainToWorld } from './worldBounds';
 import type { ItemEntity } from '../../inventory/src/entity';
 import { definePrefabIds } from './prefabRegistration';
 import { Pickable } from './components/pickable';
 import { addComponent } from './components';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -83,8 +83,6 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 }
 
 export interface TumbleweedWorld {
-  isOnValidGround(position: ReadonlyVector3): boolean;
-  constrainPosition(position: THREE.Vector3): void;
   random?: () => number;
 }
 
@@ -99,7 +97,6 @@ export class TumbleweedInstance extends PrefabInstance {
   /** MakeLoot: rolled once when the entity is created. */
   readonly loot: readonly string[];
   private angle?: number;
-  private readonly world: TumbleweedWorld;
   private readonly random: () => number;
   bouncepretask?: EntityTask;
   bouncetask?: EntityTask;
@@ -107,7 +104,6 @@ export class TumbleweedInstance extends PrefabInstance {
 
   constructor(world: TumbleweedWorld) {
     super(TUMBLEWEED_ID, new SpriteState({ name: 'move_loop', billboard: true }));
-    this.world = world;
     const random = (this.random = world.random ?? Math.random);
     // Lua 425, 429
     this.AddDynamicShadow().SetSize(1.7, 0.8);
@@ -160,7 +156,7 @@ export class TumbleweedInstance extends PrefabInstance {
   /** The spawn point inside the world's edge; the body moves with it. */
   placeOnSpawn(): void {
     const placed = this.position.clone();
-    this.world.constrainPosition(placed);
+    ConstrainToWorld(placed, WORLD_SCALE);
     if (placed.equals(this.position)) {
       return;
     }
@@ -188,7 +184,7 @@ export class TumbleweedInstance extends PrefabInstance {
     });
   }
   private CheckGround(): void {
-    if (!this.world.isOnValidGround(this.position)) {
+    if (!this.IsOnValidGround()) {
       this.remove();
     }
   }
@@ -250,7 +246,7 @@ export class TumbleweedInstance extends PrefabInstance {
     const body = this.physicsBody;
     if (body) {
       const position = new THREE.Vector3(body.position.x, 0, body.position.z);
-      this.world.constrainPosition(position);
+      ConstrainToWorld(position, WORLD_SCALE);
       this.copyPosition(position);
     }
     this.components.blowinwind.Update(Math.min(dt, 0.1));

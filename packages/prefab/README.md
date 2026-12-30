@@ -126,6 +126,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `icebox_coffin` 每 1.3 秒最多放出一次蝙蝠（`icebox_coffin_bat_fx.ts`）；这些特效不存档。
 冰箱接受的食物（肉类、菌盖、种子、花瓣、蜂蜜等）由各自 Lua 文件的同名模块组装，都支持 `c_give`，例如 `c_give("blue_cap", 5)`；`petals_evil`、`seeds_cooked` 也支持 `c_spawn`。鸟蛋、蛙腿、象鼻和月亮蘑菇可以烤成 `bird_egg_cooked`、`froglegs_cooked`、`trunk_cooked`、`moon_cap_cooked`；这些熟食及 `froglegs`、`trunk_summer`、`trunk_winter`、`moon_cap` 都支持 `c_give` 和 `c_spawn`，例如 `c_spawn("trunk_cooked")`。连吃两个 `moon_cap` 会昏倒，`moon_cap_cooked` 清除昏沉。
 
+锅煮料理由 `preparedfoods.ts` 组装，都支持 `c_give` 和 `c_spawn`，包括沃利的 `voltgoatjelly`（攻击带电）和 `frogfishbowl`（保持干燥）。每种料理另有四种调味版，ID 为 `<料理>_spice_garlic`（减伤）、`_spice_sugar`（工作效率）、`_spice_chili`（攻击加成并升温）、`_spice_salt`（生命恢复 +25%），例如 `c_give("meatballs_spice_chili", 3)`、`c_spawn("voltgoatjelly_spice_garlic")`。
+
 盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
 `c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和
 `lunarhailbuildup`（工作量上限 2）。槽位只收可烹饪的易腐生食、鸟蛋和腐烂食物（`isSaltBoxItem`），里面的食物按 0.25 倍速度腐坏。开合播放
@@ -677,6 +679,12 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 游戏里的来源是砍树：存活满 3 天的角色砍倒常青树（含粗壮常青树）时，有 1/75 概率（带 `woodcutter` 标签乘 1.5）让 15 单位内另一棵树在 1～4 秒后变成树精守卫，存活超过 30 天可能同时变多棵；小、中、大树的体型为 0.7、1、1.25。砍树会吵醒 20 单位内睡着的树精守卫并让它攻击砍树的人。在 16 单位内种松果可能让它睡 1000 秒（5 单位内 33%，更远 15%），没睡着则出声；催生树木的书对它使用时也会让它睡 1000 秒。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、体型、`houndfriend` 标签和睡眠；灰度按原版不存档，读档后重新随机。默认 `Cluster_1` 最新的地表快照有 3 只 `leif` 和 2 只 `leif_sparse`，洞穴没有。未接入：冬季盛宴树变身（`spawn_from_wintertree`）、`leif_idol`、常青树被作祟时变身、落水与坠入虚空、动态阴影。
+
+### 调试淡水鱼
+
+`c_spawn("pondfish")` 在鼠标位置生成一条淡水鱼（`pondfish.ts`，按 `generated/pondfish.schema.ts` 组装），`c_give("pondfish", count)` 向物品栏放入指定数量，每条占一格，数量默认 1。放在地上的鱼每隔几秒跳动一次，被拿起或装进容器后停止。重量在 40.89～55.28 之间随机，偏向中间值；掉落它的生物记为归属。重量、归属和腐坏时间写入存档。3 天腐坏成 `fishmeat_small`，潮湿不会加快；它带 `smallcreature` 标签，不能放进冰箱。
+
+未接入：`MURDER` 动作、名称前的“Thirsty”／“Parched”形容词（`EntityScript:GetAdjective`）和奖杯秤。同文件的 `pondeel` 未移植。
 
 ### 调试鱼人
 

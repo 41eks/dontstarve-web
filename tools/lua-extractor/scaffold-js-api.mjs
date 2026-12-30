@@ -123,10 +123,11 @@ const GLOBAL_EXPORTS = new Map([
   ...ANGLE_EXPORTS.map(name => [name, ANGLE_MODULE]),
   ...CLOCK_FUNCTIONS.map(name => [name, CLOCK_MODULE]),
   ['SpawnPrefab', 'packages/prefab/src/SpawnPrefab.ts'],
+  ['SpawnSaveRecord', 'packages/prefab/src/SpawnSaveRecord.ts'],
   ['TheSim', 'packages/prefab/src/TheSim.ts'],
   ['TheWorld', 'packages/prefab/src/TheWorld.ts'],
 ]);
-/** `[name, module]` of the angle constants, clock functions, SpawnPrefab, TheSim and TheWorld that TS code reads, outside its comments. */
+/** `[name, module]` of the angle constants, clock functions, SpawnPrefab, SpawnSaveRecord, TheSim and TheWorld that TS code reads, outside its comments. */
 export const globalExportsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [...GLOBAL_EXPORTS].filter(([name]) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));

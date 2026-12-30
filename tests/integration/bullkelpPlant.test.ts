@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { testPicker } from '../fixtures/pickerFixture';
 import { readFile } from 'node:fs/promises';
@@ -58,10 +59,8 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const spawnItem = vi.fn(() => undefined);
   mockItemSpawner(spawnItem);
-  const world = {
-    fire,
-    map: { IsVisualGroundAtPoint: () => ground.value, IsOceanAtPoint: () => !ground.value },
-  };
+  worldMap({ IsVisualGroundAtPoint: () => ground.value, IsOceanAtPoint: () => !ground.value });
+  const world = { fire };
   registerPrefabFamily({ prefabs, registry }, bullkelpPlantRegistration, world);
   return {
     active,

@@ -1,7 +1,7 @@
 /** tuning.lua: the stackable.maxsize that item prefabs set. One that sets none keeps stackable.lua 28, MEDITEM. */
 export const STACK_SIZE_MEDITEM = 20;
 const STACK_SIZE_LARGEITEM = 10;
-const STACK_SIZE_SMALLITEM = 40;
+export const STACK_SIZE_SMALLITEM = 40;
 const STACK_SIZE_TINYITEM = 60;
 const STACK_SIZE_PELLET = 120;
 
@@ -33,7 +33,7 @@ export const STACK_SIZES: Readonly<Record<string, number>> = Object.freeze(
        durian_cooked durian_seeds eggplant_cooked eggplant_seeds feather_canary feather_crow feather_robin
        feather_robin_winter fig fig_cooked figatoni figkabab firecrackers fireflies firenettles_dried
        fishsticks fishtacos flint flowersalad foliage foliage_dried forgetmelots forgetmelots_dried
-       fossil_piece frogglebunwich froglegs froglegs_cooked frognewton frozenbananadaiquiri fruitmedley furtuft
+       fossil_piece frogfishbowl frogglebunwich froglegs froglegs_cooked frognewton frozenbananadaiquiri fruitmedley furtuft
        garlic garlic_cooked garlic_seeds gears ghostflower goatmilk green_cap green_cap_cooked greengem
        guacamole gunpowder healingsalve healingsalve_acid healingsalve_fumarole hermithouse_ornament honey
        honeyham honeynuggets horrorfuel hotchili houndstooth ice icecream jammypreserves jellybean justeggs
@@ -63,7 +63,7 @@ export const STACK_SIZES: Readonly<Record<string, number>> = Object.freeze(
        trinket_29 trinket_3 trinket_30 trinket_31 trinket_32 trinket_33 trinket_34 trinket_35 trinket_36
        trinket_37 trinket_38 trinket_39 trinket_4 trinket_40 trinket_41 trinket_42 trinket_43 trinket_44
        trinket_45 trinket_46 trinket_5 trinket_6 trinket_7 trinket_8 trinket_9 turkeydinner twigs unagi
-       veggieomlet vegstinger waffles wagpunk_bits watermelon_cooked watermelon_seeds watermelonicle waxpaper
+       veggieomlet vegstinger voltgoatjelly waffles wagpunk_bits watermelon_cooked watermelon_seeds watermelonicle waxpaper
        wetgoop winter_ornament_boss_hermithouse winter_ornament_boss_pearl wintersfeastfuel woby_treat
        wortox_soul yellowgem yotb_pattern_fragment_1 yotb_pattern_fragment_2 yotb_pattern_fragment_3 yotp_food1
        yotp_food2 yotp_food3 yotr_food1 yotr_food2 yotr_food3 yotr_food4 yotr_token`,

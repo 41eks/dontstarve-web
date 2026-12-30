@@ -451,11 +451,6 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
     context.world.prefabs.register({
       [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
         inventory: context.inventory,
-        restoreItem: record => {
-          const item = context.inventory.entities.restore(record);
-          context.inventory.configureItem(item);
-          return item;
-        },
         onContainerInteraction: interactions,
       }),
     });

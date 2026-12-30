@@ -87,7 +87,6 @@ export const MERM_ID = CONFIG.prefab;
 const { clips, constants, mummy: MUMMY, tuning } = CONFIG;
 
 export type MermWorld = Pick<PrefabWorldContext, 'physics'> & {
-  restoreItem: PrefabWorldContext['restoreItem'];
   groundCreep: PrefabWorldContext['groundCreep'];
 };
 
@@ -1048,7 +1047,6 @@ function fn(world: MermWorld, position: ReadonlyVector3, sprites: SpriteResource
   const inst = new MermInstance(CONFIG.prefab, new SpriteState({ name: clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));

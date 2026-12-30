@@ -187,13 +187,7 @@ export function registerScenePrefabs(
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(
-    target,
-    services,
-    { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld },
-    farmMap,
-    reskinEffects,
-  );
+  registerItems(target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld }, reskinEffects);
   registerBundleContainer(target, services);
   registerStaffLights(target);
   registerStaffCastingLights(target);
@@ -246,7 +240,7 @@ export function registerScenePrefabs(
   registerPlantNormal(target, services);
   registerFarmPlots(target, services);
   registerLavaPonds(target);
-  registerTumbleweeds(target, services);
+  registerTumbleweeds(target);
   registerHotsprings(target);
   registerWormholes(target);
   registerPrefabFamily(target, telebaseRegistration);
@@ -265,10 +259,10 @@ export function registerScenePrefabs(
   registerStagehand(target, services);
   registerPigmen(target, services);
   registerBunnymen(target, services);
-  registerRockies(target, services);
+  registerRockies(target);
   registerMerms(target, services);
   registerSlurtles(target, services);
-  registerWorms(target, services);
+  registerWorms(target);
   registerMonkeys(target, services);
   registerGrassGekkos(target, services);
   registerMandrakes(target);
@@ -293,9 +287,9 @@ export function registerScenePrefabs(
   registerEvergreens(target, services);
   registerPineconeSaplings(target, services);
   registerDeciduousTrees(target, services);
-  registerFarm(target, services, farmMap);
+  registerFarm(target);
   registerFarmPlants(target, services);
-  registerWeeds(target, services, farmMap);
+  registerWeeds(target, services);
   registerMoonTrees(target, services);
   registerPigKings(target, services);
   registerPrefabFamily(target, bernieRegistration);
@@ -305,17 +299,14 @@ export function registerScenePrefabs(
   registerWatertreePillars(target);
   registerOceanTrees(target);
   registerOceanTreePillars(target);
-  registerPrefabFamily(target, bullkelpPlantRegistration, { fire: services.prefabFire, map: services.turfMap });
+  registerPrefabFamily(target, bullkelpPlantRegistration, { fire: services.prefabFire });
   registerPrefabFamily(target, oceanVineRegistration);
   registerPrefabFamily(target, reedsRegistration, { fire: services.prefabFire });
   registerPrefabFamily(target, wormlightPlantRegistration, {
     fire: services.prefabFire,
     cameraHeading: services.view.cameraHeading,
   });
-  registerPrefabFamily(target, catcoondenRegistration, {
-    fire: services.prefabFire,
-    restoreItem: record => services.inventory.entities.restore(record),
-  });
+  registerPrefabFamily(target, catcoondenRegistration, { fire: services.prefabFire });
   registerPrefabFamily(target, tentacleRegistration);
   registerMastMalbatross(target);
   registerSupportPillars(target);

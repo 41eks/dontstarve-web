@@ -1,6 +1,5 @@
 import type { ItemEntity, ItemEntityFactory, InventoryStack } from '@dontstarve-web/inventory';
 import type { SpriteResources } from '@dontstarve-web/display';
-import type { ButterflyWorld } from './butterfly';
 import type { FirefliesWorld } from './fireflies';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -39,16 +38,12 @@ export interface GroundItemDefinition {
  * configured with, the game-time services, and the spawns, fx and habitats its callbacks use.
  */
 export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'reskinEffects'> {
-  /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
-  actionMap?: PrefabWorldContext['map'];
   /**
    * The item registry's construction of a new inst of `prefab`, bound to its worlds; the item prefab's fn calls it,
    * with its own ItemEntity subclass when it has one.
    */
   newItem(prefab: string): ItemEntity;
   newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
-  /** SpawnSaveRecord of an item a holder saved, as a container's or inventory's OnLoad makes its contents. */
-  restoreItem(record: import('./saveRecord').HeldEntityRecord): ItemEntity;
   /** Whether `prefab` is an inventory item; ground art alone is never picked up. */
   isInventoryItem(prefab: string): boolean;
   /** The inventory item metadata's components (stack size, perish time, uses, equip slot). */
@@ -66,6 +61,5 @@ export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | '
   rabbitWorld?: import('./rabbit').RabbitWorld;
   /** The birds' ground under a hop and camera heading. */
   birdWorld?: import('./birds').BirdWorld;
-  butterflyWorld: ButterflyWorld;
   firefliesWorld: FirefliesWorld;
 }

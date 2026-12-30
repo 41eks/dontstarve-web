@@ -23,6 +23,7 @@ export function createInventorySlotItem(
       maxStack: entity.components.stackable.maxsize,
       icon: current.image?.icon ?? spec.icon,
       ...(current.image ? { atlas: current.image.atlas } : spec.atlas ? { atlas: spec.atlas } : {}),
+      ...(spec.imageBackground ? { imageBackground: spec.imageBackground } : {}),
       ...(equipslot ? { equippable: equipslot } : {}),
       tile,
     };

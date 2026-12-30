@@ -1,3 +1,4 @@
+import { SpawnSaveRecord } from './SpawnSaveRecord';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
@@ -73,7 +74,6 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
     this.sprite.setLayer('background');
     this.sprite.setMeshOrder(-0.5);
     this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.onRemove(stop));
-    this.BindWorld({ restoreItem: record => world.restoreItem(record) });
     const inventory = addComponent(this, 'inventory', Inventory, 50);
     // Lua 109-114
     const lootdropper = addComponent(this, 'lootdropper', LootDropper);
@@ -101,7 +101,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
       {
         // spawner:OnLoad's SpawnSaveRecord of the mole inside: a mole of this world, at its hill.
         SpawnSaveRecord: record => {
-          const child = world.restoreItem(record);
+          const child = SpawnSaveRecord(record);
           if (!(child instanceof Mole)) {
             throw new Error('SpawnPrefab("mole") made no mole');
           }

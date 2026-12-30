@@ -28,6 +28,8 @@ export interface InventoryItemSpec {
   maxStack: number;
   icon: string;
   atlas?: string;
+  /** inst.inv_image_bg: the image a slot draws under the item's own. */
+  imageBackground?: { readonly icon: string; readonly atlas: string };
   equippable?: EquipmentKind;
   canGoInContainer?: boolean;
   maxUses?: number;
@@ -51,7 +53,9 @@ export interface InventoryItemSpec {
   savesTemperature?: true;
   /** submersible.lua on a heavy item, which keeps its repositioning flag. */
   savesSubmersible?: true;
-  /** veggies.lua Oversized_OnSave's from_plant and harvested_on_day, and the giant veggie's weighable. */
+  /** weighable.lua on the item, which saves its weight and whose catch it is. */
+  savesWeight?: true;
+  /** veggies.lua Oversized_OnSave's from_plant and harvested_on_day. */
   savesHarvest?: true;
   /** rechargeable.lua on the item, which saves its charge until it is full. */
   savesCharge?: true;

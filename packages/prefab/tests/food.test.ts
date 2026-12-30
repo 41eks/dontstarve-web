@@ -272,6 +272,7 @@ it('eats bonestew using the stats declared by its recipe', async () => {
 
 it('applies secondary food types and keeps foods with no perish time fresh indefinitely', () => {
   const store = createPickupInventory();
+  inventoryItemWorld(store);
   try {
     store.add('beefalofeed', 1);
     store.add('jellybean', 1);

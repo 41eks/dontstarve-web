@@ -70,6 +70,7 @@ import { TORCH_FUEL } from '@dontstarve-web/prefab/torch';
 import { LIGHT_STAFF_USES, isLightStaff } from '@dontstarve-web/prefab/staff';
 import { configureTradableEntity, hasTradableGoldValue } from '@dontstarve-web/prefab/tradable';
 import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
+import { PONDFISH_ID } from '../packages/prefab/src/pondfish';
 import { isMoonAltarPiece } from '../packages/prefab/src/moon_altar_pieces';
 import { isOversizedVeggie, POTATO_OVERSIZED_CONFIG } from '../packages/prefab/src/veggies_oversized';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
@@ -267,8 +268,9 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(isMoonAltarPiece(itemId) ? { equippable: 'body', canGoInContainer: false, savesSubmersible: true } : {}),
           ...(isOversizedVeggie(itemId) ? { equippable: 'body', canGoInContainer: false, savesSubmersible: true } : {}),
           ...(itemId === POTATO_OVERSIZED_CONFIG.prefab
-            ? { perishTime: POTATO_OVERSIZED_CONFIG.perishTime, savesHarvest: true }
+            ? { perishTime: POTATO_OVERSIZED_CONFIG.perishTime, savesHarvest: true, savesWeight: true }
             : {}),
+          ...(itemId === PONDFISH_ID ? { savesWeight: true as const } : {}),
           ...(itemId === 'mole' ? { perishTime: MOLE_PERISH_TIME, creatureState: 'mole' as const } : {}),
           ...(itemId === 'lightflier'
             ? { perishTime: LIGHTFLIER_PERISH_TIME, creatureState: 'lightflier' as const }

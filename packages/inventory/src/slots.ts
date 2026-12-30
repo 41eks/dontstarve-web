@@ -1,6 +1,6 @@
 import { createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ItemEntity } from './entity';
-import { STACK_SIZE_MEDITEM, STACK_SIZES } from './stackSizes';
+import { STACK_SIZE_MEDITEM, STACK_SIZE_SMALLITEM, STACK_SIZES } from './stackSizes';
 import type { InventoryItemSpec, InventoryStack } from './types';
 
 export interface ItemSlot {
@@ -109,6 +109,10 @@ export function stackableMaxSize(
 
 /** The limit before an inst exists: its prefab gives it to stackable.maxsize, which holds from then on. */
 export function inventoryItemMaxStack(itemId: string): number {
+  // preparedfoods.lua 140, for every food spicedfoods.lua makes of another.
+  if (/_spice_(garlic|sugar|chili|salt)$/.test(itemId)) {
+    return STACK_SIZE_SMALLITEM;
+  }
   return ITEM_MAX_STACKS[itemId] ?? STACK_SIZE_MEDITEM;
 }
 

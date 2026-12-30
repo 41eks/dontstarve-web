@@ -1,5 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
-import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { Locomotor } from '../src/locomotor';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -74,8 +74,8 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
   const staff = store.getEntity(bag)!;
   TheWorld.ListenForEvent('ms_sendlightningstrike', world.sendLightningStrike);
   TheWorld.ListenForEvent('ms_deltamoisture', world.deltaMoisture);
+  worldMap({ IsPassableAtPoint: x => x < 80 });
   staff.BindWorld({
-    map: prefabWorldMap({ isPassableAtPoint: point => point.x < 80 }),
     topology: { nodes: world.topologyNodes },
   });
   mockSpawnPrefab(() => undefined);

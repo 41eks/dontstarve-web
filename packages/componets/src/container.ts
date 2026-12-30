@@ -1,3 +1,4 @@
+import { SpawnSaveRecord } from '../../prefab/src/SpawnSaveRecord';
 import {
   batch,
   createEffect,
@@ -77,6 +78,7 @@ export interface ContainerItem<TRecord> {
       readonly cangoincontainer?: boolean;
       RemoveFromOwner(wholestack?: boolean): unknown;
       OnDropped(randomdir?: boolean): void;
+      OnPutInInventory?(owner: ContainerInst): void;
     };
   };
   setPosition?(x: number, y: number, z: number): void;
@@ -122,7 +124,6 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   /** container.lua's opencount, for components that follow opening and closing. */
   readonly openCount = readonlySignal(this.openCountState);
   private readonly createSlot: () => TSlot;
-  private readonly restoreItem: (record: HeldEntityRecord) => TItem;
   /** Set by SetAutoClose; without it the container never closes by distance on its own. */
   private autoCloseDistance?: number;
   private stopPositions?: () => void;
@@ -159,11 +160,9 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     }
   }
 
-  /** `restoreItem` is SpawnSaveRecord of a saved item. */
-  constructor(inst: ContainerInst, createSlot: () => TSlot, restoreItem: (record: HeldEntityRecord) => TItem) {
+  constructor(inst: ContainerInst, createSlot: () => TSlot) {
     this.inst = inst;
     this.createSlot = createSlot;
-    this.restoreItem = restoreItem;
   }
 
   /** Existing inventory slots back the component; no second copy of item state. */
@@ -545,7 +544,15 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   /** container.lua OnLoad: SpawnSaveRecord of each item, then GiveItem(inst, slot). */
   OnLoad(data: Partial<SlotItemsSave>): void {
     this.place(
-      Object.entries(data.items ?? {}).map(([slot, record]) => [Number(slot), () => this.restoreItem(record)]),
+      Object.entries(data.items ?? {}).map(([slot, record]) => [
+        Number(slot),
+        () => {
+          const inst = SpawnSaveRecord(record);
+          // GiveItem's OnPutInInventory takes it out of the scene.
+          inst?.RemoveFromScene();
+          return inst as TItem | undefined;
+        },
+      ]),
     );
   }
 
@@ -563,7 +570,7 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   }
 
   /** Spawns every item before any slot changes, so a failed load leaves the container as it was. */
-  private place(entries: readonly (readonly [number, () => TItem])[]): void {
+  private place(entries: readonly (readonly [number, () => TItem | undefined])[]): void {
     for (const [slot] of entries) {
       if (!Number.isSafeInteger(slot) || slot < 1 || slot > this.numslots || this.GetItemInSlot(slot)) {
         throw new RangeError(`Invalid or occupied container slot: ${slot}`);
@@ -574,6 +581,9 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     try {
       for (const [slotNumber, load] of entries) {
         const item = load();
+        if (item === undefined) {
+          continue;
+        }
         if (item.isRemoved || seen.has(item)) {
           throw new Error('Invalid or duplicate loaded container item');
         }
@@ -591,6 +601,10 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
         slot.setEntity(item);
       }
     });
+    // GiveItem's OnPutInInventory(self.inst), once every slot holds its item.
+    for (const { item } of pending) {
+      item.components.inventoryitem?.OnPutInInventory?.(this.inst);
+    }
   }
 
   flush(): void {

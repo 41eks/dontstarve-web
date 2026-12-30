@@ -1,3 +1,4 @@
+import { mockSpawnSaveRecord } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -9,7 +10,7 @@ import { BIRD_PERISH_TIME, configureBirdEntity } from '../src/birds';
 import type { BirdcageInstance } from '../src/birdcage';
 import { BIRDCAGE_CONFIG as CONFIG } from '../src/generated/birdcage.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
-import type { EntitySaveRecord, HeldEntityRecord } from '../src/saveRecord';
+import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -48,11 +49,11 @@ function setup(playerPosition = new THREE.Vector3()) {
   };
   const spawnItem = (state: InventoryStack) => hold(testItem(state));
   // SpawnSaveRecord of a held item: SetPersistData, then the configuration its prefab's fn gives it.
-  const restoreItem = (held: HeldEntityRecord) => {
+  mockSpawnSaveRecord(held => {
     const item = testItem({ itemId: held.prefab, count: 1, entityId: held.id });
     item.SetPersistData(held.components);
     return hold(item);
-  };
+  });
   const world = {
     scene,
     player: new THREE.Object3D(),
@@ -63,7 +64,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
     spawnItem,
-    restoreItem,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {

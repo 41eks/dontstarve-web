@@ -441,7 +441,7 @@ function persistentComponent(component: unknown): PersistentComponent | undefine
 }
 
 /** A record SpawnSaveRecord places: the persisted identity and data, and the record's skin. */
-type SpawnedRecord = EntityPersistRecord & { skinname?: string };
+export type SpawnedRecord = EntityPersistRecord & { skinname?: string };
 
 /** spawnAs: the spawned entity, checked to be of the class the caller expects. */
 function checkedAs<Spawned>(

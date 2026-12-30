@@ -63,7 +63,6 @@ function setup() {
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    restoreItem: bag.entities.restore.bind(bag.entities),
     FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }),
   };
   registerPrefabFamily({ prefabs, registry }, monkeyRegistration, world);

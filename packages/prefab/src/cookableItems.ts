@@ -47,6 +47,7 @@ const OTHER_COOKABLE_ITEMS = [
   'canary',
   // tallbirdegg.lua 174
   'tallbirdegg',
+  'pondfish', // pondfish.lua 124
 ];
 
 /** Whether an item has the `cookable` tag, by prefab. */

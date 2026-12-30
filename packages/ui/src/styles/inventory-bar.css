@@ -126,6 +126,8 @@
 }
 
 .inventory-slot__icon {
+  /* An image over its background (inv_image_bg) shares the one cell. */
+  grid-area: 1 / 1;
   display: block;
   width: 100%;
   height: 100%;

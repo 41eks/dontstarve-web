@@ -20,7 +20,6 @@ import { serializeSave } from '../../../src/save/serialize';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { sceneActions, sceneDoer } from '../../../tests/fixtures/sceneActions';
-import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', async importOriginal => ({
   ...(await importOriginal<object>()),
@@ -54,7 +53,6 @@ function setup(inventory = createPickupInventory(), dropLoot = vi.fn()) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   return { inventory, dropLoot, placement: managedBuildings(world, { consume: () => false }) };
 }

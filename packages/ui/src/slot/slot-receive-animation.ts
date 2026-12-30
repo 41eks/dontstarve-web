@@ -83,7 +83,11 @@ export class SlotReceiveAnimation {
     this.sync();
     // The flight starts now and lasts its fixed duration: an icon still decoding shows once it has, and never holds
     // back the slot's count.
-    const icon = createAtlasImage('inventory-slot__icon', item.atlas ?? 'images/inventoryimages.xml', item.icon);
+    const { imageBackground } = item;
+    const icons = [
+      ...(imageBackground ? [imageBackground] : []),
+      { icon: item.icon, atlas: item.atlas ?? 'images/inventoryimages.xml' },
+    ].map(({ icon, atlas }) => createAtlasImage('inventory-slot__icon', atlas, icon));
     const element = document.createElement('div');
     element.className = 'inventory-receive-flight';
     element.setAttribute('aria-hidden', 'true');
@@ -100,8 +104,17 @@ export class SlotReceiveAnimation {
       pointerEvents: 'none',
       transform: `translate3d(${source.x - rect.width / 2}px, ${source.y - rect.height / 2}px, 0)`,
     });
-    Object.assign(icon.style, { width: '100%', height: '100%', display: 'block', objectFit: 'contain' });
-    element.append(icon);
+    for (const icon of icons) {
+      Object.assign(icon.style, {
+        position: 'absolute',
+        inset: '0',
+        width: '100%',
+        height: '100%',
+        display: 'block',
+        objectFit: 'contain',
+      });
+    }
+    element.append(...icons);
     document.body.append(element);
     const flight: Flight = { amount, element };
     this.flights.add(flight);
