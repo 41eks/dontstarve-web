@@ -41,9 +41,7 @@ function setup(phase: WorldMoonPhase = 'new', playerPosition = new THREE.Vector3
   });
   // TheWorld.state.moonphase / isnight, as the world's Moon and Cycle content.
   bindWorldContent({ ...createTestWorldSources(), moon, cycle });
-  const definitions = moonFissurePrefabs({
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
-  });
+  const definitions = moonFissurePrefabs();
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonFissures);

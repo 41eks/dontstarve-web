@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { STRINGS } from '../../componets/src/stringutil';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
@@ -58,7 +59,6 @@ function setup() {
       cameraFacing,
       spawnGroundItem,
       fx: { collapse },
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(0, 0, 0));
@@ -169,6 +169,8 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
   vi.spyOn(Math, 'random').mockReturnValue(0);
   const s = setup(),
     restored = setup();
+  // The world whose entities the test plays; `restored` only loads its save.
+  TheSim.BindEnts(s.prefabs);
   try {
     for (const id of [
       'archive_rune_statue',
@@ -235,6 +237,7 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
         })
       ).ok,
     ).toBe(true);
+    TheSim.BindEnts(restored.prefabs);
     restored.load(json);
     expect(restored.prefabs.exportRecords()).toEqual(records);
     expect(restored.find('archive_portal')[0].listTags()).toEqual(expect.arrayContaining(['groundhole', 'blocker']));

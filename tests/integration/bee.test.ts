@@ -249,7 +249,6 @@ it('is taken back by its saved hive after load, and the hive releases killer bee
     // The scene's beehive inputs: childspawner.lua DoSpawnChild spawns the bee prefab through the shared manager.
     context.world.prefabs.register(
       beehivePrefabs({
-        spawnChild: (prefab, at) => context.world.prefabs.spawn(prefab, at),
         isWalkable: () => true,
       }),
     );

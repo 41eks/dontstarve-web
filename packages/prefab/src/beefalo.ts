@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { createRenderEffect, type ReadonlySignal, type WorldPhase } from '@dontstarve-web/signals';
@@ -89,8 +88,6 @@ export interface BeefaloWorld extends FootstepWorld {
   random?: () => number;
   /** SpawnPrefab of an fx.lua effect, for the despawn of a bonded beefalo. */
   fx?: PrefabWorldContext['fx'];
-  /** SpawnPrefab, for herdmember's herd. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** The record saves from before the components saved themselves kept under `components.beefalo`; it loads once and is not written. */
@@ -425,7 +422,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   follower.canaccepttarget = CONFIG.follower.canaccepttarget;
 
   //Herdmember component is ONLY used when feral; domestication is not ported.
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).Enable(true);
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).Enable(true);
 
   const periodicspawner = addComponent(
     inst,

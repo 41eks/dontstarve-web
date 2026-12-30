@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { LuaFn } from './luaFn';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** TheWorld.Map as blinkstaff.lua and its componentactions entry read it. */
 export interface BlinkStaffMap {
@@ -12,7 +13,6 @@ export interface BlinkStaffMap {
 /** TheWorld as the component reaches it: the map and SpawnPrefab for its fx. */
 export interface BlinkStaffWorld {
   readonly map?: BlinkStaffMap;
-  spawnPrefab?(prefab: string, position: THREE.Vector3): void;
 }
 
 /** The entity that blinks: Transform, Physics, SoundEmitter and its stategraph's statemem callbacks. */
@@ -88,12 +88,11 @@ export class BlinkStaff<Inst extends BlinkStaffInst = BlinkStaffInst> {
 
   SpawnEffect(inst: BlinkCaster): void {
     const { x, y, z } = inst.position;
-    const world = this.world;
     if (this.backfx !== undefined) {
-      world?.spawnPrefab?.(this.backfx, new THREE.Vector3(x, y - 0.1, z));
+      SpawnPrefab(this.backfx, new THREE.Vector3(x, y - 0.1, z));
     }
     if (this.frontfx !== undefined) {
-      world?.spawnPrefab?.(this.frontfx, new THREE.Vector3(x, y, z));
+      SpawnPrefab(this.frontfx, new THREE.Vector3(x, y, z));
     }
   }
 

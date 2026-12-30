@@ -13,6 +13,7 @@ import { common_fn, MakeRecallMarkable, pocketWatchPrefab, type PocketWatchInsta
 import { PrefabInstance, prefabInstance } from './prefabInstance';
 import { SkeletonInstance } from './skeleton';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const FRAMES = 1 / 30;
 
@@ -264,7 +265,7 @@ function Recall_OnGemGiven(inst: PocketWatchInstance, giver: object | undefined)
   // Lua 261: on the ground it is spawned where Lua 270-272 puts it.
   const portal_watch = slot
     ? inst.worldServices?.spawnItem?.({ itemId: 'pocketwatch_portal', count: 1 })
-    : (inst.worldServices?.spawnPrefab?.('pocketwatch_portal', at) as ItemEntity | undefined);
+    : (SpawnPrefab('pocketwatch_portal', at) as ItemEntity | undefined);
   if (portal_watch === undefined) {
     return;
   }

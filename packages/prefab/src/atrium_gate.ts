@@ -23,6 +23,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { Pathfinder } from './pathfinder';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export {
   ATRIUM_GATE_TIMER_NAMES,
@@ -34,10 +35,6 @@ export const ATRIUM_GATE_ID = 'atrium_gate' as const;
 const ATRIUM_GATE_FLOOR_ID = 'atrium_gate_floor' as const;
 const ATRIUM_GATE_TERRAFORM_BLOCKER_ID = 'atrium_gate_terraform_blocker' as const;
 const ATRIUM_GATE_ACTIVATEDFX_ID = 'atrium_gate_activatedfx' as const;
-type AtriumGateChildId =
-  | typeof ATRIUM_GATE_FLOOR_ID
-  | typeof ATRIUM_GATE_TERRAFORM_BLOCKER_ID
-  | typeof ATRIUM_GATE_ACTIVATEDFX_ID;
 /** ATRIUM_ARENA_SIZE, in DST units. */
 const ATRIUM_ARENA_SIZE = 14.55;
 /** LAYER_BACKGROUND always draws over LAYER_GROUND (turf, mesh orders [-1, -0.6)); SetSortOrder(-3) only orders it among
@@ -64,8 +61,6 @@ export interface AtriumGateRecord {
 
 export interface AtriumGateWorld {
   pathfinder?: Pathfinder;
-  /** SpawnPrefab for the gate's non-networked children, whose displays load their art. */
-  spawnPrefab(prefab: AtriumGateChildId, position: ReadonlyVector3): PrefabInstance;
   /** SpawnPrefab of what a picker takes. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -109,7 +104,7 @@ export class AtriumGateInstance extends PrefabInstance {
     }
 
     // CreateFloor and AddTerraformBlockers: non-networked children that are never saved.
-    const children = [world.spawnPrefab(ATRIUM_GATE_FLOOR_ID, position)];
+    const children = [SpawnPrefab(ATRIUM_GATE_FLOOR_ID, position)!];
     const radius = Math.ceil(ATRIUM_ARENA_SIZE / 3),
       diameter = radius * 2;
     for (let row = -3 * radius; row <= 3 * radius; row += diameter) {
@@ -119,10 +114,10 @@ export class AtriumGateInstance extends PrefabInstance {
           [col, row],
         ]) {
           children.push(
-            world.spawnPrefab(
+            SpawnPrefab(
               ATRIUM_GATE_TERRAFORM_BLOCKER_ID,
               new Vector3(position.x + x * WORLD_SCALE, 0, position.z + z * WORLD_SCALE),
-            ),
+            )!,
           );
         }
       }
@@ -208,7 +203,7 @@ function SetMiniMapIcon(inst: AtriumGateInstance): void {
 
 function ShowFx(inst: AtriumGateInstance, state: 'idle' | 'overload'): void {
   if (!inst._gatefx) {
-    const fx = inst.world.spawnPrefab(ATRIUM_GATE_ACTIVATEDFX_ID, inst.position);
+    const fx = SpawnPrefab(ATRIUM_GATE_ACTIVATEDFX_ID, inst.position);
     if (!(fx instanceof AtriumGateFxInstance)) {
       throw new Error(`${ATRIUM_GATE_ACTIVATEDFX_ID} did not spawn its fx instance`);
     }

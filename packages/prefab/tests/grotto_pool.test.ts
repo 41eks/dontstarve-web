@@ -76,7 +76,6 @@ function setup() {
         };
       },
       spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => player.position);

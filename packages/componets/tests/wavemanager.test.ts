@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
 import { SpriteState } from '../../display/src';
@@ -7,7 +8,7 @@ import { TILE_SIZE } from '../../prefab/src/tile';
 import { WORLD_TILES, isOceanTile } from '../../prefab/src/turfMap';
 import { Update } from '../../prefab/src/update';
 import { LuaMath } from '../../prefab/src/util';
-import { GetWaveBearing, WaveManager, type WaveMap, type WaveWorld } from '../src/wavemanager';
+import { GetWaveBearing, WaveManager, type WaveMap } from '../src/wavemanager';
 
 /** Land for x < 0 and `ocean` for x >= 0, INVALID beyond 10 tiles. */
 function mapOf(ocean: number): WaveMap {
@@ -43,12 +44,12 @@ function create(ocean: number, player?: Vector3) {
     });
     return wave;
   };
+  mockSpawnPrefab(SpawnPrefab);
   const world = entity('forest') as PrefabInstance & { components: { wavemanager: WaveManager } };
   const manager = addComponent(world, 'wavemanager', WaveManager, {
     Map: mapOf(ocean),
     ThePlayer: () => player && { getPosition: () => player },
     TheCamera: { GetDistance: () => 30 },
-    SpawnPrefab: SpawnPrefab as unknown as WaveWorld['SpawnPrefab'],
   });
   return { world, manager, spawned };
 }

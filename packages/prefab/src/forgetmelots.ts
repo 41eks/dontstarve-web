@@ -10,6 +10,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { WeedWorld } from './weed_plants';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/forgetmelots.lua. Ported: weed_forgetmelots_respawner (Lua 73-127, 196). The forgetmelots item (Lua 13-71) is
@@ -22,7 +23,7 @@ const FORGETMELOTS_RESPAWNER_VAR = 1440;
 /** The longest the regenover timer runs. */
 export const FORGETMELOTS_RESPAWNER_MAX = FORGETMELOTS_RESPAWNER_MIN + FORGETMELOTS_RESPAWNER_VAR;
 
-export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map' | 'spawnPrefab'>;
+export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map'>;
 
 export class WeedForgetmelotsRespawnerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { timer: Timer };
@@ -47,7 +48,7 @@ const respawner_test_point =
 function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: EventData<'timerdone'>): void {
   // Lua 78
   if (data.name === 'regenover') {
-    const { map, spawnPrefab } = inst.weedWorld;
+    const { map } = inst.weedWorld;
     // Lua 79
     let pos: Vector3 | undefined = inst.getPosition().clone();
     // Lua 81
@@ -70,7 +71,7 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
     if (pos !== undefined) {
       // Lua 97-98
       map.CollapseSoilAtPoint(pos);
-      spawnPrefab('weed_forgetmelots', pos);
+      SpawnPrefab('weed_forgetmelots', pos);
     }
     // Lua 101
     inst.remove();

@@ -36,6 +36,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { Update } from '../src/update';
 import { TheWorld } from '../src/TheWorld';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -74,11 +75,11 @@ async function setup() {
     prefabs.track(inst);
     return inst;
   });
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     lordFruitFlyPrefabs({
       fx: fx as never,
       player: playerDisplay.model,
-      spawnPrefab: spawnPrefab as never,
       isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),
     }),

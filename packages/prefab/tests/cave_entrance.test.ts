@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import * as THREE from 'three';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -58,7 +59,6 @@ function setup(world: Partial<CaveEntranceWorld> & { tickingarea?: TileStateQuer
   caves.register(
     caveEntrancePrefabs({
       spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-      spawnPrefab: (prefab, position) => caves.spawnAs(CaveEntranceInstance, prefab, position),
       ...world,
     }),
   );
@@ -98,6 +98,8 @@ function setup(world: Partial<CaveEntranceWorld> & { tickingarea?: TileStateQuer
 it('mines a closed entrance into cave_entrance_open, dropping rocks and flint, and keeps the open entrance through c_save', async () => {
   const s = setup(),
     restored = setup();
+  // The world whose entities the test plays; `restored` only loads its save.
+  TheSim.BindEnts(s.caves);
   try {
     s.player.position.set(5, 0, 7);
     expect((await executeDebugCommand('c_spawn("cave_entrance")', s.inventory, id => s.registry.spawn(id))).ok).toBe(

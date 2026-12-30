@@ -26,6 +26,7 @@ import {
   TimeEvent,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGspider.lua, for the spider, the spider warrior, the spider dropper, the spider healer, the spider
@@ -597,9 +598,7 @@ const states: StateDefinition<Inst, Name>[] = [
 
           // SpawnPrefab's position is the spider's: Transform:SetPosition(x, y, z). mutation_target names a spider
           // that SGspider or SGspider_water drives, as spidermutator.lua's targets all are.
-          const new_spider = inst.itemWorld.spawnPrefab?.(inst.mutation_target!, inst.position.clone()) as
-            | SpiderInstance
-            | undefined;
+          const new_spider = SpawnPrefab(inst.mutation_target!, inst.position.clone()) as SpiderInstance | undefined;
           if (new_spider) {
             const leader = inst.components.follower && inst.components.follower.GetLeader();
             if (leader) {

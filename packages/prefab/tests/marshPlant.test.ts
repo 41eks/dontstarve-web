@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
@@ -52,13 +53,12 @@ function setup() {
     marshPlantPrefabs,
   );
   const spawned: MarshPlantInstance[] = [];
-  const world = {
-    spawnPrefab: (_: string, position: THREE.Vector3) => {
-      const plant = plants.spawn(MARSH_PLANT_ID, position);
-      spawned.push(plant);
-      return plant;
-    },
-  };
+  mockSpawnPrefab((_prefab, position) => {
+    const plant = plants.spawn(MARSH_PLANT_ID, position);
+    spawned.push(plant);
+    return plant;
+  });
+  const world = {};
   const ponds = prefabManager(pondDisplays, '/dst/data/anim', world, pondPrefabs);
   cleanups.push(() => {
     ponds.dispose();

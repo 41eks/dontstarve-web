@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -32,10 +33,10 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
+  mockSpawnPrefab(() => undefined);
   const definitions = monkeybarrelPrefabs({
     fire: { spawn: () => undefined, spawnSmoke: () => undefined } as never,
     spawnGroundItem,
-    spawnPrefab: () => undefined,
   });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

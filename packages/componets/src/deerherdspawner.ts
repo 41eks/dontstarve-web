@@ -7,6 +7,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { GetRandomWithVariance } from '../../prefab/src/util';
 import type { DeerHerding } from './deerherding';
 import { ComponentTimer } from './timer';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** TheWorld as deerherdspawner.lua reaches it. */
 export interface DeerHerdSpawnerWorld extends Pick<BrainWorld, 'isAboveGroundAtPoint'> {
@@ -18,8 +19,6 @@ export interface DeerHerdSpawnerWorld extends Pick<BrainWorld, 'isAboveGroundAtP
   cycles(): number;
   /** simutil.lua IsAnyPlayerInRange(x, y, z, range). */
   IsAnyPlayerInRange(position: Vector3, range: number): boolean;
-  /** SpawnPrefab(prefab), then Transform:SetPosition. */
-  SpawnPrefab(prefab: string, position: Vector3): PrefabInstance | undefined;
 }
 
 /** deerherdspawner.lua OnSave: seconds left, the day of the last summoning, and the members' saved entity IDs. */
@@ -255,7 +254,7 @@ export class DeerHerdSpawner {
 
   /** Lua 214-222. */
   SpawnDeer(pos: Vector3, center: Vector3): void {
-    const deer = this.world.SpawnPrefab('deer', pos);
+    const deer = SpawnPrefab('deer', pos);
     if (deer) {
       deer.setRotation(Math.floor(Math.random() * 360));
       deer.components.knownlocations!.RememberLocation('herdoffset', pos.clone().sub(center));

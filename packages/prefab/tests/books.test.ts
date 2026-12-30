@@ -33,7 +33,6 @@ function bookWorld(root: THREE.Scene, weather: Weather): BookWorld {
     weather,
     farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: phase => moon.set({ ...moon.value, phase }) },
-    spawnPrefab: vi.fn(),
   };
 }
 
@@ -184,7 +183,6 @@ it('reads book_moon: forces a full moon through the world clock, refuses when al
     weather: newWeather(),
     farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: state.SetMoonPhase },
-    spawnPrefab: vi.fn(),
   } as BookWorld;
   const { reader, doDelta } = readerFor(new THREE.Vector3(), world);
   try {

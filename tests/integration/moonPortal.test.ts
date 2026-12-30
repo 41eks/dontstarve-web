@@ -68,11 +68,7 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
     { tickingarea: () => createMemo(() => true) },
   );
   const { prefabs } = world;
-  prefabs.register(
-    portalPrefabs({
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    }),
-  );
+  prefabs.register(portalPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => new Vector3(2, 0, 1), world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.portals);

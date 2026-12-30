@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
@@ -443,11 +444,10 @@ export function voidclothUmbrellaFxPrefabs(): Record<
 export const CLIENT_TriggerFX: Lua.CLIENT_TriggerFX = inst => {
   // Lua 222
   const position = inst.getPosition();
-  const spawn = inst.worldServices?.spawnPrefab;
   // Lua 223
-  spawn?.(VOIDCLOTH_UMBRELLA_WAVE_FX_ID, position);
+  SpawnPrefab(VOIDCLOTH_UMBRELLA_WAVE_FX_ID, position);
   // Lua 224-225
-  const fx = spawn?.(VOIDCLOTH_UMBRELLA_DOME_FX_ID, position);
+  const fx = SpawnPrefab(VOIDCLOTH_UMBRELLA_DOME_FX_ID, position);
   // Lua 226
   fx?.SoundEmitter!.PlaySound(CONFIG.dome.sounds.activate);
 };

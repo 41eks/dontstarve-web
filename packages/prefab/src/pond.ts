@@ -47,6 +47,7 @@ import {
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const POND_ID = 'pond' as const;
 export const POND_MOS_ID = MOS.prefab;
@@ -71,8 +72,6 @@ export interface PondWorld {
   physics?: CANNON.World;
   /** SpawnPrefab for the loot the cave pond's mining drops. */
   spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
-  /** SpawnPrefab for the plants around the pond. */
-  spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
 }
 
 /** A mosquito child: the mosquito prefab is not ported, so only what ReturnChildren would use. */
@@ -260,7 +259,7 @@ function SpawnPlants(inst: PondInstance): void {
       0,
       inst.position.z + offset[2] * WORLD_SCALE,
     );
-    const plant = inst.world.spawnPrefab?.(inst.planttype, position);
+    const plant = SpawnPrefab(inst.planttype, position);
     if (!plant) {
       continue;
     }

@@ -71,8 +71,6 @@ export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fir
     /** Map:IsAboveGroundAtPoint, for the brain's walks. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the growing antler's fx. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
     /** TheWorld.components.deerherding, which only a forest has. */
     deerherding?: DeerHerding;
   };
@@ -120,7 +118,6 @@ export class DeerInstance extends PrefabInstance {
   world!: BrainWorld;
   deerherding?: DeerHerding;
   fx!: DeerWorld['fx'];
-  spawnPrefab!: DeerWorld['spawnPrefab'];
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
@@ -402,7 +399,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
     player: world.player,
   });
   inst.fx = world.fx;
-  inst.spawnPrefab = world.spawnPrefab;
   inst.deerherding = world.deerherding;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

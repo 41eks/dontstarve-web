@@ -1,3 +1,4 @@
+import { DRAGONFLY_ID } from './dragonfly';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
@@ -10,6 +11,7 @@ import { DragonflyInstance } from './dragonfly';
 import { PrefabInstance, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import { clearPersistData, type EntityPersistData } from './saveRecord';
 import { WORLD_SCALE } from './tile';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const DRAGONFLY_SPAWNER_ID = 'dragonfly_spawner' as const;
 /** TUNING.DRAGONFLY_SPAWN_TIME. */
@@ -24,7 +26,6 @@ export interface DragonflySpawnerSaveState {
   worldsettingstimer?: NamedTimerSave;
 }
 export interface DragonflySpawnerWorld {
-  spawnDragonfly(position: Vector3): DragonflyInstance;
   isPassable(position: Vector3): boolean;
 }
 
@@ -134,7 +135,7 @@ function spawnChild(inst: DragonflySpawnerInstance, world: DragonflySpawnerWorld
       origin.z + Math.sin(angle) * 0.5 * WORLD_SCALE,
     );
     if (world.isPassable(point)) {
-      const child = world.spawnDragonfly(point);
+      const child = SpawnPrefab(DRAGONFLY_ID, point) as DragonflyInstance;
       onspawned(child);
       return child;
     }

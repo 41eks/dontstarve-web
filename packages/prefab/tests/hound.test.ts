@@ -106,7 +106,6 @@ async function setup() {
     isWalkable: point => !ocean(point),
     hounded: { SummonSpawn } as never,
     spawnLoot,
-    spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     spawnGroundItem: vi.fn() as never,
   };
   prefabs.register(houndPrefabs(houndWorld));
@@ -305,7 +304,7 @@ it('spawns moonhounds at a charging base, morphs hounds and petrifies them when 
     base.copyPosition(position);
     context.prefabs.track(base);
     base.entityId = 'base';
-    base.BindWorld({ spawnPrefab: (prefab, at) => context.prefabs.spawn(prefab, at) });
+    base.BindWorld({});
     const spawner = addComponent(
       base as never,
       'moonbeastspawner',

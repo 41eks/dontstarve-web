@@ -45,6 +45,7 @@ import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableChar
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
@@ -55,8 +56,6 @@ export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfind
   getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
   isWalkable(position: Vector3): boolean;
-  /** SpawnPrefab, for the mandrake item ondeath leaves. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -93,7 +92,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   /** TheWorld.state.isday. */
   cycle?: ReadonlySignal<WorldPhase>;
   getPlayers!: MandrakeActiveWorld['getPlayers'];
-  spawnPrefab!: MandrakeActiveWorld['spawnPrefab'];
   _findleadertask?: EntityTask;
   onpicked!: OnPickedFn;
   ondeath!: OnDeathFn;
@@ -167,7 +165,7 @@ export const replant: ReplantFn = luaFunction(
 
 /** Lua 84-92: `local function ondeath`. */
 export const ondeath: OnDeathFn = luaFunction('ondeath', (inst: MandrakeActiveInstance): void => {
-  const mandrake = inst.spawnPrefab(MANDRAKE_ID, inst.position);
+  const mandrake = SpawnPrefab(MANDRAKE_ID, inst.position);
   if (mandrake !== undefined) {
     // Lua 88-89: PlayAnimation("death") then SetTime(GetCurrentAnimationLength()): the clip held at its last frame.
     mandrake.AnimState.SetPercent(CONFIG.death.clip, 1);
@@ -309,7 +307,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   }
 
   inst.getPlayers = world.getPlayers;
-  inst.spawnPrefab = world.spawnPrefab;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst, world);
 

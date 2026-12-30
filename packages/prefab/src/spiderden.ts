@@ -54,6 +54,7 @@ import {
 } from './worldsettingsutil';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SPIDERDEN_ID = 'spiderden' as const;
 export const SPIDERDEN_ARCHIVES = [CONFIG.archive, `${CONFIG.frozen.build}.zip`];
@@ -83,8 +84,6 @@ export interface SpiderdenWorld {
   /** ThePlayer, for IsNearPlayer. */
   player?: PrefabWorldContext['player'];
   isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
-  /** SpawnPrefab of a spider that leaves the den. */
-  spawnChild?(prefab: string, position: Vector3): SpiderInstance | undefined;
   /** FindWalkableOffset's test, and SpawnQueen's Map:IsPassableAtPoint. */
   isWalkable?(position: Vector3): boolean;
   /**
@@ -836,7 +835,7 @@ function SpawnChild(inst: SpiderdenInstance, prefab: string, target: unknown): S
   if (!found) {
     return undefined;
   }
-  const child = inst.den.spawnChild?.(prefab, at(found.offset));
+  const child = SpawnPrefab(prefab, at(found.offset)) as SpiderInstance | undefined;
   if (target instanceof PrefabInstance) {
     child?.components.combat.SetTarget(target);
   }

@@ -12,6 +12,7 @@ import type * as Lua from './generated/bishop_charge2_fx.schema';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/bishop_charge.lua: bishop_charge2_fx, where a bishop's attack lands. Not ported: bishop_charge and
@@ -20,11 +21,6 @@ import type { ReadonlyVector3 } from './transform';
 export const BISHOP_CHARGE2_FX_ID = CONFIG.prefab;
 /** ShowBase's entity, which has no prefab name in Lua; it is neither saved nor spawned by c_spawn. */
 export const BISHOP_CHARGE2_FX_BASE_ID = 'bishop_charge2_fx_base';
-
-/** SpawnPrefab, for the child that lies on the ground. */
-export interface BishopChargeWorld {
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-}
 
 /** fx2fn's inst. */
 export class BishopCharge2FxInstance extends PrefabInstance {
@@ -146,14 +142,14 @@ const SetupCaster: Lua.SetupCaster = luaFunction(
 );
 
 /** Lua 117-144: the light on the ground. entity:SetParent, so it retires with the hit. */
-const ShowBase = luaFunction('ShowBase', (inst: BishopCharge2FxInstance, world: BishopChargeWorld): PrefabInstance => {
-  const fx = world.spawnPrefab(BISHOP_CHARGE2_FX_BASE_ID, inst.getPosition());
+const ShowBase = luaFunction('ShowBase', (inst: BishopCharge2FxInstance): PrefabInstance => {
+  const fx = SpawnPrefab(BISHOP_CHARGE2_FX_BASE_ID, inst.getPosition())!;
   fx.entityParent = inst;
   return fx;
 });
 
 /** Lua 227-292. SetBank / SetBuild are the definition's assets. Not ported (Lua 239): the bloom effect. */
-const fx2fn = luaFunction('fx2fn', (world: BishopChargeWorld, position: ReadonlyVector3): BishopCharge2FxInstance => {
+const fx2fn = luaFunction('fx2fn', (position: ReadonlyVector3): BishopCharge2FxInstance => {
   const inst = new BishopCharge2FxInstance(
     BISHOP_CHARGE2_FX_ID,
     new SpriteState({ name: CONFIG.clips.crackle_hit.name, billboard: true }),
@@ -176,7 +172,7 @@ const fx2fn = luaFunction('fx2fn', (world: BishopChargeWorld, position: Readonly
   addComponent(inst, 'updatelooper', UpdateLooper);
 
   // Lua 269-271
-  ShowBase(inst, world);
+  ShowBase(inst);
 
   inst.components.updatelooper.AddOnUpdateFn(OnUpdate);
 
@@ -198,13 +194,14 @@ const fx2fn = luaFunction('fx2fn', (world: BishopChargeWorld, position: Readonly
 const ASSETS = { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank };
 
 /** The Prefab bishop_charge.lua returns at Lua 298, and its ground child. */
-export function bishopChargePrefabs(
-  world: BishopChargeWorld,
-): Record<typeof BISHOP_CHARGE2_FX_ID, PrefabEntityDefinition<BishopCharge2FxInstance>> &
+export function bishopChargePrefabs(): Record<
+  typeof BISHOP_CHARGE2_FX_ID,
+  PrefabEntityDefinition<BishopCharge2FxInstance>
+> &
   Record<typeof BISHOP_CHARGE2_FX_BASE_ID, PrefabEntityDefinition<PrefabInstance>> {
   return {
     [BISHOP_CHARGE2_FX_ID]: {
-      fn: position => fx2fn(world, position),
+      fn: position => fx2fn(position),
       assets: ASSETS,
       targetable: false,
       alwaysActive: true,

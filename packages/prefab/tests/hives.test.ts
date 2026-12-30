@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -29,7 +30,10 @@ import { scheduler } from '../../componets/src/gameTimeScheduler';
 useTestTileMap();
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spawnChild']) {
+function setup(playerPosition = new THREE.Vector3(), spawnChild?: (prefab: string) => unknown) {
+  if (spawnChild) {
+    mockSpawnPrefab(spawnChild);
+  }
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -44,9 +48,7 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spa
   const sources = createTestWorldSources();
   sources.cycle.set('dusk');
   bindWorldContent(sources);
-  const world: HiveWorld = {
-    spawnChild,
-  };
+  const world: HiveWorld = {};
   const definitions = { ...beehivePrefabs(world), ...wasphivePrefabs(world) };
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
@@ -436,7 +438,7 @@ it('restores legacy deadlines and compares release targets from proximity, haunt
   const legacy = preload.find(op => op.kind === 'return' && op.name === 'OnPreLoad')!;
   const migrated = (legacy.args[0] as { worldsettingstimer: unknown }).worldsettingstimer;
   // childspawner.lua DoSpawnChild sets the release target on the spawned child's combat.
-  const release = vi.fn<NonNullable<HiveWorld['spawnChild']>>(() => {
+  const release = vi.fn((_prefab: string) => {
     const child = {
       id: crypto.randomUUID(),
       setHome: vi.fn(),

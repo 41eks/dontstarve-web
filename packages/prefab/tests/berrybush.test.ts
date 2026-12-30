@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -190,6 +191,8 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  // The world whose entities the test plays; `restored` only loads its save.
+  TheSim.BindEnts(s.bushes);
   try {
     const position = new THREE.Vector3(24, 0, 36);
     const model = await drawn(s.bushes.spawn('berrybush', position).transform.model),
@@ -232,8 +235,6 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: (_prefab: string, point: THREE.Vector3, skinId?: string) =>
-            s.bushes.spawn('berrybush', point, undefined, skinId),
         },
       ),
     ).toBe(true);

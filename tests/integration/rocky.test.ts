@@ -75,7 +75,6 @@ function setup() {
   player.setPosition(900, 0, 900);
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
-  const spawnPrefab = (prefab: string, at: Vector3) => prefabs.spawn(prefab, at);
   const world = {
     player: playerDisplay.model,
     dropItem: vi.fn(),
@@ -83,7 +82,6 @@ function setup() {
     restoreItem: bag.entities.restore.bind(bag.entities),
     isWalkable: () => true,
     spawnLoot: vi.fn(),
-    spawnPrefab,
   } as unknown as RockyWorld;
   registerPrefabFamily({ prefabs, registry }, rockyRegistration, world);
   registerPrefabFamily({ prefabs, registry }, herdRegistration, world as never);

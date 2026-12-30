@@ -16,6 +16,7 @@ import catalog from './groundItems.json' with { type: 'json' };
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { FRUITFLYFRUIT_CONFIG } from './generated/fruitflyfruit.schema';
 export const FRUITFLYFRUIT_ID = CONFIG.prefab;
@@ -116,7 +117,7 @@ export const SpawnFriendlyFruitFly: Lua.SpawnFriendlyFruitFly = luaFunction('Spa
     : undefined;
   // Lua 523
   const position = new Vector3(offset !== undefined ? offset.x + x : x, 0, offset !== undefined ? offset.z + z : z);
-  const fruitfly = inst.fruitWorld.spawnPrefab?.(FRIENDLYFRUITFLY_ID, position);
+  const fruitfly = SpawnPrefab(FRIENDLYFRUITFLY_ID, position);
   // Lua 524
   if (fruitfly instanceof FriendlyFruitFlyInstance) {
     // Lua 525: fruitfly.Physics:Teleport(...); the spawn placed it there.

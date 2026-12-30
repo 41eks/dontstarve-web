@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -63,7 +64,6 @@ function setup() {
   const inactive: ItemEntity[] = [];
   const world: BernieWorld = {
     getPlayers: () => [player],
-    spawnPrefab: (prefab, position, skinId) => prefabs.spawn(prefab, position, undefined, skinId),
     spawnInactive: (position, skinId) => {
       const item = testItem({ itemId: BERNIE_ITEM_ID, count: 1, skinId });
       item.setPosition(position.x, 0, position.z);
@@ -122,6 +122,7 @@ it('reanimates the item on the ground near a crazy, visible player, carrying its
       new THREE.Vector3(),
     ),
   );
+  TheSim.BindEnts(s.prefabs);
   try {
     expect(item.sprite.currentAnimation).toBe('inactive');
     // A sane player, or one beyond 16 units, leaves it lying; tryreanimate runs once a second.

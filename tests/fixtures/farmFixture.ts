@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
@@ -39,19 +38,15 @@ export function farmFixture(
       map,
       fx: options.fx,
       random: options.random,
-      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
       spawnSaveRecord: options.spawnSaveRecord ?? (() => {}),
       spawnLoot: options.spawnLoot,
     }),
   );
-  const spawnPrefab = (prefab: string, position: ReadonlyVector3) =>
-    prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined;
-  prefabs.register(herdPrefabs({ spawnPrefab }));
+  prefabs.register(herdPrefabs({}));
   prefabs.register(
     farmPlantPrefabs({
       fx: options.fx as FarmPlantWorld['fx'],
       spawnLoot: () => undefined,
-      spawnPrefab,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       ...options.plants,
     }),

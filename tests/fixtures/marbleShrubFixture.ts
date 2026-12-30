@@ -30,7 +30,6 @@ export function marbleShrubWorld(
   prefabs.register(
     marbleBeanSaplingPrefabs({
       ...world,
-      spawnPrefab: (id, position) => prefabs.spawnAs(MarbleShrubInstance, id, position),
     }),
   );
   const records = (prefabId: string) =>

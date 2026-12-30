@@ -36,6 +36,7 @@ import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const EVERGREEN_ID = 'evergreen' as const;
 export const EVERGREEN_SPARSE_ID = 'evergreen_sparse' as const;
@@ -98,8 +99,6 @@ export interface EvergreenSaveState {
 export interface EvergreenWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** SpawnPrefab for the needles a chop throws off, and the leif a tree becomes. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -424,7 +423,7 @@ function chop_tree(inst: EvergreenInstance, chopper: Worker): void {
   }
   inst.sprite.playOnce(`chop_${EVERGREEN_STAGES[stageOf(inst)]}`, () => inst.sprite.start(rest(inst)));
   const { x, z } = inst.position;
-  inst.world.spawnPrefab('pine_needles_chop', inst.position).setPosition(x, inst.random() * 2 * WORLD_SCALE, z);
+  SpawnPrefab('pine_needles_chop', inst.position)!.setPosition(x, inst.random() * 2 * WORLD_SCALE, z);
 
   //tell any nearby leifs to wake up
   const ents = TheSim.FindEntities(
@@ -449,7 +448,7 @@ function find_leif_spawn_target(item: EvergreenInstance): boolean {
 
 // Lua 442-458
 function spawn_leif(target: EvergreenInstance): void {
-  const leif = target.world.spawnPrefab(target.variant.leif satisfies LeifId, target.position) as LeifInstance;
+  const leif = SpawnPrefab(target.variant.leif satisfies LeifId, target.position) as LeifInstance;
   leif.sprite.setMultColour(target.sprite.getMultColour());
   leif.SetLeifScale(leif, target.leifscale!);
 

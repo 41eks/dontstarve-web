@@ -24,7 +24,7 @@ import { bulbPlantRegistration } from '@dontstarve-web/prefab/bulb_plant';
 import { oceanTreeRegistration } from '@dontstarve-web/prefab/oceantree';
 import { mushroomPlantRegistration } from '@dontstarve-web/prefab/mushroom_plant';
 import { mushtreeRegistration } from '@dontstarve-web/prefab/mushtree';
-import { marbleShrubRegistration, MarbleShrubInstance } from '@dontstarve-web/prefab/marbleshrub';
+import { marbleShrubRegistration } from '@dontstarve-web/prefab/marbleshrub';
 import { marbleBeanSaplingRegistration } from '@dontstarve-web/prefab/marblebean_sapling';
 import { pineconeSaplingRegistration } from '@dontstarve-web/prefab/pinecone_sapling';
 import { rockAvocadoSaplingRegistration } from '@dontstarve-web/prefab/rock_avocado_fruit_sprout_sapling';
@@ -49,7 +49,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { SAVE_CATALOG } from '../save/catalog';
 import { deciduousRegistration } from '@dontstarve-web/prefab/deciduoustrees';
 import { livingTreeRegistration } from '@dontstarve-web/prefab/livingtree';
-import { EvergreenInstance, evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
+import { evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { catalogLootSpawner, prefabLootSpawner } from './services';
@@ -96,7 +96,6 @@ export function registerMushtrees(
     groundItems,
   }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'itemSprites' | 'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, mushtreeRegistration, {
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
@@ -107,7 +106,6 @@ export function registerMushtrees(
         position,
       );
     },
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
 
@@ -121,9 +119,7 @@ export function registerMarbleBeanSaplings(
   target: ScenePrefabTarget,
   { groundItems }: ScenePrefabInputs<'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, marbleBeanSaplingRegistration, {
-    spawnPrefab: (id, position) => prefabs.spawnAs(MarbleShrubInstance, id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -151,10 +147,8 @@ export function registerRockAvocadoSaplings(
   target: ScenePrefabTarget,
   { prefabFire, groundItems }: ScenePrefabInputs<'prefabFire' | 'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, rockAvocadoSaplingRegistration, {
     fire: prefabFire,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -222,13 +216,11 @@ export function registerCaveBananaTrees(
     groundItems,
   }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, caveBananaTreeRegistration, {
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     physics: world,
     spawnGroundItem: groundItems.spawnGroundItem,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
 }
 
@@ -269,11 +261,9 @@ export function registerMonkeyBarrels(
   target: ScenePrefabTarget,
   { prefabFire, groundItems }: ScenePrefabInputs<'prefabFire' | 'groundItems'>,
 ) {
-  const { registry } = target;
   registerPrefabFamily(target, monkeybarrelRegistration, {
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
-    spawnPrefab: (prefab, position) => registry.SpawnPrefab(prefab, position),
   });
 }
 
@@ -323,10 +313,8 @@ export function registerTumbleweeds(
     turfMap,
   }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, tumbleweedRegistration, {
     wind: worldState.worldwind,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     // EntityScript:IsOnValidGround.
     isOnValidGround: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
     constrainPosition: position => {
@@ -357,11 +345,9 @@ export function registerEvergreens(
   target: ScenePrefabTarget,
   { prefabFire, groundItems, camera }: ScenePrefabInputs<'prefabFire' | 'groundItems' | 'camera'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, evergreenRegistration, {
     camera,
     fire: prefabFire,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -377,7 +363,6 @@ export function registerPineconeSaplings(
 ) {
   registerPrefabFamily(target, pineconeSaplingRegistration, {
     fire: prefabFire,
-    spawnPrefab: (id, position) => target.prefabs.spawnAs(EvergreenInstance, id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
     dropLoot: (items, position) => {
       groundItems.flingLoot(
@@ -398,11 +383,9 @@ export function registerDeciduousTrees(
     camera,
   }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'camera'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, deciduousRegistration, {
     camera,
     fire: prefabFire,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -499,11 +482,9 @@ export function registerFarm(
   { inventory, worldFx, groundItems }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems'>,
   farmMap: FarmMap,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, farmRegistration, {
     map: farmMap,
     fx: worldFx,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     spawnSaveRecord: (position, item) => {
       inventory.entities.restore(item).setPosition(position.x, 0, position.z);
     },
@@ -529,7 +510,6 @@ export function registerFarmPlants(
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
     weighted_seed_table,
   });
@@ -548,7 +528,6 @@ export function registerWeeds(
   }: ScenePrefabInputs<'worldState' | 'worldFx' | 'prefabFire' | 'groundItems' | 'turfMap' | 'farming_manager'>,
   farmMap: FarmMap,
 ) {
-  const { prefabs } = target;
   const world: WeedWorld = {
     map: farmMap,
     farming_manager,
@@ -557,7 +536,6 @@ export function registerWeeds(
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
     isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   registerPrefabFamily(target, weedPlantRegistration, world);
   registerPrefabFamily(target, forgetmelotsRegistration, world);
@@ -567,11 +545,9 @@ export function registerMoonTrees(
   target: ScenePrefabTarget,
   { prefabFire, groundItems, camera }: ScenePrefabInputs<'prefabFire' | 'groundItems' | 'camera'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, moonTreeRegistration, {
     camera,
     fire: prefabFire,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -619,12 +595,10 @@ export function registerPlantNormal(
   target: ScenePrefabTarget,
   { worldState, inventory, prefabFire }: ScenePrefabInputs<'worldState' | 'inventory' | 'prefabFire'>,
 ) {
-  const { prefabs } = target;
   registerPrefabFamily(target, plantNormalRegistration, {
     fire: prefabFire,
     rain: worldState.weather.preciptype,
     getLocalTemperature: position => GetTemperatureAtXZ(() => worldState.temperature.value, position.x, position.z),
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     ...farmItems(inventory),
   });
 }
@@ -637,7 +611,6 @@ export function registerFarmPlots(
   registerPrefabFamily(target, farmPlotRegistration, {
     fire: prefabFire,
     fx: worldFx,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
     restorePrefab: (id, record) => prefabs.restore(id, record),
     ...farmItems(inventory),
   });

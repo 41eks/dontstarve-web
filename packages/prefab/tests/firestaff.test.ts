@@ -46,7 +46,7 @@ function setup() {
   const combat = addComponent(attacker, 'combat', Combat);
   combat.SetRange(2);
   expect(inventory.EquipFromInventory(staff)).toBe(true);
-  staff.BindWorld({ spawnPrefab: (prefab, position) => projectiles.spawn(prefab, position) });
+  staff.BindWorld({});
   const tags = new Set<string>();
   const target = {
     isRemoved: false,

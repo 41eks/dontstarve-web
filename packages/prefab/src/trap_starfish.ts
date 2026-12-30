@@ -35,6 +35,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const TRAP_STARFISH_ID = CONFIG.prefab;
 export const DUG_TRAP_STARFISH_ID = CONFIG.item;
@@ -286,13 +287,8 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
  * on_deploy: a deployed trap starts sprung, so it does not bite the deployer. The generated signature has no map, which
  * this port's Deployable hands its ondeploy in place of the SpawnPrefab global, and no result.
  */
-const on_deploy = (
-  inst: ItemEntity,
-  position: Parameters<OnDeploy>[1],
-  _deployer: Parameters<OnDeploy>[2],
-  map: Parameters<ConstructorParameters<typeof Deployable>[1]>[2],
-): boolean => {
-  const new_trap_starfish = map.SpawnPrefab(CONFIG.prefab, position);
+const on_deploy = (inst: ItemEntity, position: Parameters<OnDeploy>[1]): boolean => {
+  const new_trap_starfish = SpawnPrefab(CONFIG.prefab, position);
   if (!(new_trap_starfish instanceof TrapStarfishInstance)) {
     return false;
   }
@@ -315,7 +311,7 @@ export function configureTrapStarfishItemEntity(inst: ItemEntity): void {
   // Stop the starfish from idling in unison.
   inst.sprite.setFrameAt(Math.random());
   inst.components.inventoryitem.InheritMoisture(...CONFIG.inheritMoisture);
-  addComponent(inst, 'deployable', Deployable, (point, deployer, map) => on_deploy(inst, point, deployer, map), {
+  addComponent(inst, 'deployable', Deployable, point => on_deploy(inst, point), {
     mode: 'DEFAULT',
     spacing: DEPLOYSPACING_DEFAULT * WORLD_SCALE,
     // MakePlacer("dug_trap_starfish_placer", "star_trap", "star_trap", "trap_idle").

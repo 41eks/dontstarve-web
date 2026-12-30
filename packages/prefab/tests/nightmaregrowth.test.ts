@@ -3,11 +3,7 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import {
-  nightmareGrowthPrefabs,
-  NightmareGrowthCrackInstance,
-  type NightmareGrowthInstance,
-} from '../src/nightmaregrowth';
+import { nightmareGrowthPrefabs, type NightmareGrowthInstance } from '../src/nightmaregrowth';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { addComponent } from '../src/components';
 import { createEmptyEntity } from '../src/prefabInstance';
@@ -47,7 +43,6 @@ function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
     nightmareGrowthPrefabs({
       random,
       fx: { collapse: (size, position) => void collapses.push([size, position.x, position.z]) },
-      spawnPrefab: (prefab, position) => prefabs.spawnAs(NightmareGrowthCrackInstance, prefab, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(9, 0, -6));

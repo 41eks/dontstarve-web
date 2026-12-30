@@ -310,9 +310,7 @@ it.each([
 ])('%s leaves a mound, knows it as home, and goes back in', (id, rarechildchance) => {
   const context = setup();
   try {
-    registerPrefabFamily(context, slurtleholeRegistration, {
-      spawnChild: (prefab, at) => context.prefabs.spawnAs(SlurtleInstance, prefab, at),
-    });
+    registerPrefabFamily(context, slurtleholeRegistration, {});
     const mound = context.prefabs.spawn('slurtlehole', position) as SlurtleholeInstance;
     const { childspawner } = mound.components;
     const inside = childspawner.childreninside;

@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -295,6 +296,15 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   worldMap({
     GetTileAtPoint: () => (scenario.tile === 'FARMING_SOIL' ? WORLD_TILES.FARMING_SOIL : WORLD_TILES.GRASS),
   });
+  mockSpawnPrefab((prefab, position) => {
+    const inst = prefabs.has(prefab) ? prefabs.spawn(prefab, position) : entity(prefab);
+    // The lowest draw wins the killjoy's 5% roll, which the scenario's luck stand-in refuses.
+    if (prefab !== 'fruitfly') {
+      // SpawnPrefab is recorded once the constructor returned.
+      spawned(prefab);
+    }
+    return inst;
+  });
   prefabs.register(
     farmPlantPrefabs({
       farming_manager: {
@@ -314,16 +324,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
       fx: { spawn: spawned } as unknown as WorldFx,
       spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
       spawnLoot: () => undefined,
-      spawnPrefab: (prefab, position) => {
-        const inst = prefabs.has(prefab) ? prefabs.spawn(prefab, position) : entity(prefab);
-        // The lowest draw wins the killjoy's 5% roll, which the scenario's luck stand-in refuses.
-        if (prefab === 'fruitfly') {
-          return inst;
-        }
-        // SpawnPrefab is recorded once the constructor returned.
-        spawned(prefab);
-        return inst;
-      },
       GetEntitiesOnTileAtPoint: () => {
         trace.push(['GetEntitiesOnTileAtPoint']);
         return Array.from({ length: scenario.tilePlants ?? 0 }, () => {

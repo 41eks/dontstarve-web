@@ -30,6 +30,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 /** AllPlayers of a replay with several players; the ported world has one. */
 const players = vi.hoisted((): PrefabInstance[] => []);
@@ -70,6 +71,7 @@ async function setup() {
   });
   /** SpawnPrefab of the guards and the honey, which a replay hands its own stand-ins for. */
   const spawnPrefab = vi.fn((prefab: string, at: Vector3): PrefabInstance => prefabs.spawn(prefab, at));
+  mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     beeQueenPrefabs({
       fx: fx as never,
@@ -77,7 +79,6 @@ async function setup() {
       isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,
-      spawnPrefab: (prefab, at) => spawnPrefab(prefab, at as Vector3),
       shakeCamera,
     }),
   );

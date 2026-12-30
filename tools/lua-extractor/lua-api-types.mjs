@@ -714,7 +714,7 @@ export const PUBLIC_FUNCTIONS = new Map(
 
 /**
  * The prefabs world_fx.ts plays (the keys of its FX_PREFABS), which a draft spawns through the world's fx instead of
- * spawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
+ * SpawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
  */
 export const WORLD_FX_PREFABS = worldFxPrefabs();
 

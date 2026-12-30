@@ -58,6 +58,8 @@ import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
+
 type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld &
   AreaAwareWorld & {
@@ -190,9 +192,7 @@ function EquipWeapons(inst: MonkeyInstance, world: MonkeyWorld) {
     weapon.SetDamage(CONFIG.weapons[index].damage);
     weapon.SetRange(CONFIG.weapons[index].range * WORLD_SCALE);
     if (index === 0) {
-      weapon.SetProjectile(CONFIG.projectile, () =>
-        inst.worldServices?.spawnPrefab?.(CONFIG.projectile, inst.getPosition()),
-      );
+      weapon.SetProjectile(CONFIG.projectile, () => SpawnPrefab(CONFIG.projectile, inst.getPosition()));
       weapon.SetOnProjectileLaunched(() => onthrow(item, inst));
     }
     item.persists = false;

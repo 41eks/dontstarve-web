@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** RampingSpawner:OnSave: the entity ids stand for the GUIDs of the spawns outside. */
 export interface RampingSpawnerSave {
@@ -36,13 +37,10 @@ export class RampingSpawner<Inst extends PrefabInstance = PrefabInstance> {
   getspawnrotfn?: (inst: Inst) => number;
   onstartfn?: (inst: Inst) => void;
   onstopfn?: (inst: Inst) => void;
-  /** SpawnPrefab(self.spawn_prefab) and its Transform:SetPosition, one write. */
-  private readonly SpawnPrefab: (prefab: string, position: Vector3) => PrefabInstance;
 
-  constructor(inst: Inst, SpawnPrefab: (prefab: string, position: Vector3) => PrefabInstance) {
+  constructor(inst: Inst) {
     // Lua 4
     this.inst = inst;
-    this.SpawnPrefab = SpawnPrefab;
   }
 
   // Lua 20-22
@@ -145,7 +143,7 @@ export class RampingSpawner<Inst extends PrefabInstance = PrefabInstance> {
   /** Lua 93-109. */
   SpawnEntity(): void {
     // Lua 94, 98
-    const spawn = this.SpawnPrefab(this.spawn_prefab, this.GetSpawnPos());
+    const spawn = SpawnPrefab(this.spawn_prefab, this.GetSpawnPos())!;
     // Lua 96
     this.TrackSpawn(spawn);
     // Lua 99-101

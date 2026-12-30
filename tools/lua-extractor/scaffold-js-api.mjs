@@ -104,10 +104,11 @@ export function mapQuery(node, argument, vector) {
 const GLOBAL_EXPORTS = new Map([
   ...ANGLE_EXPORTS.map(name => [name, ANGLE_MODULE]),
   ...CLOCK_FUNCTIONS.map(name => [name, CLOCK_MODULE]),
+  ['SpawnPrefab', 'packages/prefab/src/SpawnPrefab.ts'],
   ['TheSim', 'packages/prefab/src/TheSim.ts'],
   ['TheWorld', 'packages/prefab/src/TheWorld.ts'],
 ]);
-/** `[name, module]` of the angle constants, clock functions, TheSim and TheWorld that TS code reads, outside its comments. */
+/** `[name, module]` of the angle constants, clock functions, SpawnPrefab, TheSim and TheWorld that TS code reads, outside its comments. */
 export const globalExportsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [...GLOBAL_EXPORTS].filter(([name]) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
@@ -398,10 +399,10 @@ function draftCallStatement(call, self, drafter) {
 }
 
 /**
- * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity, through the
- * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for an effect world_fx.ts plays
- * (isWorldFx), `x.worldServices?.fx?.collapse?.(size, x.getPosition())` for a structure collapse,
- * `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. `luaRoot` is the DST scripts directory. Three coordinates keep the chain,
+ * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity:
+ * `SpawnPrefab(id, x.getPosition())`, or through the entity's world services
+ * `x.worldServices?.fx?.spawn(id, x.getPosition())` for an effect world_fx.ts plays (isWorldFx) and
+ * `x.worldServices?.fx?.collapse?.(size, x.getPosition())` for a structure collapse. `luaRoot` is the DST scripts directory. Three coordinates keep the chain,
  * `SpawnPrefab(id).setPosition(x, y, z)`, and `v:Get()` is `.copyPosition(v)`, as no entity leads to the world. Undefined for another call.
  */
 export function draftSpawnAt(node, self, drafter, luaRoot) {
@@ -454,7 +455,7 @@ export function draftSpawnAt(node, self, drafter, luaRoot) {
   }
   return literal !== undefined && isWorldFx(literal, luaRoot)
     ? `${entity}.worldServices?.fx?.spawn(${id}, ${entity}.getPosition())`
-    : `${entity}.worldServices?.spawnPrefab?.(${id}, ${entity}.getPosition())`;
+    : `SpawnPrefab(${id}, ${entity}.getPosition())`;
 }
 
 /**

@@ -24,13 +24,11 @@ export function rockWorld(
   prefabs.register(
     rockPrefabs({
       spawnGroundItem,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   prefabs.register(
     petrifiedTreePrefabs({
       spawnGroundItem,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   prefabs.register(caveinBoulderPrefabs({ spawnGroundItem }));

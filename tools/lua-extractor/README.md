@@ -240,7 +240,7 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    An argument with a length unit keeps the hole, since the TS method's unit is unknown.
    `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())` has no receiver to reference, so the
    restricted mode uses the default scaffold's spawn-at draft for that exact statement:
-   `x.worldServices?.spawnPrefab?.(id, x.getPosition())`, or `fx?.spawn` for a world FX prefab.
+   `SpawnPrefab(id, x.getPosition())`, or `x.worldServices?.fx?.spawn` for a world FX prefab.
    A call statement of a public function marked `same` in `PUBLIC_FUNCTIONS` drafts as the same call, such as
    `MakeCharacterPhysics(inst, 1, 0.3)`: the lengths that the TS takes in DST units (unit-hints.mjs) stay as they are.
    A function argument (a local function or a function expression) or a DST length at another position keeps the
@@ -515,7 +515,7 @@ Drafts also cover these forms:
 | `owner:DoTaskInTime(0, onhit, inst)` | `owner.DoTaskInTime(0, entity => onhit(entity, inst))` (the parameter avoids the names passed on) |
 | `inst:DoTaskInTime(0, inst.ListenForEvent, "ping", onping)`, `inst:DoTaskInTime(0, inst.Remove)` | `inst.DoTaskInTime(0, inst => inst.ListenForEvent("ping", onping))`, `inst.DoTaskInTime(0, inst => inst.remove())` (an EntityScript method by reference is a method of the task's inst) |
 | `inst.components.explosive:OnBurnt()`, `inst.SoundEmitter:KillSound("hiss")` | `inst.components.explosive!.OnBurnt()`, `inst.SoundEmitter!.KillSound("hiss")` (the TS fields are optional; compared with nil they keep the plain form) |
-| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `inst.worldServices?.spawnPrefab?.(id, inst.getPosition())` |
+| `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `SpawnPrefab(id, inst.getPosition())` |
 | `Vector3(x, y, z)`, `Vector3(inst.Transform:GetWorldPosition())`, `inst:GetPosition()` | `new Vector3(x, y, z)`, `inst.getPosition()`, `inst.getPosition()` |
 | `pos - pos0`, `pos0 + d`, `diff * s`, `v / s`, `-v`, `a == b` between Vector3 values | `pos.clone().sub(pos0)`, `pos0.clone().add(d)`, `diff.clone().multiplyScalar(s)`, `v.clone().divideScalar(s)`, `v.clone().negate()`, `a.equals(b)` (a local is a vector when every value assigned to it is; a new vector is not copied again) |
 | `x.AnimState:OverrideSymbol(s, build, src)`, `x.AnimState:OverrideItemSkinSymbol(s, skin, src, inst.GUID, build)` (`--state-drafts`) | `x.AnimState.OverrideSymbol(s, build, src)`, `x.AnimState.OverrideItemSkinSymbol(s, skin, src, String(inst.entityId), build)`: arguments go by their Lua names, also one of unknown type, which the port declares; a nil or another number of arguments keeps the hole |
@@ -619,8 +619,8 @@ The constant has the name of the field or local, or `callback_L<line>C<column>` 
 around it, and the remaining hole is the assignment or registration. A function inside a table or a nested call, such as
 the nodes of a behaviour tree, stays in the Lua of its statement.
 
-`x = SpawnPrefab(id)`, with a local or an entity field for `x`, is code through the world of an entity in scope
-([spawn-prefab.mjs](spawn-prefab.mjs)): `inst._light = inst.worldServices?.spawnPrefab?.("yellowamuletlight", owner.getPosition());`.
+`x = SpawnPrefab(id)`, with a local or an entity field for `x`, is code that calls the global
+`SpawnPrefab` ([spawn-prefab.mjs](spawn-prefab.mjs)): `inst._light = SpawnPrefab("yellowamuletlight", owner.getPosition());`.
 
 - TS spawns at a position, which Lua sets later. It is read from the first `Transform:SetPosition` or `entity:SetParent`
   of `x` after the spawn, when that is the position of an entity or a vector known at the spawn. Any other is
@@ -629,12 +629,12 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   assigns it a spawned prefab or nil and the entity classes have no such member.
 - `worldServices.fx.spawn` returns no entity. An effect of `world_fx.ts` is code when the Lua only places it, as
   `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
-- A spawn with a skin keeps its hole: `spawnPrefab` takes none.
+- A spawn with a skin keeps its hole.
 - `SpawnPrefab("x").Transform:SetPosition(x, y, z)` keeps its chain:
-  `inst.worldServices?.spawnPrefab?.("x", inst.getPosition())?.setPosition(x, y, z);`. The spawner needs the position too,
+  `SpawnPrefab("x", inst.getPosition())?.setPosition(x, y, z);`. The spawner needs the position too,
   since it registers the entity there. An effect of `world_fx.ts`, whose spawner returns nothing, and
-  `SetPosition(e.Transform:GetWorldPosition())` are the spawn at that position. Without an entity that leads to the world,
-  the chain is the draft `SpawnPrefab("x").setPosition(x, y, z)`.
+  `SetPosition(e.Transform:GetWorldPosition())` are the spawn at that position. Without an entity to
+  spawn at, the chain is the draft `SpawnPrefab("x").setPosition(x, y, z)`.
 - `pt:Get()` makes `pt` a `Vector3` where its three values are used: in `SetPosition`, `Teleport` and the methods that take
   a point, in `Vector3(...)` and in `local x, y, z = pt:Get()`. (`Get` of a stack or a modifier list gives one value.)
   `SetPosition(pt:Get())` is then `copyPosition(pt)`, as a draft also when the type of neither side is known.
@@ -746,7 +746,7 @@ with the imports of both.
   the global tables of `packages/prefab/src/update.ts` visit it.
 - World state is not a service either: a component reads `TheWorld.state` itself, and no constructor takes a getter for it.
 - A function that makes an entity and returns it takes `world: PrefabWorld` before its Lua parameters when its code or a
-  function that it calls reads it, as for `SpawnPrefab`, and `common(false)` is then `common(world, false)`. The scaffold
+  function that it calls reads it, as for the `fx` of an effect, and `common(false)` is then `common(world, false)`. The scaffold
   declares `PrefabWorld`, which requires the services that the code uses, so a world without them is a type error. In any
   other function a service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity that such a
   function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a Lua name

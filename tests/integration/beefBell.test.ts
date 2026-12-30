@@ -100,7 +100,6 @@ async function setup() {
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
     fx,
-    spawnPrefab: items.world.spawnPrefab!,
   };
   items.prefabs.register({ ...beefaloPrefabs(world), ...herdPrefabs(world) });
   const registry = new EntityRegistry([], undefined, () => player.position.clone());

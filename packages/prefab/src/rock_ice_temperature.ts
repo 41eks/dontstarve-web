@@ -42,7 +42,7 @@ import { TheSim } from './TheSim';
 export const ROCK_ICE_TEMPERATURE_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type RockIceTemperatureWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab'> &
+export type RockIceTemperatureWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> &
   Required<Pick<PrefabWorldContext, 'getLocalTemperature'>>;
 
 /** The inst rock_ice_temperature.lua's fn returns. It has no stage, and draws no rock, until its spawner calls SetStage. */

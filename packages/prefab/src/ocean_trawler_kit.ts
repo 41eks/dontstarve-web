@@ -1,7 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type * as THREE from 'three';
-import { Deployable, type Deployer, type DeployMap } from '../../componets/src/deployable';
+import { Deployable, type Deployer } from '../../componets/src/deployable';
 import { Fuel } from '../../componets/src/fuel';
 import { bindBurnableItem } from './burnableItems';
 import { addComponent } from './components';
@@ -10,6 +10,7 @@ import { OCEAN_TRAWLER_KIT_CONFIG as CONFIG } from './generated/ocean_trawler_ki
 import { bindItemWorld, GROUND_ITEM_DEFINITIONS, recordedFloatEffects, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { OCEAN_TRAWLER_KIT_CONFIG } from './generated/ocean_trawler_kit.schema';
 
@@ -26,15 +27,9 @@ function linked_skinname(inst: ItemEntity): string | undefined {
 }
 
 /** prefabutil.lua 66-73: `local function deployablekititem_ondeploy`. */
-function deployablekititem_ondeploy(
-  inst: ItemEntity,
-  pt: THREE.Vector3,
-  deployer: Deployer,
-  rot: number,
-  map: DeployMap,
-): boolean {
+function deployablekititem_ondeploy(inst: ItemEntity, pt: THREE.Vector3, deployer: Deployer, rot: number): boolean {
   // prefabutil.lua 67-69: SpawnPrefab(inst._prefab_to_deploy, inst.linked_skinname, inst.skin_id) at the point
-  const structure = map.SpawnPrefab(CONFIG.deployable.prefab, pt, linked_skinname(inst));
+  const structure = SpawnPrefab(CONFIG.deployable.prefab, pt, linked_skinname(inst));
   if (structure === undefined) {
     return false;
   }
@@ -61,7 +56,7 @@ export function configureOceanTrawlerKitEntity(inst: ItemEntity): void {
     inst,
     'deployable',
     Deployable,
-    (pt, deployer, map, rot) => deployablekititem_ondeploy(inst, pt, deployer, rot, map),
+    (pt, deployer, _map, rot) => deployablekititem_ondeploy(inst, pt, deployer, rot),
     {
       mode: CONFIG.deployable.mode,
       spacing: dstUnitsToWorld(CONFIG.deployable.spacing),

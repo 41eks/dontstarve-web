@@ -6,6 +6,7 @@ import type { RopeBridgeFx } from '../../componets/src/ropebridgemanager';
 import { SetEightFaced } from './eightFaced';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { TILE_SIZE } from './tile';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROPE_BRIDGE_FX_ID = 'rope_bridge_fx' as const;
 /** CreateRope's and CreateMinimapIcon's non-networked entities, which are not prefabs of their own. */
@@ -31,11 +32,6 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 export interface RopeBridgeWorld {
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
-  /** The rope and icon children, whose displays load their art. */
-  spawnPrefab(
-    prefab: typeof ROPE_BRIDGE_ROPE_ID | typeof ROPE_BRIDGE_ICON_ID,
-    position: ReadonlyVector3,
-  ): PrefabInstance;
 }
 
 /** CreateRope: the rope_support / rope_place art standing at one side of the bridge. */
@@ -92,7 +88,7 @@ function placeChildren(inst: RopeBridgeFxInstance): void {
 }
 
 function CreateRope(inst: RopeBridgeFxInstance, offset: THREE.Vector3): RopeBridgeRopeInstance {
-  const rope = inst.world.spawnPrefab(ROPE_BRIDGE_ROPE_ID, childPosition(inst, offset));
+  const rope = SpawnPrefab(ROPE_BRIDGE_ROPE_ID, childPosition(inst, offset));
   if (!(rope instanceof RopeBridgeRopeInstance)) {
     throw new TypeError('rope_bridge_fx rope did not spawn a rope');
   }
@@ -144,7 +140,7 @@ function OnIconOffset(inst: RopeBridgeFxInstance): void {
     return;
   }
   if (!inst.icon) {
-    inst.icon = inst.world.spawnPrefab(ROPE_BRIDGE_ICON_ID, inst.position);
+    inst.icon = SpawnPrefab(ROPE_BRIDGE_ICON_ID, inst.position)!;
     inst.icon.entityParent = inst;
   }
   if (inst.iconoffset > 1) {

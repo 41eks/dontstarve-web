@@ -54,7 +54,6 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
       loot.push(`${itemId}x${count}`);
       return undefined;
     },
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

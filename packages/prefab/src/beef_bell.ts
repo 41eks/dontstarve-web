@@ -25,6 +25,7 @@ import { bindItemWorld, GROUND_ART_DEFINITIONS, type ItemPrefabDefinition } from
 import type { ItemPrefabWorld } from './groundPrefab';
 import { itemSkinBuild } from './itemSkinBuild';
 import type { PrefabInstance } from './prefabInstance';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEF_BELL_ID = CONFIG.prefab;
 
@@ -272,7 +273,7 @@ const OnLoad: LuaOnLoad = (inst, data) => {
   if (data?.beef_record !== undefined) {
     // Lua 259: SpawnSaveRecord(data.beef_record)
     const { prefab, x, z, components } = data.beef_record;
-    const beef = inst.worldServices?.spawnPrefab?.(prefab, new Vector3(x, 0, z));
+    const beef = SpawnPrefab(prefab, new Vector3(x, 0, z));
 
     // Lua 261
     if (beef !== undefined) {

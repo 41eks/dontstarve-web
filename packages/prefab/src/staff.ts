@@ -26,6 +26,7 @@ import { Weapon } from '../../componets/src/weapon';
 import { BlinkStaff, type BlinkCaster } from '../../componets/src/blinkstaff';
 import { WILSON_ATTACK } from './handTool';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** staff.lua: the staffs share swap_staffs and the spellcaster or weapon each colour configures. */
 
@@ -56,11 +57,10 @@ function createlight(
   pos: THREE.Vector3 | undefined,
   caster: SpellCastDoer,
 ): boolean {
-  const spawnPrefab = staff.worldServices?.spawnPrefab;
-  if (!spawnPrefab || !pos || staff.isRemoved) {
+  if (!pos || staff.isRemoved) {
     return false;
   }
-  spawnPrefab(staff.prefab === 'opalstaff' ? 'staffcoldlight' : 'stafflight', pos);
+  SpawnPrefab(staff.prefab === 'opalstaff' ? 'staffcoldlight' : 'stafflight', pos);
   staff.components.finiteuses.use(1);
   if (caster.components.staffsanity) {
     caster.components.staffsanity.DoCastingDelta(-SANITY_MEDLARGE);
@@ -217,11 +217,7 @@ function launchStaffProjectile(
   attacker: CombatActor,
   target: ProjectileTarget,
 ): PrefabInstance | undefined {
-  const spawnPrefab = staff.worldServices?.spawnPrefab;
-  if (!spawnPrefab) {
-    return undefined;
-  }
-  return LaunchProjectile(spawnPrefab, prefab, staff, target, attacker);
+  return LaunchProjectile(prefab, staff, target, attacker);
 }
 
 function launchFireProjectile(
@@ -338,9 +334,9 @@ function lootThrow(angle: number): LootLaunch {
  * outside `inst`'s collider. CheckSpawnedLoot's TryToSink is the item's own landing (bindItemWorld), which sinks an item
  * that lands off the passable ground.
  */
-function SpawnLootPrefab(staff: ItemEntity, inst: PrefabInstance, lootprefab: string): void {
+function SpawnLootPrefab(inst: PrefabInstance, lootprefab: string): void {
   let { x, y, z } = inst.position;
-  const loot = staff.worldServices?.spawnPrefab?.(lootprefab, new THREE.Vector3(x, y, z));
+  const loot = SpawnPrefab(lootprefab, new THREE.Vector3(x, y, z));
   if (!loot) {
     return;
   }
@@ -367,7 +363,7 @@ function destroystructure(
   _pos: ReadonlyVector3 | undefined,
   caster: SpellCastDoer,
 ): boolean {
-  if (!staff.worldServices?.spawnPrefab || !(target instanceof PrefabInstance) || staff.isRemoved) {
+  if (!(target instanceof PrefabInstance) || staff.isRemoved) {
     return false;
   }
   // Action filters should prevent us from reaching here normally.
@@ -390,7 +386,7 @@ function destroystructure(
   }
   for (const { itemId, count } of deconstructionLoot(target)) {
     for (let i = 0; i < count; i++) {
-      SpawnLootPrefab(staff, target, itemId);
+      SpawnLootPrefab(target, itemId);
     }
   }
   target.components.container?.DropEverything(target.position);

@@ -20,8 +20,9 @@ import { FENCE_ID, FENCE_ITEM_ID, FENCE_SKIN_ARCHIVES, fenceWorldSkin } from './
 import type { PrefabWorldContext } from './worldContext';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export {
   FENCE_ID,
@@ -301,8 +302,8 @@ export function fencePlacer(
 }
 
 /** fence_item ondeploywall: spawn with the linked skin and fix up its orientation against current neighbours. */
-function ondeploywall(inst: ItemEntity, point: Vector3, map: DeployMap, rotation: number): boolean {
-  const wall = map.SpawnPrefab(FENCE_ID, snapWallPoint(point), fenceWorldSkin(FENCE_ITEM_ID, inst.skinId));
+function ondeploywall(inst: ItemEntity, point: Vector3, rotation: number): boolean {
+  const wall = SpawnPrefab(FENCE_ID, snapWallPoint(point), fenceWorldSkin(FENCE_ITEM_ID, inst.skinId));
   if (!(wall instanceof FenceInstance)) {
     return false;
   }
@@ -321,7 +322,7 @@ export function configureFenceItemEntity(inst: ItemEntity): void {
     inst,
     'deployable',
     Deployable,
-    (point, _deployer, map, rotation) => ondeploywall(inst, point, map, rotation),
+    (point, _deployer, _map, rotation) => ondeploywall(inst, point, rotation),
     {
       mode: 'WALL',
       rotate: (point, map) => FixUpFenceOrientation(inst, point, placerRotation(map.GetCameraHeading?.() ?? 0)),

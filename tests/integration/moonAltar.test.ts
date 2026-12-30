@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
@@ -72,9 +73,9 @@ async function setup() {
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const spawnPrefab = (prefab: string, at: ReadonlyVector3 = position) => world.prefabs.spawn(prefab, at);
   const spawnLoot = vi.fn(groundLootSpawner(world));
-  world.prefabs.register(moonAltarPrefabs({ spawnPrefab, spawnLoot }));
+  world.prefabs.register(moonAltarPrefabs({ spawnLoot }));
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonAltars);
-  world.prefabs.register(moonFissurePrefabs({ spawnPrefab }));
+  world.prefabs.register(moonFissurePrefabs());
   world.prefabs.register({ collapse_small: worldFxPrefabs({ AllPlayers: () => [] }).collapse_small });
   const doer: PlayerActionDoer = {
     position,
@@ -293,6 +294,7 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
 it('round-trips the debug-spawned altar and a held piece and delivers a glass piece to the real fissure', async () => {
   const context = await setup();
   const restored = await setup();
+  TheSim.BindEnts(context.world.prefabs);
   try {
     expect((await context.command('c_spawn("moon_altar"); c_give("moon_altar_seed")')).ok).toBe(true);
     expect((await context.command('c_give("moon_altar")')).ok).toBe(false);

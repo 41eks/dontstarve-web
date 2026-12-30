@@ -19,6 +19,7 @@ import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { WorldFx } from './world_fx';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const WORLD_SCALE = TILE_SIZE / 4;
 export const GROTTO_POOL_BIG_ID = 'grotto_pool_big' as const;
@@ -117,8 +118,6 @@ export interface GrottoPoolWorld {
   fx: Pick<WorldFx, 'spawn'>;
   /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
-  /** SpawnPrefab for the layout children and the mist. */
-  spawnPrefab(prefab: ChildId | typeof GROTTO_POOL_MIST_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** A pool's child: spawned by setup_children, or a saved entity on_load_postpass finds in `newents`. */
@@ -177,7 +176,7 @@ export class GrottoPoolInstance extends PrefabInstance {
 
 /** makebigmist / makesmallmist: the steam entity, removed with its pool (proxy:ListenForEvent("onremove")). */
 function makemist(inst: GrottoPoolInstance): void {
-  const mist = inst.world.spawnPrefab(GROTTO_POOL_MIST_ID, inst.position);
+  const mist = SpawnPrefab(GROTTO_POOL_MIST_ID, inst.position)!;
   mist.entityParent = inst;
   mist.sprite.start(
     inst.prefab === GROTTO_POOL_BIG_ID ? 'steam_big' : `steam_small${1 + Math.floor(Math.random() * 2)}`,
@@ -226,7 +225,7 @@ function setup_children(inst: GrottoPoolInstance): void {
       : [{ name: SMALL_WATERFALLS[Math.floor(Math.random() * SMALL_WATERFALLS.length)], x: 0, z: 0 }];
   layout.forEach(({ name, x, z }, slot) => {
     if (inst._children[slot] === undefined) {
-      inst._children[slot] = inst.world.spawnPrefab(
+      inst._children[slot] = SpawnPrefab(
         name,
         new THREE.Vector3(inst.position.x + x * WORLD_SCALE, 0, inst.position.z + z * WORLD_SCALE),
       );

@@ -2,7 +2,7 @@ import type { Vector3 } from 'three';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState } from '@dontstarve-web/display';
 import { Combat } from '../../componets/src/combat';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Fuel } from '../../componets/src/fuel';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -31,6 +31,7 @@ import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** DST distance unit in world units. */
 const UNIT = TILE_SIZE / 4;
@@ -400,18 +401,13 @@ export function wallPlacer(buildId: WallId): BuildingPlacerSpec {
  * The detached stack unit makes the wall at the snapped position. The generated signature has no map, which this port's
  * Deployable hands its ondeploy in place of the TheWorld global, and no result.
  */
-function ondeploywall(
-  inst: ItemEntity,
-  pt: Vector3,
-  _deployer: Parameters<Lua.ondeploywall>[2],
-  map: DeployMap,
-): boolean {
+function ondeploywall(inst: ItemEntity, pt: Vector3): boolean {
   const { prefab } = inst;
   if (!isWallItemId(prefab)) {
     throw new Error(`${prefab} builds no wall`);
   }
   const data = CONFIG.items[prefab];
-  const wall = map.SpawnPrefab(data.wall, snapWallPoint(pt), wallWorldSkin(prefab, inst.skinId));
+  const wall = SpawnPrefab(data.wall, snapWallPoint(pt), wallWorldSkin(prefab, inst.skinId));
   if (!wall) {
     return false;
   }
@@ -436,7 +432,7 @@ export function configureWallItemEntity(inst: ItemEntity): void {
     fuel.fuelvalue = data.fuel;
     fuel.fueltype = 'BURNABLE';
   }
-  addComponent(inst, 'deployable', Deployable, (pt, deployer, map) => ondeploywall(inst, pt, deployer, map), {
+  addComponent(inst, 'deployable', Deployable, pt => ondeploywall(inst, pt), {
     mode: 'WALL',
   });
 }

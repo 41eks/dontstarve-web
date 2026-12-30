@@ -205,7 +205,6 @@ it('deploys the c_give kit from open water into a placed trawler of its linked s
   const map = createDeployMap({
     turf: new TurfMap(240, tiles),
     ents: buildings.prefabs,
-    spawnPrefab: (prefab, point, skin) => buildings.prefabs.spawn(prefab, point, undefined, skin),
   });
   const water = new THREE.Vector3(66, 0, 6);
   expect((await executeDebugCommand(`c_give("${KIT.prefab}")`, inventory)).ok).toBe(true);

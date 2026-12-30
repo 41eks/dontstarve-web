@@ -7,6 +7,7 @@ import { Projectile, type ProjectileOwner, type ProjectileTarget } from '../../c
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeInventoryPhysics, MoveByMotor, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
 import type { WorldFx, WorldFxPrefab } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FIRE_PROJECTILE_ID = 'fire_projectile' as const;
 export const ICE_PROJECTILE_ID = 'ice_projectile' as const;
@@ -128,16 +129,15 @@ export const staffProjectileRegistration = {
 
 /**
  * weapon.lua LaunchProjectile (Lua 129-145): SpawnPrefab(self.projectile) at the attacker, projectile:Throw(weapon,
- * target, attacker), then DelayVisibility(weapon.projectiledelay). `spawn` is the world's SpawnPrefab.
+ * target, attacker), then DelayVisibility(weapon.projectiledelay).
  */
 export function LaunchProjectile(
-  spawn: (prefab: StaffProjectileId, position: THREE.Vector3) => PrefabInstance | undefined,
   prefab: StaffProjectileId,
   owner: ProjectileOwner & { readonly projectiledelay?: number },
   target: ProjectileTarget,
   attacker: CombatActor,
 ): StaffProjectileInstance {
-  const inst = spawn(prefab, attacker.getPosition().clone());
+  const inst = SpawnPrefab(prefab, attacker.getPosition().clone());
   if (!(inst instanceof StaffProjectileInstance)) {
     throw new Error(`Unable to spawn ${prefab}`);
   }

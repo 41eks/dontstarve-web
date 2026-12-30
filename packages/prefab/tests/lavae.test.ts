@@ -60,7 +60,6 @@ async function setup() {
       player: playerDisplay.model,
       isWalkable: () => true,
       spawnLoot,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

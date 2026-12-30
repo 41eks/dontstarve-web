@@ -40,6 +40,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/rook.lua: MakeRook with the normal postinits. Not ported: rook_nightmare (nightmare_common_postinit,
@@ -57,8 +58,6 @@ export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
     /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the skid's ground fx. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
     shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
   };
@@ -102,7 +101,6 @@ export class RookInstance extends ClockworkInstance {
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
   fx!: RookWorld['fx'];
-  spawnPrefab!: RookWorld['spawnPrefab'];
   shakeCamera?: RookWorld['shakeCamera'];
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw and how large; the electrocute fx is not ported. */
@@ -224,7 +222,7 @@ const CreateGroundFx: Lua.CreateGroundFx = luaFunction('CreateGroundFx', () => {
 
 // Lua 123-128
 const OnGroundFx_Client: Lua.OnGroundFx_Client = luaFunction('OnGroundFx_Client', (inst: RookInstance): void => {
-  const fx = inst.spawnPrefab(ROOK_GROUND_FX_ID, inst.getPosition());
+  const fx = SpawnPrefab(ROOK_GROUND_FX_ID, inst.getPosition());
   fx?.SoundEmitter?.PlaySound(CONFIG.groundFx.sound);
 });
 
@@ -261,7 +259,6 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
     player: world.player,
   });
   inst.fx = world.fx;
-  inst.spawnPrefab = world.spawnPrefab;
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

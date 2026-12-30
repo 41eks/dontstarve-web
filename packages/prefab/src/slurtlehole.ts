@@ -23,7 +23,7 @@ import { loadHiveHealth, saveHiveHealth } from './beehive';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
-import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID, type SlurtleId } from './slurtle';
+import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
 import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
@@ -34,6 +34,7 @@ import {
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -54,8 +55,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 export interface SlurtleholeWorld {
   /** SpawnPrefab of the explosion. */
   fx?: WorldFx;
-  /** SpawnPrefab of a child that left the mound. */
-  spawnChild?(prefab: SlurtleId, position: Vector3): SlurtleInstance | undefined;
   /** TheWorld.Map:IsPassableAtPoint. */
   isWalkable?(position: Vector3): boolean;
   /** SpawnPrefab of the burning mound's fire effect. */
@@ -142,7 +141,7 @@ function SpawnChild(
   prefab: string,
   target?: ChildSpawnerTarget,
 ): SlurtleholeChild | undefined {
-  if ((prefab !== SLURTLE_ID && prefab !== SNURTLE_ID) || !world.spawnChild) {
+  if (prefab !== SLURTLE_ID && prefab !== SNURTLE_ID) {
     return undefined;
   }
   const pos = inst.getPosition();
@@ -156,7 +155,7 @@ function SpawnChild(
   if (!found) {
     return undefined;
   }
-  const child = world.spawnChild(prefab, at(found.offset));
+  const child = SpawnPrefab(prefab, at(found.offset)) as SlurtleInstance | undefined;
   if (target instanceof PrefabInstance) {
     child?.components.combat.SetTarget(target);
   }

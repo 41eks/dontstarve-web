@@ -30,6 +30,7 @@ import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -224,13 +225,13 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     const spawnPrefab = vi.fn((_prefab: string, position: THREE.Vector3) =>
       s.monkeytails.spawn('monkeytail', position),
     );
+    mockSpawnPrefab(spawnPrefab);
     deployment = deployActor(
       s.world as never,
       s.inventory,
       createDeployMap({
         turf: landTurf({ canDeployPlantAtPoint: (point: THREE.Vector3) => point.x >= 0 }),
         ents: s.monkeytails,
-        spawnPrefab,
       }),
       a.graph,
     );

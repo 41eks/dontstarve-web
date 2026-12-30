@@ -26,6 +26,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { MULTIPLAYER_PORTAL_MOONROCK_CONFIG as CONFIG } from './generated/multiplayer_portal_moonrock.schema';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PORTAL_ID = 'multiplayer_portal_moonrock' as const;
 export const PORTAL_FX_ID = 'multiplayer_portal_moonrock_fx' as const;
@@ -46,8 +47,6 @@ const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> =
 export interface PortalWorld {
   /** GetPortalRez, which ms_onportalrez announces as it changes. */
   portalRez?: ReadonlySignal<boolean>;
-  /** SpawnPrefab for the moonrock fx child. */
-  spawnPrefab(prefab: typeof PORTAL_FX_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 /**
@@ -96,7 +95,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     this.addTag(CONFIG.moontraderTag);
     if (!TheWorld.HasTag('cave')) {
       // inst.fx = SpawnPrefab("multiplayer_portal_moonrock_fx"); fx.entity:SetParent(inst.entity).
-      this.fx = world.spawnPrefab(CONFIG.fxPrefab, position);
+      this.fx = SpawnPrefab(CONFIG.fxPrefab, position);
     }
 
     this.animstate = new AnimPlayback(PORTAL_ANIMATION_LENGTHS, event => {

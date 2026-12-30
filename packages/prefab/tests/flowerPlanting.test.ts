@@ -45,6 +45,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { prefabInstance } from '../src/prefabInstance';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { TheWorld } from '../src/TheWorld';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -138,6 +139,7 @@ it('buffers planting at frame six, preserves cancelled butterflies and saves the
     const spawnPrefab = vi.fn((_prefab: string, position: THREE.Vector3) =>
       s.prefabs.spawn('planted_flower', position),
     );
+    mockSpawnPrefab(spawnPrefab);
     const point = new THREE.Vector3(2, 0, 0);
     vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(point);
     actor = deployActor(
@@ -146,7 +148,6 @@ it('buffers planting at frame six, preserves cancelled butterflies and saves the
       createDeployMap({
         turf: landTurf({ canDeployPlantAtPoint: (point: THREE.Vector3) => point.x >= 0 }),
         ents: s.prefabs,
-        spawnPrefab,
       }),
     );
     expect(actor.canDeploy(new THREE.Vector3(-1, 0, 0))).toBe(false);

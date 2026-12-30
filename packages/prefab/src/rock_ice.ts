@@ -44,7 +44,7 @@ import { TheSim } from './TheSim';
 export const ROCK_ICE_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type RockIceWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab'> & {
+export type RockIceWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> & {
   /** The delay of the next WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
 };

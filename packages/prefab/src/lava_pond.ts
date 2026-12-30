@@ -10,6 +10,7 @@ import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEnti
 import type { EntityPersistData } from './saveRecord';
 import { MakePondPhysics } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const LAVA_POND_ID = 'lava_pond' as const;
 export const LAVA_POND_ROCK_IDS = [
@@ -41,8 +42,6 @@ const copyLayout = (rocks: readonly LavaPondRockLayout[]) =>
 
 /** What the scene injects into every lava pond. */
 export interface LavaPondWorld {
-  /** SpawnPrefab for the rocks around the pond. */
-  spawnPrefab(prefab: LavaPondRockId, position: Vector3): PrefabInstance;
   random?: () => number;
 }
 
@@ -63,12 +62,10 @@ export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondCompon
   /** inst.task = inst:DoTaskInTime(0, SpawnRocks). */
   task?: EntityTask;
   private readonly rock_ents: PrefabInstance[] = [];
-  private readonly world: LavaPondWorld;
   private readonly random: () => number;
 
   constructor(world: LavaPondWorld, position: Vector3) {
     super(LAVA_POND_ID, new SpriteState({ name: 'bubble_lava' }));
-    this.world = world;
     this.random = world.random ?? Math.random;
     this.setPosition(position.x, 0, position.z);
     // OnGround, LAYER_BACKGROUND and sort order 3, as pond.lua: the art lies on the ground and the entity root stays in world space.
@@ -138,7 +135,7 @@ export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondCompon
         0,
         this.position.z + offset[2] * WORLD_SCALE,
       );
-      const rock = this.world.spawnPrefab(`lava_pond_rock${rocktype}`, position);
+      const rock = SpawnPrefab(`lava_pond_rock${rocktype}`, position)!;
       rock.entityParent = this;
       rock.persists = false;
       this.rock_ents.push(rock);

@@ -14,6 +14,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const DAYWALKER_PILLAR_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -25,7 +26,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries as unknown as ChanceLo
 export interface DaywalkerPillarWorld {
   tickingarea?: TileStateQuery;
   spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
-  spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
   /** TheWorld.Map:IsAboveGroundAtPoint, for ClearNearbyColliders. */
   isAboveGroundAtPoint?: (position: Vector3) => boolean;
 }
@@ -234,7 +234,7 @@ function OnRemovePrisoner(inst: DaywalkerPillarInstance): void {
   }
   inst.DoPeriodicTask(0, () => Darken(inst));
   Darken(inst);
-  inst.world.spawnPrefab?.('shadow_despawn', new Vector3(inst.position.x, 0, inst.position.z));
+  SpawnPrefab('shadow_despawn', new Vector3(inst.position.x, 0, inst.position.z));
 }
 
 /** Darken. */

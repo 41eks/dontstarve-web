@@ -48,6 +48,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeFlyingGiantCharacterPhysics, MakeHugeFreezableCharacter, MakeLargePropagator } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -79,8 +80,6 @@ export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' |
     /** Map:IsSurroundedByWater, with the radius in DST units. */
     isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
     spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the lavae and the fire it spits. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
     dropItem(item: ItemEntity, position: Vector3): void;
     spawnItem(state: InventoryStack): ItemEntity;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
@@ -594,7 +593,7 @@ function fn(
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;
   inst.SpawnVomitFx = (at, rotation) => {
-    const fx = world.spawnPrefab(DRAGONFLY_VOMIT_FX_ID, at);
+    const fx = SpawnPrefab(DRAGONFLY_VOMIT_FX_ID, at)!;
     fx.setRotation(rotation);
     return fx;
   };
@@ -646,7 +645,7 @@ function fn(
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   addComponent(inst, 'moisture', Moisture);
-  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>, world.spawnPrefab);
+  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>);
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   const stuckdetection = addComponent(inst, 'stuckdetection', StuckDetection, WORLD_SCALE);
   const stunnable = addComponent(inst, 'stunnable', Stunnable);

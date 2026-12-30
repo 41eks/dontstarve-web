@@ -11,7 +11,7 @@ import { BoatRing, BoatRingData } from '../../componets/src/boatring';
 import { BoatTrail, Reticule } from '../../componets/src/boatSignatures';
 import { NetBool } from '../../componets/src/netbool';
 import { HealthSyncer } from '../../componets/src/healthsyncer';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { Fuel } from '../../componets/src/fuel';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -41,6 +41,7 @@ import type { PhysicsState } from '../../componets/src/physicsState';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BOAT_ID = CONFIG.prefab;
 export const BOAT_SKINS = Object.keys(CONFIG.skins) as (keyof typeof CONFIG.skins)[];
@@ -441,8 +442,8 @@ function linked_skinname(inst: ItemEntity): string | undefined {
  * boat.lua ondeploy: the kit spawns the boat (in its linked skin) at the point, reskins a skinned boat's plank to
  * match, plays the boat's place state and hull:OnDeployed, and the kit is removed.
  */
-function ondeploy(inst: ItemEntity, pt: THREE.Vector3, map: DeployMap): boolean {
-  const boat = map.SpawnPrefab(CONFIG.prefab, pt, linked_skinname(inst));
+function ondeploy(inst: ItemEntity, pt: THREE.Vector3): boolean {
+  const boat = SpawnPrefab(CONFIG.prefab, pt, linked_skinname(inst));
   if (!(boat instanceof BoatInstance)) {
     return false;
   }
@@ -476,7 +477,7 @@ export function configureBoatItemEntity(inst: ItemEntity): void {
     inst.addTag(tag);
   }
   // inst.deploy_product = "boat".
-  addComponent(inst, 'deployable', Deployable, (pt, _deployer, map) => ondeploy(inst, pt, map), {
+  addComponent(inst, 'deployable', Deployable, pt => ondeploy(inst, pt), {
     mode: 'CUSTOM',
     spacing: DEPLOYSPACING_LARGE * WORLD_SCALE,
     usegridplacer: false,

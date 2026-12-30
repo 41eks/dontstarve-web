@@ -25,6 +25,7 @@ import { POPULATING, PrefabInstance, type PrefabComponents, type PrefabEntityDef
 import type { HeldEntityRecord } from './saveRecord';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PLANT_NORMAL_ID = 'plant_normal' as const;
 export const PLANT_DUG_FX_IDS = ['plant_dug_small_fx', 'plant_dug_medium_fx', 'plant_dug_large_fx'] as const;
@@ -44,7 +45,6 @@ export type PlantNormalHarvester = CropHarvester<ItemEntity>;
  */
 export interface PlantNormalWorld {
   readonly fire: FireFxHost;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
   dropItem: NonNullable<PrefabWorldContext['dropItem']>;
   getLocalTemperature?(position: ReadonlyVector3): number;
@@ -89,8 +89,7 @@ function spawnItem(world: PlantNormalWorld, prefab: string): ItemEntity {
 }
 
 const SpawnDugFX: SpawnDugFXFn = (inst, size) => {
-  const world = inst.world;
-  const fx = world.spawnPrefab(`plant_dug_${size}_fx`, inst.position);
+  const fx = SpawnPrefab(`plant_dug_${size}_fx`, inst.position);
   if (!(fx instanceof PlantDugFxInstance)) {
     throw new Error(`SpawnPrefab("plant_dug_${size}_fx") made no dug fx`);
   }

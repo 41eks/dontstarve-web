@@ -15,6 +15,7 @@ import { PrefabInstance } from './prefabInstance';
 import { ShadowtentacleInstance } from './shadowtentacle';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/ruins_bat.lua. The shadow tentacle its blows raise is ./shadowtentacle. */
 export { RUINS_BAT_CONFIG } from './generated/ruins_bat.schema';
@@ -98,7 +99,7 @@ const onattack: Lua.onattack = (inst, owner, target) => {
         inst.SoundEmitter!.PlaySound(sound);
       }
       // Lua 50, 53
-      const tentacle = inst.worldServices?.spawnPrefab?.(prefab, new Vector3(pt.x + offset.x, 0, pt.z + offset.z));
+      const tentacle = SpawnPrefab(prefab, new Vector3(pt.x + offset.x, 0, pt.z + offset.z));
       if (!(tentacle instanceof ShadowtentacleInstance)) {
         throw new Error(`${CONFIG.prefab} needs SpawnPrefab("${prefab}")`);
       }

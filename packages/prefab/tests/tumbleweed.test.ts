@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { findActionEntity } from '../src/actionEntity';
@@ -107,10 +108,10 @@ function tumbleweedManager(
   manager.register(
     tumbleweedPrefabs({
       ...world,
-      spawnPrefab: (prefab, position) => manager.spawn(prefab, position),
     }),
   );
   return {
+    prefabs: manager,
     displays,
     spawn: (position: THREE.Vector3, saved?: { id: string }) =>
       manager.spawnAs(TumbleweedInstance, 'tumbleweed', position, saved && { id: saved.id, components: {} }),
@@ -188,6 +189,7 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
     ...world,
     wind: undefined,
   });
+  TheSim.BindEnts(manager.prefabs);
   try {
     // SpawnPrefab is synchronous: the entity rolls and is pickable before its art arrives.
     const weed = manager.spawn(new THREE.Vector3(10, 0, 4));

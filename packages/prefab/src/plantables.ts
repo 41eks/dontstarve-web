@@ -1,13 +1,14 @@
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { Deployable, type DeployMap, type Deployer, type DeployPlacerArt } from '../../componets/src/deployable';
+import { Deployable, type Deployer, type DeployPlacerArt } from '../../componets/src/deployable';
 import { Fuel } from '../../componets/src/fuel';
 import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
 import { addComponent } from './components';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunchAndIgnite } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** tuning.lua LARGE_FUEL: seg_time * 6. */
 const LARGE_FUEL = 30 * 6;
@@ -63,16 +64,10 @@ function placer(data: PlantableData): DeployPlacerArt {
  * Lua 17-36: `local function ondeploy`, which closes over make_plantable's `data`. The Lua returns nothing; here it
  * returns false when the world could not spawn the plant, so ACTIONS.DEPLOY gives the item back instead of losing it.
  */
-export function ondeploy(
-  inst: ItemEntity,
-  data: PlantableData,
-  pt: Vector3,
-  deployer: Deployer | undefined,
-  map: DeployMap,
-): boolean {
+export function ondeploy(inst: ItemEntity, data: PlantableData, pt: Vector3, deployer: Deployer | undefined): boolean {
   // Lua 18, 20: SpawnPrefab(data.name, inst.linked_skinname, inst.skin_id), then tree.Transform:SetPosition(pt:Get()).
   // A dug item's skin dug_<skin> links to the plant's <skin>.
-  const tree = map.SpawnPrefab(data.name, pt, inst.skinId?.replace(/^dug_/, ''));
+  const tree = SpawnPrefab(data.name, pt, inst.skinId?.replace(/^dug_/, ''));
   if (tree !== undefined) {
     // Lua 21: inst.components.stackable:Get():Remove()
     inst.components.stackable.Consume();
@@ -112,7 +107,7 @@ export function configurePlantableEntity(inst: ItemEntity): void {
   // Lua 90-91.
   addComponent(inst, 'fuel', Fuel).fuelvalue = LARGE_FUEL;
   // Lua 98-104: deployable with ondeploy in DEPLOYMODE.PLANT, at DEPLOYSPACING.MEDIUM when data.mediumspacing.
-  addComponent(inst, 'deployable', Deployable, (point, deployer, map) => ondeploy(inst, data, point, deployer, map), {
+  addComponent(inst, 'deployable', Deployable, (point, deployer) => ondeploy(inst, data, point, deployer), {
     mode: 'PLANT',
     spacing: dstUnitsToWorld(data.mediumspacing ? DEPLOYSPACING_RADIUS.MEDIUM : DEPLOYSPACING_RADIUS.DEFAULT),
     placer: placer(data),

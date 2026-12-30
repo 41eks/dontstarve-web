@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -68,6 +69,7 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
+  mockSpawnPrefab((prefab, at) => (prefab === 'lavae' ? spawnLavae(at) : prefabs.spawn(prefab, at)));
   prefabs.register(
     dragonflyPrefabs({
       fx: fx as never,
@@ -75,8 +77,6 @@ async function setup() {
       isWalkable: () => true,
       isSurroundedByWater,
       spawnLoot: spawnLoot as never,
-      spawnPrefab: (prefab, at) =>
-        prefab === 'lavae' ? spawnLavae(at as Vector3) : prefabs.spawn(prefab, at as Vector3),
       dropItem: vi.fn(),
       spawnItem: vi.fn(),
     }),

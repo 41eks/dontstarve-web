@@ -24,6 +24,7 @@ import {
   type DefaultStateGraphSpec,
   type StateDefinition,
 } from './stategraph';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /**
  * stategraphs/SGspider_water.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 74) with the corpse prefab's states, and
@@ -174,7 +175,7 @@ export function go_to_idle(inst: Inst): void {
 export const do_mutate = luaFunction('do_mutate', (inst: Inst): void => {
   inst.components.inventory.DropEverything();
 
-  const new_spider = inst.itemWorld.spawnPrefab?.(inst.mutation_target!, inst.position.clone());
+  const new_spider = SpawnPrefab(inst.mutation_target!, inst.position.clone());
   if (new_spider) {
     // SpawnPrefab's position is the spider's: Transform:SetPosition(x, y, z). mutation_target names a spider that
     // SGspider drives, as spidermutator.lua's targets all are.

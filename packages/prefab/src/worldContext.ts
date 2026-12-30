@@ -82,12 +82,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
   shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
-  /** SpawnPrefab(prefab, skinname) then Transform:SetPosition. */
-  spawnPrefab?: (
-    prefab: string,
-    position: THREE.Vector3,
-    skinId?: string,
-  ) => import('./prefabInstance').PrefabInstance | undefined;
   reskinEffects?: import('@dontstarve-web/stategraphs/reskin_tool').ReskinEffectPresenter;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing: import('@dontstarve-web/signals').ReadonlySignal<number>;
