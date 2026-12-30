@@ -170,6 +170,7 @@ export function createWorldState(
     temperature: worldContent.temperature,
     clock: clockstate,
     cycle: worldContent.cycle,
+    cycles: worldContent.cycles,
     nightmarephase,
     nightmareclock,
     wind: worldContent.wind,
