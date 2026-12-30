@@ -15,7 +15,7 @@ On a development machine, run only the files that a change affects. The [Tests w
 
 - Vitest, in four shards.
 - `tsc`, `typecheck:tests`, `lint`, `format:check`, `check:conventions` and `check:scene-prefabs`.
-- The `node --test` suites under `tools/`, with the DST Lua scripts from the private GHCR package.
+- The `node --test` suites under `tools/`, in four shards, with the DST Lua scripts from the private GHCR package.
 
 A new push to a branch cancels its earlier run. The repository is public, so pushing a branch publishes all its commits and the logs of its runs. Playwright and the performance measurements are not in this workflow, because standard runners have no GPU.
 
