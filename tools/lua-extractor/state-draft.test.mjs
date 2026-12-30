@@ -703,6 +703,23 @@ return Prefab("zzfind", fn)`,
   assert.match(text, /for \(let v of TODO<Iterable<PrefabInstance>>\(\d+\)\) \{/);
 });
 
+test('TheSim:CountEntities drafts as FindEntities does, as a number', () => {
+  const output = emitPrefabScaffold(
+    `local function Count(inst)
+      local pt = inst:GetPosition()
+      local near = TheSim:CountEntities(pt.x, 0, pt.z, 4, nil, { "INLIMBO" })
+      return near
+    end`,
+    'prefabs/newthing.lua',
+    { stateDrafts: true, luaRoot: undefined },
+  );
+  assert.match(output, /State: query read TheSim\.CountEntities/);
+  assert.match(
+    output,
+    /const near: number = TheSim\.CountEntities\(pt\.x, 0, pt\.z, dstUnitsToWorld\(4\), undefined, \["INLIMBO"\]\);/,
+  );
+});
+
 test('a `local self` drafts as the variable it is, in a module function and inside a method', () => {
   const text = emitComponentScaffold(
     `local function OnHealthErodeAway(inst)

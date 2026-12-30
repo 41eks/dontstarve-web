@@ -32,7 +32,7 @@ test('a field that only holds functions is declared, assigned and read', () => {
   );
   assert.match(
     output,
-    /interface NewthingInstance [^]*\n_onremove\?\(source: unknown\): void;\nSetSize\?\(.*size: number\): unknown;\ntarget\?: PrefabInstance;\n\}/,
+    /interface NewthingInstance [^]*\n_onremove\?\(source: unknown\): void;\nSetSize\?\(.*size: number\): boolean;\ntarget\?: PrefabInstance;\n\}/,
   );
   assert.match(output, /const _onremove = [^]*?\n\};\ninst\._onremove = _onremove;/);
   assert.match(output, /\ninst\.SetSize = SetSize;/);
@@ -98,4 +98,27 @@ return Prefab("zzthing", fn)`;
   assert.match(text, /inst\.level = 2;/);
   assert.match(text, /inst\.target = undefined;/);
   assert.match(text, /inst\.mode = "idle";/);
+});
+
+test('a function that the file calls as a method takes the entity that holds it, and gives what it returns', () => {
+  const output = code('inst.CanGrow = CanGrow inst.Grow = Grow inst.Shrink = Shrink', {
+    before: `local function CanGrow(inst) if inst:HasTag("small") then return inst.components.health:IsDead() end end
+    local function Grow(inst, size) if inst:CanGrow() then inst:Shrink(2) return true end end
+    local function Shrink(inst, size) end
+    local function OnAttacked(inst) if not inst:Grow(1) then inst:Shrink(inst) end return inst:CanGrow() end`,
+  });
+  assert.match(output, /\nCanGrow\?\(inst: NewthingInstance\): boolean \| undefined;\n/);
+  assert.match(output, /function CanGrow\(inst: NewthingInstance\)/);
+  assert.match(output, /if \(\s*inst\.CanGrow!\(inst\)\s*\) \{\s*inst\.Shrink!\(inst, 2\);/);
+});
+
+test('a function that is also read as a value, or takes no entity, is not taken for a method', () => {
+  const before = `local function Tick(source) source:AddTag("a") end
+    local function Other(inst) inst.Tick(inst.target) inst:Tick() end`;
+  assert.match(code('inst.Tick = Tick', { before }), /function Tick\(source: PrefabInstance\)/);
+  // PrefabInstance's own slots are called by the entity.
+  assert.doesNotMatch(
+    code('inst.OnSave = OnSave', { before: 'local function Run(inst) inst:OnSave({}) end' }),
+    /inst\.OnSave!?\(inst/,
+  );
 });
