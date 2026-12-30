@@ -415,6 +415,9 @@
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink"
   ],
+  "alterguardian_phase2": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
+  ],
   "amulet": [
    "dontstarve/wilson/hit_armour"
   ],
@@ -486,6 +489,9 @@
   ],
   "archive_cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -570,6 +576,9 @@
   ],
   "bananabush": [
    "dontstarve/wilson/harvest_berries"
+  ],
+  "bearger": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "bee": [
    "dontstarve/bee/bee_fly_LP",
@@ -1179,7 +1188,8 @@
    "dontstarve/creatures/bunnyman/eat",
    "dontstarve/creatures/bunnyman/hurt",
    "dontstarve/creatures/bunnyman/hop",
-   "dontstarve/creatures/bunnyman/sleep"
+   "dontstarve/creatures/bunnyman/sleep",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "burnt_marsh_bush": [
    "dontstarve/forest/treeCrumble"
@@ -2572,11 +2582,17 @@
   ],
   "cookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "cookpot_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
+   "dontstarve/common/cook_pot_craft",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -4466,22 +4482,28 @@
    "dontstarve/common/lightningrod"
   ],
   "merm": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_lunar": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "merm_shadow": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_lunar": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mermguard_shadow": [
-   "dontstarve/tentacle/tentacle_splat"
+   "dontstarve/tentacle/tentacle_splat",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "minotaur": [
    "dontstarve/creatures/rook/idle",
@@ -4732,10 +4754,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "moonspider_spike": [
    "turnoftides/creatures/together/spider_moon/spike",
@@ -4924,6 +4950,9 @@
   "mutated_penguin": [
    "dontstarve/creatures/slurtle/bite",
    "dontstarve/creatures/pengull/splash"
+  ],
+  "mutatedbearger": [
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "mutatedbird": [
    "dontstarve/birds/wingflap_cage",
@@ -5287,10 +5316,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pigking": [
    "dontstarve/pig/PigKingThrowGold",
@@ -5305,10 +5338,14 @@
    "dontstarve/pig/oink",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
+   "dontstarve/creatures/werepig/grunt",
    "dontstarve/creatures/werepig/howl",
+   "dontstarve/creatures/werepig/hurt",
+   "dontstarve/creatures/werepig/idle",
    "dontstarve/creatures/werepig/sleep",
    "dontstarve/creatures/werepig/transformToPig",
-   "dontstarve/creatures/werepig/transformToWere"
+   "dontstarve/creatures/werepig/transformToWere",
+   "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
   "pillowfight_confetti_fx": [
    "summerevent/cannon/fire1"
@@ -5404,16 +5441,22 @@
   ],
   "portablecookpot": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
   "portablecookpot_item_placer": [
    "dontstarve/common/cookingpot_rattle",
+   "dontstarve/common/cookingpot_open",
+   "dontstarve/common/cookingpot",
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
@@ -5425,6 +5468,15 @@
   ],
   "portablefirepit_item_placer": [
    "dontstarve/common/fireAddFuel"
+  ],
+  "portablespicer": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "portablespicer_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "portabletent": [
    "dontstarve/common/tent_sleep",
@@ -5570,24 +5622,31 @@
    "dontstarve/common/fireAddFuel"
   ],
   "quagmire_grill": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_grill_small_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_back": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_oven_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_park_gate": [
@@ -5608,9 +5667,11 @@
    "dontstarve/creatures/pengull/splash"
   ],
   "quagmire_pot_hanger": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_pot_hanger_item": [
+   "dontstarve/common/cookingpot_open",
    "dontstarve/common/cookingpot_close"
   ],
   "quagmire_salting_bowl_fx": [
@@ -7664,6 +7725,15 @@
   ],
   "yellowamuletlight": [
    "dontstarve/wilson/hit_armour"
+  ],
+  "yotb_sewingmachine": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item": [
+   "dontstarve/common/cookingpot"
+  ],
+  "yotb_sewingmachine_item_placer": [
+   "dontstarve/common/cookingpot"
   ],
   "yotc_seedpacket": [
    "dontstarve/common/together/packaged"

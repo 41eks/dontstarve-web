@@ -9,6 +9,7 @@ import {
   type SignalObserverScope,
 } from './signal';
 import type { SeasonState, WorldPhase, WorldMoonPhase, WorldNightmarePhase } from './world';
+import { createWorldStates, type WorldStates } from './worldStates';
 import type { Quaternion, Vector3 } from 'three';
 
 /** Named world inputs; compatible with erasableSyntaxOnly. */
@@ -184,15 +185,28 @@ export interface WorldContentContext extends WorldContentEnvironment {
 }
 
 let currentWorld: WorldContentEnvironment | undefined;
+let currentStates: WorldStates | undefined;
 
 /** The world owns the sources. Disposing an older world cannot unbind a newer world. */
 export function bindWorldContent(sources: WorldContentEnvironment): () => void {
+  const { states, dispose } = createWorldStates(sources);
   currentWorld = sources;
+  currentStates = states;
   return () => {
     if (currentWorld === sources) {
       currentWorld = undefined;
+      currentStates = undefined;
     }
+    dispose();
   };
+}
+
+/** worldstate.lua's variables in the bound world. */
+export function getWorldStates(): WorldStates {
+  if (!currentStates) {
+    throw new Error('World state is read before a world binds its content');
+  }
+  return currentStates;
 }
 
 /** Resolve the current world's query without passing its player position source to prefabs. */

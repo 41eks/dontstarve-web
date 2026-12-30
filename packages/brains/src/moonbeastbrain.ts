@@ -8,13 +8,15 @@ import { StandStill } from '../../behaviours/src/standstill';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { MOONHOUND_CONFIG as CONFIG } from '../../prefab/src/generated/moonhound.schema';
-import type { HoundInstance as Inst } from '../../prefab/src/hound';
+import type { HoundInstance } from '../../prefab/src/hound';
+import type { PigmanInstance } from '../../prefab/src/pigman';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, IpecacsyrupPanicTrigger, PanicTrigger } from './braincommon';
 import { FindEntity } from '../../behaviours/src/simutil';
 
-/** brains/moonbeastbrain.lua, which the moonhound shares with the unported moonpig. */
+/** brains/moonbeastbrain.lua, which the moonhound and the moonpig share. */
+type Inst = HoundInstance | PigmanInstance;
 // Lua 7-15
 const WORK_DIST = dstUnitsToWorld(CONFIG.brainConstants.WORK_DIST); //must be greater than physics radii
 const LOST_DIST = dstUnitsToWorld(CONFIG.brainConstants.LOST_DIST);
@@ -28,7 +30,8 @@ const GetMoonBase = luaFunction('GetMoonBase', (inst: Inst): PrefabInstance | un
 );
 
 // Lua 31-41
-const LostMoonBase = luaFunction('LostMoonBase', (self: MoonBeastBrain, inst: Inst): boolean => {
+const LostMoonBase = luaFunction('LostMoonBase', (self: MoonBeastBrain): boolean => {
+  const { inst } = self;
   const moonbase = GetMoonBase(inst);
   if (moonbase !== undefined && inst.IsNear(moonbase, LOST_DIST)) {
     self._losttime = undefined;
@@ -45,7 +48,8 @@ const isCharging = (moonbase: PrefabInstance): boolean =>
   moonbase.components.timer !== undefined && moonbase.components.timer.TimerExists('mooncharge');
 
 // Lua 43-55
-const LostMoonCharge = luaFunction('LostMoonCharge', (self: MoonBeastBrain, inst: Inst): boolean => {
+const LostMoonCharge = luaFunction('LostMoonCharge', (self: MoonBeastBrain): boolean => {
+  const { inst } = self;
   const moonbase = GetMoonBase(inst);
   if (moonbase === undefined || isCharging(moonbase)) {
     self._petrifytime = undefined;
@@ -111,23 +115,36 @@ export class MoonBeastBrain extends Brain<Inst> {
         ElectricFencePanicTrigger(inst),
 
         //Teleported away, or moonbase got removed
-        WhileNode(() => LostMoonBase(this, inst), 'Lost Moonbase', new ActionNode(() => inst.components.health.Kill())),
+        WhileNode(
+          luaFunction('function@92', () => LostMoonBase(this)),
+          'Lost Moonbase',
+          new ActionNode(luaFunction('function@93', () => inst.components.health.Kill())),
+        ),
 
         //Mooncharge ended
-        WhileNode(() => LostMoonCharge(this, inst), 'Petrify', new ActionNode(() => inst.PushEvent('moonpetrify'))),
+        WhileNode(
+          luaFunction('function@96', () => LostMoonCharge(this)),
+          'Petrify',
+          new ActionNode(luaFunction('function@97', () => inst.PushEvent('moonpetrify'))),
+        ),
 
         new SequenceNode([
-          new ActionNode(() => BreakSkeletons(inst)),
+          new ActionNode(luaFunction('function@100', () => BreakSkeletons(inst))),
           new AttackWall(inst),
-          new ActionNode(() => inst.components.combat.ResetCooldown()),
+          new ActionNode(luaFunction('function@102', () => inst.components.combat.ResetCooldown())),
         ]),
 
         WhileNode(
-          () => ShouldTargetMoonBase(inst),
+          luaFunction('function@105', () => ShouldTargetMoonBase(inst)),
           'MoonCharge',
           new PriorityNode([
-            new Leash(inst, () => GetMoonBase(inst)!.getPosition(), WORK_DIST, WORK_DIST),
-            new ActionNode(() => WorkMoonBase(inst)),
+            new Leash(
+              inst,
+              luaFunction('function@107', () => GetMoonBase(inst)!.getPosition()),
+              WORK_DIST,
+              WORK_DIST,
+            ),
+            new ActionNode(luaFunction('function@108', () => WorkMoonBase(inst))),
             new StandStill(inst),
           ]),
         ),

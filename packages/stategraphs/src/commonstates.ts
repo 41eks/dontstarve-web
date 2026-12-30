@@ -1621,7 +1621,7 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
         fns?.knockback_onenter?.(inst, data);
       },
       // Lua 3298-3322
-      onupdate: inst =>
+      onupdate: luaFunction('knockback.onupdate', (inst: Inst): void =>
         KnockbackUpdate(inst, 0.075, speedmult, ({ sg, physics }) => {
           if (sg.statemem.landed) {
             sg.removeStateTag('jumping');
@@ -1631,6 +1631,7 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
             sg.statemem.limitmask = undefined;
           }
         }),
+      ),
       // Lua 3164-3206, 3324-3327
       timeline: [
         ...(timelines?.knockback ?? []),
@@ -1812,13 +1813,11 @@ function AddIdle<I extends IdleHost, N extends string, Spec extends StateGraphSp
 const performbufferedaction = luaFunction('performbufferedaction', (inst: { PerformBufferedAction(): unknown }) => {
   inst.PerformBufferedAction();
 });
-function AddSimpleActionState<I extends IdleHost & { PerformBufferedAction(): unknown }, N extends string>(
-  states: StateDefinition<I, N>[],
-  name: N,
-  anim: string,
-  time: number,
-  tags: string[],
-) {
+function AddSimpleActionState<
+  I extends IdleHost & { PerformBufferedAction(): unknown },
+  N extends string,
+  Spec extends StateGraphSpec = DefaultStateGraphSpec,
+>(states: StateDefinition<I, N, Spec>[], name: N, anim: string, time: number, tags: string[]) {
   states.push({
     name,
     tags,

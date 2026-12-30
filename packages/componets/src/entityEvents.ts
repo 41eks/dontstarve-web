@@ -22,6 +22,8 @@ export interface EntityEventData {
   on_planted: { readonly in_soil?: boolean; readonly doer?: unknown; readonly seed?: unknown };
   /** lootdropper.lua SpawnLootPrefab. */
   loot_prefab_spawned: { readonly loot: unknown };
+  /** stewer.lua Harvest, at the chef who takes what they cooked. */
+  learncookbookrecipe: { readonly product: string; readonly ingredients?: readonly string[] };
   /** timer.lua OnTimerDone. */
   timerdone: { readonly name: string };
   /** eater.lua Eat. */

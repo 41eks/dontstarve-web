@@ -598,8 +598,8 @@ test('a task field of an unknown prefab goes by the entity classes, and a compon
       options,
     );
   assert.match(drafts(stop('Combat', 'components/combat.lua', 'retargettask')), /self\.retargettask!\.Cancel\(\);/);
-  const timer = stop('Stewer', 'components/stewer.lua', 'task');
-  assert.match(timer, /State: lua-retained read Stewer\.task: ComponentTimer/);
+  const timer = stop('Witherable', 'components/witherable.lua', 'task');
+  assert.match(timer, /State: lua-retained read Witherable\.task: ComponentTimer/);
   assert.match(drafts(timer), /self\.task\.Cancel\(\);/);
 });
 
@@ -638,8 +638,8 @@ test('what DoTaskInTime returns types the field or local that holds it, and draf
   // No port declares this field: the Lua alone types it.
   assert.match(start('Sleeper', '_notafieldtask'), /write Sleeper\._notafieldtask: EntityTask \| nil = EntityTask$/m);
   // The port keeps a ComponentTimer there: the draft follows the Lua, and the port adapts it.
-  const timer = start('Stewer', 'task');
-  assert.match(timer, /write Stewer\.task: .*ComponentTimer.* = EntityTask$/m);
+  const timer = start('Witherable', 'task');
+  assert.match(timer, /write Witherable\.task: .*ComponentTimer.* = EntityTask$/m);
   assert.match(drafts(timer), /self\.task = self\.inst\.DoPeriodicTask\(1, tick\);/);
 });
 

@@ -20,7 +20,6 @@ import { canPickUp, performPickupAction, refusesHeavyLifting, type PickupDoer } 
 import { performRummageAction } from './rummage.ts';
 import { performCookAction } from './cook.ts';
 import { performWrapBundleAction } from './bundle.ts';
-import type { StewerHarvester } from '../../componets/src/stewer';
 import { ItemEntity } from '../../inventory/src/entity';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
 
@@ -105,16 +104,6 @@ function toolWork(action: ToolAction): ActionFns {
     fn: act =>
       validToolWork(act, action) && !!act.target && performToolWork(action, act.target, playerDoer(act), act.invobject),
     validfn: act => validToolWork(act, action),
-  };
-}
-
-/** stewer.lua: a spawned product goes to the doer's inventory, dropped at the doer when full. */
-function productReceiver(act: PlayerAction): StewerHarvester {
-  const inventory = playerDoer(act).components.inventory;
-  return {
-    giveItem: (itemId, count, position) =>
-      !!inventory &&
-      inventory.GiveItem(inventory.entities.create({ itemId, count }), new Vector3(position.x, position.y, position.z)),
   };
 }
 
@@ -580,7 +569,7 @@ export const ACTION_FNS = {
         return crop.Harvest(playerDoer(act))?.[0] === true;
       }
       if (stewer) {
-        return stewer.Harvest(productReceiver(act));
+        return stewer.Harvest(playerDoer(act));
       }
       const item = occupiable?.Harvest();
       if (item === undefined) {

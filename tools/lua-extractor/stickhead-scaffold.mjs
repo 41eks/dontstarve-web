@@ -1,6 +1,6 @@
 import { stringValue } from './lua-eval.mjs';
 import { luaComponents } from './construction-check.mjs';
-import { angleConstant, clockCall, globalExportsIn, mapQuery } from './scaffold-js-api.mjs';
+import { angleConstant, clockCall, globalExportsIn, mapQuery, worldStateRead } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
 import { entityCall, knownArgument, persistsAssignment, pushCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
@@ -738,6 +738,11 @@ export function scaffoldFunctionBody(
     const constant = scalarConstant(node);
     if (constant) {
       return constant;
+    }
+    const state = worldStateRead(node);
+    if (state) {
+      readsGlobalExport ||= state.code !== undefined;
+      return state.code && { name: state.code, kind: state.type, type: state.type };
     }
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
