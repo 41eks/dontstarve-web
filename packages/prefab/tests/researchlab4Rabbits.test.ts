@@ -10,6 +10,7 @@ import type { WorldContext } from '../src/worldContext';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -30,14 +31,13 @@ async function prestihatitator() {
   const sources = bindTestWorld();
   const player = withEntity(new Group(), 'wilson');
   const spawnPrefab = vi.fn();
+  mockSpawnPrefab(spawnPrefab);
   const world = {
     scene: new Scene(),
     player,
     camera: new PerspectiveCamera(),
     ground: new Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: sources.getWatchWorldContent,
-    spawnPrefab,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   const lab = prefabInstance(
@@ -50,7 +50,6 @@ async function prestihatitator() {
   const doer = registerActionEntity(prefabInstance(player)!);
   const builder = new Builder(doer, {
     entitiesChanged: placement.prefabs.entitiesChanged,
-    getWatchWorldContent: sources.getWatchWorldContent,
   });
   return {
     lab,

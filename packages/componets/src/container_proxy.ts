@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { createEffect, type GetWatchWorldContent, WorldContentKey } from '../../signals/src';
+import { createEffect, WorldContentKey } from '../../signals/src';
 import { CanStayOpen, type ContainerInst, type ContainerOpener } from './container';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 interface ProxyContainer {
   readonly inst: ContainerInst;
@@ -25,15 +26,13 @@ export class ContainerProxy<Master extends ProxyContainer> {
   private onclosefn?: (inst: ContainerInst, doer?: ContainerOpener) => void;
   private readonly openers = new Set<ContainerOpener>();
   private readonly inst: ContainerInst;
-  private readonly watch?: GetWatchWorldContent;
   /** constants.lua CONTAINER_AUTOCLOSE_DISTANCE, in world units. */
   private readonly autoCloseDistance: number;
   private readonly masterListeners: (() => void)[] = [];
   private stopPositions?: () => void;
 
-  constructor(inst: ContainerInst, watch?: GetWatchWorldContent, autoCloseDistance = dstUnitsToWorld(3)) {
+  constructor(inst: ContainerInst, autoCloseDistance = dstUnitsToWorld(3)) {
     this.inst = inst;
-    this.watch = watch;
     this.autoCloseDistance = autoCloseDistance;
   }
 
@@ -129,19 +128,17 @@ export class ContainerProxy<Master extends ProxyContainer> {
   }
 
   private watchOpeners(): void {
-    const positions = this.watch?.(WorldContentKey.PlayerPositions, stop => {
+    const positions = TheWorld.state.watch(WorldContentKey.PlayerPositions, stop => {
       this.stopPositions = stop;
     });
-    if (positions) {
-      createEffect(() => {
-        positions.get();
-        for (const opener of this.openers) {
-          if (!CanStayOpen(this.inst, opener, this.autoCloseDistance)) {
-            this.Close(opener);
-          }
+    createEffect(() => {
+      positions.get();
+      for (const opener of this.openers) {
+        if (!CanStayOpen(this.inst, opener, this.autoCloseDistance)) {
+          this.Close(opener);
         }
-      });
-    }
+      }
+    });
   }
 
   OnRemoveEntity(): void {

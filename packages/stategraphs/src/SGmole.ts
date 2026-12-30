@@ -276,7 +276,7 @@ const states: StateDefinition<Mole, MoleState>[] = [
       above(inst, 'death');
       PlaySound(inst, 'death');
       inst.persists = false;
-      inst.moleWorld?.dropLoot('smallmeat', inst.getPosition().clone());
+      inst.components.lootdropper!.DropLoot(inst.getPosition());
       DropInventory(inst);
     },
     events: [EventHandler('animover', inst => inst.remove())],

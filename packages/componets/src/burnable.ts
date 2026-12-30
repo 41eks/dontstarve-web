@@ -16,6 +16,7 @@ import {
   type Memo,
   type ReadonlySignal,
 } from '../../signals/src';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 const SMOLDER_TICK_TIME = 2;
 // tuning.lua: MIN_SMOLDER_TIME = .5*seg_time, MAX_SMOLDER_TIME = seg_time.
@@ -45,9 +46,7 @@ function controlledBurner(entity?: IgniteSource) {
 export interface BurnableInst extends WorkInst {
   /** EntityScript:StopUpdatingComponent, which RemoveComponent calls. */
   StopUpdatingComponent(cmp: UpdatingComponent): void;
-  readonly worldServices?: {
-    worldEvents?: { emit(event: 'plantkilled', data: { doer: undefined; pos: Vector3 }): void };
-  };
+  readonly worldServices?: {};
   readonly sprite?: object;
   onRemove(fn: () => void): () => void;
   ListenForEvent?(event: 'death', fn: () => void): () => void;
@@ -182,7 +181,7 @@ function DoneBurning(inst: BurnableInst, self: Burnable): void {
   }
   // Lua 312-314
   if (pos) {
-    inst.worldServices?.worldEvents?.emit('plantkilled', { doer: undefined, pos });
+    TheWorld.PushEvent('plantkilled', { doer: undefined, pos });
   }
 }
 

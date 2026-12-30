@@ -1,5 +1,4 @@
 import { definePrefabIds } from './prefabRegistration';
-import type { SpawnGroundItem } from './groundPrefab';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
@@ -20,9 +19,9 @@ import { Trader } from '../../componets/src/trader';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Hauntable } from '../../componets/src/hauntable';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { WorldEventEmitter } from './worldContext';
-import type { Pathfinder } from './pathfinder';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export {
   ATRIUM_GATE_TIMER_NAMES,
@@ -34,10 +33,6 @@ export const ATRIUM_GATE_ID = 'atrium_gate' as const;
 const ATRIUM_GATE_FLOOR_ID = 'atrium_gate_floor' as const;
 const ATRIUM_GATE_TERRAFORM_BLOCKER_ID = 'atrium_gate_terraform_blocker' as const;
 const ATRIUM_GATE_ACTIVATEDFX_ID = 'atrium_gate_activatedfx' as const;
-type AtriumGateChildId =
-  | typeof ATRIUM_GATE_FLOOR_ID
-  | typeof ATRIUM_GATE_TERRAFORM_BLOCKER_ID
-  | typeof ATRIUM_GATE_ACTIVATEDFX_ID;
 /** ATRIUM_ARENA_SIZE, in DST units. */
 const ATRIUM_ARENA_SIZE = 14.55;
 /** LAYER_BACKGROUND always draws over LAYER_GROUND (turf, mesh orders [-1, -0.6)); SetSortOrder(-3) only orders it among
@@ -62,15 +57,6 @@ export interface AtriumGateRecord {
   };
 }
 
-export interface AtriumGateWorld {
-  pathfinder?: Pathfinder;
-  worldEvents?: Pick<WorldEventEmitter, 'emit'>;
-  /** SpawnPrefab for the gate's non-networked children, whose displays load their art. */
-  spawnPrefab(prefab: AtriumGateChildId, position: ReadonlyVector3): PrefabInstance;
-  /** SpawnPrefab of what a picker takes. */
-  spawnGroundItem: SpawnGroundItem;
-}
-
 interface AtriumGateComponents {
   charliecutscene: CharlieCutscene;
   pointofinterest: PointOfInterest;
@@ -87,17 +73,14 @@ interface AtriumGateComponents {
 /** atrium_gate.lua fn. Key trading, the stalker fight, running timers and sounds are not ported; their saved fields are kept. */
 export class AtriumGateInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & AtriumGateComponents;
-  readonly world: AtriumGateWorld;
   vault_key_socketed?: true;
   can_spawn_charlie_hand_keystone?: true;
   /** OnLoad's data.launch_key: the atrium_key it launches is not ported, so the pending launch is saved again. */
   _launchkey?: true;
   _gatefx?: AtriumGateFxInstance;
 
-  constructor(world: AtriumGateWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(ATRIUM_GATE_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
-    this.world = world;
-    this.BindWorld({ spawnGroundItem: world.spawnGroundItem });
     this.setPosition(position.x, 0, position.z);
     this.sprite.playOnce('idle');
     this.sprite.hideLayer('KEY');
@@ -110,7 +93,7 @@ export class AtriumGateInstance extends PrefabInstance {
     }
 
     // CreateFloor and AddTerraformBlockers: non-networked children that are never saved.
-    const children = [world.spawnPrefab(ATRIUM_GATE_FLOOR_ID, position)];
+    const children = [SpawnPrefab(ATRIUM_GATE_FLOOR_ID, position)!];
     const radius = Math.ceil(ATRIUM_ARENA_SIZE / 3),
       diameter = radius * 2;
     for (let row = -3 * radius; row <= 3 * radius; row += diameter) {
@@ -120,10 +103,10 @@ export class AtriumGateInstance extends PrefabInstance {
           [col, row],
         ]) {
           children.push(
-            world.spawnPrefab(
+            SpawnPrefab(
               ATRIUM_GATE_TERRAFORM_BLOCKER_ID,
               new Vector3(position.x + x * WORLD_SCALE, 0, position.z + z * WORLD_SCALE),
-            ),
+            )!,
           );
         }
       }
@@ -131,7 +114,7 @@ export class AtriumGateInstance extends PrefabInstance {
     for (const child of children) {
       child.entityParent = this;
     }
-    InitializePathFinding(this, world.pathfinder);
+    InitializePathFinding(this);
 
     // A new pickable has no product until OnKeyGiven's SetUp: nothing to pick.
     const pickable = addComponent(this, 'pickable', Pickable);
@@ -209,7 +192,7 @@ function SetMiniMapIcon(inst: AtriumGateInstance): void {
 
 function ShowFx(inst: AtriumGateInstance, state: 'idle' | 'overload'): void {
   if (!inst._gatefx) {
-    const fx = inst.world.spawnPrefab(ATRIUM_GATE_ACTIVATEDFX_ID, inst.position);
+    const fx = SpawnPrefab(ATRIUM_GATE_ACTIVATEDFX_ID, inst.position);
     if (!(fx instanceof AtriumGateFxInstance)) {
       throw new Error(`${ATRIUM_GATE_ACTIVATEDFX_ID} did not spawn its fx instance`);
     }
@@ -249,7 +232,7 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
     pickable.caninteractwith = true;
     inst.sprite.playOnce('idle_active');
     SetMiniMapIcon(inst);
-    inst.world.worldEvents?.emit('atriumpowered', true);
+    TheWorld.PushEvent('atriumpowered', true);
     const delayed = worldsettingstimer.ActiveTimerExists('destabilizedelay');
     // OnTrackStalker, whose stalker is not ported: its saved tracking stands for it; then OnQueueDestabilize(inst, true).
     if (entitytracker.HasReference('stalker') || delayed) {
@@ -278,16 +261,16 @@ function gateWalls(inst: PrefabInstance) {
 }
 
 /** atrium_gate.lua InitializePathFinding. */
-function InitializePathFinding(inst: PrefabInstance, pathfinder: Pathfinder | undefined): void {
+function InitializePathFinding(inst: PrefabInstance): void {
   for (const wall of gateWalls(inst)) {
-    pathfinder?.AddWall(wall);
+    TheWorld.Pathfinder.AddWall(wall);
   }
 }
 
 /** atrium_gate.lua OnRemove, its inst.OnRemoveEntity. */
 function OnRemove(inst: AtriumGateInstance): void {
   for (const wall of gateWalls(inst)) {
-    inst.world.pathfinder?.RemoveWall(wall);
+    TheWorld.Pathfinder.RemoveWall(wall);
   }
 }
 
@@ -355,9 +338,7 @@ export class AtriumGateFxInstance extends PrefabInstance {
 const INSTANCED = { instancedAnimations: 'all' as const };
 
 /** The Prefabs atrium_gate.lua and atrium_gate_activatedfx.lua return, and the gate's non-networked children. */
-export function atriumGatePrefabs(
-  world: AtriumGateWorld,
-): Readonly<
+export function atriumGatePrefabs(): Readonly<
   Record<typeof ATRIUM_GATE_ID, PrefabEntityDefinition<AtriumGateInstance>> &
     Record<
       typeof ATRIUM_GATE_FLOOR_ID | typeof ATRIUM_GATE_TERRAFORM_BLOCKER_ID,
@@ -367,7 +348,7 @@ export function atriumGatePrefabs(
 > {
   return {
     [ATRIUM_GATE_ID]: {
-      fn: position => new AtriumGateInstance(world, position),
+      fn: position => new AtriumGateInstance(position),
       assets: {
         animationArchive: 'atrium_gate.zip',
         buildArchives: ['atrium_gate.zip', 'atrium_gate_build.zip'],

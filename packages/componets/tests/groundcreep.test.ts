@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scheduler } from '../src/gameTimeScheduler';
@@ -8,10 +9,11 @@ const cellCentre = (col: number, row: number) => new Vector3((col + 0.5) * TILE_
 
 function setup(blocked: ReadonlySet<string> = new Set()) {
   const player = { position: cellCentre(0, 0) };
-  const creep = new GroundCreep(
-    { cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: (col, row) => !blocked.has(`${col},${row}`) },
-    () => [player],
-  );
+  setAllPlayers(player);
+  const creep = new GroundCreep({
+    cellRange: () => ({ min: -64, max: 64 }),
+    canHoldCreep: (col, row) => !blocked.has(`${col},${row}`),
+  });
   const source = (col: number, row: number, radius: number) => {
     const entity = new GroundCreepEntity({ position: cellCentre(col, row), PushEvent: () => {} }, creep);
     entity.SetRadius(radius * WORLD_SCALE);

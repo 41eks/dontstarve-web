@@ -2,10 +2,10 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { PlayerInstance } from '../../prefab/src/player_common';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { WorldFxPrefab } from '../../prefab/src/world_fx';
-import { spawnWorldItem } from '../../prefab/src/worldContext';
 import { Vector3 } from 'three';
 import { GetTime } from './gameTimeScheduler';
 import { TOTAL_DAY_TIME } from './perishable';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** tuning.lua LUCY_REVERT_TIME = TOTAL_DAY_TIME * 0.5. */
 const LUCY_REVERT_TIME = TOTAL_DAY_TIME * 0.5;
@@ -170,23 +170,19 @@ export class PossessedAxe {
   /** Lua 180-219. */
   Revert(): ItemEntity {
     const { inst } = this;
-    const axe = spawnWorldItem(inst, {
-      itemId: this.revert_prefab,
-      count: 1,
-      ...(this.revert_uses === undefined ? {} : { remainingUses: Math.max(1, this.revert_uses) }),
-    });
+    const axe = SpawnPrefab(this.revert_prefab) as ItemEntity;
+    if (this.revert_uses !== undefined) {
+      axe.components.finiteuses.setUses(Math.max(1, this.revert_uses));
+    }
     const { equippable, inventoryitem } = inst.components;
     const { slot } = inventoryitem;
-    const fx = inst.worldServices?.fx;
     if (!slot) {
       // Lua 189-199
       const position = new Vector3().copy(inst.getPosition());
-      const drop = inst.worldServices?.dropItem;
       inst.remove();
       axe.transform.setPosition(position.x, position.y, position.z);
-      drop?.(axe, position);
       if (this.revert_fx !== undefined) {
-        fx?.spawn(this.revert_fx, position);
+        SpawnPrefab(this.revert_fx, position);
       }
     } else if (equippable?.IsEquipped()) {
       // Lua 200-209
@@ -194,7 +190,7 @@ export class PossessedAxe {
       inst.remove();
       owner.components.inventory!.Equip(axe);
       if (this.revert_fx !== undefined) {
-        fx?.attach?.(this.revert_fx, { follow: { target: owner, symbol: 'swap_object', x: 50, y: -25, z: 0 } });
+        SpawnPrefab(this.revert_fx, owner.getPosition())?.AddFollower().FollowSymbol(owner, 'swap_object', 50, -25, 0);
       }
     } else {
       // Lua 210-214

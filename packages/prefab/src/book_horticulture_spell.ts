@@ -4,7 +4,7 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { BookResult } from '../../componets/src/book';
 import type { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
 import type { Witherable } from '../../componets/src/witherable';
-import type { BookReader, BookWorld } from './books';
+import type { BookReader } from './books';
 import type { Pickable } from './components/pickable';
 import type * as Lua from './generated/book_horticulture.schema';
 import { BOOK_HORTICULTURE_CONFIG as CONFIG } from './generated/book_horticulture.schema';
@@ -12,6 +12,7 @@ import type { LeifInstance } from './leif';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BOOK_HORTICULTURE_SPELL_ID = CONFIG.spell.prefab;
 
@@ -187,12 +188,8 @@ function book_horticulture_spell_fn(position: ReadonlyVector3): BookHorticulture
 
 const { radius, cantTags: HORTICULTURE_CANT_TAGS, oneofTags: HORTICULTURE_ONEOF_TAGS } = CONFIG.spell;
 
-/** Lua 179-203, whose `world` stands for the global SpawnPrefab. */
-export function do_book_horticulture_spell(
-  reader: BookReader,
-  world: Pick<BookWorld, 'spawnPrefab'>,
-  max_targets: number,
-): BookResult {
+/** Lua 179-203. */
+export function do_book_horticulture_spell(reader: BookReader, max_targets: number): BookResult {
   const { x, z } = reader.getPosition();
   const position = reader.getPosition().clone().set(x, 0, z);
   // Lua 180
@@ -223,7 +220,7 @@ export function do_book_horticulture_spell(
   }
 
   // Lua 192
-  const spell = world.spawnPrefab(BOOK_HORTICULTURE_SPELL_ID, position) as BookHorticultureSpell;
+  const spell = SpawnPrefab(BOOK_HORTICULTURE_SPELL_ID, position) as BookHorticultureSpell;
   spell._targets = targets;
   spell._count = max_targets;
 

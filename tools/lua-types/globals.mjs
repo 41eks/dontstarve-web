@@ -41,14 +41,26 @@ export function globalModules(sourceRoot) {
   return new Map([...globalDefinitions(sourceRoot)].map(([name, { module }]) => [name, module]));
 }
 
+/** The functions of a module, and those it defines at top level by name. */
+const modules = new Map();
+function moduleFunctions(sourceRoot, module) {
+  const path = join(sourceRoot, `${module}.lua`);
+  if (!modules.has(path)) {
+    const { functions } = indexDeclarations(`${module}.lua`, readFileSync(path, 'utf8'), { sourceRoot });
+    const topLevel = functions.filter(fn => !fn.parentId && !fn.owner);
+    modules.set(path, { functions, topLevel: new Map(topLevel.map(fn => [fn.name, fn])) });
+  }
+  return modules.get(path);
+}
+
 const results = new Map();
 const pending = new Set();
 /**
  * The type text of what calling the global `name` returns first: `class:<Name>` for a class (`Vector3` for vector3's),
- * or the first return type of a global function from its module's type table (`merge` is table.mjs mergeTables).
- * Undefined when nothing defines it, or while that module's own table is being solved.
+ * or the first return type of a global function by its module's code (`slotType` is table.mjs's). Undefined when nothing
+ * defines it, or while a result of that module is being solved.
  */
-export function globalResult(sourceRoot, name, merge) {
+export function globalResult(sourceRoot, name, slotType) {
   const definition = globalDefinitions(sourceRoot).get(name);
   if (definition?.kind === 'class') {
     return name === 'Vector3' ? 'Vector3' : `class:${name}`;
@@ -57,22 +69,22 @@ export function globalResult(sourceRoot, name, merge) {
     return undefined;
   }
   const { module } = definition;
-  const key = join(sourceRoot, module);
+  const inModule = join(sourceRoot, module);
+  const key = `${inModule}\0${name}`;
   if (!results.has(key)) {
-    if (pending.has(key)) {
+    if (pending.has(inModule)) {
       return undefined;
     }
-    pending.add(key);
+    pending.add(inModule);
     try {
-      const file = `${module}.lua`;
-      const functions = indexDeclarations(file, readFileSync(join(sourceRoot, file), 'utf8'), { sourceRoot }).functions;
-      const topLevel = merge(functions, [], { sourceRoot, componentDepth: 0 }).filter(fn => !fn.parentId && !fn.owner);
-      results.set(key, new Map(topLevel.map(fn => [fn.name, fn])));
+      const { functions, topLevel } = moduleFunctions(sourceRoot, module);
+      const fn = topLevel.get(name);
+      const slot = { kind: 'result', id: fn?.id, key: 0 };
+      results.set(key, fn && slotType(functions, slot, { sourceRoot, componentDepth: 0 }));
     } finally {
-      pending.delete(key);
+      pending.delete(inModule);
     }
   }
-  const fn = results.get(key).get(name);
-  const [first] = fn?.returns ?? [];
+  const first = results.get(key);
   return first && first !== 'unknown' ? first : undefined;
 }

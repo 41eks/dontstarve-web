@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -30,19 +31,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
-
-/** AllPlayers of a replay with several players; the ported world has one. */
-const players = vi.hoisted((): PrefabInstance[] => []);
-vi.mock(import('../src/simutil'), async importOriginal => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    FindPlayersInRange: (at, range, isalive, world) =>
-      players.length > 0
-        ? players.filter(player => player.getPosition().distanceTo(at) < range)
-        : original.FindPlayersInRange(at, range, isalive, world),
-  };
-});
+import { mockSpawnPrefab, mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 const thing = (id: string) => new PrefabInstance(id, new SpriteState({ name: '', none: true }));
@@ -60,9 +49,11 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const shakeCamera = vi.fn();
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -70,16 +61,10 @@ async function setup() {
   });
   /** SpawnPrefab of the guards and the honey, which a replay hands its own stand-ins for. */
   const spawnPrefab = vi.fn((prefab: string, at: Vector3): PrefabInstance => prefabs.spawn(prefab, at));
+  mockSpawnPrefab(spawnPrefab);
+  mockItemSpawner(() => undefined);
   prefabs.register(
     beeQueenPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      fx: fx as never,
-      player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
-      isPassableAtPoint: () => true,
-      isOceanAtPoint: () => false,
-      spawnLoot: (() => undefined) as never,
-      spawnPrefab: (prefab, at) => spawnPrefab(prefab, at as Vector3),
       shakeCamera,
     }),
   );
@@ -111,7 +96,6 @@ async function setup() {
 type Context = Awaited<ReturnType<typeof setup>>;
 
 afterEach(() => {
-  players.length = 0;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -438,7 +422,8 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     e.tags?.forEach(tag => entity.addTag(tag));
     vi.spyOn(entity, 'getPhysicsRadius').mockReturnValue((e.physicsRadius ?? 0) * WORLD_SCALE);
     if (e.tags?.includes('player')) {
-      players.push(entity);
+      addPlayer(entity);
+      context.prefabs.track(entity);
     }
     if (e.health) {
       addComponent(entity, 'health', Health).SetMaxHealth(10000);
@@ -517,7 +502,6 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     expect([min, max]).toEqual(args.length === 1 ? [1, args[0]] : args);
     return returns![0] as number;
   });
-  vi.spyOn(BeeQueenInstance.prototype, 'AllPlayers').mockImplementation(() => players);
   vi.spyOn(Combat.prototype, 'GetLastAttackedTime').mockReturnValue(input.lastAttacked ?? 0);
 
   // The Lua engine delivers clip completion explicitly: pause only the clip clock.

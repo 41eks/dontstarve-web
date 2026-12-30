@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import { actionEntities } from '../src/actionEntity';
 import { createSignal } from '@dontstarve-web/signals';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
@@ -7,7 +8,6 @@ import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Pathfinder } from '../src/pathfinder';
 import { wallsFixture } from '../../../tests/fixtures/wallsFixture';
 import { WALL_PHYSICS_RADIUS } from '../src/walls';
 import type { WorldContext } from '../src/worldContext';
@@ -36,11 +36,9 @@ function setup(physics: CANNON.World = new CANNON.World(), tickingarea?: WorldCo
   camera.position.set(0, 12, 40);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
-  const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
   const world = {
     physics,
     tickingarea,
-    pathfinder,
     scene: new THREE.Scene(),
     camera,
     cameraFacing: createSignal(8),
@@ -50,7 +48,7 @@ function setup(physics: CANNON.World = new CANNON.World(), tickingarea?: WorldCo
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
-  return { physics, pathfinder, placement: wallsFixture(world) };
+  return { physics, placement: wallsFixture(world) };
 }
 
 /** The placed walls' health, in placement order (their combat entities, in registration order). */
@@ -59,8 +57,8 @@ const healthOf = (_placement: ReturnType<typeof wallsFixture>, index: number) =>
 const wallBodies = (physics: CANNON.World) => physics.bodies.filter(body => body.type === CANNON.Body.STATIC);
 
 it('blocks with a static obstacle at the foot point only while the wall has health', async () => {
-  const { physics, placement, pathfinder } = setup();
-  const pathBlocked = () => !pathfinder.IsClear({ x: 0, y: 0, z: -6 }, { x: 6, y: 0, z: -6 });
+  const { physics, placement } = setup();
+  const pathBlocked = () => !TheWorld.Pathfinder.IsClear({ x: 0, y: 0, z: -6 }, { x: 6, y: 0, z: -6 });
   try {
     await placement.spawnFromSave('wall_stone', {
       id: 'wall',

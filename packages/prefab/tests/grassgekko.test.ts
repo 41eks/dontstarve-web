@@ -1,3 +1,5 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { GRASSGEKKOHERD_ID, HerdInstance, herdPrefabs } from '../src/herds';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
@@ -38,7 +40,7 @@ const IDLE = { name: CONFIG.clips.idle_loop.name, loop: false };
 const TAIL = smallHash('tail');
 const tailHidden = (inst: GrassGekkoInstance) => inst.AnimState.json.value.hiddenLayers.has(TAIL);
 
-function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = () => []) {
+function setup(position: Vector3) {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -52,24 +54,12 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   const displays = new PrefabDisplayGroup(scene);
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  prefabs.register(
-    grassGekkoPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      getPlayers,
-      isWalkable: () => true,
-      spawnLoot,
-      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
-    }),
-  );
-  prefabs.register(
-    herdPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    }),
-  );
+  prefabs.register(grassGekkoPrefabs({}));
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
   registry.registerPrefabs(PREFAB_DEFINITIONS.herds);
@@ -218,7 +208,7 @@ it('round-trips the real c_spawn and c_save path with the dropped tail, and refu
     // scare: frame 4 drops the tail as cutgrass loot and starts the regrow timer; leaving hides the tail.
     spawned.sg.goToState('scare');
     scheduler.advance(5 / 30);
-    expect(first.spawnLoot).toHaveBeenCalledWith('cutgrass', spawned.getPosition(), undefined);
+    expect(first.spawnLoot).toHaveBeenCalledWith('cutgrass', spawned.getPosition());
     expect(spawned.hasTail).toBe(false);
     spawned.sg.goToState('idle');
     expect(tailHidden(spawned)).toBe(true);
@@ -512,7 +502,7 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
   const { operations, secondsPerTick } = recording.replay!;
   instEntity = operations.find(op => op.kind === 'transition')?.entity ?? 1;
   const targets: PrefabInstance[] = [];
-  const context = setup(new Vector3(), () => targets.filter(target => target.hasTag('player')));
+  const context = setup(new Vector3());
   const calls: LuaCall[] = [];
   const stopTrace = traceLuaCalls(call => calls.push(call));
   try {
@@ -523,6 +513,9 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
       target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());
       for (const tag of entity.tags) {
         target.addTag(tag);
+      }
+      if (target.hasTag('player')) {
+        addPlayer(target);
       }
       targets.push(target);
       context.prefabs.track(target);

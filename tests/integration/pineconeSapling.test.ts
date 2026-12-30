@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { cursorSlotAddress, inventorySlotAddress } from '@dontstarve-web/inventory';
-import { EventEmitter } from '@dontstarve-web/signals';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { createDeployMap } from '../../packages/prefab/src/deployMap';
 import { EvergreenInstance, evergreenPrefabs } from '../../packages/prefab/src/evergreens';
@@ -12,7 +11,6 @@ import { Locomotor } from '../../packages/prefab/src/locomotor';
 import { PineconeSaplingInstance, pineconeSaplingRegistration } from '../../packages/prefab/src/pinecone_sapling';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import type { ActionWorldContext } from '../../packages/stategraphs/src/actionContext';
 import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
 import { PlayerController } from '../../packages/stategraphs/src/playercontroller';
@@ -24,7 +22,6 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { registerPrefabFamily } from '../../src/scenePrefabs/registry';
-import { createGroundItems } from '../../src/scenePrefabs/services';
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createInventoryStore } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
@@ -78,19 +75,9 @@ async function setup() {
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
   const turf = new TurfMap(1024);
-  const groundItems = createGroundItems(inventory);
   const register = vi.spyOn(prefabs, 'register');
-  const dropLoot = (items: readonly { itemId: string; count: number }[], point: THREE.Vector3) =>
-    groundItems.flingLoot(
-      items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
-      point,
-    );
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
     fire,
-    spawnPrefab: (id, point) => prefabs.spawnAs(EvergreenInstance, id, point),
-    spawnGroundItem: groundItems.spawnGroundItem,
-    dropLoot,
-    isOcean: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
   });
   const assets = register.mock.calls[0][0][CONFIG.prefab].assets;
   register.mockRestore();
@@ -98,15 +85,12 @@ async function setup() {
     evergreenPrefabs({
       fire,
       camera,
-      worldEvents: new EventEmitter<WorldEvents>(),
-      spawnPrefab: (id, point) => prefabs.spawn(id, point),
-      dropLoot,
     }),
   );
   registry.registerPrefabs(PREFAB_DEFINITIONS.evergreens);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
-  const map = createDeployMap({ turf, ents: prefabs, spawnPrefab: (id, point) => registry.SpawnPrefab(id, point) });
+  const map = createDeployMap({ turf, ents: prefabs });
   return {
     assets,
     inventory,

@@ -1,12 +1,6 @@
+import { SpawnPrefab } from '../SpawnPrefab';
 import type { Vector3 } from 'three';
-import {
-  createMemo,
-  createSignal,
-  getBoundWatchWorldContent,
-  readonlySignal,
-  type Memo,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, createSignal, readonlySignal, type Memo, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { PickActor, PickableComponent } from '@dontstarve-web/stategraphs/pick';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { Burnable } from '../../../componets/src/burnable';
@@ -14,10 +8,8 @@ import { NO_TAGS, type DerivedTags } from '../../../componets/src/derivedTags';
 import type { LootDropper, LootEntity } from '../../../componets/src/lootdropper';
 import type { LuaFn } from '../../../componets/src/luaFn';
 import type { Witherable } from '../../../componets/src/witherable';
-import { GROUND_ITEM_DEFINITIONS } from '../groundItems';
 import { SpringGrowthMod } from '../simutil';
 import type { SoundEventPath } from '../sound';
-import type { PrefabWorldContext } from '../worldContext';
 import { ComponentTimer } from './timer';
 
 /** EntityScript services used by pickable.lua; components and tags stay on the inst. */
@@ -30,7 +22,6 @@ export interface PickableInst {
     lootdropper?: Pick<LootDropper, 'GenerateLoot' | 'SpawnLootPrefab'>;
     readonly rainimmunity?: unknown;
   };
-  readonly worldServices?: Pick<Partial<PrefabWorldContext>, 'getWatchWorldContent' | 'spawnGroundItem'>;
   getPosition(): Vector3;
   hasTag(tag: string): boolean;
   onRemove(remove: () => void): () => void;
@@ -609,11 +600,8 @@ export class Pickable implements PickableComponent, DerivedTags {
 
   /** simutil.lua SpringGrowthMod, which reads TheWorld.state.isspring. */
   private SpringGrowthMod(amount: number): number {
-    const watch = this.inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent();
-    if (watch !== undefined) {
-      this.springGrowthMod ??= SpringGrowthMod(this.inst, watch);
-    }
-    return this.springGrowthMod?.(amount) ?? amount;
+    this.springGrowthMod ??= SpringGrowthMod(this.inst);
+    return this.springGrowthMod(amount);
   }
 
   /** Lua 450-518. Returns the loot as Lua does: one inst for `product`, a list for the lootdropper's. */
@@ -675,7 +663,7 @@ export class Pickable implements PickableComponent, DerivedTags {
     }
 
     // Lua 493: loot = SpawnPrefab(self.product)
-    const loot = this.SpawnPrefab(this.product!, pt);
+    const loot = SpawnPrefab(this.product!, pt) as ItemEntity | undefined;
     // Lua 495: loot ~= nil
     if (loot !== undefined) {
       // Lua 496-498
@@ -703,15 +691,6 @@ export class Pickable implements PickableComponent, DerivedTags {
 
     // Lua 517: return loot
     return loot;
-  }
-
-  /** SpawnPrefab of a product in the inst's world, at `pt`: every product is an item. */
-  private SpawnPrefab(prefab: string, pt: Vector3): ItemEntity | undefined {
-    const spawnGroundItem = this.inst.worldServices?.spawnGroundItem;
-    if (spawnGroundItem === undefined) {
-      throw new Error(`${this.inst.prefab} has no world to spawn ${prefab} in`);
-    }
-    return spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, pt);
   }
 
   /** Lua 535-583. `picker` is nil for a pick that has none, which yields no `product`. */

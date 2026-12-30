@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { LeifBrain } from '../../brains/src/leifbrain';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
@@ -14,7 +13,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -47,13 +46,7 @@ export type LeifId = (typeof LEIF_IDS)[number];
 const { tuning } = CONFIG;
 
 /** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
-export type LeifWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type LeifWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate; the clips whose sides differ in length count the first facing's frames. */
@@ -253,13 +246,9 @@ function common_fn(
   const inst = new LeifInstance(prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics.
   inst.AddSoundEmitter();
@@ -293,7 +282,7 @@ function common_fn(
   inst.OnSave = onsavefn as typeof inst.OnSave;
 
   // Lua 140-141
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
   // Lua 144-145
@@ -331,11 +320,11 @@ function common_fn(
   MakeHauntableIgnite(inst);
 
   // Lua 177-178
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   // Lua 182-183
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(CONFIG.loot);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
 
   // Lua 187. Not ported (Lua 188): inspectable:RecordViews(), which fills the scrapbook's recorded views.
   addComponent(inst, 'inspectable', Inspectable);
@@ -343,7 +332,7 @@ function common_fn(
   // Not ported (Lua 191): drownable.
 
   // Lua 194-196
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acid.fxLevel);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   acidinfusible.SetMultipliers(CONFIG.acid.multipliers);

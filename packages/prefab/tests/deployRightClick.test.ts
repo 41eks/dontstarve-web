@@ -17,8 +17,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { bindTestWorld, drawn, plantInstance } from '../../../tests/fixtures/worldContentFixture';
 import { deployActor, landTurf } from './deployActor';
 import type { PlayerPlacement } from '../../stategraphs/src/playercontroller';
-import { EntityRegistry } from '../../../src/entityRegistry';
-import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import type { WorldContext } from '../src/worldContext';
@@ -77,11 +75,10 @@ async function setup(item: string, ground: THREE.Vector3) {
 }
 
 function grassActor(s: Awaited<ReturnType<typeof setup>>, placement?: PlayerPlacement) {
-  const grasses = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
+  const grasses = plantManager(grassPrefabs, s.scene, {});
   const map = createDeployMap({
     turf: landTurf({ canDeployPlantAtPoint: (point: THREE.Vector3) => point.x >= 0 }),
     ents: grasses,
-    spawnPrefab: (_prefab, position) => grasses.spawn('grass', position),
   });
   return { grasses, actor: deployActor(s.world, s.inventory, map, undefined, placement) };
 }
@@ -123,7 +120,7 @@ it('a right click walks, plants dug_grass barren at frame six, keeps the stack h
         })
       ).ok,
     ).toBe(true);
-    const reloaded = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
+    const reloaded = plantManager(grassPrefabs, s.scene, {});
     const model = await drawn(
       reloaded.spawn('grass', new THREE.Vector3(8, 0, 0), deserializeSave(json, SAVE_CATALOG).world.entities.grass[0])
         .transform.model,
@@ -179,28 +176,6 @@ it('an entity under the mouse replaces the point deploy unless it does not catch
     expect(actor.locomotor.pushAction).toHaveBeenCalledTimes(1);
   } finally {
     actor.controller.dispose();
-    grasses.dispose();
-    s.dispose();
-  }
-});
-
-it('the registry spawns source prefab IDs for ondeploy and rejects unregistered ones', async () => {
-  const s = await setup('dug_grass', new THREE.Vector3(2, 0, 0));
-  const grasses = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
-  const registry = new EntityRegistry();
-  registry.register(PREFAB_DEFINITIONS.grasses, {
-    restore: () => new THREE.Group(),
-    debugSpawn: () => {},
-    exportRecords: () => [],
-    dispose: () => {},
-    spawnPrefab: { grass: position => grasses.spawn('grass', position).transform.model },
-  });
-  try {
-    const inst = registry.SpawnPrefab('grass', new THREE.Vector3(6, 0, 6))!;
-    expect(inst.prefab).toBe('grass');
-    expect(inst.position.toArray()).toEqual([6, 0, 6]);
-    expect(() => registry.SpawnPrefab('marsh_bush', new THREE.Vector3())).toThrow('marsh_bush');
-  } finally {
     grasses.dispose();
     s.dispose();
   }

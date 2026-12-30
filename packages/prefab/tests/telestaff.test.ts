@@ -1,7 +1,6 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { Locomotor } from '../src/locomotor';
-import type { WorldEvents } from '../src/worldContext';
-import { EventEmitter } from '../../signals/src/EventEmitter';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
@@ -30,6 +29,7 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { wilsonPlayer, played } from '../../../tests/fixtures/wilsonPlayer';
 import { createPlayerPrefab } from '../../../tests/fixtures/playerVisual';
 import * as CANNON from 'cannon-es';
+import { TheWorld } from '../src/TheWorld';
 
 /** A creature with a motor, as the prefabs that add locomotor are. */
 class Creature extends PrefabInstance {
@@ -51,6 +51,7 @@ afterEach(() => {
  * separated room at (60, 0, 0) and a node over the void at (90, 0, 0): only the first is a destination.
  */
 function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainingUses?: number } = {}) {
+  TheWorld.Reset(isCave ? ['cave'] : []);
   const hand = equipmentSlotAddress('hand'),
     bag = inventorySlotAddress(0);
   const store = testInventoryStore(
@@ -61,7 +62,6 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
     INVENTORY_ITEM_SPECS,
   );
   const world = {
-    isCave,
     topologyNodes: [
       { x: 30, z: 0, type: 0 },
       { x: 60, z: 0, type: 7 },
@@ -72,18 +72,15 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
   };
   store.add('telestaff', 1, undefined, undefined, remainingUses);
   const staff = store.getEntity(bag)!;
-  const worldEvents = new EventEmitter<WorldEvents>();
-  worldEvents.on('ms_sendlightningstrike', world.sendLightningStrike);
-  worldEvents.on('ms_deltamoisture', world.deltaMoisture);
+  TheWorld.ListenForEvent('ms_sendlightningstrike', world.sendLightningStrike);
+  TheWorld.ListenForEvent('ms_deltamoisture', world.deltaMoisture);
   staff.BindWorld({
     map: prefabWorldMap({ isPassableAtPoint: point => point.x < 80 }),
     topology: { nodes: world.topologyNodes },
-    isCave,
-    worldEvents,
   });
+  mockSpawnPrefab(() => undefined);
   const lengths = (name: string) => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30;
   const player = wilsonPlayer(lengths, inst => {
-    inst.SpawnPrefab = () => undefined;
     inst.ScreenFade = vi.fn();
     inst.SnapCamera = vi.fn();
   });

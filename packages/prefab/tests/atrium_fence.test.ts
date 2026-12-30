@@ -1,6 +1,9 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
+import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, EventEmitter, scheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { World } from 'cannon-es';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -16,9 +19,9 @@ import { atriumFencePrefabs, AtriumFenceInstance, ATRIUM_FENCE_ID as ID } from '
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { WORLD_SCALE } from '../src/tile';
-import type { WorldEvents } from '../src/worldContext';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { TheWorld } from '../src/TheWorld';
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -31,13 +34,12 @@ function setup(position: Vector3) {
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const worldEvents = new EventEmitter<WorldEvents>();
   const physics = new World();
-  const player = { position: position.clone(), IsVisible: () => true };
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  const definitions = atriumFencePrefabs({ worldEvents, physics, getPlayers: () => [player] });
+  const player = testPlayer({ position });
+  const definitions = atriumFencePrefabs({ physics });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumFences);
@@ -49,7 +51,6 @@ function setup(position: Vector3) {
     definitions,
     prefabs,
     registry,
-    worldEvents,
     player,
     fence() {
       const [inst] = prefabs.instances(ID);
@@ -125,7 +126,7 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     const model = inst.transform.model;
     await prefabDisplay(model)!.artLoaded();
 
-    context.worldEvents.emit('atriumpowered', true);
+    TheWorld.PushEvent('atriumpowered', true);
     scheduler.advance(0.5);
     expect(inst.sprite.sprite.value).toMatchObject({
       clip: { name: 'grow5', loop: false },
@@ -151,14 +152,14 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     expect(inst.sprite.sprite.value.appearance).toEqual(appearance);
     expect(inst.fenceid).toBe(5);
 
-    context.player.position.x = 3 + 7 * WORLD_SCALE;
+    context.player.setPosition(3 + 7 * WORLD_SCALE, 0, 6);
     const closingTask = inst.closingtask;
-    context.worldEvents.emit('atriumpowered', false);
+    TheWorld.PushEvent('atriumpowered', false);
     expect(inst.sprite.sprite.value.queue).toEqual([{ name: 'idle5', loop: false }]);
     scheduler.advance(1);
     expect(inst.closed).toBe(true);
     expect(inst.closingtask).toBe(closingTask);
-    context.player.position.x -= 1;
+    context.player.setPosition(2 + 7 * WORLD_SCALE, 0, 6);
     scheduler.advance(1);
     expect(inst.closed).toBe(false);
     expect(inst.closingtask).toBeUndefined();
@@ -170,7 +171,7 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     await flush();
     expect(inst.physicsBody?.collisionResponse).toBe(false);
 
-    context.player.position.x = 3 + 8 * WORLD_SCALE;
+    context.player.setPosition(3 + 8 * WORLD_SCALE, 0, 6);
     scheduler.advance(1);
     expect(inst.closed).toBe(true);
     expect(inst.openingtask).toBeUndefined();
@@ -198,7 +199,9 @@ it('round-trips c_spawn and c_save through the save reader and rejects c_give', 
     expect(inst.fenceid).toBeGreaterThanOrEqual(1);
     expect(inst.fenceid).toBeLessThanOrEqual(5);
     // The fence is closed before saving, but only the shape is a persisted field.
-    first.player.position.x += 8 * WORLD_SCALE;
+    TheSim.BindEnts(first.prefabs);
+    setAllPlayers(first.player);
+    first.player.setPosition(3 + 8 * WORLD_SCALE, 0, -6);
     scheduler.advance(1.5);
     expect(inst.closed).toBe(true);
     let json = '';
@@ -228,7 +231,7 @@ it('round-trips c_spawn and c_save through the save reader and rejects c_give', 
     expect(loaded.fenceid).toBe(inst.fenceid);
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(loaded.sprite.sprite.value.clip).toMatchObject({ name: 'shrunk', loop: false });
-    second.worldEvents.emit('atriumpowered', true);
+    TheWorld.PushEvent('atriumpowered', true);
     scheduler.advance(1);
     expect(loaded.sprite.sprite.value.clip).toMatchObject({ name: `idle${loaded.fenceid}_active`, loop: false });
   } finally {

@@ -1,4 +1,5 @@
 import type { UpdatingComponent } from '../../prefab/src/update';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** ThePlayer as this component reads it: replica.sanity is the player's own sanity component here. */
 export interface TransparentOnSanityPlayer {
@@ -32,7 +33,6 @@ function PushAlpha(self: TransparentOnSanity, alpha: number, most_alpha: number)
  */
 export class TransparentOnSanity implements UpdatingComponent {
   readonly inst: TransparentOnSanityInst;
-  private readonly ThePlayer: () => TransparentOnSanityPlayer | undefined;
   offset = Math.random();
   osc_speed = 0.25 + Math.random() * 2;
   osc_amp = 0.25; // amplitude
@@ -43,9 +43,8 @@ export class TransparentOnSanity implements UpdatingComponent {
   /** The opacity share the prefab reads of the player itself; undefined falls back to their sanity. */
   calc_percent_fn?: (inst: TransparentOnSanityInst, player: TransparentOnSanityPlayer) => number | undefined;
 
-  constructor(inst: TransparentOnSanityInst, ThePlayer: () => TransparentOnSanityPlayer | undefined) {
+  constructor(inst: TransparentOnSanityInst) {
     this.inst = inst;
-    this.ThePlayer = ThePlayer;
 
     PushAlpha(this, 0, 0.4);
 
@@ -75,7 +74,8 @@ export class TransparentOnSanity implements UpdatingComponent {
 
   /** Lua 45-74. */
   CalcaulteTargetAlpha(): number {
-    const player = this.ThePlayer();
+    // Lua 46: ThePlayer
+    const player = AllPlayers[0] as TransparentOnSanityPlayer | undefined;
     if (player === undefined) {
       return 0;
     }

@@ -1,7 +1,7 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
 import {
@@ -26,11 +26,6 @@ export const STATUE_MARBLE_IDS = Object.keys(CONFIG.prefabs) as readonly StatueM
 
 /** rock_break_fx.lua has no art: its local proxy only plays this sound. */
 const ROCK_BREAK_SOUND = 'dontstarve/wilson/rock_break';
-
-export interface StatueMarbleWorld {
-  /** lootdropper:SpawnLootPrefab; a prefab the project does not have spawns nothing. */
-  readonly spawnLoot: LootSpawn;
-}
 
 export class StatueMarbleInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -117,7 +112,7 @@ const OnLoad: OnLoadSignature = (inst, data) => {
  * GenericFn. It takes the world, the sprite resources and the prefab ID besides the source's none: the three Prefabs
  * share it, and the display reads the AnimState overrides from the shared archive cache.
  */
-function GenericFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: StatueMarbleId): StatueMarbleInstance {
+function GenericFn(sprites: SpriteResources, prefab: StatueMarbleId): StatueMarbleInstance {
   const inst = new StatueMarbleInstance(
     prefab,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
@@ -133,7 +128,7 @@ function GenericFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: S
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
   inst.minimap.SetIcon(CONFIG.minimapIcon);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable('statue_marble');
   lootdropper.SetLootSetupFn(LootSetFn);
 
@@ -161,8 +156,8 @@ function GenericFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: S
 }
 
 /** SpecificFn(id): GenericFn, then SetStatueType(id). The scrapbook fields are not ported. */
-function SpecificFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: StatueMarbleId): StatueMarbleInstance {
-  const inst = GenericFn(world, sprites, prefab);
+function SpecificFn(sprites: SpriteResources, prefab: StatueMarbleId): StatueMarbleInstance {
+  const inst = GenericFn(sprites, prefab);
   const typeid = CONFIG.prefabs[prefab].typeid;
   if (typeid !== null) {
     SetStatueType(inst, typeid);
@@ -171,11 +166,9 @@ function SpecificFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: 
 }
 
 /** The Prefabs statue_marble.lua returns: statue_marble (GenericFn), statue_marble_muse and statue_marble_pawn. */
-export function statueMarblePrefabs(
-  world: StatueMarbleWorld,
-): Readonly<Record<StatueMarbleId, PrefabEntityDefinition<StatueMarbleInstance>>> {
+export function statueMarblePrefabs(): Readonly<Record<StatueMarbleId, PrefabEntityDefinition<StatueMarbleInstance>>> {
   const definition = (prefab: StatueMarbleId): PrefabEntityDefinition<StatueMarbleInstance> => ({
-    fn: (_position, sprites) => SpecificFn(world, sprites, prefab),
+    fn: (_position, sprites) => SpecificFn(sprites, prefab),
     // Every type build is an Asset of the prefab; OverrideSymbol draws swap_statue from one of them.
     assets: {
       animationArchive: CONFIG.archive,

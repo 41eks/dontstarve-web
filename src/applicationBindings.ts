@@ -33,16 +33,7 @@ interface ApplicationBindingsOptions {
 
 type SceneResources = Pick<
   Awaited<ReturnType<typeof startScene>>,
-  | 'registry'
-  | 'prefabs'
-  | 'buildingPlacement'
-  | 'farmMap'
-  | 'worldFx'
-  | 'weather'
-  | 'moon'
-  | 'farming_manager'
-  | 'getWatchWorldContent'
-  | 'disposalEvents'
+  'registry' | 'prefabs' | 'buildingPlacement' | 'farmMap' | 'weather' | 'moon' | 'disposalEvents'
 >;
 
 /** Panels receive container events while the scene restores. Bind actions and frames after the inventory loads. */

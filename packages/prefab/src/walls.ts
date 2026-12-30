@@ -2,7 +2,7 @@ import type { Vector3 } from 'three';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState } from '@dontstarve-web/display';
 import { Combat } from '../../componets/src/combat';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Fuel } from '../../componets/src/fuel';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -24,13 +24,13 @@ import { PathfindingWall } from './pathfinder';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHauntableLaunch, MakeObstaclePhysics } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { snapWallPoint, TILE_SIZE } from './tile';
 import { BurnableBinding } from './treeFire';
 import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** DST distance unit in world units. */
 const UNIT = TILE_SIZE / 4;
@@ -122,7 +122,7 @@ const OnIsPathFindingDirty: Lua.OnIsPathFindingDirty = inst => {
 
 /** Delayed so the wall is at its position before it is added. */
 const InitializePathFinding: Lua.InitializePathFinding = inst => {
-  inst._pfwall = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  inst._pfwall = new PathfindingWall(() => inst.position);
   OnIsPathFindingDirty(inst);
 };
 
@@ -235,12 +235,7 @@ const ValidRepairFn: Lua.ValidRepairFn = inst => {
 
 /** DefaultBurntFn: one ash at the wall, then Remove. */
 function onburnt(inst: WallInstance): void {
-  const world = inst.worldServices,
-    position = inst.position.clone();
-  const ash = world?.spawnItem?.({ itemId: 'ash', count: 1 });
-  if (ash) {
-    world?.dropItem?.(ash, position);
-  }
+  SpawnPrefab('ash', inst.position);
   inst.remove();
 }
 
@@ -287,7 +282,7 @@ function MakeWallType(
     for (let i = 0; i < num_loots; i++) {
       inst.components.lootdropper.SpawnLootPrefab(data.loot);
     }
-    inst.worldServices?.fx?.collapse?.('small', inst.position, data.collapseMaterial);
+    SpawnPrefab('collapse_small', inst.position)?.SetMaterial(data.collapseMaterial);
     inst.remove();
   };
 
@@ -321,7 +316,7 @@ function MakeWallType(
     inst.onRemove(() => onremove(inst));
 
     addComponent(inst, 'inspectable', Inspectable);
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const combat = addComponent(inst, 'combat', Combat);
     combat.SetKeepTargetFunction(keeptargetfn);
     combat.onhitfn = onhit;
@@ -400,18 +395,13 @@ export function wallPlacer(buildId: WallId): BuildingPlacerSpec {
  * The detached stack unit makes the wall at the snapped position. The generated signature has no map, which this port's
  * Deployable hands its ondeploy in place of the TheWorld global, and no result.
  */
-function ondeploywall(
-  inst: ItemEntity,
-  pt: Vector3,
-  _deployer: Parameters<Lua.ondeploywall>[2],
-  map: DeployMap,
-): boolean {
+function ondeploywall(inst: ItemEntity, pt: Vector3): boolean {
   const { prefab } = inst;
   if (!isWallItemId(prefab)) {
     throw new Error(`${prefab} builds no wall`);
   }
   const data = CONFIG.items[prefab];
-  const wall = map.SpawnPrefab(data.wall, snapWallPoint(pt), wallWorldSkin(prefab, inst.skinId));
+  const wall = SpawnPrefab(data.wall, snapWallPoint(pt), wallWorldSkin(prefab, inst.skinId));
   if (!wall) {
     return false;
   }
@@ -436,7 +426,7 @@ export function configureWallItemEntity(inst: ItemEntity): void {
     fuel.fuelvalue = data.fuel;
     fuel.fueltype = 'BURNABLE';
   }
-  addComponent(inst, 'deployable', Deployable, (pt, deployer, map) => ondeploywall(inst, pt, deployer, map), {
+  addComponent(inst, 'deployable', Deployable, pt => ondeploywall(inst, pt), {
     mode: 'WALL',
   });
 }

@@ -115,9 +115,9 @@ export const SG_METHODS = new Map([
 const CYCLE_PORT =
   'a createMemo on the world Cycle signal (WorldContentKey.Cycle) and a createEffect that calls fn only when the value changes, stopped in inst.onRemove (fireflies.ts WatchIsNight)';
 const NIGHTMARE_PORT =
-  'watchNightmarePhase(inst, world.getWatchWorldContent, fn) when only the look follows it (atrium_statue.ts), followNightmarePhase when it changes saved state (nightmarelight.ts)';
+  'watchNightmarePhase(inst, fn) when only the look follows it (atrium_statue.ts), followNightmarePhase when it changes saved state (nightmarelight.ts)';
 const content = key =>
-  `world.getWatchWorldContent(WorldContentKey.${key}, stop => inst.onRemove(stop)) and an effect that calls fn when the value changes`;
+  `TheWorld.state.watch(WorldContentKey.${key}, stop => inst.onRemove(stop)) and an effect that calls fn when the value changes`;
 
 /**
  * worldstate.lua: the value WatchWorldState passes as fn's second argument, and the map's TS form. `| undefined`
@@ -371,7 +371,7 @@ export function apiHints(node) {
       const registration = `${receiver}.ListenForEvent(${literal(event)}, ${callback}${external ? ', ' + sender : ''})`;
       const dispatch = `${callback}(${sender}, data)`;
       const note = external
-        ? ' A TheWorld source uses the injected worldEvents.on.'
+        ? ' A TheWorld source uses TheWorld.ListenForEvent, whose cleanup the listener registers with inst.onRemove.'
         : ' The pusher registers the data shape in EntityEventData.';
       notes.add(
         `// API map: ${registration} dispatches ${dispatch} with data: ${eventDataType(event)}.${note}${isPushed(event) ? '' : ' No TS code pushes it yet.'}`,
@@ -533,7 +533,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['MakeCraftingMaterialRecycler', MISSING],
       ['IsWithinHermitCrabArea', MISSING],
       ['MakeHermitCrabAreaListener', MISSING],
-      ['MakeFumaroleToolPristine', MISSING],
+      ['MakeFumaroleToolPristine', SAME],
       ['MakeFumaroleTool', MISSING],
     ],
   ],
@@ -714,7 +714,7 @@ export const PUBLIC_FUNCTIONS = new Map(
 
 /**
  * The prefabs world_fx.ts plays (the keys of its FX_PREFABS), which a draft spawns through the world's fx instead of
- * spawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
+ * SpawnPrefab. Read from the TS source, so a newly ported effect needs no entry here.
  */
 export const WORLD_FX_PREFABS = worldFxPrefabs();
 

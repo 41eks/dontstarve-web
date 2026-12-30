@@ -2,6 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const VAULT_PILLAR_ID = 'vault_pillar' as const;
 const VAULT_PILLAR_BOTTOM_ID = 'vault_pillar_bottom' as const;
@@ -11,17 +12,12 @@ const ASSETS = {
   bank: 'pillar_vault',
 };
 
-export interface VaultPillarWorld {
-  /** SpawnPrefab for the bottom child, whose display loads its art. */
-  spawnPrefab(prefab: typeof VAULT_PILLAR_BOTTOM_ID, position: ReadonlyVector3): PrefabInstance;
-}
-
 /** vault_pillar.lua fn. AttachRelic spawns the vault relics, which are not ported. */
 export class VaultPillarInstance extends PrefabInstance {
   capped?: 1 | 2;
   broken?: 1;
 
-  constructor(world: VaultPillarWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(VAULT_PILLAR_ID, new SpriteState({ name: 'idle_upper', billboard: true }));
     this.setPosition(position.x, 0, position.z);
     this.sprite.playOnce('idle_upper'); // PlayAnimation("idle_upper"), never looping.
@@ -30,7 +26,7 @@ export class VaultPillarInstance extends PrefabInstance {
     this.addTag('nohighlight');
 
     // CreateBottom: a non-networked child that is never saved.
-    const bottom = world.spawnPrefab(VAULT_PILLAR_BOTTOM_ID, position);
+    const bottom = SpawnPrefab(VAULT_PILLAR_BOTTOM_ID, position)!;
     bottom.entityParent = this;
 
     this.OnSave = (_inst, data) => {
@@ -81,15 +77,13 @@ function createBottom(position: ReadonlyVector3): PrefabInstance {
 }
 
 /** The Prefab vault_pillar.lua returns, and its bottom child. */
-export function vaultPillarPrefabs(
-  world: VaultPillarWorld,
-): Readonly<
+export function vaultPillarPrefabs(): Readonly<
   Record<typeof VAULT_PILLAR_ID, PrefabEntityDefinition<VaultPillarInstance>> &
     Record<typeof VAULT_PILLAR_BOTTOM_ID, PrefabEntityDefinition<PrefabInstance>>
 > {
   return {
     [VAULT_PILLAR_ID]: {
-      fn: position => new VaultPillarInstance(world, position),
+      fn: position => new VaultPillarInstance(position),
       assets: ASSETS,
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
     },

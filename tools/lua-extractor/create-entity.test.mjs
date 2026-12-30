@@ -59,8 +59,8 @@ test("the prefab's fn has no world or position from its own entity, but a functi
       later.Transform:SetPosition(inst.Transform:GetWorldPosition())
     end)`);
   assert.match(output, /import type \{ PrefabWorldContext \} from '\.\/worldContext';/);
-  assert.match(output, /let fx = world\.spawnPrefab\?\.\("newfx", TODO<Vector3>\(5\)\);/);
-  assert.match(output, /let later = inst\.worldServices\?\.spawnPrefab\?\.\("newfx", inst\.getPosition\(\)\);/);
+  assert.match(output, /let fx = SpawnPrefab\("newfx", TODO<Vector3>\(5\)\);/);
+  assert.match(output, /let later = SpawnPrefab\("newfx", inst\.getPosition\(\)\);/);
 });
 
 test('an entity that a callback makes has the world of the one it knows', () => {

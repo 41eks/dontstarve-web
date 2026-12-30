@@ -1,16 +1,10 @@
 import type { LuaFn } from './luaFn';
-import {
-  readonlySignal,
-  createEffect,
-  createSignal,
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type WorldPhase,
-} from '../../signals/src';
+import { readonlySignal, createEffect, createSignal, WorldContentKey, type WorldPhase } from '../../signals/src';
 import type { Vector3Like } from 'three';
 import { ComponentTimer } from './timer';
 import { GetTime } from './gameTimeScheduler';
 import type { EventListening } from './entityEvents';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** homeseeker.home as StandardSleepChecks reads it. */
 type SleeperHome = { isValid(): boolean; getPosition(): Vector3Like };
@@ -120,14 +114,9 @@ export class Sleeper {
 
   /** Scene units per source unit, for the distances StandardSleepChecks compares with inst:IsNear. */
   readonly unitsPerMeter: number;
-  constructor(
-    inst: SleeperInst,
-    getWatchWorldContent: GetWatchWorldContent,
-    random: () => number = Math.random,
-    unitsPerMeter = 1,
-  ) {
+  constructor(inst: SleeperInst, random: () => number = Math.random, unitsPerMeter = 1) {
     this.unitsPerMeter = unitsPerMeter;
-    this.cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => this.cleanups.push(stop));
+    this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.cleanups.push(stop));
     this.inst = inst;
     inst.addTag('sleeper');
     this.random = random;

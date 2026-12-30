@@ -54,6 +54,7 @@ it('settles captured butterflies every ten seconds and preserves freshness throu
     '/dst/data/anim',
     player,
   );
+  ground.bind();
   try {
     const address = inventorySlotAddress(0);
     expect((await executeDebugCommand('c_give("butterfly",2)', inventory)).ok).toBe(true);

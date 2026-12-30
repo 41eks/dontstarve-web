@@ -12,24 +12,23 @@ import { PostUpdate, Update, WallUpdate } from '../packages/prefab/src/update';
 import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
 import { createAnimationUpdater } from './animation';
-import { ground, groundDisplay, turfMap, pathfinder } from './building';
+import { ground, groundDisplay, turfMap } from './building';
 import { camera, followCamera, TheFocalPoint } from './camera';
 import { createDeerHerd } from './scenePrefabs/creatures';
+import { DockManager } from '../packages/componets/src/dockmanager';
+import { dockMapOf } from '../packages/prefab/src/dock_kit';
 import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
-import type { FarmingManager } from '../packages/componets/src/farming_manager';
 import { registerScenePrefabs } from './scenePrefabs.generated';
 import { createScenePrefabRegistry } from './scenePrefabs/registry';
-import { bindDugTurf, createGroundItems, type ScenePrefabServices } from './scenePrefabs/services';
+import { bindDugTurf, type ScenePrefabServices } from './scenePrefabs/services';
 import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
 import { FireFxHost } from '@dontstarve-web/prefab/treeFire';
-import { worldFxSpawner } from '@dontstarve-web/prefab/world_fx';
 import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
-import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
@@ -59,6 +58,8 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefab/groundItems';
 import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
 import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
+import { WORLD_TILES } from '../packages/prefab/src/turfMap';
 
 export { world, worldState };
 export type DisposalEvents = { dispose: void };
@@ -85,7 +86,6 @@ export const locomotor = new Locomotor(playerBody, {
   // The ground, and the player collision wall of the platform the player stands on, or of every platform otherwise.
   isPassable: (x, z) => PlayerLimitsAllow(playerInstance, turfMap, x, z),
   isDestinationPassable: (x, z) => turfMap.IsPassableAtPoint(x, 0, z),
-  pathfinder,
   // player_common_extensions.lua.
   pathcaps: { player: true, ignorecreep: true },
 });
@@ -113,7 +113,7 @@ function getVelocity(): number {
 }
 
 middleTasks.push((dt: number) => {
-  pathfinder.update();
+  TheWorld.Pathfinder.update();
   updatePlayerMovement(getVelocity(), dt);
 });
 middleTasks.push(updateAnimation);
@@ -147,9 +147,7 @@ export async function startScene(
   );
   const registry = createScenePrefabRegistry(prefabs, ConsoleWorldPosition, prefabDisplays);
   const target = { prefabs, registry };
-  const groundItems = createGroundItems(inventory);
   // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
-  const worldFx = worldFxSpawner(prefabs);
   const prefabDisposers: (() => void)[] = [];
   const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
   let ropeBridges: ReturnType<typeof registerRopeBridges> | undefined;
@@ -181,32 +179,26 @@ export async function startScene(
       throw new AggregateError(errors, 'Unable to dispose the scene');
     }
   };
-
-  const worldEvents = new EventEmitter<WorldEvents>();
   let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
   // world.lua:570: TheWorld:AddComponent("klaussackloot").
-  const klaussackloot = new KlausSackLoot();
-  klaussackloot.OnLoad(initialSave.world.systems.klaussackloot);
-  let farming_manager: FarmingManager;
+  TheWorld.AddComponent('klaussackloot', new KlausSackLoot()).OnLoad(initialSave.world.systems.klaussackloot);
   let deerHerd: ReturnType<typeof createDeerHerd> | undefined;
-  let walkableplatformmanager: WalkablePlatformManager;
-  let worldsettingstimer: ReturnType<typeof createFarmingManager>['worldsettingstimer'];
   try {
     const prefabFire = FireFxHost.create(PREFAB_BASE_URL);
     sharedPrefabDisposers.push(() => prefabFire.dispose());
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
-    const isCave = initialSave.world.prefab === 'cave';
+    const isCave = TheWorld.HasTag('cave');
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);
     sharedPrefabDisposers.push(
-      worldEvents.on('enabledynamicmusic', enable => dynamicMusic.OnEnableDynamicMusic(enable)),
+      TheWorld.ListenForEvent('enabledynamicmusic', enable => dynamicMusic.OnEnableDynamicMusic(enable)),
       () => dynamicMusic.dispose(),
     );
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
-    const groundCreep = createGroundCreep(turfMap, () => [playerInstance]);
+    const groundCreep = createGroundCreep(turfMap);
     groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
     // The player's locomotor reads TheWorld.GroundCreep in UpdateGroundSpeedMultiplier.
     const unbindPlayerCreep = locomotor.BindGroundCreep(groundCreep, playerInstance);
@@ -216,28 +208,20 @@ export async function startScene(
       groundCreep.dispose();
     });
     prefabDisposers.push(
-      worldEvents.on('ms_sendlightningstrike', position => {
-        SendLightningStrike({ root: scene, fx: worldFx }, position);
+      TheWorld.ListenForEvent('ms_sendlightningstrike', position => {
+        SendLightningStrike(position);
       }),
-      worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
+      TheWorld.ListenForEvent('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
       // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
-      worldEvents.on('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
-      worldEvents.on('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
-      worldEvents.on('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
+      TheWorld.ListenForEvent('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
+      TheWorld.ListenForEvent('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
+      TheWorld.ListenForEvent('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
       worldState.weather.BindWorld({
-        PushEvent: (event, pos) => worldEvents.emit(event, pos),
-        // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
-        SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
+        PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
       }),
     );
-    const farming = createFarmingManager(
-      target,
-      { turfMap, worldState, worldEvents, player },
-      initialSave.world.systems,
-    );
+    const farming = createFarmingManager(target, { turfMap, worldState }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
-    farming_manager = farming.farming_manager;
-    worldsettingstimer = farming.worldsettingstimer;
     const shardLink = createShardLink(isCave ? CAVES_SHARD : MASTER_SHARD, (shard, migration) => {
       // SerializeUserSession: the player's record travels with it; the shard it leaves is not saved.
       if (migration) {
@@ -249,46 +233,34 @@ export async function startScene(
       }
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
-    // world.lua: TheWorld.components.walkableplatformmanager.
-    walkableplatformmanager = new WalkablePlatformManager(turfMap, () => [playerInstance]);
+    // world.lua 563, 585
+    TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+    TheWorld.AddComponent('dockmanager', new DockManager(dockMapOf(turfMap), WORLD_TILES));
     world.limits = createOceanLimits(turfMap);
     prefabDisposers.push(() => {
       world.limits = undefined;
     });
     // forest.lua:651-652.
     if (!isCave) {
-      deerHerd = createDeerHerd(
-        target,
-        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2, player },
-        initialSave.world.systems,
-      );
+      deerHerd = createDeerHerd(target, { worldState }, initialSave.world.systems);
       prefabDisposers.push(deerHerd.dispose);
     }
     const services: ScenePrefabServices = {
       world,
       worldState,
       inventory,
-      worldEvents,
-      worldFx,
       prefabFire,
       itemSprites,
       prefabBaseUrl: PREFAB_BASE_URL,
       dynamicMusic,
       groundCreep,
-      walkableplatformmanager,
-      farming_manager,
-      deerherding: deerHerd?.deerherding,
-      klaussackloot,
-      groundItems,
       onBuildingInteraction,
       shardLink,
-      isCave,
       topology: initialSave.world.map.topology,
       mapHalfSize: initialSave.world.map.generator.options.size / 2,
       camera,
       followCamera,
       groundDisplay,
-      pathfinder,
       turfMap,
       view,
       player,
@@ -300,28 +272,22 @@ export async function startScene(
     scenePrefabs = registerScenePrefabs(target, services, dispose => {
       prefabDisposers.unshift(dispose);
     });
-    if (services.isCave) {
+    if (isCave) {
       ropeBridges = registerRopeBridges(target, services);
     } else {
       // weather.lua's weathertick light dims ambientlighting.lua's colour; caveweather.lua's light is always 1.
       prefabDisposers.unshift(dstLighting.bindWeatherLight(worldState.weather.light));
     }
-    stopDugTurf = bindDugTurf(turfMap, groundItems);
+    stopDugTurf = bindDugTurf(turfMap);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
     playerInstance.BindWorld({
       ...playerInstance.worldServices,
-      worldEvents,
       // TheCamera, which player_common.lua ShakeCamera shakes.
       TheCamera: followCamera,
       TheFocalPoint,
-      isCave,
       shard: shardLink,
-      spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
-      spawnItem: state => inventory.entities.create(state),
-      // What the player's states and callbacks SpawnPrefab at it or parented to it.
-      fx: worldFx,
     });
-    // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
+    // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     const deactivatePlayer = playerInstance.OnPlayerActivated?.(playerInstance);
     if (deactivatePlayer) {
@@ -358,10 +324,8 @@ export async function startScene(
     placement: {
       recipe: id => (isManagedBuildingId(id) ? INVENTORY_RECIPES[id] : undefined),
       CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
-      SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
     entitiesChanged: prefabs.entitiesChanged,
-    getWatchWorldContent: worldState.getWatchWorldContent,
   });
   const updateBeforePhysics = (dt: number) => registry.beforePhysics(dt);
   // Billboard displays turn to the world's camera rotation themselves.
@@ -376,7 +340,7 @@ export async function startScene(
     WallUpdate(wallDt);
     groundDisplay.update(dt);
     // What was spawned or loaded between frames is aboard before its first tasks run, as mast.lua's reads its platform.
-    walkableplatformmanager.PostUpdate();
+    TheWorld.components.walkableplatformmanager!.PostUpdate();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     Update(dt);
     publishCameraRotation();
@@ -387,7 +351,7 @@ export async function startScene(
     cameraDepth.down.normalize();
     registry.update(dt, cameraWorldQuaternion, cameraDepth);
     // update.lua PostPhysicsWallUpdate: before the next movement, with the tags this frame's states set.
-    walkableplatformmanager.PostUpdate();
+    TheWorld.components.walkableplatformmanager!.PostUpdate();
     PostUpdate();
     updateCharacterRenderOrder(registry);
   };
@@ -417,11 +381,11 @@ export async function startScene(
       worldtemperature: worldState.worldtemperature.OnSave(),
       weather: worldState.weather.OnSave(),
       nightmareclock: worldState.nightmareclock?.OnSave(),
-      farming_manager: farming_manager.OnSave(),
-      klaussackloot: klaussackloot.OnSave(),
-      deerherding: deerHerd?.deerherding.OnSave(),
-      deerherdspawner: deerHerd?.deerherdspawner.OnSave(),
-      worldsettingstimer: worldsettingstimer.OnSave(),
+      farming_manager: TheWorld.components.farming_manager!.OnSave(),
+      klaussackloot: TheWorld.components.klaussackloot!.OnSave(),
+      deerherding: TheWorld.components.deerherding?.OnSave(),
+      deerherdspawner: TheWorld.components.deerherdspawner?.OnSave(),
+      worldsettingstimer: TheWorld.components.worldsettingstimer!.OnSave(),
       moon: { mooomphasecycle: worldState.moonPhaseCycle() },
       ...getPlayerSaveState(),
     };
@@ -529,15 +493,10 @@ export async function startScene(
   };
   return {
     ...scenePrefabs,
-    farming_manager,
-    worldEvents,
     registry,
     prefabs,
-    groundItems,
-    worldFx,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
-    getWatchWorldContent: worldState.getWatchWorldContent,
     moon: { SetMoonPhase: worldState.SetMoonPhase },
     getSaveState,
     disposalEvents,

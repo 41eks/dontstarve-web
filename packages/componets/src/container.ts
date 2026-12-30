@@ -7,12 +7,12 @@ import {
   readonlySignal,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
 } from '../../signals/src';
 import type { Vector3 } from 'three';
 import type { EventListening } from './entityEvents';
 import type { HeldEntityRecord, SlotItemsSave } from '../../prefab/src/saveRecord';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** Logical scene-container hosts/openers. Bare transform holders remain supported by detached inventories. */
 interface ContainerEntity {
@@ -61,9 +61,24 @@ export interface ContainerSaveData<TRecord> {
   slots: { slotKey: string; item: TRecord }[];
 }
 
+interface ContainerPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
 export interface ContainerItem<TRecord> {
   hasTag(tag: string): boolean;
-  readonly components: { readonly stackable?: { StackSize(): number } };
+  readonly components: {
+    readonly stackable?: { StackSize(): number };
+    readonly inventoryitem?: {
+      /** What holds the item, when a registered container or an inventory does. */
+      readonly slot: unknown;
+      RemoveFromOwner(wholestack?: boolean): unknown;
+      OnDropped(randomdir?: boolean): void;
+    };
+  };
+  setPosition?(x: number, y: number, z: number): void;
   readonly isRemoved: boolean;
   snapshot(): TRecord;
   /** EntityScript:GetSaveRecord, as container.lua OnSave writes each item. */
@@ -97,8 +112,6 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   openlimit?: number;
   onopenfn?(inst: object, doer?: object): void;
   onclosefn?(inst: object, doer?: object): void;
-  /** InventoryStore supplies authoritative removal; detached containers supply world dropping. */
-  dropItem?: (item: TItem, slot: number, position: { x: number; y: number; z: number }, count?: number) => void;
   /** Set by the prefab's SetNumSlots; each slot's `entity` signal holds its inst. */
   private readonly slotList: TSlot[] = [];
   private readonly openlist = new Set<ContainerOpener>();
@@ -106,18 +119,16 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   /** container.lua's opencount, for components that follow opening and closing. */
   readonly openCount = readonlySignal(this.openCountState);
   private readonly createSlot: () => TSlot;
-  private readonly loadItem: (record: TRecord) => TItem;
   private readonly restoreItem: (record: HeldEntityRecord) => TItem;
-  private autoCloseWorld?: GetWatchWorldContent;
-  private autoCloseDistance = 3;
+  /** Set by SetAutoClose; without it the container never closes by distance on its own. */
+  private autoCloseDistance?: number;
   private stopPositions?: () => void;
   private readonly openerCleanups = new Map<object, () => void>();
 
   /** container.lua's scene-container autoclose branch, driven by world position snapshots. */
-  SetAutoClose(getWatchWorldContent: GetWatchWorldContent | undefined, distance = 3): void {
+  SetAutoClose(distance = 3): void {
     this.stopPositions?.();
     this.stopPositions = undefined;
-    this.autoCloseWorld = getWatchWorldContent;
     this.autoCloseDistance = distance;
     if (this.IsOpen()) {
       this.watchOpeners();
@@ -125,10 +136,10 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   }
 
   private watchOpeners(): void {
-    if (!this.autoCloseWorld || this.stopPositions) {
+    if (this.autoCloseDistance === undefined || this.stopPositions) {
       return;
     }
-    const positions = this.autoCloseWorld(WorldContentKey.PlayerPositions, stop => {
+    const positions = TheWorld.state.watch(WorldContentKey.PlayerPositions, stop => {
       this.stopPositions = stop;
     });
     createEffect(() => {
@@ -139,22 +150,16 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
 
   CheckOpeners(): void {
     for (const opener of this.openlist) {
-      if (!CanStayOpen(this.inst, opener, this.autoCloseDistance)) {
+      if (!CanStayOpen(this.inst, opener, this.autoCloseDistance ?? 3)) {
         this.Close(opener);
       }
     }
   }
 
-  /** `loadItem` SpawnPrefabs an item from its runtime record; `restoreItem` is SpawnSaveRecord of a saved one. */
-  constructor(
-    inst: ContainerInst,
-    createSlot: () => TSlot,
-    loadItem: (record: TRecord) => TItem,
-    restoreItem: (record: HeldEntityRecord) => TItem,
-  ) {
+  /** `restoreItem` is SpawnSaveRecord of a saved item. */
+  constructor(inst: ContainerInst, createSlot: () => TSlot, restoreItem: (record: HeldEntityRecord) => TItem) {
     this.inst = inst;
     this.createSlot = createSlot;
-    this.loadItem = loadItem;
     this.restoreItem = restoreItem;
   }
 
@@ -422,20 +427,42 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   IsThiefProof() {
     return this.thiefproof;
   }
-  /** Lua 221-226: RemoveItem without wholestack takes one of the stack. */
+  /** RemoveItem_Internal: the holder of the slot gives the item up; a container nothing registers empties the slot itself. */
+  private RemoveItem_Internal(item: TItem, slot: number, wholestack: boolean): TItem | undefined {
+    const { inventoryitem } = item.components;
+    if (inventoryitem?.slot) {
+      return inventoryitem.RemoveFromOwner(wholestack) as TItem | undefined;
+    }
+    this.slots[slot - 1].setEntity(null);
+    return item;
+  }
+  /** Lua 133-139, 258-264: what every drop does with the item it took out. */
+  private SetDown(item: TItem, { x, z }: ContainerPoint): void {
+    item.setPosition?.(x, 0, z);
+    item.components.inventoryitem?.OnDropped(true);
+    this.inst.PushEvent('dropitem', { item });
+  }
+  /** Lua 115-142. */
+  DropItemBySlot(slot: number, drop_pos: ContainerPoint = this.inst.getPosition()): TItem | undefined {
+    const item = this.GetItemInSlot(slot);
+    const dropped = item ? this.RemoveItem_Internal(item, slot, true) : undefined;
+    if (dropped) {
+      this.SetDown(dropped, drop_pos);
+    }
+    return dropped;
+  }
+  /** Lua 221-226, 246-267: RemoveItem without wholestack takes one of the stack. */
   DropItem(itemtodrop: TItem): void {
     const slot = this.GetItemSlot(itemtodrop);
-    if (slot !== undefined) {
-      this.dropItem?.(itemtodrop, slot, this.inst.getPosition(), 1);
+    const dropped = slot === undefined ? undefined : this.RemoveItem_Internal(itemtodrop, slot, false);
+    if (dropped) {
+      this.SetDown(dropped, this.inst.getPosition());
     }
   }
-  DropEverything(position: { x: number; y: number; z: number } = this.inst.getPosition()): void {
-    this.slots.forEach((slot, index) => {
-      const item = slot.getEntity();
-      if (item) {
-        this.dropItem?.(item, index + 1, position);
-      }
-    });
+  DropEverything(drop_pos: ContainerPoint = this.inst.getPosition()): void {
+    for (let i = 1; i <= this.numslots; i++) {
+      this.DropItemBySlot(i, drop_pos);
+    }
   }
   IsOpenedBy(doer: object): boolean {
     return this.openlist.has(doer);
@@ -482,12 +509,15 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     );
   }
 
-  /** A held item's runtime snapshot of its contents, as it travels as a stack. */
-  LoadSnapshot(data: { slots?: readonly { slotKey: string; item: TRecord }[] }): void {
+  /** A held item's runtime snapshot of its contents, as it travels as a stack; `loadItem` makes each one's inst. */
+  LoadSnapshot(
+    data: { slots?: readonly { slotKey: string; item: TRecord }[] },
+    loadItem: (record: TRecord) => TItem,
+  ): void {
     this.place(
       (data.slots ?? []).map(({ slotKey, item }) => [
         String(Number(slotKey)) === slotKey ? Number(slotKey) + 1 : Number.NaN,
-        () => this.loadItem(item),
+        () => loadItem(item),
       ]),
     );
   }

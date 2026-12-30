@@ -21,6 +21,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { loadSpriteSkinArchive } from '../../animation/src/animationAssets';
 import { isMouseTarget } from '../../stategraphs/src/mouseTargets';
 import { bindTestWorld, publishTestCamera } from '../../../tests/fixtures/worldContentFixture';
+import { movePlayers } from '../../../tests/fixtures/movePlayers';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { addComponent } from '../src/components';
@@ -72,7 +73,7 @@ function setup() {
   const content = bindTestWorld();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(wormholePrefabs({ getWatchWorldContent: content.getWatchWorldContent }));
+  prefabs.register(wormholePrefabs());
   const spawn = (position: THREE.Vector3, record?: EntitySaveRecord) =>
     prefabs.spawnAs(WormholeInstance, WORMHOLE_ID, position, record);
   /** A wormhole at `position` and its pair at `exit`, each the other's target, as world generation links them. */
@@ -85,7 +86,7 @@ function setup() {
   };
   /** Player positions reach playerprox through its effect, which runs once the change settles. */
   const playerAt = async (x: number) => {
-    content.playerpositions.set([new THREE.Vector3(x, 0, 0)]);
+    movePlayers(content.playerpositions, new THREE.Vector3(x, 0, 0));
     await new Promise(resolve => setTimeout(resolve, 0));
   };
   // Game time advances by whole frames, so a frame timeline lands on its frame without summing 1/30s.

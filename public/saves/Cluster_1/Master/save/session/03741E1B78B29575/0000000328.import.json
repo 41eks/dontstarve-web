@@ -136851,11 +136851,6 @@
     ],
     "skipped": [
       {
-        "path": "inventory.items.15",
-        "prefab": "froglegs",
-        "reason": "no ground art"
-      },
-      {
         "path": "inventory.equip.hands",
         "prefab": "voidcloth_scythe",
         "reason": "no ground art"

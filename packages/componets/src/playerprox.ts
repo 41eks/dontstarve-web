@@ -7,14 +7,18 @@ import {
   createMemo,
   watchSignal,
   WorldContentKey,
-  getBoundWatchWorldContent,
-  type GetWatchWorldContent,
   type Memo,
   type PlayerPositionsSignal,
   type ReadonlySignal,
 } from '../../signals/src';
 import { GetTileCoordsAtPoint, TileTracker } from './tileManager';
+import { GetTickTime, scheduler } from './gameTimeScheduler';
 import { TILE_SIZE } from '../../prefab/src/tile';
+import { FindClosestPlayerInRange } from '../../prefab/src/simutil';
+import { TheWorld } from '../../prefab/src/TheWorld';
+
+/** Lua: self.period = 10 * FRAMES */
+const PERIOD = 10 * GetTickTime();
 
 export interface PlayerProxInst {
   isValid(): boolean;
@@ -29,8 +33,8 @@ export interface PlayerProxTarget {
   readonly components: { health?: { IsDead(): boolean } };
 }
 
-/** playerprox.lua onnear(inst, player). Position-only uses can omit the target query. */
-export type PlayerProxOnNearFn<Inst, Target = PlayerProxTarget> = LuaFn<[inst: Inst, target?: Target]>;
+/** playerprox.lua onnear(inst, player). */
+export type PlayerProxOnNearFn<Inst, Target = PlayerProxTarget> = LuaFn<[inst: Inst, target: Target]>;
 export type PlayerProxOnFarFn<Inst> = LuaFn<[inst: Inst]>;
 
 // Unordered tile pairs share their grid distance across entities and position
@@ -62,40 +66,36 @@ export class PlayerProx<
   private near = 2;
   private far = 3;
   private readonly inst: Inst;
-  private readonly playerpositions?: PlayerPositionsSignal;
-  private readonly playerTiles?: Memo<readonly [number, number][]>;
+  private readonly playerpositions: PlayerPositionsSignal;
+  private readonly playerTiles: Memo<readonly [number, number][]>;
   private stopPlayers?: () => void;
   private stopArea?: () => void;
   /** Tickingarea suspension must not undo an explicit Stop(). */
   private pausedByArea = false;
   private onnear?: PlayerProxOnNearFn<Inst, Target>;
   private aliveOnly = false;
-  private findPlayers?: (radius: number) => readonly Target[];
+  private recheck?: () => void;
   private onfar?: PlayerProxOnFarFn<Inst>;
 
-  constructor(inst: Inst, getWatchWorldContent: GetWatchWorldContent | undefined = getBoundWatchWorldContent()) {
+  constructor(inst: Inst) {
     this.inst = inst;
     // The tile key gates the player positions by tickingarea: the entity's own, or else a private key read once, for
     // an inst without a transform that must not move.
     const tile = inst.tileTracker?.tile ?? new TileTracker(() => inst.getPosition()).tile;
-    this.playerpositions = getWatchWorldContent?.(
+    this.playerpositions = TheWorld.state.watch(
       WorldContentKey.PlayerPositions,
       stop => {
         this.stopPlayers = stop;
       },
       { tile },
     );
-    if (this.playerpositions) {
-      this.playerTiles = createMemo(() => this.playerpositions!.get().map(GetTileCoordsAtPoint));
-    }
-    if (this.playerpositions) {
-      createEffect(() => {
-        this.playerpositions!.get();
-        this.ForceUpdate();
-      });
-    }
+    this.playerTiles = createMemo(() => this.playerpositions.get().map(GetTileCoordsAtPoint));
+    createEffect(() => {
+      this.playerpositions.get();
+      this.ForceUpdate();
+    });
     this.Schedule();
-    const area = this.playerpositions?.area;
+    const area = this.playerpositions.area;
     if (area) {
       // The private position bridge resyncs when this tile becomes active again.
       const active = watchSignal(area, stop => {
@@ -135,8 +135,9 @@ export class PlayerProx<
   SetPlayerAliveMode(mode: 'AliveOnly'): void {
     this.aliveOnly = mode === 'AliveOnly';
   }
-  SetPlayerSearch(search: (radius: number) => readonly Target[]): void {
-    this.findPlayers = search;
+  private CancelRecheck(): void {
+    this.recheck?.();
+    this.recheck = undefined;
   }
   IsPlayerClose(): boolean {
     return this.close.value;
@@ -156,28 +157,29 @@ export class PlayerProx<
     const distance = wasClose ? this.far : this.near;
     const tile = GetTileCoordsAtPoint(origin);
     const tileRange = Math.ceil(Math.abs(distance) / TILE_SIZE);
-    const playerTiles = this.playerTiles?.value;
-    const target = this.findPlayers?.(distance).find(
-      player =>
-        player.IsVisible() &&
-        player.getPosition().distanceToSquared(origin) < distance ** 2 &&
-        (!this.aliveOnly || (!player.hasTag('playerghost') && !player.components.health?.IsDead())),
-    );
-    const isClose = this.findPlayers
-      ? target !== undefined
-      : (this.playerpositions?.value.some((point, index) => {
-          if (getTileDistance(tile, playerTiles![index]) > tileRange) {
-            return false;
-          }
-          // Entities in one tile can straddle the radius boundary; only the tile
-          // distance is shared, while exact distance and hysteresis remain private.
-          return point.distanceToSquared(origin) < distance ** 2;
-        }) ?? false);
+    const inRange = this.playerpositions.value.some((point, index) => {
+      if (getTileDistance(tile, this.playerTiles.value[index]) > tileRange) {
+        return false;
+      }
+      // Entities in one tile can straddle the radius boundary; only the tile
+      // distance is shared, while exact distance and hysteresis remain private.
+      return point.distanceToSquared(origin) < distance ** 2;
+    });
+    // The entities are searched only once a player's position is in range.
+    const target = inRange
+      ? FindClosestPlayerInRange<Target>(origin, distance, this.aliveOnly || undefined)
+      : undefined;
+    const isClose = target !== undefined;
+    this.CancelRecheck();
+    if (inRange && !isClose) {
+      // Showing or reviving publishes no position: look again after the Lua's period, as its task does.
+      this.recheck = scheduler.schedule(PERIOD, () => this.ForceUpdate());
+    }
     if (wasClose === isClose) {
       return;
     }
     this.close.set(isClose);
-    if (isClose) {
+    if (target) {
       this.onnear?.(this.inst, target);
     } else {
       this.onfar?.(this.inst);
@@ -186,6 +188,7 @@ export class PlayerProx<
   Stop(): void {
     this.enabled = false;
     this.pausedByArea = false;
+    this.CancelRecheck();
   }
   OnEntityWake(): void {
     this.Schedule();

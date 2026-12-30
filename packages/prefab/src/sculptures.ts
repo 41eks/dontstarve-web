@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
-import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
+import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
+import { FindWalkableOffset, PI2 } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Repairable } from '../../componets/src/repairable';
 import { Workable } from '../../componets/src/workable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -29,6 +29,8 @@ import {
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { SCULPTURE_KNIGHTBODY_CONFIG } from './generated/sculpture_knightbody.schema';
 export const SCULPTURE_KNIGHTBODY_ID = 'sculpture_knightbody' as const;
@@ -37,20 +39,6 @@ export const SCULPTURE_KNIGHTBODY_ID = 'sculpture_knightbody' as const;
 const COVERED_WORK = CONFIG.coveredWork;
 /** inst.prefab without its "body" suffix: the prefix of the piece that repairs it. */
 const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
-
-export interface SculptureWorld {
-  /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
-  readonly spawnLoot: LootSpawn;
-  /** TheWorld.state.isfullmoon and isnewmoon. Standalone contexts without world content never see a moon. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-  /**
-   * SpawnPrefab for the head piece and the reanimated creature. Neither sculpture_knighthead nor knight / shadow_knight
-   * is registered in the project, so the scene's spawner returns undefined for them.
-   */
-  readonly spawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
-  /** TheWorld.Map:IsAboveGroundAtPoint for FindWalkableOffset, at a scene position; without it every candidate passes. */
-  readonly isAboveGroundAtPoint?: (point: THREE.Vector3) => boolean;
-}
 
 export class SculptureInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -68,7 +56,6 @@ export class SculptureInstance extends PrefabInstance {
   ismoon?: () => boolean;
   /** TheWorld.state.isnewmoon. */
   isnewmoon?: () => boolean;
-  declare world: SculptureWorld;
 }
 
 SetSharedLootTable(
@@ -180,17 +167,14 @@ const onworkfinished: OnWorkFinishedSignature = inst => {
     return;
   }
   const pos = inst.getPosition();
-  const ground = inst.world.isAboveGroundAtPoint;
   // FindWalkableOffset(pos, math.random() * TWOPI, inst:GetPhysicsRadius(1) + 0.1, 60, false, false, NoHoles), in
   // scene units.
   const radius = ((inst.physicsRadiusOverride ?? 1) + CONFIG.pieceSearch.extraRadius) * WORLD_SCALE;
-  const found = FindValidPositionByFan(Math.random() * PI2, radius, CONFIG.pieceSearch.attempts, offset =>
-    ground ? ground(new THREE.Vector3(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z)) : true,
-  );
+  const found = FindWalkableOffset(pos, Math.random() * PI2, radius, CONFIG.pieceSearch.attempts);
   const offset = found
     ? new THREE.Vector3(found.offset.x, found.offset.y, found.offset.z)
     : new THREE.Vector3(...CONFIG.pieceSearch.fallbackOffset).multiplyScalar(WORLD_SCALE);
-  inst.world.spawnPrefab?.(CONFIG.piece, offset.add(pos));
+  SpawnPrefab(CONFIG.piece, offset.add(pos));
 };
 
 const onworkload: OnWorkLoadSignature = inst => {
@@ -246,18 +230,14 @@ const Reanimate: ReanimateSignature = (inst, forceshadow) => {
       lootdropper.SpawnLootPrefab(gear);
     }
   }
-  const creature = inst.world.spawnPrefab?.(creaturename, inst.getPosition());
+  const creature = SpawnPrefab(creaturename, inst.getPosition());
   creature?.setRotation(inst.rotation);
 };
 
 /** WatchWorldState("isfullmoon") and ("isnewmoon"), each running CheckMorph when it changes: night and the moon phase. */
 function watchMoon(inst: SculptureInstance): void {
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    return;
-  }
-  const moon = watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isfullmoon = createMemo(() => cycle.get() === 'night' && moon.get().phase === 'full');
   const isnewmoon = createMemo(() => cycle.get() === 'night' && moon.get().phase === 'new');
   inst.ismoon = () => isfullmoon.value || isnewmoon.value;
@@ -283,12 +263,11 @@ function watchMoon(inst: SculptureInstance): void {
  * client-only pointofinterest marker and the scrapbook fields are not ported; onloadpostpass belongs to the
  * two-piece sculpture_knight only.
  */
-function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance {
+function fn(sprites: SpriteResources): SculptureInstance {
   const inst = new SculptureInstance(
     SCULPTURE_KNIGHTBODY_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.world = world;
   inst.AddSoundEmitter();
   // statue, sculpture, chess_moonevent, antlion_sinkhole_blocker, then MakeObstaclePhysics' blocker.
   for (const tag of CONFIG.tags) {
@@ -305,7 +284,7 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
   inst.sprite.setDepthOffset(CONFIG.finalOffset > 0);
   inst.minimap.SetIcon(CONFIG.minimapIcon);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('sculptures_loot');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('sculptures_loot');
   addComponent(inst, 'inspectable', Inspectable).getstatus = viewed =>
     viewed instanceof SculptureInstance ? getstatus(viewed) : undefined;
 
@@ -330,12 +309,12 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
 }
 
 /** The Prefab sculptures.lua's makesculpture("knight", ...) returns for sculpture_knightbody. */
-export function sculpturePrefabs(
-  world: SculptureWorld,
-): Readonly<Record<typeof SCULPTURE_KNIGHTBODY_ID, PrefabEntityDefinition<SculptureInstance>>> {
+export function sculpturePrefabs(): Readonly<
+  Record<typeof SCULPTURE_KNIGHTBODY_ID, PrefabEntityDefinition<SculptureInstance>>
+> {
   return {
     [SCULPTURE_KNIGHTBODY_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       assets: { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank },
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physicsRadius },
       minimapIcon: CONFIG.minimapIcon,

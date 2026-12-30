@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -27,9 +28,9 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const worldEvents = { emit: vi.fn() };
   const spawnGroundItem = vi.fn(() => undefined);
-  prefabs.register(resurrectionStonePrefabs({ worldEvents, spawnGroundItem }));
+  mockItemSpawner(spawnGroundItem);
+  prefabs.register(resurrectionStonePrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.resurrectionStones);
   const spawn = (record: import('../src/saveRecord').EntitySaveRecord) =>
@@ -40,7 +41,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
   };
-  return { scene, awake, prefabs, registry, spawn, records, worldEvents, spawnGroundItem, dispose };
+  return { scene, awake, prefabs, registry, spawn, records, spawnGroundItem, dispose };
 }
 /** The default save's touch stones, as the game's save reader parses them. */
 async function importedStones(side: 'Master' | 'Caves'): Promise<import('../src/saveRecord').EntitySaveRecord[]> {

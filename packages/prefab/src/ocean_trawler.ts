@@ -31,8 +31,8 @@ import {
   onloadBurnt,
   onsaveBurnt,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const OCEAN_TRAWLER_ID = CONFIG.prefab;
 const DECLARATION = definitions.animatedBuildings[OCEAN_TRAWLER_ID];
@@ -88,7 +88,7 @@ const onbuilt: Lua.onbuilt = inst => {
 /** Lua 33-48: `local function ondeath`. */
 const ondeath: Lua.ondeath = inst => {
   // Lua 34-36: SpawnPrefab("collapse_small") at its position, SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   // Lua 38-41
   inst.components.container?.DropEverything(inst.getPosition());
   // Lua 43-45
@@ -110,7 +110,6 @@ const onburnt: Lua.onburnt = inst => {
   // Lua 58
   const pos = inst.getPosition();
   const container = inst.components.container!;
-  const spawn = spawnStructureLoot(inst);
   // Lua 59-70: the loot of the fish it holds; the items it takes that are ported have no lootdropper.
   for (let i = 1; i <= container.GetNumSlots(); i++) {
     const item = container.GetItemInSlot(i);
@@ -118,7 +117,7 @@ const onburnt: Lua.onburnt = inst => {
       ?.lootdropper;
     if (lootdropper !== undefined) {
       for (const v of lootdropper.GenerateLoot()) {
-        spawn(v, pos);
+        SpawnPrefab(v, pos);
       }
     }
   }
@@ -209,7 +208,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): OceanTrawlerIn
   // Lua 146-147
   addComponent(inst, 'inspectable', Inspectable).getstatus = (_inst, viewer) => GetStatus(inst, viewer);
   // Lua 149
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 151
   inst.ListenForEvent('death', () => ondeath(inst));
   // Lua 153-154

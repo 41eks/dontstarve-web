@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { bindTestCamera } from '../../../tests/fixtures/worldContentFixture';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { readFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { PrefabDisplayGroup } from '../src/prefabDisplayGroup';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import type { SpriteState } from '../src/spriteState';
-import { worldFxPrefabs, worldFxSpawner, type WorldFxPrefab } from '../../prefab/src/world_fx';
+import { TurnFx, type ShatterFxInstance, worldFxPrefabs, type WorldFxPrefab } from '../../prefab/src/world_fx';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
 
 beforeEach(() =>
@@ -162,7 +163,7 @@ it('plays the shatter of its level from its spawn and removes it at animover', a
   const fx = createTestWorldFx(new THREE.Scene());
   try {
     await fx.preload('shatter');
-    fx.shatter(new THREE.Vector3(), 3);
+    (fx.spawn('shatter', new THREE.Vector3()) as ShatterFxInstance).SetLevel(3);
     const model = fx.renderEntities[0].object;
     const inst = prefabInstance(model)!;
     expect(inst.isRemoved).toBe(false);
@@ -218,12 +219,11 @@ it('draws the source tint, alpha and final offset in the batches, and is release
 it('leaves an fx out of mouse targets, entity queries and saves', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
-  const fx = worldFxSpawner(manager);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     await Promise.all([manager.preloadArt('explode_small'), manager.preloadArt('collapse_small')]);
-    fx.spawn('explode_small', new THREE.Vector3(1, 0, 2));
-    fx.collapse('small', new THREE.Vector3(1, 0, 2));
+    SpawnPrefab('explode_small', new THREE.Vector3(1, 0, 2));
+    SpawnPrefab('collapse_small', new THREE.Vector3(1, 0, 2));
     // fx.lua tags its prefabs FX: they are in Ents, and the source's queries leave them out with that cant tag.
     expect(manager.FindEntities(1, 0, 2, 5)).toHaveLength(2);
     expect(manager.FindEntities(1, 0, 2, 5, [], ['FX'])).toEqual([]);
@@ -239,16 +239,15 @@ it('leaves an fx out of mouse targets, entity queries and saves', async () => {
   }
 });
 
-it('turns a faced fx.lua effect with the rotation it is spawned at, and leaves a nofaced one a billboard', async () => {
+it('turns a faced fx.lua effect with its rotation, and leaves a nofaced one a billboard', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
-  const fx = worldFxSpawner(manager);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     // shock_arc_fx is eightfaced; honey_splash is nofaced.
     await Promise.all([manager.preloadArt('shock_arc_fx'), manager.preloadArt('honey_splash')]);
-    fx.spawn('shock_arc_fx', new THREE.Vector3(1, 0, 2), undefined, 90);
-    fx.spawn('honey_splash', new THREE.Vector3(1, 0, 2), undefined, 90);
+    TurnFx(SpawnPrefab('shock_arc_fx', new THREE.Vector3(1, 0, 2))!, 90);
+    TurnFx(SpawnPrefab('honey_splash', new THREE.Vector3(1, 0, 2))!, 90);
     const [arc, splash] = manager.renderEntities.map(({ object }) => prefabInstance(object)!.sprite.sprite.get());
     expect([arc.facingRotation, arc.facingMode]).toEqual([90, 8]);
     expect(splash.facingRotation).toBeUndefined();
@@ -261,12 +260,13 @@ it('turns a faced fx.lua effect with the rotation it is spawned at, and leaves a
 it('attaches an effect to its parent, which it retires with, and to the symbol it follows', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
-  const manager = prefabManager(displays, undefined, { AllPlayers: () => [] }, worldFxPrefabs);
-  const fx = worldFxSpawner(manager);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   try {
     await Promise.all([manager.preloadArt('explode_small'), manager.preloadArt('splash')]);
     const parent = manager.spawn('explode_small', new THREE.Vector3(1, 0, 2));
-    fx.attach('splash', { parent, follow: { target: parent, symbol: 'swap_object', y: -20 } });
+    const child = SpawnPrefab('splash')!;
+    child.entityParent = parent;
+    child.AddFollower().FollowSymbol(parent, 'swap_object', 0, -20);
     const [splash] = manager.FindEntities(1, 0, 2, 5).filter(entity => entity !== parent);
     expect(splash.entityParent).toBe(parent);
     expect(splash.getPosition().toArray()).toEqual([1, 0, 2]);

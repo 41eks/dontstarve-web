@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { prewarmScenePasses, renderSceneWithPasses } from '@dontstarve-web/animation/sceneRenderPass';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import { TurfMap } from '../../packages/prefab/src/turfMap';
 import { mouseTargets } from '../../packages/prefab/src/mouseTargets';
 import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { prefabDisplay } from '../../packages/display/src';
@@ -14,8 +16,9 @@ import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionp
 export async function checkFirefliesInstances() {
   const awake = createSignal(true);
   const area = createMemo(() => awake.get());
-  const { cycle, getWatchWorldContent, unbind } = bindTestWorld(() => area);
+  const { cycle, unbind } = bindTestWorld(() => area);
   cycle.set('night');
+  TheWorld.BindMap(new TurfMap(1000));
   // The swarms are SpawnSaveRecord'd into an item world on this scene, its tiles awake while `awake` is.
   const scene = new THREE.Scene(),
     inventory = createPickupInventory();
@@ -27,7 +30,7 @@ export async function checkFirefliesInstances() {
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent },
+    {},
     undefined,
     undefined,
     undefined,

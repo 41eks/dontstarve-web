@@ -1,3 +1,5 @@
+import { Edible } from '../../packages/componets/src/edible';
+import { addPlayer } from '../fixtures/mockAllPlayers';
 import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -69,18 +71,13 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    getWatchWorldContent: sources.getWatchWorldContent,
-    player: playerDisplay.model,
-    dropItem: vi.fn(),
-    spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    isWalkable: () => true,
-    spawnLoot: vi.fn(),
   } as unknown as WormWorld;
   registerPrefabFamily({ prefabs, registry }, wormRegistration, world);
   return {
@@ -369,6 +366,8 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
       } else if (e.prefab === 'meat') {
         const item = context.bag.entities.create({ itemId: 'meat', count: 1 });
         context.bag.configureItem(item);
+        // The scene has no item prefabs, whose fn makes the meat edible.
+        addComponent(item, 'edible', Edible).foodtype = 'MEAT';
         entity = item;
         context.prefabs.track(entity);
       } else {
@@ -457,6 +456,7 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
     const SetOnPlayerFar = vi.spyOn(PlayerProx.prototype, 'SetOnPlayerFar');
 
     const inst = context.prefabs.spawn(WORM_ID, position) as WormInstance;
+    const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
     stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
     if (input.locations !== 'source' && input.locations?.home) {
       inst.components.knownlocations.RememberLocation('home', at(input.locations.home));
@@ -661,7 +661,7 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
       ),
     ).toEqual(changes(luaCalls));
     if (name === 'replay-death') {
-      expect(context.world.spawnLoot).toHaveBeenCalled();
+      expect(loot).toHaveBeenCalled();
     }
     if (name === 'replay-pick') {
       const [fruit] = inst.components.inventory.GetItems();

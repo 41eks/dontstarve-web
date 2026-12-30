@@ -25,7 +25,6 @@ import { addComponent } from './components';
 import type { Pickable } from './components/pickable';
 import { LUNARTHRALL_PLANT_CONFIG as CONFIG } from './generated/lunarthrall_plant.schema';
 import type * as Lua from './generated/lunarthrall_plant.schema';
-import { instLootSpawner } from './groundPrefab';
 import type { LunarThrallVineEndInstance } from './lunarthrall_plant_vine';
 import { createArchiveDisplay, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -40,6 +39,7 @@ import { GetVisualHeight } from './visualBounds';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/lunarthrall_plant.lua's deadly brightshade and its back. The file's vines (Lua 524-861) are in
@@ -49,8 +49,7 @@ export const LUNARTHRALL_PLANT_ID = CONFIG.prefab;
 export const LUNARTHRALL_PLANT_BACK_ID = CONFIG.back.prefab;
 
 /** TheWorld as lunarthrall_plant.lua and SGlunarthrall_plant.lua reach it. */
-export type LunarThrallPlantWorld = Partial<PrefabWorldContext> &
-  Required<Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab' | 'fire' | 'fx'>>;
+export type LunarThrallPlantWorld = Partial<PrefabWorldContext> & Required<Pick<PrefabWorldContext, 'fire'>>;
 
 /** Lua 1-26, and frozen.zip for the swap_frozen symbol SGlunarthrall_plant.lua overrides on both parts. */
 export const LUNARTHRALL_PLANT_ART = {
@@ -311,7 +310,7 @@ export const infest: Lua.infest = luaFunction('infest', (inst, target) => {
     inst.customPlayAnimation(sized(inst, 'idle'));
     inst.AnimState.SetFrame(Math.floor(Math.random() * inst.AnimState.GetCurrentAnimationNumFrames()));
     // Lua 152
-    inst.worldServices?.worldEvents?.emit('lunarthrallplant_infested', target);
+    TheWorld.PushEvent('lunarthrallplant_infested', target);
   }
 });
 
@@ -509,7 +508,7 @@ export const Retarget: Lua.Retarget = luaFunction('Retarget', inst => {
         // Lua 356
         if (TheWorld.Map.IsVisualGroundAtPoint(pos.x, pos.y, pos.z)) {
           // Lua 358-359
-          const vine = inst.worldServices!.spawnPrefab!(CONFIG.vine.prefab, pos) as LunarThrallVineEndInstance;
+          const vine = SpawnPrefab(CONFIG.vine.prefab, pos) as LunarThrallVineEndInstance;
           // Lua 360-362
           vine.setRotation(inst.GetAngleToPoint(pos));
           vine.components.freezable.SetRedirectFn((_, ...args) => vine_addcoldness(vine, ...args));
@@ -651,7 +650,7 @@ export const fn = luaFunction(
     inst.components.planardamage.SetBaseDamage(CONFIG.planarDamage);
 
     // Lua 485-486
-    addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     inst.components.lootdropper.SetLoot([...CONFIG.loot]);
 
     // Lua 488-492

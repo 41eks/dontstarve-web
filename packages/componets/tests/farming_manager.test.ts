@@ -1,5 +1,6 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { TheSim, type EntityQuery } from '../../prefab/src/TheSim';
-import { createSignal, EventEmitter, scheduler } from '@dontstarve-web/signals';
+import { createSignal, scheduler } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -12,7 +13,6 @@ import {
 import { PrefabInstance, type PrefabComponents } from '../../prefab/src/prefabInstance';
 import { TILE_SIZE } from '../../prefab/src/tile';
 import { TurfMap, WORLD_TILES, type TurfTileSave } from '../../prefab/src/turfMap';
-import type { WorldEvents } from '../../prefab/src/worldContext';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -21,6 +21,7 @@ import { WorldSettingsTimer } from '../src/worldsettingstimer';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { LORDFRUITFLY_CONFIG } from '../../prefab/src/generated/lordfruitfly.schema';
 import { FarmSoilDrinker } from '../src/farmsoildrinker';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 type Plant = PrefabInstance & {
   readonly components: PrefabComponents & { farmsoildrinker?: FarmSoilDrinker<Plant> };
@@ -41,18 +42,20 @@ function world(saved?: {
   timers?: ReturnType<Timer['OnSave']>;
 }) {
   const turf = new TurfMap(20 * TILE_SIZE, saved?.tiles, WORLD_TILES.DIRT as never);
-  const worldEvents = new EventEmitter<WorldEvents>();
-  turf.onTerraform(data => worldEvents.emit('onterraform', data));
+  turf.onTerraform(data => TheWorld.PushEvent('onterraform', data));
   const wetness = createSignal(0);
   const preciptype = createSignal<string>('none');
   const precipitationRate = createSignal(0);
   const climate = { temperature: 0 };
   const overlays: NutrientsOverlayInstance[] = [];
-  const worldsettingstimer: Timer = new WorldSettingsTimer({});
+  const worldsettingstimer: Timer = TheWorld.AddComponent('worldsettingstimer', new WorldSettingsTimer({}));
   const spawners: PrefabInstance[] = [];
   const lord = { setPosition: vi.fn(), physics: { Teleport: vi.fn() }, sg: { goToState: vi.fn() } };
   const spawnLordFruitFly = vi.fn(() => lord);
-  const near = { player: true, lord: false };
+  const near = { lord: false };
+  // The player stands on the crop it is asked about.
+  const player = new PrefabInstance('wilson', new SpriteState({ name: '', none: true }));
+  setAllPlayers(player);
   const ents: EntityQuery = {
     FindEntities: (x, y, z, radius) =>
       spawners.filter(e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius) as never,
@@ -63,7 +66,6 @@ function world(saved?: {
     map: turf,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
     tileSize: TILE_SIZE,
-    worldEvents,
     state: { wetness, preciptype, precipitationRate },
     GetTemperatureAtXZ: () => climate.temperature,
     spawnOverlay(position) {
@@ -71,10 +73,9 @@ function world(saved?: {
       overlays.push(overlay);
       return overlay;
     },
-    worldsettingstimer,
-    IsNearPlayer: () => near.player,
     spawnLordFruitFly,
   });
+  TheWorld.AddComponent('farming_manager', manager);
   if (saved) {
     manager.OnLoad(saved.farming);
     if (saved.timers) {
@@ -85,7 +86,6 @@ function world(saved?: {
   const plant = (position: Vector3) => {
     const inst = new PrefabInstance('farm_plant', new SpriteState({ name: '', none: true })) as Plant;
     inst.copyPosition(position);
-    inst.BindWorld({ worldEvents, farming_manager: manager });
     const drinker = addComponent(inst, 'farmsoildrinker', FarmSoilDrinker<Plant>);
     return {
       inst,
@@ -102,10 +102,10 @@ function world(saved?: {
     precipitationRate,
     climate,
     plant,
-    worldEvents,
     worldsettingstimer,
     spawners,
     near,
+    player,
     lord,
     spawnLordFruitFly,
   };
@@ -217,7 +217,7 @@ it('keeps nutrients and moisture over a save, with a new overlay for each soil t
 
 it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran out, and times him over a save', () => {
   const context = world();
-  const { worldEvents, worldsettingstimer: timer, spawners, near, lord, spawnLordFruitFly, turf, manager } = context;
+  const { worldsettingstimer: timer, spawners, near, player, lord, spawnLordFruitFly, turf, manager } = context;
   const { initialTime, respawnTime, cropRottedAdvance, count } = LORDFRUITFLY_CONFIG.spawner;
   const left = () => timer.GetTimeLeft(LORDFRUITFLY_TIMERNAME);
   for (let i = 0; i < count; i++) {
@@ -227,11 +227,11 @@ it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran o
     spawners.push(inst);
   }
   const [plant] = spawners;
-  const ripen = () => worldEvents.emit('ms_fruitflyspawneractive', { plant, check_others: true });
+  const ripen = () => TheWorld.PushEvent('ms_fruitflyspawneractive', { plant, check_others: true });
   ripen();
   expect(spawnLordFruitFly).not.toHaveBeenCalled();
   expect(left()).toBeCloseTo(initialTime);
-  worldEvents.emit('ms_oncroprotted', plant);
+  TheWorld.PushEvent('ms_oncroprotted', plant);
   expect(left()).toBeCloseTo(initialTime - cropRottedAdvance);
 
   // A save keeps the time left, and a save of a finished timer has him wait for the next ripe farm.
@@ -250,9 +250,9 @@ it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran o
   expect(world(queued).worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME)).toBe(false);
   TheSim.BindEnts(context.ents);
 
-  near.player = false;
+  setAllPlayers();
   ripen();
-  near.player = true;
+  setAllPlayers(player);
   near.lord = true;
   ripen();
   near.lord = false;
@@ -264,7 +264,7 @@ it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran o
   expect(spawnLordFruitFly).toHaveBeenCalledOnce();
   expect(lord.setPosition).toHaveBeenCalledWith(0, dstUnitsToWorld(20), 0);
   expect(lord.sg.goToState).toHaveBeenCalledWith('land');
-  worldEvents.emit('ms_lordfruitflykilled', undefined);
+  TheWorld.PushEvent('ms_lordfruitflykilled', undefined);
   expect(left()).toBeCloseTo(respawnTime);
 });
 

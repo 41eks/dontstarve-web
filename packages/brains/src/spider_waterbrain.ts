@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { AttackWall } from '../../behaviours/src/attackwall';
@@ -107,12 +108,8 @@ const fish_target_valid_on_action = (target: BrainEntity | undefined): boolean =
 // Lua 68-74
 const EATFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
-  // item:IsOnPassablePoint(true): Map:IsPassableAtPoint with water allowed.
-  const p = item.getPosition();
   return (
-    inst.components.eater.CanEat(item) &&
-    inst.world.isAboveGroundAtPoint(p.x, p.y, p.z, true) &&
-    item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY
+    inst.components.eater.CanEat(item) && item.IsOnPassablePoint(true) && item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY
   );
 });
 
@@ -135,10 +132,10 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst) => {
 
 // Lua 85-91
 const OCEANFISH_TAGS = ['oceanfish'];
-const IsFishValid = luaFunction('IsFishValid', (fish: BrainEntity, inst: Inst) =>
-  // TheWorld.Map:IsOceanAtPoint(fish.Transform:GetWorldPosition())
-  inst.itemWorld.map !== undefined ? inst.itemWorld.map.isOceanAtPoint((fish as PrefabInstance).position) : false,
-);
+const IsFishValid = luaFunction('IsFishValid', (fish: BrainEntity) => {
+  const { x, y, z } = (fish as PrefabInstance).position;
+  return TheWorld.Map.IsOceanAtPoint(x, y, z);
+});
 
 // Lua 93-110
 const EatFishAction = luaFunction('EatFishAction', (inst: Inst) => {
@@ -147,12 +144,7 @@ const EatFishAction = luaFunction('EatFishAction', (inst: Inst) => {
   }
 
   // Look for fish in the area, and try to eat them!
-  const target_fish = FindEntity(
-    inst,
-    dstUnitsToWorld(SEE_FISH_DISTANCE),
-    fish => IsFishValid(fish, inst),
-    OCEANFISH_TAGS,
-  );
+  const target_fish = FindEntity(inst, dstUnitsToWorld(SEE_FISH_DISTANCE), fish => IsFishValid(fish), OCEANFISH_TAGS);
   if (!target_fish) {
     return undefined;
   }

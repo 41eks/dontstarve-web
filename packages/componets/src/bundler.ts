@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { HeldEntityRecord, SlotItemsSave } from '../../prefab/src/saveRecord';
 import type { ItemPosition } from './inventoryitem';
 
@@ -66,16 +67,12 @@ export interface BundlerInst<Item> {
   getPosition(): ItemPosition;
 }
 
-/** What bundler.lua reaches through the engine: SpawnPrefab, SetParent and the container's RemoveItemBySlot. */
-export interface BundlerWorld<Item, Bundling extends BundlingInst<Item>, Wrapped extends BundlerWrapped<Item>> {
+/** What bundler.lua reaches through the engine: the bundling container's SpawnPrefab, SetParent and RemoveItemBySlot. */
+export interface BundlerWorld<Item, Bundling extends BundlingInst<Item>> {
   /** SpawnPrefab(prefab) of the bundling container; entity:SetParent(self.inst.entity) follows. */
   spawnBundlingInst(prefab: string): Bundling | undefined;
   /** self.bundlinginst.entity:SetParent(self.inst.entity). */
   setParent(bundlinginst: Bundling): void;
-  /** SpawnPrefab(prefab, skinname, skin_id) of an item. */
-  spawnItem(prefab: string, skinname: string | undefined, skin_id: string | undefined): Item | undefined;
-  /** SpawnPrefab(self.wrappedprefab, self.wrappedskinname, self.wrappedskin_id). */
-  spawnWrapped(prefab: string, skinname: string | undefined, skin_id: string | undefined): Wrapped | undefined;
   /** container:RemoveItemBySlot(slot) of the bundling container. */
   removeItemBySlot(bundlinginst: Bundling, slot: number): Item | null;
 }
@@ -112,9 +109,9 @@ export class Bundler<
   wrappedprefab?: string;
   wrappedskinname?: string;
   wrappedskin_id?: string;
-  private readonly world: BundlerWorld<Item, Bundling, Wrapped>;
+  private readonly world: BundlerWorld<Item, Bundling>;
 
-  constructor(inst: BundlerInst<Item>, world: BundlerWorld<Item, Bundling, Wrapped>) {
+  constructor(inst: BundlerInst<Item>, world: BundlerWorld<Item, Bundling>) {
     // Lua 2: self.inst = inst
     this.inst = inst;
     this.world = world;
@@ -185,7 +182,7 @@ export class Bundler<
       this.bundlinginst = undefined;
     }
     if (this.itemprefab !== undefined) {
-      const item = this.world.spawnItem(this.itemprefab, this.itemskinname, this.wrappedskin_id);
+      const item = SpawnPrefab(this.itemprefab, undefined, this.itemskinname) as Item | undefined;
       if (item !== undefined) {
         // Not ported (Lua 85-86): DropItem for an owner without an inventory.
         this.inst.components.inventory.GiveItem(item, this.inst.getPosition());
@@ -218,7 +215,9 @@ export class Bundler<
   OnFinishBundling(): void {
     const container = this.bundlinginst?.components.container;
     if (container !== undefined && !container.IsEmpty() && this.wrappedprefab !== undefined) {
-      const wrapped = this.world.spawnWrapped(this.wrappedprefab, this.wrappedskinname, this.wrappedskin_id);
+      const wrapped = SpawnPrefab(this.wrappedprefab, undefined, this.wrappedskinname) as unknown as
+        | Wrapped
+        | undefined;
       if (wrapped !== undefined) {
         if (wrapped.components.unwrappable !== undefined) {
           const items: Item[] = [];

@@ -25,6 +25,7 @@ import { LuaMath } from '../src/util';
 import { WEED_FORGETMELOTS_ID, weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
 import { placeEntity } from './mapEntitiesFixture';
 import { TheWorld } from '../src/TheWorld';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const WORLD_SCALE = 3;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -52,19 +53,19 @@ function setup(playerPosition = new THREE.Vector3()) {
   TheWorld.BindMap(turf);
   const map = createFarmMap({ turf, entities: prefabs });
   const spawnGroundItem = vi.fn();
+  mockItemSpawner(spawnGroundItem);
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const farming_manager = { CycleNutrientsAtPoint: vi.fn(() => true), AddSoilMoistureAtPoint: vi.fn() };
+  TheWorld.AddComponent('farming_manager', farming_manager as never);
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
+  mockSpawnPrefab(spawnPrefab);
   const world = {
     map,
-    farming_manager,
-    fx,
     fire,
-    spawnGroundItem,
-    spawnPrefab,
   } as unknown as WeedWorld;
   const definitions = weedPlantPrefabs(world);
-  prefabs.register(farmPrefabs({ map, spawnPrefab, spawnSaveRecord: () => {} }));
+  prefabs.register(farmPrefabs({ map, spawnSaveRecord: () => {} }));
   prefabs.register(definitions);
   prefabs.register(forgetmelotsPrefabs(world));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
@@ -293,7 +294,7 @@ it('drops forgetmelots through its lootdropper when a full weed is picked', () =
   const picker = placeEntity(prefabs, new THREE.Vector3(1, 0, 0), ['player']);
   const clips = traceClips(inst);
   expect(inst.components.pickable!.Pick(picker)).toBe(true);
-  expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['forgetmelots']);
+  expect(spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(['forgetmelots']);
   expect(inst.components.growable.GetStage()).toBe(1);
   expect(clips.map(([, clip]) => clip)).toEqual(['grow_picked', 'crop_picked']);
 });
@@ -402,7 +403,7 @@ it('pauses growth while it burns, and leaves ash as recorded', () => {
   inst.components.burnable.Ignite();
   scheduler.advance(CONFIG.burnable.burnTime + 0.1);
   expect(inst.isRemoved).toBe(true);
-  expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(
+  expect(spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(
     callsOf(stepsOf('master-burnt'), 'SpawnPrefab').map(([prefab]) => prefab),
   );
 });

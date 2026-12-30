@@ -1,3 +1,4 @@
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { clockstate, createEffect, createMemo, moonphasestate, watchSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
@@ -11,7 +12,7 @@ import type { WorkAction } from '../../componets/src/workable';
 import { Worker } from '../../componets/src/worker';
 import { WereEater } from '../../componets/src/wereeater';
 import { Wereness } from '../../componets/src/wereness';
-import { FindWalkableOffset } from '../../behaviours/src/simutil';
+import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import type { ClickOverride } from '../../stategraphs/src/playeractionpicker';
 import type { WilsonStateInst } from '../../stategraphs/src/SGwilson';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -23,6 +24,7 @@ import type { PrefabInstance } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEventPath } from './sound';
 import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning: TUNING, forms: FORMS, human: HUMAN } = WOODIE_CONFIG;
 
@@ -170,10 +172,10 @@ function SetWereVision(inst: PlayerInstance, mode: WereMode): void {
  * the client's own copy of what the forms set.
  */
 function SetWereMode(inst: PlayerInstance, mode: WereMode): void {
-  const { worldEvents, TheFocalPoint } = inst.worldServices ?? {};
+  const { TheFocalPoint } = inst.worldServices ?? {};
   if (IsWereMode(mode)) {
     // Lua 425-433
-    worldEvents?.emit('enabledynamicmusic', false);
+    TheWorld.PushEvent('enabledynamicmusic', false);
     if (TheFocalPoint && !TheFocalPoint.SoundEmitter.PlayingSound('beavermusic')) {
       TheFocalPoint.SoundEmitter.PlaySound(
         mode === WEREMODES.BEAVER
@@ -186,7 +188,7 @@ function SetWereMode(inst: PlayerInstance, mode: WereMode): void {
     }
   } else {
     // Lua 452-453
-    worldEvents?.emit('enabledynamicmusic', true);
+    TheWorld.PushEvent('enabledynamicmusic', true);
     TheFocalPoint?.SoundEmitter.KillSound('beavermusic');
   }
 }
@@ -301,7 +303,7 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
     return;
   }
   // Lua 690-694
-  const lucy = inst.worldServices?.spawnItem?.({ itemId: 'lucy', count: 1 });
+  const lucy = SpawnPrefab('lucy') as ItemEntity;
   if (!lucy) {
     return;
   }
@@ -312,9 +314,9 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
   inventory.Equip(lucy);
   // Lua 695-701
   if (possessedaxe.transform_fx !== undefined) {
-    inst.worldServices?.fx?.attach?.(possessedaxe.transform_fx, {
-      follow: { target: inst, symbol: 'swap_object', x: 50, y: -25, z: 0 },
-    });
+    SpawnPrefab(possessedaxe.transform_fx, inst.getPosition())
+      ?.AddFollower()
+      .FollowSymbol(inst, 'swap_object', 50, -25, 0);
   }
 }
 
@@ -357,11 +359,10 @@ function ReturnToShore(inst: PlayerInstance): void {
     return;
   }
   const { x, z } = inst.getPosition();
-  const world = {
-    isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsVisualGroundAtPoint(x, y, z),
-  };
   for (let radius = 1; radius <= SHORE_SEARCH; radius++) {
-    const found = FindWalkableOffset(world, { x, y: 0, z }, 0, dstUnitsToWorld(radius), 8 + radius);
+    const found = FindValidPositionByFan(0, dstUnitsToWorld(radius), 8 + radius, offset =>
+      TheWorld.Map.IsVisualGroundAtPoint(x + offset.x, 0, z + offset.z),
+    );
     if (found) {
       Teleport(inst, new Vector3(x + found.offset.x, 0, z + found.offset.z));
       return;
@@ -374,7 +375,7 @@ function ReturnToShore(inst: PlayerInstance): void {
  * component `_overwater` stands for its `enabled == false`.
  */
 function SetWereDrowning(inst: PlayerInstance, mode: WereMode): void {
-  if (mode === WEREMODES.GOOSE && !inst.worldServices?.isCave) {
+  if (mode === WEREMODES.GOOSE && !TheWorld.HasTag('cave')) {
     if (!inst._overwater) {
       inst._overwater = true;
       inst.physics.SetCollisionMask(
@@ -538,7 +539,7 @@ const GOOSE_STATES: ReadonlySet<string> = new Set(['idle', 'walk', 'run']);
 /** Lua 986-990: `local function DoRipple`. */
 function DoRipple(inst: PlayerInstance): void {
   if (inst.IsOverWater()) {
-    inst.SpawnPrefab?.(Math.random() < 0.5 ? 'weregoose_ripple1' : 'weregoose_ripple2', inst.getPosition());
+    SpawnPrefab(Math.random() < 0.5 ? 'weregoose_ripple1' : 'weregoose_ripple2', inst.getPosition());
   }
 }
 
@@ -918,15 +919,15 @@ function OnTackleCollide(inst: PlayerInstance, other: PrefabInstance): void {
   // Lua 1549-1550, whose r is in DST units.
   const dstRadius = other.getPhysicsRadius(dstUnitsToWorld(0.5)) / dstUnitsToWorld(1);
   const r = dstRadius / (dstRadius + 1);
-  inst.SpawnPrefab?.('round_puff_fx_hi', new Vector3(pos1.x + (pos.x - pos1.x) * r, 0, pos1.z + (pos.z - pos1.z) * r));
+  SpawnPrefab('round_puff_fx_hi', new Vector3(pos1.x + (pos.x - pos1.x) * r, 0, pos1.z + (pos.z - pos1.z) * r));
   inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/moose/bounce');
   inst.ShakeCamera('FULL', 0.6, 0.025, 0.4, other, dstUnitsToWorld(20));
 }
 
 /** Lua 1562-1564: `local function OnTackleTrample`. */
-function OnTackleTrample(inst: PlayerInstance, other: PrefabInstance): void {
+function OnTackleTrample(_inst: PlayerInstance, other: PrefabInstance): void {
   const { x, y, z } = other.getPosition();
-  inst.SpawnPrefab?.(
+  SpawnPrefab(
     other.hasTag('largecreature') || other.hasTag('epic') ? 'round_puff_fx_lg' : 'round_puff_fx_sm',
     new Vector3(x, y, z),
   );

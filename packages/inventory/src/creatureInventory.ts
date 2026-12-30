@@ -1,7 +1,9 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { InventorySlot } from './slots';
 import type { ItemEntity } from './entity';
 import type { EquipmentKind, InventoryStack } from './types';
 import type { Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ContainerInst } from '../../componets/src/container';
 import type { CreatureInventorySave, HeldEntityRecord } from '../../prefab/src/saveRecord';
 import type { EquipmentOwner } from '../../signals/src/equipment';
@@ -41,24 +43,14 @@ export interface CreatureInventoryInst {
 export class CreatureInventory {
   private readonly slots: InventorySlot[];
   private readonly inst: CreatureInventoryInst;
-  private readonly drop: (item: ItemEntity, position: Vector3) => void;
-  /** SpawnPrefab for onperishreplacement; without it a perished item stays in its slot. */
-  private readonly spawn?: (state: InventoryStack) => ItemEntity;
   /** inventory.lua opencontainers: every inventory has it, so a creature that opens a container is tracked as the player is. */
   readonly opencontainers = new Set<ContainerInst>();
   /** inventory.lua equipslots: what Equip put on the creature, by equipslot. */
   private readonly equipslots = new Map<EquipmentKind, ItemEntity>();
   /** inventory.lua isloading: true while OnLoad equips the saved items. */
   isloading = false;
-  constructor(
-    inst: CreatureInventoryInst,
-    maxslots: number,
-    drop: (item: ItemEntity, position: Vector3) => void,
-    spawn?: (state: InventoryStack) => ItemEntity,
-  ) {
+  constructor(inst: CreatureInventoryInst, maxslots: number) {
     this.inst = inst;
-    this.drop = drop;
-    this.spawn = spawn;
     this.slots = Array.from({ length: maxslots }, () => new InventorySlot());
   }
   /** Lua 589 */
@@ -161,7 +153,7 @@ export class CreatureInventory {
     if (olditem) {
       this.Unequip(eslot);
       if (!olditem.components.inventoryitem.cangoincontainer) {
-        this.drop(olditem, this.inst.getPosition().clone());
+        this.DropItem(olditem);
       } else {
         this.GiveItem(olditem);
       }
@@ -308,7 +300,7 @@ export class CreatureInventory {
       if (this.HandleLeftoversFn) {
         this.HandleLeftoversFn(item);
       } else {
-        this.drop(item, this.inst.getPosition().clone());
+        this.DropItem(item, true, true);
       }
       return true;
     }
@@ -362,10 +354,14 @@ export class CreatureInventory {
         return true;
       },
       replace: prefab => {
-        if (!this.spawn || slot.getEntity() !== item) {
+        if (slot.getEntity() !== item) {
           return false;
         }
-        const replacement = this.spawn({ itemId: prefab, count: item.components.stackable.stacksize });
+        const replacement = SpawnPrefab(prefab) as ItemEntity | undefined;
+        if (replacement === undefined) {
+          return false;
+        }
+        replacement.components.stackable.SetStackSize(item.components.stackable.stacksize);
         this.RemoveItem(item);
         item.destroy();
         this.PutInSlot(index, replacement);
@@ -387,24 +383,32 @@ export class CreatureInventory {
     item.components.inventoryitem.OnRemoved();
   }
   /**
-   * inventory.lua DropItem: the whole stack or one of it, and the inst that was dropped. An item already removed from its
-   * slot, as a failed shelf take leaves it, still drops. Not ported: randomdir; the drop always throws the same way.
+   * Lua 721-753: the whole stack or one of it, and the inst that was dropped. An item already removed from its slot, as a
+   * failed shelf take leaves it, still drops.
    */
-  DropItem(item: ItemEntity, wholestack?: boolean, _randomdir?: boolean): ItemEntity {
+  DropItem(item: ItemEntity, wholestack?: boolean, randomdir?: boolean, pos?: ReadonlyVector3): ItemEntity {
     item.flush();
+    // Lua 733: item.components.inventoryitem:RemoveFromOwner(wholestack, keepoverstacked) or item
+    let dropped = item;
     const { stackable, inventoryitem } = item.components;
     if (!wholestack && inventoryitem.owner && stackable.IsStack()) {
-      const one = stackable.Get();
-      this.drop(one, this.inst.getPosition().clone());
-      return one;
+      dropped = stackable.Get();
+    } else {
+      const eslot = [...this.equipslots].find(([, equipped]) => equipped === item)?.[0];
+      if (eslot) {
+        this.Unequip(eslot);
+      }
+      this.RemoveItem(item);
     }
-    const eslot = [...this.equipslots].find(([, equipped]) => equipped === item)?.[0];
-    if (eslot) {
-      this.Unequip(eslot);
-    }
-    this.RemoveItem(item);
-    this.drop(item, this.inst.getPosition().clone());
-    return item;
+    // Lua 736-740
+    const { x, z } = pos ?? this.inst.getPosition();
+    dropped.transform.setPosition(x, 0, z);
+    dropped.MiniMapEntity?.tileTracker.sync();
+    // Lua 743
+    dropped.components.inventoryitem.OnDropped(randomdir);
+    // Lua 749
+    this.inst.PushEvent('dropitem', { item: dropped });
+    return dropped;
   }
   TransferInventory(receiver: { components: { inventory?: CreatureInventory } }): void {
     const target = receiver.components.inventory;
@@ -415,17 +419,14 @@ export class CreatureInventory {
       item.flush();
       this.RemoveItem(item);
       if (!target.GiveItem(item)) {
-        this.drop(item, this.inst.getPosition().clone());
+        this.DropItem(item, true, true);
       }
     }
   }
   /** inventory.lua DropEverything(ondeath, keepequip): the item slots, then (unless keepequip) the equipped items. */
   DropEverything(_ondeath?: boolean, keepequip?: boolean): void {
-    const position = this.inst.getPosition().clone();
     for (const item of this.GetItems()) {
-      item.flush();
-      this.RemoveItem(item);
-      this.drop(item, position);
+      this.DropItem(item, true, true);
     }
     if (!keepequip) {
       for (const item of [...this.equipslots.values()]) {

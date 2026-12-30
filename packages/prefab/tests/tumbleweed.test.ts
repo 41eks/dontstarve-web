@@ -1,3 +1,6 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { TheSim } from '../src/TheSim';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { findActionEntity } from '../src/actionEntity';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -7,7 +10,7 @@ import * as CANNON from 'cannon-es';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal, getWatchWorldContent, type WorldContentEnvironment } from '../../signals/src';
+import { createMemo, createSignal, type WorldContentEnvironment } from '../../signals/src';
 import { prefabDisplay } from '../../display/src';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -106,10 +109,10 @@ function tumbleweedManager(
   manager.register(
     tumbleweedPrefabs({
       ...world,
-      spawnPrefab: (prefab, position) => manager.spawn(prefab, position),
     }),
   );
   return {
+    prefabs: manager,
     displays,
     spawn: (position: THREE.Vector3, saved?: { id: string }) =>
       manager.spawnAs(TumbleweedInstance, 'tumbleweed', position, saved && { id: saved.id, components: {} }),
@@ -128,7 +131,7 @@ function tumbleweedManager(
 function fixture() {
   const scene = new THREE.Scene(),
     physics = new PhysicsWorld();
-  const drops: { items: readonly string[]; position: THREE.Vector3 }[] = [],
+  const drops: { prefab: string; position: THREE.Vector3 }[] = [],
     awake = createSignal(true);
   const wind = new WorldWind(() => 0);
   const sources: WorldContentEnvironment = {
@@ -141,16 +144,15 @@ function fixture() {
     cycle: createSignal('day'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const state = { ground: true };
   const world = {
     wind,
-    getWatchWorldContent: ((key, register) =>
-      getWatchWorldContent(key, register, sources)) as TumbleweedWorld['getWatchWorldContent'],
     random: () => 0.5,
     isOnValidGround: () => state.ground,
     constrainPosition: () => undefined,
-    dropLoot: (items: readonly string[], position: THREE.Vector3) => drops.push({ items, position: position.clone() }),
   };
+  mockItemSpawner((prefab, position) => void drops.push({ prefab, position: position.clone() }));
   const manager = tumbleweedManager(scene, physics, world, () => createMemo(() => awake.get()));
   // The scene's frame: scheduler, physics step, then the updating components and the displays.
   const step = (seconds: number) => {
@@ -184,11 +186,8 @@ function fixture() {
 
 it('rolls with the wind, stops for a long action and restarts, is picked for loot and a break fx, and reloads by position', async () => {
   const { scene, drops, state, world, manager, step, modelOf, artLoaded, dispose } = fixture();
-  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), {
-    ...world,
-    wind: undefined,
-    getWatchWorldContent: undefined,
-  });
+  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), world);
+  TheSim.BindEnts(manager.prefabs);
   try {
     // SpawnPrefab is synchronous: the entity rolls and is pickable before its art arrives.
     const weed = manager.spawn(new THREE.Vector3(10, 0, 4));
@@ -236,8 +235,7 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
     await manager.preloadArt('tumbleweedbreakfx');
     expect(pickable.Pick()).toBe(true);
     expect(weed.isRemoved).toBe(true);
-    expect(drops).toHaveLength(1);
-    expect(drops[0].items).toEqual(['twigs', 'twigs', 'twigs']);
+    expect(drops.map(({ prefab }) => prefab)).toEqual(['twigs', 'twigs', 'twigs']);
     expect(manager.exportRecords()).toEqual([]);
     const fx = manager.renderEntities.filter(({ object }) => object.name === 'tumbleweedbreakfx');
     expect(fx).toHaveLength(1);

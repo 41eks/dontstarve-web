@@ -1,3 +1,5 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -55,6 +57,7 @@ import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { WARGLET_ID, WargletInstance, wargletPrefabs } from '../src/warglet';
 import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 const CONFIGS = {
@@ -79,12 +82,15 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   // src/scenePrefabs/services.ts prefabLootSpawner, over the hounds' own prefabs.
   const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) =>
     prefabs.has(prefab) ? (prefabs.spawn(prefab, at) as never) : undefined,
   );
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  mockItemSpawner(spawnLoot);
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -94,23 +100,18 @@ async function setup() {
   let ocean: (point: { x: number }) => boolean = () => false;
   const SummonSpawn = vi.fn<(pt: Vector3) => PrefabInstance | undefined>();
   worldMap({
+    IsAboveGroundAtPoint: (x, _y, _z, allow_water) => !ocean({ x }) || allow_water === true,
+    IsLandTileAtPoint: x => !ocean({ x }),
+    IsOceanTileAtPoint: x => ocean({ x }),
     IsVisualGroundAtPoint: x => !ocean({ x }),
-    IsPassableAtPoint: x => !ocean({ x }),
+    IsPassableAtPoint: (x, _y, _z, allow_water) => !ocean({ x }) || allow_water === true,
     IsOceanAtPoint: x => ocean({ x }),
     GetTile: () => WORLD_TILES.IMPASSABLE,
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: fx as never,
     physics,
-    player: playerDisplay.model,
-    worldEvents: { on: () => () => {} } as never,
-    isWalkable: point => !ocean(point),
-    hounded: { SummonSpawn } as never,
-    spawnLoot,
-    spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    spawnGroundItem: vi.fn() as never,
   };
+  TheWorld.AddComponent('hounded', { SummonSpawn } as never);
   prefabs.register(houndPrefabs(houndWorld));
   prefabs.register(wargletPrefabs(houndWorld));
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -307,7 +308,7 @@ it('spawns moonhounds at a charging base, morphs hounds and petrifies them when 
     base.copyPosition(position);
     context.prefabs.track(base);
     base.entityId = 'base';
-    base.BindWorld({ spawnPrefab: (prefab, at) => context.prefabs.spawn(prefab, at) });
+    base.BindWorld({});
     const spawner = addComponent(
       base as never,
       'moonbeastspawner',

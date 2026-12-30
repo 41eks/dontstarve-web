@@ -111327,13 +111327,6 @@
         ]
       },
       {
-        "path": "inventory.equip.body.container.2",
-        "prefab": "monstermeat",
-        "components": [
-          "perishable"
-        ]
-      },
-      {
         "path": "inventory.equip.body.container.4",
         "prefab": "heatrock",
         "components": [

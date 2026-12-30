@@ -6,7 +6,7 @@ import { isInstance, valueCode } from './scaffold-types.mjs';
 import { ownerMember } from './ts-components.mjs';
 import { variableOf } from './lua-bindings.mjs';
 
-/** What `worldServices.spawnPrefab` returns, and so the type of a name or field that holds it. */
+/** What the global `SpawnPrefab` returns, and so the type of a name or field that holds it. */
 export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | undefined', optional: true });
 
 /** A vector expression as code, or undefined if a part of it is not known. */
@@ -112,54 +112,6 @@ function numberCode(node) {
 }
 
 /**
- * The statements of `fn` that tie `target` to other entities, which WorldFx.attach takes:
- * `target.entity:SetParent(p.entity)`, `target.entity:AddFollower()` and
- * `target.Follower:FollowSymbol(t.GUID, "symbol", x, y, z)` with number literals. `{ parent, follow, statements }`, where
- * `parent` and `follow.target` are nodes; undefined when it has neither, or a call of these shapes takes other arguments.
- */
-function attachment(fn, target) {
-  let parent;
-  let follow;
-  let addFollower;
-  let other = false;
-  const statements = [];
-  walkLua(fn, node => {
-    if (node.type !== 'CallStatement') {
-      return;
-    }
-    const setParent = methodCall(node.expression, 'SetParent', 'entity');
-    const add = methodCall(node.expression, 'AddFollower', 'entity');
-    const symbol = methodCall(node.expression, 'FollowSymbol', 'Follower');
-    const [first, name, ...offset] = (setParent ?? symbol)?.args ?? [];
-    if (setParent && isSame(setParent.entity, target)) {
-      const ok = setParent.args.length === 1 && first.type === 'MemberExpression' && first.identifier.name === 'entity';
-      other ||= !ok || parent !== undefined;
-      parent = ok ? first.base : parent;
-      statements.push(node);
-    } else if (add && isSame(add.entity, target)) {
-      other ||= add.args.length !== 0 || addFollower;
-      addFollower = true;
-      statements.push(node);
-    } else if (symbol && isSame(symbol.entity, target)) {
-      const xyz = offset.map(numberCode);
-      const ok =
-        first?.type === 'MemberExpression' &&
-        first.identifier.name === 'GUID' &&
-        name?.type === 'StringLiteral' &&
-        xyz.length <= 3 &&
-        !xyz.includes(undefined);
-      other ||= !ok || follow !== undefined;
-      follow = ok ? { target: first.base, symbol: stringValue(name), xyz } : follow;
-      statements.push(node);
-    }
-  });
-  if (other || (!parent && !follow) || !!follow !== !!addFollower) {
-    return undefined;
-  }
-  return { parent, follow, statements };
-}
-
-/**
  * Whether world_fx.ts plays the prefab, an fx.lua effect or a structure collapse: its spawner returns no entity, and no
  * other one knows the prefab. `luaRoot` is the DST scripts directory.
  */
@@ -167,7 +119,7 @@ function isWorldFxPrefab(prefab, luaRoot) {
   return (prefab.type === 'StringLiteral' && isWorldFxId(stringValue(prefab), luaRoot)) || !!collapseSize(prefab);
 }
 
-/** The size WorldFx.collapse takes for a structure_collapse_fx.lua prefab, or undefined for another one. */
+/** The size of a structure_collapse_fx.lua prefab, or undefined for another one. */
 const collapseSize = prefab => (prefab.type === 'StringLiteral' ? COLLAPSE_SIZES.get(stringValue(prefab)) : undefined);
 
 /** `x.field:Method(...)` or `x:Method(...)`, without `field`: `{ entity: x, args }`. */
@@ -318,10 +270,9 @@ function functionFacts(fn) {
 
 /**
  * Writes the statements of the function `fn` that spawn a prefab. `bindingOf(node)` finds what is known of a node,
- * `read(binding)` writes it, `hole` is the one of scaffoldFunctionBody, `entities()` lists the known names and
- * `ownWorld()` is the `world` parameter of a function that makes an entity.
+ * `read(binding)` writes it, `hole` is the one of scaffoldFunctionBody and `entities()` lists the known names.
  */
-export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entities, luaRoot }) {
+export function createSpawnWriter(fn, { bindingOf, read, hole, entities, luaRoot }) {
   const isWorldFx = prefab => isWorldFxPrefab(prefab, luaRoot);
   let facts;
   let spawnStart;
@@ -378,10 +329,11 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
     }
     return {};
   };
-  /** The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. */
-  const spawnCall = (prefab, at, world, line, material, scale) => {
-    const own = world ? undefined : ownWorld();
-    const services = world ? `${read(world)}.worldServices?.` : `${own ?? hole(line, 'PrefabWorldContext')}.`;
+  /**
+   * The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. A collapse takes the material and any
+   * effect the scale that its spawner then gives it, in one expression.
+   */
+  const spawnCall = (prefab, at, line, material, scale) => {
     const name = bindingOf(prefab);
     const id =
       prefab.type === 'StringLiteral'
@@ -389,54 +341,15 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
         : name?.kind === 'string'
           ? read(name)
           : undefined;
-    const size = collapseSize(prefab);
-    if (size) {
-      // structure_collapse_fx.lua: the material the spawner then sets (fx:SetMaterial) picks its sound.
-      const extra = material ? `, ${JSON.stringify(material)}` : '';
-      return {
-        code: `${services}fx?.collapse?.(${JSON.stringify(size)}, ${at ?? hole(line, 'Vector3')}${extra})`,
-        open: !(world || own) || at === undefined,
-      };
-    }
-    const spawner = isWorldFx(prefab) ? 'fx?.spawn' : 'spawnPrefab?.';
-    // WorldFx.spawn takes the scale the spawner then gives the effect's Transform.
-    const scaled = scale ? `, ${scale}` : '';
+    const then = material
+      ? `?.SetMaterial(${JSON.stringify(material)})`
+      : scale
+        ? `?.setScale(${scale.replace(/^\[|\]$/g, '')})`
+        : '';
     return {
-      code: `${services}${spawner}(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')}${scaled})`,
-      open: !(world || own) || id === undefined || at === undefined,
+      code: `SpawnPrefab(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')})${then}`,
+      open: id === undefined || at === undefined,
     };
-  };
-  /** A known entity at the spawn, as code, or undefined. */
-  const entityCode = node => {
-    const binding = node && isKnown(node) ? bindingOf(node) : undefined;
-    return isInstance(binding) && !binding.optional && !binding.unbound ? read(binding) : undefined;
-  };
-  /** `fx?.attach?.(id, { parent, follow, scale })`, or undefined when an entity it is tied to is not known. */
-  const attachCall = (prefab, { parent, follow }, world, line, scale) => {
-    const own = world ? undefined : ownWorld();
-    if (prefab.type !== 'StringLiteral' || !(world || own)) {
-      return undefined;
-    }
-    const services = world ? `${read(world)}.worldServices?.` : `${own}.`;
-    const parentCode = parent && entityCode(parent);
-    const followTarget = follow && entityCode(follow.target);
-    if ((parent && !parentCode) || (follow && !followTarget)) {
-      return undefined;
-    }
-    const parts = [
-      ...(parentCode ? [`parent: ${parentCode}`] : []),
-      ...(follow
-        ? [
-            `follow: { ${[
-              `target: ${followTarget}`,
-              `symbol: ${JSON.stringify(follow.symbol)}`,
-              ...follow.xyz.map((value, index) => `${'xyz'[index]}: ${value}`).filter(part => !part.endsWith(': 0')),
-            ].join(', ')} }`,
-          ]
-        : []),
-      ...(scale ? [`scale: ${scale}`] : []),
-    ];
-    return { code: `${services}fx?.attach?.(${JSON.stringify(stringValue(prefab))}, { ${parts.join(', ')} })` };
   };
   /** `setPosition(x, 0, z)` for three arguments, with a hole for each that is neither a read coordinate nor 0. */
   const setPosition = args => {
@@ -462,21 +375,17 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
      */
     place(statement) {
       const move = methodCall(statement.expression, 'SetPosition', 'Transform');
-      const parented = methodCall(statement.expression, 'SetParent', 'entity');
       facts ??= functionFacts(fn);
       spawnStart = statement.range[0];
-      // SpawnPrefab(id).entity:SetParent(p.entity) of an effect: WorldFx.attach with that parent.
-      const chained = parented && spawnedPrefab(parented.entity);
+      // SpawnPrefab(id).entity:SetParent(p.entity): it stays at the origin, which is then its parent's own position.
+      const parented = methodCall(statement.expression, 'SetParent', 'entity');
       const [parentEntity] = parented?.args ?? [];
-      if (chained && isWorldFx(chained) && !collapseSize(chained) && parented.args.length === 1) {
-        const known = entities().filter(binding => isInstance(binding) && !binding.optional);
-        const world = known.find(binding => !binding.unbound);
-        const parent =
-          parentEntity.type === 'MemberExpression' && parentEntity.identifier.name === 'entity'
-            ? parentEntity.base
-            : undefined;
-        const call = parent && attachCall(chained, { parent }, world, statement.loc.start.line);
-        return call && { code: `${call.code};` };
+      const chained = parented && spawnedPrefab(parented.entity);
+      if (chained?.type === 'StringLiteral' && parentEntity?.type === 'MemberExpression') {
+        const binding = parentEntity.identifier.name === 'entity' ? bindingOf(parentEntity.base) : undefined;
+        return isInstance(binding) && !binding.optional
+          ? { code: `SpawnPrefab(${JSON.stringify(stringValue(chained))})!.entityParent = ${read(binding)};` }
+          : undefined;
       }
       if (!move) {
         return undefined;
@@ -484,11 +393,11 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
       const prefab = spawnedPrefab(move.entity);
       if (prefab) {
         const known = entities().filter(binding => isInstance(binding) && !binding.optional);
-        if (!known.length) {
+        // Three coordinates without an entity to spawn at stay the draft of the chain.
+        if (!known.length && move.args.length === 3) {
           return undefined;
         }
-        const world = known.find(binding => !binding.unbound);
-        const call = spawnCall(prefab, positionHere(move.args), world, statement.loc.start.line);
+        const call = spawnCall(prefab, positionHere(move.args), statement.loc.start.line);
         if (move.args.length !== 3 || isWorldFx(prefab)) {
           return { ...call, code: `${call.code};` };
         }
@@ -512,15 +421,11 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
     takenBy: statement => materials.get(statement),
     /**
      * `target = SpawnPrefab(id)`: `{ code }` of the value, or `{ statement }` for an effect of world_fx.ts that the Lua
-     * only places. Undefined when no entity in scope leads to the world, or for an effect that the Lua goes on to use.
+     * only places, with its material or scale.
      */
     write(statement, target, value) {
       const prefab = spawnedPrefab(value);
-      const holder = target.type === 'MemberExpression' ? bindingOf(target.base) : undefined;
-      const known = [holder, ...entities()].filter(binding => isInstance(binding) && !binding.optional);
-      // A prefab's fn gets its world from the port: its own entity has none yet (create-entity.mjs).
-      const world = known.find(binding => !binding.unbound);
-      if (!prefab || !known.length) {
+      if (!prefab) {
         return undefined;
       }
       facts ??= functionFacts(fn);
@@ -532,42 +437,26 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entitie
         walkLua(fn, node => {
           uses += node.type === 'Identifier' && isSame(node, target) ? 1 : 0;
         });
-        // A collapse may also have its material set, `fx:SetMaterial("wood")`, which WorldFx.collapse takes, and
-        // another effect its scale, `fx.Transform:SetScale(x, y, z)`, which WorldFx.spawn takes.
+        // A collapse may also have its material set, `fx:SetMaterial("wood")`, and another effect
+        // its scale, `fx.Transform:SetScale(x, y, z)`: one expression then does all the Lua does with it.
         const setMaterial = collapseSize(prefab) ? materialStatement(fn, target) : undefined;
         const setScale = collapseSize(prefab) ? undefined : scaleStatement(fn, target);
-        // Or it is tied to entities, fx.entity:SetParent and fx.Follower:FollowSymbol, which WorldFx.attach takes.
-        const attached = !collapseSize(prefab) && !at.statement ? attachment(fn, target) : undefined;
-        if (statement.type === 'LocalStatement' && attached) {
-          if (uses !== 1 + attached.statements.length + (setScale ? 1 : 0)) {
-            return undefined;
+        if (statement.type === 'LocalStatement' && at.statement && uses === 2 + (setMaterial || setScale ? 1 : 0)) {
+          placed.set(at.statement, line);
+          if (setMaterial) {
+            materials.set(setMaterial.statement, { line, part: 'material the spawn' });
           }
-          const call = attachCall(prefab, attached, world, line, setScale?.scale);
-          if (!call) {
-            return undefined;
+          if (setScale) {
+            materials.set(setScale.statement, { line, part: 'scale the spawn' });
           }
-          for (const taken of [...attached.statements, ...(setScale ? [setScale.statement] : [])]) {
-            materials.set(taken, { line, part: 'attachment fx.attach' });
-          }
+          const call = spawnCall(prefab, at.code, line, setMaterial?.material, setScale?.scale);
           return { statement: `${call.code};` };
         }
-        if (statement.type !== 'LocalStatement' || !at.statement || uses !== 2 + (setMaterial || setScale ? 1 : 0)) {
-          return undefined;
-        }
-        placed.set(at.statement, line);
-        if (setMaterial) {
-          materials.set(setMaterial.statement, { line, part: 'material fx.collapse' });
-        }
-        if (setScale) {
-          materials.set(setScale.statement, { line, part: 'scale fx.spawn' });
-        }
-        const call = spawnCall(prefab, at.code, world, line, setMaterial?.material, setScale?.scale);
-        return { statement: `${call.code};` };
       }
       if (at.statement) {
         placed.set(at.statement, line);
       }
-      return spawnCall(prefab, at.code, world, line);
+      return spawnCall(prefab, at.code, line);
     },
   };
 }
@@ -604,10 +493,10 @@ export function fieldWrites(chunk) {
  * Declares the fields of unported prefabs that only ever hold a spawned prefab or nil: sets `spawned`, their names, on
  * the members of the callbacks' instances and `fields`, what scaffoldFunctionBody knows of them, on the instances.
  */
-export function declareSpawnedFields(chunk, callbacks, luaRoot) {
+export function declareSpawnedFields(chunk, callbacks) {
   const owners = fieldOwners(callbacks);
   for (const [name, found] of fieldWrites(chunk)) {
-    const isSpawned = ({ value }) => spawnedPrefab(value) && !isWorldFxPrefab(spawnedPrefab(value), luaRoot);
+    const isSpawned = ({ value }) => spawnedPrefab(value);
     const taken = ['PrefabInstance', 'ItemEntity'].some(owner => ownerMember(`${owner}.${name}`));
     if (
       taken ||

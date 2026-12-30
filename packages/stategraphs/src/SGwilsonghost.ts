@@ -14,12 +14,13 @@ import type {
   WilsonStateName,
   WilsonStateSpec,
 } from './SGwilson.ts';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 const State = <N extends WilsonStateName>(definition: WilsonState<N>) => DefineState(definition);
 /** SpawnPrefab("pocketwatch_portal_exit_fx") at (x, 4, z), above who comes out of it. */
 export function SpawnPortalExitFx(inst: WilsonStateInst): void {
   const { x, z } = inst.position;
-  inst.SpawnPrefab?.('pocketwatch_portal_exit_fx', inst.position.clone())?.setPosition(x, dstUnitsToWorld(4), z);
+  SpawnPrefab('pocketwatch_portal_exit_fx', inst.position.clone())?.setPosition(x, dstUnitsToWorld(4), z);
 }
 
 /** ghost.zip's clips are selected by name from the `ghost` bank. */

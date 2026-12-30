@@ -17,7 +17,6 @@ import {
   MakeSnowCovered,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -100,14 +99,14 @@ function onregenfn(inst: RockAvocadoBushInstance): void {
   }
 }
 
-function on_bush_burnt(inst: RockAvocadoBushInstance, world: PlantPrefabWorld): void {
+function on_bush_burnt(inst: RockAvocadoBushInstance): void {
   if (inst.components.growable.GetStage() === 3) {
     for (let i = 0; i < 3; i++) {
       inst.components.lootdropper.SpawnLootPrefab(ROCK_AVOCADO_FRUIT_ID);
     }
   }
   inst.components.growable.StopGrowing();
-  DefaultBurntFn(inst, world);
+  DefaultBurntFn(inst);
 }
 
 /** Empty: it bypasses DefaultBurnFn's persists = false. */
@@ -187,9 +186,9 @@ function on_save(inst: RockAvocadoBushInstance, data: EntityPersistData): void {
  * in the record's order (Lua's is pairs order), so growable's SetStage may replace the barren pose that pickable's
  * makebarrenfn set; a barren bush settles into it again here.
  */
-function on_load(inst: RockAvocadoBushInstance, data: EntityPersistData, world: PlantPrefabWorld): void {
+function on_load(inst: RockAvocadoBushInstance, data: EntityPersistData): void {
   if (data.burning) {
-    on_bush_burnt(inst, world);
+    on_bush_burnt(inst);
   } else if (inst.components.witherable?.IsWithered()) {
     inst.components.witherable.ForceWither();
   } else if (inst.components.pickable.IsBarren()) {
@@ -225,13 +224,13 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
       fxLevel: CONFIG.burnable.fxLevel,
       onIgnite: on_ignite,
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => on_bush_burnt(inst, world),
+      onBurnt: () => on_bush_burnt(inst),
     },
     world,
   );
   inst.onRemove(() => burn.dispose());
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('DIG');
   workable.SetWorkLeft(1);
@@ -258,7 +257,7 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     world.rain,
   );
 
-  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  const growable = addComponent(inst, 'growable', Growable);
   growable.stages = growth_stages(inst);
   growable.loopstages = true;
   growable.springgrowth = true;
@@ -269,7 +268,7 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
   addComponent(inst, 'simplemagicgrower', SimpleMagicGrower, growable).SetLastStage(CONFIG.grower.lastStage);
 
   inst.OnSave = (_inst, data) => on_save(inst, data);
-  inst.OnLoad = (_inst, data) => on_load(inst, data, world);
+  inst.OnLoad = (_inst, data) => on_load(inst, data);
 
   MakeSnowCovered(inst);
   SetLunarHailBuildupAmountSmall(inst);

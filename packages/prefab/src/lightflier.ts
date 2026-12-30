@@ -1,7 +1,7 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { addComponent } from './components';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Vector3 } from 'three';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
 import {
@@ -10,7 +10,6 @@ import {
   untrack,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   GetTime,
 } from '@dontstarve-web/signals';
@@ -43,7 +42,11 @@ import type { LightFlierFlowerInstance } from './lightflier_flower';
 import { WORLD_SCALE, MakeGhostPhysics, MakeSmallFreezableCharacter } from './standardcomponents';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
+import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import type { PlayerInstance } from './player_common';
 
 export const LIGHTFLIER_ID = 'lightflier';
 export const LIGHTFLIER_PERISH_TIME = 2 * 480;
@@ -66,26 +69,32 @@ export const LIGHTFLIER_SOUNDS = [
   'grotto/creatures/light_bug/hit',
   'grotto/creatures/light_bug/death',
 ] as const;
-export interface LightFlierPlayer {
-  readonly position: ReadonlyVector3;
-  isValid(): boolean;
-  hasLightFlier(): boolean;
-  getFacing(): number;
-  getWalkSpeed(): number;
-  wantsToMove(): boolean;
+/** A player as findtargettest and the formation leader read them. */
+export type LightFlierPlayer = PrefabInstance &
+  Pick<PlayerInstance, 'wantsToMoveForward' | 'worldHeading'> & {
+    readonly components: {
+      readonly inventory?: { FindItem(fn: (item: ItemEntity) => boolean): ItemEntity | null | undefined };
+      readonly locomotor?: { readonly walkspeed: number };
+    };
+  };
+
+// Lua 30-33, 19-20: FIND_TARGET_* and FORMATION_*.
+const FIND_TARGET_RADIUS = dstUnitsToWorld(9);
+const FIND_TARGET_MUSTTAGS = ['player'];
+const FIND_TARGET_NOTAGS = ['playerghost'];
+const FORMATION_SEARCH_RADIUS = dstUnitsToWorld(8);
+const FORMATION_RADIUS = dstUnitsToWorld(4.1);
+
+/** Lua 39-41: is_lightflier, over the player's inventory. */
+function hasLightFlier(player: LightFlierPlayer): boolean {
+  return !!player.components.inventory?.FindItem(item => item.prefab === LIGHTFLIER_ID);
 }
 export interface LightFlierServices {
-  getWatchWorldContent?: GetWatchWorldContent;
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
-  getPlayers(): readonly LightFlierPlayer[];
-  spawnItem(state: InventoryStack): ItemEntity;
-  dropLoot(prefab: string, count: number, position: Vector3): void;
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
   getHomes(): Iterable<LightFlierFlowerInstance>;
-  /** SpawnPrefab("shatter") for MakeSmallFreezableCharacter's shatter fx. */
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
 }
 type Leader = FormationLeader<LightFlierPlayer, LightFlier>;
 
@@ -109,7 +118,7 @@ export class LightFlierHabitat {
     if (this.disposed) {
       throw new Error('Lightflier habitat unavailable');
     }
-    const fly = this.services.spawnItem({ itemId: LIGHTFLIER_ID, count: 1 });
+    const fly = SpawnPrefab(LIGHTFLIER_ID) as ItemEntity;
     if (!(fly instanceof LightFlier)) {
       throw new Error('SpawnPrefab("lightflier") made no lightflier');
     }
@@ -129,18 +138,20 @@ export class LightFlierHabitat {
     if (fly.components.formationfollower.SearchForFormation(nearby)) {
       return;
     }
-    const target = this.services
-      .getPlayers()
-      .find(
-        player =>
-          player.isValid() &&
-          player.hasLightFlier() &&
-          ![...this.formations].some(leader => leader.target === player) &&
-          p.distanceToSquared(player.position) <= (9 * WORLD_SCALE) ** 2,
-      );
+    const target = FindEntity(
+      fly,
+      FIND_TARGET_RADIUS,
+      player => this.findtargettest(player as LightFlierPlayer),
+      FIND_TARGET_MUSTTAGS,
+      FIND_TARGET_NOTAGS,
+    );
     if (target) {
-      this.makeFormation(target, fly);
+      this.makeFormation(target as LightFlierPlayer, fly);
     }
+  }
+  /** Lua 71-75: a player holding a lightflier whom no formation follows (`_lightflier_formation`). */
+  private findtargettest(target: LightFlierPlayer): boolean {
+    return hasLightFlier(target) && ![...this.formations].some(leader => leader.target === target);
   }
   private makeFormation(target: LightFlierPlayer, fly: LightFlier): void {
     // formationleader.lua fn: a nonpersistent entity whose formationleader updates each frame.
@@ -175,7 +186,7 @@ export class LightFlierHabitat {
     timer.start(1);
   }
   private validateFormation(leader: Leader): void {
-    if (!leader.target.isValid() || !leader.target.hasLightFlier()) {
+    if (!leader.target.isValid() || !hasLightFlier(leader.target)) {
       leader.DisbandFormation();
       return;
     }
@@ -196,16 +207,15 @@ export class LightFlierHabitat {
       }
     } else {
       this.distributenext.add(leader);
-      const player = this.services
-        .getPlayers()
-        .find(
-          p =>
-            p !== leader.target &&
-            p.isValid() &&
-            p.hasLightFlier() &&
-            ![...this.formations].some(other => other.target === p) &&
-            leader.position.distanceToSquared(p.position) <= (9 * WORLD_SCALE) ** 2,
-        );
+      const { x, y, z } = leader.position;
+      const player = TheSim.FindEntities<LightFlierPlayer>(
+        x,
+        y,
+        z,
+        FORMATION_SEARCH_RADIUS + FORMATION_RADIUS,
+        FIND_TARGET_MUSTTAGS,
+        FIND_TARGET_NOTAGS,
+      ).find(p => this.findtargettest(p));
       if (player) {
         const fly = [...leader.members][0];
         fly.components.formationfollower.LeaveFormation();
@@ -220,8 +230,8 @@ export class LightFlierHabitat {
       leader.DisbandFormation();
       return;
     }
-    const angle = (target.getFacing() * Math.PI) / 180;
-    const distance = target.wantsToMove() ? target.getWalkSpeed() * 0.4 : 0;
+    const angle = (target.worldHeading * Math.PI) / 180;
+    const distance = target.wantsToMoveForward ? target.components.locomotor!.walkspeed * 0.4 : 0;
     const offset = target.position.clone().add(new Vector3(Math.cos(angle) * distance, 0, -Math.sin(angle) * distance));
     leader.position.lerp(offset, 0.2);
     const rings = [...this.formations].filter(other => other.target === target).sort((a, b) => b.age - a.age);
@@ -258,8 +268,7 @@ type LightFlierComponents = ItemEntity['components'] & {
   homeseeker: HomeSeeker<LightFlierFlowerInstance>;
   knownlocations: KnownLocations;
   formationfollower: FormationFollower<LightFlierPlayer, LightFlier>;
-  /** The leader is a player entity in the Lua. The formation sets the view of it that LightFlierServices gives. */
-  follower: Follower<LightFlierPlayer & PrefabInstance>;
+  follower: Follower<LightFlierPlayer>;
   locomotor?: LocoMotor;
   sleeper?: Sleeper;
   freezable?: Freezable;
@@ -351,7 +360,7 @@ export function MakeLightFlier(inst: LightFlier): void {
   addComponent(inst, 'homeseeker', HomeSeeker<LightFlierFlowerInstance>);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'formationfollower', FormationFollower<LightFlierPlayer, LightFlier>);
-  addComponent(inst, 'follower', Follower<LightFlierPlayer & PrefabInstance>);
+  addComponent(inst, 'follower', Follower<LightFlierPlayer>);
   const saved = inst.lightflier;
   if (saved?.knownHome) {
     inst.components.knownlocations.RememberLocation('home', new Vector3(...saved.knownHome));
@@ -436,7 +445,6 @@ export function BindLightFlierPhysics(inst: LightFlier, world?: import('cannon-e
 function CreateBrainWorld(): BrainWorld {
   return {
     isDay: false,
-    isAboveGroundAtPoint: () => true,
   };
 }
 
@@ -447,16 +455,15 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   }
   inst.habitat = habitat;
   habitat.flies.add(inst);
-  const services = habitat.services;
   inst.bornAt = GetTime() - (inst.lightflier?.age ?? 0);
   inst.world = CreateBrainWorld();
-  inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
+  inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
+    arriveDistance: 0.15 * WORLD_SCALE,
+    pathcaps: { allowocean: true },
+  });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
   inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices) {
-    inst.BindWorld({ getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
-  }
   inst.SetStateGraph(inst => new LightFlierStateGraph(inst));
   inst.SetBrain(fly => new LightFlierBrain(fly, WORLD_SCALE));
   inst.targetSearchEnabled = true;
@@ -472,7 +479,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.canlight = false;
   burnable.SetBurnTime((6 * 4) / 3);
-  addComponent(inst, 'propagator', Propagator, 'small', services.getWatchWorldContent).acceptsheat = false;
+  addComponent(inst, 'propagator', Propagator, 'small').acceptsheat = false;
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.panicable = true;
   hauntable.SetOnHauntFn(() => {
@@ -490,11 +497,10 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
       stop();
     }
   });
-  if (services.getWatchWorldContent) {
-    addComponent(inst, 'sleeper', Sleeper, services.getWatchWorldContent, undefined, WORLD_SCALE).sleeptestfn = () =>
-      false;
-    inst.addTag('sleeper');
-  }
+
+  addComponent(inst, 'sleeper', Sleeper, undefined, WORLD_SCALE).sleeptestfn = () => false;
+  inst.addTag('sleeper');
+
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnEntityWake = OnEntityWake;
   // A sleeping entity is not heard: the buzz stops with it and resumes when it wakes in the world.
@@ -539,12 +545,11 @@ function StopWatchingDay(inst: LightFlier): void {
 
 /** WatchWorldState("isday", OnIsDay), then OnIsDay with TheWorld.state.isday: the clock's day phase. */
 function StartWatchingDay(inst: LightFlier): void {
-  const getWatchWorldContent = inst.habitat?.services.getWatchWorldContent;
-  if (!getWatchWorldContent || inst._stopwatchingday) {
+  if (inst._stopwatchingday) {
     return;
   }
   const cleanups: (() => void)[] = [];
-  const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => cleanups.push(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
   const isday = createMemo(() => cycle.get() === 'day');
   let previous = isday.value;
   cleanups.push(
@@ -616,7 +621,7 @@ export function DropDeathLoot(inst: LightFlier): void {
   inst.addTag('NOCLICK');
   inst.StopBrain();
   StopLookingForTarget(inst);
-  inst.habitat?.services.dropLoot('lightbulb', 1, inst.getPosition().clone());
+  inst.components.lootdropper!.DropLoot(inst.getPosition());
   inst.erosion?.start(2);
 }
 
@@ -712,7 +717,7 @@ export function configureLightFlierEntity(entity: ItemEntity): void {
   eater.SetDiet(['VEGGIE']);
   // Lua 497-498
   if (!entity.components.lootdropper) {
-    addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity)).SetChanceLootTable('lightflier');
+    addComponent(entity, 'lootdropper', LootDropper).SetChanceLootTable('lightflier');
   }
   // Lua 526: OnPutInInventory and OnDropped are the world form's 'onputininventory' / 'ondropped' listeners, which
   // inventoryitem.lua pushes right after these callbacks.

@@ -1,3 +1,4 @@
+import { mockItemSpawner, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -31,12 +32,11 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
+  const spawnGroundItem = vi.fn((_prefab: string) => undefined);
+  mockItemSpawner(spawnGroundItem);
+  mockSpawnPrefab(() => undefined);
   const definitions = monkeybarrelPrefabs({
     fire: { spawn: () => undefined, spawnSmoke: () => undefined } as never,
-    spawnGroundItem,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-    spawnPrefab: () => undefined,
   });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
@@ -114,7 +114,7 @@ it('drops the shared loot and removes the barrel when hammered', () => {
     const inst = spawn({ id: 'hammered-barrel', transform: { position: [2, 0, 3], rotationY: 0 }, components: {} });
     expect(inst.components.workable!.WorkedBy({}, 4)).toBe(true);
     expect(inst.isRemoved).toBe(true);
-    const dropped = spawnGroundItem.mock.calls.map(([definition]) => definition.itemId);
+    const dropped = spawnGroundItem.mock.calls.map(([prefab]) => prefab);
     expect(dropped.filter(id => id === 'poop')).toHaveLength(2);
     expect(dropped.filter(id => id === 'cave_banana')).toHaveLength(2);
   } finally {

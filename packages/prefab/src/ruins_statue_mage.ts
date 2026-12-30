@@ -1,7 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Workable } from '../../componets/src/workable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -13,7 +13,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics } from './standardcomponents';
-import type { WorldFx } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const RUINS_STATUE_MAGE_ID = 'ruins_statue_mage' as const;
 export const RUINS_STATUE_MAGE_NOGEM_ID = 'ruins_statue_mage_nogem' as const;
@@ -31,12 +31,6 @@ export type RuinsStatueId =
   | typeof RUINS_STATUE_MAGE_NOGEM_ID
   | typeof RUINS_STATUE_HEAD_ID
   | typeof RUINS_STATUE_HEAD_NOGEM_ID;
-
-export interface RuinsStatueWorld {
-  /** Standalone contexts without world content have no nightmare phase. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-  readonly fx?: Pick<WorldFx, 'spawn'>;
-}
 
 /** TUNING.MARBLEPILLAR_MINE */
 const MARBLEPILLAR_MINE = 10;
@@ -102,21 +96,19 @@ export class RuinsStatueInstance extends PrefabInstance implements FadingLight {
   /** TheWorld.state.nightmarephase, as of the statue's last waking moment. */
   _nightmarephase?: WorldContentSignal<WorldNightmarePhase>;
   declare SoundEmitter: SoundEmitter;
-  readonly world: RuinsStatueWorld;
   /** SetGemmed's gem build for this variant. */
   readonly gemArchive?: string;
 
-  constructor(prefab: RuinsStatueId, world: RuinsStatueWorld) {
+  constructor(prefab: RuinsStatueId) {
     super(prefab, new SpriteState({ name: 'idle_full', billboard: true }));
-    this.world = world;
     this.gemArchive = VARIANTS[prefab].gemArchive;
   }
 }
 
 function DoFx(inst: RuinsStatueInstance): void {
   inst.SoundEmitter.PlaySound('dontstarve/common/ghost_spawn');
-  inst.world.fx?.spawn('statue_transition_2', inst.position, [1, 2, 1]);
-  inst.world.fx?.spawn('statue_transition', inst.position, [1, 1.5, 1]);
+  SpawnPrefab('statue_transition_2', inst.position)?.setScale(1, 2, 1);
+  SpawnPrefab('statue_transition', inst.position)?.setScale(1, 1.5, 1);
 }
 
 function ShowWorkState(inst: RuinsStatueInstance, workleft: number): void {
@@ -188,8 +180,8 @@ function onload(inst: RuinsStatueInstance, data: EntityPersistData): void {
 }
 
 /** commonfn(small), then gem() or nogem(). */
-function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVector3): RuinsStatueInstance {
-  const inst = new RuinsStatueInstance(prefab, world);
+function fn(prefab: RuinsStatueId, position: ReadonlyVector3): RuinsStatueInstance {
+  const inst = new RuinsStatueInstance(prefab);
   inst.AddSoundEmitter();
   inst.setPosition(position.x, 0, position.z);
   for (const tag of ['cavedweller', 'structure', 'statue']) {
@@ -201,8 +193,8 @@ function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVe
   workable.SetWorkAction('MINE');
   workable.SetWorkLeft(MARBLEPILLAR_MINE);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => ShowWorkState(inst, workleft));
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
-  inst._nightmarephase = watchNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
+  inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetOnHauntFn(() => false);
@@ -220,14 +212,12 @@ function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVe
 }
 
 /** The four Prefabs statueruins.lua returns. */
-export function ruinsStatuePrefabs(
-  world: RuinsStatueWorld,
-): Readonly<Record<RuinsStatueId, PrefabEntityDefinition<RuinsStatueInstance>>> {
+export function ruinsStatuePrefabs(): Readonly<Record<RuinsStatueId, PrefabEntityDefinition<RuinsStatueInstance>>> {
   const prefabs = {} as Record<RuinsStatueId, PrefabEntityDefinition<RuinsStatueInstance>>;
   for (const prefab of RUINS_STATUE_IDS) {
     const { archive, bank, gemArchive } = VARIANTS[prefab];
     prefabs[prefab] = {
-      fn: position => fn(prefab, world, position),
+      fn: position => fn(prefab, position),
       assets: { animationArchive: archive, buildArchives: [archive, ...(gemArchive ? [gemArchive] : [])], bank },
       assetOptions: { instancedAnimations: 'all' },
       physics: { make: MakeObstaclePhysics, radius: 0.66 },

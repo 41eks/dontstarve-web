@@ -1,5 +1,4 @@
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { World } from 'cannon-es';
 import { Burnable, type BurnableOnBurntFn } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -24,7 +23,6 @@ import {
   type onworkfinish as WorkFinishCallback,
   type ShakeCamera as ShakeCallback,
 } from './generated/livingtree.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import {
@@ -54,10 +52,7 @@ interface LivingTreeWorld {
   readonly fire: FireFxHost;
   readonly physics?: World;
   readonly TheCamera: TheCamera;
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-  readonly spawnGroundItem: SpawnGroundItem;
   readonly supportsOfflineSkins: boolean;
-  isOcean?(position: ReadonlyVector3): boolean;
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, radius: number): void;
 }
 
@@ -137,7 +132,7 @@ const ondug: DugCallback = inst => {
 
 function burnStump(owner: Parameters<BurnableOnBurntFn>[0]): void {
   if (owner instanceof LivingTreeInstance) {
-    DefaultBurntFn(owner, owner.world);
+    DefaultBurntFn(owner);
   }
 }
 
@@ -159,7 +154,7 @@ function makePropagator(
   inst: LivingTreeInstance,
   preset: typeof CONFIG.tree.propagator | typeof CONFIG.stump.propagator,
 ): void {
-  addComponent(inst, 'propagator', Propagator, preset, inst.world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, preset);
 }
 
 const makestump: MakeStump = (inst, instant) => {
@@ -226,7 +221,7 @@ const onload: LoadCallback = (inst, data) => {
   if (tree?.stump) {
     makestump(inst, true);
     if (tree.burnt || inst.hasTag(CONFIG.burnt.tag)) {
-      DefaultBurntFn(inst, inst.world);
+      DefaultBurntFn(inst);
       RemoveLunarHailBuildup(inst);
     }
   } else if (tree?.burnt && !inst.hasTag(CONFIG.burnt.tag)) {
@@ -259,7 +254,7 @@ function fn(world: LivingTreeWorld, position: ReadonlyVector3): ReturnType<Const
   inst.sprite.hideLayer(CONFIG.snow.layer);
 
   addComponent(inst, 'inspectable', Inspectable);
-  const loot = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const loot = addComponent(inst, 'lootdropper', LootDropper);
   loot.SetLoot(CONFIG.loot.normal);
   if (world.supportsOfflineSkins) {
     loot.AddChanceLoot(CONFIG.loot.chance.prefab, CONFIG.loot.chance.chance);

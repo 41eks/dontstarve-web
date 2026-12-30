@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
@@ -12,7 +13,6 @@ import { serializeSave } from '../../../src/save/serialize';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { LIVINGTREE_CONFIG as CONFIG } from '../src/generated/livingtree.schema';
-import type { SpawnGroundItem } from '../src/groundPrefab';
 import { livingTreePrefabs, LivingTreeInstance, LIVINGTREE_ART, LIVINGTREE_ID as ID } from '../src/livingtree';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
@@ -42,7 +42,8 @@ function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnFire = vi.spyOn(fire, 'spawn');
-  const spawnGroundItem = vi.fn<SpawnGroundItem>(() => undefined);
+  const spawnGroundItem = vi.fn<(prefab: string) => undefined>(() => undefined);
+  mockItemSpawner(spawnGroundItem);
   const shakeCamera = vi.fn();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
@@ -51,7 +52,6 @@ function setup() {
     livingTreePrefabs({
       fire,
       TheCamera: fixedCamera(90),
-      spawnGroundItem,
       supportsOfflineSkins: false,
       shakeCamera,
     }),
@@ -126,14 +126,14 @@ it('loads livingtree records with the Lua appearance and burns a saved burnt stu
     expect(burnt.hasTag(CONFIG.burnt.tag)).toBe(true);
     expect(burnt.rayTestOnBB).toBe(true);
     expect(burnt.components.lunarhailbuildup).toBeUndefined();
-    expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'ash', count: 1 }), POS);
+    expect(context.spawnGroundItem).toHaveBeenCalledWith('ash', POS);
     expect(context.registry.exportRecords()[ID].map(entry => entry.id)).not.toContain('livingtree_burnt_stump');
     scheduler.advance(CONFIG.burnt.extinguishDelay);
     expect(burnt.components.burnable).toBeUndefined();
     expect(burnt.components.workable?.GetWorkLeft()).toBe(CONFIG.burnt.work);
     burnt.components.workable!.WorkedBy({ hasTag: name => name === 'playerghost' }, 1);
     expect(burnt.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.chop_burnt_tall.name, loop: false });
-    expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'charcoal' }), POS);
+    expect(context.spawnGroundItem).toHaveBeenCalledWith('charcoal', POS);
     scheduler.advance(CONFIG.clipSeconds.chop_burnt_tall);
     expect(burnt.isRemoved).toBe(true);
   } finally {
@@ -244,7 +244,7 @@ it('round-trips c_spawn, felling and c_save through the world registry and rejec
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.fallleft.name, loop: false });
     expect(inst.sprite.sprite.value.queue).toMatchObject([{ name: CONFIG.clips.stump.name, loop: true }]);
     expect(inst.components.workable?.GetWorkAction()).toBe('DIG');
-    expect(first.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(CONFIG.loot.normal);
+    expect(first.spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(CONFIG.loot.normal);
     scheduler.advance(CONFIG.shake.delay);
     expect(first.shakeCamera).toHaveBeenCalledOnce();
 

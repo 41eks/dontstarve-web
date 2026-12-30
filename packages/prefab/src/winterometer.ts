@@ -1,7 +1,6 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import type { ReadonlyVector3 } from './transform';
@@ -12,6 +11,7 @@ import { PlaySound } from './sound';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const WINTEROMETER_ID = 'winterometer' as const;
 export type WinterometerId = typeof WINTEROMETER_ID;
@@ -65,7 +65,7 @@ function onhammered(inst: PrefabInstance): void {
     inst.components.burnable.Extinguish();
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -95,7 +95,7 @@ export class WinterometerInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onhit);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     this.ListenForEvent('burntup', StopCheckTemp);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
     // MakeSmallBurnable(inst, nil, nil, true): SMALL_BURNTIME, fire level 2, small propagator, burnt structure.

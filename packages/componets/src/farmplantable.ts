@@ -1,8 +1,8 @@
 import type { Vector3 } from 'three';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 export interface FarmPlantWorld {
   spawnFarmPlant(prefab: string, position: Vector3): { PushEvent(name: string, data: unknown): void };
-  worldEvents?: { emit(name: 'itemplanted', data: { doer: unknown; pos: Vector3 }): void };
 }
 export interface FarmSoil {
   readonly worldServices?: Partial<FarmPlantWorld>;
@@ -32,7 +32,7 @@ export class FarmPlantable {
     target.remove();
     const plant = world.spawnFarmPlant(this.plant, position);
     plant.PushEvent('on_planted', { doer: planter, seed: this.inst, in_soil: true });
-    world.worldEvents?.emit('itemplanted', { doer: planter, pos: position });
+    TheWorld.PushEvent('itemplanted', { doer: planter, pos: position });
     this.inst.remove();
     return true;
   }

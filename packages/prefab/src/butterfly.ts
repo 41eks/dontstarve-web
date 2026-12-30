@@ -2,20 +2,10 @@ import { GetTime } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
-import {
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type WorldContentSignal,
-  type WorldPhase,
-} from '@dontstarve-web/signals';
-import type { GroundItemDefinition, ItemPrefabWorld } from './groundPrefab';
+import { WorldContentKey, type WorldContentSignal, type WorldPhase } from '@dontstarve-web/signals';
+import type { ItemPrefabWorld } from './groundPrefab';
 import { ItemEntity } from '@dontstarve-web/inventory';
-import {
-  bindItemWorld,
-  dropStackIndividually,
-  type ItemPrefabDefinition,
-  GROUND_ITEM_DEFINITIONS,
-} from './groundItems';
+import { bindItemWorld, dropStackIndividually, type ItemPrefabDefinition } from './groundItems';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import { Deployable } from '../../componets/src/deployable';
 import { ButterflyStateGraph, type ButterflyStateName } from '../../stategraphs/src/SGbutterfly';
@@ -37,8 +27,9 @@ import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { animationLengths } from './animationTimings';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
-import { LootDropper } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BUTTERFLY_ID = 'butterfly';
 export const MOONBUTTERFLY_ID = 'moonbutterfly';
@@ -59,9 +50,9 @@ export function configureButterflyEntity(entity: ItemEntity): void {
         entity,
         'deployable',
         Deployable,
-        (point, _deployer, map) => {
+        point => {
           // moonbutterfly.lua OnDeploy.
-          if (!map.SpawnPrefab('moonbutterfly_sapling', point)) {
+          if (!SpawnPrefab('moonbutterfly_sapling', point)) {
             return false;
           }
           PlaySound('dontstarve/wilson/plant_tree', point);
@@ -79,9 +70,9 @@ export function configureButterflyEntity(entity: ItemEntity): void {
         entity,
         'deployable',
         Deployable,
-        (point, deployer, map) => {
+        (point, deployer) => {
           // butterfly.lua OnDeploy.
-          const flower = map.SpawnPrefab('planted_flower', point);
+          const flower = SpawnPrefab('planted_flower', point);
           if (!flower) {
             return false;
           }
@@ -100,7 +91,7 @@ export function configureButterflyEntity(entity: ItemEntity): void {
   }
   if (entity.prefab === BUTTERFLY_ID && !entity.components.lootdropper) {
     // Lua 158-161
-    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
     lootdropper.AddRandomLoot('butter', 0.1);
     lootdropper.AddRandomLoot('butterflywings', 5);
     lootdropper.numrandomloot = 1;
@@ -108,6 +99,10 @@ export function configureButterflyEntity(entity: ItemEntity): void {
     // inventoryitem.lua pushes right after these callbacks. Not ported: the butterfly's health, so a starved butterfly
     // is not reported as murdered.
     MakeFeedableSmallLivestock(entity, BUTTERFLY_PERISH_TIME);
+  }
+  if (entity.prefab === MOONBUTTERFLY_ID && !entity.components.lootdropper) {
+    // moonbutterfly.lua 187-188
+    addComponent(entity, 'lootdropper', LootDropper).SetChanceLootTable('moonbutterfly');
   }
   if (!entity.components.workable) {
     const workable = addComponent(entity, 'workable', Workable);
@@ -135,7 +130,6 @@ export function configureMoonButterflyEntity(entity: ItemEntity): void {
 
 /** TheWorld as the butterflies read it besides TheSim: the day cycle and the world's edge. */
 export interface ButterflyWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** Flying creatures ignore obstacles, but cannot leave the world. */
   constrainPosition?(position: THREE.Vector3): void;
 }
@@ -170,38 +164,29 @@ export interface ButterflyDefinition {
   readonly walkspeed?: number;
   readonly pollinates: boolean;
   readonly createBrain: (inst: BrainInst) => Brain;
-  /** lootdropper:DropLoot at death, as item IDs. */
-  readonly generateLoot: (random: () => number) => readonly string[];
 }
 
+SetSharedLootTable('moonbutterfly', [['moonbutterflywings', 1]]);
+
 export const BUTTERFLY_DEFINITIONS: Readonly<Record<ButterflyPrefabId, ButterflyDefinition>> = {
-  // butterfly.lua: AddRandomLoot("butter", 0.1), ("butterflywings", 5), numrandomloot = 1.
   butterfly: {
     prefab: BUTTERFLY_ID,
     tags: [...BASE_TAGS, 'noember'],
     pollinates: true,
     createBrain: inst => new ButterflyBrain(inst),
-    generateLoot: random => {
-      const roll = random() * 5.1;
-      return [roll < 0.1 ? 'butter' : 'butterflywings'];
-    },
   },
-  // moonbutterfly.lua: SetChanceLootTable('moonbutterfly') → moonbutterflywings 1.0.
   moonbutterfly: {
     prefab: MOONBUTTERFLY_ID,
     walkspeed: MOONBUTTERFLY_SPEED,
     pollinates: false,
     tags: [...BASE_TAGS, 'show_spoilage', 'small_livestock', 'lunar_aligned'],
     createBrain: inst => new MoonButterflyBrain(inst),
-    generateLoot: () => ['moonbutterflywings'],
   },
 };
 
 /** What the butterfly's fn takes from the world besides its item registry. */
 export interface ButterflyServices {
   readonly random?: () => number;
-  /** lootdropper:DropLoot's item spawns at the butterfly's position. */
-  readonly dropLoot?: (itemIds: readonly string[], position: THREE.Vector3) => void;
   /** AnimState, when the sprite json's own playback is not the one being driven. */
   readonly animation?: ButterflyAnimation;
 }
@@ -230,7 +215,6 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   butterflyWorld!: ButterflyWorld;
   cycle?: WorldContentSignal<WorldPhase>;
   randomSource: () => number = Math.random;
-  dropLootItems?: ButterflyServices['dropLoot'];
   readonly scratch = new THREE.Vector3();
 
   constructor(definition: ButterflyDefinition, ...item: ConstructorParameters<typeof ItemEntity>) {
@@ -261,11 +245,10 @@ export function MakeButterflyCreature(
   const { definition } = inst;
   inst.animation = services.animation ?? inst.sprite;
   inst.butterflyWorld = butterflyWorld;
-  inst.cycle = butterflyWorld.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   if (services.random) {
     inst.randomSource = services.random;
   }
-  inst.dropLootItems = services.dropLoot;
   // butterfly.lua 80, 107
   inst.AddDynamicShadow().SetSize(0.8, 0.5);
   for (const tag of definition.tags) {
@@ -341,19 +324,10 @@ function stepMotor(inst: ButterflyEntity, dt: number): void {
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
 function createBrainWorld(inst: ButterflyEntity): BrainWorld {
-  const world = inst.butterflyWorld;
   return {
     // butterflybrain.lua tests isday when the behaviour tree evaluates its go-home branch.
     get isDay() {
       return (inst.cycle?.value ?? 'day') === 'day';
-    },
-    isAboveGroundAtPoint: (x, _y, z) => {
-      if (!world.constrainPosition) {
-        return true;
-      }
-      const point = new THREE.Vector3(x, 0, z);
-      world.constrainPosition(point);
-      return point.x === x && point.z === z;
     },
   };
 }
@@ -363,18 +337,6 @@ function createBrainWorld(inst: ButterflyEntity): BrainWorld {
  * world; OnDropped lets a stack go one insect at a time.
  */
 export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefabId, ItemPrefabDefinition> {
-  const dropLoot = (itemIds: readonly string[], position: THREE.Vector3) => {
-    const counts = new Map<string, number>();
-    for (const itemId of itemIds) {
-      counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
-    }
-    const items: GroundItemDefinition[] = [...counts].map(([itemId, count]) => ({
-      ...GROUND_ITEM_DEFINITIONS[itemId],
-      itemId,
-      count,
-    }));
-    world.dropLoot?.(items, position);
-  };
   const definition = (prefab: ButterflyPrefabId): ItemPrefabDefinition => ({
     fn: () => {
       const inst = world.newItem(prefab, (...item) => new ButterflyEntity(BUTTERFLY_DEFINITIONS[prefab], ...item));
@@ -400,7 +362,7 @@ export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefab
       if (!(inst instanceof ButterflyEntity)) {
         return;
       }
-      MakeButterflyCreature(inst, world.butterflyWorld, { dropLoot });
+      MakeButterflyCreature(inst, world.butterflyWorld, {});
       const flicker = prefab === MOONBUTTERFLY_ID ? bindMoonButterfly(inst) : undefined;
       inst.StartUpdatingComponent({
         OnUpdate: dt => {

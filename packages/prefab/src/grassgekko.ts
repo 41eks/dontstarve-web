@@ -1,10 +1,8 @@
-import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   GetTime,
@@ -23,7 +21,7 @@ import { herdSpawn } from './herds';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
 import type { Propagator } from '../../componets/src/propagator';
@@ -50,22 +48,13 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
+import { FindClosestPlayer } from './simutil';
+import { TheWorld } from './TheWorld';
 
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
-/** TheWorld, AllPlayers and SpawnPrefab as grassgekko.lua and its brain reach them. */
-export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  FootstepWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
-    fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-    /** AllPlayers. */
-    getPlayers(): readonly PrefabInstance[];
-    /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    /** SpawnPrefab, for herdmember's herd. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
-  };
+/** TheWorld as grassgekko.lua and its brain reach them. */
+export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Asset("ANIM", "anim/grassgecko.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -118,7 +107,6 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
   world!: BrainWorld;
   /** TheWorld.state.israining. */
   preciptype?: ReadonlySignal<'none' | 'rain' | 'snow'>;
-  getPlayers!: GrassGekkoWorld['getPlayers'];
   erosion?: ErodeAway;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
@@ -131,20 +119,9 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
     return Math.random();
   }
 
-  // conventions-allow instance-method: EntityScript:GetNearestPlayer over AllPlayers, read by the emerge state.
+  // conventions-allow instance-method: EntityScript:GetNearestPlayer, read by the emerge state.
   GetNearestPlayer(): GrassGekkoPlayer | undefined {
-    let closest: PrefabInstance | undefined,
-      rangesq = Infinity;
-    for (const player of this.getPlayers()) {
-      if (player.IsVisible()) {
-        const distsq = player.getPosition().distanceToSquared(this.position);
-        if (distsq < rangesq) {
-          rangesq = distsq;
-          closest = player;
-        }
-      }
-    }
-    return closest;
+    return FindClosestPlayer(this.position);
   }
 
   // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
@@ -219,13 +196,12 @@ const onnear = luaFunction('function@133', (inst: GrassGekkoInstance): void => {
   }
 });
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
-function CreateBrainWorld(world: GrassGekkoWorld, cycle?: ReadonlySignal<WorldPhase>) {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and isday. */
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -237,8 +213,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
@@ -258,9 +232,8 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   }
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
-  inst.getPlayers = world.getPlayers;
-  inst.preciptype = world.getWatchWorldContent?.(WorldContentKey.PrecipType, cleanup);
-  inst.world = CreateBrainWorld(world, world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup));
+  inst.preciptype = TheWorld.state.watch(WorldContentKey.PrecipType, cleanup);
+  inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
 
   addComponent(inst, 'timer', Timer);
   inst.hasTail = true;
@@ -274,22 +247,17 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   addComponent(inst, 'combat', Combat).SetHurtSound(CONFIG.hurtSound);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.prefab);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.prefab);
 
-  const playerprox = addComponent(
-    inst,
-    'playerprox',
-    PlayerProx<GrassGekkoInstance, PrefabInstance>,
-    world.getWatchWorldContent,
-  );
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<GrassGekkoInstance, PrefabInstance>);
   const [near, far] = CONFIG.playerprox;
   playerprox.SetDist(near * WORLD_SCALE, far * WORLD_SCALE);
   playerprox.SetOnPlayerNear(onnear);
 
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.testperiod = GetRandomWithVariance(inst, CONFIG.sleepTestPeriod.base, CONFIG.sleepTestPeriod.variance);
   inst.last_sleep_time = undefined;
   inst.last_wake_time = GetTime();
@@ -300,7 +268,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;

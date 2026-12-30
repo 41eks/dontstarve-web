@@ -38,7 +38,7 @@ function setup(random: () => number) {
     inventory = createInventoryStore([]);
   const displays = new PrefabDisplayGroup(scene);
   const ponds = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
-  ponds.register(lavaPondPrefabs({ random, spawnPrefab: (prefab, position) => ponds.spawn(prefab, position) }));
+  ponds.register(lavaPondPrefabs({ random }));
   const registry = new EntityRegistry([], ponds, () => player.position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaPonds);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaPondRocks);

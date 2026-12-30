@@ -1,14 +1,8 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createRenderEffect,
-  type ReadonlySignal,
-  type WorldContentContext,
-  type WorldPhase,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, type ReadonlySignal, type WorldPhase } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Beard, type BeardSave } from '../../componets/src/beard';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
@@ -17,7 +11,6 @@ import { Follower } from '../../componets/src/follower';
 import { DefaultSleepTest, DefaultWakeTest, Sleeper } from '../../componets/src/sleeper';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Health } from '../../componets/src/health';
-import type { LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { HerdMember } from '../../componets/src/herdmember';
@@ -52,7 +45,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import type { FootstepWorld } from './worldtiledefs';
-import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -78,24 +71,16 @@ export const BEEFALO_BEARD_BITS = CONFIG.beard.bits;
 export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
 export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
-export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'>, FootstepWorld {
+export interface BeefaloWorld extends FootstepWorld {
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary; the world owns the day length. */
   secondsUntilNextDay(now: number): number;
   /** beard.lua SpawnPrefab(prize) launched from the beefalo's position. */
   spawnPrize(prefab: string, count: number, position: THREE.Vector3): void;
-  /** TheWorld.Pathfinder. */
-  pathfinder: LocoMotorPathfinder;
-  /** Whether a beefalo can stand here: on land and clear of colliders. */
-  isWalkable(point: THREE.Vector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
   spawnPoop(position: THREE.Vector3): void;
   /** math.random. */
   random?: () => number;
-  /** SpawnPrefab of an fx.lua effect, for the despawn of a bonded beefalo. */
-  fx?: PrefabWorldContext['fx'];
-  /** SpawnPrefab, for herdmember's herd. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
 }
 
 /** The record saves from before the components saved themselves kept under `components.beefalo`; it loads once and is not written. */
@@ -298,7 +283,7 @@ const TWEEN_TIME = 13 * FRAMES;
 /** Lua 906-911 */
 function OnDespawnRequest(inst: BeefaloInstance): void {
   // Lua 907-908
-  inst.worldServices?.fx?.spawn('spawn_fx_medium', inst.position.clone());
+  SpawnPrefab('spawn_fx_medium', inst.position.clone());
   // Lua 909
   inst._marked_for_despawn = true;
   // Lua 910
@@ -354,16 +339,11 @@ function onload(inst: BeefaloInstance, data: EntityPersistData): void {
   }
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and the map's IsAboveGroundAtPoint. */
+/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
 function CreateBrainWorld(world: BeefaloWorld): BrainWorld {
   return {
     get isDay() {
       return world.clock.value.phase === 'day';
-    },
-    isAboveGroundAtPoint: (x, y, z) => {
-      const point = new THREE.Vector3(x, y, z);
-      world.constrainPosition(point);
-      return point.x === x && point.z === z && world.isWalkable(point);
     },
   };
 }
@@ -377,8 +357,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.AddDynamicShadow().SetSize(6, 2);
   inst.sounds = sounds;
   inst.BindWorld({
-    fx: world.fx,
-    getWatchWorldContent: world.getWatchWorldContent,
     groundCreep: world.groundCreep,
   });
   for (const tag of CONFIG.tags) {
@@ -431,7 +409,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   follower.canaccepttarget = CONFIG.follower.canaccepttarget;
 
   //Herdmember component is ONLY used when feral; domestication is not ported.
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).Enable(true);
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).Enable(true);
 
   const periodicspawner = addComponent(
     inst,
@@ -463,12 +441,11 @@ function fn(world: BeefaloWorld): BeefaloInstance {
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = BEEFALO_BEHAVIOR.walkSpeed;
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random, WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
   sleeper.sleeptestfn = (_inst, cycle) => MountSleepTest(inst, cycle);
   sleeper.waketestfn = (_inst, cycle) => ShouldWakeUp(inst, cycle);

@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { GetTime, scheduler } from '@dontstarve-web/signals';
@@ -9,7 +10,7 @@ import { WORLD_SCALE } from '../src/tile';
 import snapshot from '../../../tools/profile/snapshots/hutch_fishbowl.json' with { type: 'json' };
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createSignal } from '../../signals/src';
 import { DisposeTileStates, GetTileStateAtPoint } from '../../componets/src/tileManager';
@@ -51,18 +52,12 @@ function setup() {
   const world = bindTestWorld();
   ground.prefabs.register(
     hutchPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
       mountFx: () => () => {},
     }),
   );
-  // The scene's walkable ground.
-  ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,
@@ -320,6 +315,7 @@ it('revives on the ground after the remaining time, reschedules on a second fix 
 it('c_spawns and c_gives, keeps a skinned bowl in the inventory, then saves and reloads the waiting respawn', async () => {
   const { ground, registry, inventory, save, hutches, dispose } = setup();
   const second = setup();
+  TheSim.BindEnts(ground.prefabs);
   try {
     const spawn = (command: string) => executeDebugCommand(command, inventory, prefab => registry.spawn(prefab));
     expect((await spawn('c_spawn("hutch_fishbowl")')).ok).toBe(true);
@@ -378,7 +374,7 @@ it('sleeps with its tile and wakes with the dead clip, image and remaining respa
   );
   vi.stubGlobal('window', new EventTarget());
   const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
-  const { playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
+  const { playerpositions, tickingarea, unbind } = bindTestWorld(GetTileStateAtPoint(position));
   playerpositions.set([new THREE.Vector3()]);
   const inventory = createPickupInventory();
   const ground = new ItemWorldFixture(
@@ -389,7 +385,7 @@ it('sleeps with its tile and wakes with the dead clip, image and remaining respa
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent, tickingarea },
+    { tickingarea },
   );
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   try {

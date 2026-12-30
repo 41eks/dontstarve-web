@@ -1,14 +1,12 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import * as THREE from 'three';
 import {
   createEffect,
   createRenderEffect,
   createSignal,
   readonlySignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type HandEquipment,
   type ReadonlySignal,
   type WorldContentSignal,
@@ -31,10 +29,10 @@ import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponent
 import { BurnableBinding, type FireFxHost, type BurnSpec } from './treeFire';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import type { WorldEventEmitter } from './worldContext';
-import catalog from './groundItems.json' with { type: 'json' };
 import { animationTiming } from './animationTimings';
 import type { EntityPersistData } from './saveRecord';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MUSHTREE_MOON_ID = 'mushtree_moon' as const;
 export const MUSHTREE_MEDIUM_ID = 'mushtree_medium' as const;
@@ -148,15 +146,9 @@ export interface MushtreeWorld {
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   /** The world's fire art owner; it updates the fires it spawns. */
   fire: FireFxHost;
-  /** Season is watched per tree through its transform's activity, so trees outside the tickingarea stop following it. */
-  getWatchWorldContent?: GetWatchWorldContent;
   tickingarea?: TileStateQuery;
-  worldEvents: WorldEventEmitter;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
   sprites?: SpriteResources;
-  /** SpawnPrefab for the burnt fx. */
-  spawnPrefab(prefab: MushtreeBurntFxId, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** mushtree.lua maketree(name, data, state)'s inst; source tasks, components and build declarations survive visual unloading. */
@@ -250,14 +242,11 @@ export class MushtreeInstance extends PrefabInstance {
       falloff: 0.5,
     });
     addComponent(this, 'workable', Workable);
-    addComponent(this, 'lootdropper', LootDropper, (prefab, point) => {
-      this.dropCatalogLoot([prefab], new THREE.Vector3(point.x, point.y, point.z));
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     this.components.lootdropper.SetLoot(data.loot);
     this.watchSeason();
     this.bindBurn();
-    const acidinfusible = addComponent(this, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+    const acidinfusible = addComponent(this, 'acidinfusible', AcidInfusible);
     acidinfusible.SetFXLevel();
     acidinfusible.SetOnInfuseFn(OnAcidInfused);
     acidinfusible.SetOnUninfuseFn(OnAcidUninfused);
@@ -283,7 +272,7 @@ export class MushtreeInstance extends PrefabInstance {
 
   private watchSeason(): void {
     const { data, world } = this;
-    if (!data.season || !world.getWatchWorldContent) {
+    if (!data.season) {
       return;
     }
     const cleanups: (() => void)[] = [];
@@ -294,7 +283,7 @@ export class MushtreeInstance extends PrefabInstance {
         .forEach(stop => stop());
     // The transform's shared activity: a stump stops following the season, not its own ticking area.
     const area = this.transform.getTileActivity(world.tickingarea, stop => cleanups.push(stop));
-    const season = (this.season = world.getWatchWorldContent(
+    const season = (this.season = TheWorld.state.watch(
       WorldContentKey.Season,
       stop => cleanups.push(stop),
       area ? { active: area } : undefined,
@@ -332,12 +321,12 @@ export class MushtreeInstance extends PrefabInstance {
       return;
     }
     const position = this.position.clone();
-    this.world.worldEvents.emit('spawnAsh', position);
+    TheWorld.PushEvent('spawnAsh', position);
     if (Math.random() < 0.5) {
-      this.world.dropLoot([{ itemId: 'charcoal', count: 1 }], position);
+      this.components.lootdropper.SpawnLootPrefab('charcoal');
     }
     const bloom = this.treestate === 'bloom';
-    this.world.spawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
+    SpawnPrefab(`${this.prefab}${bloom ? '_bloom' : ''}_burntfx` as const, position);
     this.remove();
   }
 
@@ -346,7 +335,7 @@ export class MushtreeInstance extends PrefabInstance {
     if (this.isRemoved) {
       return;
     }
-    this.world.worldEvents.emit('spawnAsh', this.position.clone());
+    TheWorld.PushEvent('spawnAsh', this.position.clone());
     this.remove();
   }
 
@@ -416,26 +405,11 @@ export class MushtreeInstance extends PrefabInstance {
     });
     workable.SetOnFinishCallback(() => {
       // DropLoot, makestump, the fall sound, then fall and idle_stump.
-      // The host's catalog adapter continues to omit moon_cap, which has no ground prefab yet.
-      const loot = lootdropper.GenerateLoot();
-      this.dropCatalogLoot(loot, this.position);
+      lootdropper.DropLoot(this.getPosition());
       this.makeStump();
       PlaySound('dontstarve/forest/treefall', this.position);
       this.sprite.playOnce('fall', () => this.sprite.start('idle_stump'));
     });
-  }
-
-  private dropCatalogLoot(loot: readonly string[], position: ReadonlyVector3): void {
-    const counts = new Map<string, number>();
-    for (const itemId of loot) {
-      if (Object.hasOwn(catalog.items, itemId)) {
-        counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
-      }
-    }
-    this.world.dropLoot(
-      [...counts].map(([itemId, count]) => ({ itemId, count })),
-      position,
-    );
   }
 
   /** makestump. */

@@ -1,8 +1,6 @@
-import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import { createForest } from '@dontstarve-web/prefab/forest';
-import type { PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
-import { WAVE_SHIMMER_IDS, waveShimmerRegistration, type WaveShimmerId } from '@dontstarve-web/prefab/wave_shimmer';
-import { WAVE_SHORE_ID, WaveShoreInstance, waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
+import { WAVE_SHIMMER_IDS, waveShimmerRegistration } from '@dontstarve-web/prefab/wave_shimmer';
+import { WAVE_SHORE_ID, waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
 import { staffLightRegistration } from '@dontstarve-web/prefab/stafflight';
 import { ReskinEffects } from '@dontstarve-web/prefab/reskin_tool';
@@ -12,6 +10,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export function registerReskinEffects(target: ScenePrefabTarget, { scene }: ScenePrefabInputs<'scene'>) {
   const { registry } = target;
@@ -30,12 +29,11 @@ export function registerRain(
   {
     worldState,
     inventory,
-    isCave,
     camera,
     player,
     playerInstance,
     scene,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'isCave' | 'camera' | 'player' | 'playerInstance' | 'scene'>,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'camera' | 'player' | 'playerInstance' | 'scene'>,
 ) {
   const { registry } = target;
   const rain = new RainEffect({
@@ -47,7 +45,7 @@ export function registerRain(
     rate: worldState.weather.rainRate,
     player: playerInstance,
     inventory,
-    umbrellaSound: isCave ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
+    umbrellaSound: TheWorld.HasTag('cave') ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
   });
   registry.register(PREFAB_DEFINITIONS.rain, {
     exportRecords: () => [],
@@ -87,45 +85,29 @@ export function registerSnow(
 /** The waves' prefabs, and the forest's wavemanager that spawns them; cave.lua adds none. */
 export function registerOceanWaves(
   target: ScenePrefabTarget,
-  {
-    turfMap,
-    followCamera,
-    playerInstance,
-    isCave,
-  }: ScenePrefabInputs<'turfMap' | 'followCamera' | 'playerInstance' | 'isCave'>,
+  { turfMap, followCamera }: ScenePrefabInputs<'turfMap' | 'followCamera'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, waveShimmerRegistration);
   registerPrefabFamily(target, waveShoreRegistration);
-  if (isCave) {
+  if (TheWorld.HasTag('cave')) {
     return;
   }
   // forest.lua's `prefabs` name the waves, whose art the engine loads with the world.
   for (const prefab of [...WAVE_SHIMMER_IDS, WAVE_SHORE_ID]) {
     void prefabs.preloadArt(prefab);
   }
-  function SpawnPrefab(prefab: WaveShimmerId, position: ReadonlyVector3): PrefabInstance;
-  function SpawnPrefab(prefab: typeof WAVE_SHORE_ID, position: ReadonlyVector3): WaveShoreInstance;
-  function SpawnPrefab(prefab: WaveShimmerId | typeof WAVE_SHORE_ID, position: ReadonlyVector3): PrefabInstance {
-    return prefab === WAVE_SHORE_ID
-      ? prefabs.spawnAs(WaveShoreInstance, prefab, position)
-      : prefabs.spawn(prefab, position);
-  }
   const forest = createForest({
     Map: turfMap,
-    ThePlayer: () => playerInstance,
     TheCamera: { GetDistance: () => followCamera.getDistance() / WORLD_SCALE },
-    SpawnPrefab,
   });
+  TheWorld.AddComponent('wavemanager', forest.components.wavemanager);
   retain(() => forest.remove());
 }
 
-export function registerStaffLights(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  registerPrefabFamily(target, staffLightRegistration, {
-    tickingarea: worldState.tickingarea,
-    getWatchWorldContent: worldState.getWatchWorldContent,
-  });
+export function registerStaffLights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, staffLightRegistration);
 }
 
 /** No renderEntities: these prefabs have nothing to draw, only a light their displays list. */

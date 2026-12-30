@@ -6,7 +6,6 @@ import {
   marbleShrubPrefabs,
   MarbleShrubInstance,
   type MarbleShrubSpawnId,
-  type MarbleShrubWorld,
 } from '../../packages/prefab/src/marbleshrub';
 import {
   marbleBeanSaplingPrefabs,
@@ -21,18 +20,12 @@ import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/
  */
 export function marbleShrubWorld(
   scene: THREE.Scene,
-  world: MarbleShrubWorld,
   options: { physics?: CANNON.World; tickingarea?: TileStateQuery } = {},
 ) {
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', options);
-  prefabs.register(marbleShrubPrefabs(world));
-  prefabs.register(
-    marbleBeanSaplingPrefabs({
-      ...world,
-      spawnPrefab: (id, position) => prefabs.spawnAs(MarbleShrubInstance, id, position),
-    }),
-  );
+  prefabs.register(marbleShrubPrefabs());
+  prefabs.register(marbleBeanSaplingPrefabs());
   const records = (prefabId: string) =>
     prefabs
       .exportRecords()

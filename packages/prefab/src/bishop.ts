@@ -16,7 +16,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -48,6 +48,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/bishop.lua: MakeBishop with the normal postinits, and bishop_targeting_fx. Not ported: bishop_nightmare
@@ -60,16 +61,7 @@ export const BISHOP_TARGETING_FX_ID = 'bishop_targeting_fx';
 export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
-export type BishopWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    /** Map:IsPassableAtPoint, for the brain. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the reticule, the beam's segments and the hit. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  };
+export type BishopWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -402,18 +394,14 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   const inst = new BishopInstance(BISHOP_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
-  inst.SpawnTargetingFx = at => world.spawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
-  inst.SpawnChargeFx = at => world.spawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;
+  inst.SpawnTargetingFx = at => SpawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
+  inst.SpawnChargeFx = at => SpawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;
   inst.CreateShotSegFx = luaFunction('CreateShotSegFx', (frame: number, scale: number) =>
-    CreateShotSegFx(world.spawnPrefab(BISHOP_SHOT_FX_ID, inst.getPosition()) as BishopShotFx, frame, scale),
+    CreateShotSegFx(SpawnPrefab(BISHOP_SHOT_FX_ID, inst.getPosition()) as BishopShotFx, frame, scale),
   );
 
   // Lua 194-204. MakeCharacterPhysics (Lua 200) is the definition's physics and SetBank its assets.
@@ -468,17 +456,17 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   addComponent(inst, 'knownlocations', KnownLocations);
 
   // Lua 259-262
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
 
   // Lua 264, 266. Not ported (Lua 265): drownable.
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 268-271
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetWakeTest(() => clockwork_common.ShouldWake(inst));
   sleeper.SetSleepTest(() => clockwork_common.ShouldSleep(inst));
   sleeper.SetResistance(CONFIG.sleeper.resistance);
@@ -575,7 +563,7 @@ export function bishopPrefabs(
       targetable: false,
       alwaysActive: true,
     },
-    ...bishopChargePrefabs(world),
+    ...bishopChargePrefabs(),
   };
 }
 

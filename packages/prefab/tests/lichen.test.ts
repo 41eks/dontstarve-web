@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -34,12 +35,9 @@ function setup(player = new THREE.Vector3()) {
     awake = createSignal(true);
   const world = bindTestWorld();
   const loot: string[] = [];
+  mockItemSpawner(prefab => void loot.push(prefab));
   const lichens = plantManager(lichenPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: definition => {
-      loot.push(definition.itemId);
-      return undefined;
-    },
   });
   const registry = new EntityRegistry([], undefined, () => player),
     inventory = createInventoryStore([]);
@@ -188,7 +186,10 @@ it('c_spawn then c_save exports a lichen and a given cutlichen stack, and the ex
   }
   const saved = deserializeSave(json, SAVE_CATALOG);
   expect(Object.values(saved.players.local.inventory.items)).toContainEqual(
-    expect.objectContaining({ prefab: 'cutlichen', components: { stackable: { stack: 3 } } }),
+    expect.objectContaining({
+      prefab: 'cutlichen',
+      components: { stackable: { stack: 3 }, perishable: { time: 960 } },
+    }),
   );
   const records = saved.world.entities[LICHEN_ID];
   expect(records).toHaveLength(1);

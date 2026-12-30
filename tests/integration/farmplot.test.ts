@@ -2,8 +2,6 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inventorySlotAddress, type ItemEntity } from '@dontstarve-web/inventory';
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { FarmPlotInstance, farmPlotRegistration } from '../../packages/prefab/src/farmplot';
 import { SLOW_FARMPLOT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/slow_farmplot.schema';
@@ -11,7 +9,6 @@ import { PlantNormalInstance, plantNormalRegistration } from '../../packages/pre
 import { SEEDS_GROW_TIME } from '../../packages/prefab/src/seeds';
 import { PlaySound } from '../../packages/prefab/src/sound';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { collectSceneActions, collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -73,28 +70,12 @@ async function setup() {
   );
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
-  const items = {
-    spawnItem: (state: { itemId: string; count: number }) => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
-    dropItem: (entity: ItemEntity, point: ReadonlyVector3) => {
-      inventory.DropItem(entity, true, undefined, point);
-    },
-  };
   registerPrefabFamily({ prefabs, registry }, plantNormalRegistration, {
     fire,
-    spawnPrefab: (id, point) => prefabs.spawn(id, point),
-    ...items,
   });
-  const worldEvents = new EventEmitter<WorldEvents>();
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
     fire,
-    worldEvents,
-    spawnPrefab: (id, point) => prefabs.spawn(id, point),
     restorePrefab: (id, record) => prefabs.restore(id, record),
-    ...items,
   });
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
@@ -106,7 +87,6 @@ async function setup() {
     prefabs,
     registry,
     doer,
-    worldEvents,
     command: (text: string) => executeDebugCommand(text, inventory, id => registry.spawn(id)),
     plot(): FarmPlotInstance {
       const [plot] = prefabs.instances(PLOT);
@@ -247,7 +227,16 @@ it('burns a planted plot and its crop into burnt decor and seeds_cooked, and sav
     const [crop] = world.crops();
 
     plot.components.burnable!.Ignite();
-    scheduler.advance(CONFIG.burnfx.burnTime + 1);
+    let elapsed = 0;
+    while (!crop.isRemoved && elapsed < CONFIG.burnfx.burnTime) {
+      scheduler.advance(0.1);
+      elapsed += 0.1;
+    }
+    // The dropped seeds_cooked are a burnable item beside a burning plot, whose fire takes them too (seeds.lua 115-116).
+    expect((await world.save()).world.entities.seeds_cooked).toEqual([
+      expect.objectContaining({ transform: expect.objectContaining({ position: plot.position.toArray() }) }),
+    ]);
+    scheduler.advance(CONFIG.burnfx.burnTime + 1 - elapsed);
     expect(plot.hasTag('burnt')).toBe(true);
     expect(plot.components.grower).toBeUndefined();
     // The fire spreads to the crop, which burns out first: its onburnt leaves seeds_cooked for the unripe crop and
@@ -260,9 +249,6 @@ it('burns a planted plot and its crop into burnt decor and seeds_cooked, and sav
     const saved = await world.save();
     const [record] = saved.world.entities[PLOT];
     expect(record.components).toEqual({ burnt: true });
-    expect(saved.world.entities.seeds_cooked).toEqual([
-      expect.objectContaining({ transform: expect.objectContaining({ position: plot.position.toArray() }) }),
-    ]);
     restored = await setup();
     await restored.registry.restoreAll({ [PLOT]: saved.world.entities[PLOT] });
     const reloaded = restored.plot();

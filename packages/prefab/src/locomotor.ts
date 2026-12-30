@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { customArriveCheck, extraArriveDist, type PlayerAction } from '@dontstarve-web/stategraphs/actionfns';
 import { getActionDef } from '@dontstarve-web/stategraphs/actions';
 import type { WilsonAction } from '@dontstarve-web/stategraphs/SGwilson';
-import { LocoMotorPath, type LocoMotorPathfinder, type PathCaps } from '../../componets/src/locomotor';
+import { LocoMotorPath, type PathCaps } from '../../componets/src/locomotor';
 import type { GroundCreep, GroundCreepEntityInst } from '../../componets/src/groundcreep';
 import type { Embarker } from '../../componets/src/embarker';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -78,8 +78,7 @@ export function staticObstacleTest(bodies: Iterable<CANNON.Body>, margin: number
 
 export interface LocomotorOptions {
   arriveDistance?: number;
-  /** TheWorld.Pathfinder and locomotor.pathcaps; without one the body heads straight for its destination. */
-  pathfinder?: LocoMotorPathfinder;
+  /** locomotor.pathcaps, for TheWorld.Pathfinder. */
   pathcaps?: PathCaps;
   /** Ground-contact passability (land vs. ocean); blocked motion slides along the shore. */
   isPassable?: (x: number, z: number) => boolean;
@@ -166,7 +165,7 @@ export class Locomotor {
   };
   private readonly body: LocomotorBody;
   private readonly arriveDistance: number;
-  private readonly pathing?: LocoMotorPath;
+  private readonly pathing: LocoMotorPath;
   private readonly isPassable?: LocomotorOptions['isPassable'];
   private readonly isDestinationPassable?: LocomotorOptions['isPassable'];
   private readonly footprintRadius: number;
@@ -206,7 +205,7 @@ export class Locomotor {
     if (!Number.isFinite(this.arriveDistance) || this.arriveDistance <= 0) {
       throw new RangeError('Invalid arrival distance');
     }
-    this.pathing = options.pathfinder && new LocoMotorPath(options.pathfinder, options.pathcaps, ARRIVE_STEP);
+    this.pathing = new LocoMotorPath(options.pathcaps, ARRIVE_STEP);
     this.isPassable = options.isPassable;
     this.isDestinationPassable = options.isDestinationPassable ?? options.isPassable;
     this.footprintRadius = options.footprintRadius ?? 0;
@@ -260,7 +259,7 @@ export class Locomotor {
       return this.arrive(pending);
     }
     this.pending = pending;
-    this.pathing?.FindPath(this.body.position, getPosition());
+    this.pathing.FindPath(this.body.position, getPosition());
     return true;
   }
 
@@ -339,7 +338,7 @@ export class Locomotor {
       return false;
     }
     this.point = target.clone();
-    this.pathing?.FindPath(this.body.position, target);
+    this.pathing.FindPath(this.body.position, target);
     return true;
   }
 
@@ -352,7 +351,7 @@ export class Locomotor {
   private halt(): void {
     this.runningInDirection = false;
     this.point = undefined;
-    this.pathing?.Stop();
+    this.pathing.Stop();
     this.body.velocity.x = 0;
     this.body.velocity.z = 0;
   }
@@ -728,7 +727,7 @@ export class Locomotor {
       if (!this.runningInDirection) {
         this.failPending();
         this.point = undefined;
-        this.pathing?.Stop();
+        this.pathing.Stop();
       }
       this.direction.set(direction.x, 0, direction.z).normalize();
     } else {
@@ -745,8 +744,8 @@ export class Locomotor {
         this.stop();
         return;
       }
-      this.pathing?.UpdateSearch();
-      const step = this.pathing?.GetMoveStep(position, destination, this.physicsRadius) ?? destination;
+      this.pathing.UpdateSearch();
+      const step = this.pathing.GetMoveStep(position, destination, this.physicsRadius);
       this.direction.set(step.x - position.x, 0, step.z - position.z);
       const distance = this.direction.length();
       if (distance === 0) {

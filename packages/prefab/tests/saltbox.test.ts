@@ -1,3 +1,5 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -57,6 +59,7 @@ function setup() {
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => false, setVolume: vi.fn() });
   const inventory = createPickupInventory();
   const collapse = vi.fn();
+  mockWorldFx({ spawn: vi.fn(), collapse });
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
@@ -64,7 +67,6 @@ function setup() {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    fx: { spawn: vi.fn(), collapse },
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -227,9 +229,9 @@ it.each(played.map(recording => [recording.scenario.name, recording] as const))(
 );
 
 it('closes under the hammer with its close clip, drops its food and goes with the last hit', () => {
-  const { inventory, load, collapse } = setup();
+  const { load, collapse } = setup();
   const inst = load({ components: { building: {}, container: { items: MEAT } } });
-  const drop = vi.spyOn(inventory, 'DropItem');
+  const dropped = droppedContents();
   const player = testPlayer();
   inst.components.container!.Open(player as never);
   const trace = traceCalls(inst, collapse);
@@ -243,7 +245,7 @@ it('closes under the hammer with its close clip, drops its food and goes with th
     ['PlayAnimation', 'close', false],
     ['PlaySound', CONFIG.sounds.close],
   ]);
-  expect(drop).toHaveBeenCalledOnce();
+  expect(dropped()).toHaveLength(1);
   expect(inst.components.container!.IsEmpty()).toBe(true);
   inst.components.workable!.WorkedBy(player);
   expect(inst.isRemoved).toBe(true);

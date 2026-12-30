@@ -1,5 +1,7 @@
 import { TheSim } from '../../prefab/src/TheSim';
-import type { BrainEntity, BrainWorld, Vec3 } from './types';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { GetPlatformAtPoint } from '../../prefab/src/walkablePlatformMap';
+import type { BrainEntity, Vec3 } from './types';
 
 export const DEGREES = Math.PI / 180;
 export const RADIANS = 180 / Math.PI;
@@ -48,22 +50,22 @@ export function FindValidPositionByFan(
 }
 
 /**
- * simutil.lua FindWalkableOffset. Only the map's ground test is available; line-of-sight against
- * walls (check_los) and teleport permission are not modelled.
+ * simutil.lua FindWalkableOffset. Line-of-sight against walls (check_los) and teleport permission are not modelled.
  */
 export function FindWalkableOffset(
-  world: Pick<BrainWorld, 'isAboveGroundAtPoint'>,
   position: Vec3,
   startAngle: number,
   radius: number,
   attempts?: number,
   customCheck?: (point: Vec3) => boolean,
   allow_water?: boolean,
+  allow_boats?: boolean,
 ): FanResult | undefined {
   return FindValidPositionByFan(startAngle, radius, attempts, offset => {
     const point = { x: position.x + offset.x, y: position.y + offset.y, z: position.z + offset.z };
     return (
-      world.isAboveGroundAtPoint(point.x, point.y, point.z, allow_water) &&
+      (TheWorld.Map.IsAboveGroundAtPoint(point.x, point.y, point.z, allow_water) ||
+        (allow_boats === true && GetPlatformAtPoint(point.x, point.z) !== undefined)) &&
       (customCheck === undefined || customCheck(point))
     );
   });

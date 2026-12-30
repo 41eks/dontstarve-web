@@ -59,18 +59,11 @@ function setup() {
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
-    spawnItem: (state: Parameters<typeof inventory.entities.create>[0]) => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
     restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
       const entity = inventory.entities.restore(record);
       inventory.configureItem(entity);
       return entity;
     },
-    dropItem: (entity: Parameters<typeof inventory.DropItem>[0], position: THREE.Vector3) =>
-      inventory.DropItem(entity, true, undefined, position),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),

@@ -9,7 +9,6 @@ import { Deployable } from '../../componets/src/deployable';
 import { Timer } from '../../componets/src/timer';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { FarmPlantWorld } from '../../componets/src/farmplantable';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -17,7 +16,7 @@ import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { snapToTileCenter, TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FARM_PLOW_ITEM_ID = 'farm_plow_item';
 export const FARM_PLOW_ID = 'farm_plow';
@@ -70,15 +69,10 @@ export interface FarmSoilMap {
   /** terraformer:Terraform with turf FARMING_SOIL and plow = true. */
   Terraform(point: THREE.Vector3): boolean;
 }
-export interface FarmWorld extends Partial<Pick<FarmPlantWorld, 'worldEvents'>> {
+export interface FarmWorld {
   map: FarmSoilMap;
-  /** SpawnPrefab for the farm prefabs one another spawns. */
-  spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
   /** SpawnSaveRecord(deploy_item_save_record) at the position. */
   spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot?(itemId: string, position: THREE.Vector3): void;
-  fx?: WorldContext['fx'];
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   random?: () => number;
 }
@@ -118,13 +112,13 @@ export class FarmDebrisInstance extends PrefabInstance {
 }
 
 const random = (world: FarmWorld) => (world.random ?? Math.random)();
-const dirtPuff = (world: FarmWorld, position: THREE.Vector3) => world.fx?.spawn('dirt_puff', position);
+const dirtPuff = (position: THREE.Vector3) => SpawnPrefab('dirt_puff', position);
 
 // farm_plow.lua
 
 function onhammered(inst: FarmPlowInstance): void {
   const position = inst.position.clone();
-  inst.world.fx?.collapse?.('small', position);
+  SpawnPrefab('collapse_small', position);
   if (inst.deploy_item_save_record) {
     inst.world.spawnSaveRecord(position, structuredClone(inst.deploy_item_save_record));
   }
@@ -140,11 +134,11 @@ function Finished(inst: FarmPlowInstance): void {
   if (inst.deploy_item_save_record !== null) {
     Fold(inst);
     inst.SoundEmitter!.PlaySound('farming/common/farm/plow/collapse');
-    dirtPuff(inst.world, inst.position.clone());
+    dirtPuff(inst.position.clone());
     inst.SoundEmitter!.PlaySound('farming/common/farm/plow/dirt_puff');
     inst.PushEvent('finishplowing');
   } else {
-    inst.world.fx?.collapse?.('small', inst.position.clone());
+    SpawnPrefab('collapse_small', inst.position.clone());
     inst.PushEvent('finishplowing');
     inst.remove();
   }
@@ -181,7 +175,7 @@ function OnTerraform(inst: FarmPlowInstance): void {
     }
     spawned.push(position);
     world.map.CollapseSoilAtPoint(position);
-    world.spawnPrefab('farm_soil_debris', position);
+    SpawnPrefab('farm_soil_debris', position);
   }
   for (const [dx, dz] of [
     [1, 1],
@@ -190,7 +184,6 @@ function OnTerraform(inst: FarmPlowInstance): void {
     [-1, -1],
   ]) {
     dirtPuff(
-      world,
       new THREE.Vector3(
         center.x + dx * (random(world) + 1) * FARM_SCALE,
         0,
@@ -223,7 +216,7 @@ function dirt_anim(inst: FarmPlowInstance, quad: number, timer: number): void {
     const position = inst.position.clone().add(new THREE.Vector3(x * FARM_SCALE, 0, z * FARM_SCALE));
     if (world.map.CanTillSoilAtPoint(position, true)) {
       world.map.CollapseSoilAtPoint(position);
-      const soil = world.spawnPrefab('farm_soil', position);
+      const soil = SpawnPrefab('farm_soil', position);
       if (soil instanceof FarmSoilInstance) {
         SetPlowing(soil, inst);
       }
@@ -412,7 +405,7 @@ function soilOnLoadPostPass(soil: FarmSoilInstance, newents: NewEnts, data: Enti
   }
 }
 
-function soil_fn(world: FarmWorld): FarmSoilInstance {
+function soil_fn(): FarmSoilInstance {
   const inst = new FarmSoilInstance('farm_soil', new SpriteState({ name: 'till_rise', billboard: true }));
   inst.sprite.playOnce('till_rise');
   inst.sprite.pushAnimation('till_idle', false);
@@ -421,9 +414,8 @@ function soil_fn(world: FarmWorld): FarmSoilInstance {
   inst.deploySmartRadius = 0.5 * FARM_SCALE;
   // farmplantable:Plant's SpawnPrefab("farm_plant_*") replaces this soil.
   inst.BindWorld({
-    worldEvents: world.worldEvents as never,
     spawnFarmPlant: (prefab: string, position: THREE.Vector3) => {
-      const plant = world.spawnPrefab(prefab, position);
+      const plant = SpawnPrefab(prefab, position)!;
       PlaySound('dontstarve/common/plant', position);
       return plant;
     },
@@ -440,7 +432,7 @@ function soil_fn(world: FarmWorld): FarmSoilInstance {
 
 function onfinishcallback(inst: FarmDebrisInstance): void {
   const position = inst.position.clone();
-  dirtPuff(inst.world, position);
+  dirtPuff(position);
   inst.remove();
   // FARM_SOIL_DEBRIS_LOOT_CHANCE without the luck formulas, then weighted_random_choice(chance_loot).
   if (random(inst.world) < DEBRIS_LOOT_CHANCE) {
@@ -466,10 +458,7 @@ function debris_fn(world: FarmWorld): FarmDebrisInstance {
   workable.SetWorkAction('DIG');
   workable.SetWorkLeft(1);
   workable.SetOnFinishCallback(onfinishcallback);
-  addComponent(inst, 'lootdropper', LootDropper, (prefab, position) => {
-    world.spawnLoot?.(prefab, new THREE.Vector3(position.x, 0, position.z));
-    return undefined;
-  });
+  addComponent(inst, 'lootdropper', LootDropper);
   inst.OnSave = (_inst, data) => {
     data.farmDebris = { animation: inst.animname };
   };
@@ -531,7 +520,7 @@ export function farmPrefabs(world: FarmWorld): Readonly<Record<string, PrefabEnt
       },
     } satisfies PrefabEntityDefinition<FarmPlowInstance>,
     farm_soil: {
-      fn: () => soil_fn(world),
+      fn: () => soil_fn(),
       assets: { animationArchive: 'farm_soil.zip', buildArchives: ['farm_soil.zip'], bank: 'farm_soil' },
     },
     farm_soil_debris: { fn: () => debris_fn(world), assets: soil('farm_soil_debris.zip', 'farm_soil_debris') },

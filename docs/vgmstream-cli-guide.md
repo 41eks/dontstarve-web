@@ -278,6 +278,9 @@ cmp 'public/dst/data/sound/common.fsb-273.wav' '/data/copy/AssetArchive-Dev/data
 | --- | --- | --- | --- | --- |
 | `dontstarve/common/icebox_open` | `sfx.fsb` | 382 | 383 | `ice_box_open_v2` |
 | `dontstarve/common/icebox_close` | `sfx.fsb` | 381 | 382 | `ice_box_close_v2` |
+| `dontstarve/common/icebox_craft`（`onbuilt`） | `common.fsb` | 179 | 180 | `ice_box_craft` |
+| `dontstarve/common/ice_box_LP`（`fn`，循环，淡出 0.2 s） | `common.fsb` | 206 | 207 | `ice_box_running` |
+| `dontstarve/creatures/bat/flap`（棺材皮肤的蝙蝠） | `bat.fsb` | 25、32–35、26–31 | 26、33–36、27–32 | `bat_wingflap_1`、`6`–`9`、`10`、`11`、`2`–`5` |
 | `dontstarve/wilson/chest_open` | `wilson.fsb` | 14 | 15 | `Chest_open` |
 | `dontstarve/wilson/chest_close` | `wilson.fsb` | 13 | 14 | `Chest_close` |
 

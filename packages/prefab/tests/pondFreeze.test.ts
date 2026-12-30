@@ -30,12 +30,7 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     scene = new THREE.Scene();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
-  const ponds = prefabManager(
-    new PrefabDisplayGroup(scene),
-    '/dst/data/anim',
-    { getWatchWorldContent: world.getWatchWorldContent },
-    pondPrefabs,
-  );
+  const ponds = prefabManager(new PrefabDisplayGroup(scene), '/dst/data/anim', {}, pondPrefabs);
   try {
     const first = ponds.spawn(POND_ID, new THREE.Vector3());
     // pond.lua's inst:DoTaskInTime(0, OnInit) runs on the next scheduler pass.
@@ -82,12 +77,7 @@ it('sleeps with its tile, keeps freezing while asleep and is drawn at its spawn 
     const memo = createMemo(() => awake.get());
     return Object.assign(memo, { dispose() {} });
   }) as never;
-  const ponds = prefabManager(
-    new PrefabDisplayGroup(scene),
-    '/dst/data/anim',
-    { tickingarea, getWatchWorldContent: world.getWatchWorldContent },
-    pondPrefabs,
-  );
+  const ponds = prefabManager(new PrefabDisplayGroup(scene), '/dst/data/anim', { tickingarea }, pondPrefabs);
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(12, 3, -4));
     scheduler.advance(0);
@@ -121,12 +111,7 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     physics = new CANNON.World();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
-  const ponds = prefabManager(
-    new PrefabDisplayGroup(new THREE.Scene()),
-    '/dst/data/anim',
-    { physics, getWatchWorldContent: world.getWatchWorldContent },
-    pondPrefabs,
-  );
+  const ponds = prefabManager(new PrefabDisplayGroup(new THREE.Scene()), '/dst/data/anim', { physics }, pondPrefabs);
   try {
     const pond = ponds.spawn(POND_ID, new THREE.Vector3(30, 0, 6));
     scheduler.advance(0);

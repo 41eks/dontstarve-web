@@ -43,7 +43,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const cameraHeading = createSignal(0);
   const definitions = wormlightPlantPrefabs({
     fire,
-    spawnGroundItem: () => undefined,
     cameraHeading,
   });
   prefabs.register(definitions);

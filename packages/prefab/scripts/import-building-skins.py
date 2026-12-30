@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -35,6 +35,8 @@ BASE_ARCHIVES = {
     "tent": ["anim/tent.zip"],
     # saltbox.lua Asset("ANIM", "anim/saltbox.zip"): bank and build in one archive.
     "saltbox": ["anim/saltbox.zip"],
+    # icebox.lua Asset("ANIM", "anim/ice_box.zip"): bank and build in one archive.
+    "icebox": ["anim/ice_box.zip"],
     # tent.lua siestahut_assets Asset("ANIM", "anim/siesta_canopy.zip"): bank and build in one archive.
     "siestahut": ["anim/siesta_canopy.zip"],
 }
@@ -42,6 +44,8 @@ BASE_ARCHIVES = {
 SKIN_FX_ARCHIVES = {
     # carnival_sparkle_bush.lua, which siestahut_init_fn spawns for siestahut_cawnival.
     "siestahut": ["anim/carnival_sparkle_bush.zip"],
+    # icebox_coffin_bat_fx.lua, which icebox_init_fn spawns for icebox_coffin. The other skins' FX draw with ice_box.zip.
+    "icebox": ["anim/bat_tree_fx.zip"],
 }
 
 # chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.

@@ -1,78 +1,92 @@
-import type { Vector3 } from 'three';
 import { IsEntityDeadOrGhost } from '../../componets/src/componentutil';
-import { WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
-import { prefabInstance, type PrefabInstance } from './prefabInstance';
+import { WorldContentKey } from '@dontstarve-web/signals';
+import type { PrefabInstance } from './prefabInstance';
+import { AllPlayers } from './AllPlayers';
+import { TheWorld } from './TheWorld';
+import type { ReadonlyVector3 } from './transform';
 
 /** simutil.lua SpringGrowthMod: a growth task set in spring takes TUNING.SPRING_GROWTH_MODIFIER (.75) of its time. */
-export function SpringGrowthMod(
-  inst: Pick<PrefabInstance, 'onRemove'>,
-  watch: GetWatchWorldContent | undefined,
-): (seconds: number) => number {
-  const season = watch?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  return seconds => (season?.value.season === 'spring' ? seconds * 0.75 : seconds);
+export function SpringGrowthMod(inst: Pick<PrefabInstance, 'onRemove'>): (seconds: number) => number {
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
+  return seconds => (season.value.season === 'spring' ? seconds * 0.75 : seconds);
 }
 
-/** simutil.lua 143-153. The world currently has one player. */
-function FindPlayersInRangeSq(
-  position: Vector3,
+/** What these functions read of a player. */
+export interface SimPlayer {
+  hasTag(tag: string): boolean;
+  IsVisible(): boolean;
+  getPosition(): ReadonlyVector3;
+  readonly components: { health?: { IsDead(): boolean } };
+}
+
+/** simutil.lua 143-153. `isalive` true finds living players, false dead ones and ghosts, and undefined both. */
+export function FindPlayersInRangeSq<Player extends SimPlayer = PrefabInstance>(
+  position: ReadonlyVector3,
   rangesq: number,
-  isalive: boolean | undefined,
-  world: PrefabInstance['worldServices'],
-) {
-  // Lua 144: local players = {}
-  const players = [];
-  // Lua 145: for i, v in ipairs(AllPlayers) do
-  const v = prefabInstance<PrefabInstance>(world?.player);
-  if (v) {
-    // Lua 146-148: (isalive == nil or isalive ~= IsEntityDeadOrGhost(v)) and
-    //   v.entity:IsVisible() and v:GetDistanceSqToPoint(x, y, z) < rangesq
-    if (
+  isalive?: boolean,
+): Player[] {
+  // Lua 145-151
+  return (AllPlayers as readonly SimPlayer[] as readonly Player[]).filter(
+    v =>
       (isalive === undefined || isalive !== IsEntityDeadOrGhost(v)) &&
       v.IsVisible() &&
-      v.getPosition().distanceToSquared(position) < rangesq
-    ) {
-      // Lua 149: table.insert(players, v)
-      players.push(v);
-    }
-  }
-  // Lua 152: return players
-  return players;
+      v.getPosition().distanceToSquared(position) < rangesq,
+  );
 }
 
 /** simutil.lua 155-157. */
-export function FindPlayersInRange(
-  position: Vector3,
+export function FindPlayersInRange<Player extends SimPlayer = PrefabInstance>(
+  position: ReadonlyVector3,
   range: number,
-  isalive: boolean | undefined,
-  world: PrefabInstance['worldServices'],
-) {
-  // Lua 156: return FindPlayersInRangeSq(x, y, z, range * range, isalive)
-  return FindPlayersInRangeSq(position, range * range, isalive, world);
+  isalive?: boolean,
+): Player[] {
+  return FindPlayersInRangeSq<Player>(position, range * range, isalive);
 }
 
-/** simutil.lua 117-141: FindPlayersInRangeSortedByDistance; with the world's one player there is nothing to sort. */
-export const FindPlayersInRangeSortedByDistance = FindPlayersInRange;
+/** simutil.lua 139-141, over 119-137: the players in range, nearest first. */
+export function FindPlayersInRangeSortedByDistance<Player extends SimPlayer = PrefabInstance>(
+  position: ReadonlyVector3,
+  range: number,
+  isalive?: boolean,
+): Player[] {
+  const distsq = (v: Player) => v.getPosition().distanceToSquared(position);
+  return FindPlayersInRange<Player>(position, range, isalive).sort((a, b) => distsq(a) - distsq(b));
+}
+
+/** simutil.lua 159-168. */
+export function IsAnyPlayerInRangeSq(position: ReadonlyVector3, rangesq: number, isalive?: boolean): boolean {
+  return FindPlayersInRangeSq(position, rangesq, isalive).length > 0;
+}
+
+/** simutil.lua 170-172. */
+export function IsAnyPlayerInRange(position: ReadonlyVector3, range: number, isalive?: boolean): boolean {
+  return IsAnyPlayerInRangeSq(position, range * range, isalive);
+}
 
 /**
  * simutil.lua 79-81: FindClosestPlayerInRange, the nearest player within `range` world units of `position`. Only the
  * player is returned: the Lua's second return, its squared distance, is not used by the ported callers.
  */
-export function FindClosestPlayerInRange(
-  position: Vector3,
+export function FindClosestPlayerInRange<Player extends SimPlayer = PrefabInstance>(
+  position: ReadonlyVector3,
   range: number,
-  isalive: boolean | undefined,
-  world: PrefabInstance['worldServices'],
-) {
-  return FindPlayersInRange(position, range, isalive, world)[0];
+  isalive?: boolean,
+): Player | undefined {
+  return FindPlayersInRangeSortedByDistance<Player>(position, range, isalive)[0];
+}
+
+/** simutil.lua 83-85: FindClosestPlayer, the nearest player at any distance. */
+export function FindClosestPlayer(position: ReadonlyVector3, isalive?: boolean): PrefabInstance | undefined {
+  return FindClosestPlayerInRange(position, Infinity, isalive);
 }
 
 /** simutil.lua 87-90: FindClosestPlayerToInst, the nearest player within `range` world units of the inst. */
 export function FindClosestPlayerToInst(
-  inst: Pick<PrefabInstance, 'getPosition' | 'worldServices'>,
+  inst: Pick<PrefabInstance, 'getPosition'>,
   range: number,
   isalive?: boolean,
-) {
-  return FindPlayersInRange(inst.getPosition(), range, isalive, inst.worldServices)[0];
+): PrefabInstance | undefined {
+  return FindClosestPlayerInRange(inst.getPosition(), range, isalive);
 }
 
 /** mathutil.lua 75-83: DiffAngle, the angle in degrees between two headings, 0 to 180. */

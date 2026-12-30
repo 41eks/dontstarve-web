@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import type { Timer } from '../../componets/src/timer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -50,8 +51,8 @@ afterEach(() => {
 });
 
 async function setup() {
-  const { snowLevel, unbind, getWatchWorldContent, season } = bindTestWorld();
-  const world = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), { getWatchWorldContent }, {});
+  const { snowLevel, bind, unbind, season } = bindTestWorld();
+  const world = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), {}, {});
   await area.visit(new THREE.Vector3());
   const saplings = () =>
     world.prefabs
@@ -62,6 +63,7 @@ async function setup() {
     ...world,
     saplings,
     snowLevel,
+    bind,
     setSpring: () => season.set({ season: 'spring', progress: 0 }),
     dispose: () => {
       world.dispose();
@@ -83,16 +85,12 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     renderer: { domElement: canvas },
   } as unknown as WorldContext;
   const canPlant = vi.fn(() => true);
-  const spawnPrefab = vi.fn((_prefab: string, position: THREE.Vector3) =>
-    s.prefabs.spawn('moonbutterfly_sapling', position),
-  );
   const planting = deployActor(
     world,
     inventory,
     createDeployMap({
       turf: landTurf({ canDeployPlantAtPoint: canPlant }),
       ents: s.prefabs,
-      spawnPrefab,
     }),
   );
   const { graph, locomotor } = planting;
@@ -156,6 +154,8 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     loadSavedInventory(restoredInventory, saved, SAVE_CATALOG.recipes);
     expect(restored.saplings()).toEqual(s.saplings());
     expect(restoredInventory.exportState()).toEqual(inventory.exportState());
+    s.bind();
+    TheSim.BindEnts(s.prefabs);
     scheduler.advance(225);
     expect(s.saplings()).toEqual([]);
     const tree = prefabInstance(

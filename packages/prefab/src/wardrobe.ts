@@ -16,9 +16,9 @@ import {
   onsaveBurnt,
   PreventCharacterCollisionsWithPlacedObjects,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const WARDROBE_ID = 'wardrobe' as const;
 
@@ -78,7 +78,7 @@ function onhammered(inst: WardrobeInstance): void {
   // Lua 41
   inst.components.lootdropper!.DropLoot();
   // Lua 43-45: SpawnPrefab("collapse_big"), SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('big', inst.position, 'wood');
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial('wood');
   // Lua 46
   inst.remove();
 }
@@ -151,7 +151,7 @@ function fn(world: PrefabWorldContext): WardrobeInstance {
   wardrobe.onclosefn = onclose;
 
   // Lua 120
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 121-125
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');

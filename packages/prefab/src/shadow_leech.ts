@@ -1,19 +1,18 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { Shadow_LeechBrain } from '../../brains/src/shadow_leechbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import { EntityTracker } from '../../componets/src/entitytracker';
 import { Health } from '../../componets/src/health';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LocoMotor } from '../../componets/src/locomotor';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { SanityAura } from '../../componets/src/sanityaura';
-import { TransparentOnSanity, type TransparentOnSanityPlayer } from '../../componets/src/transparentonsanity';
+import { TransparentOnSanity } from '../../componets/src/transparentonsanity';
 import { ShadowLeechStateGraph, type ShadowLeechGraph } from '../../stategraphs/src/SGshadow_leech';
 import { addComponent } from './components';
 import { SHADOW_LEECH_CONFIG as CONFIG } from './generated/shadow_leech.schema';
@@ -33,17 +32,6 @@ import { LuaMath } from './util';
  * Without one the leech runs no jump and wanders.
  */
 export const SHADOW_LEECH_ID = CONFIG.prefab;
-
-/** TheWorld, ThePlayer and SpawnPrefab as shadow_leech.lua, its stategraph and its brain reach them. */
-export interface ShadowLeechWorld {
-  pathfinder?: LocoMotorPathfinder;
-  /** ThePlayer, whose sanity transparentonsanity fades the leech by. */
-  getPlayer(): TransparentOnSanityPlayer | undefined;
-  /** TheWorld.Map:IsPassableAtPoint, for the hit state's teleport and the brain's Wander. */
-  isPassableAtPoint(position: Vector3): boolean;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
-}
 
 /**
  * The daywalker as shadow_leech.lua and SGshadow_leech.lua call it: daywalker.lua's inst.StartTrackingLeech,
@@ -87,8 +75,6 @@ export class ShadowLeechInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  /** TheWorld.Map:IsPassableAtPoint. */
-  isPassableAtPoint!: (position: Vector3) => boolean;
   // Lua 124-127
   ToggleBrain!: Lua.ToggleBrain;
   OnSpawnFor!: Lua.OnSpawnFor;
@@ -171,11 +157,10 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
  * Lua 57-130: fn on the master sim, in its order. MakeCharacterPhysics and the SANITY collision (Lua 66-71) are the
  * definition's physics, and SetBank / SetBuild (Lua 83-84) its assets.
  */
-function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteResources): ShadowLeechInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): ShadowLeechInstance {
   const inst = new ShadowLeechInstance(SHADOW_LEECH_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.isPassableAtPoint = world.isPassableAtPoint;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   // Lua 62-63. Lua 60-61 (Transform, AnimState) are the instance's own, and Lua 64 (Network) has no single-player form.
   inst.AddSoundEmitter();
@@ -197,8 +182,8 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.AnimState.PlayAnimation(CONFIG.initialClip, CONFIG.loop);
   inst.AnimState.SetMultColour(...CONFIG.multColour);
 
-  // Lua 88-94: not TheNet:IsDedicated(). this is purely view related: ThePlayer is the one player of this world.
-  const transparentonsanity = addComponent(inst, 'transparentonsanity', TransparentOnSanity, world.getPlayer);
+  // Lua 88-94: not TheNet:IsDedicated(). this is purely view related.
+  const transparentonsanity = addComponent(inst, 'transparentonsanity', TransparentOnSanity);
   transparentonsanity.most_alpha = CONFIG.transparentOnSanity.mostAlpha;
   transparentonsanity.osc_amp = CONFIG.transparentOnSanity.oscAmp;
   transparentonsanity.ForceUpdate();
@@ -218,11 +203,10 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   addComponent(inst, 'combat', Combat);
 
   // Lua 113-114
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(LOOT);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(LOOT);
 
   // Lua 116-119. The TS locomotor takes pathcaps (Lua 119) as it is made.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: CONFIG.locomotor.pathcaps,
   });
   locomotor.runspeed = dstUnitsToWorld(CONFIG.locomotor.runspeed);
@@ -260,12 +244,10 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
 }
 
 /** Prefab("shadow_leech", fn, assets, prefabs), Lua 132. */
-export function shadowLeechPrefabs(
-  world: ShadowLeechWorld,
-): Record<typeof SHADOW_LEECH_ID, PrefabEntityDefinition<ShadowLeechInstance>> {
+export function shadowLeechPrefabs(): Record<typeof SHADOW_LEECH_ID, PrefabEntityDefinition<ShadowLeechInstance>> {
   return {
     [SHADOW_LEECH_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: SHADOW_LEECH_ART,
       // SetMultColour and transparentonsanity tint and fade each leech on its own.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },

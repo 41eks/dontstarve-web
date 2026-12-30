@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { ArchiveSpriteCommands } from '../../packages/display/src';
 import { InventoryStore } from '../../packages/inventory/src';
 import { createEmptyEntity, prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { addPlayer } from './mockAllPlayers';
 import { trackInWorld } from './entsFixture';
 import { entityOf } from './entityFixture';
 import type { DeployMap } from '../../packages/componets/src/deployable';
@@ -36,7 +37,7 @@ export interface TestPlayerOptions {
 }
 
 /**
- * The entity that acts in a test, as the application's player inst does: it is tagged "player", owns `inventory`
+ * The entity that acts in a test, as the application's player inst does: it is tagged "player", is in AllPlayers, owns `inventory`
  * (inventory.inst, the store's actor and its items' owner) and is every action's doer.
  */
 export function testPlayer({
@@ -58,6 +59,7 @@ export function testPlayer({
   if (position) {
     inst.setPosition(position.x, position.y, position.z);
   }
+  addPlayer(inst);
   inst.components.inventory = inventory;
   inventory.bindActor(inst);
   if (!ownsStore(inst)) {

@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowThrallHandsBrain } from '../../brains/src/shadowthrall_hands_brain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -11,7 +10,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -25,7 +24,7 @@ import { addComponent } from './components';
 import { SHADOWTHRALL_HANDS_CONFIG as CONFIG } from './generated/shadowthrall_hands.schema';
 import type * as Lua from './generated/shadowthrall_hands.schema';
 import { definePrefabIds } from './prefabRegistration';
-import { prefabInstance, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import { CreateWingFx } from './shadowthrall_fx';
 import type { ShadowThrallTeammate } from './shadowthrall_horns';
@@ -33,7 +32,7 @@ import { FindClosestPlayerInRange } from './simutil';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
+import { AllPlayers } from './AllPlayers';
 
 /**
  * prefabs/shadowthrall_hands.lua. Not ported: drownable and the void fall it drives (Lua 258), colouradder,
@@ -41,14 +40,6 @@ import type { PrefabWorldContext } from './worldContext';
  * 127-132, 281; lootdropper.lua 437-455 is not ported).
  */
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as shadowthrall_hands.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHandsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
-    /** TheWorld.Map:IsPassableAtPoint, for the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -141,12 +132,7 @@ export const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: Shado
 
   //V2C: WARNING: FindClosestPlayerInRange returns 2 values, which
   //              we don't want to return as our 2nd return value.
-  const player /*, rangesq*/ = FindClosestPlayerInRange(
-    position,
-    dstUnitsToWorld(CONFIG.aggroRange),
-    true,
-    inst.worldServices,
-  );
+  const player /*, rangesq*/ = FindClosestPlayerInRange(position, dstUnitsToWorld(CONFIG.aggroRange), true);
   return player as CombatInst | undefined;
 });
 
@@ -230,8 +216,8 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
 });
 
 // Lua 121-123
-export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', (inst: ShadowThrallHandsInstance) => {
-  const ThePlayer = prefabInstance<PrefabInstance>(inst.worldServices?.player);
+export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', () => {
+  const ThePlayer = AllPlayers[0] as PrefabInstance | undefined;
   return ThePlayer !== undefined && ThePlayer.hasTag('player_shadow_aligned')
     ? STRINGS.NAMES.SHADOWTHRALL_HANDS_ALLEGIANCE
     : undefined;
@@ -260,18 +246,13 @@ export const CreateFabricFx = luaFunction(
 );
 
 /** Lua 191-296: fn on the master sim, in its order. */
-function fn(
-  world: ShadowThrallHandsWorld,
-  position: ReadonlyVector3,
-  sprites: SpriteResources,
-): ShadowThrallHandsInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): ShadowThrallHandsInstance {
   const inst = new ShadowThrallHandsInstance(
     SHADOWTHRALL_HANDS_ID,
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, player: world.player });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -319,7 +300,7 @@ function fn(
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
   // Lua 254-256
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 
@@ -347,7 +328,7 @@ function fn(
   addComponent(inst, 'planardamage', PlanarDamage).SetBaseDamage(CONFIG.planarDamage);
 
   // Lua 279-284. Not ported (Lua 281): GetWintersFeastOrnaments.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(SHADOWTHRALL_HANDS_ID);
   lootdropper.y_speed = CONFIG.lootdropper.ySpeed;
   lootdropper.y_speed_variance = CONFIG.lootdropper.ySpeedVariance;
@@ -385,12 +366,13 @@ function fn(
 }
 
 /** Prefab("shadowthrall_hands", fn, assets, prefabs), Lua 298. */
-export function shadowThrallHandsPrefabs(
-  world: ShadowThrallHandsWorld,
-): Record<typeof SHADOWTHRALL_HANDS_ID, PrefabEntityDefinition<ShadowThrallHandsInstance>> {
+export function shadowThrallHandsPrefabs(): Record<
+  typeof SHADOWTHRALL_HANDS_ID,
+  PrefabEntityDefinition<ShadowThrallHandsInstance>
+> {
   return {
     [SHADOWTHRALL_HANDS_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: SHADOWTHRALL_HANDS_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

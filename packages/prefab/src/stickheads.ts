@@ -1,6 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createEffect, createMemo, createSignal, readonlySignal, WorldContentKey } from '@dontstarve-web/signals';
-import type { GetWatchWorldContent, ReadonlySignal } from '@dontstarve-web/signals';
+import type { ReadonlySignal } from '@dontstarve-web/signals';
 import { Hauntable, HAUNT_COOLDOWN_MEDIUM } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -22,10 +22,11 @@ import {
 import { PrefabInstance, type PrefabComponents } from './prefabInstance';
 import { PlaySound } from './sound';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { ReadonlyVector3 } from './transform';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PIG_HEAD_ID = 'pighead' as const;
 export type PigHeadId = typeof PIG_HEAD_ID;
@@ -62,7 +63,7 @@ const OnFinish: OnFinishCallback = inst => {
   if (burnable?.IsBurning()) {
     burnable.Extinguish();
   }
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   if (inst.fullMoon?.value) {
     lootdropper.SpawnLootPrefab('nightmarefuel');
   }
@@ -126,11 +127,7 @@ const OnHaunt: OnHauntCallback = inst => {
 };
 
 /** SpawnChild("flies"): the child follows the head's tile activity and owns its own animation and audio. */
-function spawnFlies(
-  inst: StickHeadInstance,
-  sprites: SpriteResources,
-  getWatchWorldContent?: GetWatchWorldContent,
-): PrefabInstance {
+function spawnFlies(inst: StickHeadInstance, sprites: SpriteResources): PrefabInstance {
   const { child } = STICK_HEAD_CONFIG[inst.prefab];
   // It only plays clips: the head draws it from the swarm's shared frames, with no display or pickable art.
   const flies = new PrefabInstance(
@@ -146,7 +143,7 @@ function spawnFlies(
   flies.persists = false;
   inst.AddChild(flies);
   inst.sprite.attachFx(child, { sprite: flies.sprite, active: SHOWN, sortLayer: 2 });
-  const controller = new FliesController(flies, inst.position, getWatchWorldContent);
+  const controller = new FliesController(flies, inst.position);
   flies.onRemove(() => controller.dispose());
   inst.onRemove(() => inst.sprite.detachFx(child));
   return flies;
@@ -154,14 +151,11 @@ function spawnFlies(
 
 /** worldstate.lua: isfullmoon = isnight and moonphase == "full". */
 function watchFullMoon(inst: StickHeadInstance, world: PrefabWorldContext): void {
-  if (!world.getWatchWorldContent) {
-    return;
-  }
   const stopOnRemove = (stop: () => void) => inst.onRemove(stop);
   const area = inst.transform.getTileActivity(world.tickingarea, stopOnRemove);
   const options = area ? { active: area } : undefined;
-  const moon = world.getWatchWorldContent(WorldContentKey.Moon, stopOnRemove, options);
-  const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stopOnRemove, options);
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stopOnRemove, options);
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stopOnRemove, options);
   const fullMoon = createMemo(() => moon.get().phase === 'full' && cycle.get() === 'night');
   inst.fullMoon = fullMoon;
   const stop = createEffect(() => OnFullMoon(inst, fullMoon.get()));
@@ -190,9 +184,9 @@ function create_common(
   }
   inst.scrapbook_anim = config.idleAnimation;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
-  inst.flies = spawnFlies(inst, sprites, world.getWatchWorldContent);
+  inst.flies = spawnFlies(inst, sprites);
 
   const workable = addComponent(inst, 'workable', Workable<StickHeadInstance>);
   workable.SetWorkAction(config.workable.action);

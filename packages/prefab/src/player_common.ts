@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { CameraShakeMode } from './followcamera';
 import type { ReadonlyVector3 } from './transform';
@@ -80,6 +81,7 @@ import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
 import { TheWorld } from './TheWorld';
+import { AllPlayers } from './AllPlayers';
 
 /** tuning.lua WILSON_HEALTH / WILSON_HUNGER / WILSON_SANITY, the player_common.lua defaults. Older saves may omit all stats. */
 export const WILSON_HEALTH = 150;
@@ -545,8 +547,6 @@ export class PlayerInstance extends PrefabInstance {
   remoterezsource = false;
   /** OnGotNewAttunement / OnAttunementLost: attuned to a resurrector, as the last attunement fx showed. */
   _isrezattuned = false;
-  /** SpawnPrefab: the scene's registry, for what the player's states and death spawn. */
-  SpawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
   /** The scene takes the display of an FX entity that left the player, such as book_fx after its SetParent(nil). */
   mountFx?: (display: PrefabDisplay) => void;
   /** inst.HUD, set by the front end while the player has one. */
@@ -606,7 +606,10 @@ function OnGotNewAttunement(inst: PlayerInstance, data: { readonly proxy: Attuna
     !inst._isrezattuned &&
     (data.proxy.IsAttunableType('remoteresurrector') || data.proxy.IsAttunableType('gravestoneresurrector'))
   ) {
-    inst.worldServices?.fx?.attach?.('attune_out_fx', { parent: inst });
+    const fx = SpawnPrefab('attune_out_fx');
+    if (fx) {
+      fx.entityParent = inst;
+    }
     inst._isrezattuned = true;
   }
 }
@@ -624,8 +627,10 @@ function OnAttunementLost(inst: PlayerInstance, data: { readonly proxy: Attunabl
     // remoterezsource flag means we're currently performing remote resurrection, so we will lose attunement in the
     // process, but we don't really want an fx!
     if (!inst.remoterezsource) {
-      const fx = inst.hasTag('playerghost') ? 'attune_ghost_in_fx' : 'attune_in_fx';
-      inst.worldServices?.fx?.attach?.(fx, { parent: inst });
+      const fx = SpawnPrefab(inst.hasTag('playerghost') ? 'attune_ghost_in_fx' : 'attune_in_fx');
+      if (fx) {
+        fx.entityParent = inst;
+      }
     }
     inst._isrezattuned = false;
   }
@@ -633,7 +638,7 @@ function OnAttunementLost(inst: PlayerInstance, data: { readonly proxy: Attunabl
 
 // Lua 843-868
 export function OnPlayerJoined(inst: PlayerInstance) {
-  inst.worldServices?.worldEvents?.emit('ms_playerjoined', inst);
+  TheWorld.PushEvent('ms_playerjoined', inst);
   // Lua 863-866: loading an attunement above has no fx.
   inst.ListenForEvent('gotnewattunement', OnGotNewAttunement);
   inst.ListenForEvent('attunementlost', OnAttunementLost);
@@ -801,7 +806,7 @@ function OnNewSpawn(inst: PlayerWithInventory, starting_item_skins?: Readonly<Re
   // Lua 1498-1500
   delete inst.OnNewSpawn;
   delete inst.starting_inventory;
-  inst.worldServices?.worldEvents?.emit('ms_newplayerspawned', inst);
+  TheWorld.PushEvent('ms_newplayerspawned', inst);
 }
 
 export interface RerollData {
@@ -1164,7 +1169,7 @@ function RegisterMasterEventListeners(inst: PlayerInstance): void {
 
 /** Lua 1163-1208: `local function OnRemoveEntity`. */
 function OnRemoveEntity(inst: PlayerInstance): void {
-  // Not ported (Lua 1164-1197): the application owns player registration and there is no network classified.
+  // Not ported (Lua 1164-1184): there is no network classified.
   //   if inst.jointask ~= nil then
   //   inst.jointask:Cancel()
   //   end
@@ -1184,7 +1189,12 @@ function OnRemoveEntity(inst: PlayerInstance): void {
   //   inst:DetachClassified()
   //   end
   //   end
-  //   table.removearrayvalue(AllPlayers, inst)
+  // Lua 1186
+  const index = AllPlayers.indexOf(inst);
+  if (index >= 0) {
+    AllPlayers.splice(index, 1);
+  }
+  // Not ported (Lua 1188-1197): the application announces the players who leave.
   //   TheWorld:PushEvent("playerexited", inst)
   //   if TheWorld.ismastersim then
   //   TheWorld:PushEvent("ms_playerleft", inst)
@@ -1380,8 +1390,8 @@ function fn(
 ): PlayerInstance {
   // Lua 2412
   const inst = new PlayerInstance(name, new SpriteState({ name: '', none: true, billboard: true }));
-  // Not ported (Lua 2414-2414): the application tracks the local player in the world.
-  //   table.insert(AllPlayers, inst)
+  // Lua 2414
+  AllPlayers.push(inst);
   // Lua 2416-2417. The constructor owns Transform and AnimState.
   const resources = new SpriteResources(assetBaseUrl);
   inst.resources = resources;

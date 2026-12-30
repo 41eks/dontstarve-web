@@ -3,7 +3,6 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import {
   createRenderEffect,
-  getBoundWatchWorldContent,
   untrack,
   WorldContentKey,
   type EquipmentOwner,
@@ -27,6 +26,7 @@ import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { spawnTorchfire } from './torchfire';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
+import { TheWorld } from './TheWorld';
 
 /** torch.lua fn(): the components the source adds and the callbacks it registers on them, on the item's own instance. */
 export function configureTorchEntity(entity: ItemEntity): void {
@@ -196,13 +196,12 @@ function OnRemoveEntity(inst: TorchEntity): void {
  * rather than in fn(): only a consuming torch reads the rate, and a saved inventory is configured before its world is bound.
  */
 function WatchRain(inst: TorchEntity): void {
-  const watch = getBoundWatchWorldContent();
-  if (inst._preciptype || !watch) {
+  if (inst._preciptype) {
     return;
   }
   const stops: (() => void)[] = (inst._stopwatchingrain = []);
-  inst._precipitationrate = watch(WorldContentKey.PrecipitationRate, stop => stops.push(stop));
-  const preciptype = (inst._preciptype = watch(WorldContentKey.PrecipType, stop => stops.push(stop)));
+  inst._precipitationrate = TheWorld.state.watch(WorldContentKey.PrecipitationRate, stop => stops.push(stop));
+  const preciptype = (inst._preciptype = TheWorld.state.watch(WorldContentKey.PrecipType, stop => stops.push(stop)));
   // Owned by the watched precipitation type, so _stopwatchingrain releases it.
   createRenderEffect(() => {
     const raining = preciptype.get() === 'rain';

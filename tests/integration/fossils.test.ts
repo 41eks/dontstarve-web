@@ -1,3 +1,5 @@
+import { worldMap } from '../fixtures/worldMap';
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -49,15 +51,8 @@ async function setup() {
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const collapse = vi.fn();
-  registerFossilStalkers(
-    { prefabs: world.prefabs, registry },
-    {
-      worldFx: { collapse },
-      groundItems: {
-        spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),
-      },
-    },
-  );
+  mockWorldFx({ collapse });
+  registerFossilStalkers({ prefabs: world.prefabs, registry });
   return {
     area,
     collapse,
@@ -128,7 +123,7 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     expect(mound.listTags()).toEqual(expect.arrayContaining([...MOUND.tags, 'HAMMER_workable', 'repairable_fossil']));
     const floater = piece.components.floater!;
     expect([floater.xscale, floater.yscale, floater.zscale]).toEqual(PIECE.floater.scale);
-    floater.BindWorld({ isOceanAtPoint: () => true });
+    worldMap({ IsOceanAtPoint: () => true });
     floater.OnLandedServer();
     const ripples = [...piece.sprite.peekFx().values()];
     const children = ripples.map(({ display }) => {
@@ -246,7 +241,6 @@ it('round-trips spawned fossils and repairs the mound using a held fossil stack'
     const map = createDeployMap({
       turf: new TurfMap(1000),
       ents: restored.world.prefabs,
-      spawnPrefab: (id, at) => restored.registry.SpawnPrefab(id, at),
     });
     const doer = { position, PushEvent: vi.fn() };
     expect(restoredHeld?.components.deployable?.Deploy(point, doer, map)).toBe(true);

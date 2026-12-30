@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -35,6 +36,8 @@ import { addComponent } from '../src/components';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { Update } from '../src/update';
+import { TheWorld } from '../src/TheWorld';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -51,8 +54,10 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  mockWorldFx(fx);
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   addComponent(player, 'health', Health).SetMaxHealth(10000);
   addComponent(player, 'combat', Combat);
   player.setPosition(500, 0, 500);
@@ -61,7 +66,9 @@ async function setup() {
     physics: new PhysicsWorld(),
   });
   const loot: string[] = [];
+  mockItemSpawner(prefab => void loot.push(prefab));
   const emit = vi.fn();
+  TheWorld.ListenForEvent('ms_lordfruitflykilled', data => emit('ms_lordfruitflykilled', data));
   /** SpawnPrefab of what is not registered: the weed. */
   const spawnPrefab = vi.fn((prefab: string, at: { x: number; y: number; z: number }): PrefabInstance | undefined => {
     if (prefabs.has(prefab)) {
@@ -72,17 +79,8 @@ async function setup() {
     prefabs.track(inst);
     return inst;
   });
-  prefabs.register(
-    lordFruitFlyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      fx: fx as never,
-      player: playerDisplay.model,
-      worldEvents: { on: () => () => {}, emit } as never,
-      spawnPrefab: spawnPrefab as never,
-      isPassableAtPoint: () => true,
-      spawnLoot: prefab => void loot.push(prefab),
-    }),
-  );
+  mockSpawnPrefab(spawnPrefab);
+  prefabs.register(lordFruitFlyPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lordFruitFlies);
   return {

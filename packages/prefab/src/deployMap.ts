@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { DeployMap } from '../../componets/src/deployable';
-import { createDockWorld } from './dock_kit';
+import { createDockMap } from './dock_kit';
 import {
   BOAT_NO_BUILD_BORDER_RADIUS,
   DEPLOY_IGNORE_TAGS,
@@ -12,9 +12,9 @@ import {
 } from './mapEntities';
 import type { ReadonlyVector3 } from './transform';
 import { isLandTile, isOceanTile, type TurfMap } from './turfMap';
-import type { WorldContext } from './worldContext';
 import { snapWallPoint, WALL_SLOT_SIZE, WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 /** TUNING.MAX_WALKABLE_PLATFORM_RADIUS, in DST units. */
 const MAX_WALKABLE_PLATFORM_RADIUS = 4;
@@ -83,28 +83,23 @@ export interface DeployPlacerMap extends DeployMap {
 export function createDeployMap({
   turf,
   ents,
-  spawnPrefab,
   farm,
-  worldEvents,
   getCameraHeading,
 }: {
   turf: TurfMap;
   /** The world's entities, which TheWorld.Map's placement checks find. */
   ents: MapEntities;
-  spawnPrefab?: DeployMap['SpawnPrefab'];
   farm?: {
     canDeploy(point: THREE.Vector3, inst?: object): boolean;
     deploy(point: THREE.Vector3, item: ItemEntity): boolean;
   };
-  worldEvents?: WorldContext['worldEvents'];
   getCameraHeading?: () => number;
 }): DeployPlacerMap {
-  const docks = createDockWorld(turf, ents);
+  const docks = createDockMap(turf, ents);
   return {
     canDeployPlow: (point, inst) => farm?.canDeploy(point, inst) ?? false,
     deployPlow: (point, inst) => inst instanceof ItemEntity && (farm?.deploy(point, inst) ?? false),
     canDeployDock: point => docks.canDeployDock(point),
-    createDock: point => docks.createDock(point),
     isPassableAtPoint: point => turf.IsPassableAtPoint(point.x, point.y, point.z),
     isOceanTileAtPoint: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
     canPlaceTurf: point => turf.canPlaceTurf(point),
@@ -172,7 +167,6 @@ export function createDeployMap({
     },
     snapWallPoint,
     GetCameraHeading: getCameraHeading,
-    SpawnPrefab: (prefab, position, skinId) => spawnPrefab?.(prefab, position, skinId),
-    itemPlanted: (doer, pos) => worldEvents?.emit('itemplanted', { doer, pos }),
+    itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   };
 }

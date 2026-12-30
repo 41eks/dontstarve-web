@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import type { PlayerActionPicker } from '../../stategraphs/src/playeractionpicker';
 import type { PlayerBody } from './player_common';
 import type { WorldContext } from './worldContext';
-import type { WorldFx } from './world_fx';
 import { CHARACTER_COLLISION_MASK, WORLD_SCALE } from './standardcomponents';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Wortox } from './wortox';
@@ -15,7 +14,6 @@ export interface WortoxPlayerOptions {
   body: PlayerBody;
   /** The player's inst.Physics, for SGwilson's ToggleOffPhysics / ToggleOnPhysics. */
   physics: PhysicsState;
-  fx: WorldFx;
   isPassableAtPoint(position: THREE.Vector3): boolean;
   resetMinimapOffset?(): void;
   snapCamera?(): void;
@@ -63,7 +61,7 @@ export class WortoxPlayer {
 
   private constructor(options: WortoxPlayerOptions) {
     this.options = options;
-    const { world, body, fx } = options;
+    const { world, body } = options;
     const instance = playerInst(world.player);
     if (!instance.wortox) {
       throw new Error('Expected wortox master_postinit to have run');
@@ -80,7 +78,6 @@ export class WortoxPlayer {
         body.velocity.set(0, 0, 0);
       },
       setPhysicsEnabled: enabled => this.setPhysicsEnabled(enabled),
-      spawnFx: prefab => fx.spawn(prefab, world.player.position),
       resetMinimapOffset: options.resetMinimapOffset,
       snapCamera: options.snapCamera,
     });

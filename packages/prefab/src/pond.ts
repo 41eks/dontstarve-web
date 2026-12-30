@@ -7,7 +7,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type TileStateQuery,
   type WorldSeason,
@@ -37,7 +36,6 @@ import {
 } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { WORLD_SCALE } from './tile';
-import { groundLootSpawner } from './groundPrefab';
 import { STRINGS } from '../../componets/src/stringutil';
 import { MakePondPhysics } from './standardcomponents';
 import { POND_MOS_CONFIG as MOS } from './generated/pond_mos.schema';
@@ -47,6 +45,8 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const POND_ID = 'pond' as const;
 export const POND_MOS_ID = MOS.prefab;
@@ -68,12 +68,7 @@ function SlipperyRate(_inst: PondInstance, target: unknown): number {
 /** What the scene injects into every pond. */
 export interface PondWorld {
   tickingarea?: TileStateQuery;
-  getWatchWorldContent?: GetWatchWorldContent;
   physics?: CANNON.World;
-  /** SpawnPrefab for the loot the cave pond's mining drops. */
-  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
-  /** SpawnPrefab for the plants around the pond. */
-  spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
 }
 
 /** A mosquito child: the mosquito prefab is not ported, so only what ReturnChildren would use. */
@@ -261,7 +256,7 @@ function SpawnPlants(inst: PondInstance): void {
       0,
       inst.position.z + offset[2] * WORLD_SCALE,
     );
-    const plant = inst.world.spawnPrefab?.(inst.planttype, position);
+    const plant = SpawnPrefab(inst.planttype, position);
     if (!plant) {
       continue;
     }
@@ -368,13 +363,7 @@ function OnIsDay(inst: PondInstance, isday: boolean): void {
 /** pond.lua OnInit: watch isday and snowlevel, then run both callbacks with the current values. */
 function OnInit(inst: PondInstance): void {
   inst.task = undefined;
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    OnIsDay(inst, false);
-    OnSnowLevel(inst, 0);
-    return;
-  }
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isday = createMemo(() => cycle.get() === 'day');
   let previousDay = isday.value;
   inst.onRemove(
@@ -386,8 +375,8 @@ function OnInit(inst: PondInstance): void {
       }
     }),
   );
-  inst.season = watch(WorldContentKey.Season, stop => inst.onRemove(stop));
-  const snowlevel = watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
+  const snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   // lua-api-map: WatchWorldState("snowlevel") is a createRenderEffect, so a freeze applies in the same task.
   inst.onRemove(
     createRenderEffect(() => {
@@ -635,12 +624,7 @@ function pondcave(world: PondWorld, sprites: SpriteResources): PondInstance {
   inst.scrapbook_anim = CAVE.scrapbookAnim;
   inst.scrapbook_specialinfo = CAVE.scrapbookSpecialInfo;
   inst.components.fishable!.AddFish(CAVE.fish.prefab);
-  addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable<PondInstance>);
   workable.SetWorkAction(CAVE.workable.action);
   workable.SetOnFinishCallback(() => OnPondCaveMinedFinished(inst));

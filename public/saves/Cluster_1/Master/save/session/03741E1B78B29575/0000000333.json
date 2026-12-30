@@ -849783,7 +849783,11 @@
                 }
               }
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
           }
         }
       ],
@@ -849849,6 +849853,9 @@
                   "components": {
                     "stackable": {
                       "stack": 2
+                    },
+                    "perishable": {
+                      "time": 2290.1531429985
                     }
                   }
                 },
@@ -849858,6 +849865,9 @@
                   "components": {
                     "stackable": {
                       "stack": 2
+                    },
+                    "perishable": {
+                      "time": 3368.7189400418
                     }
                   }
                 }
@@ -885250,6 +885260,20 @@
           },
           "components": {},
           "skinname": "footballhat_combathelm2"
+        }
+      ],
+      "froglegs": [
+        {
+          "id": "dst_03741E1B78B29575_froglegs_id_108492",
+          "transform": {
+            "position": [
+              -1328.427,
+              0.0,
+              -110.844
+            ],
+            "rotationY": 0
+          },
+          "components": {}
         }
       ],
       "gears": [

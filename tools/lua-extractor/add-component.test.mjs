@@ -35,50 +35,25 @@ test('a constructor argument that the Lua does not have is a hole of its type', 
   assert.match(output, /addComponent\(inst, "pickable", Pickable\);/);
 });
 
-test('the functions that make an entity take the world, whose services the components get', () => {
-  const add = 'local function shared(big) local inst = CreateEntity() inst:AddComponent("sleeper") return inst end';
-  const output = scaffold('', `${add} local function other() return shared(true) end`);
-  assert.match(
-    output,
-    /type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'getWatchWorldContent'>>;/,
-  );
-  assert.match(output, /function shared(?:<\w+>)?\(world: PrefabWorld, big/);
-  assert.match(
-    output,
-    /addComponent\(inst, "sleeper", Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/,
-  );
-  assert.match(output, /function other\(world: PrefabWorld\)[^]*return shared\(world, true\);/);
-  // Whoever calls a field passes the Lua arguments only.
-  assert.match(
-    scaffold('inst.make = other', 'local function other() local inst = CreateEntity() return inst end'),
-    /function other\(\)/,
-  );
-  assert.match(
-    scaffold(
-      '',
-      'local function make() return function() local inst = CreateEntity() inst:AddComponent("sleeper") return inst end end',
-    ),
-    /= \(world: PrefabWorld\): PrefabInstance =>/,
-  );
-});
-
-test('what the world gives a component is code, and the declared world requires it', () => {
+test('a component that follows the world state reads the global TheWorld, and gets no world', () => {
   const output = scaffold(
     'inst:AddComponent("sleeper") inst:AddComponent("lootdropper") inst:AddComponent("embarker") inst:AddComponent("playerprox")',
   );
   // The class leaves the unit at 1, which is not the project's scale.
-  assert.match(output, /"sleeper", Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/);
-  assert.match(output, /"lootdropper", LootDropper, instLootSpawner\(inst\)\);/);
+  assert.match(output, /"sleeper", Sleeper, undefined, WORLD_SCALE\);/);
+  assert.match(output, /"lootdropper", LootDropper\);/);
   assert.match(output, /"embarker", Embarker, WORLD_SCALE\);/);
-  assert.match(output, /"playerprox", PlayerProx, world\.getWatchWorldContent\);/);
-  assert.match(output, /Pick<PrefabWorldContext, 'getWatchWorldContent' \| 'spawnGroundItem'>/);
+  assert.match(output, /"playerprox", PlayerProx\);/);
   assert.match(output, /import \{ WORLD_SCALE \} from '@dontstarve-web\/animation\/units';/);
-  assert.match(output, /import \{ instLootSpawner \} from '\.\/groundPrefab';/);
+  // The loot is spawned with the global SpawnPrefab.
+  assert.doesNotMatch(output, /Pick<PrefabWorldContext/);
   const callback = scaffold(
     'inst:AddComponent("combat") inst:ListenForEvent("attacked", OnAttacked)',
-    'local function OnAttacked(inst) inst:AddComponent("sleeper") end',
+    'local function OnAttacked(inst) inst:AddComponent("sleeper") inst:AddComponent("playerprox") end',
   );
-  assert.match(callback, /Sleeper, inst\.worldServices!\.getWatchWorldContent!, undefined, WORLD_SCALE\);/);
+  assert.match(callback, /Sleeper, undefined, WORLD_SCALE\);/);
+  assert.match(callback, /PlayerProx\);/);
+  assert.doesNotMatch(callback, /worldServices/);
 });
 
 test('an item has its own way to add the components that it follows', () => {
@@ -90,29 +65,6 @@ test('an item has its own way to add the components that it follows', () => {
   assert.doesNotMatch(output, /addComponent\(inst, "(?:perishable|fueled)"/);
   // Any other entity gets the component itself; it keeps game time on the global scheduler.
   assert.match(scaffold('inst:AddComponent("fueled")'), /addComponent\(inst, "fueled", Fueled\);/);
-});
-
-test('a callback takes a world service from the world of its entity', () => {
-  const output = scaffold(
-    'inst:AddComponent("combat") inst:ListenForEvent("attacked", OnAttacked)',
-    'local function OnAttacked(inst) inst:AddComponent("playerprox") inst:AddComponent("sleeper") end',
-  );
-  assert.match(output, /PlayerProx, inst\.worldServices\?\.getWatchWorldContent\);/);
-  assert.match(output, /Sleeper, inst\.worldServices!\.getWatchWorldContent!, undefined, WORLD_SCALE\);/);
-  // The fn binds it when it makes the entity, unless the Lua has the name.
-  assert.doesNotMatch(output, /BindWorld/);
-});
-
-test('a function that has a name `world` of its own keeps the hole', () => {
-  const output = scaffold('local world = TheWorld inst:AddComponent("sleeper")');
-  assert.match(
-    output,
-    /"sleeper", Sleeper, TODO<ConstructorParameters<typeof Sleeper>\[1\]>\(\d+\), undefined, WORLD_SCALE\);/,
-  );
-  assert.doesNotMatch(output, /PrefabWorld\b/);
-  assert.match(output, /let inst = CreateEntity\(\) as NewthingInstance;/);
-  const inner = scaffold('inst:AddComponent("sleeper") inst.onworld = function(world) end');
-  assert.match(inner, /Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/);
 });
 
 test('a local holds the component, whose members are then code', () => {

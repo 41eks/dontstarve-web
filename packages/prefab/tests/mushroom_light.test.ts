@@ -1,3 +1,6 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -58,6 +61,7 @@ function setup() {
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => false, setVolume: vi.fn() });
   const inventory = createPickupInventory();
   const collapse = vi.fn();
+  mockWorldFx({ spawn: vi.fn(), collapse });
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
@@ -65,7 +69,6 @@ function setup() {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    fx: { spawn: vi.fn(), collapse },
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -332,6 +335,7 @@ it('takes only light batteries, one a slot, and slows what it holds to its prese
   const world = createPerishWorld();
   inventory.entities.bindPerishWorld(world);
   cleanups.push(() => world.dispose());
+  inventoryItemWorld(inventory);
   const inst = load('mushroom_light2');
   inventory.add('cutgrass', 1);
   expect(inventory.transfer(held, slot('mushroom_light2', 0), 1)).toBe(false);
@@ -396,12 +400,12 @@ it('c_spawn and c_save keep a lit lamp and a burnt one; c_give is refused', asyn
   expect(second.inventory.getEntity(slot(id, 0))?.prefab).toBe('lightbulb');
 
   const third = setup();
-  const drop = vi.spyOn(third.inventory, 'DropItem');
+  const dropped = droppedContents();
   const burnt = third.load(id, burning as never);
   expect(burnt.AnimState.IsCurrentAnimation('burnt')).toBe(true);
   expect(burnt.light.peek()).toBeUndefined();
   expect(burnt.components.container).toBeUndefined();
-  expect(drop).toHaveBeenCalledOnce();
+  expect(dropped()).toHaveLength(1);
   burnt.components.workable!.WorkedBy(testPlayer());
   expect(burnt.isRemoved).toBe(true);
 });

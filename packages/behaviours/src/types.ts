@@ -1,4 +1,3 @@
-import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { LocoMotor, LocoMotorPoint, LocoMotorTarget } from '../../componets/src/locomotor';
 import type { KnownLocations } from '../../componets/src/knownlocations';
 import type { Pollinator } from '../../componets/src/pollinator';
@@ -47,10 +46,6 @@ export interface BrainComponents {
 /** What the ported brains read of TheWorld. */
 export interface BrainWorld {
   readonly isDay: boolean;
-  /** Map:IsAboveGroundAtPoint(x, y, z, allow_water): land, and the ocean too when water is allowed. */
-  isAboveGroundAtPoint(x: number, y: number, z: number, allow_water?: boolean): boolean;
-  /** SpawnPrefab with its position, and weed_defs.lua's weighted_seed_table, for ACTIONS.PLANTWEED. */
-  SpawnPrefab?(prefab: string, position: Vec3): PrefabInstance | undefined;
   readonly weighted_seed_table?: Readonly<Record<string, number>>;
 }
 

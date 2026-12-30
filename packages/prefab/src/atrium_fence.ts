@@ -7,7 +7,8 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldEventEmitter } from './worldContext';
+import { IsAnyPlayerInRangeSq } from './simutil';
+import { TheWorld } from './TheWorld';
 
 export const ATRIUM_FENCE_ID = CONFIG.prefab;
 export const ATRIUM_FENCE_ARCHIVE = CONFIG.archive;
@@ -15,8 +16,6 @@ export const ATRIUM_FENCE_SHAPE_ID = CONFIG.shapeId;
 
 interface AtriumFenceWorld {
   readonly physics?: World;
-  readonly worldEvents: Pick<WorldEventEmitter, 'on'>;
-  getPlayers(): readonly Pick<PrefabInstance, 'position' | 'IsVisible'>[];
 }
 
 export class AtriumFenceInstance extends PrefabInstance {
@@ -88,19 +87,12 @@ const setopened: Lua.setopened = inst => {
   }
 };
 
-/** simutil.lua IsAnyPlayerInRangeSq with isalive omitted. */
-function IsAnyPlayerInRangeSq(inst: AtriumFenceInstance, rangeSq: number): boolean {
-  return inst.world
-    .getPlayers()
-    .some(player => player.IsVisible() && inst.position.distanceToSquared(player.position) < rangeSq);
-}
-
 const onupdate: Lua.onupdate = inst => {
   if (inst.closed) {
-    if (!inst.locked && IsAnyPlayerInRangeSq(inst, near)) {
+    if (!inst.locked && IsAnyPlayerInRangeSq(inst.position, near)) {
       setopened(inst);
     }
-  } else if (inst.locked || !IsAnyPlayerInRangeSq(inst, far)) {
+  } else if (inst.locked || !IsAnyPlayerInRangeSq(inst.position, far)) {
     setclosed(inst);
   }
 };
@@ -148,7 +140,7 @@ function fn(world: AtriumFenceWorld, position: ReadonlyVector3): ReturnType<Lua.
   inst.closed = false;
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
-  inst.onRemove(world.worldEvents.on('atriumpowered', ispowered => OnPoweredFn(inst, ispowered)));
+  inst.onRemove(TheWorld.ListenForEvent('atriumpowered', ispowered => OnPoweredFn(inst, ispowered)));
   inst.DoPeriodicTask(period, onupdate, randomDelay(initialDelay));
   return inst;
 }

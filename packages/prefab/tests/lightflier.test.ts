@@ -1,3 +1,5 @@
+import { LIGHTFLIER_ID } from '../src/lightflier';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { Update } from '../src/update';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -25,7 +27,14 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { bindInstance, LoadPostPass, PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
+import {
+  bindInstance,
+  createEmptyEntity,
+  LoadPostPass,
+  PrefabEntityManager,
+  PrefabInstance,
+  prefabInstance,
+} from '../src/prefabInstance';
 import { watchTileActivity } from '../src/tileActivity';
 import { createInventoryStore, testSavedItem } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -48,53 +57,42 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const task = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(players: LightFlierPlayer[] = [], withWorld = false) {
+function setup(player?: PrefabInstance, withWorld = false) {
   const scene = new THREE.Scene(),
     entities: ItemEntity[] = [],
     loot: string[] = [];
   const awake = createSignal(true),
     area = createMemo(() => awake.get());
   const world = withWorld ? bindTestWorld(() => area) : undefined;
-  const dropLoot = (id: string, count: number) => {
-    for (let i = 0; i < count; i++) {
-      loot.push(id);
-    }
-  };
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {
     tickingarea: world?.tickingarea,
   });
-  // TheSim: the players the brain runs from stand in the same manager as the flies and their homes.
-  for (const player of players) {
-    const inst = new PrefabInstance('wilson', new SpriteState({ name: 'idle', billboard: true }));
-    inst.addTag('player');
-    inst.addTag('scarytoprey');
-    inst.setPosition(player.position.x, 0, player.position.z);
-    prefabs.track(inst);
+  // TheSim: the player the brain runs from stands in the same manager as the flies and their homes.
+  if (player) {
+    prefabs.track(player);
   }
+  mockItemSpawner((itemId, position) => {
+    if (itemId !== LIGHTFLIER_ID) {
+      loot.push(itemId);
+      return undefined;
+    }
+    const entity = new LightFlier({ itemId, count: 1 }, undefined, testSavedItem);
+    MakeLightFlier(entity);
+    prefabs.track(entity);
+    entity.copyPosition(position);
+    // As the manager gives a ground item: its tile's activity sleeps and wakes it.
+    bindInstance(entity.transform.model, entity);
+    entity.onRemove(watchTileActivity(entity.transform.model, world?.tickingarea, active => entity.setActive(active)));
+    entities.push(entity);
+    return entity;
+  });
   const habitat = new LightFlierHabitat({
-    getWatchWorldContent: world?.getWatchWorldContent,
-    getPlayers: () => players,
-    spawnItem: state => {
-      const entity = new LightFlier(state, undefined, testSavedItem);
-      MakeLightFlier(entity);
-      prefabs.track(entity);
-      // As the manager gives a ground item: its tile's activity sleeps and wakes it.
-      bindInstance(entity.transform.model, entity);
-      entity.onRemove(
-        watchTileActivity(entity.transform.model, world?.tickingarea, active => entity.setActive(active)),
-      );
-      entities.push(entity);
-      return entity;
-    },
-    dropLoot,
     getHomes: () => prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<LightFlierFlowerInstance>,
   });
   prefabs.register(
     lightflierFlowerPrefabs({
       habitat,
-      dropLoot,
-      getWatchWorldContent: world?.getWatchWorldContent,
       getLightLevel: () => 1,
     }),
   );
@@ -227,16 +225,15 @@ it('restores child ownership and returns home only at the source stategraph fram
 });
 
 it('forms a following circle only for a player holding a lightflier, and detaches a far home when the formation disbands', async () => {
-  let carrying = true;
-  const player: LightFlierPlayer = {
+  const player = testPlayer({
+    entity: createEmptyEntity('wilson').instance,
     position: new THREE.Vector3(4, 0, 0),
-    isValid: () => true,
-    hasLightFlier: () => carrying,
-    getFacing: () => 0,
-    getWalkSpeed: () => 12,
-    wantsToMove: () => false,
-  };
-  const s = setup([player]);
+    tags: ['scarytoprey'],
+  });
+  const { inventory } = player.components;
+  inventory.add('lightflier', 1);
+  (player as unknown as LightFlierPlayer).worldHeading = 0;
+  const s = setup(player as unknown as PrefabInstance);
   try {
     const home = s.spawn(new THREE.Vector3());
     home.components.pickable.Pick();
@@ -251,7 +248,7 @@ it('forms a following circle only for a player holding a lightflier, and detache
     expect(fly.components.formationfollower.targetpos).toBeInstanceOf(THREE.Vector3);
     expect(fly.components.formationfollower.active).toBe(true);
     fly.getPosition().set(100, 0, 0);
-    carrying = false;
+    inventory.RemoveItem(inventory.FindItem(item => item.prefab === 'lightflier')!);
     await s.step(1);
     expect(fly.inFormation).toBe(false);
     expect(fly.home).toBeUndefined();
@@ -284,13 +281,7 @@ it('feeds captured livestock and replaces an entire starving stack with the same
     const stack = inventory.exportState().slots.find(slot => slot.item?.itemId === 'lightflier')!;
     const bug = inventory.getEntity(stack.address)!;
     // onperish SpawnPrefab's the loot into the world the bugs are in.
-    bug.BindWorld({
-      spawnItem: state => {
-        const item = inventory.entities.create(state);
-        inventory.configureItem(item);
-        return item;
-      },
-    });
+    bug.BindWorld({});
     bug.components.perishable.SetPercent(0.2);
     const food = inventory.entities.create({ itemId: 'carrot', count: 1 });
     inventory.configureItem(food);
@@ -305,7 +296,7 @@ it('feeds captured livestock and replaces an entire starving stack with the same
 });
 
 it('freezes and thaws through scheduler tasks, and returns an offscreen child home during daytime without rendering', async () => {
-  const s = setup([], true);
+  const s = setup(undefined, true);
   try {
     const home = s.spawn(new THREE.Vector3());
     home.components.pickable.Pick();
@@ -337,7 +328,7 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
 });
 
 it('a child that wakes before its daytime trip home stays out, searching and following again', async () => {
-  const s = setup([], true);
+  const s = setup(undefined, true);
   try {
     const home = s.spawn(new THREE.Vector3());
     home.components.pickable.Pick();
@@ -372,13 +363,7 @@ it('a child that wakes before its daytime trip home stays out, searching and fol
 it('spawns a lightflier as its own entity, whose brain stops while it is held and is remade when it is dropped', () => {
   const inventory = createInventoryStore([]),
     restoredInventory = createInventoryStore([]);
-  const habitat = (store: typeof inventory) =>
-    new LightFlierHabitat({
-      getPlayers: () => [],
-      dropLoot: () => {},
-      getHomes: () => [],
-      spawnItem: state => store.entities.create(state),
-    });
+  const habitat = () => new LightFlierHabitat({ getHomes: () => [] });
   const fixture = (store: typeof inventory, world: LightFlierHabitat) =>
     new ItemWorldFixture(
       new THREE.Scene(),
@@ -397,8 +382,8 @@ it('spawns a lightflier as its own entity, whose brain stops while it is held an
       undefined,
       world,
     );
-  const world = habitat(inventory),
-    restoredWorld = habitat(restoredInventory);
+  const world = habitat(),
+    restoredWorld = habitat();
   const items = fixture(inventory, world),
     restored = fixture(restoredInventory, restoredWorld);
   try {

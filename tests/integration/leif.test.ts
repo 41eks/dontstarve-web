@@ -1,3 +1,4 @@
+import { addPlayer } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -47,6 +48,7 @@ import { serializeSave } from '../../src/save/serialize';
 import { registerPrefabFamily } from '../../src/scenePrefabs/registry';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 
 const position = new Vector3(120, 0, -80);
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -80,18 +82,12 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {
-    getWatchWorldContent: sources.getWatchWorldContent,
-    player: playerDisplay.model,
-    worldEvents: { emit: vi.fn() },
-    fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() },
-    isWalkable: () => true,
-    spawnLoot: vi.fn(),
-  } as unknown as LeifWorld;
+  const world = {} as unknown as LeifWorld;
   registerPrefabFamily({ prefabs, registry }, leifRegistration, world);
   return {
     active,
@@ -172,16 +168,16 @@ it('loads a small lumpy leif, the same after its tile sleeps and wakes', async (
 
 /** The evergreens and pinecone saplings on the leifs' manager, and a player `days` old who chops them. */
 function forest(context: ReturnType<typeof setup>, days: number) {
+  // The felled tree's loot is not registered here.
   const spawnPrefab = (id: string, at: Vector3) =>
-    id === 'pine_needles_chop' ? createEmptyEntity(id).instance : context.prefabs.spawn(id, at);
+    id === 'pine_needles_chop'
+      ? createEmptyEntity(id).instance
+      : context.prefabs.has(id)
+        ? context.prefabs.spawn(id, at)
+        : undefined;
+  mockSpawnPrefab(spawnPrefab);
   const world = {
     camera: new PerspectiveCamera(),
-    worldEvents: { emit: vi.fn() },
-    spawnPrefab,
-    spawnGroundItem: vi.fn(),
-    isOcean: () => false,
-    dropLoot: vi.fn(),
-    getWatchWorldContent: context.sources.getWatchWorldContent,
   };
   const target = { prefabs: context.prefabs, registry: context.registry };
   registerPrefabFamily(target, evergreenRegistration, world as unknown as EvergreenWorld);

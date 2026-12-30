@@ -1,8 +1,6 @@
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { FishingRod } from '../../componets/src/fishingrod';
-import type { Vector3 } from 'three';
-import type { HookedFish } from '../../componets/src/fishable';
 import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { AddFiniteUses, AddWeapon, WILSON_ATTACK } from './handTool';
@@ -32,10 +30,6 @@ function onunequip(inst: ItemEntity): void {
   inst.components.fishingrod?.StopFishing();
 }
 
-function landFish(inst: ItemEntity, fish: HookedFish, position: Vector3): void {
-  inst.worldServices?.dropLoot?.([{ itemId: fish.prefab, count: 1 }], position);
-}
-
 /** fishingrod.lua fn: weapon, finiteuses and the rod's game-time fishing component. */
 export function configureFishingRodEntity(inst: ItemEntity): void {
   inst.addTag('fishingrod');
@@ -55,9 +49,8 @@ export function configureFishingRodEntity(inst: ItemEntity): void {
       };
     });
   }
-  const world = inst.worldServices;
-  if (world?.dropLoot && !inst.components.fishingrod) {
-    const rod = addComponent(inst, 'fishingrod', FishingRod, landFish);
+  if (!inst.components.fishingrod) {
+    const rod = addComponent(inst, 'fishingrod', FishingRod);
     rod.SetWaitTimes(...FISHINGROD_WAIT_TIMES);
     rod.SetStrainTimes(...FISHINGROD_STRAIN_TIMES);
   }

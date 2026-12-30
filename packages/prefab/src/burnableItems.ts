@@ -1,12 +1,6 @@
 import { GetFireHeat, FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import {
-  createRenderEffect,
-  createSignal,
-  readonlySignal,
-  getBoundWatchWorldContent,
-  untrack,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, createSignal, readonlySignal, untrack } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { FireInstance } from './fireInstance';
 import { TheSim } from './TheSim';
@@ -32,6 +26,9 @@ import { TILE_SIZE } from './tile';
 
 /** The fire is attached only while the item burns, so it is always shown. */
 const SHOWN = readonlySignal(createSignal(true));
+
+/** mushrooms.lua's caps and cooked caps. */
+const MUSHROOM_CAPS = ['red_cap', 'green_cap', 'blue_cap'].flatMap(cap => [cap, `${cap}_cooked`]);
 
 const WALL_ITEMS = WALLS_CONFIG.items;
 // Item prefabs use MakeSmallBurnable and MakeSmallPropagator unless specified below.
@@ -126,6 +123,28 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   wereitem_beaver: { burnTime: 10, tags: [] },
   wereitem_moose: { burnTime: 10, tags: [] },
   wereitem_goose: { burnTime: WEREITEM_GOOSE_CONFIG.burnable.burnTime, tags: [] },
+  // The foods whose modules port their fn, tags included: MakeSmallBurnable(TINY_BURNTIME) and MakeSmallPropagator.
+  ...Object.fromEntries(
+    ['foliage', 'succulent_picked', 'petals', 'petals_evil', 'moon_cap', 'moon_cap_cooked', ...MUSHROOM_CAPS].map(
+      id => [id, { burnTime: 3, tags: [] }],
+    ),
+  ),
+  // The same with SMALL_BURNTIME.
+  ...Object.fromEntries(
+    [
+      'seeds',
+      'seeds_cooked',
+      'rottenegg',
+      'spoiled_food',
+      'spoiled_fish',
+      'spoiled_fish_small',
+      'carnivalfood_corntea',
+      'boatpatch_kelp',
+    ].map(id => [id, { burnTime: 30 * 0.25, tags: [] }]),
+  ),
+  // tillweed.lua, forgetmelots.lua: MakeSmallBurnable(inst), whose burn time defaults to 10.
+  tillweed: { burnTime: 10, tags: [] },
+  forgetmelots: { burnTime: 10, tags: [] },
   // fruitfly.lua OnLoseChild: only a dead fruit is MakeSmallBurnable(SMALL_BURNTIME) and MakeSmallPropagator.
   fruitflyfruit: { burnTime: FRUITFLYFRUIT_CONFIG.dead.burnable.burnTime, tags: [] },
 };
@@ -136,7 +155,6 @@ export class BurnableItemController {
   readonly burnt = readonlySignal(this.burntState);
   readonly burnable: Burnable;
   readonly propagator?: Propagator;
-  private world?: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>;
   private removed = false;
 
   constructor(entity: ItemEntity) {
@@ -166,31 +184,14 @@ export class BurnableItemController {
             entity,
             propagatorSize,
             flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
-            // bind() gives it the world content once the item is in a world.
-            {},
           );
-    this.burnable.SetOnBurntFn(() => {
-      const world = this.world;
-      if (!world?.spawnGroundItem) {
-        throw new Error('Burning item requires a world to spawn ash');
-      }
-      DefaultBurntFn(
-        entity,
-        { spawnGroundItem: world.spawnGroundItem, isOcean: position => world.map?.isOceanAtPoint(position) ?? false },
-        () => this.burntState.set(true),
-      );
-    });
-  }
-  bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>): void {
-    this.world = world;
-    this.propagator?.setWorldContent(getBoundWatchWorldContent());
+    this.burnable.SetOnBurntFn(() => DefaultBurntFn(entity, () => this.burntState.set(true)));
   }
   dispose(): void {
     if (this.removed) {
       return;
     }
     this.removed = true;
-    this.world = undefined;
   }
 }
 
@@ -214,7 +215,6 @@ export function bindBurnableItem(
   const { igniteSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
   configureBurnableItemEntity(inst);
   const controller = inst.getComponent<BurnableItemController>('burnable_item')!;
-  controller.bind(world);
   const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
   const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
   controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));

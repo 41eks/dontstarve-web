@@ -25,9 +25,9 @@ import {
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
 import type { SoundEmitter } from './soundEmitter';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const MOONDIAL_ID = 'moondial' as const;
 export type MoondialId = typeof MOONDIAL_ID;
@@ -91,7 +91,7 @@ const getstatus: GetStatusCallback & NonNullable<Inspectable['getstatus']> = (in
   if (!(inst instanceof MoondialInstance)) {
     return undefined;
   }
-  if (inst.worldServices?.isCave) {
+  if (TheWorld.HasTag('cave')) {
     return 'CAVE';
   }
   const moon = inst.moon?.value;
@@ -141,19 +141,19 @@ function fn(inst: MoondialInstance, world: PrefabWorldContext, sprites: SpriteRe
   workable.SetOnFinishCallback(onhammered);
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = getstatus;
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
-  inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
-  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
+  const moon = (inst.moon = TheWorld.state.watch(WorldContentKey.Moon, cleanup));
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, cleanup);
   inst.SetStateGraph(entity => MoondialStateGraph(entity));
   MakeBuildingPersist(inst);
 
   // The constructor applies the initial look. Later phase changes enter SGmoondial's next state.
-  let previousPhase = inst.moon?.value.phase;
+  let previousPhase = moon.value.phase;
   inst.onRemove(
     createEffect(() => {
-      const phase = inst.moon?.get().phase;
+      const phase = moon.get().phase;
       const changed = phase !== previousPhase;
       previousPhase = phase;
       onmoonphasechagned(inst, changed ? phase : undefined);

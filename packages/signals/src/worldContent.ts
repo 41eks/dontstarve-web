@@ -180,27 +180,19 @@ export type GetWatchWorldContent = <K extends WorldContentKey>(
 
 /** Shared contract for the application world and prefab world context. */
 export interface WorldContentContext extends WorldContentEnvironment {
-  readonly getWatchWorldContent: GetWatchWorldContent;
   readonly tickingarea: TileStateQuery;
 }
 
 let currentWorld: WorldContentEnvironment | undefined;
-let watchBoundWorld: GetWatchWorldContent | undefined;
 
 /** The world owns the sources. Disposing an older world cannot unbind a newer world. */
 export function bindWorldContent(sources: WorldContentEnvironment): () => void {
   currentWorld = sources;
-  watchBoundWorld = (key, registerCleanup, options) => getWatchWorldContent(key, registerCleanup, sources, options);
   return () => {
     if (currentWorld === sources) {
-      currentWorld = watchBoundWorld = undefined;
+      currentWorld = undefined;
     }
   };
-}
-
-/** Standalone contexts without a world binding can skip world-driven behaviour. */
-export function isWorldContentBound(): boolean {
-  return currentWorld !== undefined;
 }
 
 /** Resolve the current world's query without passing its player position source to prefabs. */
@@ -223,17 +215,16 @@ export function peekWorldContent<K extends WorldContentKey>(key: K): WorldConten
 
 /** The bound world's getter for consumers that take world content as a parameter; undefined when standalone. */
 export function getBoundWatchWorldContent(): GetWatchWorldContent | undefined {
-  return watchBoundWorld;
+  return currentWorld && getWatchWorldContent;
 }
 
-/** A key resolves to a shared world input; each caller receives its own lifecycle-managed signal. */
+/** A key resolves to an input of the bound world; each caller receives its own lifecycle-managed signal. */
 export function getWatchWorldContent<K extends WorldContentKey>(
   key: K,
   registerCleanup: (stop: () => void) => void,
-  sources?: WorldContentEnvironment,
   options?: WatchWorldContentOptions,
 ): WorldContentSignal<WorldContentValues[K]> {
-  const world = sources ?? currentWorld;
+  const world = currentWorld;
   if (!world) {
     throw new Error(`World content ${key} is not bound`);
   }

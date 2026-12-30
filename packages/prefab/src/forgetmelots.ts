@@ -2,18 +2,27 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
 import { FindWalkableOffset, PI2 } from '../../behaviours/src/simutil';
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import { Edible } from '../../componets/src/edible';
+import { Fuel } from '../../componets/src/fuel';
+import { PERISH_SUPERFAST } from '../../componets/src/perishable';
 import type { EventData } from '../../componets/src/entityEvents';
 import { Timer } from '../../componets/src/timer';
+import { bindBurnableItem } from './burnableItems';
+import { SANITY_SUPERTINY, TINY_FUEL, type FoodPerish } from './foodTuning';
+import { constructedItemPrefab, type ItemPrefabDefinition } from './groundItems';
+import type { ItemPrefabWorld } from './groundPrefab';
+import { MakeHauntableLaunchAndPerish } from './standardcomponents';
 import { addComponent } from './components';
 import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { WeedWorld } from './weed_plants';
-import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
- * prefabs/forgetmelots.lua. Ported: weed_forgetmelots_respawner (Lua 73-127, 196). The forgetmelots item (Lua 13-71) is
- * a ground-item catalog entry; the sweettea_buff debuff (Lua 129-192, 195) is not ported, as sweettea is not.
+ * prefabs/forgetmelots.lua. Ported: the forgetmelots item (Lua 13-71, 194) and
+ * weed_forgetmelots_respawner (Lua 73-127, 196). The sweettea_buff debuff (Lua 129-192, 195) is not ported, as sweettea is not.
  */
 export const WEED_FORGETMELOTS_RESPAWNER_ID = 'weed_forgetmelots_respawner';
 /** tuning.lua FORGETMELOTS_RESPAWNER_MIN and _VAR: total_day_time * 2 and * 3. */
@@ -22,7 +31,7 @@ const FORGETMELOTS_RESPAWNER_VAR = 1440;
 /** The longest the regenover timer runs. */
 export const FORGETMELOTS_RESPAWNER_MAX = FORGETMELOTS_RESPAWNER_MIN + FORGETMELOTS_RESPAWNER_VAR;
 
-export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map' | 'spawnPrefab'>;
+export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map'>;
 
 export class WeedForgetmelotsRespawnerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { timer: Timer };
@@ -32,6 +41,38 @@ export class WeedForgetmelotsRespawnerInstance extends PrefabInstance {
     super(WEED_FORGETMELOTS_RESPAWNER_ID, new SpriteState({ name: '', none: true, billboard: true }));
     this.weedWorld = world;
   }
+}
+
+export const FORGETMELOTS_PERISH: FoodPerish = { perishTime: PERISH_SUPERFAST, replacement: 'spoiled_food' };
+
+/** Lua 13-71: `local function fn`. The catalog holds its art; the item spec and tradable.ts the inventory components. */
+function fn(inst: ItemEntity): void {
+  // Lua 28-29. Not ported (Lua 43): the vasedecoration component.
+  inst.addTag('cattoy');
+  inst.addTag('vasedecoration');
+  // Lua 45-49
+  const edible = addComponent(inst, 'edible', Edible);
+  edible.healthvalue = 0;
+  edible.hungervalue = 0;
+  edible.sanityvalue = SANITY_SUPERTINY;
+  edible.foodtype = 'VEGGIE';
+  // Lua 51-54
+  inst.components.perishable.SetPerishTime(FORGETMELOTS_PERISH.perishTime);
+  inst.components.perishable.StartPerishing();
+  inst.components.perishable.onperishreplacement = FORGETMELOTS_PERISH.replacement;
+  // Not ported (Lua 56-60): the dryable component; there are no drying racks.
+  //   inst.components.dryable:SetProduct("forgetmelots_dried")
+  //   inst.components.dryable:SetDryTime(TUNING.DRY_FAST)
+  // Lua 65-66
+  addComponent(inst, 'fuel', Fuel).fuelvalue = TINY_FUEL;
+  // Lua 68
+  MakeHauntableLaunchAndPerish(inst);
+}
+
+/** Lua 194. */
+export function forgetmelotsItemPrefabs(world: ItemPrefabWorld): Record<'forgetmelots', ItemPrefabDefinition> {
+  // Lua 62-63
+  return { forgetmelots: constructedItemPrefab('forgetmelots', world, fn, inst => bindBurnableItem(inst, world)) };
 }
 
 /** Lua 73-75. `inst` reaches TheWorld, a global in the Lua. */
@@ -47,7 +88,7 @@ const respawner_test_point =
 function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: EventData<'timerdone'>): void {
   // Lua 78
   if (data.name === 'regenover') {
-    const { map, spawnPrefab } = inst.weedWorld;
+    const { map } = inst.weedWorld;
     // Lua 79
     let pos: Vector3 | undefined = inst.getPosition().clone();
     // Lua 81
@@ -56,13 +97,10 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
       const pt = pos;
       const angle = Math.random() * PI2;
       // Lua 85-86: check_los and ignore_walls (true, true) are not modelled by FindWalkableOffset.
-      const land = {
-        isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-      };
       const test = respawner_test_point(inst);
       const found =
-        FindWalkableOffset(land, pt, angle, dstUnitsToWorld(2), 8, test, false) ??
-        FindWalkableOffset(land, pt, angle, dstUnitsToWorld(3), 8, test, false);
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(2), 8, test, false) ??
+        FindWalkableOffset(pt, angle, dstUnitsToWorld(3), 8, test, false);
       // Lua 87-93
       pos = found === undefined ? undefined : pt.clone().add(found.offset);
     }
@@ -70,7 +108,7 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
     if (pos !== undefined) {
       // Lua 97-98
       map.CollapseSoilAtPoint(pos);
-      spawnPrefab('weed_forgetmelots', pos);
+      SpawnPrefab('weed_forgetmelots', pos);
     }
     // Lua 101
     inst.remove();

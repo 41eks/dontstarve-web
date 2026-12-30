@@ -50,7 +50,7 @@ export async function createReceiveFixture() {
     '/dst/data/anim',
     new THREE.Group(),
     undefined,
-    { getWatchWorldContent: worldState.getWatchWorldContent },
+    {},
   );
   return {
     inventory,

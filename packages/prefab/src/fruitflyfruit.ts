@@ -16,6 +16,7 @@ import catalog from './groundItems.json' with { type: 'json' };
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { FRUITFLYFRUIT_CONFIG } from './generated/fruitflyfruit.schema';
 export const FRUITFLYFRUIT_ID = CONFIG.prefab;
@@ -101,22 +102,15 @@ export const SpawnFriendlyFruitFly: Lua.SpawnFriendlyFruitFly = luaFunction('Spa
   // Lua 521
   const { x, y, z } = inst.getPosition();
   // Lua 522: FindWalkableOffset(Vector3(x, y, z), math.random() * TWOPI, 35, 12, true). check_los is not modelled.
-  const map = inst.fruitWorld.actionMap;
-  const offset = map
-    ? FindWalkableOffset(
-        {
-          isAboveGroundAtPoint: (px, py, pz, allow_water) =>
-            map.isAboveGroundAtPoint(new Vector3(px, py, pz), allow_water ?? false),
-        },
-        new Vector3(x, y, z),
-        Math.random() * 2 * Math.PI,
-        dstUnitsToWorld(CONFIG.init.spawn.distance),
-        CONFIG.init.spawn.attempts,
-      )?.offset
-    : undefined;
+  const offset = FindWalkableOffset(
+    new Vector3(x, y, z),
+    Math.random() * 2 * Math.PI,
+    dstUnitsToWorld(CONFIG.init.spawn.distance),
+    CONFIG.init.spawn.attempts,
+  )?.offset;
   // Lua 523
   const position = new Vector3(offset !== undefined ? offset.x + x : x, 0, offset !== undefined ? offset.z + z : z);
-  const fruitfly = inst.fruitWorld.spawnPrefab?.(FRIENDLYFRUITFLY_ID, position);
+  const fruitfly = SpawnPrefab(FRIENDLYFRUITFLY_ID, position);
   // Lua 524
   if (fruitfly instanceof FriendlyFruitFlyInstance) {
     // Lua 525: fruitfly.Physics:Teleport(...); the spawn placed it there.

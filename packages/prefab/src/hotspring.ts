@@ -1,6 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
-import type { GetWatchWorldContent, ReadonlySignal, WorldContentSignal, WorldMoonState } from '@dontstarve-web/signals';
+import type { ReadonlySignal, WorldContentSignal, WorldMoonState } from '@dontstarve-web/signals';
 import { BathBombable } from '../../componets/src/bathbombable';
 import { BathingPool } from '../../componets/src/bathingpool';
 import { Heater } from '../../componets/src/heater';
@@ -33,12 +33,12 @@ import {
   type StopFx as StopFxFn,
   type TurnToGlassed as TurnToGlassedFn,
 } from './generated/hotspring.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakePondPhysics, WORLD_SCALE } from './standardcomponents';
-import type { WorldFx } from './world_fx';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const HOTSPRING_ID = CONFIG.prefab;
 /** tuning.lua HOTSPRING_WORK. */
@@ -61,10 +61,6 @@ export interface HotspringSaveState {
 }
 
 export interface HotspringWorld {
-  /** SpawnPrefab for fx.lua's crater_steam_fx1..4 and slow_steam_fx1..5. */
-  fx: Pick<WorldFx, 'spawn'>;
-  spawnGroundItem: SpawnGroundItem;
-  getWatchWorldContent?: GetWatchWorldContent;
   random?: () => number;
 }
 
@@ -138,7 +134,7 @@ const push_special_idle: PushSpecialIdle = inst => {
     }
   } else {
     const variants = inst.components.bathbombable.is_bathbombed ? CONFIG.steam.bathed : CONFIG.steam.plain;
-    inst.world.fx.spawn(pick<(typeof variants)[number]>(inst, variants), inst.position);
+    SpawnPrefab(pick<(typeof variants)[number]>(inst, variants), inst.position);
   }
 };
 
@@ -349,12 +345,8 @@ const OnLoad: OnLoadFn = (inst, data) => {
 
 /** WatchWorldState("isfullmoon", OnFullMoonChanged): isnight and moonphase == "full". The glass is saved, so it runs asleep. */
 function watchFullMoon(inst: HotspringInstance): void {
-  const watch = inst.world.getWatchWorldContent;
-  if (!watch) {
-    return;
-  }
-  const moon = watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-  const cycle = watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const isfullmoon = createMemo(() => moon.get().phase === 'full' && cycle.get() === 'night');
   inst.moon = moon;
   inst.isfullmoon = isfullmoon;
@@ -406,7 +398,7 @@ export function hotspringPrefabs(
     workable.SetWorkable(false);
     workable.savestate = CONFIG.work.saved;
 
-    addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world)).SetLoot(CONFIG.loot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
     addComponent(inst, 'watersource', WaterSource<HotspringInstance>);
 
     StartFx(inst, undefined);

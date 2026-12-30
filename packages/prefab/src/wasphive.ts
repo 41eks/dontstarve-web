@@ -29,14 +29,12 @@ import {
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
-import { TheSim } from './TheSim';
 
 export const WASPHIVE_ID = 'wasphive' as const;
 export const WASPHIVE_ARCHIVES = [CONFIG.archive, `${CONFIG.snow.build}.zip`];
@@ -142,7 +140,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   spawner.canemergencyspawn = child.emergencyEnabled;
   spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
   spawner.SetEmergencyRadius(child.emergencyRadius);
-  configureHiveRelease(inst, spawner, world, CONFIG.physics.radius);
+  configureHiveRelease(inst, spawner, CONFIG.physics.radius);
   WorldSettings_ChildSpawner_SpawnPeriod(
     inst,
     CONFIG.timers.ChildSpawner_SpawnPeriod.duration,
@@ -156,28 +154,20 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   if (!child.emergencyEnabled) {
     spawner.childreninside = 0;
   }
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot([...CONFIG.loot]);
   addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
 
-  const playerprox = addComponent(
-    inst,
-    'playerprox',
-    PlayerProx<WasphiveInstance, PrefabInstance>,
-    world.getWatchWorldContent,
-  );
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<WasphiveInstance, PrefabInstance>);
   const [near, far] = CONFIG.proximity;
   playerprox.SetDist(near * WORLD_SCALE, far * WORLD_SCALE);
   playerprox.SetOnPlayerNear(onnear);
   playerprox.SetPlayerAliveMode(CONFIG.aliveMode);
-  playerprox.SetPlayerSearch(radius =>
-    TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, ['player'], ['INLIMBO']),
-  );
   addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     onhitbyplayer(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);
 
-  addHivePropagator(inst, world, CONFIG.propagator);
+  addHivePropagator(inst, CONFIG.propagator);
   MakeSnowCovered(inst);
   addComponent(inst, 'inspectable', Inspectable);
   inst.OnEntitySleep = OnEntitySleep;

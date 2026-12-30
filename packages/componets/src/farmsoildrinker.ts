@@ -1,6 +1,7 @@
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { GetTime } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 export interface FarmSoilDrinkerSaveData {
   readonly time: { readonly dry?: number; readonly wet?: number };
@@ -27,7 +28,7 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
     // Lua 6
     this.Reset();
     // Lua 8
-    inst.DoTaskInTime(0, i => i.worldServices?.worldEvents?.emit('ms_registersoildrinker', i));
+    inst.DoTaskInTime(0, i => TheWorld.PushEvent('ms_registersoildrinker', i));
   }
 
   /** The entity's removal does not run OnRemoveFromEntity: the farming_manager listens to its `onremove`. */
@@ -36,7 +37,7 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
   /** Lua 11-13. */
   OnRemoveFromEntity(): void {
     // Lua 12
-    this.inst.worldServices?.worldEvents?.emit('ms_unregistersoildrinker', this.inst);
+    TheWorld.PushEvent('ms_unregistersoildrinker', this.inst);
   }
 
   /** Lua 15-17. */
@@ -67,19 +68,10 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
     this.timer_start_time = cur_time;
   }
 
-  /** TheWorld.components.farming_manager:IsSoilMoistAtPoint(self.inst.Transform:GetWorldPosition()). */
-  private isSoilMoist(): boolean {
-    const farming_manager = this.inst.worldServices?.farming_manager;
-    if (!farming_manager) {
-      throw new Error('farmsoildrinker needs TheWorld.components.farming_manager');
-    }
-    return farming_manager.IsSoilMoistAtPoint(this.inst.getPosition());
-  }
-
   /** Lua 32-39. */
   CalcPercentTimeHydrated(): number {
     // Lua 33
-    const is_moist = this.isSoilMoist();
+    const is_moist = TheWorld.components.farming_manager!.IsSoilMoistAtPoint(this.inst.getPosition());
     // Lua 34
     this.UpdateMoistureTime(undefined, is_moist);
     // Lua 36
@@ -129,7 +121,7 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
   /** Lua 66-71. */
   GetDebugString(): string {
     // Lua 67
-    const is_moist = this.isSoilMoist();
+    const is_moist = TheWorld.components.farming_manager!.IsSoilMoistAtPoint(this.inst.getPosition());
     // Lua 68
     const updating_time = GetTime() - this.timer_start_time;
     // Lua 70

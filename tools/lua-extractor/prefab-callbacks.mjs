@@ -341,7 +341,7 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       callbacks.set(node, { instance });
     }
   }
-  declareSpawnedFields(chunk, callbacks, luaRoot);
+  declareSpawnedFields(chunk, callbacks);
   return callbacks;
 }
 

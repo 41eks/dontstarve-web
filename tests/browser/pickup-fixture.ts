@@ -1,3 +1,5 @@
+import { TurfMap } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { wilsonPlayer } from '../fixtures/wilsonPlayer';
 import { withEntity } from '../fixtures/entityFixture';
 import * as THREE from 'three';
@@ -20,6 +22,8 @@ export function fixturePickup(
 ) {
   const graph = wilsonPlayer(() => 0.25).sg;
   const animation = { stategraph: graph };
+  // The walk reads TheWorld.Pathfinder: land everywhere.
+  TheWorld.BindMap(new TurfMap(1000));
   // The player's own locomotor; settle() steps the player onto the target, where the walked-to action arrives.
   const walker = testLocomotor(player);
   const world = { scene, camera, renderer, player, ground: new THREE.Group() };

@@ -47,11 +47,7 @@ function setup() {
   );
   const displays = new PrefabDisplayGroup(scene);
   const skeletons = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
-  skeletons.register(
-    skeletonPrefabs({
-      spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-    }),
-  );
+  skeletons.register(skeletonPrefabs());
   const registry = new EntityRegistry([], skeletons, () => player.position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.skeletons);
   registry.register(

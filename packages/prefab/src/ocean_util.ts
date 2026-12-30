@@ -1,17 +1,8 @@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { COLLISION } from '../../componets/src/physicsState';
 import { CanFlyingCrossBarriers } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 import type { PrefabWorldContext } from './worldContext';
-
-/** TheWorld.Map as ocean_util.lua reads it. */
-export interface OceanMap {
-  /** Map:IsPassableAtPoint(x, 0, z, allow_water): land and its overhang, and the ocean too when water is allowed. */
-  isPassableAtPoint(point: ReadonlyVector3, allowWater: boolean): boolean;
-  /** Map:IsOceanAtPoint(x, 0, z): an ocean tile the land's overhang (Map:IsVisualGroundAtPoint) does not cover. */
-  isOceanAtPoint(point: ReadonlyVector3): boolean;
-  /** Map:IsVisualGroundAtPoint(x, 0, z): land and its overhang. */
-  isVisualGroundAtPoint(point: ReadonlyVector3): boolean;
-}
 
 /** The entity ShouldEntitySink and SinkEntity read. */
 export interface SinkingEntity {
@@ -29,13 +20,14 @@ export interface SinkingEntity {
 
 /**
  * ocean_util.lua ShouldEntitySink: an entity in the scene and not held is off the map's passable ground — the ocean
- * counts as passable unless it sinks in water. Without a map nothing sinks.
+ * counts as passable unless it sinks in water.
  */
-export function ShouldEntitySink(entity: SinkingEntity, entity_sinks_in_water: boolean, map?: OceanMap): boolean {
-  if (!map || entity.inlimbo || entity.components.inventoryitem?.IsHeld()) {
+export function ShouldEntitySink(entity: SinkingEntity, entity_sinks_in_water: boolean): boolean {
+  if (entity.inlimbo || entity.components.inventoryitem?.IsHeld()) {
     return false;
   }
-  return !map.isPassableAtPoint(entity.position, !entity_sinks_in_water);
+  const { x, y, z } = entity.position;
+  return !TheWorld.Map.IsPassableAtPoint(x, y, z, !entity_sinks_in_water);
 }
 
 /**
@@ -75,7 +67,7 @@ export function LandFlyingCreature(creature: FlyingCreature): void {
   creature.removeTag('flying');
   creature.PushEvent('on_landed');
   if (creature.physics !== undefined) {
-    if (CanFlyingCrossBarriers(creature.worldServices)) {
+    if (CanFlyingCrossBarriers()) {
       creature.physics.CollidesWith(COLLISION.LIMITS);
     }
     creature.physics.ClearCollidesWith(COLLISION.FLYERS);
@@ -87,7 +79,7 @@ export function RaiseFlyingCreature(creature: FlyingCreature): void {
   creature.addTag('flying');
   creature.PushEvent('on_no_longer_landed');
   if (creature.physics !== undefined) {
-    if (CanFlyingCrossBarriers(creature.worldServices)) {
+    if (CanFlyingCrossBarriers()) {
       creature.physics.ClearCollidesWith(COLLISION.LIMITS);
     }
     creature.physics.CollidesWith(COLLISION.FLYERS);

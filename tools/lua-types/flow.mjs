@@ -42,7 +42,16 @@ import { componentClass, componentMember, entityField } from '../lua-extractor/t
 
 import { LIBRARY_RESULTS, NETVAR_VALUES } from './builtins.mjs';
 import { classifiedNetvars, isClassified } from './classified.mjs';
-import { apiResults, componentFileOf, entity, initializer, receiverResults, worldStateResult } from './contracts.mjs';
+import {
+  apiResults,
+  componentFileOf,
+  entity,
+  initializer,
+  receiverResults,
+  withBounds,
+  worldFieldResult,
+  worldStateResult,
+} from './contracts.mjs';
 import { assignVersions } from './versions.mjs';
 import { ONLY_VECTOR, usesOf, VECTOR_RESULTS } from './uses.mjs';
 
@@ -249,9 +258,9 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         if (path && /^[A-Z][A-Z0-9_]*\./.test(path) && !assignsConstant(path)) {
           return { constant: path };
         }
-        const state = worldStateResult(node, bindings);
-        if (state) {
-          return { declared: state };
+        const world = worldStateResult(node, bindings) ?? worldFieldResult(node, bindings);
+        if (world) {
+          return { declared: world };
         }
         // A net variable of a classified entity (classified.mjs), also through a local that holds it.
         const holder = node.indexer === '.' && initializer(node.base, bindings);
@@ -270,8 +279,9 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         const component = node.indexer === '.' && componentOf(node.base);
         const own = component && fileOf(within) === `components/${component}.lua` && onlyOwner;
         if (component && !own && componentClass(component)) {
-          const { types } = componentMember(component, node.identifier.name) ?? {};
-          return types ? { declared: types.join(' | ') } : null;
+          const { types, typeParameters } = componentMember(component, node.identifier.name) ?? {};
+          const type = types && withBounds(types.join(' | '), typeParameters);
+          return type ? { declared: type } : null;
         }
         const owner = node.indexer === '.' && fieldOwner(node.base, within);
         if (!owner) {
@@ -524,10 +534,19 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
    * after a name, call or index are an argument list (`g(f())`), not a wrap.
    */
   const parenthesized = node => {
-    const before = /(\S*)\s*\(\s*$/.exec(source.slice(0, node.range[0]));
-    const word = before?.[1].match(/[\w\])'"]+$/)?.[0];
+    // Backwards from the node: a regular expression would search the file from its start for each call.
+    const before = source.slice(0, node.range[0]).trimEnd();
+    if (!before.endsWith('(')) {
+      return false;
+    }
+    const callee = before.slice(0, -1).trimEnd();
+    let start = callee.length;
+    while (start > 0 && /[\w\])'"]/.test(callee[start - 1])) {
+      start--;
+    }
+    const word = callee.slice(start);
     const keyword = /^(return|and|or|not|in|then|do|else|elseif|until)$/;
-    return Boolean(before) && (!word || keyword.test(word)) && /^\s*\)/.test(source.slice(node.range[1]));
+    return (!word || keyword.test(word)) && /^\s*\)/.test(source.slice(node.range[1]));
   };
   const multi = node =>
     ['CallExpression', 'StringCallExpression', 'VarargLiteral'].includes(node?.type) && !parenthesized(node);

@@ -46,8 +46,6 @@ function setup() {
   prefabs.register(
     pigKingPrefabs({
       TheCamera: fixedCamera(45),
-      getWatchWorldContent: world.getWatchWorldContent,
-      dropLoot: vi.fn(),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),

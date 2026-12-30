@@ -1,8 +1,8 @@
-// Facts of the static solver: what one walk of a function says of a slot. A fact is keyed by the function that
+// Facts of the static solver: what one walk of a unit (units.mjs) says of a slot. A fact is keyed by the unit that
 // produced it, the node it came from, the slot it is about, whether it is a candidate (a value the slot may hold) or a
 // constraint (what a use requires of it), and its position among the values of the node (`local x, y, z = f()`).
 //
-// A walk replaces every fact its function produced before, at once. A walk that finds the same facts schedules
+// A walk replaces every fact its unit produced before, at once. A walk that finds the same facts schedules
 // nothing, and an early guess that a later walk no longer makes is gone.
 import { sameType, union } from './types.mjs';
 
@@ -12,7 +12,8 @@ const factKey = ({ producer, node, target, kind, index = 0 }) => [producer, node
 /**
  * A store of facts. `slot(target, kind)` is the union of the facts about a slot, undefined while there is none
  * (pending). `replace(producer, facts)` swaps the producer's facts for `facts` ([{ node, target, kind, index, type }])
- * and returns the `target\0kind` keys whose candidate union or individual constraints changed.
+ * and returns the `target\0kind` keys with a changed fact, each with whether its candidate union or individual
+ * constraints changed: what one producer alone made of a slot can change without its union.
  */
 export function createFacts() {
   // producer → (fact key → fact)
@@ -63,7 +64,7 @@ export function createFacts() {
         .map(([, fact]) => fact.type);
     },
 
-    /** The facts about a slot: [{ producer, node, index, type }]. */
+    /** The facts about a slot: [{ producer, fnId, node, index, type }]. */
     factsAbout(target, kind = 'candidate') {
       return [...(bySlot.get(slotKey(target, kind))?.values() ?? [])];
     },
@@ -110,7 +111,7 @@ export function createFacts() {
       } else {
         byProducer.delete(producer);
       }
-      return new Set([...touched].filter(recompute));
+      return new Map([...touched].map(key => [key, recompute(key)]));
     },
   };
 }

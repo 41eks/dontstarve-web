@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -59,15 +60,14 @@ function statueWorld({ userid, attuner = false, health = 150, tags = [] }: Doer 
   }
   const awake = createSignal(true);
   const collapse = vi.fn();
+  mockWorldFx({ collapse });
   const world = {
     scene: new THREE.Scene(),
     player: player.transform.model,
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    fx: { collapse },
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: vi.fn(),
   } as unknown as WorldContext;
   const buildings = managedBuildings(world);
   const spawn = (components: EntityPersistData = { building: {} }, skinname?: string) =>

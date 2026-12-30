@@ -4,20 +4,17 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 import { Pickable } from './components/pickable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { BurnableBinding, type FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /** What the scene injects into every flower. */
 export interface FlowerWorld {
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
-  spawnGroundItem: SpawnGroundItem;
-  worldEvents?: WorldEventEmitter;
   random?: () => number;
 }
 
@@ -78,7 +75,7 @@ function onpickedfn(inst: FlowerInstance, picker?: PickActor): void {
       picker.PushEvent?.('thorns');
     }
   }
-  inst.worldServices?.worldEvents?.emit('plantkilled', { doer: picker, pos });
+  TheWorld.PushEvent('plantkilled', { doer: picker, pos });
 }
 
 function GetStatus(inst: FlowerInstance): 'ROSE' | undefined {
@@ -104,7 +101,6 @@ export class FlowerInstance extends PrefabInstance {
 
   constructor(world: FlowerWorld, random = Math.random) {
     super('flower', new SpriteState({ name: 'f1', none: true, billboard: true }));
-    this.BindWorld({ worldEvents: world.worldEvents, spawnGroundItem: world.spawnGroundItem });
     this.random = random;
     this.deploySmartRadius = 0.375 * (TILE_SIZE / 4);
     this.addTag('flower');
@@ -126,7 +122,7 @@ export class FlowerInstance extends PrefabInstance {
         fxLevel: 2,
         onIgnite: () => DefaultBurnFn(this),
         onExtinguish: () => DefaultExtinguishFn(this),
-        onBurnt: () => DefaultBurntFn(this, world),
+        onBurnt: () => DefaultBurntFn(this),
       },
       world,
     );

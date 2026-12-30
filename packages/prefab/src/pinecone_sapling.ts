@@ -1,6 +1,6 @@
+import type { EvergreenInstance } from './evergreens';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -9,7 +9,6 @@ import { Waxable } from '../../componets/src/oceantreeSignatures';
 import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
-import type { EvergreenInstance } from './evergreens';
 import {
   PINECONE_SAPLING_CONFIG as CONFIG,
   type digup as DigUp,
@@ -21,7 +20,6 @@ import {
 } from './generated/pinecone_sapling.schema';
 import { LEIF_CONFIG } from './generated/leif.schema';
 import type { LeifInstance } from './leif';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
@@ -29,6 +27,7 @@ import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, WORLD_SCALE } from 
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const clip = CONFIG.clips[CONFIG.initialClip].name;
 export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
@@ -36,10 +35,6 @@ export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
 export interface PineconeSaplingWorld {
   fire: FireFxHost;
-  spawnPrefab(prefab: typeof CONFIG.growPrefab, position: ReadonlyVector3): EvergreenInstance | undefined;
-  spawnGroundItem: SpawnGroundItem;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
-  isOcean(position: ReadonlyVector3): boolean;
 }
 
 export class PineconeSaplingInstance extends PrefabInstance {
@@ -58,7 +53,7 @@ export class PineconeSaplingInstance extends PrefabInstance {
 }
 
 const growtree: GrowTree = inst => {
-  const tree = inst.world.spawnPrefab(CONFIG.growPrefab, inst.position);
+  const tree = SpawnPrefab(CONFIG.growPrefab, inst.position) as EvergreenInstance | undefined;
   if (tree) {
     tree.growfromseed();
     inst.remove();
@@ -129,8 +124,8 @@ export function configurePineconeEntity(inst: ItemEntity): void {
     inst,
     'deployable',
     Deployable,
-    (point, _deployer, map) => {
-      const sapling = map.SpawnPrefab(CONFIG.prefab, point);
+    point => {
+      const sapling = SpawnPrefab(CONFIG.prefab, point);
       if (!(sapling instanceof PineconeSaplingInstance)) {
         return false;
       }
@@ -172,10 +167,7 @@ export function pineconeSaplingPrefabs(
     addComponent(inst, 'inspectable', Inspectable);
     inst.addTag('inspectable');
 
-    addComponent(inst, 'lootdropper', LootDropper, (prefab, position) => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], position);
-      return undefined;
-    }).SetLoot(CONFIG.loot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
     const workable = addComponent(inst, 'workable', Workable<PineconeSaplingInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetOnFinishCallback(digup);
@@ -187,7 +179,7 @@ export function pineconeSaplingPrefabs(
         ...CONFIG.burnable,
         onIgnite: () => DefaultBurnFn(inst),
         onExtinguish: () => DefaultExtinguishFn(inst),
-        onBurnt: () => DefaultBurntFn(inst, world),
+        onBurnt: () => DefaultBurntFn(inst),
       },
       world,
     );

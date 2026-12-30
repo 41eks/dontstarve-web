@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { animationTiming } from './animationTimings';
@@ -15,6 +14,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const FRAMES = 1 / 30;
 
@@ -39,7 +39,7 @@ function onhammered(inst: PrefabInstance): void {
     inst.components.burnable.Extinguish();
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -61,12 +61,8 @@ function spawnrabbits(inst: MagicPrototyperInstance, doer: PrototyperDoer): void
     ? MAGIC_PROTOTYPER_MAXWELL_SPAWN_RABBIT_CHANCE
     : MAGIC_PROTOTYPER_SPAWN_RABBIT_CHANCE;
   if (!inst.hasTag('burnt') && Math.random() <= rabbitChance) {
-    const spawnPrefab = inst.worldServices?.spawnPrefab;
-    if (!spawnPrefab) {
-      throw new Error(`${inst.prefab} has no world to spawn a rabbit in`);
-    }
     const { x, y, z } = inst.position;
-    spawnPrefab('rabbit', new THREE.Vector3(x, y, z));
+    SpawnPrefab('rabbit', new THREE.Vector3(x, y, z));
   }
 }
 
@@ -203,7 +199,7 @@ function createmachine(
 
     inst.ListenForEvent('onbuilt', () => onbuilt(inst));
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(4);

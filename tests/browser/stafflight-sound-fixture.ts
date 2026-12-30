@@ -2,11 +2,14 @@ import * as CANNON from 'cannon-es';
 import { wortox } from '../../packages/prefab/src/wortox';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { prefabManager } from '../fixtures/prefabManagerFixture';
+import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { advancePlayer, registerPlayer } from '../fixtures/playerVisual';
 import { PrefabDisplayGroup } from '../../packages/display/src';
 import { prefabDisplay } from '../../packages/display/src';
 import * as THREE from 'three';
 import { staffLightPrefabs, DWARF_STAR_DURATION, DWARF_STAR_ID } from '../../packages/prefab/src/stafflight';
+import { staffCastingLightPrefabs } from '../../packages/prefab/src/staff_castinglight';
+import type { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { playerInst, type PlayerInstance } from '../../packages/prefab/src/player_common';
 import { BufferedAction } from '../../packages/stategraphs/src';
@@ -22,8 +25,12 @@ export async function prepareStarAudioCheck() {
     sources.push({ source });
     return source;
   };
+  // The hot star's propagator follows the world's season.
+  bindTestWorld();
   const displays = new PrefabDisplayGroup(new THREE.Scene()),
-    manager = prefabManager(displays, '/dst/data/anim', {}, staffLightPrefabs);
+    manager = prefabManager<string, PrefabInstance>(displays, '/dst/data/anim', {}, staffLightPrefabs);
+  // The light the cast below spawns at the player.
+  manager.register(staffCastingLightPrefabs());
   // As the scene does before it starts, so each star's sounds play when it is spawned.
   await PrewarmSounds('forest', 'wilson');
   // The staff in the player's hand loads its sounds and its stafflight's, as a held item of an awake owner does.

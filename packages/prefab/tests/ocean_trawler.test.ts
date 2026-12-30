@@ -1,3 +1,4 @@
+import { mockWorldFx, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -34,6 +35,7 @@ import { PrefabInstance, prefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import type { WorldContext } from '../src/worldContext';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new THREE.Vector3(3, 0, -6);
 const SKIN = 'ocean_trawler_pirate';
@@ -71,7 +73,6 @@ function setup(world: Partial<WorldContext> = {}) {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    fx: { spawn: vi.fn(), collapse: vi.fn() },
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -204,7 +205,6 @@ it('deploys the c_give kit from open water into a placed trawler of its linked s
   const map = createDeployMap({
     turf: new TurfMap(240, tiles),
     ents: buildings.prefabs,
-    spawnPrefab: (prefab, point, skin) => buildings.prefabs.spawn(prefab, point, undefined, skin),
   });
   const water = new THREE.Vector3(66, 0, 6);
   expect((await executeDebugCommand(`c_give("${KIT.prefab}")`, inventory)).ok).toBe(true);
@@ -401,6 +401,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   const trace: Trace = [];
   let tick = 0;
   const line = (...parts: unknown[]) => trace.push([parts.join(' '), tick]);
+  // The recording has the container's DropEverything as one call, without how each item lands.
+  let dropping = false;
   const item = ({ prefab, tags = input.spawnTags[prefab] ?? [], edible, loot }: StoredItem): ItemEntity => {
     const made = new ItemEntity({ itemId: prefab, count: 1 }, undefined, id => item({ prefab: id }));
     for (const tag of tags) {
@@ -410,24 +412,27 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
       edible: edible && {},
       lootdropper: loot && { GenerateLoot: () => loot },
       inventoryphysics: {
-        Launch: ({ height, speed, ySpeed }: LootLaunch) => line('launch', height, Math.round(speed.min), ySpeed.min),
+        Launch: ({ height, speed, ySpeed }: LootLaunch) =>
+          dropping || line('launch', height, Math.round(speed.min), ySpeed.min),
       },
     }).forEach(([name, component]) => component && Reflect.set(made.components, name, component));
     return made;
   };
   let random = [input.random];
   vi.spyOn(Math, 'random').mockImplementation(() => (random.length > 1 ? random.shift()! : random[0]));
-  const context = setup({
-    fx: { spawn: vi.fn(), collapse: () => line('collapse') },
-    spawnItem: ({ itemId }: { itemId: string }) => {
-      line('spawn', itemId);
-      return item({ prefab: itemId });
-    },
-    spawnLoot: (itemId: string) => line('spawn', itemId),
-    dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
-    worldEvents: { emit: (name: string, data?: PrefabInstance) => line(name, data?.prefab ?? 'none') },
-    schoolspawner: { GetFishPrefabAtPoint: () => 'oceanfish_small_1', CalcPercentOceanTilesAtPoint: () => 1 },
-  } as never);
+  mockWorldFx({ spawn: vi.fn(), collapse: () => line('collapse') });
+  mockSpawnPrefab((prefab, at) => {
+    line('spawn', prefab);
+    const spawned = item({ prefab });
+    spawned.copyPosition(at);
+    return spawned;
+  });
+  const context = setup();
+  TheWorld.AddComponent('schoolspawner', {
+    GetFishPrefabAtPoint: () => 'oceanfish_small_1',
+    CalcPercentOceanTilesAtPoint: () => 1,
+  });
+  TheWorld.ListenForEvent('ms_shoalfishhooked', shoal => line('ms_shoalfishhooked', shoal?.prefab ?? 'none'));
   scheduler.advance(input.startTick * dt - scheduler.now);
   const { load, play, buildings } = context;
   // The Lua engine delivers clip completion explicitly: pause only the clip clock.
@@ -479,7 +484,13 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   spy(inst, 'removeTag', trawlerTag('RemoveTag'));
   // The recording's DropLoot drops nothing.
   vi.spyOn(inst.components.lootdropper!, 'DropLoot').mockImplementation(() => line('DropLoot') as never);
-  spy(container, 'DropEverything', () => ['DropEverything']);
+  const DropEverything = container.DropEverything.bind(container);
+  vi.spyOn(container, 'DropEverything').mockImplementation(pt => {
+    line('DropEverything');
+    dropping = true;
+    DropEverything(pt);
+    dropping = false;
+  });
   spy(inst, 'remove', () => ['Remove']);
   const sg = inst.sg as unknown as { enterState(name: string, params: unknown): void };
   spy(sg, 'enterState', name => ['state', name]);

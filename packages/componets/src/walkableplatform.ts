@@ -4,6 +4,8 @@ import type { NetBool } from './netbool';
 import { COLLISION } from './physicsState';
 import type { WalkablePlatformPlayer } from './walkableplatformplayer';
 import { TheSim } from '../../prefab/src/TheSim';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** walkableplatform.lua OnSave. */
 export interface WalkablePlatformSaveData {
@@ -25,30 +27,15 @@ type PlatformPlayer = PrefabInstance & {
   readonly components: { readonly walkableplatformplayer?: WalkablePlatformPlayer };
 };
 
-/** TheWorld.Map, as SetEntitiesOnPlatform reads it. */
-export interface WalkablePlatformMap {
-  /** Map:IsVisualGroundAtPoint(x, 0, z): land and its overhang. */
-  IsVisualGroundAtPoint(x: number, y: number, z: number): boolean;
-}
-
 /**
  * components/walkableplatformmanager.lua, the world's: platform UIDs, never recycled, and who stands on which platform.
  * Its saved `lastuid` is not imported, so a loaded world starts at -1 and RegisterPlatform's legacy branch moves past
  * every loaded UID.
  */
 export class WalkablePlatformManager {
-  /** TheWorld.Map. */
-  readonly map: WalkablePlatformMap;
-  /** The global AllPlayers. */
-  private readonly AllPlayers: () => readonly PlatformPlayer[];
   lastuid = -1;
   private readonly walkable_platforms = new Set<Platform>();
   private readonly platforms = new Map<number, Platform>();
-
-  constructor(map: WalkablePlatformMap, AllPlayers: () => readonly PlatformPlayer[]) {
-    this.map = map;
-    this.AllPlayers = AllPlayers;
-  }
 
   GetNewUID(): number {
     this.lastuid += 1;
@@ -108,7 +95,7 @@ export class WalkablePlatformManager {
       }
     }
     // Lua 66
-    for (const v of this.AllPlayers()) {
+    for (const v of AllPlayers as readonly PlatformPlayer[]) {
       // Lua 67-68
       v.components.walkableplatformplayer?.TestForPlatform();
     }
@@ -143,7 +130,6 @@ const EMBARK_DISTANCE_FROM_EDGE = 0.5;
  */
 export class WalkablePlatform {
   private readonly inst: WalkablePlatformInst;
-  private readonly manager: WalkablePlatformManager;
   /** Filled by walkableplatformplayer. */
   private readonly players_on_platform = new Set<PrefabInstance>();
   private objects_on_platform = new Set<PrefabInstance>();
@@ -160,9 +146,8 @@ export class WalkablePlatform {
   private readonly destroyObjects?: DestroyObjectsOnPlatform;
 
   /** `destroyObjects` is the world's DestroyObjectsOnPlatform, which needs TheSim and DestroyEntity. */
-  constructor(inst: WalkablePlatformInst, manager: WalkablePlatformManager, destroyObjects?: DestroyObjectsOnPlatform) {
+  constructor(inst: WalkablePlatformInst, destroyObjects?: DestroyObjectsOnPlatform) {
     this.inst = inst;
-    this.manager = manager;
     this.destroyObjects = destroyObjects;
     inst.addTag('walkableplatform');
     inst.onRemove(() => this.OnRemoveEntity());
@@ -171,12 +156,12 @@ export class WalkablePlatform {
 
   private StartUpdating(): void {
     // Lua 71
-    this.manager.AddPlatform(this.inst);
+    TheWorld.components.walkableplatformmanager!.AddPlatform(this.inst);
   }
 
   private StopUpdating(): void {
     // Lua 75
-    this.manager.RemovePlatform(this.inst);
+    TheWorld.components.walkableplatformmanager!.RemovePlatform(this.inst);
   }
 
   HasPlatformCamera(): boolean {
@@ -288,7 +273,7 @@ export class WalkablePlatform {
       }
     }
     // Lua 185
-    const shouldbreak = this.manager.map.IsVisualGroundAtPoint(position.x, position.y, position.z);
+    const shouldbreak = TheWorld.Map.IsVisualGroundAtPoint(position.x, position.y, position.z);
     // Lua 186-189
     const { boatphysics, health } = this.inst.components;
     boatphysics?.SetHalting(shouldhalt || shouldbreak);
@@ -308,7 +293,7 @@ export class WalkablePlatform {
 
   GetUID(): number {
     if (this.uid === undefined) {
-      this.manager.RegisterPlatform(this.inst);
+      TheWorld.components.walkableplatformmanager!.RegisterPlatform(this.inst);
     }
     return this.uid as number;
   }
@@ -343,7 +328,7 @@ export class WalkablePlatform {
     }
     // Lua 47
     if (this.uid !== undefined) {
-      this.manager.UnregisterPlatform(this.inst);
+      TheWorld.components.walkableplatformmanager!.UnregisterPlatform(this.inst);
     }
   }
 
@@ -353,6 +338,6 @@ export class WalkablePlatform {
 
   OnLoad(data: Partial<WalkablePlatformSaveData>): void {
     this.uid = data.uid;
-    this.manager.RegisterPlatform(this.inst);
+    TheWorld.components.walkableplatformmanager!.RegisterPlatform(this.inst);
   }
 }

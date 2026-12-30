@@ -65,13 +65,20 @@
           "components": {
             "stackable": {
               "stack": 15
+            },
+            "perishable": {
+              "time": 2614.9092897733
             }
           }
         },
         "7": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_6",
           "prefab": "monstermeat",
-          "components": {}
+          "components": {
+            "perishable": {
+              "time": 2612.1361105907
+            }
+          }
         },
         "8": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_7",
@@ -173,6 +180,9 @@
                   "components": {
                     "stackable": {
                       "stack": 2
+                    },
+                    "perishable": {
+                      "time": 3628.9475077445
                     }
                   }
                 },

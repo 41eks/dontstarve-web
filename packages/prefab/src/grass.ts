@@ -8,7 +8,6 @@ import { Workable } from '../../componets/src/workable';
 import { Witherable } from '../../componets/src/witherable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { MakeMediumBurnable, MakeNoGrowInWinter, MakeSmallPropagator } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -112,7 +111,7 @@ function fn(world: PlantPrefabWorld): GrassInstance {
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('DIG');

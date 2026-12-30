@@ -5,35 +5,22 @@ import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/
 import { petrifiedTreePrefabs, rockPrefabs } from '../../packages/prefab/src/rocks';
 import { caveinBoulderPrefabs } from '../../packages/prefab/src/cavein_boulder';
 import { moonrockseedPrefabs } from '../../packages/prefab/src/moonrockseed';
-import type { SpawnGroundItem } from '../../packages/prefab/src/groundPrefab';
 
 /** One world's shared prefab manager with the rock, cave-in boulder and celestial orb prefabs registered. */
 export function rockWorld(
   scene: THREE.Scene,
   options: {
     tickingarea?: TileStateQuery;
-    spawnGroundItem?: SpawnGroundItem;
     handEquipment?: ReadonlySignal<HandEquipment | null>;
   } = {},
 ) {
-  const spawnGroundItem = options.spawnGroundItem ?? (() => undefined);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: options.tickingarea,
   });
-  prefabs.register(
-    rockPrefabs({
-      spawnGroundItem,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    }),
-  );
-  prefabs.register(
-    petrifiedTreePrefabs({
-      spawnGroundItem,
-      spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    }),
-  );
-  prefabs.register(caveinBoulderPrefabs({ spawnGroundItem }));
+  prefabs.register(rockPrefabs());
+  prefabs.register(petrifiedTreePrefabs());
+  prefabs.register(caveinBoulderPrefabs());
   prefabs.register(moonrockseedPrefabs());
   return {
     displays,

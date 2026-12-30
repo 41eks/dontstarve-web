@@ -1,9 +1,12 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { expect, it, vi } from 'vitest';
 import { ComponentTimer } from '../src/components/timer';
 import { Pickable } from '../src/components/pickable';
-import { createSignal, type GetWatchWorldContent } from '../../signals/src';
+import { createSignal } from '../../signals/src';
 import { testItem } from '../../../tests/fixtures/testInventory';
 import { addComponent } from '../src/components';
 import { createEmptyEntity } from '../src/prefabInstance';
@@ -40,20 +43,17 @@ it('publishes timer snapshots only at transitions and executes chained tasks at 
 
 it('preserves paused regrowth through restoration and applies spring growth only on scheduling/resume', () => {
   const season = createSignal<{ season: 'spring' | 'autumn'; progress: number }>({ season: 'autumn', progress: 0 });
+  bindWorldContent({ ...createTestWorldSources(), season });
   const order: string[] = [];
   const loot = testItem({ itemId: 'cutgrass', count: 1 });
-  const world = {
-    getWatchWorldContent: (() => season) as unknown as GetWatchWorldContent,
-    spawnGroundItem: () => {
-      order.push('product');
-      return loot;
-    },
-  };
+  mockItemSpawner(() => {
+    order.push('product');
+    return loot;
+  });
   const { instance, display } = createEmptyEntity('grass');
   instance.addTag('plant');
   instance.addTag('renewable');
   const onRegen = vi.fn();
-  instance.BindWorld(world);
   const pickable = addComponent(instance, 'pickable', Pickable);
   pickable.SetUp('cutgrass', 1440);
   pickable.onregenfn = onRegen;
@@ -83,7 +83,6 @@ it('preserves paused regrowth through restoration and applies spring growth only
   instance.remove();
   display.dispose();
   const restoredInstance = createEmptyEntity('grass').instance;
-  restoredInstance.BindWorld(world);
   const restored = addComponent(restoredInstance, 'pickable', Pickable);
   restored.SetUp('cutgrass', 1440);
   restored.onregenfn = onRegen;

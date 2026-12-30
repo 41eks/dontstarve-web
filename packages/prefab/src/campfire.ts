@@ -28,11 +28,11 @@ import {
   type onupdatefueled as OnUpdateFueled,
   type updatefuelrate as UpdateFuelRate,
 } from './generated/campfire.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PrefabInstance } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { addPropagator, RemovePhysicsColliders } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CAMPFIRE_ID = CONFIG.prefab;
 export type CampfireId = typeof CAMPFIRE_ID;
@@ -59,13 +59,13 @@ export class CampfireInstance extends PrefabInstance {
 
 /** SpawnPrefab(prefab).Transform:SetPosition(inst.Transform:GetWorldPosition()) of an inventory item. */
 function spawnItemAt(inst: CampfireInstance, itemId: 'ash' | 'charcoal'): void {
-  inst.worldServices?.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 }, inst.getPosition());
+  SpawnPrefab(itemId, inst.getPosition());
 }
 
 // Lua 16
 const onhammered: OnHammered = (inst, _worker) => {
   spawnItemAt(inst, 'ash');
-  inst.worldServices?.fx?.collapse?.('small', inst.getPosition());
+  SpawnPrefab('collapse_small', inst.getPosition());
   inst.remove();
 };
 

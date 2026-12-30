@@ -27,6 +27,7 @@ vi.mock('@dontstarve-web/animation/archiveSprite', async importOriginal => ({
       setSkin: vi.fn(),
       holdLastFrame: vi.fn(),
       setPlaybackRate: vi.fn(),
+      faceCamera: vi.fn(),
     } as unknown as ArchiveSprite;
     created.push(sprite);
     return sprite;

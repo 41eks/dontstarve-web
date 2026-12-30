@@ -60,7 +60,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    worldContent.getWatchWorldContent,
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);

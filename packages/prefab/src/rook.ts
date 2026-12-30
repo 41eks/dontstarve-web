@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RookBrain } from '../../brains/src/rookbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -16,7 +15,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -40,6 +39,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/rook.lua: MakeRook with the normal postinits. Not ported: rook_nightmare (nightmare_common_postinit,
@@ -50,15 +50,8 @@ export const ROOK_ID = CONFIG.prefab;
 export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
-export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
+export type RookWorld = Pick<PrefabWorldContext, 'physics'> &
   Pick<PrefabWorldContext, 'fire'> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the skid's ground fx. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
     shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
   };
@@ -101,8 +94,6 @@ export class RookInstance extends ClockworkInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  fx!: RookWorld['fx'];
-  spawnPrefab!: RookWorld['spawnPrefab'];
   shakeCamera?: RookWorld['shakeCamera'];
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw and how large; the electrocute fx is not ported. */
@@ -161,7 +152,7 @@ const onothercollide: Lua.onothercollide = luaFunction(
   (inst: RookInstance, other: PrefabInstance): void => {
     const workable = other.isValid() ? smashable(other) : undefined;
     if (workable) {
-      inst.fx.collapse('small', other.position);
+      SpawnPrefab('collapse_small', other.position);
       workable.Destroy(inst);
     } else {
       inst.recentlycharged.delete(other);
@@ -224,7 +215,7 @@ const CreateGroundFx: Lua.CreateGroundFx = luaFunction('CreateGroundFx', () => {
 
 // Lua 123-128
 const OnGroundFx_Client: Lua.OnGroundFx_Client = luaFunction('OnGroundFx_Client', (inst: RookInstance): void => {
-  const fx = inst.spawnPrefab(ROOK_GROUND_FX_ID, inst.getPosition());
+  const fx = SpawnPrefab(ROOK_GROUND_FX_ID, inst.getPosition());
   fx?.SoundEmitter?.PlaySound(CONFIG.groundFx.sound);
 });
 
@@ -256,16 +247,10 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   const inst = new RookInstance(ROOK_ID, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
   });
-  inst.fx = world.fx;
-  inst.spawnPrefab = world.spawnPrefab;
   inst.shakeCamera = world.shakeCamera;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 145-160. MakeCharacterPhysics (Lua 153) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -312,10 +297,10 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   // Lua 202-205
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 207-211
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.locomotor.runspeed);
   // boat hopping setup
@@ -325,7 +310,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
 
   // Lua 216-219
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetWakeTest(() => clockwork_common.ShouldWake(inst));
   sleeper.SetSleepTest(() => clockwork_common.ShouldSleep(inst));
   sleeper.SetResistance(CONFIG.sleeper.resistance);

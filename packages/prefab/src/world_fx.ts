@@ -1,15 +1,13 @@
-import { Vector3 } from 'three';
 import { definePrefabIds } from './prefabRegistration';
 import { FX_LUA_PREFABS } from './generated/fxDefinitions';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
-import { LIGHTNING_ID, lightningPrefab, type LightningWorld } from './lightning';
+import { LIGHTNING_ID, lightningPrefab } from './lightning';
 import { THUNDER_CLOSE_ID, thunderClosePrefab } from './thunder_close';
 import { THUNDER_FAR_ID, thunderFarPrefab } from './thunder_far';
 import { voidclothUmbrellaFxPrefabs } from './voidcloth_umbrella';
 import { PlaySound, type SoundEventPath } from './sound';
-import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
 interface FxDefinition {
   /** The build's archive, fx.lua `build`; also the clip's unless `animArchive` names another. */
@@ -26,8 +24,8 @@ interface FxDefinition {
   readonly sound2?: SoundEventPath;
   readonly sound2Delay?: number;
   /**
-   * fx.lua's Transform:SetFourFaced (its default), SetSixFaced or SetEightFaced: a rotation given to `spawn` turns the
-   * view as a faced transform does. Unset on an entry that is not faced (fx.lua `nofaced`, or not from fx.lua).
+   * fx.lua's Transform:SetFourFaced (its default), SetSixFaced or SetEightFaced: TurnFx turns the view as a
+   * faced transform does, and an effect left unturned needs none. Unset on an entry that is not faced (fx.lua `nofaced`, or not from fx.lua).
    */
   readonly facings?: 4 | 6 | 8;
   readonly opacity?: number;
@@ -374,6 +372,41 @@ const COLLAPSE_PREFABS = {
 type CollapsePrefab = keyof typeof COLLAPSE_PREFABS;
 export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot';
 
+/** collapse_small and collapse_big: `inst.material`, set by whoever spawns the fx in the same tick. */
+export class CollapseFxInstance extends PrefabInstance {
+  material?: CollapseMaterial;
+  SetMaterial!: (material: CollapseMaterial | undefined) => void;
+}
+
+/** structure_collapse_fx.lua SetMaterial. */
+function SetMaterial(inst: CollapseFxInstance, material: CollapseMaterial | undefined): void {
+  inst.material = material;
+}
+
+/** structure_collapse_fx.lua playfx's sounds, a tick after the spawn so that the material is known; rock has its own. */
+function playfx(inst: CollapseFxInstance): void {
+  const { material } = inst;
+  PlaySound('dontstarve/common/destroy_smoke', inst.position);
+  if (material !== undefined) {
+    PlaySound(
+      material === 'rock' ? 'dontstarve/wilson/rock_break' : `dontstarve/common/destroy_${material}`,
+      inst.position,
+    );
+  }
+}
+
+/** shatter: it plays nothing until SetLevel. */
+export class ShatterFxInstance extends PrefabInstance {
+  SetLevel!: (level: number) => void;
+}
+
+/** shatter.lua SetLevel: min(level, #levels) picks the clip; it is removed on its animover. */
+function SetLevel(inst: ShatterFxInstance, level: number): void {
+  const { levels } = FX_PREFABS.shatter;
+  const anim = levels[Math.max(1, Math.min(level, levels.length)) - 1];
+  inst.sprite.playOnce(anim, () => inst.remove());
+}
+
 const FRAMES = 1 / 30;
 
 export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
@@ -413,10 +446,8 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     fn: () => {
       const anim = typeof animOf === 'string' ? animOf : animOf();
       // One with levels plays nothing until SetLevel, whose clip is then drawn even while the art loads.
-      const inst = new PrefabInstance(
-        prefab,
-        new SpriteState({ name: anim, billboard: true, none: levels !== undefined }),
-      );
+      const sprite = new SpriteState({ name: anim, billboard: true, none: levels !== undefined });
+      const inst = create(prefab, sprite);
       inst.persists = false;
       inst.addTag('FX');
       for (const tag of tags ?? []) {
@@ -490,17 +521,45 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
   };
 }
 
+/** The entity of one effect, with what the source's fn puts on a collapse or a shatter. */
+function create(prefab: string, sprite: SpriteState): PrefabInstance {
+  if (Object.hasOwn(COLLAPSE_PREFABS, prefab)) {
+    const inst = new CollapseFxInstance(prefab, sprite);
+    inst.SetMaterial = material => SetMaterial(inst, material);
+    inst.DoTaskInTime(0, () => playfx(inst));
+    return inst;
+  }
+  if (prefab === 'shatter') {
+    const inst = new ShatterFxInstance(prefab, sprite);
+    inst.SetLevel = level => SetLevel(inst, level);
+    return inst;
+  }
+  return new PrefabInstance(prefab, sprite);
+}
+
+/** fx.lua MakeFx: the Transform method of an entry's facings. */
+const SET_FACED = { 4: 'SetFourFaced', 6: 'SetSixFaced', 8: 'SetEightFaced' } as const;
+
+/** Transform:SetRotation of an effect, in degrees: it then shows the view of the facings its entry has. */
+export function TurnFx(inst: PrefabInstance, rotation: number): void {
+  const facings = (FX_PREFABS as Readonly<Record<string, FxDefinition>>)[inst.prefab]?.facings;
+  if (facings) {
+    inst[SET_FACED[facings]]();
+  }
+  inst.setRotation(rotation);
+}
+
 /** The transient effects fx.lua and its siblings return, always awake for the moment they play: they draw wherever they are spawned. */
-export function worldFxPrefabs(
-  world: LightningWorld,
-): Readonly<Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>> {
+export function worldFxPrefabs(): Readonly<
+  Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>
+> {
   const prefabs = Object.fromEntries(
     Object.entries<FxDefinition>({ ...FX_PREFABS, ...COLLAPSE_PREFABS }).map(([prefab, definition]) => [
       prefab,
       define(prefab, definition),
     ]),
   ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
-  prefabs[LIGHTNING_ID] = lightningPrefab(world);
+  prefabs[LIGHTNING_ID] = lightningPrefab();
   prefabs[THUNDER_CLOSE_ID] = thunderClosePrefab();
   prefabs[THUNDER_FAR_ID] = thunderFarPrefab();
   prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();
@@ -513,101 +572,3 @@ export const worldFxRegistration = {
     worldFx: definePrefabIds([], ['wortox_portal_jumpin_fx', 'wortox_portal_jumpout_fx', 'halloween_moonpuff']),
   },
 };
-
-/** structure_collapse_fx.lua SetMaterial, which the source's playfx sounds from; rock has its own event. */
-function SetMaterial(inst: PrefabInstance, material?: CollapseMaterial): void {
-  PlaySound('dontstarve/common/destroy_smoke', inst.position);
-  if (material) {
-    PlaySound(
-      material === 'rock' ? 'dontstarve/wilson/rock_break' : `dontstarve/common/destroy_${material}`,
-      inst.position,
-    );
-  }
-}
-
-/** SpawnPrefab for the prefabs that spawn these effects; a collapse is spawned and given its material, as the sources do. */
-/** Follower:FollowSymbol(target.GUID, symbol, x, y, z): the offset is in the symbol's animation pixels. */
-export interface FxFollow {
-  readonly target: PrefabInstance;
-  readonly symbol: string;
-  readonly x?: number;
-  readonly y?: number;
-  readonly z?: number;
-}
-
-/** What WorldFx.attach ties an effect to: a parent, a followed symbol, or both. */
-export type FxAttachment = {
-  readonly scale?: readonly [number, number, number];
-} & (
-  | { readonly parent: PrefabInstance; readonly follow?: FxFollow }
-  | { readonly parent?: undefined; readonly follow: FxFollow }
-);
-
-export interface WorldFx {
-  /**
-   * `scale` is the spawner's fx.Transform:SetScale(x, y, z), `rotation` its Transform:SetRotation in degrees and
-   * `animScale` its AnimState:SetScale(x, y).
-   */
-  spawn(
-    prefab: WorldFxPrefab,
-    position: ReadonlyVector3,
-    scale?: readonly [number, number, number],
-    rotation?: number,
-    animScale?: readonly [number, number],
-  ): void;
-  /**
-   * The spawner's fx.entity:SetParent(parent.entity) and fx.Follower:FollowSymbol(target.GUID, symbol, x, y, z), two
-   * separate operations (follower.ts): the effect sits at its parent's origin, or at the followed target, retires with
-   * its parent and keeps to the symbol. `scale` is its Transform:SetScale(x, y, z).
-   */
-  attach(prefab: WorldFxPrefab, attachment: FxAttachment): void;
-  collapse(size: 'small' | 'big', position: ReadonlyVector3, material?: CollapseMaterial): void;
-  /** SpawnPrefab("shatter") and shatterfx:SetLevel(level). */
-  shatter(position: ReadonlyVector3, level: number): void;
-}
-
-/** shatterfx.lua SetLevel: min(level, #levels) picks the clip; looping, it is removed on its first animover. */
-function SetShatterLevel(inst: PrefabInstance, level: number): void {
-  const levels = FX_PREFABS.shatter.levels;
-  const anim = levels[Math.max(1, Math.min(level, levels.length)) - 1];
-  inst.sprite.playOnce(anim, () => inst.remove());
-}
-
-/** fx.lua MakeFx: the Transform method of an entry's facings. */
-const SET_FACED = { 4: 'SetFourFaced', 6: 'SetSixFaced', 8: 'SetEightFaced' } as const;
-
-export function worldFxSpawner(manager: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawn'>): WorldFx {
-  return {
-    spawn: (prefab, position, scale, rotation, animScale) => {
-      const fx = manager.spawn(prefab, position);
-      if (scale) {
-        fx.setScale(...scale);
-      }
-      if (rotation !== undefined) {
-        const facings = (FX_PREFABS as Readonly<Record<string, FxDefinition>>)[prefab]?.facings;
-        if (facings) {
-          fx[SET_FACED[facings]]();
-        }
-        fx.setRotation(rotation);
-      }
-      if (animScale) {
-        fx.sprite.setAnimScale(...animScale);
-      }
-    },
-    attach: (prefab, { parent, follow, scale }) => {
-      // SpawnPrefab leaves it at the origin, which entity:SetParent makes the parent's own position.
-      const fx = manager.spawn(prefab, parent ? new Vector3() : follow!.target.getPosition());
-      if (scale) {
-        fx.setScale(...scale);
-      }
-      if (parent) {
-        fx.entityParent = parent;
-      }
-      if (follow) {
-        fx.AddFollower().FollowSymbol(follow.target, follow.symbol, follow.x, follow.y, follow.z);
-      }
-    },
-    collapse: (size, position, material) => SetMaterial(manager.spawn(`collapse_${size}`, position), material),
-    shatter: (position, level) => SetShatterLevel(manager.spawn('shatter', position), level),
-  };
-}

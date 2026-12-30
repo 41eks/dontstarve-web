@@ -1,3 +1,4 @@
+import { FindClosestPlayerToInst } from './simutil';
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
@@ -23,7 +24,7 @@ import type { BeeQueenInstance, BeeQueenWorld } from './beequeen';
 import { addComponent } from './components';
 import { BEEGUARD_CONFIG as CONFIG } from './generated/beeguard.schema';
 import type * as Lua from './generated/beeguard.schema';
-import { PrefabInstance, prefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import {
@@ -34,6 +35,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/beeguard.lua, as the bee queen commands it. Not ported: the friendly bees of book_bees, which nothing here
@@ -203,8 +205,8 @@ const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: BeeGuardInst
     }
   }
 
-  const player = prefabInstance<PrefabInstance>(inst.worldServices?.player);
-  return player !== undefined && player.GetDistanceSqToInst(inst) < dstUnitsToWorld(15) ** 2 ? player : undefined;
+  // Lua 216-217: inst:GetNearestPlayer()
+  return FindClosestPlayerToInst(inst, dstUnitsToWorld(15));
 });
 
 // Lua 220-226
@@ -319,7 +321,7 @@ function dress(
     inst.SoundEmitter.KillSound('buzz');
     inst.SoundEmitter.PlaySound(inst.sounds.buzz, 'buzz');
   }
-  inst.beeWorld.fx.spawn(poof, inst.getPosition());
+  SpawnPrefab(poof, inst.getPosition());
 }
 
 // Lua 393-425
@@ -393,14 +395,10 @@ function fn(
   const inst = new BeeGuardInstance(BEEGUARD_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   // Lua 540-553. MakeFlyingCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -423,17 +421,16 @@ function fn(
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.AddChanceLoot(...CONFIG.chanceLoot);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeperResistance);
   sleeper.SetSleepTest(() => ShouldSleep(inst));
   sleeper.SetWakeTest(() => ShouldWake(inst));
   sleeper.diminishingreturns = true;
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { allowocean: true },
   });
   locomotor.EnableGroundSpeedMultiplier(false);

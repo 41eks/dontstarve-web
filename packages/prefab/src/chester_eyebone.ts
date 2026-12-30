@@ -14,6 +14,7 @@ import { ChesterInstance } from './chester';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const CHESTER_EYEBONE_ID = CONFIG.prefab;
 /** The inventory atlas and the base entry of the eyebone art. */
@@ -185,7 +186,7 @@ function SpawnChester(inst: ChesterEyeboneInstance): ChesterInstance | undefined
   if (spawn_pt === undefined) {
     return undefined;
   }
-  const chester = inst.eyeboneWorld.spawnPrefab?.('chester', spawn_pt);
+  const chester = SpawnPrefab('chester', spawn_pt);
   if (!(chester instanceof ChesterInstance)) {
     return undefined;
   }

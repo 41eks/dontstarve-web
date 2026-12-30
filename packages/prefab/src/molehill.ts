@@ -1,3 +1,4 @@
+import { LootDropper } from '../../componets/src/lootdropper';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import type * as THREE from 'three';
@@ -11,8 +12,9 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
 import { BindMoleWorld, Mole, OnHomeDugUp, configureMoleEntity, type MoleWorld } from './mole';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MOLEHILL_ID = 'molehill' as const;
 // tuning.lua: day_time = 10 * 30; MOLE_RESPAWN_TIME = day_time * 4.
@@ -23,9 +25,6 @@ export type SpawnerSave = import('../../componets/src/spawner').SpawnerSave<Held
 /** What the scene gives the moles and their hills; hills and move FX are spawned through the shared prefab manager. */
 export interface MoleHabitatServices extends Omit<MoleWorld, 'getMoles' | 'makeHome' | 'registerMole' | 'spawnMoveFx'> {
   showMole(entity: ItemEntity, position: THREE.Vector3): void;
-  /** SpawnPrefab("molehill"). */
-  spawnPrefab(prefab: typeof MOLEHILL_ID, position: THREE.Vector3): MolehillInstance;
-  fx: Pick<WorldFx, 'spawn'>;
 }
 
 export interface MoleHabitat extends MoleWorld {
@@ -34,14 +33,14 @@ export interface MoleHabitat extends MoleWorld {
 
 /** The world the moles share: TheSim's mole query, MAKEMOLEHILL's SpawnPrefab and SGmole's mole_move_fx. */
 export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
-  const { spawnPrefab, fx, ...world } = services;
+  const { ...world } = services;
   const moles = new Set<Mole>();
   return {
     ...world,
     getMoles: () => [...moles],
     // actions.lua MAKEMOLEHILL: SpawnPrefab("molehill") at the doer, then molehill:AdoptChild(doer).
     makeHome: mole => {
-      const hill = spawnPrefab(MOLEHILL_ID, mole.getPosition().clone());
+      const hill = SpawnPrefab(MOLEHILL_ID, mole.getPosition().clone()) as MolehillInstance;
       hill.AdoptChild(mole);
       return hill;
     },
@@ -51,7 +50,7 @@ export function createMoleHabitat(services: MoleHabitatServices): MoleHabitat {
         moles.delete(mole);
       };
     },
-    spawnMoveFx: position => fx.spawn('mole_move_fx', position),
+    spawnMoveFx: position => SpawnPrefab('mole_move_fx', position),
   };
 }
 
@@ -59,30 +58,36 @@ interface MolehillComponents {
   inventory: Inventory;
   spawner: Spawner<Mole>;
   workable: Workable;
+  lootdropper: LootDropper;
 }
 
 /** molehill.lua fn: the dig callback, stored minerals and its one persistent child. Hauntable and inspectable are not ported. */
 export class MolehillInstance extends PrefabInstance<SpriteState, MolehillComponents> {
   declare readonly prefab: typeof MOLEHILL_ID;
-  private readonly world: MoleHabitat;
   private readonly cycle;
 
   constructor(world: MoleHabitat, position: ReadonlyVector3) {
     super(MOLEHILL_ID, new SpriteState({ name: 'mound_idle', billboard: true }));
-    this.world = world;
     this.setPosition(position.x, 0, position.z);
     // LAYER_BACKGROUND, sort order 3: the mound stays upright, above the turf and behind what stands on it.
     this.sprite.setLayer('background');
     this.sprite.setMeshOrder(-0.5);
-    this.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => this.onRemove(stop));
+    this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.onRemove(stop));
     this.BindWorld({ restoreItem: record => world.restoreItem(record) });
-    const inventory = addComponent(this, 'inventory', Inventory, 50, world.dropItem);
+    const inventory = addComponent(this, 'inventory', Inventory, 50);
+    // Lua 109-114
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
+    lootdropper.numrandomloot = 1;
+    lootdropper.AddRandomLoot('rocks', 4);
+    lootdropper.AddRandomLoot('nitre', 1.5);
+    lootdropper.AddRandomLoot('goldnugget', 0.5);
+    lootdropper.AddRandomLoot('flint', 1.5);
     const spawner = addComponent(
       this,
       'spawner',
       Spawner<Mole>,
       () => {
-        const mole = world.spawnItem({ itemId: 'mole', count: 1 });
+        const mole = SpawnPrefab('mole') as ItemEntity;
         if (!(mole instanceof Mole)) {
           throw new Error('SpawnPrefab("mole") made no mole');
         }
@@ -177,20 +182,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
         spawner.ReleaseChild();
       }
     }
-    // lootdropper: one random loot by weight.
-    let roll = Math.random() * 7.5;
-    for (const [prefab, weight] of [
-      ['rocks', 4],
-      ['nitre', 1.5],
-      ['goldnugget', 0.5],
-      ['flint', 1.5],
-    ] as const) {
-      roll -= weight;
-      if (roll <= 0) {
-        this.world.dropLoot(prefab, this.getPosition().clone());
-        break;
-      }
-    }
+    this.components.lootdropper.DropLoot();
     this.components.inventory.DropEverything();
     this.remove();
   }

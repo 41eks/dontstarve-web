@@ -1,16 +1,14 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import { groundLootSpawner } from './groundPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeSmallObstaclePhysics } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SKELETON_PLAYER_ID = 'skeleton_player' as const;
 export const SKELETON_IDS = [
@@ -56,13 +54,6 @@ export interface SkeletonSaveState extends Partial<SkeletonDescription> {
   anim: number;
 }
 
-export interface SkeletonWorld {
-  /** SpawnPrefab("collapse_small") and SetMaterial("rock") when the skeleton is hammered. */
-  fx?: Pick<WorldFx, 'collapse'>;
-  /** lootdropper:SpawnLootPrefab when the skeleton is hammered; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
-
 export function isSkeletonId(value: string): value is SkeletonId {
   return SKELETON_IDS.some(known => known === value);
 }
@@ -80,7 +71,7 @@ export class SkeletonInstance extends PrefabInstance {
   /** SetPrefabNameOverride on the creature bones. */
   readonly prefabNameOverride?: string;
 
-  constructor(prefab: SkeletonId, world: SkeletonWorld, position: ReadonlyVector3) {
+  constructor(prefab: SkeletonId, position: ReadonlyVector3) {
     // inst.animnum = math.random(data.animnum_min, data.animnum_max); PlayAnimation("idle"..animnum), never looping.
     const { min, max } = SKELETON_ANIMS[prefab],
       animnum = min + Math.floor(Math.random() * (max - min + 1));
@@ -99,12 +90,12 @@ export class SkeletonInstance extends PrefabInstance {
     } // creature_custominit
     this.addTag('inspectable');
 
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, groundLootSpawner(world));
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable(player ? 'skeleton_player' : 'skeleton');
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(SKELETON_WORK);
-    workable.SetOnFinishCallback(() => OnHammered(this, world));
+    workable.SetOnFinishCallback(() => OnHammered(this));
     addComponent(this, 'inspectable', Inspectable);
 
     // workable.savestate is false: a surviving skeleton reloads with its full work count.
@@ -157,18 +148,16 @@ function Player_OnLoad(inst: SkeletonInstance, data: SkeletonSaveState | undefin
   };
 }
 
-function OnHammered(inst: SkeletonInstance, world: SkeletonWorld): void {
+function OnHammered(inst: SkeletonInstance): void {
   inst.components.lootdropper.DropLoot();
-  world.fx?.collapse('small', inst.position, 'rock');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('rock');
   inst.remove();
 }
 
 /** The five Prefabs skeleton.lua returns. */
-export function skeletonPrefabs(
-  world: SkeletonWorld,
-): Readonly<Record<SkeletonId, PrefabEntityDefinition<SkeletonInstance>>> {
+export function skeletonPrefabs(): Readonly<Record<SkeletonId, PrefabEntityDefinition<SkeletonInstance>>> {
   const definition = (id: SkeletonId): PrefabEntityDefinition<SkeletonInstance> => ({
-    fn: position => new SkeletonInstance(id, world, position),
+    fn: position => new SkeletonInstance(id, position),
     assets: { animationArchive: 'skeletons.zip', buildArchives: ['skeletons.zip'], bank: 'skeleton' },
     assetOptions: { instancedAnimations: 'all' },
     physics: { make: MakeSmallObstaclePhysics, radius: 0.25 },

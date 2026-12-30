@@ -7,7 +7,7 @@ import { indexDeclarations } from './declarations.mjs';
 import { fileTypes } from './file-types.mjs';
 import { typeText } from './types.mjs';
 import { solverStats } from './solver.mjs';
-import { mergeTables } from './table.mjs';
+import { mergeTables, slotType } from './table.mjs';
 
 /** The static table of a source, by function name. */
 function solve(source, file = 'components/example.lua') {
@@ -84,13 +84,85 @@ local function run() loop(1) return grow(2) end`);
   assert.ok((fns.grow.returns[0].match(/\{/g) ?? []).length <= 3, fns.grow.returns[0]);
 });
 
-test('a function is walked again only when what it read changed', () => {
-  // Its own locals settle within one walk.
+test('a slot is solved apart, and again only when what it read changed', () => {
+  // Each of three locals and the return once, each after the one it reads.
   const local = solveWith('local function f() local a = 123 local b = a local c = b return c end');
   assert.deepEqual(local.fns.f.returns, ['number']);
-  assert.equal(local.walks, 1);
+  assert.equal(local.walks, 4);
   // Two functions that do not read each other: one walk each.
   assert.equal(solveWith('local function f() return 1 end\nlocal function g() return "a" end').walks, 2);
+});
+
+test('slots that read each other settle from nothing, through locals, fields and calls, in any order', () => {
+  // `inst.pct` holds only nil at first: `nil + ease()` has no type yet, which must not stay in the cycle.
+  const throughField = `local function update(inst)
+  local shown
+  if inst.on then shown = inst.pct + ease(inst.pct) else inst.pct = nil shown = inst.pct end
+  inst.pct = shown
+  return shown
+end
+local function make(inst) inst.pct = 0 update(inst) end`;
+  // `run` passes nil until its own caller gives a list.
+  const recursive = `local function pick(targets, n) if n > 0 then pick(targets, n - 1) end return #targets end
+local function run(targets) return pick(targets, 2) end
+local function none() run(nil) end
+local function find(list) local found = {} table.insert(found, list) return pick(found, 1) end`;
+  // A value written, read back through another function and written again.
+  const ring = `local Stack = Class(function(self) self.items = {} end)
+function Stack:Top() local top = self.items[#self.items] return top and top.fx end
+function Stack:Push(fx, priority)
+  local old = self:Top()
+  local item = { fx = fx, priority = priority or 0 }
+  table.insert(self.items, item)
+  if old ~= fx then self:Changed(self:Top(), item.priority) end
+end
+function Stack:Changed(fx, priority) self:Push(fx, priority) end`;
+  for (const source of [throughField, recursive, ring]) {
+    const { fns } = solveWith(source);
+    for (const order of [1, 2, 3, 4, 5]) {
+      assert.deepEqual(solveWith(source, { order }).fns, fns);
+    }
+  }
+  assert.deepEqual(solveWith(throughField).fns.update.returns, ['number | undefined']);
+});
+
+test('what reads a slot given only nil reads its usage type later', () => {
+  // The write of the field reads nothing else that would have it solved again.
+  const { fns } = solveWith(`local Fish = Class(function(self, inst) self.rod = nil end)
+function Fish:Set(rod) self.rod = rod if rod ~= nil then rod:AddTag("x") end end
+function Fish:Clear() self:Set(nil) end
+function Fish:Get() return self.rod end`);
+  assert.deepEqual(fns['Fish:Get'].returns, ['EntityScript | undefined']);
+});
+
+test('one slot is solved alone, with only what it reads, as the solve of the file types it', () => {
+  const source = `local Timer = Class(function(self, inst) self.inst = inst self.left = nil end)
+function Timer:Start(time, target) self.left = time self.target = target target:AddTag("timed") end
+function Timer:GetLeft(unit) return self.left, unit * 2 end
+function Timer:IsDone(label) return true end
+function Timer:Loop(n) local left = self.left self.left = left and left - n return left end
+local function call(fn, value) return fn(value) end
+local function double(x) return x * 2 end
+local function run(timer) timer.components.timer:Start(3, timer) return call(double, 4) end`;
+  const { functions } = indexDeclarations('components/timer.lua', source);
+  const walksOf = slot => {
+    const before = solverStats.walks;
+    slotType(functions, slot);
+    return solverStats.walks - before;
+  };
+  for (const fn of mergeTables(functions, [])) {
+    fn.params.forEach(({ type }, key) => assert.equal(slotType(functions, { kind: 'param', id: fn.id, key }), type));
+    (fn.returns ?? []).forEach((type, key) =>
+      assert.equal(slotType(functions, { kind: 'result', id: fn.id, key }), type),
+    );
+    Object.entries(fn.locals).forEach(([key, type]) =>
+      assert.equal(slotType(functions, { kind: 'local', id: fn.id, key }), type),
+    );
+  }
+  const { id } = functions.find(({ name }) => name === 'Timer:IsDone');
+  // The literal it returns; its parameter is not solved.
+  assert.equal(walksOf({ kind: 'result', id, key: 0 }), 1);
+  assert.equal(slotType(functions, { kind: 'result', id, key: 1 }), undefined);
 });
 
 test('a solve that does not settle names the function and the slot it changed', () => {
@@ -283,6 +355,56 @@ end`);
   assert.equal(fns.near.locals.key, 'unknown');
 });
 
+test('what TheWorld.ts and TurfMap declare types the fields of TheWorld and the methods of its map', () => {
+  const { locals } = solve(`local _world = TheWorld
+local function f(pt)
+  local map = TheWorld.Map
+  local aliased = _world.Map
+  local pathfinder = TheWorld.Pathfinder
+  local col, row = map:GetTileCoordsAtPoint(pt:Get())
+  local tile = _world.Map:GetTileAtPoint(pt:Get())
+  local missing = map:NoSuchMethod()
+  local lower = TheWorld.map
+end`).f;
+  assert.equal(locals.map, 'TurfMap');
+  assert.equal(locals.aliased, 'TurfMap');
+  assert.equal(locals.pathfinder, 'Pathfinder');
+  assert.deepEqual([locals.col, locals.row, locals.tile], ['number', 'number', 'number']);
+  // One the port lacks, and a private field of the TS class.
+  assert.deepEqual([locals.missing, locals.lower], ['unknown', 'unknown']);
+});
+
+test('a field of a generic component reads as what bounds its type parameter', () => {
+  const { locals } = solve(`local function f(inst)
+  local home = inst.components.homeseeker.home
+  local leader = inst.components.follower.leader
+end`).f;
+  assert.equal(locals.home, 'Home | undefined');
+  // Follower<Target> bounds it by nothing: an entity, as scaffolds write its argument.
+  assert.equal(locals.leader, 'PrefabInstance | undefined');
+});
+
+test('a call of an overloaded function returns what the overload its string picks does', () => {
+  const { functions } = indexDeclarations(
+    'prefabs/x.lua',
+    `local BIG = "collapse_big"
+local function f(name, small)
+  local big = SpawnPrefab(BIG)
+  local shatter = SpawnPrefab("shatter")
+  local spider = SpawnPrefab("spider")
+  local any = SpawnPrefab(name)
+  local either = SpawnPrefab(small and "collapse_small" or "spider")
+end`,
+  );
+  const { locals } = mergeTables(functions, []).find(({ name }) => name === 'f');
+  assert.equal(locals.big, 'CollapseFxInstance | undefined');
+  assert.equal(locals.shatter, 'ShatterFxInstance | undefined');
+  // Another prefab, and one that is not known, which may be any.
+  for (const name of ['spider', 'any', 'either']) {
+    assert.equal(locals[name], 'PrefabInstance | undefined', name);
+  }
+});
+
 test('a global or component call returns what TS declares: same exports, SpawnPrefab and a re-exported component', () => {
   const fns = solve(`local function f(inst)
   local fx = SpawnPrefab("collapse_small")
@@ -290,8 +412,8 @@ test('a global or component call returns what TS declares: same exports, SpawnPr
   local hat = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
   return fx, dead, hat
 end`);
-  // SpawnPrefab is the world's spawnPrefab; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
-  assert.equal(fns.f.locals.fx, 'PrefabInstance | undefined');
+  // SpawnPrefab is overloaded by the prefab's name; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
+  assert.equal(fns.f.locals.fx, 'CollapseFxInstance | undefined');
   assert.equal(fns.f.locals.dead, 'boolean');
   // inventory.ts re-exports CreatureInventory as Inventory.
   assert.equal(fns.f.locals.hat, 'ItemEntity | null');

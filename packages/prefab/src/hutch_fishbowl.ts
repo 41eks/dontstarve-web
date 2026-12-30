@@ -17,6 +17,7 @@ import { HutchInstance } from './hutch';
 import { IsPointNearHole } from './mapEntities';
 import type { EntityTask } from './prefabInstance';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { HUTCH_FISHBOWL_CONFIG } from './generated/hutch_fishbowl.schema';
 export const HUTCH_FISHBOWL_ID = CONFIG.prefab;
@@ -124,42 +125,35 @@ const NoHoles: Lua.NoHoles = pt =>
   // Lua 48
   !IsPointNearHole(pt);
 
-/** Lua 51-58. `inst` stands for the Lua global TheWorld.Map, which the bowl's world answers. */
-const GetSpawnPoint =
-  (inst: HutchFishbowlInstance): Lua.GetSpawnPoint =>
-  pt => {
-    const map = inst.fishbowlWorld.actionMap;
-    if (!map) {
-      throw new Error(`${HUTCH_FISHBOWL_ID} needs TheWorld.Map`);
-    }
-    // Lua 52: FindWalkableOffset(pt, math.random() * TWOPI, SPAWN_DIST, 12, true, true, NoHoles). allow_water and
-    // allow_boats are nil, so a point is walkable only on the ground. check_los is not modelled (simutil.ts).
-    const offset = FindWalkableOffset(
-      { isAboveGroundAtPoint: (x, y, z) => map.isAboveGroundAtPoint(new Vector3(x, y, z), false) },
-      pt,
-      Math.random() * 2 * Math.PI,
-      dstUnitsToWorld(CONFIG.spawn.distance),
-      CONFIG.spawn.attempts,
-      point => NoHoles(new Vector3(point.x, point.y, point.z)),
-    )?.offset;
-    // Lua 53
-    if (offset !== undefined) {
-      // Lua 54-56
-      return new Vector3(offset.x + pt.x, offset.y, offset.z + pt.z);
-    }
-    return undefined;
-  };
+/** Lua 51-58. */
+const GetSpawnPoint: Lua.GetSpawnPoint = pt => {
+  // Lua 52: FindWalkableOffset(pt, math.random() * TWOPI, SPAWN_DIST, 12, true, true, NoHoles). allow_water and
+  // allow_boats are nil, so a point is walkable only on the ground. check_los is not modelled (simutil.ts).
+  const offset = FindWalkableOffset(
+    pt,
+    Math.random() * 2 * Math.PI,
+    dstUnitsToWorld(CONFIG.spawn.distance),
+    CONFIG.spawn.attempts,
+    point => NoHoles(new Vector3(point.x, point.y, point.z)),
+  )?.offset;
+  // Lua 53
+  if (offset !== undefined) {
+    // Lua 54-56
+    return new Vector3(offset.x + pt.x, offset.y, offset.z + pt.z);
+  }
+  return undefined;
+};
 
 /** Lua 60-75. */
 export const SpawnHutch: Lua.SpawnHutch = luaFunction('SpawnHutch', inst => {
   // Lua 61
   const pt = inst.getPosition().clone();
   // Lua 62
-  const spawn_pt = GetSpawnPoint(inst)(pt);
+  const spawn_pt = GetSpawnPoint(pt);
   // Lua 63
   if (spawn_pt !== undefined) {
     // Lua 64: SpawnPrefab("hutch", inst.linked_skinname, inst.skin_id); the skin is set on the spawned Hutch.
-    const hutch = inst.fishbowlWorld.spawnPrefab?.('hutch', spawn_pt);
+    const hutch = SpawnPrefab('hutch', spawn_pt);
     // Lua 65
     if (hutch instanceof HutchInstance) {
       if (inst.linked_skinname !== undefined) {

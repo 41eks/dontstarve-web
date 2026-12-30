@@ -4,7 +4,6 @@ import {
   createEffect,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldMoonPhase,
   type WorldMoonState,
@@ -21,6 +20,8 @@ import { Repairable, type RepairItem } from '../../componets/src/repairable';
 import { MoonAltarPiece } from './moon_altar_pieces';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './tile';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MOON_FISSURE_ID = 'moon_fissure' as const;
 export const MOON_FISSURE_FX_ID = 'moon_fissure_fx' as const;
@@ -28,12 +29,6 @@ export const MOON_FISSURE_FX_ID = 'moon_fissure_fx' as const;
 const MOON_ALTAR = 'moon_altar';
 /** moon_fissure.lua delayed_transition's crack_open. */
 const CRACK_OPEN_SOUND = 'turnoftides/common/together/moon_fissure/crack_open' as const;
-
-export interface MoonFissureWorld {
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-  /** SpawnPrefab("moon_fissure_fx"), parented to the fissure with entity:SetParent. */
-  spawnPrefab(prefab: typeof MOON_FISSURE_FX_ID | 'moon_altar', position: ReadonlyVector3): PrefabInstance;
-}
 
 /** inst.Light:SetColour's r, g, b, as OnUpdateLight tints them. */
 const r = 130 / 255;
@@ -131,7 +126,6 @@ export class MoonFissureInstance extends PrefabInstance {
   declare fx: PrefabInstance;
   /** inst.SoundEmitter, once AddSoundEmitter made it. */
   declare SoundEmitter: SoundEmitter;
-  declare world: MoonFissureWorld;
 }
 
 function visualAmbient(phase: WorldPhase | undefined): number {
@@ -274,23 +268,22 @@ function on_piece_slotted(inst: MoonFissureInstance, _slotter: unknown, piece: R
   if (!(piece instanceof MoonAltarPiece) || !piece._socket_product) {
     return;
   }
-  const altar = inst.world.spawnPrefab(piece._socket_product, inst.getPosition());
+  const altar = SpawnPrefab(piece._socket_product, inst.getPosition())!;
   inst.remove();
   altar.PushEvent('on_fissure_socket', undefined);
 }
 
 /** moon_fissure.lua fn. */
-function fn(world: MoonFissureWorld, position: ReadonlyVector3): MoonFissureInstance {
+function fn(position: ReadonlyVector3): MoonFissureInstance {
   // SetBank / SetBuild("moon_fissure"), PlayAnimation("crack_idle", true).
   const inst = new MoonFissureInstance(MOON_FISSURE_ID, new SpriteState({ name: 'crack_idle', billboard: true }));
-  inst.world = world;
   inst.physicsRadiusOverride = 0.4;
   // SetFinalOffset(3)
   inst.sprite.setDepthOffset(true);
   inst.AddSoundEmitter();
   // TheWorld.state.moonphase / isnight, as the world's Moon and Cycle content.
-  inst._moonphase = world.getWatchWorldContent?.(WorldContentKey.Moon, stop => inst.onRemove(stop));
-  inst._cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst._moonphase = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  inst._cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst._level = MOON_STATES[inst._moonphase?.value.phase ?? 'new'];
   // inst._lighttask = inst:DoPeriodicTask(0, OnUpdateLight), then OnUpdateLight once at the set level.
   inst._lighttask = inst.DoPeriodicTask(FRAMES, OnUpdateLight);
@@ -311,7 +304,7 @@ function fn(world: MoonFissureWorld, position: ReadonlyVector3): MoonFissureInst
   repairable.onrepaired = (slotter, piece) => on_piece_slotted(inst, slotter, piece);
   repairable.noannounce = true;
   // SpawnPrefab("moon_fissure_fx") and entity:SetParent(inst.entity).
-  inst.fx = world.spawnPrefab(MOON_FISSURE_FX_ID, position);
+  inst.fx = SpawnPrefab(MOON_FISSURE_FX_ID, position)!;
   inst.fx.entityParent = inst;
   WatchMoonPhase(inst);
   UpdateState(inst);
@@ -329,13 +322,13 @@ function fx_fn(): PrefabInstance {
 }
 
 /** The moon_fissure and moon_fissure_fx Prefabs moon_fissure.lua returns; moon_fissure_plugged is not ported. */
-export function moonFissurePrefabs(world: MoonFissureWorld): Readonly<{
+export function moonFissurePrefabs(): Readonly<{
   [MOON_FISSURE_ID]: PrefabEntityDefinition<MoonFissureInstance>;
   [MOON_FISSURE_FX_ID]: PrefabEntityDefinition<PrefabInstance>;
 }> {
   return {
     [MOON_FISSURE_ID]: {
-      fn: position => fn(world, position),
+      fn: position => fn(position),
       assets: { animationArchive: 'moon_fissure.zip', buildArchives: ['moon_fissure.zip'], bank: 'moon_fissure' },
       // The 70 fissures of an imported world share one batch for their loop.
       assetOptions: { instancedAnimations: ['crack_idle'] },

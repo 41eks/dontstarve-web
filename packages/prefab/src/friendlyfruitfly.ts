@@ -120,7 +120,7 @@ function friendlyfn(
   // Not ported (Lua 429-430): override_combat_fx_size and override_combat_fx_height, which size the electrocute FX.
 
   // Lua 432
-  common_server(inst, world);
+  common_server(inst);
 
   // Lua 434-436
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
@@ -142,7 +142,7 @@ function friendlyfn(
   sleeper.SetWakeTest((_, cycle) => FriendlyShouldWakeUp(inst, cycle));
 
   // Lua 448
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 450-451
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;

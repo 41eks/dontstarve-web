@@ -2,8 +2,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
-import type { ItemEntity } from '../../inventory/src/entity';
-import type { InventoryStack } from '../../inventory/src/types';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DragonflyBrain } from '../../brains/src/dragonflybrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -27,7 +25,7 @@ import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Moisture } from '../../componets/src/moisture';
 import type { Propagator } from '../../componets/src/propagator';
@@ -48,6 +46,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeFlyingGiantCharacterPhysics, MakeHugeFreezableCharacter, MakeLargePropagator } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -71,21 +70,12 @@ export const DRAGONFLY_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
-export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    /** Map:IsPassableAtPoint, for the brain. */
-    isWalkable(position: Vector3): boolean;
-    /** Map:IsSurroundedByWater, with the radius in DST units. */
-    isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
-    spawnLoot: LootSpawn;
-    /** SpawnPrefab, for the lavae and the fire it spits. */
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-    dropItem(item: ItemEntity, position: Vector3): void;
-    spawnItem(state: InventoryStack): ItemEntity;
-    /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  };
+export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  /** Map:IsSurroundedByWater, with the radius in DST units. */
+  isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
+  /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 
@@ -132,7 +122,6 @@ export class DragonflyInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  fx!: DragonflyWorld['fx'];
   shakeCamera?: DragonflyWorld['shakeCamera'];
   isSurroundedByWater!: DragonflyWorld['isSurroundedByWater'];
   erosion!: ErodeAway;
@@ -302,7 +291,7 @@ const UpdatePlayerTargets: Lua.UpdatePlayerTargets = luaFunction(
     const pos = GetSpawnPoint(inst);
 
     const toremove = new Set(inst.components.grouptargeter.GetTargets().keys());
-    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true, inst.worldServices)) {
+    for (const v of FindPlayersInRange(pos, dstUnitsToWorld(TUNING.DRAGONFLY_RESET_DIST), true)) {
       if (!toremove.delete(v)) {
         toadd.push(v);
       }
@@ -585,18 +574,13 @@ function fn(
   const inst = new DragonflyInstance(DRAGONFLY_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
-  inst.fx = world.fx;
+  inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;
   inst.SpawnVomitFx = (at, rotation) => {
-    const fx = world.spawnPrefab(DRAGONFLY_VOMIT_FX_ID, at);
+    const fx = SpawnPrefab(DRAGONFLY_VOMIT_FX_ID, at)!;
     fx.setRotation(rotation);
     return fx;
   };
@@ -630,26 +614,20 @@ function fn(
   const combat = addComponent(inst, 'combat', Combat);
   const damagetracker = addComponent(inst, 'damagetracker', DamageTracker<DragonflyInstance>);
   addComponent(inst, 'explosiveresist', ExplosiveResist);
-  const groundpounder = addComponent(
-    inst,
-    'groundpounder',
-    GroundPounder<import('./world_fx').WorldFxPrefab>,
-    world.fx,
-  );
+  const groundpounder = addComponent(inst, 'groundpounder', GroundPounder<import('./world_fx').WorldFxPrefab>);
   addComponent(inst, 'grouptargeter', GroupTargeter<PrefabInstance>, () => inst.random());
   const health = addComponent(inst, 'health', Health, undefined);
   const healthtrigger = addComponent(inst, 'healthtrigger', HealthTrigger<DragonflyInstance>);
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   addComponent(inst, 'knownlocations', KnownLocations);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   addComponent(inst, 'moisture', Moisture);
-  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>, world.spawnPrefab);
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const rampingspawner = addComponent(inst, 'rampingspawner', RampingSpawner<DragonflyInstance>);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   const stuckdetection = addComponent(inst, 'stuckdetection', StuckDetection, WORLD_SCALE);
   const stunnable = addComponent(inst, 'stunnable', Stunnable);
   addComponent(inst, 'timer', Timer);
@@ -673,7 +651,7 @@ function fn(
   const DoBreakOff: Lua.DoBreakOff = luaFunction('DoBreakOff', (dragonfly: DragonflyInstance): void => {
     const player = FindClosestPlayerToInst(dragonfly, Infinity);
     LaunchAt(
-      world.spawnLoot('dragon_scales', dragonfly.getPosition()) as LaunchedInst | undefined,
+      SpawnPrefab('dragon_scales', dragonfly.getPosition()) as LaunchedInst | undefined,
       dragonfly,
       player,
       1,

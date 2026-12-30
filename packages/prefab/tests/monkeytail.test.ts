@@ -30,6 +30,7 @@ import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -52,13 +53,12 @@ function setup() {
   const camera = new THREE.PerspectiveCamera(),
     renderer = { domElement: new EventTarget() } as THREE.WebGLRenderer;
   const ground = new ItemWorldFixture(scene, camera, renderer, inventory, '/dst/data/anim', player);
-  const { season } = bindTestWorld();
+  const { season, bind } = bindTestWorld();
   const rain = createSignal<'none' | 'rain' | 'snow'>('none');
   let temperature = 20;
   const monkeytails = plantManager(monkeytailPrefabs, scene, {
     rain,
     getLocalTemperature: () => temperature,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.monkeytails, {
@@ -95,6 +95,7 @@ function setup() {
     monkeytails,
     registry,
     season,
+    bind,
     rain,
     save,
     advance,
@@ -126,6 +127,7 @@ function actor() {
 it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discrete regrowth task', async () => {
   const s = setup(),
     restored = setup();
+  s.bind();
   try {
     s.player.position.set(3, 0, 6);
     expect((await executeDebugCommand('c_spawn("monkeytail")', s.inventory, id => s.registry.spawn(id))).ok).toBe(true);
@@ -158,11 +160,13 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG),
       record = saved.world.entities.monkeytail[0];
+    restored.bind();
     restored.season.set({ season: 'winter', progress: 0 });
     await drawn(restored.monkeytails.restore('monkeytail', record).transform.model);
     loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
     expect(restored.monkeytails.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
+    s.bind();
     s.advance(1000);
     expect(pickable.canbepicked).toBe(false);
     s.season.set({ season: 'spring', progress: 0 });
@@ -220,13 +224,14 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     const spawnPrefab = vi.fn((_prefab: string, position: THREE.Vector3) =>
       s.monkeytails.spawn('monkeytail', position),
     );
+    mockSpawnPrefab(spawnPrefab);
+    mockItemSpawner();
     deployment = deployActor(
       s.world as never,
       s.inventory,
       createDeployMap({
         turf: landTurf({ canDeployPlantAtPoint: (point: THREE.Vector3) => point.x >= 0 }),
         ents: s.monkeytails,
-        spawnPrefab,
       }),
       a.graph,
     );

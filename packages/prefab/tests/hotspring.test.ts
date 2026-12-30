@@ -1,3 +1,5 @@
+import { TheSim } from '../src/TheSim';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { findActionEntity } from '../src/actionEntity';
 import { useTestTileMap, testMap } from '../../../tests/fixtures/tileMapFixture';
@@ -7,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { hotspringPrefabs, HOTSPRING_ID, HOTSPRING_LIGHT, HotspringInstance } from '../src/hotspring.ts';
-import { worldFxPrefabs, worldFxSpawner } from '../src/world_fx';
+import { worldFxPrefabs } from '../src/world_fx';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
@@ -18,13 +20,12 @@ import { executeDebugCommand } from '../../../src/debugCommands';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { createWorldState } from '../../../src/worldState';
-import { getWatchWorldContent, type TileStateQuery } from '../../signals/src';
+import { type TileStateQuery } from '../../signals/src';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
-import { TheSim } from '../src/TheSim';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (inst: PrefabInstance) => inst.light.peek();
@@ -37,7 +38,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(tickingarea?: TileStateQuery, random?: () => number, content?: ReturnType<typeof bindTestWorld>) {
+function setup(tickingarea?: TileStateQuery, random?: () => number) {
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -53,16 +54,13 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
   const physics = new PhysicsWorld();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
+  prefabs.register(worldFxPrefabs());
+  mockItemSpawner((prefab, position, skinId) => {
+    dropped.push(prefab);
+    return ground.prefabs.spawn(prefab, position, undefined, skinId);
+  });
   prefabs.register(
     hotspringPrefabs({
-      fx: worldFxSpawner(prefabs),
-      spawnGroundItem: (definition, position) => {
-        dropped.push(definition.itemId);
-        return ground.spawnGroundItem(definition, position);
-      },
-      getWatchWorldContent:
-        content && ((key, cleanup, options) => getWatchWorldContent(key, cleanup, undefined, options)),
       random,
     }),
   );
@@ -119,8 +117,8 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
 }
 
 it('lights and heats a spring only after a cursor-held bath bomb is tossed in, then saves and reloads the state', async () => {
-  const s = setup(),
-    restored = setup();
+  const restored = setup(),
+    s = setup();
   const graph = wilsonPlayer(() => 1).sg;
   let toss: ReturnType<typeof activeItemUse> | undefined;
   try {
@@ -193,6 +191,7 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
     expect(reloaded.sprite.sprite.value.clip).toMatchObject({ name: 'glow_loop', loop: true });
 
     spring.remove();
+    TheSim.BindEnts(restored.prefabs);
     expect(TheSim.FindEntities(model.position.x, model.position.y, model.position.z, 1, ['HASHEATER'])).toEqual([
       reloaded,
     ]);
@@ -357,8 +356,8 @@ it('glasses at the full moon, sleeps and reloads the glass, is mined out and ref
   state.playerpositions.set([new THREE.Vector3()]);
   const content = bindTestWorld();
   // random() = .1: the gem drops (a blue one) and the refill waits .35 s.
-  const s = setup(state.tickingarea, () => 0.1, content),
-    restored = setup(undefined, () => 0.1, content);
+  const restored = setup(undefined, () => 0.1),
+    s = setup(state.tickingarea, () => 0.1);
   let previous: HotspringInstance | undefined;
   const reload = async () => {
     let json = '';

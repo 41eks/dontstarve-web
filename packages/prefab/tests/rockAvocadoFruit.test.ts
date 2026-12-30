@@ -1,3 +1,4 @@
+import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabDisplays, prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -63,7 +64,6 @@ function setup() {
   const { season, snowLevel } = bindTestWorld();
   const bushes = plantManager(rockAvocadoBushPrefabs, scene, {
     physics,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const sproutDisplays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
@@ -72,16 +72,16 @@ function setup() {
     '/dst/data/anim',
     {
       fire,
-      spawnPrefab: (id: 'rock_avocado_bush', position: Parameters<typeof bushes.spawn>[1]) =>
-        bushes.spawn(id, position),
-      spawnGroundItem: (
-        definition: Parameters<typeof ground.spawnGroundItem>[0],
-        position: Parameters<typeof ground.spawnGroundItem>[1],
-        options?: Parameters<typeof ground.spawnGroundItem>[2],
-      ) => ground.spawnGroundItem(definition, position, options),
     },
     rockAvocadoSaplingPrefabs,
   );
+  // The fixture keeps the saplings and the bushes on managers of their own.
+  const bind = () =>
+    mockSpawnPrefab((prefab, at) =>
+      prefab === ROCK_AVOCADO_SAPLING_ID ? sprouts.spawn(prefab, at) : bushes.spawn('rock_avocado_bush', at),
+    );
+  bind();
+  mockItemSpawner();
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.rockAvocadoBushes, {
     restore: (_, record) => bushes.restore('rock_avocado_bush', record).transform.model,
@@ -121,6 +121,8 @@ function setup() {
     sproutDisplays.update(seconds);
   };
   return {
+    /** Makes this the world SpawnPrefab spawns in. */
+    bind,
     inventory,
     player,
     scene,
@@ -214,6 +216,7 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  s.bind();
   try {
     expect(
       (
@@ -235,13 +238,11 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => false,
-          SpawnPrefab: () => s.sprouts.spawn(ROCK_AVOCADO_SAPLING_ID, point),
         },
       ),
     ).toBe(false);
@@ -256,13 +257,11 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: () => s.sprouts.spawn(ROCK_AVOCADO_SAPLING_ID, point),
         },
       ),
     ).toBe(true);
@@ -358,6 +357,7 @@ it('cancels and restarts growth on ignition/extinguishing, reloads a stopped sou
     s.advance(7.5);
     expect(s.sprouts.exportRecords()).toEqual([]);
     expect(s.ground.groundStacks().at(-1)?.itemId).toBe('ash');
+    restored.ground.bind();
     restored.sprouts.restore(ROCK_AVOCADO_SAPLING_ID, record);
     const loaded = workTargets('DIG', restored.scene)[0].model;
     expect(prefabInstance<RockAvocadoSaplingInstance>(loaded)!.components.timer.GetTimeLeft('grow')).toBe(1500);

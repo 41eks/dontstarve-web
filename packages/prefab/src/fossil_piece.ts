@@ -1,5 +1,5 @@
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { Repairer } from '../../componets/src/repairer';
 import { addComponent } from './components';
 import { FOSSIL_STALKER_CONFIG, FossilStalkerInstance } from './fossil_stalker';
@@ -15,6 +15,7 @@ import { bindItemWorld, recordedFloatEffects, type ItemPrefabDefinition } from '
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch, PreventCharacterCollisionsWithPlacedObjects, WORLD_SCALE } from './standardcomponents';
 import { configureTradableEntity } from './tradable';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { FOSSIL_PIECE_CONFIG } from './generated/fossil_piece.schema';
 
@@ -42,13 +43,8 @@ const onload: OnLoad = (inst, data) => {
   }
 };
 
-/** DeployMap carries the shared world's SpawnPrefab, the extra dependency of the Lua callback. */
-const ondeploy = (
-  inst: Parameters<OnDeploy>[0],
-  point: Parameters<OnDeploy>[1],
-  map: DeployMap,
-): ReturnType<OnDeploy> => {
-  const mound = map.SpawnPrefab(CONFIG.deploy.prefab, point);
+const ondeploy = (inst: Parameters<OnDeploy>[0], point: Parameters<OnDeploy>[1]): ReturnType<OnDeploy> => {
+  const mound = SpawnPrefab(CONFIG.deploy.prefab, point);
   if (!(mound instanceof FossilStalkerInstance)) {
     return false;
   }
@@ -81,7 +77,7 @@ export function fossilPiecePrefab(world: ItemPrefabWorld): ItemPrefabDefinition 
     configureTradableEntity(inst);
     MakeHauntableLaunch(inst);
     const { placer } = CONFIG.deploy;
-    addComponent(inst, 'deployable', Deployable, (point, _deployer, map) => ondeploy(inst, point, map), {
+    addComponent(inst, 'deployable', Deployable, point => ondeploy(inst, point), {
       mode: 'DEFAULT',
       spacing: CONFIG.deploy.spacing * WORLD_SCALE,
       placer: {

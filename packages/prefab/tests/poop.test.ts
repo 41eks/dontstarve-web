@@ -10,6 +10,7 @@ import { ItemWorldFixture, itemAt } from '../../../tests/fixtures/itemWorldFixtu
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { movePlayers } from '../../../tests/fixtures/movePlayers';
 
 afterEach(() => {
   sound.DisposeSounds();
@@ -26,7 +27,7 @@ it('uses private player position updates for source hysteresis and releases each
   });
   const world = bindTestWorld();
   const player = new THREE.Vector3(12, 0, 0);
-  const publishPlayer = () => world.playerpositions.set([player.clone()]);
+  const publishPlayer = () => movePlayers(world.playerpositions, player.clone());
   publishPlayer();
   const sprite = () => ({
     model: new THREE.Group(),
@@ -50,16 +51,8 @@ it('uses private player position updates for source hysteresis and releases each
   });
   const a = sprite(),
     b = sprite();
-  const first = new FliesController(
-    new PrefabInstance('flies', a as never),
-    new THREE.Vector3(),
-    world.getWatchWorldContent,
-  );
-  const second = new FliesController(
-    new PrefabInstance('flies', b as never),
-    new THREE.Vector3(-20, 0, 0),
-    world.getWatchWorldContent,
-  );
+  const first = new FliesController(new PrefabInstance('flies', a as never), new THREE.Vector3());
+  const second = new FliesController(new PrefabInstance('flies', b as never), new THREE.Vector3(-20, 0, 0));
   scheduler.advance(0);
   expect(handles).toHaveLength(2);
   scheduler.advance(0.2);
@@ -149,7 +142,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     player = new THREE.Group();
   player.position.x = 12;
   const world = bindTestWorld();
-  world.playerpositions.set([player.position.clone()]);
+  movePlayers(world.playerpositions, player.position.clone());
   const canvas = Object.assign(new EventTarget(), {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
   });
@@ -162,7 +155,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     '/anim',
     player,
     undefined,
-    { getWatchWorldContent: world.getWatchWorldContent },
+    {},
   );
   const item = { itemId: 'poop', count: 3, name: '便便', icon: 'poop.tex' };
   let restoredManager: ItemWorldFixture | undefined;
@@ -226,7 +219,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
       '/anim',
       player,
       undefined,
-      { getWatchWorldContent: world.getWatchWorldContent },
+      {},
     );
     const restored = await restoredManager.spawnFromSave(
       dropped.id,

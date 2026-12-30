@@ -1,3 +1,5 @@
+import { addPlayer } from '../fixtures/mockAllPlayers';
+import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -169,12 +171,11 @@ async function setup() {
     undefined,
     area.query,
     undefined,
-    { isPassableAtPoint: () => true, isOceanAtPoint: () => false, isVisualGroundAtPoint: () => true },
-    content.getWatchWorldContent,
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    undefined,
+    { cameraHeading: createSignal(0) },
     () => 0,
   );
-  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true }, () => []);
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true });
   return {
     area,
     content,
@@ -294,33 +295,31 @@ async function replay(name: string, world: World): Promise<Trace> {
   });
   const player = entity(prefabs, 'wilson', world.player === 'near' ? 5 : 100);
   player.addTag('player');
+  addPlayer(player);
+  mockSpawnPrefab((prefab, position) => {
+    trace.push(['SpawnPrefab', prefab]);
+    const spider = prefabs.spawnAs(SpiderInstance, prefab, position);
+    const at = scheduler.now;
+    const sg: { goToState(state: string, data?: unknown): void } = spider.sg;
+    const goToState = sg.goToState.bind(sg);
+    sg.goToState = (state, data) => {
+      if (state === 'taunt' && scheduler.now === at) {
+        trace.push(['GoToState', state]);
+      }
+      goToState(state, data);
+    };
+    const locations = spider.components.knownlocations;
+    const remember = locations.RememberLocation.bind(locations);
+    locations.RememberLocation = (location, point, ...rest) => {
+      if (location === 'investigate') {
+        trace.push(['investigate', point!.x / WORLD_SCALE]);
+      }
+      remember(location, point, ...rest);
+    };
+    return spider;
+  });
   const definitions = spiderdenPrefabs({
-    getWatchWorldContent: content.getWatchWorldContent,
     groundCreep,
-    player: player.transform.model,
-    isWalkable: () => true,
-    spawnChild: (prefab, position) => {
-      trace.push(['SpawnPrefab', prefab]);
-      const spider = prefabs.spawnAs(SpiderInstance, prefab, position);
-      const at = scheduler.now;
-      const sg: { goToState(state: string, data?: unknown): void } = spider.sg;
-      const goToState = sg.goToState.bind(sg);
-      sg.goToState = (state, data) => {
-        if (state === 'taunt' && scheduler.now === at) {
-          trace.push(['GoToState', state]);
-        }
-        goToState(state, data);
-      };
-      const locations = spider.components.knownlocations;
-      const remember = locations.RememberLocation.bind(locations);
-      locations.RememberLocation = (location, point, ...rest) => {
-        if (location === 'investigate') {
-          trace.push(['investigate', point!.x / WORLD_SCALE]);
-        }
-        remember(location, point, ...rest);
-      };
-      return spider;
-    },
     spawnQueen: world.noQueen
       ? undefined
       : (prefab, position) => {
@@ -581,13 +580,10 @@ it.each<[string, World]>([
 });
 
 /** The scene's registrations a den and its spiders load and save through. */
-function populated({ content, groundCreep, inventory, prefabs }: Awaited<ReturnType<typeof setup>>) {
+function populated({ groundCreep, inventory, prefabs }: Awaited<ReturnType<typeof setup>>) {
   prefabs.register(
     spiderdenPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
       groundCreep,
-      isWalkable: () => true,
-      spawnChild: (prefab, position) => prefabs.spawnAs(SpiderInstance, prefab, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new Vector3());

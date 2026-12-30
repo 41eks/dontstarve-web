@@ -22,8 +22,8 @@ import {
   onloadBurnt,
   onsaveBurnt,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 // Lua 4-7 and 242-247: collapse_small and each lamp's archive with ui_lamp_1x4.zip, its definitions.json panel.
 /** Lua 323-324: MakeMushroomLight("mushroom_light", true, .25) and ("mushroom_light2", false, .4). */
@@ -202,7 +202,7 @@ const onworkfinished: Lua.onworkfinished = inst => {
   // Lua 194: inst.components.lootdropper:DropLoot()
   inst.components.lootdropper!.DropLoot();
   // Lua 195-197: SpawnPrefab("collapse_small") at its position, SetMaterial("wood")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, inst.config.collapse.material);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(inst.config.collapse.material);
   // Lua 198-200
   inst.components.container?.DropEverything(inst.position);
   // Lua 201: inst:Remove()
@@ -296,7 +296,7 @@ function fn(id: MushroomLightId, world: PrefabWorldContext): MushroomLightInstan
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 301: inst:AddComponent("lootdropper")
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 315: inst.OnLoad = onload. MakeBuildingContainer registers the loaded slots before it calls this.
   inst.OnLoad = (_inst, data) => onload(inst, data);

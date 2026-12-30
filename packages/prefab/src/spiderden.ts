@@ -1,14 +1,7 @@
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createRenderEffect,
-  untrack,
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, createRenderEffect, untrack, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { Bedazzlement } from '../../componets/src/bedazzlement';
 import type { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
@@ -33,8 +26,6 @@ import { addComponent, removeComponent } from './components';
 import { AddDebuff } from './debuffs';
 import { SPIDERDEN_CONFIG as CONFIG } from './generated/spiderden.schema';
 import type * as Lua from './generated/spiderden.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { addHiveHealth } from './hive';
 import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -52,14 +43,14 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
-import type { PrefabWorldContext } from './worldContext';
-import type { WorldFx } from './world_fx';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SPIDERDEN_ID = 'spiderden' as const;
 export const SPIDERDEN_ARCHIVES = [CONFIG.archive, `${CONFIG.frozen.build}.zip`];
@@ -81,19 +72,9 @@ type SpiderdenStage = 1 | 2 | 3;
 
 /** What the scene injects into every spider den. */
 export interface SpiderdenWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
-  spawnGroundItem?: SpawnGroundItem;
   fire?: FireFxHost;
-  fx?: WorldFx;
-  /** ThePlayer, for IsNearPlayer. */
-  player?: PrefabWorldContext['player'];
-  isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
-  /** SpawnPrefab of a spider that leaves the den. */
-  spawnChild?(prefab: string, position: Vector3): SpiderInstance | undefined;
-  /** FindWalkableOffset's test, and SpawnQueen's Map:IsPassableAtPoint. */
-  isWalkable?(position: Vector3): boolean;
   /**
    * SpawnPrefab("spiderqueen") (Lua 247). Only a world that has the prefab gives it; a den without it runs with
    * TUNING.SPAWN_SPIDERQUEEN false, the source's own branch for worlds without queens (Lua 269-272).
@@ -312,12 +293,7 @@ const SpawnQueen: Lua.SpawnQueen = (inst, should_duplicate) => {
   // Lua 233-240. Not ported: Map:IsPointNearHole; the project's map has no holes.
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
-  const offs = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    1.25 * WORLD_SCALE,
-    5,
-    offset => inst.den.isWalkable?.(at(offset)) ?? true,
-  );
+  const offs = FindWalkableOffset(inst.getPosition(), Math.random() * 2 * Math.PI, 1.25 * WORLD_SCALE, 5);
 
   // Lua 242-248
   const queen = inst.den.spawnQueen?.(SPIDERQUEEN_ID, at(offs?.offset ?? { x: 0, z: 0 }));
@@ -834,16 +810,16 @@ const OnWork: Lua.OnWork = (inst, worker, _workleft, numworks) => {
 function SpawnChild(inst: SpiderdenInstance, prefab: string, target: unknown): SpiderInstance | undefined {
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
-  const found = FindValidPositionByFan(
+  const found = FindWalkableOffset(
+    inst.getPosition(),
     Math.random() * 2 * Math.PI,
     (0.5 + CONFIG.physics.radius) * WORLD_SCALE,
     8,
-    offset => inst.den.isWalkable?.(at(offset)) ?? true,
   );
   if (!found) {
     return undefined;
   }
-  const child = inst.den.spawnChild?.(prefab, at(found.offset));
+  const child = SpawnPrefab(prefab, at(found.offset)) as SpiderInstance | undefined;
   if (target instanceof PrefabInstance) {
     child?.components.combat.SetTarget(target);
   }
@@ -857,12 +833,7 @@ const MakeSpiderDenFn =
     const inst = new SpiderdenInstance(SPIDERDEN_ID, new SpriteState({ name: CONFIG.idleAnimation, billboard: true }));
     inst.den = world;
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
-      fx: world.fx,
       fire: world.fire,
-      player: world.player,
-      spawnGroundItem: world.spawnGroundItem,
-      isOcean: world.isOcean,
     });
     // Lua 693-696
     if (world.groundCreep) {
@@ -919,12 +890,7 @@ const MakeSpiderDenFn =
     inst.SummonChildren = SummonChildren;
 
     // Lua 760
-    addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-    );
+    addComponent(inst, 'lootdropper', LootDropper);
 
     // Lua 764-766
     MakeMediumBurnable(inst);
@@ -938,12 +904,10 @@ const MakeSpiderDenFn =
     inst.ListenForEvent('unfreeze', OnUnFreeze);
 
     // Lua 776
-    const cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-    if (cycle) {
-      const iscaveday = createMemo(() => cycle.get() === 'day');
-      inst.onRemove(() => iscaveday.dispose());
-      inst.iscaveday = iscaveday;
-    }
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+    const iscaveday = createMemo(() => cycle.get() === 'day');
+    inst.onRemove(() => iscaveday.dispose());
+    inst.iscaveday = iscaveday;
     inst.DoTaskInTime(0, OnInit);
 
     // Lua 780-782
@@ -963,7 +927,7 @@ const MakeSpiderDenFn =
     MakeMediumPropagator(inst);
 
     // Lua 796-800
-    const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(inst, 'growable', Growable);
     growable.springgrowth = true;
     growable.stages = growth_stages(inst);
     growable.SetStage(den_level);
@@ -985,9 +949,7 @@ const MakeSpiderDenFn =
     hauntable.SetOnHauntFn(() => OnHaunt(inst));
 
     // Lua 813-816
-    const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>, (prefab, position, fling) =>
-      world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, position, { fling }),
-    );
+    const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>);
     shaveable.SetPrize('silk', 1);
     shaveable.can_shave_test = CanShave;
     shaveable.on_shaved = OnShaved;

@@ -41,8 +41,8 @@ import {
   onsaveBurnt,
   WORLD_SCALE,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const TABLES = {
   wood_table_round: WOOD_TABLE_ROUND_CONFIG,
@@ -161,7 +161,7 @@ const OnHammer: OnHammerFn = inst => {
 /** Lua 42-52. */
 const OnHammered: OnHammeredFn = inst => {
   // Lua 43-45: SpawnPrefab("collapse_small") at the table, SetMaterial(inst._burnable and "wood" or "stone").
-  inst.worldServices?.fx?.collapse?.('small', inst.position, inst._burnable ? 'wood' : 'stone');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(inst._burnable ? 'wood' : 'stone');
   // Lua 47: inst.components.lootdropper:DropLoot()
   inst.components.lootdropper.DropLoot();
   // Lua 49: TossDecorItem(inst)
@@ -286,7 +286,7 @@ function AddTable(prefab_name: FurnitureTableId, world: PrefabWorldContext): { f
     inspectable.nameoverride = data.inspectable.nameoverride;
 
     // Lua 167
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
 
     // Lua 170-171
     const savedrotation = addComponent(inst, 'savedrotation', SavedRotation);

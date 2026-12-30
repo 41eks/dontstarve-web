@@ -1,6 +1,5 @@
 import { plantWorldServices } from './worldContext';
 import { SpriteState } from '@dontstarve-web/display';
-import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { World } from 'cannon-es';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
@@ -18,12 +17,11 @@ import {
   MakeObstaclePhysics,
   RemoveLunarHailBuildup,
 } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import type { EntityPersistData } from './saveRecord';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import catalog from './groundItems.json' with { type: 'json' };
+import { SpawnPrefab } from './SpawnPrefab';
 
 // Ported from the `pnpm extract:lua --scaffold prefabs/cave_banana_tree.lua` scaffold.
 
@@ -43,10 +41,6 @@ const FRAMES = 1 / 30;
 /** SpawnPrefab of the stump or burnt tree that replaces the tree, in its world. */
 export interface CaveBananaTreeWorld extends PlantPrefabWorld {
   readonly physics?: World;
-  spawnPrefab(
-    prefab: typeof CAVE_BANANA_STUMP_ID | typeof CAVE_BANANA_BURNT_ID,
-    position: ReadonlyVector3,
-  ): PrefabInstance | undefined;
 }
 
 /** cave_banana_tree.lua tree_fn's inst. */
@@ -137,7 +131,7 @@ function makeemptyfn(inst: CaveBananaTreeInstance): void {
 /** Lua 51-54: `local function setupstump`. */
 function setupstump(inst: CaveBananaTreeInstance): void {
   // Lua 52
-  inst.world.spawnPrefab(CAVE_BANANA_STUMP_ID, inst.position);
+  SpawnPrefab(CAVE_BANANA_STUMP_ID, inst.position);
   // Lua 53
   inst.remove();
 }
@@ -213,7 +207,7 @@ function tree_startburn(inst: CaveBananaTreeInstance): void {
 /** Lua 90-98: `local function tree_burnt`. */
 function tree_burnt(inst: CaveBananaTreeInstance): void {
   // Lua 91-92
-  const burnt_tree = inst.world.spawnPrefab(CAVE_BANANA_BURNT_ID, inst.position);
+  const burnt_tree = SpawnPrefab(CAVE_BANANA_BURNT_ID, inst.position);
   if (burnt_tree instanceof CaveBananaBurntInstance) {
     // Lua 93
     burnt_tree.no_banana = inst.components.pickable === undefined || !inst.components.pickable.canbepicked;
@@ -307,7 +301,7 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
   workable.SetOnWorkCallback(tree_chop);
 
   // Lua 160
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 161
   addComponent(inst, 'inspectable', Inspectable);
 
@@ -347,7 +341,7 @@ function stump_startburn(_inst: CaveBananaStumpInstance): void {}
 /** Lua 184-187: `local function stump_burnt`. */
 function stump_burnt(inst: CaveBananaStumpInstance): void {
   // Lua 185
-  inst.world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count: 1 }, inst.position);
+  SpawnPrefab('ash', inst.position);
   // Lua 186
   inst.remove();
 }
@@ -402,7 +396,7 @@ function stump_fn(world: CaveBananaTreeWorld): CaveBananaStumpInstance {
   inst.nameoverride = CAVE_BANANA_TREE_ID;
 
   // Lua 231
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 232
   addComponent(inst, 'inspectable', Inspectable);
 
@@ -498,7 +492,7 @@ function burnt_fn(world: CaveBananaTreeWorld): CaveBananaBurntInstance {
   // Lua 297
   addComponent(inst, 'inspectable', Inspectable);
   // Lua 298
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 300
   const workable = addComponent(inst, 'workable', Workable<CaveBananaBurntInstance>);

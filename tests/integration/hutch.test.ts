@@ -82,12 +82,8 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     hutchPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
-      spawnItem: testItem,
       restoreItem(record) {
         const item = testRestoreItem(record);
         if (item.prefab === 'lightbulb') {

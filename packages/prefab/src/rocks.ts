@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
-import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import {
@@ -18,12 +17,11 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound } from './sound';
 import { MOONROCKSEED_ID } from './moonrockseed';
 import { ROCK1_CONFIG as CONFIG } from './generated/rock1.schema';
 import { ROCK_PETRIFIED_TREE_CONFIG as PETRIFIED } from './generated/rock_petrified_tree.schema';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_PREFABS = [
   'rock1',
@@ -129,15 +127,6 @@ export function rockArchives(prefab: RockPrefabId) {
   ];
 }
 
-export interface RockWorld {
-  /** lootdropper:SpawnLootPrefab when the rock is mined out; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-  /** SpawnPrefab for the shell's moonrock seed and the petrified trees' collapse FX. */
-  spawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
-}
-
-export type RockShellWorld = RockWorld;
-
 /** rocks.lua baserock_fn: MakeObstaclePhysics is the definition's `physics`, the minimap icon its `minimapIcon`. */
 export class RockInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { lootdropper: LootDropper; hauntable: Hauntable };
@@ -150,12 +139,10 @@ export class RockInstance extends PrefabInstance {
   scrapbook_build?: string;
   scrapbook_proxy?: string;
   scrapbook_deps?: readonly string[];
-  readonly rockWorld: RockWorld;
 
-  constructor(prefab: string, world: RockWorld, anim: string | readonly string[], tag?: string, multcolour = 0.5) {
+  constructor(prefab: string, anim: string | readonly string[], tag?: string, multcolour = 0.5) {
     const [initial, ...queued] = typeof anim === 'string' ? [anim] : anim;
     super(prefab, new SpriteState({ name: initial!, billboard: true }));
-    this.rockWorld = world;
     this.sprite.playOnce(initial!); // PlayAnimation(anim), never looping.
     this.scrapbook_anim = initial;
     for (const next of queued) {
@@ -167,12 +154,7 @@ export class RockInstance extends PrefabInstance {
       this.addTag(tag);
     }
 
-    addComponent(this, 'lootdropper', LootDropper, (loot, position) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[loot], itemId: loot, count: 1 },
-        new THREE.Vector3(position.x, position.y, position.z),
-      ),
-    );
+    addComponent(this, 'lootdropper', LootDropper);
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('MINE');
     workable.SetWorkLeft(ROCKS_MINE);
@@ -211,14 +193,12 @@ function OnWork(inst: RockInstance, _worker: unknown, workleft: number): void {
 
 /** rocks.lua rock_moon_shell: the shell outlives its work to break open around a celestial orb. */
 export class RockMoonShellInstance extends RockInstance {
-  private readonly world: RockShellWorld;
   /** DoTaskInTime(2, ErodeAway), once the shell breaks. */
   readonly erode: ErodeAway;
 
-  constructor(world: RockShellWorld) {
+  constructor() {
     const { anim, tag } = ROCKS.rock_moon_shell;
-    super('rock_moon_shell', world, anim, tag);
-    this.world = world;
+    super('rock_moon_shell', anim, tag);
     this.components.lootdropper.SetChanceLootTable('rock_moon_shell');
     this.doNotRemoveOnWorkDone = true;
     this.erode = new ErodeAway(
@@ -231,7 +211,7 @@ export class RockMoonShellInstance extends RockInstance {
   }
 
   spawnSeed(): void {
-    this.world.spawnPrefab?.(MOONROCKSEED_ID, this.position.clone());
+    SpawnPrefab(MOONROCKSEED_ID, this.position.clone());
   }
 }
 
@@ -256,18 +236,16 @@ const rockAssets = (prefab: RockPrefabId) => {
 };
 
 /** The rock entries in the Prefab table rocks.lua returns, besides the moon glass rock and petrified trees below. */
-export function rockPrefabs(
-  world: RockShellWorld,
-): Readonly<Record<RockPrefabId, PrefabEntityDefinition<RockInstance>>> {
+export function rockPrefabs(): Readonly<Record<RockPrefabId, PrefabEntityDefinition<RockInstance>>> {
   const prefabs = {} as Record<RockPrefabId, PrefabEntityDefinition<RockInstance>>;
   for (const prefab of ROCK_PREFABS) {
     const { anim, tag, workleft, minimapicon } = ROCKS[prefab];
     prefabs[prefab] = {
       fn: () => {
         if (prefab === 'rock_moon_shell') {
-          return new RockMoonShellInstance(world);
+          return new RockMoonShellInstance();
         }
-        const inst = new RockInstance(prefab, world, anim, tag);
+        const inst = new RockInstance(prefab, anim, tag);
         inst.components.lootdropper.SetChanceLootTable(prefab);
         inst.components.workable!.SetWorkLeft(workleft);
         inst.components.inspectable!.nameoverride = 'ROCK';
@@ -324,10 +302,9 @@ function setPetrifiedTreeSize(inst: PetrifiedTreeInstance): void {
 export class PetrifiedTreeInstance extends RockInstance {
   treeSize!: PetrifiedTreeSize;
 
-  constructor(world: RockWorld, size?: PetrifiedTreeSize) {
+  constructor(size?: PetrifiedTreeSize) {
     super(
       'rock_petrified_tree',
-      world,
       PETRIFIED.initialClips.map(entry => entry.name),
       'shelter',
     );
@@ -359,9 +336,9 @@ export class PetrifiedTreeInstance extends RockInstance {
 }
 
 /** The petrified tree entries in the Prefab table rocks.lua returns. */
-export function petrifiedTreePrefabs(
-  world: RockWorld,
-): Readonly<Record<PetrifiedTreeId, PrefabEntityDefinition<PetrifiedTreeInstance>>> {
+export function petrifiedTreePrefabs(): Readonly<
+  Record<PetrifiedTreeId, PrefabEntityDefinition<PetrifiedTreeInstance>>
+> {
   const fixedSize: Readonly<Record<PetrifiedTreeId, PetrifiedTreeSize | undefined>> = {
     rock_petrified_tree: undefined,
     rock_petrified_tree_short: 1,
@@ -372,7 +349,7 @@ export function petrifiedTreePrefabs(
   const prefabs = {} as Record<PetrifiedTreeId, PrefabEntityDefinition<PetrifiedTreeInstance>>;
   for (const prefab of PETRIFIED_TREE_PREFABS) {
     prefabs[prefab] = {
-      fn: () => new PetrifiedTreeInstance(world, fixedSize[prefab]),
+      fn: () => new PetrifiedTreeInstance(fixedSize[prefab]),
       assets: {
         animationArchive: 'petrified_tree.zip',
         buildArchives: [
@@ -432,14 +409,12 @@ export function moonglassRockArchives(
   }));
 }
 
-export type MoonglassRockWorld = RockWorld;
-
 /** rocks.lua rock_moon_glass: multcolour 1.0 leaves the rock untinted. No skin, and SetPrefabName keeps its own name. */
 export class MoonglassRockInstance extends RockInstance {
   rock_type!: MoonglassRockType;
 
-  constructor(world: MoonglassRockWorld, art: SpriteResources['archives']) {
-    super(MOONGLASS_ROCK_ID, world, 'full', 'moonglass', 1);
+  constructor(art: SpriteResources['archives']) {
+    super(MOONGLASS_ROCK_ID, 'full', 'moonglass', 1);
     this.AnimState.DeclareAnimationAssets(MOONGLASS_ANIMATION_ARCHIVES, art);
     this.components.lootdropper.SetChanceLootTable('rock_moon_glass');
     set_moonglass_type(this, MOONGLASS_ROCK_TYPES[Math.floor(Math.random() * MOONGLASS_ROCK_TYPES.length)]);
@@ -462,12 +437,12 @@ function set_moonglass_type(inst: MoonglassRockInstance, new_type: MoonglassRock
 }
 
 /** The moon glass rock's entry in the Prefab table rocks.lua returns; the other rocks are rockPrefabs above. */
-export function moonglassRockPrefabs(
-  world: MoonglassRockWorld,
-): Readonly<Record<typeof MOONGLASS_ROCK_ID, PrefabEntityDefinition<MoonglassRockInstance>>> {
+export function moonglassRockPrefabs(): Readonly<
+  Record<typeof MOONGLASS_ROCK_ID, PrefabEntityDefinition<MoonglassRockInstance>>
+> {
   return {
     [MOONGLASS_ROCK_ID]: {
-      fn: (_position, sprites) => new MoonglassRockInstance(world, sprites.archives),
+      fn: (_position, sprites) => new MoonglassRockInstance(sprites.archives),
       // baserock_fn's moonglass_rock bank and build; set_moonglass_type's SetBank / SetBuild picks the drawn one.
       assets: {
         animationArchive: 'moonglass_rock.zip',

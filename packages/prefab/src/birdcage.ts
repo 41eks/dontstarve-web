@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent, removeComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
@@ -40,6 +39,7 @@ import {
 import { MakeSnowCovered, MakeSnowCoveredPristine, SetLunarHailBuildupAmountLarge } from './standardcomponents';
 import { BIRD_SOUNDS, isBirdId } from './birds';
 import { PlaySound, type SoundEventPath } from './sound';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const BIRDCAGE_ID = 'birdcage' as const;
 export type BirdcageId = typeof BIRDCAGE_ID;
@@ -152,7 +152,7 @@ export class BirdcageInstance extends PrefabInstance {
     MakeSnowCoveredPristine(this);
 
     addComponent(this, 'inspectable', Inspectable).getstatus = () => GetStatus(this);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     AddOccupiable(this);
 
     const workable = addComponent(this, 'workable', Workable<BirdcageInstance>);
@@ -170,14 +170,7 @@ export class BirdcageInstance extends PrefabInstance {
 
     addComponent(this, 'sanityaura', SanityAura).aurafn = (_inst, observer) => GetBirdSanityAura(this, observer);
 
-    const inventory = addComponent(
-      this,
-      'inventory',
-      Inventory,
-      CONFIG.inventorySlots,
-      (item, position) => world.dropItem?.(item, position),
-      world.spawnItem,
-    );
+    const inventory = addComponent(this, 'inventory', Inventory, CONFIG.inventorySlots);
 
     const shelf = addComponent(this, 'shelf', Shelf<ItemEntity, BirdcageInstance>, inventory);
     shelf.SetOnShelfItem(OnGetShelfItem);
@@ -246,7 +239,7 @@ function BindPerishWorld(inst: BirdcageInstance, item: ItemEntity): void {
 function DigestFood(inst: BirdcageInstance, prefab: string): void {
   const product = digestedFoodProduct(prefab);
   if (product) {
-    inst.worldServices?.dropLoot?.([{ itemId: product, count: 1 }], inst.position.clone());
+    inst.components.lootdropper.SpawnLootPrefab(product);
   }
   // Refill bird stomach.
   const bird = GetBird(inst);
@@ -362,13 +355,11 @@ const WakeUp: WakeUpFn = inst => {
 const OnOccupied: OnOccupiedFn = (inst, bird) => {
   BindPerishWorld(inst, bird);
   SetCageState(inst, CAGE_STATES.FULL);
-  // Only if the bird can actually sleep: every ported bird has a sleeper in birds.lua.
-  const getWatchWorldContent = inst.worldServices?.getWatchWorldContent;
-  if (getWatchWorldContent) {
-    const sleeper = addComponent(inst, 'sleeper', Sleeper, getWatchWorldContent, undefined, dstUnitsToWorld(1));
-    sleeper.sleeptestfn = ShouldSleep;
-    sleeper.waketestfn = ShouldWake;
-  }
+
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, undefined, dstUnitsToWorld(1));
+  sleeper.sleeptestfn = ShouldSleep;
+  sleeper.waketestfn = ShouldWake;
+
   inst.components.trader.Enable();
   SetBirdType(inst, bird.prefab);
   inst.chirpsound = isBirdId(bird.prefab) ? BIRD_SOUNDS[bird.prefab].chirp : undefined;
@@ -394,12 +385,13 @@ const OnWorkFinished: OnWorkFinishedFn = inst => {
   if (inst.components.occupiable?.IsOccupied()) {
     const item = inst.components.occupiable.Harvest();
     if (item) {
-      inst.worldServices?.dropItem?.(item, inst.position.clone());
+      item.setPosition(inst.position.x, 0, inst.position.z);
+      item.components.inventoryitem.OnDropped();
     }
   }
   inst.components.lootdropper.DropLoot();
   inst.components.inventory.DropEverything();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 
@@ -443,7 +435,7 @@ const OnBirdStarve: OnBirdStarveFn = (inst, bird) => {
   // Needed here because OnEmptied is called before this callback, which clears the build override.
   SetBirdType(inst, inst.bird_type);
   // Put loot on "shelf".
-  const loot = inst.worldServices?.spawnItem?.({ itemId: BIRDCAGE_STARVE_LOOT, count: 1 });
+  const loot = SpawnPrefab(BIRDCAGE_STARVE_LOOT) as ItemEntity;
   if (loot) {
     inst.components.inventory.GiveItem(loot);
     inst.components.shelf.PutItemOnShelf(loot);

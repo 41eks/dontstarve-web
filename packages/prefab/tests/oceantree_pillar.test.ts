@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -29,10 +30,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const definitions = oceanTreePillarPrefabs({
-    spawnLoot: () => undefined,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
-  });
+  const definitions = oceanTreePillarPrefabs();
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.oceanTreePillars);
@@ -230,6 +228,7 @@ it('keeps a c_spawn pillar through c_save and a reload, leaves its children out,
   const first = setup(new THREE.Vector3(3, 0, -6)),
     second = setup(),
     inventory = createPickupInventory();
+  TheSim.BindEnts(first.prefabs);
   try {
     expect(
       (await executeDebugCommand('c_spawn("oceantree_pillar")', inventory, prefab => first.registry.spawn(prefab))).ok,
@@ -283,6 +282,7 @@ it('keeps a c_spawn pillar through c_save and a reload, leaves its children out,
       transform: { position: [3, 0, -6] },
       components: { oceantreePillar: { droppedvines: true } },
     });
+    TheSim.BindEnts(second.prefabs);
     await second.registry.restoreAll({ oceantree_pillar: saved });
     const loaded = second.prefabs.get(saved[0]!.id);
     if (!(loaded instanceof OceanTreePillarInstance)) {

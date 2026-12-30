@@ -1,4 +1,6 @@
-import { PrefabDisplayGroup, SpriteState } from '@dontstarve-web/display';
+import { SpriteState } from '@dontstarve-web/display';
+import { mockItemSpawner, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -32,18 +34,16 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const plants: PrefabInstance[] = [];
-  const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
-  const definitions = pondPrefabs({
-    getWatchWorldContent: worldState.getWatchWorldContent,
-    spawnGroundItem,
-    // marsh_plant / pond_algae are another prefab family; this test only checks the child offsets and parenting.
-    spawnPrefab: (prefab: string, position: THREE.Vector3) => {
-      const plant = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
-      plant.setPosition(position.x, position.y, position.z);
-      plants.push(plant);
-      return plant;
-    },
+  const spawnGroundItem = vi.fn((_prefab: string) => undefined);
+  mockItemSpawner(spawnGroundItem);
+  // Its plants are another prefab family; this test only checks the child offsets and parenting.
+  mockSpawnPrefab((prefab, position) => {
+    const plant = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
+    plant.setPosition(position.x, position.y, position.z);
+    plants.push(plant);
+    return plant;
   });
+  const definitions = pondPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.ponds);
@@ -140,7 +140,7 @@ it('drops nitre and resets the work and acid when a miner finishes', async () =>
     expect(inst.components.acidlevel!.GetPercent()).toBe(0);
     expect(spawnGroundItem.mock.calls.length).toBeGreaterThanOrEqual(3);
     expect(spawnGroundItem.mock.calls.length).toBeLessThanOrEqual(4);
-    expect(spawnGroundItem.mock.calls.every(([definition]) => definition.itemId === 'nitre')).toBe(true);
+    expect(spawnGroundItem.mock.calls.every(([prefab]) => prefab === 'nitre')).toBe(true);
   } finally {
     dispose();
   }

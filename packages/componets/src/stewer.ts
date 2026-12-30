@@ -1,3 +1,8 @@
+import type { Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { ItemEntity } from '../../inventory/src/entity';
+import { LaunchAt } from '../../prefab/src/physics';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import type { LuaFn } from './luaFn';
 import { createRenderEffect, createSignal, GetTime, type ReadonlySignal } from '@dontstarve-web/signals';
 import { BASE_COOK_TIME, CalculateRecipe, GetRecipe } from './cooking';
@@ -19,16 +24,14 @@ export interface StewerInstance {
   components: { container?: StewerContainer };
   addTag(tag: string): void;
   removeTag(tag: string): void;
-  readonly position: { readonly x: number; readonly y: number; readonly z: number };
+  readonly position: ReadonlyVector3;
+  getPosition(): Vector3;
 }
 
 /** The harvester's inventory: GiveItem(loot, nil, pos). False means it has none, so the product is launched instead. */
 export interface StewerHarvester {
   giveItem(prefab: string, count: number, position: { x: number; y: number; z: number }): boolean;
 }
-
-/** SpawnPrefab(product) put into the world at the stewer (LaunchAt / SetPosition), `count` of it. */
-export type StewerDropProduct = (prefab: string, count?: number) => void;
 
 export interface StewerSaveData {
   product?: string;
@@ -95,11 +98,11 @@ function dostew(inst: StewerInstance, self: Stewer): void {
   self.done = true;
 }
 
-// Not ported (Lua 180-182): StopProductPhysics; StopCooking's product is dropped as an item, without physics.
+// Not ported (Lua 180-182): StopProductPhysics; StopCooking's product keeps its item physics.
 
 /**
  * Lua 23-57: components/stewer.lua `Stewer`. Its one task runs dostew while cooking; dospoil, which it would run once
- * done, is not ported. `dropProduct` puts a product into the world at the stewer when no harvester takes it.
+ * done, is not ported.
  */
 export class Stewer {
   readonly inst: StewerInstance;
@@ -119,7 +122,6 @@ export class Stewer {
   oncontinuecooking?: LuaFn<[inst: StewerInstance]>;
   oncontinuedone?: LuaFn<[inst: StewerInstance]>;
   onharvest?: LuaFn<[inst: StewerInstance]>;
-  private readonly dropProduct: StewerDropProduct;
   private readonly stopListening: () => void;
 
   /** Lua 55-57: the `done` property setter runs ondone after each assignment. */
@@ -137,8 +139,7 @@ export class Stewer {
     this.productState.set(value);
   }
 
-  constructor(inst: StewerInstance, dropProduct: StewerDropProduct) {
-    this.dropProduct = dropProduct;
+  constructor(inst: StewerInstance) {
     this.inst = inst;
     this.done = false;
     // Lua 27-28: self.targettime and self.task = nil.
@@ -264,8 +265,8 @@ export class Stewer {
   StopCooking(reason?: string): void {
     this.task.stop();
     if (this.product !== undefined && reason === 'fire') {
-      // Lua 190-194: SpawnPrefab(self.product) at the stewer; StopProductPhysics is not ported.
-      this.dropProduct(this.product);
+      // Lua 190-194. Not ported (Lua 193): StopProductPhysics.
+      SpawnPrefab(this.product, this.inst.position);
     }
     this.product = undefined;
     // Lua 197-198: self.product_spoilage and self.spoiltime — spoiling is not ported.
@@ -336,7 +337,13 @@ export class Stewer {
         // Not ported (Lua 301-305): the loot's perishable percent from the time left to spoil — spoiling is not ported.
         // Lua 283-284, 298, 306-310: the loot, stacksize of it, goes to the harvester's inventory or is launched.
         if (!harvester?.giveItem(this.product, stacksize, this.inst.position)) {
-          this.dropProduct(this.product, stacksize);
+          const loot = SpawnPrefab(this.product, this.inst.position) as ItemEntity | undefined;
+          if (loot !== undefined) {
+            if (stacksize > 1) {
+              loot.components.stackable.SetStackSize(stacksize);
+            }
+            LaunchAt(loot, this.inst, undefined, 1, 1);
+          }
         }
         this.product = undefined;
       }

@@ -30,16 +30,7 @@ import type { EntityTask, PrefabInstance } from './prefabInstance';
 import type { PrefabWorldContext } from './worldContext';
 import { WORLD_SCALE } from './tile';
 import type { EntityPersistData } from './saveRecord';
-import type { SpawnGroundItem } from './groundPrefab';
-import type { ReadonlyVector3 } from './transform';
-import catalog from './groundItems.json' with { type: 'json' };
-import {
-  createRenderEffect,
-  getBoundWatchWorldContent,
-  untrack,
-  WorldContentKey,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import type { Pickable } from './components/pickable';
 import {
   LUNARHAIL_BUILDUP_DECAY_RATE,
@@ -53,6 +44,8 @@ import {
   LunarHailBuildup,
 } from '../../componets/src/lunarhailbuildup';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -126,9 +119,9 @@ function DoChangePrefab(
 ): void {
   const position = inst.getPosition();
   if (!nofx) {
-    inst.worldServices?.fx?.spawn('small_puff', position);
+    SpawnPrefab('small_puff', position);
   }
-  const _new = inst.worldServices?.spawnPrefab?.(
+  const _new = SpawnPrefab(
     typeof newprefab === 'string' ? newprefab : newprefab[Math.floor(Math.random() * newprefab.length)],
     position,
   );
@@ -396,18 +389,6 @@ export interface TaggedPhysicsEntity extends PhysicsEntity {
 /** The recorded values a prefab assigns after MakeXPropagator, which replace the preset's random ones. */
 export type PropagatorValues = Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
 
-/** The seasons a propagator follows: TheWorld's for the Make* helpers. */
-export interface PropagatorWorld {
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-}
-
-/** TheWorld's seasons, as the inst reaches them. */
-function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
-  return {
-    getWatchWorldContent: inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent(),
-  };
-}
-
 /**
  * inst:AddComponent("propagator") with a MakeXPropagator preset, in `world` (TheWorld by default). `fixed` is for a
  * prefab whose recorded values replace the preset's random ones (treeFire); `world` for one configured outside a world
@@ -417,9 +398,8 @@ export function addPropagator(
   inst: PrefabInstance,
   size: PropagatorSize | 'default',
   fixed?: PropagatorValues,
-  world: PropagatorWorld = propagatorWorld(inst),
 ): Propagator {
-  return addComponent(inst, 'propagator', Propagator, size, world.getWatchWorldContent, fixed);
+  return addComponent(inst, 'propagator', Propagator, size, fixed);
 }
 
 export function MakeSmallPropagator(inst: PrefabInstance): Propagator {
@@ -458,23 +438,19 @@ export function DefaultExtinguishFn(inst: PrefabInstance): void {
   }
 }
 
-/** What DefaultBurntFn reaches in TheWorld: SpawnPrefab("ash") and the ocean test. */
-export interface BurntWorld {
-  spawnGroundItem: SpawnGroundItem;
-  isOcean?(position: ReadonlyVector3): boolean;
-}
-
-const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
-
-export function DefaultBurntFn(inst: PrefabInstance, world: BurntWorld, beforeRemove?: () => void): void {
+export function DefaultBurntFn(inst: PrefabInstance, beforeRemove?: () => void): void {
   inst.components.growable?.StopGrowing();
   if (inst.components.workable?.GetWorkAction() !== 'HAMMER') {
     inst.components.workable?.SetWorkLeft(0);
   }
   // Lua 31-41: ash stays at the burnt entity's position and inherits its stack size, up to the ash stack limit.
-  if (!world.isOcean?.(inst.position)) {
-    const count = Math.min(ASH_MAX_STACK, inst.components.stackable?.stacksize ?? 1);
-    world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, inst.position);
+  const { x, y, z } = inst.getPosition();
+  if (!TheWorld.Map.IsOceanAtPoint(x, y, z, false)) {
+    const ash = SpawnPrefab('ash', inst.getPosition()) as ItemEntity | undefined;
+    if (ash !== undefined && inst.components.stackable !== undefined) {
+      const { stackable } = ash.components;
+      stackable.SetStackSize(Math.min(stackable.maxsize, inst.components.stackable.stacksize));
+    }
   }
   // Lua 43: inst:Remove()
   beforeRemove?.();
@@ -499,15 +475,6 @@ export function addBurnable(inst: PrefabInstance): Burnable {
   return burnable;
 }
 
-/** standardcomponents.lua DefaultBurntFn as the Make*Burnable callbacks run it, in the inst's world. */
-export function DefaultBurntFnInWorld(inst: PrefabInstance): void {
-  const world = inst.worldServices;
-  if (!world?.spawnGroundItem) {
-    throw new Error(`${inst.prefab} needs a world to spawn ash`);
-  }
-  DefaultBurntFn(inst, { spawnGroundItem: world.spawnGroundItem, isOcean: world.isOcean });
-}
-
 /** Make{Small,Medium,Large}Burnable by FX level. */
 export function makeBurnable(
   inst: PrefabInstance,
@@ -530,7 +497,7 @@ export function makeBurnable(
       DefaultBurntStructureFn(inst);
       removeComponent(inst, 'burnable'); // Lua 127-129 of DefaultBurntStructureFn.
     } else {
-      DefaultBurntFnInWorld(inst);
+      DefaultBurntFn(inst);
     }
   });
   return burnable;
@@ -635,11 +602,7 @@ export function MakeLargeBurnableCharacter(
 
 /** standardcomponents.lua MakeNoGrowInWinter: pickable pauses while TheWorld.state.iswinter. */
 export function MakeNoGrowInWinter(inst: PrefabInstance & { components: { pickable: Pickable } }): void {
-  const watch = inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent();
-  const season = watch?.(WorldContentKey.Season, stop => inst.onRemove(stop));
-  if (!season) {
-    return;
-  }
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
   const toggle = (winter: boolean) => {
     if (winter) {
       inst.components.pickable.Pause();
@@ -1031,8 +994,8 @@ export function MakeFlyingGiantCharacterPhysics(inst: PhysicsEntity, mass: numbe
  * world.lua CanFlyingCrossBarriers: the world has an ocean (has_ocean), which the forest has and the caves do not; no
  * world sets cancrossbarriers_flying.
  */
-export function CanFlyingCrossBarriers(world: Pick<PrefabWorldContext, 'isCave'> | undefined): boolean {
-  return world?.isCave !== true;
+export function CanFlyingCrossBarriers(): boolean {
+  return !TheWorld.HasTag('cave');
 }
 
 /**
@@ -1049,10 +1012,7 @@ export function MakeFlyingCharacterPhysics(
   phys.SetFriction(0);
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.FLYERS);
-  phys.SetCollisionMask(
-    CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD,
-    COLLISION.FLYERS,
-  );
+  phys.SetCollisionMask(CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD, COLLISION.FLYERS);
   phys.SetCapsule(rad, 1);
   return phys;
 }
@@ -1097,7 +1057,7 @@ export function MakeGhostPhysics(
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.CHARACTERS);
   phys.SetCollisionMask(
-    CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD,
+    CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD,
     COLLISION.CHARACTERS,
     COLLISION.GIANTS,
   );
@@ -1116,7 +1076,7 @@ export function MakeTinyGhostPhysics(
   phys.SetFriction(0);
   phys.SetDamping(5);
   phys.SetCollisionGroup(COLLISION.CHARACTERS);
-  phys.SetCollisionMask(CanFlyingCrossBarriers(inst.worldServices) ? COLLISION.GROUND : COLLISION.WORLD);
+  phys.SetCollisionMask(CanFlyingCrossBarriers() ? COLLISION.GROUND : COLLISION.WORLD);
   phys.SetCapsule(rad, 1);
   return phys;
 }
@@ -1335,11 +1295,6 @@ export function ToggleOnAllObjectCollisionsAt(inst: PassThroughEntity): void {
 /** standardcomponents.lua shatterfx.character. */
 const SHATTER_FX_CHARACTER = 'shatter';
 
-/** What a freezable character's world gives it to bind: SpawnPrefab of its shatter fx. */
-export interface FreezableWorld {
-  readonly fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-}
-
 /** An inst that takes freezable, as the Make*FreezableCharacter callers declare it. */
 export type FreezableCharacter = PrefabInstance & {
   readonly components: PrefabInstance['components'] & { freezable?: Freezable };
@@ -1360,7 +1315,7 @@ function MakeFreezableCharacter(
 ): Freezable {
   const freezable = addComponent(inst, 'freezable', Freezable, (fx, level) => {
     const { x, y, z } = inst.position;
-    inst.worldServices?.fx?.shatter?.(new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z), level);
+    SpawnPrefab('shatter', new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z))?.SetLevel(level);
   });
   freezable.SetShatterFXLevel(fxlevel);
   if (resistance !== undefined) {
@@ -1503,8 +1458,10 @@ function onperish(inst: ItemEntity): void {
         }
       }
       for (const [itemId, count] of loots_stackable) {
-        const loot = inst.worldServices?.spawnItem?.({ itemId, count });
+        const loot = SpawnPrefab(itemId) as ItemEntity | undefined;
         if (loot !== undefined) {
+          loot.components.stackable.SetIgnoreMaxSize(true);
+          loot.components.stackable.SetStackSize(count);
           loots.push(loot);
         }
       }
@@ -1599,4 +1556,12 @@ export function MakeFeedableSmallLivestock(
 
   // Lua 1032
   MakeSmallPerishableCreature(inst, starvetime, oninventory, ondropped);
+}
+
+/** Lua 1850-1857: the tags of a fumarole tool. Not ported: MakeFumaroleTool, its temperature and breaking. */
+export function MakeFumaroleToolPristine(inst: PrefabInstance): void {
+  inst.addTag('heatrock');
+  inst.addTag('HASHEATER');
+  inst.addTag('inventoryitemtemperature');
+  inst.addTag('show_broken_ui');
 }

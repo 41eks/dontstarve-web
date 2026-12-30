@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
@@ -48,10 +49,8 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const spawnGroundItem: ItemWorldFixture['spawnGroundItem'] = (definition, position, options) =>
-    ground.spawnGroundItem(definition, position, options);
   const { snowLevel } = bindTestWorld();
-  const shrubs = marbleShrubWorld(scene, { spawnGroundItem }, { physics });
+  const shrubs = marbleShrubWorld(scene, { physics });
   const { saplings } = shrubs;
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.marbleShrubs, {
@@ -96,6 +95,7 @@ function setup() {
     scene,
     ground,
     shrubs,
+    prefabs: shrubs.prefabs,
     saplings,
     registry,
     save,
@@ -118,6 +118,7 @@ it('plants a marblebean, digs it back up, and grows it into a mineable shrub tha
   // Displays follow the world bound last, as the scene binds one; the restored world binds only for the reload.
   const s = setup();
   let restored: ReturnType<typeof setup> | undefined;
+  TheSim.BindEnts(s.prefabs);
   try {
     expect((await executeDebugCommand('c_give("marblebean",3)', s.inventory, id => s.registry.spawn(id))).ok).toBe(
       true,
@@ -135,13 +136,11 @@ it('plants a marblebean, digs it back up, and grows it into a mineable shrub tha
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: () => s.saplings.spawn(point),
         },
       ),
     ).toBe(true);

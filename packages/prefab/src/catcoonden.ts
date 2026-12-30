@@ -1,7 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
-import { peekWorldContent, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
-import type { InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
+import { peekWorldContent, WorldContentKey } from '@dontstarve-web/signals';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
 import type { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
@@ -15,7 +15,6 @@ import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { CreatureInventory } from '../../inventory/src/creatureInventory';
 import { addComponent } from './components';
 import { CATCOONDEN_CONFIG as CONFIG } from './generated/catcoonden.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
@@ -29,7 +28,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
-import type { ReadonlyVector3 } from './transform';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -57,15 +55,9 @@ export interface CatcoonChild extends ChildSpawnerChild<CatcoonDenInstance> {
 }
 
 export interface CatcoonDenWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
-  spawnGroundItem: SpawnGroundItem;
   fire: import('./treeFire').FireFxHost;
   /** SpawnPrefab of the den's children; undefined while catcoon is not ported, as a missing prefab spawns nothing. */
   spawnCatcoon?: () => CatcoonChild | undefined;
-  /** SpawnPrefab of an inventory item, for the den's slots. */
-  spawnItem?: (state: InventoryStack) => ItemEntity;
-  /** inventory:DropItem: the item lands in the world. Without it the item announces its own drop. */
-  dropItem?: (item: ItemEntity, position: ReadonlyVector3) => void;
   /** SpawnSaveRecord of a cached inventory item, for the inventory's OnLoad. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => ItemEntity;
 }
@@ -284,12 +276,6 @@ function OnPreLoad(inst: CatcoonDenInstance, data: EntityPersistData): void {
   WorldSettings_ChildSpawner_PreLoad(inst, data, CONFIG.childspawn.releaseTime, CONFIG.childspawn.regenTime);
 }
 
-/** The tail of inventory.lua DropItem: the item lands at the position and announces the drop. */
-function dropItemFromDen(item: ItemEntity, position: ReadonlyVector3): void {
-  item.transform.setPosition(position.x, 0, position.z);
-  item.components.inventoryitem.OnDropped();
-}
-
 /** catcoonden.lua GetActivateVerb. */
 function GetActivateVerb(): string {
   return 'RANSACK';
@@ -332,14 +318,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
     spawner.childreninside = 0;
   }
 
-  const inventory = addComponent(
-    inst,
-    'inventory',
-    CreatureInventory,
-    CONFIG.childspawn.inventorySlots,
-    (item: ItemEntity, position: ReadonlyVector3) => (world.dropItem ?? dropItemFromDen)(item, position),
-    world.spawnItem,
-  );
+  const inventory = addComponent(inst, 'inventory', CreatureInventory, CONFIG.childspawn.inventorySlots);
   inventory.HandleLeftoversFn = leftovers => OnInventoryFull(inst, leftovers);
   inst.CacheItemsAtHome = CacheItemsAtHome;
   inst._inv_age = {};
@@ -362,7 +341,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   inst.lives_left = CONFIG.maxLives;
   spawner.onchildkilled = child => OnChildKilled(inst, child);
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world)).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   const activatable = addComponent(inst, 'activatable', Activatable<CatcoonDenInstance, unknown>);
   activatable.OnActivate = (den, doer) => OnRansacked(den, doer);
@@ -376,7 +355,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
       fxLevel: 3,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

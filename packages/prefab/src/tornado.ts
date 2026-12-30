@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { TornadoBrain } from '../../brains/src/tornadobrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -18,17 +17,9 @@ import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeInventoryPhysics, RemovePhysicsColliders } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 
 /** prefabs/staff_tornado.lua's tornado, which the staff's spell spawns. The staff is ./staff_tornado. */
 export const TORNADO_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as tornado_fn, SGtornado.lua and tornadobrain.lua reach them. */
-export type TornadoWorld = Pick<PrefabWorldContext, 'pathfinder'> & {
-  fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'collapse'>;
-  /** Map:IsPassableAtPoint, for the brain. */
-  isWalkable(position: Vector3): boolean;
-};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 
@@ -84,16 +75,11 @@ const SetDuration: Lua.SetDuration = luaFunction('SetDuration', (inst: TornadoIn
 });
 
 /** Lua 132-173: tornado_fn on the master sim, in its order. */
-function tornado_fn(
-  world: TornadoWorld,
-  position: ReadonlyVector3,
-  sprites: { readonly archives: unknown },
-): TornadoInstance {
+function tornado_fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): TornadoInstance {
   const [firstClip, nextClip] = CONFIG.initialClips;
   const inst = new TornadoInstance(TORNADO_ID, new SpriteState({ name: firstClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ fx: world.fx });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 137
   inst.AddSoundEmitter();
@@ -118,7 +104,7 @@ function tornado_fn(
 
   // Lua 157-161
   addComponent(inst, 'knownlocations', KnownLocations);
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 
@@ -156,12 +142,10 @@ function tornado_fn(
 }
 
 /** Prefab("tornado", tornado_fn, assets), Lua 176. */
-export function tornadoPrefabs(
-  world: TornadoWorld,
-): Record<typeof TORNADO_ID, PrefabEntityDefinition<TornadoInstance>> {
+export function tornadoPrefabs(): Record<typeof TORNADO_ID, PrefabEntityDefinition<TornadoInstance>> {
   return {
     [TORNADO_ID]: {
-      fn: (position, sprites) => tornado_fn(world, position, sprites),
+      fn: tornado_fn,
       assets: TORNADO_ART,
       skins: CONFIG.skins,
       physics: { declared: true, followBody: true },

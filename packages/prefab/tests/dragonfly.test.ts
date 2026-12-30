@@ -1,3 +1,5 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -28,19 +30,6 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
 
-/** AllPlayers of a replay with several players; the ported world has one. */
-const players = vi.hoisted((): PrefabInstance[] => []);
-vi.mock(import('../src/simutil'), async importOriginal => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    FindPlayersInRange: (at, range, isalive, world) =>
-      players.length > 0
-        ? players.filter(player => !player.isRemoved && player.getPosition().distanceTo(at) < range)
-        : original.FindPlayersInRange(at, range, isalive, world),
-  };
-});
-
 const position = new Vector3(3, 0, -6);
 const thing = (id: string) => new PrefabInstance(id, new SpriteState({ name: '', none: true }));
 
@@ -57,30 +46,24 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _position?: unknown): unknown => undefined);
+  mockItemSpawner(spawnLoot);
   const isSurroundedByWater = vi.fn(() => false);
   /** SpawnPrefab of the lavae, which a replay hands its own stand-ins for. */
   const spawnLavae = vi.fn((_at: Vector3): PrefabInstance => thing('lavae'));
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
+  mockSpawnPrefab((prefab, at) => (prefab === 'lavae' ? spawnLavae(at) : prefabs.spawn(prefab, at)));
   prefabs.register(
     dragonflyPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      fx: fx as never,
-      player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
-      isWalkable: () => true,
       isSurroundedByWater,
-      spawnLoot: spawnLoot as never,
-      spawnPrefab: (prefab, at) =>
-        prefab === 'lavae' ? spawnLavae(at as Vector3) : prefabs.spawn(prefab, at as Vector3),
-      dropItem: vi.fn(),
-      spawnItem: vi.fn(),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -116,7 +99,6 @@ async function setup() {
 type Context = Awaited<ReturnType<typeof setup>>;
 
 afterEach(() => {
-  players.length = 0;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -438,8 +420,8 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     }
     entity.copyPosition(at(e.position));
     e.tags?.forEach(tag => entity.addTag(tag));
-    if (e.tags?.includes('player')) {
-      players.push(entity);
+    if (entity.hasTag('player')) {
+      addPlayer(entity);
     }
     context.prefabs.track(entity);
     if (e.health) {

@@ -1,5 +1,5 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import { ChildSpawner } from '../../componets/src/childspawner';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
@@ -34,10 +34,7 @@ const SANITY_SMALL = 10;
 const SANITY_MED = 15;
 const LIGHT: FadingLightSettings = { onFrames: 15, offFrames: 30, colour: [1, 1, 1] };
 
-export interface NightmareLightWorld extends NightmareChildWorld<NightmareLightChild> {
-  /** Standalone contexts without world content have no nightmare phase. */
-  readonly getWatchWorldContent?: GetWatchWorldContent;
-}
+export interface NightmareLightWorld extends NightmareChildWorld<NightmareLightChild> {}
 
 export type NightmareLightChild = NightmareChild<NightmareLightInstance>;
 
@@ -200,10 +197,13 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
   childspawner.SetMaxChildren(MINCHILDREN + Math.floor(Math.random() * (NIGHTMARELIGHT_MAXCHILDREN - MINCHILDREN + 1)));
   childspawner.childname = 'crawlingnightmare';
   // inst.components.childspawner:SetRareChild(GetRareChildFn, .35) — not ported (option: crawlingnightmare only).
-  childspawner.ConfigureSpawning(() => spawnNightmareChild(inst, world, childspawner.childname!), RELEASE_TIME);
+  childspawner.ConfigureSpawning(
+    () => spawnNightmareChild<NightmareLightChild>(inst, childspawner.childname!),
+    RELEASE_TIME,
+  );
   inst.OnLoadPostPass = (_inst, newents, data) => OnLoadPostPass(inst, world, newents, data);
   addComponent(inst, 'inspectable', Inspectable);
-  inst._nightmarephase = followNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged)?.phase;
+  inst._nightmarephase = followNightmarePhase(inst, OnNightmarePhaseChanged).phase;
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   inst.OnEntityWake = OnEntityWake;
   inst.OnEntitySleep = OnEntitySleep;

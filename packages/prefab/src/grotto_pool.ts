@@ -2,22 +2,21 @@ import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { WaterSource } from '../../componets/src/watersource';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import type { WorldFx } from './world_fx';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const WORLD_SCALE = TILE_SIZE / 4;
 export const GROTTO_POOL_BIG_ID = 'grotto_pool_big' as const;
@@ -113,12 +112,6 @@ export interface GrottoGlassSaveState {
 export interface GrottoPoolWorld {
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
-  getWatchWorldContent?: GetWatchWorldContent;
-  fx: Pick<WorldFx, 'spawn'>;
-  /** lootdropper:SpawnLootPrefab when a prop is mined; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-  /** SpawnPrefab for the layout children and the mist. */
-  spawnPrefab(prefab: ChildId | typeof GROTTO_POOL_MIST_ID, position: ReadonlyVector3): PrefabInstance;
 }
 
 /** A pool's child: spawned by setup_children, or a saved entity on_load_postpass finds in `newents`. */
@@ -177,7 +170,7 @@ export class GrottoPoolInstance extends PrefabInstance {
 
 /** makebigmist / makesmallmist: the steam entity, removed with its pool (proxy:ListenForEvent("onremove")). */
 function makemist(inst: GrottoPoolInstance): void {
-  const mist = inst.world.spawnPrefab(GROTTO_POOL_MIST_ID, inst.position);
+  const mist = SpawnPrefab(GROTTO_POOL_MIST_ID, inst.position)!;
   mist.entityParent = inst;
   mist.sprite.start(
     inst.prefab === GROTTO_POOL_BIG_ID ? 'steam_big' : `steam_small${1 + Math.floor(Math.random() * 2)}`,
@@ -226,7 +219,7 @@ function setup_children(inst: GrottoPoolInstance): void {
       : [{ name: SMALL_WATERFALLS[Math.floor(Math.random() * SMALL_WATERFALLS.length)], x: 0, z: 0 }];
   layout.forEach(({ name, x, z }, slot) => {
     if (inst._children[slot] === undefined) {
-      inst._children[slot] = inst.world.spawnPrefab(
+      inst._children[slot] = SpawnPrefab(
         name,
         new THREE.Vector3(inst.position.x + x * WORLD_SCALE, 0, inst.position.z + z * WORLD_SCALE),
       );
@@ -278,13 +271,11 @@ export class GrottoGlassInstance extends PrefabInstance {
   readonly prefabNameOverride = 'moonglass_rock';
   /** `_anim`, or `"water_small".._type`. */
   readonly _anim: string;
-  readonly world: GrottoGlassWorld;
   private readonly stopMoonWatch: (() => void)[] = [];
 
-  constructor(world: GrottoGlassWorld, prefab: MineableId, position: ReadonlyVector3) {
+  constructor(prefab: MineableId, position: ReadonlyVector3) {
     const definition = MINEABLES[prefab];
     super(prefab, new SpriteState({ name: definition.animation, billboard: true }));
-    this.world = world;
     this._anim = definition.animation;
     this.setPosition(position.x, 0, position.z);
     if ('lightOverride' in definition) {
@@ -304,12 +295,7 @@ export class GrottoGlassInstance extends PrefabInstance {
         set_mined(this);
       }
     });
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, (itemId, point) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 },
-        new THREE.Vector3(point.x, point.y, point.z),
-      ),
-    );
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable('moonglass_prop');
 
     this.sprite.setFrameAt(Math.random());
@@ -335,15 +321,12 @@ export class GrottoGlassInstance extends PrefabInstance {
     this.stopWatchingCaveFullMoon();
     const active = createMemo(() => this.status.get() === 'active');
     this.stopMoonWatch.push(() => active.dispose());
-    const moon = this.world.getWatchWorldContent?.(WorldContentKey.Moon, stop => this.stopMoonWatch.push(stop), {
+    const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => this.stopMoonWatch.push(stop), {
       active,
     });
-    const cycle = this.world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => this.stopMoonWatch.push(stop), {
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.stopMoonWatch.push(stop), {
       active,
     });
-    if (!moon || !cycle) {
-      return;
-    }
     const fullMoon = createMemo(() => moon.get().phase === 'full' && cycle.get() === 'night');
     this.stopMoonWatch.push(() => fullMoon.dispose());
     let previous = fullMoon.value;
@@ -363,8 +346,6 @@ export class GrottoGlassInstance extends PrefabInstance {
     this.stopMoonWatch.splice(0).forEach(stop => stop());
   }
 }
-
-type GrottoGlassWorld = Pick<GrottoPoolWorld, 'getWatchWorldContent' | 'fx' | 'spawnGroundItem'>;
 
 function on_mined(inst: GrottoGlassInstance, worker: Worker | undefined, workleft: number): void {
   if (workleft > 0) {
@@ -395,7 +376,7 @@ function set_full(inst: GrottoGlassInstance): void {
   inst.physicsRadiusOverride = MINEABLES[inst.prefab].physicsRadius;
   inst.removeTag('NOCLICK');
   inst.components.workable!.SetWorkLeft(ROCKS_MINE);
-  inst.world.fx.spawn('halloween_moonpuff', inst.transform.model.position);
+  SpawnPrefab('halloween_moonpuff', inst.transform.model.position);
   inst.sprite.start(inst._anim);
 }
 
@@ -411,7 +392,7 @@ export function grottoPoolPrefabs(
     minimapIcon: `${prefab}.png`,
   });
   const mineable = (prefab: MineableId): PrefabEntityDefinition<PrefabInstance> => ({
-    fn: position => new GrottoGlassInstance(world, prefab, position),
+    fn: position => new GrottoGlassInstance(prefab, position),
     assets: PROP_ASSETS,
     assetOptions: INSTANCED,
     onSpawned: inst => {

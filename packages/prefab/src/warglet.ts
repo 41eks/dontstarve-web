@@ -336,7 +336,6 @@ function fncommon(
 
   // Lua 274-275. The motor's velocity is in the entity's scaled frame, so it runs at a hound's speed.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     // Lua 306
     pathcaps: { allowocean: true },
   });
@@ -396,7 +395,7 @@ function fncommon(
   combat.SetHurtSound(inst.sounds.hurt);
 
   // Lua 327-330
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('warglet');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('warglet');
   addComponent(inst, 'inspectable', Inspectable);
 
   // Lua 332-335
@@ -406,7 +405,7 @@ function fncommon(
   eater.SetStrongStomach(CONFIG.eater.strongStomach); // can eat monster meat!
 
   // Lua 337-341
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
   // GetRandomWithVariance(6, 2)
   const { base, variance } = CONFIG.sleeper.testPeriod;
@@ -424,7 +423,7 @@ function fncommon(
   MakeHauntablePanic(inst);
 
   // Lua 351-352
-  WatchDay(inst, world, () => OnStopDay(inst));
+  WatchDay(inst, () => OnStopDay(inst));
   inst.OnEntitySleep = () => OnEntitySleep(inst);
 
   // Lua 354-355

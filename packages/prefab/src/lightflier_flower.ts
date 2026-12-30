@@ -1,9 +1,9 @@
+import { DefaultBurntFn } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import type * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Timer } from '../../componets/src/timer';
 import { ChildSpawner, type ChildSpawnerSave } from '../../componets/src/childspawner';
 import { Burnable } from '../../componets/src/burnable';
@@ -54,9 +54,6 @@ export interface LightFlierFlowerWorld {
   habitat: LightFlierHabitat;
   /** LightWatcher level at the plant; the host samples ambient and other lights. */
   getLightLevel(model: THREE.Group): number;
-  getWatchWorldContent?: GetWatchWorldContent;
-  /** The burnt plant's ash. */
-  dropLoot(prefab: string, count: number, position: THREE.Vector3): void;
   random?: () => number;
 }
 
@@ -424,10 +421,9 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     inst.persists = true;
   });
   burnable.SetOnBurntFn(() => {
-    world.dropLoot('ash', 1, inst.position.clone());
-    inst.remove();
+    DefaultBurntFn(inst);
   });
-  addComponent(inst, 'propagator', Propagator, 'small', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'small');
   // MakeHauntableIgnite's ignite is disabled in the source.
   addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn(() => false);
   inst.ListenForEvent('timerdone', ontimerdone);

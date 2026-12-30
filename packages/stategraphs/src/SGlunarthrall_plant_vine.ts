@@ -21,6 +21,7 @@ import {
   type StateEvent,
 } from './stategraph';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 /** stategraphs/SGlunarthrall_plant_vine.lua, the graph of lunarthrall_plant.lua's vine end and of the nubs behind it. */
 export type LunarThrallVineStateName =
@@ -127,7 +128,7 @@ const teleportback = luaFunction('teleportback', (inst: LunarThrallVineEndInstan
 const teleportahead = luaFunction('teleportahead', (inst: LunarThrallVineEndInstance, pos: Vector3): void => {
   // Lua 58-60
   const at = inst.getPosition().clone();
-  const nub = inst.worldServices!.spawnPrefab!(CONFIG.nub.prefab, at) as LunarThrallVineInstance;
+  const nub = SpawnPrefab(CONFIG.nub.prefab, at) as LunarThrallVineInstance;
   nub.setRotation(inst.rotation);
 
   // Lua 62-66

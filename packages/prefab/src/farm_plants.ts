@@ -7,12 +7,10 @@ import {
   GetTime,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type SeasonState,
 } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
-import type { FarmingManager } from '../../componets/src/farming_manager';
 import { FARM_PLANT_STRESS, FarmPlantStress } from '../../componets/src/farmplantstress';
 import { FarmPlantTendable } from '../../componets/src/farmplanttendable';
 import { FarmSoilDrinker } from '../../componets/src/farmsoildrinker';
@@ -21,7 +19,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { HerdMember } from '../../componets/src/herdmember';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { PlantResearchable } from '../../componets/src/plantresearchable';
 import { GetDescription, STRINGS } from '../../componets/src/stringutil';
 import { Workable } from '../../componets/src/workable';
@@ -30,8 +28,6 @@ import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
 import { FARM_PLANTS_CONFIG as CONFIG } from './generated/farm_plants.schema';
 import type * as Lua from './generated/farm_plants.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { herdSpawn } from './herds';
 import {
   GetTaskRemaining,
@@ -56,10 +52,9 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { WorldEventEmitter } from './worldContext';
-import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const { tuning } = CONFIG;
 
@@ -118,15 +113,7 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  getWatchWorldContent: GetWatchWorldContent;
-  farming_manager?: FarmingManager;
-  worldEvents: WorldEventEmitter;
-  fx?: WorldFx;
   fire?: FireFxHost;
-  spawnGroundItem?: SpawnGroundItem;
-  /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
-  spawnLoot: LootSpawn;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -282,7 +269,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
   // Lua 74-79
   const stage_data = GetStageData(inst);
   if (stage_data !== undefined) {
-    inst.world.fx?.spawn(stage_data.dig_fx, inst.getPosition());
+    SpawnPrefab(stage_data.dig_fx, inst.getPosition());
   }
   // Lua 81
   inst.remove();
@@ -291,7 +278,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
 // Lua 84-91
 const onburnt: Lua.onburnt = inst => {
   // Lua 85
-  inst.world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS.ash, itemId: 'ash', count: 1 }, inst.getPosition());
+  SpawnPrefab('ash', inst.getPosition());
   // Lua 86-88
   inst.components.lootdropper.DropLoot();
   // Lua 90
@@ -316,7 +303,7 @@ const onextinguish: Lua.onextinguish = inst => {
 // Lua 108-113
 const on_happiness_changed: Lua.on_happiness_changed = (inst, stressed) => {
   inst.DoTaskInTime(0.5 + Math.random() * 0.5, () => {
-    inst.world.fx?.spawn(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
+    SpawnPrefab(stressed ? 'farm_plant_unhappy' : 'farm_plant_happy', inst.getPosition());
   });
 };
 
@@ -362,7 +349,7 @@ const pickfarmplant = (inst: FarmPlantInstance): ReturnType<Lua.pickfarmplant> =
 const ReplaceWithPlant: Lua.ReplaceWithPlant = inst => {
   // Lua 152-154
   const plant_prefab = inst._identified_plant_type ?? pickfarmplant(inst);
-  const plant = inst.world.spawnPrefab(plant_prefab, inst.getPosition());
+  const plant = SpawnPrefab(plant_prefab, inst.getPosition());
   // Lua 156-163: only this file's plants have a plant_def.
   if (plant instanceof FarmPlantInstance) {
     plant.no_oversized = true;
@@ -432,7 +419,7 @@ const MoistureStressTest: Lua.MoistureStressTest = inst =>
 
 // Lua 211-217
 const NutrientsStressTest: Lua.NutrientsStressTest = (inst, _currentstress, apply) => {
-  const { farming_manager } = inst.world;
+  const { farming_manager } = TheWorld.components;
   // Lua 213-215: farm_plant_defs.lua 126-131 derives nutrient_restoration as the unconsumed ones.
   if (farming_manager !== undefined) {
     const { nutrientConsumption } = inst.plant_def;
@@ -519,7 +506,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
   // Lua 288-293
   const position = inst.getPosition();
   if (TheWorld.Map.GetTileAtPoint(position.x, position.y, position.z) === WORLD_TILES.FARMING_SOIL) {
-    const soil = inst.world.spawnPrefab('farm_soil', position);
+    const soil = SpawnPrefab('farm_soil', position);
     soil?.PushEvent('breaksoil');
   }
   // Lua 295-298: TryLuckRoll is the plain chance, as there is no luck stat.
@@ -528,7 +515,7 @@ const OnPicked: Lua.OnPicked = (inst, doer) => {
     inst.hasTag('farm_plant_killjoy') &&
     Math.random() < FARMPLANT_SPAWN_FRUITFLY_ON_WEED_CHANCE
   ) {
-    inst.world.spawnPrefab('fruitfly', position);
+    SpawnPrefab('fruitfly', position);
   }
   // Lua 300
   call_for_reinforcements(inst, doer);
@@ -753,7 +740,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
       MakeRotten(inst, false);
       MakePickable(inst, true, undefined);
       inst.components.farmplanttendable.SetTendable((stage_data as FarmPlantGrowthStage).tendable);
-      inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: true });
+      TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: true });
       inst.UpdateResearchStage(stage);
       PlayStageAnim(inst, inst.is_oversized ? 'oversized' : 'full', undefined);
     },
@@ -768,7 +755,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
     pregrowfn: () => {
       MakeStressCheckpoint(inst, undefined);
       inst.components.farmplantstress.Reset();
-      inst.world.worldEvents.emit('ms_oncroprotted', inst);
+      TheWorld.PushEvent('ms_oncroprotted', inst);
     },
     fn: (_inst, stage, stage_data) => {
       MakeRotten(inst, true);
@@ -825,7 +812,7 @@ const domagicgrowthfn: Lua.domagicgrowthfn = inst => {
     const timer = inst.components.growable.timer.value;
     const remaining_time = timer.status === 'scheduled' ? timer.targettime - GetTime() : 0;
     const drink = remaining_time * inst.components.farmsoildrinker.GetMoistureRate();
-    inst.world.farming_manager?.AddSoilMoistureAtPoint(inst.getPosition(), drink);
+    TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), drink);
     // Lua 606
     const magic_tending = inst.magic_tending;
     // Lua 608-611
@@ -887,7 +874,7 @@ const plantresearchfn: Lua.plantresearchfn = inst => [inst.GetPlantRegistryKey()
 // Lua 680-684. Only components/lordfruitflytrigger.lua calls it, which no prefab of the source adds.
 const PushFruitFlySpawnerEvent: Lua.PushFruitFlySpawnerEvent = inst => {
   if (inst.hasTag('fruitflyspawner')) {
-    inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: false });
+    TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: false });
   }
 };
 
@@ -1009,19 +996,14 @@ const MakePlant =
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
     inst.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
-      farming_manager: world.farming_manager,
-      worldEvents: world.worldEvents,
-      fx: world.fx,
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
     });
-    const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
     inst.onRemove(() => isnight.dispose());
     inst.state = {
       isnight,
-      season: world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop)),
+      season: TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop)),
     };
     inst.AddSoundEmitter();
 
@@ -1090,10 +1072,10 @@ const MakePlant =
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
 
     // Lua 873-874
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(SetupLoot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(SetupLoot);
 
     // Lua 876-885
-    const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+    const growable = addComponent(inst, 'growable', Growable);
     growable.growoffscreen = true;
     growable.stages = (plant_def.isRandomseed ? GROWTH_STAGES_RANDOMSEED : GROWTH_STAGES)(inst);
     growable.SetStage(1);
@@ -1112,7 +1094,7 @@ const MakePlant =
 
     // Lua 892-894
     addComponent(inst, 'knownlocations', KnownLocations);
-    addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab(CONFIG.herdPrefab);
+    addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
     // Lua 896-902
     if (!plant_def.fireproof) {

@@ -1,3 +1,5 @@
+import { TurfMap } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { wortox } from '../../packages/prefab/src/wortox';
 import { cancelEmote, playBuild, playEmote, playPickup, startMovement } from '../../packages/prefab/src/player_common';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
@@ -25,6 +27,8 @@ export async function createEmoteFixture() {
   body.canJump = true;
   const animation = instance;
   const animationEquipper = createPlayerEquipper(animation);
+  // The walk reads TheWorld.Pathfinder: land everywhere.
+  TheWorld.BindMap(new TurfMap(1000));
   const locomotor = new Locomotor(body);
   const renderer = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(600, 480);

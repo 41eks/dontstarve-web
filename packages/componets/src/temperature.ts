@@ -8,6 +8,7 @@ import type { Heater } from './heater';
 import type { InsulationType } from './insulator';
 import { SourceModifierList } from './sourcemodifierlist';
 import { GetTemperatureAtXZ, GetWorldTemperature, OVERHEAT_TEMP, STARTING_TEMP } from './temperatureoverrider';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 // tuning.lua
 const SEG_TIME = 30;
@@ -339,7 +340,7 @@ export class Temperature {
     summerInsulation = summerInsulation + this.insulation_modifiers.summer.Get();
     if (
       // Lua 294: not TheWorld:HasTag("cave")
-      !this.inst.worldServices?.isCave
+      !TheWorld.HasTag('cave')
     ) {
       const phase = peekWorldContent(WorldContentKey.Cycle);
       if (phase === 'dusk') {

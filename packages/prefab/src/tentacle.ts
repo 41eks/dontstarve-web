@@ -1,6 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
@@ -13,11 +12,10 @@ import { SanityAura } from '../../componets/src/sanityaura';
 import { TentacleStateGraph } from '../../stategraphs/src/SGtentacle';
 import { addComponent } from './components';
 import { TENTACLE_CONFIG as CONFIG } from './generated/tentacle.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeLargeFreezableCharacter, type FreezableWorld } from './standardcomponents';
+import { MakeLargeFreezableCharacter } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
 import { TheSim } from './TheSim';
 
@@ -31,12 +29,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.shared);
 
 const RETARGET_MUST_TAGS = ['_combat', '_health'];
 const RETARGET_CANT_TAGS = ['prey'];
-
-export interface TentacleWorld extends FreezableWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
-  /** SpawnPrefab of the loot items; absent draws no loot, as tentacle_pillar's port. */
-  spawnGroundItem?: SpawnGroundItem;
-}
 
 /** tentacle.lua fn: a hostile marsh creature whose SGtentacle is its own. */
 export class TentacleInstance extends PrefabInstance {
@@ -143,12 +135,11 @@ function DropDeathLoot(inst: TentacleInstance): void {
  * tentacle.lua fn. The SoundEmitter is added (SGtentacle's rumble loop plays on it); the scrapbook animation is a
  * field. The attacked listener runs OnAttacked, and the stategraph is SGtentacle.
  */
-function fn(world: TentacleWorld): TentacleInstance {
+function fn(): TentacleInstance {
   const inst = new TentacleInstance(
     TENTACLE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindWorld({ fx: world.fx });
   inst.AddSoundEmitter();
   // Physics:SetCylinder(0.25, 2) is the prefab's `physics` declaration.
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
@@ -180,12 +171,7 @@ function fn(world: TentacleWorld): TentacleInstance {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  ).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acidinfusible.fxLevel);
@@ -200,12 +186,10 @@ function fn(world: TentacleWorld): TentacleInstance {
 }
 
 /** The tentacle Prefab tentacle.lua returns. */
-export function tentaclePrefabs(
-  world: TentacleWorld,
-): Readonly<Record<typeof TENTACLE_ID, PrefabEntityDefinition<TentacleInstance>>> {
+export function tentaclePrefabs(): Readonly<Record<typeof TENTACLE_ID, PrefabEntityDefinition<TentacleInstance>>> {
   return {
     [TENTACLE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: CONFIG.buildArchives,

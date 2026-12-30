@@ -1,4 +1,6 @@
-import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
+import { SpriteState } from '@dontstarve-web/display';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -33,16 +35,14 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const plants: PrefabInstance[] = [];
-  const definitions = pondPrefabs({
-    getWatchWorldContent: worldState.getWatchWorldContent,
-    // marsh_plant is another prefab family; the pond test only checks the child offsets and parenting.
-    spawnPrefab: (prefab: string, position: THREE.Vector3) => {
-      const plant = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
-      plant.setPosition(position.x, position.y, position.z);
-      plants.push(plant);
-      return plant;
-    },
+  // Its plants are another prefab family; this test only checks the child offsets and parenting.
+  mockSpawnPrefab((prefab, position) => {
+    const plant = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
+    plant.setPosition(position.x, position.y, position.z);
+    plants.push(plant);
+    return plant;
   });
+  const definitions = pondPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.ponds);

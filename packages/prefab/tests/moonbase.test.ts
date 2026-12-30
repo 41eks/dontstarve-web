@@ -1,3 +1,5 @@
+import { TheSim } from '../src/TheSim';
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { fixedCamera } from '../src/followcamera';
@@ -98,7 +100,6 @@ it('spawns moonbase through the debug command using its source art and restores 
     TheCamera: fixedCamera(90),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;
@@ -177,6 +178,7 @@ async function createMoonbase(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
+  mockSpawnPrefab(spawnRaider);
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
@@ -187,9 +189,7 @@ async function createMoonbase(
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    spawnPrefab: vi.fn(spawnRaider),
     ...options,
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;
@@ -318,8 +318,8 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
 });
 
 it('charges through three source stages, restores the remaining timers and morphs a skinned staff at full durability', async () => {
-  const { moon, getWatchWorldContent } = moonWorld(false);
-  const { placement, model, world } = await createMoonbase({ getWatchWorldContent });
+  const { moon } = moonWorld(false);
+  const { placement, model } = await createMoonbase({});
   const { moonbeastspawner } = (prefabInstance(model) as MoonbaseInstance).components;
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
@@ -349,7 +349,7 @@ it('charges through three source stages, restores the remaining timers and morph
   scheduler.advance(5);
   // The raid comes with the charge, moonbeastspawner.period seconds in.
   expect(moonbeastspawner.started).toBe(true);
-  expect(world.spawnPrefab).toHaveBeenCalledWith('moonhound', expect.anything());
+  expect(TheSim.SpawnPrefab).toHaveBeenCalledWith('moonhound', expect.anything(), undefined);
   expect(state.timers.mooncharge.value).toBe(deadline);
   expect(changed).toHaveBeenCalledTimes(1);
   scheduler.advanceTo(start + 18.7);
@@ -372,11 +372,8 @@ it('charges through three source stages, restores the remaining timers and morph
 
   // The save loads into a fresh world session.
   scheduler.Reset(1000);
-  const restoredWorld = moonWorld(true);
-  const restored = await createMoonbase(
-    { getWatchWorldContent: restoredWorld.getWatchWorldContent },
-    parsed.world.entities.moonbase[0],
-  );
+  moonWorld(true);
+  const restored = await createMoonbase({}, parsed.world.entities.moonbase[0]);
   const next = getMoonbaseState(restored.model);
   const raid = (prefabInstance(restored.model) as MoonbaseInstance).components.moonbeastspawner;
   const petrify = vi.spyOn(raid, 'ForcePetrify');
@@ -429,8 +426,8 @@ it('charges through three source stages, restores the remaining timers and morph
 });
 
 it('cancels charge on early retrieval or moonset, then starts fresh and releases pending tasks on removal', async () => {
-  const { cycle, getWatchWorldContent } = moonWorld(true);
-  const { placement, model } = await createMoonbase({ getWatchWorldContent });
+  const { cycle } = moonWorld(true);
+  const { placement, model } = await createMoonbase({});
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);

@@ -4,15 +4,16 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { ChildSpawner, ChildSpawnerChild } from '../../componets/src/childspawner';
 import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * inst:WatchWorldState("nightmarephase", fn) for an appearance nothing saves: fn runs when the phase changes while the
@@ -21,14 +22,10 @@ import { WORLD_SCALE } from './tile';
  */
 export function watchNightmarePhase<T extends PrefabInstance>(
   inst: T,
-  getWatchWorldContent: GetWatchWorldContent | undefined,
   fn: (inst: T, phase: WorldNightmarePhase, instant: boolean) => void,
-): WorldContentSignal<WorldNightmarePhase> | undefined {
-  if (!getWatchWorldContent) {
-    return undefined;
-  }
+): WorldContentSignal<WorldNightmarePhase> {
   const awake = createMemo(() => inst.status.get() === 'active');
-  const phase = getWatchWorldContent(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop), { active: awake });
+  const phase = TheWorld.state.watch(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop), { active: awake });
   let previous = phase.value,
     wasAwake = awake.value;
   const stop = createEffect(() => {
@@ -60,13 +57,9 @@ export interface FollowedNightmarePhase {
  */
 export function followNightmarePhase<T extends PrefabInstance>(
   inst: T,
-  getWatchWorldContent: GetWatchWorldContent | undefined,
   fn: (inst: T, phase: WorldNightmarePhase, instant: boolean) => void,
-): FollowedNightmarePhase | undefined {
-  const phase = getWatchWorldContent?.(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop));
-  if (!phase) {
-    return undefined;
-  }
+): FollowedNightmarePhase {
+  const phase = TheWorld.state.watch(WorldContentKey.NightmarePhase, stop => inst.onRemove(stop));
   let previous = phase.value;
   const StopWatchingWorldState = createRenderEffect(() => {
     const next = phase.get();
@@ -122,10 +115,6 @@ export function returnNightmares(inst: SpawnsNightmares): void {
 
 /** The world a nightmarelight or a fissure releases its children into. */
 export interface NightmareChildWorld<Child> {
-  /** SpawnPrefab(childname) at a point; undefined for a prefab the world does not have. */
-  readonly spawnChild?: (prefab: string, position: Vector3) => Child | undefined;
-  /** The ground FindWalkableOffset tests. */
-  readonly isPassableAtPoint?: (position: Vector3) => boolean;
   /** The saved entity a childrenoutside id names, if it is a child the spawner can own. */
   readonly resolveChild?: (entity: unknown) => Child | undefined;
 }
@@ -134,22 +123,10 @@ export interface NightmareChildWorld<Child> {
  * childspawner.lua DoSpawnChild: SpawnPrefab(prefab) at a walkable point 0.5 past the spawner's physics radius (1 for
  * both), in one of 8 directions from a random start.
  */
-export function spawnNightmareChild<Child>(
-  inst: PrefabInstance,
-  { spawnChild, isPassableAtPoint }: NightmareChildWorld<Child>,
-  prefab: string,
-): Child | undefined {
-  if (!spawnChild) {
-    return undefined;
-  }
+export function spawnNightmareChild<Child>(inst: PrefabInstance, prefab: string): Child | undefined {
   const pos = inst.getPosition();
   const at = (offset: { x: number; z: number }) => pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
   // FindWalkableOffset(Vector3(x, 0, z), math.random() * TWOPI, 0.5 + inst:GetPhysicsRadius(0), 8, false, true, NoHoles).
-  const found = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    (0.5 + 1) * WORLD_SCALE,
-    8,
-    offset => isPassableAtPoint?.(at(offset)) ?? true,
-  );
-  return found ? spawnChild(prefab, at(found.offset)) : undefined;
+  const found = FindWalkableOffset(pos, Math.random() * 2 * Math.PI, (0.5 + 1) * WORLD_SCALE, 8);
+  return found ? (SpawnPrefab(prefab, at(found.offset)) as Child | undefined) : undefined;
 }

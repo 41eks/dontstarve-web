@@ -76,7 +76,8 @@ return false
 | 传送法杖落点、Wortox 灵魂跳跃、闪烁法杖落点、死亡是否留骷髅、部署的 `ExtraDeployDist` | `IsPassableAtPoint` | `IsPassableAtPoint` |
 | 物品下沉（`ShouldEntitySink`） | `IsPassableAtPoint(..., allow_water = not sinks)` | `IsPassableAtPoint(..., allow_water)` |
 | 物品漂浮、三叉戟和法杖的水面判断 | `IsOceanAtPoint` | `IsOceanAtPoint` |
-| 闪烁法杖的 `IsAboveGroundAtPoint`；鼹鼠、牛、闪电羊的游荡点；龙蝇的生成点（`FindWalkableOffset`） | `IsAboveGroundAtPoint` | `IsLandTileAtPoint` |
+| 闪烁法杖的 `IsAboveGroundAtPoint`；鼹鼠、牛、闪电羊的游荡点；龙蝇的生成点（`FindWalkableOffset`） | `IsAboveGroundAtPoint` | `TheWorld.Map.IsAboveGroundAtPoint` |
+| brain 检查物品脚下（`IsOnValidGround`／`IsOnPassablePoint`） | `IsVisualGroundAtPoint`／`IsPassableAtPoint` | `PrefabInstance` 的同名方法 |
 | 风滚草落地检查 | `IsOnValidGround` | `IsVisualGroundAtPoint` |
 | 部署检查 | `ignore_land_overhang = true` | `deployMap` 的规则只看 tile |
 | 寻路网格 | 引擎 C++，未核实 | `IsLandTileAtPoint`，裙边不在网格内 |

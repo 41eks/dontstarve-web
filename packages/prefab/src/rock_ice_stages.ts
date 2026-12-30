@@ -3,6 +3,7 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { ROCK_ICE_CONFIG as CONFIG } from './generated/rock_ice.schema';
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** STAGES[i].name. */
 export type RockIceStage = (typeof CONFIG.stageOrder)[number];
@@ -73,7 +74,7 @@ export function spawnIcePuddle(inst: PrefabInstance, sprites: SpriteResources): 
 
 /** SpawnPrefab("ice_splash") at the ice, playing a stage's clip in place of its own. */
 export function spawnIceSplash(inst: PrefabInstance, animation: string): void {
-  const fx = inst.worldServices?.spawnPrefab?.(SPLASH.prefab, inst.getPosition());
+  const fx = SpawnPrefab(SPLASH.prefab, inst.getPosition());
   // AnimState:PlayAnimation(animation); ice_splash.lua: animover removes it.
   fx?.sprite.playOnce(animation, () => fx.remove());
 }

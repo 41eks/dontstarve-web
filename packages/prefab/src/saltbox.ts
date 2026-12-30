@@ -18,8 +18,8 @@ import {
   MakeSnowCoveredPristine,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SALT_BOX_ID = CONFIG.prefab;
 export type SaltBoxId = typeof SALT_BOX_ID;
@@ -57,7 +57,7 @@ const onhammered: Lua.onhammered = inst => {
   inst.components.lootdropper!.DropLoot();
   inst.components.container!.DropEverything();
   // Lua 27-29: SpawnPrefab("collapse_small") at its position, SetMaterial("metal")
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapse.material);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapse.material);
   // Lua 30
   inst.remove();
 };
@@ -119,7 +119,7 @@ function fn(world: PrefabWorldContext): SaltBoxInstance {
   addComponent(inst, 'preserver', Preserver).SetPerishRateMultiplier(CONFIG.perishRate);
 
   // Lua 89
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 90-94
   const workable = addComponent(inst, 'workable', Workable<SaltBoxInstance>);
   workable.SetWorkAction(CONFIG.workable.action);

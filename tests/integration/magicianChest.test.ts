@@ -1,3 +1,4 @@
+import { mockWorldFx, mockDropLoot } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -46,12 +47,14 @@ function setup() {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const collapse = vi.fn();
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const onInteraction = vi.fn();
   const player = new Group();
   player.position.copy(POS);
   function shadow() {
     return getShadowContainer(buildings.prefabs);
   }
+  mockWorldFx({ collapse });
   const buildings = managedBuildings(
     {
       scene: new Scene(),
@@ -59,10 +62,7 @@ function setup() {
       camera: new PerspectiveCamera(),
       ground: new Group(),
       renderer: { domElement: new EventTarget() },
-      getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: (key: ReadonlySignal<number>) => createMemo(() => key.get() === tile && awake.get()),
-      fx: { collapse },
-      dropLoot,
       getShadowContainer: shadow,
     } as unknown as WorldContext,
     { onInteraction },
@@ -71,11 +71,7 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     chesterPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      isWalkable: () => true,
-      isPassable: () => true,
       inventory,
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
       getShadowContainer: shadow,
       mountFx: display => registry.mountPrefabDisplay(display),

@@ -11,7 +11,6 @@ import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
 import type * as Lua from './generated/rock_ice_temperature.schema';
 import { ROCK_ICE_TEMPERATURE_CONFIG as CONFIG } from './generated/rock_ice_temperature.schema';
-import { instLootSpawner } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import {
@@ -42,8 +41,7 @@ import { TheSim } from './TheSim';
 export const ROCK_ICE_TEMPERATURE_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type RockIceTemperatureWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab'> &
-  Required<Pick<PrefabWorldContext, 'getLocalTemperature'>>;
+export type RockIceTemperatureWorld = Required<Pick<PrefabWorldContext, 'getLocalTemperature'>>;
 
 /** The inst rock_ice_temperature.lua's fn returns. It has no stage, and draws no rock, until its spawner calls SetStage. */
 export class RockIceTemperatureInstance extends PrefabInstance {
@@ -288,7 +286,7 @@ function fn(world: RockIceTemperatureWorld, sprites: SpriteResources): ReturnTyp
   OnStageDirty(inst);
 
   inst.SetStage = SetStage;
-  addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'savedscale', SavedScale);
   addComponent(inst, 'timer', Timer).StartTimer(CONFIG.timer, CONFIG.changeTime);
 

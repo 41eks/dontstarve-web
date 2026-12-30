@@ -18,23 +18,9 @@ export function bindPlayerBundler(
   retain: (dispose: () => void) => void,
 ): PlayerBundler {
   const inventory = player.components.inventory;
-  const spawnItem = (prefab: string, skinname: string | undefined) => {
-    if (!inventory.hasItemSpec(prefab)) {
-      return undefined;
-    }
-    const item = inventory.entities.create({ itemId: prefab, count: 1, ...(skinname ? { skinId: skinname } : {}) });
-    inventory.configureItem(item);
-    return item;
-  };
-  const world: BundlerWorld<ItemEntity, BundleContainerInstance, BundleInstance> = {
+  const world: BundlerWorld<ItemEntity, BundleContainerInstance> = {
     spawnBundlingInst: prefab => prefabs.spawnAs(BundleContainerInstance, prefab, new Vector3()),
     setParent: bundlinginst => player.AddChild(bundlinginst),
-    // SpawnPrefab(prefab, skinname, skin_id): skin_id is the item's server skin id, which is not ported.
-    spawnItem: (prefab, skinname) => spawnItem(prefab, skinname),
-    spawnWrapped: (prefab, skinname) => {
-      const wrapped = spawnItem(prefab, skinname);
-      return wrapped instanceof BundleInstance ? wrapped : (wrapped?.remove(), undefined);
-    },
     removeItemBySlot: (bundlinginst, slot) => {
       const container = bundlinginst.components.container;
       const item = container.GetItemInSlot(slot);

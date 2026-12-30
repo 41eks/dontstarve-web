@@ -1,3 +1,6 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { spawnedFx, mockSpawnPrefab, mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -20,15 +23,10 @@ import { Health } from '../../componets/src/health';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { BindTileMapSize } from '../../componets/src/tileManager';
-import { EventEmitter } from '../../signals/src';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { RUINSNIGHTMARE_CONFIG as CONFIG } from '../src/generated/ruinsnightmare.schema';
-import {
-  NightmareCreatureInstance,
-  nightmareCreaturePrefabs,
-  type NightmareCreatureWorld,
-} from '../src/nightmarecreature';
+import { NightmareCreatureInstance, nightmareCreaturePrefabs } from '../src/nightmarecreature';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import {
   RUINSNIGHTMARE_HORN_ATTACK_ID,
@@ -36,12 +34,12 @@ import {
   ruinsNightmareHornAttackPrefabs,
 } from '../src/ruinsnightmare_horn_attack';
 import { Update } from '../src/update';
-import type { WorldEvents } from '../src/worldContext';
+import { TheWorld } from '../src/TheWorld';
 
 const ID = 'ruinsnightmare';
 const position = new Vector3(3, 0, -6);
 
-async function setup(services: Partial<NightmareCreatureWorld> = {}) {
+async function setup() {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -53,9 +51,9 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   await area.visit(position);
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
-  const players: PrefabInstance[] = [];
-  const worldEvents = new EventEmitter<WorldEvents>();
-  const fx = { spawn: vi.fn(), attach: vi.fn() };
+  const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
+  mockItemSpawner(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -63,31 +61,18 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   prefabs.register(ruinsNightmareHornAttackPrefabs());
   /** TheWorld.components.riftspawner:IsShadowPortalActive(). */
   const rift = { open: false };
-  prefabs.register(
-    nightmareCreaturePrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      getPlayers: () => players,
-      isPassableAtPoint: () => true,
-      spawnLoot: () => undefined,
-      spawnHornAttack: at => prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, at),
-      riftspawner: { IsShadowPortalActive: () => rift.open },
-      worldEvents,
-      fx: fx as never,
-      ...services,
-    }),
-  );
+  TheWorld.AddComponent('riftspawner', { IsShadowPortalActive: () => rift.open });
+  prefabs.register(nightmareCreaturePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareCreatures);
   return {
     area,
     fetch,
     fx,
-    players,
     prefabs,
     registry,
     rift,
     world,
-    worldEvents,
     dispose() {
       registry.dispose();
       prefabs.dispose();
@@ -209,13 +194,13 @@ it('takes less from a strike while a shadow rift is open, and shows both sides o
     expect(context.fx.spawn).not.toHaveBeenCalled();
 
     context.rift.open = true;
-    context.worldEvents.emit('ms_riftaddedtopool', { rift: inst });
+    TheWorld.PushEvent('ms_riftaddedtopool', { rift: inst });
     combat.GetAttacked(attacker as never, 100);
     // planarentity.lua: (sqrt(damage * 4 + 64) - 8) * 4
     expect(health.currenthealth).toBeCloseTo(CONFIG.health - 100 - (Math.sqrt(464) - 8) * 4, 5);
     expect(context.fx.spawn).toHaveBeenCalledExactlyOnceWith('planar_resist_fx', expect.any(Vector3));
     (attacker.components.combat as Combat).GetAttacked(inst as never, CONFIG.combat.damage);
-    expect(context.fx.attach).toHaveBeenCalledExactlyOnceWith('planar_hit_fx', { parent: attacker });
+    expect(spawnedFx('planar_hit_fx')?.entityParent).toBe(attacker);
   } finally {
     context.dispose();
   }
@@ -426,21 +411,20 @@ async function replay({ scenario, replay: recorded }: Recording) {
   // math.random(8) of the first horn's SetUp comes from the recorder's seed, not `input.random`: where the horn was put,
   // ten units from its target, tells the angle.
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
-  const context: Context = await setup({
-    isPassableAtPoint: () => !ocean,
-    spawnHornAttack(point) {
-      const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
-      const { SetUp } = horn;
-      horn.SetUp = (inst, owner, target, other) => {
-        const [x, , z] = local(target.getPosition());
-        const [x1, , z1] = placed!.args as Triple;
-        const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
-        vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
-        SetUp(inst, owner, target, other);
-        vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
-      };
-      return horn;
-    },
+  worldMap({ IsPassableAtPoint: () => !ocean });
+  const context: Context = await setup();
+  mockSpawnPrefab((_prefab, point) => {
+    const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
+    const { SetUp } = horn;
+    horn.SetUp = (inst, owner, target, other) => {
+      const [x, , z] = local(target.getPosition());
+      const [x1, , z1] = placed!.args as Triple;
+      const eighth = Math.round((Math.atan2(z - z1, x1 - x) * 4) / Math.PI);
+      vi.mocked(Math.random).mockReturnValueOnce((((eighth + 7) % 8) + 0.5) / 8);
+      SetUp(inst, owner, target, other);
+      vi.mocked(Math.random).mockReset().mockReturnValue(input.random);
+    };
+    return horn;
   });
   context.rift.open = scenario.worldReturns?.IsShadowPortalActive ?? false;
   scheduler.advance(input.startTick * dt);
@@ -462,7 +446,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       addComponent(entity, 'combat', Combat);
     }
     if (entity.hasTag('player')) {
-      context.players.push(entity);
+      addPlayer(entity);
     }
     entity.ListenForEvent('onwenthome', () => line('onwenthome', e.id));
     entity.ListenForEvent('knockback', () => line('knockback', e.id));
@@ -640,7 +624,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       horns[step.childEvent[0] - 1].PushEvent(step.childEvent[1]);
     } else if (step.worldEvent) {
       context.rift.open = step.worldReturns!.IsShadowPortalActive;
-      context.worldEvents.emit(step.worldEvent, { rift: inst });
+      TheWorld.PushEvent(step.worldEvent, { rift: inst });
     } else if (step.worldState) {
       context.world.nightmarephase.set(step.worldState[1] ? 'dawn' : 'calm');
     } else if (step.moveTarget) {

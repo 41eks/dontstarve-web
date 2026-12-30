@@ -302,6 +302,33 @@ export function noArtItemPrefab(itemId: string, world: ItemPrefabWorld): ItemPre
   };
 }
 
+/**
+ * An item whose module ports its prefab's fn: the shared art, drop and inventory parts, then what `construct` adds to
+ * the inst, before its saved state loads. `configure` runs once it has loaded, as ItemPrefabParts.configure does.
+ */
+export function constructedItemPrefab(
+  itemId: string,
+  world: ItemPrefabWorld,
+  construct: (inst: ItemEntity) => void,
+  configure?: (inst: ItemEntity) => void,
+): ItemPrefabDefinition {
+  const definition = Object.hasOwn(GROUND_ART_DEFINITIONS, itemId)
+    ? groundItemPrefab(itemId, world)
+    : noArtItemPrefab(itemId, world);
+  return {
+    ...definition,
+    fn: (position, sprites) => {
+      const inst = definition.fn(position, sprites);
+      construct(inst);
+      return inst;
+    },
+    onSpawned: inst => {
+      definition.onSpawned?.(inst);
+      configure?.(inst);
+    },
+  };
+}
+
 const ITEM_WORLD_SERVICES = new WeakMap<ItemPrefabWorld, Readonly<Partial<PrefabWorldContext>>>();
 
 /** TheWorld as the item prefabs' callbacks reach it: one frozen object per item world, shared by all its items. */
@@ -311,21 +338,11 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
     services = Object.freeze({
       map: world.actionMap,
       topology: world.topology,
-      isCave: world.isCave,
       shard: world.shard,
       physics: world.physics,
-      worldEvents: world.worldEvents,
-      farming_manager: world.farming_manager,
-      spawnPrefab: world.spawnPrefab,
       reskinEffects: world.reskinEffects,
-      fx: world.fx,
       fire: world.fire,
-      getWatchWorldContent: world.getWatchWorldContent,
-      spawnGroundItem: world.spawnGroundItem,
-      spawnItem: state => world.spawnItem(state),
       restoreItem: record => world.restoreItem(record),
-      dropItem: world.dropItem,
-      dropLoot: world.dropLoot,
     } satisfies Partial<PrefabWorldContext>);
     ITEM_WORLD_SERVICES.set(world, services);
   }
@@ -388,7 +405,6 @@ export function bindItemWorld(
   inst.ListenForEvent('ondropped', settle);
   inst.ListenForEvent('on_landed', settle);
   // inventoryitem's landing: it polls until the body rests, then sinks off the passable ground.
-  const map = world.map;
   // The loose static art floats as its source prefab does, too.
   const definition = GROUND_ART_DEFINITIONS[inst.prefab];
   if (definition?.sinks) {
@@ -414,10 +430,6 @@ export function bindItemWorld(
         floating: floatingArt?.floating,
       },
     );
-    floater.BindWorld({
-      isOceanAtPoint: point => map?.isOceanAtPoint(point) ?? false,
-      SpawnSplash: position => world.fx?.spawn('splash', position),
-    });
     bindFloatFx(inst, floater, world.sprites, TILE_SIZE / 4, floatingArt?.effects);
     if (floatingArt?.skinArchives) {
       const skin = createMemo(() => inst.skinId);
@@ -436,7 +448,7 @@ export function bindItemWorld(
     }
   }
   inst.components.inventoryitem.BindLandingWorld({
-    ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
+    ShouldEntitySink,
     SinkEntity,
   });
   // RemoveFromScene takes the body out of the physics world: a flight caught mid-air ends at once.

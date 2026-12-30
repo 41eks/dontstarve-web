@@ -1,3 +1,5 @@
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -5,7 +7,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import {
   createMemo,
   createSignal,
-  WorldContentKey,
   type WorldMoonPhase,
   type WorldMoonState,
   type WorldPhase,
@@ -39,10 +40,8 @@ function setup(phase: WorldMoonPhase = 'new', playerPosition = new THREE.Vector3
     tickingarea: () => createMemo(() => awake.get()),
   });
   // TheWorld.state.moonphase / isnight, as the world's Moon and Cycle content.
-  const definitions = moonFissurePrefabs({
-    getWatchWorldContent: ((key: WorldContentKey) => (key === WorldContentKey.Moon ? moon : cycle)) as never,
-    spawnPrefab: (id, position) => prefabs.spawn(id, position),
-  });
+  bindWorldContent({ ...createTestWorldSources(), moon, cycle });
+  const definitions = moonFissurePrefabs();
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonFissures);
@@ -78,7 +77,6 @@ afterEach(() => {
 
 it('loads a save record with the clip, tags, bank and component values moon_fissure.lua fn declares', async () => {
   const { spawn, records, definitions, requested, dispose } = setup('new');
-  const half = setup('half');
   try {
     const saved = record('saved-fissure', 2);
     const inst = spawn(saved);
@@ -114,6 +112,7 @@ it('loads a save record with the clip, tags, bank and component values moon_fiss
     expect(requested('moon_fissure.zip')).toBe(true);
     expect(inst.sprite.currentAnimation).toBe('crack_idle');
     // A lit phase hides the backing too, the aura reaches 1.25 times the light radius, and the fissure emits light.
+    const half = setup('half');
     const lit = half.spawn(record('half-fissure', 4));
     expect([lit._level, lit.components.sanityaura.max_distsq]).toEqual([3, 6 * 6 * 1.25 * 1.25]);
     expect(lit.components.sanityaura.aurafn?.(lit, undefined)).toBe(100 / (30 * 4));
@@ -123,7 +122,6 @@ it('loads a save record with the clip, tags, bank and component values moon_fiss
     expect(lit.light.peek()!.colour).toEqual([130 / 255, 160 / 255, 170 / 255]);
   } finally {
     dispose();
-    half.dispose();
   }
 });
 

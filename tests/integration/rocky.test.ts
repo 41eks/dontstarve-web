@@ -1,3 +1,4 @@
+import { addPlayer, setAllPlayers } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -70,21 +71,14 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
-  const spawnPrefab = (prefab: string, at: Vector3) => prefabs.spawn(prefab, at);
   const world = {
-    getWatchWorldContent: sources.getWatchWorldContent,
-    player: playerDisplay.model,
-    dropItem: vi.fn(),
-    spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    isWalkable: () => true,
-    spawnLoot: vi.fn(),
-    spawnPrefab,
   } as unknown as RockyWorld;
   registerPrefabFamily({ prefabs, registry }, rockyRegistration, world);
   registerPrefabFamily({ prefabs, registry }, herdRegistration, world as never);
@@ -453,7 +447,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       }
       if (!scenario.players?.length) {
         // AllPlayers is empty: FindClosestPlayerToInst finds no one.
-        Object.assign(context.world, { player: undefined });
+        setAllPlayers();
       }
       vi.spyOn(RockyInstance.prototype, 'random').mockReturnValue(input.random);
       vi.spyOn(Math, 'random').mockReturnValue(input.random);
@@ -500,6 +494,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       const traced: { call: LuaCall; tick: number }[] = [];
 
       const inst = context.prefabs.spawn(ROCKY_ID, position) as RockyInstance;
+      const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
       // The recording has no herdmember.lua, whose herd would form after 5 s and be a place to wander to.
       inst.components.herdmember.Enable(false);
       stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
@@ -714,7 +709,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         ),
       ).toEqual(changes(luaCalls));
       if (name === 'replay-death') {
-        expect(context.world.spawnLoot).toHaveBeenCalled();
+        expect(loot).toHaveBeenCalled();
       }
     } finally {
       context.dispose();

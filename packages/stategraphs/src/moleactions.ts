@@ -21,6 +21,7 @@ export interface MoleBaitTarget extends BrainEntity {
   };
   DoTaskInTime(delay: number, fn: () => void): unknown;
   PushEvent(name: string, data?: unknown): void;
+  IsOnValidGround(): boolean;
 }
 const moleAction = <Target extends ActionTarget>(
   inst: MoleActionInst,

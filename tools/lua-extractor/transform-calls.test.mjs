@@ -29,7 +29,7 @@ test('SpawnPrefab(id).Transform:SetPosition(x, y, z) keeps its chain', () => {
   end`;
   for (const options of MODES) {
     const output = code(scaffold(source, options));
-    const spawn = String.raw`inst\.worldServices\?\.spawnPrefab\?\.\("vex_hit", `;
+    const spawn = String.raw`SpawnPrefab\("vex_hit", `;
     assert.match(output, /\nlet \{ x, y, z \} = inst\.getPosition\(\);/);
     assert.match(output, new RegExp(`\n${spawn}inst\\.getPosition\\(\\)\\)\\?\\.setPosition\\(x, y, z\\);`));
     assert.match(output, new RegExp(`\n${spawn}TODO<Vector3>\\(4\\)\\)\\?\\.setPosition\\(x, 0, z\\);`));
@@ -42,7 +42,7 @@ test('SpawnPrefab(id).Transform:SetPosition(x, y, z) keeps its chain', () => {
   }
 });
 
-test('without an entity that leads to the world the chain is a draft', () => {
+test('without an entity to spawn at the chain is a draft', () => {
   const source = `local function Puff(x, z) SpawnPrefab("vex_hit").Transform:SetPosition(x, 0, z) end`;
   assert.match(scaffold(source), /JS draft: SpawnPrefab\("vex_hit"\)\.setPosition\(x, 0, z\);\nTODO<void>\(1\);/);
   // Nothing says that x and z are world units.
@@ -82,13 +82,14 @@ test('a position v:Get() makes v a vector, and a field of unknown type has a dra
   for (const options of MODES) {
     const output = scaffold(source, options);
     assert.match(output, /function plant<DataTypeUnknown>\(pt: Vector3, data: DataTypeUnknown\)/);
-    assert.match(output, /JS draft: (?:let|const) sapling = SpawnPrefab\("acorn_sapling"\);/);
-    assert.match(output, /\nsapling!?\.copyPosition\(pt\);/);
+    assert.match(output, /\nlet sapling = SpawnPrefab\("acorn_sapling", pt\);/);
+    assert.match(output, /\/\/ Ported: the position SpawnPrefab takes \(Lua 2\)\./);
+    assert.match(output, /import \{ SpawnPrefab \} from '\.\/SpawnPrefab';/);
     assert.match(output, /function onhit\(inst: PrefabInstance, pos: Vector3, offset: Vector3\)/);
     assert.match(output, /\nlet \{ x, y, z \} = pos;/);
     assert.match(output, /\ninst\.copyPosition\(pos\);/);
     assert.match(output, /\ninst\.copyPosition\(pos\.clone\(\)\.add\(offset\)\);/);
-    assert.match(output, /spawnPrefab\?\.\("vex_hit", pos\);/);
+    assert.match(output, /SpawnPrefab\("vex_hit", pos\);/);
     assert.match(output, /JS draft: sapling!?\.copyPosition\(data\.pos\);/);
   }
 });

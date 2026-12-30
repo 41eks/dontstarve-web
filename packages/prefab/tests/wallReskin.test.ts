@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -177,14 +178,15 @@ it('maps every inventory wall skin to the correct world build and consumes the s
   // The walls' manager holds the entities the placement checks.
   TheSim.BindEnts(placement.prefabs);
   let spawnAllowed = false;
+  mockSpawnPrefab((id, point, skin) =>
+    spawnAllowed ? placement.prefabs.spawn(id, point, undefined, skin) : undefined,
+  );
   const actor = deployActor(
     world,
     store,
     createDeployMap({
       turf: landTurf({}),
       ents: placement.prefabs,
-      spawnPrefab: (id, point, skin) =>
-        spawnAllowed ? placement.prefabs.spawn(id, point, undefined, skin) : undefined,
     }),
   );
   vi.spyOn(PointerRaycaster.prototype, 'groundPoint').mockReturnValue(new THREE.Vector3(3, 0, 3));

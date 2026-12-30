@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -39,12 +40,8 @@ afterEach(() => {
 function setup() {
   const scene = new THREE.Scene(),
     drops: string[] = [];
-  const manager = rockWorld(scene, {
-    spawnGroundItem: definition => {
-      drops.push(definition.itemId);
-      return undefined;
-    },
-  });
+  const manager = rockWorld(scene);
+  mockItemSpawner(prefab => void drops.push(prefab));
   return {
     scene,
     manager,
@@ -56,8 +53,8 @@ function setup() {
 }
 
 it('mines moon rocks in six hits and cave-in boulders in three, preserving surviving identity and resetting work on load', async () => {
-  const s = setup(),
-    restored = setup();
+  const restored = setup(),
+    s = setup();
   try {
     await s.manager.spawn('rock_moon', new THREE.Vector3(3, 0, 4));
     const boulder = await s.manager.spawn('cavein_boulder', new THREE.Vector3(6, 0, 4));

@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -9,7 +10,8 @@ import { configurePlantableEntity } from '../src/plantables';
 function world() {
   const OnTransplant = vi.fn();
   const SpawnPrefab = vi.fn(() => ({ components: { pickable: { OnTransplant } }, PushEvent: vi.fn() }));
-  const map = { canDeployPlant: () => true, SpawnPrefab, itemPlanted: vi.fn() } as unknown as DeployMap;
+  mockSpawnPrefab(SpawnPrefab);
+  const map = { canDeployPlant: () => true, itemPlanted: vi.fn() } as unknown as DeployMap;
   const PlaySound = vi.fn();
   const deployer: Deployer = { position: new THREE.Vector3(), SoundEmitter: { PlaySound }, PushEvent: vi.fn() };
   return { map, deployer, SpawnPrefab, OnTransplant, PlaySound };
@@ -31,7 +33,7 @@ it('plants one dug_sapling_moon off a stack: plant spawned and transplanted, the
   const { map, deployer, SpawnPrefab, OnTransplant, PlaySound } = world();
   const point = new THREE.Vector3(4, 0, 2);
   expect(item.components.deployable!.Deploy(point, deployer, map)).toBe(true);
-  expect(SpawnPrefab).toHaveBeenCalledWith('sapling_moon', point, undefined);
+  expect(SpawnPrefab).toHaveBeenCalledWith('sapling_moon', point);
   expect(OnTransplant).toHaveBeenCalledOnce();
   expect(PlaySound).toHaveBeenCalledWith('dontstarve/common/plant');
   // stackable:Get():Remove() takes one; the rest of the stack stays.

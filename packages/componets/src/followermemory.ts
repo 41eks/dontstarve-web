@@ -1,7 +1,9 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { POPULATING, prefabInstance, type EntityTask, type PrefabInstance } from '../../prefab/src/prefabInstance';
+import { POPULATING, type EntityTask, type PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { EventData } from './entityEvents';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 export interface FollowerMemorySaveData {
   readonly id: string;
@@ -45,7 +47,7 @@ function CheckPlayer(inst: PrefabInstance, self: FollowerMemory, player: PrefabI
   }
 }
 
-/** Lua 1-10: components/followermemory.lua, over the project's one player (AllPlayers is `worldServices.player`). */
+/** Lua 1-10: components/followermemory.lua. */
 export class FollowerMemory {
   readonly inst: PrefabInstance;
   /** World units; 40 DST units by default. */
@@ -196,7 +198,7 @@ export class FollowerMemory {
           }
         }
       };
-      const stop = this.inst.worldServices?.worldEvents?.on('ms_playerjoined', watching);
+      const stop = TheWorld.ListenForEvent('ms_playerjoined', watching);
       this.watching = () => stop?.();
     }
     // Lua 147-148
@@ -224,14 +226,16 @@ export class FollowerMemory {
   OnEntityWake(): void {
     // Lua 163
     if (this.watching) {
-      // Lua 164: for i, v in ipairs(AllPlayers) do
-      const v = prefabInstance<PrefabInstance>(this.inst.worldServices?.player);
-      // Lua 165-171
-      if (v && userid(v) === this.leaderid) {
-        if (v.prefab === this.leaderchar) {
-          this.StartTrackingPlayer(v);
-        } else {
-          this.ForgetLeader();
+      // Lua 164
+      for (const v of AllPlayers) {
+        // Lua 165-171
+        if (userid(v) === this.leaderid) {
+          if (v.prefab === this.leaderchar) {
+            this.StartTrackingPlayer(v);
+          } else {
+            this.ForgetLeader();
+          }
+          break;
         }
       }
     }

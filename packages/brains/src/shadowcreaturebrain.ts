@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import { ActionNode, BT, IfNode, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
@@ -41,8 +42,6 @@ export type ShadowCreatureBrainInst = BrainInst &
     readonly spawnedforplayer?: FollowTarget;
     /** shadowcreature.lua: terrorbeak follows its target to sea only in a world with an ocean. */
     readonly followtosea?: boolean;
-    /** TheWorld.Map:IsVisualGroundAtPoint, for targetatsea. */
-    IsVisualGroundAtPoint?(point: Vector3): boolean;
     readonly components: BrainInst['components'] & {
       readonly combat: ChaseAndAttackInst['components']['combat'] & Pick<Combat, 'nextbattlecrytime'>;
       readonly locomotor: NonNullable<BrainInst['components']['locomotor']>;
@@ -119,7 +118,7 @@ export class ShadowCreatureBrain extends Brain<ShadowCreatureBrainInst> {
     return (
       target !== undefined &&
       this.inst.followtosea === true &&
-      !(this.inst.IsVisualGroundAtPoint?.(target.getPosition()) ?? true)
+      !TheWorld.Map.IsVisualGroundAtPoint(target.getPosition().x, 0, target.getPosition().z)
     );
   }
 

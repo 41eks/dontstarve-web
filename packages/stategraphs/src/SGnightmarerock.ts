@@ -1,8 +1,9 @@
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { type StateGraphOwner, EventHandler, State, StateGraphInstance } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
-import type { Vector3Like } from 'three';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 export type NightmareRockStateName = 'idle' | 'raise' | 'lower' | 'conceal' | 'concealed' | 'reveal';
 export type NightmareRockSound =
@@ -18,9 +19,7 @@ export interface NightmareRockStateInst extends StateGraphOwner {
   readonly conceal_queued: boolean;
   readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound'>;
-  readonly position: Vector3Like;
-  /** SpawnPrefab(prefab).Transform:SetPosition(position), injected with the rock's world. */
-  readonly world: { spawnPrefab(prefab: 'sanity_raise' | 'sanity_lower', position: Vector3Like): unknown };
+  readonly position: ReadonlyVector3;
   /** inst:OnActiveStateChanged(), a field the prefab assigns: called with the inst. */
   OnActiveStateChanged(inst: NightmareRockStateInst): void;
   OnConcealStateChanged(inst: NightmareRockStateInst): void;
@@ -44,7 +43,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
       inst.OnActiveStateChanged(inst);
       inst.AnimState.PlayAnimation('raise');
       inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_up');
-      inst.world.spawnPrefab('sanity_raise', inst.position);
+      SpawnPrefab('sanity_raise', inst.position);
     },
     events: [
       EventHandler('animover', inst => {
@@ -63,7 +62,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
       inst.OnActiveStateChanged(inst);
       inst.AnimState.PlayAnimation('lower');
       inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_down');
-      inst.world.spawnPrefab('sanity_lower', inst.position);
+      SpawnPrefab('sanity_lower', inst.position);
     },
     events: [EventHandler('animover', inst => inst.sg.goToState(concealedOrQueued(inst) ? 'conceal' : 'idle'))],
   }),
@@ -75,7 +74,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
       if (fromRaise) {
         inst.AnimState.PlayAnimation('lower_to_conceal');
         inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_down');
-        inst.world.spawnPrefab('sanity_lower', inst.position);
+        SpawnPrefab('sanity_lower', inst.position);
       } else {
         inst.AnimState.PlayAnimation('conceal');
         inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_conseal');

@@ -27,6 +27,9 @@ import { MoonbaseEffects } from './moonbaseFx';
 import type { PrefabWorldContext } from './worldContext';
 import catalog from './groundItems.json' with { type: 'json' };
 import { OPALSTAFF_ID, YELLOWSTAFF_ID } from './staff';
+import { TheWorld } from './TheWorld';
+import { AllPlayers } from './AllPlayers';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 
 /** moonbase.lua's staff morph: the morphed staff's skin for each source staff skin. */
 const STAFF_MORPH_SKINS: Readonly<Partial<Record<string, string>>> = catalog.staffMorphSkins;
@@ -94,8 +97,8 @@ export class MoonbaseInstance extends PrefabInstance {
     super(MOONBASE_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
     this.BindWorld(world);
     this.sprite.setAnimState(this.staffAnimState.json, sprites.archives);
-    this.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, stop => this.onRemove(stop));
-    this.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => this.onRemove(stop));
+    this.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => this.onRemove(stop));
+    this.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => this.onRemove(stop));
     this.effects = new MoonbaseEffects(this, sprites);
 
     this.minimap.SetPriority(4);
@@ -195,9 +198,10 @@ function PushMusic(inst: MoonbaseInstance): void {
   if (!inst.components.timer.TimerExists('mooncharge')) {
     return;
   }
-  const { player, dynamicMusic } = inst.worldServices ?? {};
-  if (player && player.position.distanceTo(inst.position) < 90) {
-    dynamicMusic?.TriggerMoonbase(GetChargePhase(inst) === 'charging_3' ? 2 : 1);
+  // Lua 135: ThePlayer
+  const ThePlayer = AllPlayers[0] as PrefabInstance | undefined;
+  if (ThePlayer?.IsNear(inst, dstUnitsToWorld(30))) {
+    inst.worldServices?.dynamicMusic?.TriggerMoonbase(GetChargePhase(inst) === 'charging_3' ? 2 : 1);
   }
   inst._musictask = inst.DoTaskInTime(1, PushMusic);
 }

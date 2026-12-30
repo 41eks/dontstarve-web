@@ -17,12 +17,12 @@ import { MONKEYBARREL_CONFIG as CONFIG } from './generated/monkeybarrel.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { definePrefabIds } from './prefabRegistration';
-import { groundLootSpawner } from './groundPrefab';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
-import type { WorldEventEmitter } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MONKEYBARREL_ID = CONFIG.prefab;
 export const MONKEYBARREL_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -33,11 +33,7 @@ SetSharedLootTable(
 );
 
 /** What the scene injects into the barrel beyond the plant services. */
-export interface MonkeyBarrelWorld extends PlantPrefabWorld {
-  /** TheWorld.net's warnquake, which the source listens to. */
-  worldEvents?: Pick<WorldEventEmitter, 'on'>;
-  spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
-}
+export interface MonkeyBarrelWorld extends PlantPrefabWorld {}
 
 /** A monkey child: the monkey prefab is not ported, so only what the barrel's callbacks use. */
 export interface MonkeyChild extends ChildSpawnerChild<MonkeyBarrelInstance> {
@@ -95,7 +91,7 @@ function onhammered(inst: MonkeyBarrelInstance): void {
   }
   inst.components.lootdropper.DropLoot();
   // SpawnPrefab("collapse_small") and fx:SetMaterial("wood"): the collapse FX is not registered in the project.
-  inst.world.spawnPrefab?.('collapse_small', new Vector3(inst.position.x, 0, inst.position.z));
+  SpawnPrefab('collapse_small', new Vector3(inst.position.x, 0, inst.position.z));
   inst.remove();
 }
 
@@ -245,7 +241,7 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
   // spawn function answers nothing.
   childspawner.ConfigureSpawning(() => undefined, CONFIG.childspawner.spawnPeriod);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(CONFIG.loot.table);
 
   const workable = addComponent(inst, 'workable', Workable<MonkeyBarrelInstance>);
@@ -256,21 +252,19 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
 
   inst.ListenForEvent('monkeydanger', () => ondanger(inst));
   // TheWorld.net's warnquake, which the source listens to as an entity source.
-  world.worldEvents?.on('warnquake', () => ondanger(inst));
-  const acid = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  TheWorld.ListenForEvent('warnquake', () => ondanger(inst));
+  const acid = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.isacidraining = acid;
-  if (acid !== undefined) {
-    let previous = acid.value;
-    inst.onRemove(
-      createEffect(() => {
-        const raining = acid.get();
-        if (raining !== previous) {
-          previous = raining;
-          untrack(() => OnIsAcidRaining(inst));
-        }
-      }),
-    );
-  }
+  let previous = acid.value;
+  inst.onRemove(
+    createEffect(() => {
+      const raining = acid.get();
+      if (raining !== previous) {
+        previous = raining;
+        untrack(() => OnIsAcidRaining(inst));
+      }
+    }),
+  );
   inst.ListenForEvent('safetospawn', () => onsafetospawn(inst));
 
   addComponent(inst, 'inspectable', Inspectable);
@@ -283,7 +277,7 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
       fxLevel: CONFIG.burnable.fxLevel,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

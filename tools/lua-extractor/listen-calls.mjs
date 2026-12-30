@@ -10,7 +10,7 @@ import { isWorld } from './lua-source.mjs';
 
 /**
  * `{ code, open }` of the statement, or undefined for one that keeps its hole: an event that TS reports in another way
- * (event-ports.mjs), and a source that is TheWorld, whose events go through `worldEvents`. `context` is that of entityCall
+ * (event-ports.mjs), and a source that is TheWorld, whose events go through `TheWorld.ListenForEvent`. `context` is that of entityCall
  * and `functionName(node)` the TS name of the function that a Lua name holds, which can listen to an event.
  */
 export function listenCall(node, context, functionName) {

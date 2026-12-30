@@ -5,8 +5,8 @@ import { Workable } from '../../componets/src/workable';
 import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, MakeBuildingPersist } from './building';
 import { PrefabInstance } from './prefabInstance';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const PIG_HOUSE_ID = 'pighouse' as const;
 export type PigHouseId = typeof PIG_HOUSE_ID;
@@ -29,7 +29,7 @@ function onhammered(inst: PrefabInstance): void {
     inst.components.burnable.Extinguish();
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('big', inst.position, 'wood');
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -50,7 +50,7 @@ export class PigHouseInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
   }
 }

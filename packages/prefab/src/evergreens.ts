@@ -1,5 +1,5 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { GetTime, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { GetTime } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -34,8 +34,9 @@ import {
 } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const EVERGREEN_ID = 'evergreen' as const;
 export const EVERGREEN_SPARSE_ID = 'evergreen_sparse' as const;
@@ -98,12 +99,6 @@ export interface EvergreenSaveState {
 export interface EvergreenWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** DefaultBurntFn: one ash at the burnt inst's position. */
-  readonly worldEvents: WorldEventEmitter;
-  /** SpawnPrefab for the needles a chop throws off, and the leif a tree becomes. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  getWatchWorldContent?: GetWatchWorldContent;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
 /** evergreens.lua's normal and sparse builds share growth and work independently of loaded art. */
@@ -160,11 +155,8 @@ export class EvergreenInstance extends PrefabInstance {
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(chop_tree);
     workable.SetOnFinishCallback(chop_down_tree);
-    addComponent(this, 'lootdropper', LootDropper, prefab => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
-      return undefined;
-    });
-    const growable = addComponent(this, 'growable', Growable, world.getWatchWorldContent);
+    addComponent(this, 'lootdropper', LootDropper);
+    const growable = addComponent(this, 'growable', Growable);
     growable.stages = EVERGREEN_GROW_TIME.map(time => ({
       time: () => time.base + (random() * 2 - 1) * time.random,
       fn: () => setStage(this),
@@ -292,7 +284,7 @@ function bindFire(inst: EvergreenInstance): void {
 
 /** DefaultBurntFn on a stump: one ash, then the inst is removed. */
 function burnStump(inst: EvergreenInstance): void {
-  inst.world.worldEvents.emit('spawnAsh', inst.getPosition().clone());
+  TheWorld.PushEvent('spawnAsh', inst.getPosition().clone());
   inst.remove();
 }
 
@@ -330,19 +322,6 @@ function OnBurnt(inst: EvergreenInstance, immediate: boolean): void {
   }
 }
 
-function dropGrouped(inst: EvergreenInstance, items: readonly string[], position: ReadonlyVector3): void {
-  const loot = new Map<string, number>();
-  for (const itemId of items) {
-    loot.set(itemId, (loot.get(itemId) ?? 0) + 1);
-  }
-  if (loot.size) {
-    inst.world.dropLoot(
-      [...loot].map(([itemId, count]) => ({ itemId, count })),
-      position,
-    );
-  }
-}
-
 /** onpineconetask: the 10% pinecone lands one unit away from the burnt tree, once. */
 function startPineconeTask(inst: EvergreenInstance): void {
   if (inst.burntcone || inst.pineconetask) {
@@ -355,7 +334,7 @@ function startPineconeTask(inst: EvergreenInstance): void {
       .getPosition()
       .clone()
       .add(new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(WORLD_SCALE));
-    dropGrouped(inst, inst.components.lootdropper.GenerateLoot(), position);
+    inst.components.lootdropper.DropLoot(position);
     inst.burntcone = true;
   });
 }
@@ -427,7 +406,7 @@ function chop_tree(inst: EvergreenInstance, chopper: Worker): void {
   }
   inst.sprite.playOnce(`chop_${EVERGREEN_STAGES[stageOf(inst)]}`, () => inst.sprite.start(rest(inst)));
   const { x, z } = inst.position;
-  inst.world.spawnPrefab('pine_needles_chop', inst.position).setPosition(x, inst.random() * 2 * WORLD_SCALE, z);
+  SpawnPrefab('pine_needles_chop', inst.position)!.setPosition(x, inst.random() * 2 * WORLD_SCALE, z);
 
   //tell any nearby leifs to wake up
   const ents = TheSim.FindEntities(
@@ -452,7 +431,7 @@ function find_leif_spawn_target(item: EvergreenInstance): boolean {
 
 // Lua 442-458
 function spawn_leif(target: EvergreenInstance): void {
-  const leif = target.world.spawnPrefab(target.variant.leif satisfies LeifId, target.position) as LeifInstance;
+  const leif = SpawnPrefab(target.variant.leif satisfies LeifId, target.position) as LeifInstance;
   leif.sprite.setMultColour(target.sprite.getMultColour());
   leif.SetLeifScale(leif, target.leifscale!);
 
@@ -521,9 +500,7 @@ function chop_down_tree(inst: EvergreenInstance, worker: Worker): void {
   );
   const workerPosition = worker.getPosition?.();
   const onRight = workerPosition ? workerPosition.clone().sub(inst.position).dot(right) > 0 : inst.random() <= 0.5;
-  dropGrouped(
-    inst,
-    inst.components.lootdropper.GenerateLoot(),
+  inst.components.lootdropper.DropLoot(
     inst
       .getPosition()
       .clone()

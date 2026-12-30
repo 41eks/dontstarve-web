@@ -50,7 +50,7 @@ function setup(startTick: number) {
   scheduler.advance(startTick * dt);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, TentacleInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(tentaclePrefabs({ spawnGroundItem: () => undefined }));
+  prefabs.register(tentaclePrefabs());
   const inst = prefabs.spawn(TENTACLE_ID, new THREE.Vector3());
   const dispose = () => {
     prefabs.dispose();

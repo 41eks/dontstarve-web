@@ -38,9 +38,9 @@ import {
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SEWING_MANNEQUIN_ID = 'sewing_mannequin' as const;
 const CONFIG = SEWING_MANNEQUIN_CONFIG;
@@ -120,7 +120,7 @@ const on_get_item: OnGetItemFn = (inst, _giver, item) => {
 /** fx:SetMaterial("wood") on the collapse_small spawned at the mannequin. */
 const onhammered: OnHammeredFn = inst => {
   inst.components.lootdropper.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 };
 
@@ -254,12 +254,10 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     inst.scrapbook_facing = CONFIG.scrapbookFacing;
 
     addComponent(inst, 'inspectable', Inspectable);
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     // AddComponent("stageactor"): the stage play's actor is not ported; its tag is the pristine one above.
 
-    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots, (item, position) => {
-      world.dropItem?.(item, position);
-    });
+    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots);
     // The equipped items' art goes on the mannequin's AnimState, as on a player's.
     inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 

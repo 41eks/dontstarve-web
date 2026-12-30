@@ -3,6 +3,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /**
  * physics.lua's launch helpers: TryTeleportToLaunchPos, Launch, Launch2 and LaunchAt. Only an inventory item's body
@@ -21,7 +22,7 @@ export interface LaunchedInst {
   getPosition(): ReadonlyVector3;
   setPosition(x: number, y: number, z: number): void;
   readonly components: { readonly inventoryphysics?: { Launch(launch: LootLaunch): void } };
-  readonly worldServices?: Partial<Pick<PrefabWorldContext, 'map' | 'isCave' | 'TheCamera'>>;
+  readonly worldServices?: Partial<Pick<PrefabWorldContext, 'map' | 'TheCamera'>>;
 }
 
 /** The launcher, whose Transform the launch starts from. A launcher without a position is `nil`. */
@@ -96,8 +97,8 @@ export function Physics(inst: LaunchedInst): LaunchPhysics | undefined {
 /** physics.lua TryTeleportToLaunchPos: `x` and `z` in scene units, `y` the height in DST units. */
 export function TryTeleportToLaunchPos(inst: LaunchedInst, x: number, y: number, z: number): boolean {
   //Don't do the teleport if it would push us out into void in caves
-  // Lua 57: TheWorld.has_ocean is the forest's, which is not a cave; a world that does not say counts as the forest.
-  if (inst.worldServices?.isCave !== true || inst.worldServices.map?.isLandTileAtPoint(new THREE.Vector3(x, 0, z))) {
+  // Lua 57: TheWorld.has_ocean is the forest's, which is not a cave.
+  if (!TheWorld.HasTag('cave') || inst.worldServices?.map?.isLandTileAtPoint(new THREE.Vector3(x, 0, z))) {
     // Lua 58
     Physics(inst)?.Teleport(x, y, z);
     // Lua 59

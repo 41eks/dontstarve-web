@@ -10,11 +10,10 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { RESURRECTIONSTONE_CONFIG as CONFIG } from './generated/resurrectionstone.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import { groundLootSpawner } from './groundPrefab';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { EntityPersistData } from './saveRecord';
-import type { WorldEventEmitter } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const RESURRECTIONSTONE_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -25,8 +24,6 @@ const CHANGED_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO', 'playerghost', '
 /** What the scene injects into the touch stone. */
 export interface ResurrectionStoneWorld {
   tickingarea?: TileStateQuery;
-  worldEvents?: Pick<WorldEventEmitter, 'emit'>;
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
 }
 
 /** The haunter's touch-stone query, which only a player has. */
@@ -157,7 +154,7 @@ function OnActivateResurrection(inst: ResurrectionStoneInstance, guy?: TouchSton
     inst._task.Cancel();
     inst._task = undefined;
   }
-  inst.world.worldEvents?.emit('ms_sendlightningstrike', new Vector3(inst.position.x, 0, inst.position.z));
+  TheWorld.PushEvent('ms_sendlightningstrike', new Vector3(inst.position.x, 0, inst.position.z));
   // Not ported: SoundEmitter:PlaySound("dontstarve/common/resurrectionstone_break").
   inst.components.lootdropper.DropLoot();
   inst.components.cooldown.StartCharging();
@@ -221,7 +218,7 @@ function fn(world: ResurrectionStoneWorld): ResurrectionStoneInstance {
   inst.DoTaskInTime(0, () => OnInit(inst));
 
   // The port builds the MasterSim instance only.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(CONFIG.loot);
   addComponent(inst, 'inspectable', Inspectable);
   // MakeHauntableLaunch's launch is not applied: the stone has no inventoryitem to launch. The haunt value and

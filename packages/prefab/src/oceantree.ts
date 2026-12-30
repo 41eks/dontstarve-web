@@ -1,12 +1,11 @@
 import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import { Growable } from '../../componets/src/growable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { WaterPhysics, Waxable } from '../../componets/src/oceantreeSignatures';
 import { Propagator } from '../../componets/src/propagator';
 import { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
@@ -79,13 +78,6 @@ export interface OceanTreeSaveState {
   buds?: number[];
   buds_used?: number[];
   supertall_growth_progress: number;
-}
-
-export interface OceanTreeWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
-  /** growable.springgrowth's spring modifier. */
-  /** LootDropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
 }
 
 /** oceantree.lua tree("oceantree", 0): the fields fn sets on inst. */
@@ -213,7 +205,7 @@ function onloadpostpass(inst: OceanTreeInstance): void {
  * inspectable.getstatus, growable's growfn transitions, sproutfn, override_treegrowthsolution_fn, the DoTaskInTime(0)
  * that gives a tree on land MakeObstaclePhysics(.25), and the SoundEmitter.
  */
-function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance {
+function fn(sprites: SpriteResources): OceanTreeInstance {
   const inst = new OceanTreeInstance(OCEANTREE_ID, new SpriteState({ name: anims.sway1, billboard: true }));
   inst.minimap.SetPriority(-1);
   inst.physicsRadiusOverride = 2.35;
@@ -240,13 +232,13 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(TREE_BURN_TIME);
-  addComponent(inst, 'propagator', Propagator, 'medium', world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'medium');
   burnable.SetFXLevel(5);
   addComponent(inst, 'inspectable', Inspectable);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('CHOP');
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
-  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  addComponent(inst, 'lootdropper', LootDropper);
+  const growable = addComponent(inst, 'growable', Growable);
   growable.stages = [
     {
       time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[0].base, EVERGREEN_GROW_TIME[0].random),
@@ -288,12 +280,10 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
 }
 
 /** The oceantree Prefab oceantree.lua returns; its sized, burnt, stump, ripples, roots and falling prefabs are not ported. */
-export function oceanTreePrefabs(
-  world: OceanTreeWorld,
-): Readonly<Record<typeof OCEANTREE_ID, PrefabEntityDefinition<OceanTreeInstance>>> {
+export function oceanTreePrefabs(): Readonly<Record<typeof OCEANTREE_ID, PrefabEntityDefinition<OceanTreeInstance>>> {
   return {
     [OCEANTREE_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       // The bank and build come from SetShort / SetNormal / SetTall's AnimState SetBank / SetBuild, which fn and the
       // growable's OnLoad declare before the display starts; a later stage reaches the drawn sprite the same way.
       assets: {

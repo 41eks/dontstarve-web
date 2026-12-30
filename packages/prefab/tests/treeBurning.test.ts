@@ -1,3 +1,4 @@
+import { mockDropLoot, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -26,6 +27,7 @@ import {
   type ComponentActionTarget,
 } from '../../stategraphs/src/componentactions';
 import { createSignal, type SeasonState } from '@dontstarve-web/signals';
+import { TheWorld } from '../src/TheWorld';
 
 useTestTileMap();
 let area: ReturnType<typeof createTestArea>;
@@ -107,7 +109,7 @@ const lightsAt = (model: THREE.Object3D) =>
 async function evergreens(random = () => 0.5) {
   const world = treeWorld(area.query, world => evergreenPrefabs(world, random), {});
   const ashSpawned = vi.fn();
-  cleanups.push(world.worldEvents.on('spawnAsh', ashSpawned));
+  cleanups.push(TheWorld.ListenForEvent('spawnAsh', ashSpawned));
   await area.visit(new THREE.Vector3());
   return { ...world, ashSpawned };
 }
@@ -161,6 +163,7 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     expect(s.records()[0].components.evergreen).toEqual({ burnt: true, burntcone: true });
 
     const restored = await evergreens();
+    mockDropLoot(s.dropLoot);
     try {
       const reloaded = restored.prefabs.spawn('evergreen', new THREE.Vector3(3, 0, 0), record);
       expect(prefabInstance(reloaded.transform.model)!.sprite.currentAnimation).toBe('burnt_normal');
@@ -300,9 +303,10 @@ it('burns a moon tree for its size-scaled time and keeps burnt state through unl
 it('burns a planted flower to ash, leaving it out of the save while it burns', async () => {
   const scene = new THREE.Scene(),
     spawnGroundItem = vi.fn();
+  mockItemSpawner(spawnGroundItem);
   const displays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
-  const flowers = prefabManager(displays, '/dst/data/anim', { fire, spawnGroundItem }, flowerPrefabs);
+  const flowers = prefabManager(displays, '/dst/data/anim', { fire }, flowerPrefabs);
   try {
     const instance = flowers.spawn('planted_flower', new THREE.Vector3(3, 0, 4));
     const model = instance.transform.model,
@@ -324,10 +328,7 @@ it('burns a planted flower to ash, leaving it out of the save while it burns', a
     scheduler.advance(10);
     await flush();
     displays.update(0);
-    expect(spawnGroundItem).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ itemId: 'ash', count: 1 }),
-      instance.position,
-    );
+    expect(spawnGroundItem).toHaveBeenCalledExactlyOnceWith('ash', instance.position);
     expect(fires(scene)).toBe(0);
     expect(model.parent).toBeNull();
     expect(target.isRemoved).toBe(true);

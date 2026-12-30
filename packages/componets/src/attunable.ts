@@ -1,8 +1,9 @@
 import type { AttunableProxy, Attuner } from './attuner';
 import type { EntityEventListener, PrefabInstance } from '../../prefab/src/prefabInstance';
-import { prefabInstance } from '../../prefab/src/prefabInstance';
 import type { EventData } from './entityEvents';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** constants.lua EQUIVALENT_ATTUNABLE_TAGS: tags that replace each other. */
 const EQUIVALENT_ATTUNABLE_TAGS: Readonly<Record<string, string>> = {
@@ -35,7 +36,7 @@ declare module './entityEvents' {
 
 /**
  * Lua 1-46: components/attunable.lua. `SpawnPrefab("attunable_classified")` is given by the prefab that adds the
- * component; AllPlayers is the project's one player, `worldServices.player`.
+ * component.
  */
 export class Attunable<Inst extends PrefabInstance = PrefabInstance, Player extends AttunablePlayer = AttunablePlayer> {
   readonly inst: Inst;
@@ -57,7 +58,7 @@ export class Attunable<Inst extends PrefabInstance = PrefabInstance, Player exte
     // Not ported (Lua 4): only clients find what they are attuned to by its GUID tag.
     //   inst:AddTag("ATTUNABLE_ID_"..tostring(inst.GUID))
     // Lua 45: inst:ListenForEvent("ms_playerjoined", self.onplayerjoined, TheWorld)
-    this.stopPlayerJoined = inst.worldServices?.worldEvents?.on('ms_playerjoined', this.onplayerjoined);
+    this.stopPlayerJoined = TheWorld.ListenForEvent('ms_playerjoined', this.onplayerjoined);
   }
 
   /** Lua 20-31. */
@@ -206,10 +207,11 @@ export class Attunable<Inst extends PrefabInstance = PrefabInstance, Player exte
   /** Lua 148-164. */
   OnLoad(data: AttunableSaveData | undefined): void {
     // Lua 151-155: for i, v in ipairs(AllPlayers) do
-    const player = prefabInstance<Player>(this.inst.worldServices?.player);
+    const players = new Map((AllPlayers as unknown as readonly Player[]).map(v => [v.userid, v]));
     // Lua 156-162
     for (const userid of data?.links ?? []) {
-      if (player !== undefined && player.userid === userid) {
+      const player = players.get(userid);
+      if (player !== undefined) {
         this.LinkToPlayer(player, true);
       } else {
         this.attuned_userids.add(userid);

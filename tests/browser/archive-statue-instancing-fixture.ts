@@ -21,13 +21,7 @@ export async function checkArchiveStatueInstancing() {
   const manager = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  manager.register(
-    archivePropsPrefabs({
-      spawnGroundItem: () => undefined,
-      fx: { collapse: () => {} },
-      spawnPrefab: (id, position) => manager.spawn(id, position),
-    }),
-  );
+  manager.register(archivePropsPrefabs({}));
   const tick = () => new Promise(resolve => setTimeout(resolve, 0));
   const sample = async () => {
     await prewarmScenePasses(renderer, scene, camera);

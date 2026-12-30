@@ -16,7 +16,7 @@ import { Burnable } from '../../componets/src/burnable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { Propagator } from '../../componets/src/propagator';
 import { Workable } from '../../componets/src/workable';
@@ -37,12 +37,13 @@ import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics'> & {
   getLightLevel(position: Vector3): number;
-  spawnLoot: LootSpawn;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -177,7 +178,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.sprite.hideLayer(CONFIG.snow.layer);
 
   inst.scrapbook_speechstatus = CONFIG.scrapbookSpeechStatus;
-  addComponent(inst, 'propagator', Propagator, CONFIG.propagator, world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, CONFIG.propagator);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.
@@ -200,7 +201,6 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
     pathcaps: CONFIG.locomotor.pathCaps,
   });
   locomotor.walkspeed = CONFIG.locomotor.walkSpeed * WORLD_SCALE;
@@ -209,15 +209,15 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.CanStandUp = CanStandUp;
   inst.ChangePhysics = ChangePhysics;
   inst.getLightLevel = world.getLightLevel;
-  inst.collapseAt = position => world.fx?.collapse?.('small', position, 'pot');
-  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
-  inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
+  inst.collapseAt = position => SpawnPrefab('collapse_small', position)?.SetMaterial('pot');
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, cleanup);
+  inst.moon = TheWorld.state.watch(WorldContentKey.Moon, cleanup);
 
   inst.SetStateGraph(entity => StagehandStateGraph(entity));
   inst.SetBrain(entity => new StagehandBrain(entity));
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   let shownStatus = inst.status.value;
   inst.onRemove(

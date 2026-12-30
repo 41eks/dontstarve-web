@@ -29,12 +29,12 @@ import {
   type start_reset_task as StartResetTask,
   type trap_starfish as TrapStarfishFn,
 } from './generated/trap_starfish.schema';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const TRAP_STARFISH_ID = CONFIG.prefab;
 export const DUG_TRAP_STARFISH_ID = CONFIG.item;
@@ -47,11 +47,6 @@ const FRAME_RATE = 30;
 const LENGTHS = new Map(Object.values(CLIPS).map(({ name, frames }) => [name, frames / FRAME_RATE]));
 /** DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT]: deployable's default spacing, in DST units. */
 const DEPLOYSPACING_DEFAULT = 2;
-
-export interface TrapStarfishWorld {
-  /** lootdropper:SpawnLootPrefab's dug_trap_starfish. */
-  readonly spawnGroundItem: SpawnGroundItem;
-}
 
 /** What do_snap attacks: a visible creature with combat, and health when it has some. */
 interface SnapTarget {
@@ -231,7 +226,7 @@ function followSleep(inst: TrapStarfishInstance): void {
   );
 }
 
-function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> {
+function trap_starfish_fn(): ReturnType<TrapStarfishFn> {
   const inst = new TrapStarfishInstance();
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
@@ -249,7 +244,7 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
   inspectable.nameoverride = CONFIG.nameoverride;
   inspectable.getstatus = () => get_status(inst);
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable<TrapStarfishInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
@@ -286,13 +281,8 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
  * on_deploy: a deployed trap starts sprung, so it does not bite the deployer. The generated signature has no map, which
  * this port's Deployable hands its ondeploy in place of the SpawnPrefab global, and no result.
  */
-const on_deploy = (
-  inst: ItemEntity,
-  position: Parameters<OnDeploy>[1],
-  _deployer: Parameters<OnDeploy>[2],
-  map: Parameters<ConstructorParameters<typeof Deployable>[1]>[2],
-): boolean => {
-  const new_trap_starfish = map.SpawnPrefab(CONFIG.prefab, position);
+const on_deploy = (inst: ItemEntity, position: Parameters<OnDeploy>[1]): boolean => {
+  const new_trap_starfish = SpawnPrefab(CONFIG.prefab, position);
   if (!(new_trap_starfish instanceof TrapStarfishInstance)) {
     return false;
   }
@@ -315,7 +305,7 @@ export function configureTrapStarfishItemEntity(inst: ItemEntity): void {
   // Stop the starfish from idling in unison.
   inst.sprite.setFrameAt(Math.random());
   inst.components.inventoryitem.InheritMoisture(...CONFIG.inheritMoisture);
-  addComponent(inst, 'deployable', Deployable, (point, deployer, map) => on_deploy(inst, point, deployer, map), {
+  addComponent(inst, 'deployable', Deployable, point => on_deploy(inst, point), {
     mode: 'DEFAULT',
     spacing: DEPLOYSPACING_DEFAULT * WORLD_SCALE,
     // MakePlacer("dug_trap_starfish_placer", "star_trap", "star_trap", "trap_idle").
@@ -329,12 +319,12 @@ export function configureTrapStarfishItemEntity(inst: ItemEntity): void {
 }
 
 /** The trap_starfish Prefab; dug_trap_starfish is the ground item of the item catalog. */
-export function trapStarfishPrefabs(
-  world: TrapStarfishWorld,
-): Readonly<Record<typeof CONFIG.prefab, PrefabEntityDefinition<TrapStarfishInstance>>> {
+export function trapStarfishPrefabs(): Readonly<
+  Record<typeof CONFIG.prefab, PrefabEntityDefinition<TrapStarfishInstance>>
+> {
   return {
     [CONFIG.prefab]: {
-      fn: () => trap_starfish_fn(world),
+      fn: () => trap_starfish_fn(),
       assets: { animationArchive: CONFIG.archive, buildArchives: TRAP_STARFISH_ARCHIVES, bank: CONFIG.bank },
       assetOptions: { instancedAnimations: 'all' },
       minimapIcon: CONFIG.minimapIcon,

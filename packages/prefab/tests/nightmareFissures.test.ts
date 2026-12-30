@@ -1,16 +1,12 @@
+import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import {
-  createMemo,
-  createSignal,
-  getWatchWorldContent,
-  type GetWatchWorldContent,
-  type WorldContentEnvironment,
-  type WorldNightmarePhase,
-} from '@dontstarve-web/signals';
+import { createMemo, createSignal, type WorldNightmarePhase } from '@dontstarve-web/signals';
 import {
   FISSURE_CONFIG,
   FissureInstance,
@@ -35,6 +31,7 @@ import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
+import { TheWorld } from '../src/TheWorld';
 
 useTestTileMap();
 
@@ -66,9 +63,8 @@ function setup(initial: WorldNightmarePhase, services: Partial<FissureWorld> = {
       physics,
       tickingarea: () => createMemo(() => awake.get()),
     });
-  const sources = { nightmarephase: phase } as unknown as WorldContentEnvironment;
-  const watch: GetWatchWorldContent = (key, stop, options) => getWatchWorldContent(key, stop, sources, options);
-  const world = { getWatchWorldContent: watch };
+  bindWorldContent({ ...createTestWorldSources(), nightmarephase: phase });
+  const world = {};
   prefabs.register(nightmareLightPrefabs(world));
   prefabs.register(fissurePrefabs({ ...world, ...services }));
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -282,20 +278,19 @@ it('declares the tags, art and settings of each prefab, and loads its art', asyn
 
 it('releases one child of the kind its draws pick, and gives a grotto child its war home', () => {
   const spawned: string[] = [];
-  const s = setup('wild', {
-    spawnChild: prefab => {
-      spawned.push(prefab);
-      // A SpawnPrefab that answers nil leaves the child inside.
-      return prefab === 'ruinsnightmare'
-        ? undefined
-        : ({
-            id: `child-${spawned.length}`,
-            components: { knownlocations: new KnownLocations() },
-            setHome() {},
-            ListenForEvent: () => () => {},
-            remove() {},
-          } as FissureChild);
-    },
+  const s = setup('wild');
+  mockSpawnPrefab(prefab => {
+    spawned.push(prefab);
+    // A SpawnPrefab that answers nil leaves the child inside.
+    return prefab === 'ruinsnightmare'
+      ? undefined
+      : ({
+          id: `child-${spawned.length}`,
+          components: { knownlocations: new KnownLocations() },
+          setHome() {},
+          ListenForEvent: () => () => {},
+          remove() {},
+        } as FissureChild);
   });
   try {
     const random = vi.mocked(Math.random);
@@ -421,14 +416,12 @@ it('does what the recorded Lua does in every state, in the same order', async ()
         () => void
       >),
     };
-    const s = setup(
-      scenario.state.nightmarephase,
-      {
-        ...(scenario.worldComponents.shadowthrallmanager ? { shadowthrallmanager: manager } : {}),
-        fx: { attach: prefab => log('SpawnPrefab', prefab, []) },
-      },
-      !scenario.asleep,
-    );
+    mockWorldFx({ spawn: prefab => log('SpawnPrefab', prefab, []) });
+    TheWorld.Reset();
+    if (scenario.worldComponents.shadowthrallmanager) {
+      TheWorld.AddComponent('shadowthrallmanager', manager);
+    }
+    const s = setup(scenario.state.nightmarephase, {}, !scenario.asleep);
     try {
       inst = s.fissure(scenario.name.startsWith('fissure_lower') ? 'fissure_lower' : 'fissure');
       await settle();
@@ -501,7 +494,8 @@ it('shows the controlled rift, its dreadstone and a temp fissure that erodes whe
     OnFissureAnimationsFinished: vi.fn(),
     OnFissureMinedFinished: vi.fn(),
   };
-  const s = setup('calm', { shadowthrallmanager: manager });
+  TheWorld.AddComponent('shadowthrallmanager', manager);
+  const s = setup('calm');
   const show = (inst: FissureInstance, phase: FissurePhase) => {
     inst.OnNightmarePhaseChanged(inst, phase, false, undefined);
     scheduler.advance(1);

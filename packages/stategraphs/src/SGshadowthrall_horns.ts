@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
@@ -729,11 +730,12 @@ const states = [
         const physrad = inst.getPhysicsRadius(0) / WORLD_SCALE;
         targetdist = targetdist + physrad;
         let dist = Math.min(1, targetdist);
-        const point = new Vector3();
         while (dist < targetdist) {
           if (
-            !inst.isPassableAtPoint(
-              point.set(x + costheta * dstUnitsToWorld(dist), 0, z - sintheta * dstUnitsToWorld(dist)),
+            !TheWorld.Map.IsPassableAtPoint(
+              x + costheta * dstUnitsToWorld(dist),
+              0,
+              z - sintheta * dstUnitsToWorld(dist),
             )
           ) {
             break;

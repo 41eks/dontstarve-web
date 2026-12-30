@@ -1,3 +1,5 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { fixedCamera } from '../src/followcamera';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
@@ -47,18 +49,17 @@ afterEach(() => {
 
 async function setup(id: (typeof RESEARCH_LAB_IDS)[number], skinId?: string) {
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const scene = new THREE.Scene(),
     fx = createTestWorldFx(scene);
   // The lab has woken and loaded the art of the collapse its hammering spawns.
   await fx.preload('collapse_small');
   const world = {
     scene,
-    fx,
     player: new THREE.Object3D(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    dropLoot,
   } as unknown as WorldContext;
   world.player.position.set(100, 0, 100);
   const placement = managedBuildings(world);
@@ -104,6 +105,8 @@ it.each(['researchlab'] as const)('%s fires hit/finish callbacks once and remove
     );
     expect(dropped.sort()).toEqual(['goldnugget', 'log', 'log', 'rocks', 'rocks']);
     expect(dropLoot.mock.calls.every(([, position]) => position.equals(new THREE.Vector3(3, 0, 4)))).toBe(true);
+    // The fx sounds a tick later, once its material is known.
+    scheduler.advance(0);
     expect(PlaySound).toHaveBeenCalledTimes(2);
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/common/destroy_wood', new THREE.Vector3(3, 0, 4));
     // The display leaves the scene in its status effect, after the entity's removal.

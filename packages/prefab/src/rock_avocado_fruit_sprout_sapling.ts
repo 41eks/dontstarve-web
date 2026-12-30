@@ -1,11 +1,8 @@
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import { SpriteState } from '@dontstarve-web/display';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Timer } from '../../componets/src/timer';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
-import catalog from './groundItems.json' with { type: 'json' };
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { ROCK_AVOCADO_BUSH_ID } from './rock_avocado_bush';
 import { PlaySound } from './sound';
@@ -13,6 +10,7 @@ import { DefaultBurntFn } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_AVOCADO_SAPLING_ID = 'rock_avocado_fruit_sprout_sapling' as const;
 /** tuning.lua ROCK_FRUIT_SPROUT_GROWTIME. */
@@ -26,10 +24,6 @@ const BURN_FX_LEVEL = 2;
 export interface RockAvocadoSaplingWorld {
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
-  /** grow_anim_over's natural bush. */
-  spawnPrefab(prefab: typeof ROCK_AVOCADO_BUSH_ID, position: ReadonlyVector3): unknown;
-  /** dig_sprout's loot and DefaultBurntFn's ash; their displays load the art. */
-  spawnGroundItem: SpawnGroundItem;
 }
 
 /** rock_avocado_fruit.lua rock_avocado_fruit_sprout_sapling: a buried sprout on a named growth timer. */
@@ -62,7 +56,7 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
         fxLevel: BURN_FX_LEVEL,
         onIgnite: () => stop_sprout_growing(this),
         onExtinguish: () => start_sprout_growing(this),
-        onBurnt: () => DefaultBurntFn(this, world),
+        onBurnt: () => DefaultBurntFn(this),
       },
       world,
     );
@@ -80,17 +74,14 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
 }
 
 function dig_sprout(inst: RockAvocadoSaplingInstance): void {
-  inst.world.spawnGroundItem(
-    { ...catalog.items.rock_avocado_fruit_sprout, itemId: 'rock_avocado_fruit_sprout', count: 1 },
-    inst.position,
-  );
+  SpawnPrefab('rock_avocado_fruit_sprout', inst.position);
   inst.remove();
 }
 
 function grow_anim_over(inst: RockAvocadoSaplingInstance): void {
   PlaySound('dontstarve/forest/treeGrow', inst.position);
   inst.remove();
-  inst.world.spawnPrefab(ROCK_AVOCADO_BUSH_ID, inst.position);
+  SpawnPrefab(ROCK_AVOCADO_BUSH_ID, inst.position);
 }
 
 function on_grow_timer_done(inst: RockAvocadoSaplingInstance, name: string): void {

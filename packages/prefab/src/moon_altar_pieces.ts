@@ -13,6 +13,7 @@ import { bindItemWorld, GROUND_ITEM_DEFINITIONS, type ItemPrefabDefinition } fro
 import type { ItemPrefabWorld } from './groundPrefab';
 import type { EquipmentArtOwner } from './equipmentVisual';
 import { MakeSmallHeavyObstaclePhysics } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export { MOON_ALTAR_CROWN_CONFIG } from './generated/moon_altar_crown.schema';
 export const MOON_ALTAR_CROWN_ID = MOON_ALTAR_CROWN_CONFIG.prefab;
@@ -103,9 +104,7 @@ export function moonAltarPiecePrefab(
       addComponent(inst, 'submersible', Submersible);
       addComponent(inst, 'symbolswapdata', SymbolSwapData).SetData(build, 'swap_body');
       addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.haunt);
-      if (world.worldEvents) {
-        inst.onRemove(world.worldEvents.on('calling_moon_relics', data => data.caller.RegisterDevice(inst)));
-      }
+      inst.onRemove(TheWorld.ListenForEvent('calling_moon_relics', data => data.caller.RegisterDevice(inst)));
       return inst;
     },
     onSpawned: inst => world.configureItem(inst),

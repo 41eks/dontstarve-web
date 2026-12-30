@@ -1,3 +1,5 @@
+import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -12,16 +14,8 @@ import { BeefBellInstance } from '../../packages/prefab/src/beef_bell';
 import { BeefaloInstance, beefaloPrefabs } from '../../packages/prefab/src/beefalo';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
 import { BEEF_BELL_CONFIG as CONFIG } from '../../packages/prefab/src/generated/beef_bell.schema';
-import { Pathfinder } from '../../packages/prefab/src/pathfinder';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
-import {
-  createSignal,
-  getWatchWorldContent,
-  scheduler,
-  type WorldContentContext,
-  type WorldContentEnvironment,
-  type WorldPhase,
-} from '../../packages/signals/src';
+import { createSignal, scheduler, type WorldContentEnvironment, type WorldPhase } from '../../packages/signals/src';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { collectInventoryActions, collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -66,6 +60,7 @@ async function setup() {
   const player = wilsonPlayer(name => (name === 'action_uniqueitem_pre' ? 10 : 71) / 30);
   const doer = testPlayer({ model: player.transform.model, inventory });
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const items = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -95,19 +90,14 @@ async function setup() {
     cycle: createSignal<WorldPhase>('day'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world = {
     clock: createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     random: () => 0,
-    getWatchWorldContent: ((key, register) =>
-      getWatchWorldContent(key, register, sources)) as WorldContentContext['getWatchWorldContent'],
     secondsUntilNextDay: () => 480,
     spawnPrize: vi.fn(),
-    pathfinder: new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false }),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
-    fx,
-    spawnPrefab: items.world.spawnPrefab!,
   };
   items.prefabs.register({ ...beefaloPrefabs(world), ...herdPrefabs(world) });
   const registry = new EntityRegistry([], undefined, () => player.position.clone());

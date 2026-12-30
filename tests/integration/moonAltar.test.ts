@@ -1,19 +1,19 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
+import { TheSim } from '../../packages/prefab/src/TheSim';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SpriteState, prefabDisplay } from '@dontstarve-web/display';
-import { EventEmitter } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { Combat } from '../../packages/componets/src/combat';
 import { Health } from '../../packages/componets/src/health';
 import { addComponent } from '../../packages/prefab/src/components';
-import { groundLootSpawner } from '../../packages/prefab/src/groundPrefab';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { MoonAltarInstance, moonAltarPrefabs } from '../../packages/prefab/src/moon_altar';
 import { moonFissurePrefabs } from '../../packages/prefab/src/moon_fissure';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { createBufferedAction, type PlayerActionDoer } from '../../packages/stategraphs/src/actionfns';
@@ -69,15 +69,15 @@ async function setup() {
     {},
     { tickingarea: area.query },
   );
-  const events = new EventEmitter<WorldEvents>();
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const spawnPrefab = (prefab: string, at: ReadonlyVector3 = position) => world.prefabs.spawn(prefab, at);
-  const spawnLoot = vi.fn(groundLootSpawner(world));
-  world.prefabs.register(moonAltarPrefabs({ worldEvents: events, spawnPrefab, spawnLoot }));
+  const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) => world.prefabs.spawn(prefab, at));
+  mockItemSpawner(spawnLoot);
+  world.prefabs.register(moonAltarPrefabs({}));
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonAltars);
-  world.prefabs.register(moonFissurePrefabs({ spawnPrefab }));
-  world.prefabs.register({ collapse_small: worldFxPrefabs({ AllPlayers: () => [] }).collapse_small });
+  world.prefabs.register(moonFissurePrefabs());
+  world.prefabs.register({ collapse_small: worldFxPrefabs().collapse_small });
   const doer: PlayerActionDoer = {
     position,
     getPosition: () => position,
@@ -96,7 +96,6 @@ async function setup() {
     inventory,
     fetch,
     spawnLoot,
-    events,
     spawnPrefab,
     doer,
     altar(id: string | undefined) {
@@ -251,7 +250,7 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     expect(inst.hasTag('prototyper')).toBe(true);
     expect(inst.components.lunarhailbuildup.buildupWorkable.value).toBe(true);
     const caller = { RegisterDevice: vi.fn() };
-    context.events.emit('calling_moon_relics', { caller });
+    TheWorld.PushEvent('calling_moon_relics', { caller });
     expect(caller.RegisterDevice).toHaveBeenCalledWith(inst);
     const actor = new PrefabInstance('wilson', new SpriteState({ name: '' }));
     const health = addComponent(actor, 'health', Health, 100);
@@ -296,6 +295,7 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
 it('round-trips the debug-spawned altar and a held piece and delivers a glass piece to the real fissure', async () => {
   const context = await setup();
   const restored = await setup();
+  TheSim.BindEnts(context.world.prefabs);
   try {
     expect((await context.command('c_spawn("moon_altar"); c_give("moon_altar_seed")')).ok).toBe(true);
     expect((await context.command('c_give("moon_altar")')).ok).toBe(false);

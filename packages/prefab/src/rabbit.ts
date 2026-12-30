@@ -8,7 +8,6 @@ import {
   untrack,
   watchSignal,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
@@ -24,7 +23,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LootDropper } from '../../componets/src/lootdropper';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -38,8 +37,6 @@ import { RABBIT_CONFIG } from './generated/rabbit.schema';
 import type * as RabbitLua from './generated/rabbit.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { groundLootSpawner } from './groundPrefab';
-import { spawnWorldItem } from './worldContext';
 import {
   MakeCharacterPhysics,
   MakeHauntablePanic,
@@ -49,6 +46,7 @@ import {
 } from './standardcomponents';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -58,12 +56,9 @@ const RABBIT_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.ent
 /** inventoryitem:ChangeImageName's images: both are in images/inventoryimages.xml. */
 const INVENTORY_ATLAS = 'images/inventoryimages.xml';
 
-/** TheWorld as the rabbits reach it: the walkable ground, its pathfinder and the camera heading their facing follows. */
+/** TheWorld as the rabbits reach it: the camera heading their facing follows. */
 export interface RabbitWorld {
   readonly cameraHeading: ReadonlySignal<number>;
-  isWalkable(position: Vector3): boolean;
-  /** TheWorld.Pathfinder. */
-  readonly pathfinder?: LocoMotorPathfinder;
 }
 
 type RabbitSounds = typeof CONFIG.sounds | typeof CONFIG.winterSounds;
@@ -115,7 +110,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   task: EntityTask | undefined;
   /** WatchWorldState("iswinter", OnIsWinter) while awake. */
   stopWatchingWinter?: () => void;
-  getWatchWorldContent?: GetWatchWorldContent;
   erosion?: ErodeAway;
   erosionAmount = 0;
   randomSource: () => number = Math.random;
@@ -135,11 +129,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
     return this.randomSource();
-  }
-  // conventions-allow instance-method: item:IsOnPassablePoint(), which rabbitbrain's EatFoodAction calls.
-  isOnPassablePoint(item: BrainEntity): boolean {
-    const { x, y, z } = item.getPosition();
-    return this.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true;
   }
   // conventions-allow instance-method: item:GetCurrentPlatform() == inst:GetCurrentPlatform(), as EatFoodAction tests.
   isOnSamePlatform(item: BrainEntity): boolean {
@@ -214,9 +203,9 @@ const OnIsWinter: RabbitLua.OnIsWinter = (inst, iswinter) => {
 };
 
 /** TheWorld.state.iswinter, watched from WatchWorldState until StopWatchingWorldState. */
-function WatchWinter(inst: RabbitInstance, watch: GetWatchWorldContent): ReadonlySignal<boolean> {
+function WatchWinter(inst: RabbitInstance): ReadonlySignal<boolean> {
   const cleanups: (() => void)[] = [];
-  const season = watch(WorldContentKey.Season, stop => cleanups.push(stop));
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => cleanups.push(stop));
   const iswinter = createMemo(() => season.get().season === 'winter');
   let previous = iswinter.value;
   cleanups.push(
@@ -239,8 +228,7 @@ function WatchWinter(inst: RabbitInstance, watch: GetWatchWorldContent): Readonl
 
 const OnWake: RabbitLua.OnWake = inst => {
   inst.stopWatchingWinter?.();
-  const watch = inst.getWatchWorldContent;
-  const iswinter = watch ? WatchWinter(inst, watch).value : false;
+  const iswinter = WatchWinter(inst).value;
   inst.task?.Cancel();
   inst.task = undefined;
   if (!IsForcedNightmare(inst)) {
@@ -307,21 +295,17 @@ function DropDeathLoot(inst: RabbitInstance): void {
   inst.erosion?.start(2);
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity over TheSim, the walkable ground and the day and spring states. */
-function CreateBrainWorld(
-  inst: RabbitInstance,
-  watch: GetWatchWorldContent | undefined,
-): BrainWorld & { readonly isSpring: boolean } {
-  const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
-  const season = watch?.(WorldContentKey.Season, stop => inst.cleanups.push(stop));
+/** The brain's TheWorld: simutil.lua FindEntity over TheSim, and the day and spring states. */
+function CreateBrainWorld(inst: RabbitInstance): BrainWorld & { readonly isSpring: boolean } {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
+  const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.cleanups.push(stop));
   return {
     get isDay() {
-      return cycle ? cycle.value === 'day' : true;
+      return cycle.value === 'day';
     },
     get isSpring() {
-      return season?.value.season === 'spring';
+      return season.value.season === 'spring';
     },
-    isAboveGroundAtPoint: (x, y, z) => inst.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
   };
 }
 
@@ -330,10 +314,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const watch = world.getWatchWorldContent;
   inst.rabbitWorld = world.rabbitWorld;
-  inst.getWatchWorldContent = watch;
-  inst.world = CreateBrainWorld(inst, watch);
+  inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
   // Lua 335, 340
   inst.AddDynamicShadow().SetSize(1, 0.75);
@@ -341,7 +323,6 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   // locomotor must be constructed before the stategraph.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.rabbitWorld?.pathfinder,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   inst.animstate = new AnimPlayback(RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
@@ -356,24 +337,14 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
   // The product is SpawnPrefab'd in the rabbit's world; ACTIONS.COOK gives it to the cook.
-  const cookable = addComponent(
-    inst,
-    'cookable',
-    Cookable<RabbitInstance, unknown, RabbitObserver | undefined>,
-    prefab => spawnWorldItem(inst, { itemId: prefab, count: 1 }),
-  );
+  const cookable = addComponent(inst, 'cookable', Cookable<RabbitInstance, unknown, RabbitObserver | undefined>);
   cookable.product = GetCookProductFn;
   cookable.SetOnCookedFn(OnCookedFn);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer);
   addComponent(inst, 'health', Health, CONFIG.health).murdersound = getmurdersound;
   inst.incineratesound = getincineratesound;
-  const lootdropper = addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
   addComponent(inst, 'combat', Combat);
@@ -381,10 +352,10 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
   addComponent(inst, 'inspectable', Inspectable);
-  if (watch) {
-    // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
-    addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-  }
+
+  // sleeper.watchlight's cave light test is not ported; the default sleep test reads the day phase.
+  addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+
   inst.task = undefined;
   BecomeRabbit(inst);
   // Lua 430: MakeHauntablePanic(inst)
@@ -431,7 +402,7 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
       .getPosition()
       .clone()
       .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
-    if (inst.rabbitWorld?.isWalkable(p) ?? true) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(p.x, p.y, p.z)) {
       if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }

@@ -1,3 +1,6 @@
+import { TurfMap } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { prefabWorldMap } from '../fixtures/prefabWorldMapFixture';
 import * as CANNON from 'cannon-es';
 import { testInventoryStore } from '../fixtures/testInventory';
@@ -9,7 +12,7 @@ import { PrefabDisplayGroup } from '../../packages/display/src';
 import { prefabDisplay } from '../../packages/display/src';
 import * as THREE from 'three';
 import { DstLightingRenderer } from '@dontstarve-web/display';
-import { playerInst, type PlayerInstance } from '../../packages/prefab/src/player_common';
+import { playerInst } from '../../packages/prefab/src/player_common';
 import { testPlayer } from '../fixtures/testPlayer';
 import { testLocomotor } from '../fixtures/testLocomotor';
 import type { PrefabDisplay } from '../../packages/display/src';
@@ -134,20 +137,27 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const entity = inventory.getEntity(equipmentSlotAddress('hand'))!;
   // The cast's SpawnPrefab creates the star at once; its display loads the art after the commit.
   const summoned: PrefabInstance[] = [];
-  entity.BindWorld({
-    ...entity.worldServices,
-    map: prefabWorldMap({
-      isAboveGroundAtPoint: point => Math.abs(point.x) <= 130 && Math.abs(point.z) <= 130,
-    }),
-    spawnPrefab: (_prefab, point) => {
+  TheSim.BindEnts({
+    FindEntities: () => [],
+    FindFirstEntityWithTag: () => undefined,
+    has: () => true,
+    spawn: (_prefab, point) => {
       const star = stars.spawn(prefabId, point);
       summoned.push(star);
       return star;
     },
   });
+  entity.BindWorld({
+    ...entity.worldServices,
+    map: prefabWorldMap({
+      isAboveGroundAtPoint: point => Math.abs(point.x) <= 130 && Math.abs(point.z) <= 130,
+    }),
+  });
   // The player inst as act.doer: spellcaster.lua reads its position, tags and sanity; the point is in CASTSPELL range.
   const doer = testPlayer({ model: player, inventory });
   // The player's own locomotor: the cast point is within reach, so the walk arrives at once.
+  // The walk reads TheWorld.Pathfinder: land everywhere.
+  TheWorld.BindMap(new TurfMap(1000));
   const walker = testLocomotor(player);
   animation.stats.sanity.SetCurrent(100);
   const casting = new PlayerController(

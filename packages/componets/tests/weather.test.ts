@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { describe, expect, it } from 'vitest';
 import { clockstate, createSignal, seasonstate } from '../../signals/src';
 import type { Vector3 } from 'three';
@@ -172,9 +173,9 @@ describe('weather lightning', () => {
     const strikes: Vector3[] = [];
     const thunders: string[] = [];
     const weather = new Weather({ totalDayTime: 480, temperature: () => 20, random: () => 0.5, lightning });
+    mockSpawnPrefab(prefab => void thunders.push(prefab));
     const unbind = weather.BindWorld({
       PushEvent: (_event, pos) => strikes.push(pos),
-      SpawnPrefab: prefab => thunders.push(prefab),
     });
     return { weather, strikes, thunders, unbind };
   };

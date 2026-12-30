@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { GetTime } from './gameTimeScheduler';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { UpdatingComponent } from '../../prefab/src/update';
@@ -97,20 +98,9 @@ export interface PathCaps {
   readonly player?: boolean;
 }
 
-/** What locomotor.lua calls on TheWorld.Pathfinder. */
-export interface LocoMotorPathfinder {
-  GetPathTileIndexFromPoint(point: LocoMotorPoint): [x: number, z: number];
-  IsClear(from: LocoMotorPoint, to: LocoMotorPoint, caps?: PathCaps): boolean;
-  SubmitSearch(from: LocoMotorPoint, to: LocoMotorPoint, caps?: PathCaps): number;
-  GetSearchStatus(handle: number): number | undefined;
-  GetSearchResult(handle: number): { readonly steps: readonly LocoMotorPoint[] } | undefined;
-  KillSearch(handle: number): void;
-}
-
 export interface LocoMotorOptions {
   arriveDistance?: number;
-  /** TheWorld.Pathfinder and locomotor.pathcaps; without one a creature approaches directly. */
-  pathfinder?: LocoMotorPathfinder;
+  /** locomotor.pathcaps, for TheWorld.Pathfinder. */
   pathcaps?: PathCaps;
 }
 
@@ -119,7 +109,6 @@ const STATUS_FOUNDPATH = 1;
 
 /** locomotor.lua's self.path and lastdesttile, with FindPath and the parts of OnUpdate that read them. */
 export class LocoMotorPath {
-  private readonly pathfinder: LocoMotorPathfinder;
   private readonly pathcaps?: PathCaps;
   private handle?: number;
   private steps?: readonly LocoMotorPoint[];
@@ -128,8 +117,7 @@ export class LocoMotorPath {
   private readonly arriveStep: number;
 
   /** `arriveStep` is arrive_step_dist in the caller's units. */
-  constructor(pathfinder: LocoMotorPathfinder, pathcaps: PathCaps | undefined, arriveStep: number) {
-    this.pathfinder = pathfinder;
+  constructor(pathcaps: PathCaps | undefined, arriveStep: number) {
     this.pathcaps = pathcaps;
     this.arriveStep = arriveStep;
   }
@@ -140,7 +128,7 @@ export class LocoMotorPath {
 
   ResetPath(): void {
     if (this.handle !== undefined) {
-      this.pathfinder.KillSearch(this.handle);
+      TheWorld.Pathfinder.KillSearch(this.handle);
     }
     this.handle = undefined;
     this.steps = undefined;
@@ -153,21 +141,21 @@ export class LocoMotorPath {
   }
 
   FindPath(from: LocoMotorPoint, to: LocoMotorPoint): void {
-    const desttile = this.pathfinder.GetPathTileIndexFromPoint(to);
+    const desttile = TheWorld.Pathfinder.GetPathTileIndexFromPoint(to);
     if (this.lastdesttile && desttile[0] === this.lastdesttile[0] && desttile[1] === this.lastdesttile[1]) {
       return;
     }
     this.lastdesttile = desttile;
-    if (this.pathfinder.IsClear(from, to, this.pathcaps)) {
+    if (TheWorld.Pathfinder.IsClear(from, to, this.pathcaps)) {
       this.ResetPath();
       return;
     }
     // While chasing, keep any path until the new one arrives, and let a first search finish.
     if (this.steps || !this.WaitingForPathSearch()) {
       if (this.handle !== undefined) {
-        this.pathfinder.KillSearch(this.handle);
+        TheWorld.Pathfinder.KillSearch(this.handle);
       }
-      this.handle = this.pathfinder.SubmitSearch(from, to, this.pathcaps);
+      this.handle = TheWorld.Pathfinder.SubmitSearch(from, to, this.pathcaps);
     }
   }
 
@@ -176,18 +164,18 @@ export class LocoMotorPath {
     if (this.handle === undefined) {
       return;
     }
-    const status = this.pathfinder.GetSearchStatus(this.handle);
+    const status = TheWorld.Pathfinder.GetSearchStatus(this.handle);
     if (status === STATUS_CALCULATING) {
       return;
     }
     if (status === STATUS_FOUNDPATH) {
-      const steps = this.pathfinder.GetSearchResult(this.handle)?.steps;
+      const steps = TheWorld.Pathfinder.GetSearchResult(this.handle)?.steps;
       if (steps) {
         this.steps = steps.length > 2 ? steps : undefined;
         this.currentstep = 1;
       }
     }
-    this.pathfinder.KillSearch(this.handle);
+    TheWorld.Pathfinder.KillSearch(this.handle);
     this.handle = undefined;
   }
 
@@ -208,7 +196,7 @@ export class LocoMotorPath {
 
   /** The engine's physics keeps a creature on the ground; here its next stretch has to stay on ground it can path on. */
   IsGroundAhead(position: LocoMotorPoint, ahead: LocoMotorPoint): boolean {
-    return this.pathfinder.IsClear(position, ahead, { ...this.pathcaps, ignorewalls: true });
+    return TheWorld.Pathfinder.IsClear(position, ahead, { ...this.pathcaps, ignorewalls: true });
   }
 }
 
@@ -216,7 +204,7 @@ export type LocoMotorReachDestinationFn = LuaFn<[inst: LocoMotorInst]>;
 
 /**
  * components/locomotor.lua: the stategraph starts the motor, while destinations retain movement
- * intent across StopMoving. Hosts may inject ground paths; flying creatures approach directly.
+ * intent across StopMoving.
  */
 export class LocoMotor {
   allow_platform_hopping = false;
@@ -250,7 +238,7 @@ export class LocoMotor {
   private isupdating = false;
   private readonly inst: LocoMotorInst;
   private readonly options: LocoMotorOptions;
-  private readonly pathing?: LocoMotorPath;
+  private readonly pathing: LocoMotorPath;
   /** OnUpdate's facepos: where the motor is heading this update. */
   private facepos?: LocoMotorPoint;
 
@@ -258,7 +246,7 @@ export class LocoMotor {
     this.inst = inst;
     this.options = options;
     this.arrive_dist = options.arriveDistance ?? ARRIVE_STEP;
-    this.pathing = options.pathfinder && new LocoMotorPath(options.pathfinder, options.pathcaps, this.arrive_dist);
+    this.pathing = new LocoMotorPath(options.pathcaps, this.arrive_dist);
     inst.addTag('locomotor');
   }
 
@@ -382,7 +370,7 @@ export class LocoMotor {
 
   Clear(): void {
     this.dest = undefined;
-    this.pathing?.ResetPath();
+    this.pathing.ResetPath();
     this.atdestfn = undefined;
     this.wantstomoveforward = false;
     this.wantstorun = false;
@@ -455,7 +443,7 @@ export class LocoMotor {
         this.WalkForward();
       }
     } else {
-      this.pathing?.FindPath(this.inst.getPosition(), target.getPosition());
+      this.pathing.FindPath(this.inst.getPosition(), target.getPosition());
     }
     // Try an instant arrive check if we're not moving.
     if (!this.inst.sg?.hasStateTag('moving')) {
@@ -482,7 +470,7 @@ export class LocoMotor {
         this.WalkForward();
       }
     } else {
-      this.pathing?.FindPath(this.inst.getPosition(), destination);
+      this.pathing.FindPath(this.inst.getPosition(), destination);
     }
     if (!this.inst.sg?.hasStateTag('moving')) {
       this.OnUpdate(0, true);
@@ -492,7 +480,7 @@ export class LocoMotor {
   Stop(): void {
     this.isrunning = false;
     this.dest = undefined;
-    this.pathing?.Stop();
+    this.pathing.Stop();
     this.wantstomoveforward = false;
     this.wantstorun = false;
     this.inst.physics.Stop();
@@ -503,7 +491,7 @@ export class LocoMotor {
   WalkInDirection(direction: number, shouldRun = false): void {
     this.SetBufferedAction(undefined);
     this.dest = undefined;
-    this.pathing?.Stop();
+    this.pathing.Stop();
     if (!this.inst.sg || this.inst.sg.hasStateTag('canrotate')) {
       this.SetMoveDir(direction);
     }
@@ -527,10 +515,10 @@ export class LocoMotor {
 
   /** LocoMotor:ResetPath. */
   ResetPath(): void {
-    this.pathing?.ResetPath();
+    this.pathing.ResetPath();
   }
   WaitingForPathSearch(): boolean {
-    return this.pathing?.WaitingForPathSearch() ?? false;
+    return this.pathing.WaitingForPathSearch();
   }
   /** Lua 365-370. */
   StartUpdatingInternal(): void {
@@ -659,13 +647,13 @@ export class LocoMotor {
         return;
       } else if (!arriveCheckOnly) {
         // 1523-1569: take a finished path search, discarding a straight two-step line.
-        this.pathing?.UpdateSearch();
+        this.pathing.UpdateSearch();
 
         // 1571-1572
         const canrotate = !sg || sg.hasStateTag('canrotate');
         if (canrotate || this.pusheventwithdirection) {
           // 1574-1607: the current path step, advanced within arrive_step_dist; past the path, the destination.
-          const facepos = this.pathing?.GetMoveStep(mypos, destpos, this.inst.getPhysicsRadius(0)) ?? destpos;
+          const facepos = this.pathing.GetMoveStep(mypos, destpos, this.inst.getPhysicsRadius(0));
           this.facepos = facepos;
 
           // 1609
@@ -793,7 +781,7 @@ export class LocoMotor {
   private stopAtGroundEdge(dt: number): void {
     const speed = this.inst.physics.GetMotorSpeed();
     const point = this.facepos;
-    if (speed <= 0 || !this.pathing || !point || !this.dest?.isValid()) {
+    if (speed <= 0 || !point || !this.dest?.isValid()) {
       return;
     }
     const position = this.inst.getPosition();

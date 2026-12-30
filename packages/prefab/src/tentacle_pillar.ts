@@ -1,5 +1,4 @@
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Combat } from '../../componets/src/combat';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -29,10 +28,6 @@ export const TENTACLE_PILLAR_ID = CONFIG.prefab;
 // tentacle_pillar.lua SetSharedLootTable("tentacle_pillar", ...). The loot items are ground items this port does not
 // draw yet, so the dropper's spawn function is a no-op: the table resolves on death, whose DropLoot is kept below.
 SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries);
-
-export interface TentaclePillarWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
-}
 
 /** tentacle_pillar.lua fn. The teleporter, its arm children and the atrium variant are not ported. */
 export class TentaclePillarInstance extends PrefabInstance {
@@ -118,7 +113,7 @@ const ondeath: DeathCallback = inst => {
   }
 };
 
-function fn(world: TentaclePillarWorld, position: ReadonlyVector3): ReturnType<Constructor> {
+function fn(position: ReadonlyVector3): ReturnType<Constructor> {
   // PlayAnimation("idle", true): the constructor's clip loops.
   const inst = new TentaclePillarInstance(
     CONFIG.prefab,
@@ -138,12 +133,12 @@ function fn(world: TentaclePillarWorld, position: ReadonlyVector3): ReturnType<C
   health.nofadeout = true;
   inst.ListenForEvent('death', ondeath);
 
-  const playerprox = addComponent(inst, 'playerprox', PlayerProx<TentaclePillarInstance>, world.getWatchWorldContent);
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<TentaclePillarInstance>);
   playerprox.SetDist(CONFIG.playerprox.near * WORLD_SCALE, CONFIG.playerprox.far * WORLD_SCALE);
   // playerprox:SetOnPlayerFar(OnFar) is not ported: it retracts the unported tentacle_pillar_arm children.
-  // playerprox:SetPlayerAliveMode(AliveOnly) has no ported AliveModes enum.
+  playerprox.SetPlayerAliveMode('AliveOnly');
 
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   addComponent(inst, 'combat', Combat).onhitfn = onhit;
 
@@ -161,12 +156,12 @@ function fn(world: TentaclePillarWorld, position: ReadonlyVector3): ReturnType<C
 }
 
 /** The Prefab tentacle_pillar.lua returns. tentacle_pillar_atrium (its atrium_fn) is not ported. */
-export function tentaclePillarPrefabs(
-  world: TentaclePillarWorld,
-): Readonly<Record<typeof TENTACLE_PILLAR_ID, PrefabEntityDefinition<TentaclePillarInstance>>> {
+export function tentaclePillarPrefabs(): Readonly<
+  Record<typeof TENTACLE_PILLAR_ID, PrefabEntityDefinition<TentaclePillarInstance>>
+> {
   return {
     [TENTACLE_PILLAR_ID]: {
-      fn: position => fn(world, position),
+      fn: position => fn(position),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: [CONFIG.archive],

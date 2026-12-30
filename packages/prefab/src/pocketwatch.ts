@@ -13,6 +13,7 @@ import { common_fn, MakeRecallMarkable, pocketWatchPrefab, type PocketWatchInsta
 import { PrefabInstance, prefabInstance } from './prefabInstance';
 import { SkeletonInstance } from './skeleton';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 const FRAMES = 1 / 30;
 
@@ -38,7 +39,10 @@ function Heal_DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCa
     // Lua 33
     health.DoDelta(POCKETWATCH_HEAL_HEALING, true, inst.prefab);
     // Lua 35-36. Not ported: "pocketwatch_heal_fx_mount", as no rider is ported.
-    inst.worldServices?.fx?.attach?.('pocketwatch_heal_fx', { parent: doer });
+    const fx = SpawnPrefab('pocketwatch_heal_fx');
+    if (fx) {
+      fx.entityParent = doer;
+    }
     // Lua 38
     inst.components.rechargeable!.Discharge(POCKETWATCH_HEAL_COOLDOWN);
     // Lua 39
@@ -147,7 +151,7 @@ function Revive_OnHaunt(inst: ItemEntity, haunter: { hasTag(tag: string): boolea
     // Lua 138
     inst.components.lootdropper!.DropLoot();
     // Lua 139
-    inst.worldServices?.fx?.spawn('brokentool', inst.getPosition());
+    SpawnPrefab('brokentool', inst.getPosition());
     // Lua 140
     inst.remove();
   } else {
@@ -262,9 +266,7 @@ function Recall_OnGemGiven(inst: PocketWatchInstance, giver: object | undefined)
   const { slot } = inst.components.inventoryitem;
   const at = inst.getPosition().clone();
   // Lua 261: on the ground it is spawned where Lua 270-272 puts it.
-  const portal_watch = slot
-    ? inst.worldServices?.spawnItem?.({ itemId: 'pocketwatch_portal', count: 1 })
-    : (inst.worldServices?.spawnPrefab?.('pocketwatch_portal', at) as ItemEntity | undefined);
+  const portal_watch = SpawnPrefab('pocketwatch_portal', at) as ItemEntity | undefined;
   if (portal_watch === undefined) {
     return;
   }

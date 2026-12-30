@@ -1,3 +1,5 @@
+import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplay, PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
 import { SpriteState } from '@dontstarve-web/display';
@@ -57,9 +59,12 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new PhysicsWorld();
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
+  mockWorldFx(fx);
   const spawnLoot = vi.fn(() => undefined);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  mockItemSpawner(spawnLoot);
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -67,14 +72,7 @@ async function setup() {
   });
   prefabs.register(
     bishopPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      fx: fx as never,
       physics,
-      player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
-      isWalkable: () => true,
-      spawnLoot,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -319,6 +317,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     ...(input.entities ?? []),
   ];
   scheduler.advance(input.startTick * dt);
+  setAllPlayers();
   for (const e of entities) {
     const entity: Actor =
       e.id === 'player0' ? context.player : new PrefabInstance(e.id, new SpriteState({ name: '', none: true }));
@@ -346,6 +345,9 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
       entity.components.leader = { AddFollower: vi.fn(), RemoveFollower: vi.fn() } as never;
     }
     targets.set(e.id, entity);
+    if (/^player\d+$/.test(e.id)) {
+      addPlayer(entity);
+    }
   }
   vi.spyOn(BishopInstance.prototype, 'random').mockReturnValue(input.random);
   vi.spyOn(Math, 'random').mockReturnValue(input.random);

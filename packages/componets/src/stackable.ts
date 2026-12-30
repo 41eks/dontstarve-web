@@ -1,5 +1,5 @@
 import type { ItemEntity } from '../../inventory/src/entity';
-import { spawnWorldItem } from '../../prefab/src/worldContext';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { ItemPosition } from './inventoryitem';
 
@@ -214,11 +214,7 @@ export class Stackable {
       this.stacksize > num_to_get
     ) {
       // Lua 113: local instance = SpawnPrefab( self.inst.prefab, self.inst.skinname, self.inst.skin_id, nil )
-      const instance = spawnWorldItem(this.inst, {
-        itemId: this.inst.prefab,
-        count: 1,
-        ...(this.inst.skinId === undefined ? {} : { skinId: this.inst.skinId }),
-      });
+      const instance = SpawnPrefab(this.inst.prefab, undefined, this.inst.skinId) as ItemEntity;
       // Lua 115: self:SetStackSize(self.stacksize - num_to_get)
       this.SetStackSize(this.stacksize - num_to_get);
       // Lua 116: instance.components.stackable:SetStackSize(num_to_get)

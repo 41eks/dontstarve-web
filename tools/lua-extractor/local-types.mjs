@@ -57,7 +57,8 @@ export function createLocalTypes(file, declaredNames, constantOf) {
     if (/=>|["'`]|\bthis\b|\bimport\b/.test(text)) {
       return undefined;
     }
-    for (const [name] of text.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*(?!\s*\??:)/g)) {
+    // Not the name of a field or method, `{ home: Home; getPosition(): Vector3 }`.
+    for (const [name] of text.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*(?![\w$]|\s*\??[:(])/g)) {
       if (
         AT_HAND.has(name) ||
         (BUILT_IN.has(name) && text.includes(`${name}<`)) ||

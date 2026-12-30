@@ -1,11 +1,9 @@
-import { Vector3 } from 'three';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import { Equippable } from '../../componets/src/equippable';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { HeavyObstaclePhysics } from '../../componets/src/heavyobstaclephysics';
-import { LORDFRUITFLY_CONFIG } from './generated/lordfruitfly.schema';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { Submersible } from '../../componets/src/submersible';
 import { SymbolSwapData } from '../../componets/src/symbolswapdata';
 import { Weighable } from '../../componets/src/weighable';
@@ -17,13 +15,14 @@ import { FARM_PLANTS_CONFIG } from './generated/farm_plants.schema';
 import type * as Lua from './generated/potato_oversized.schema';
 import { POTATO_OVERSIZED_CONFIG as CONFIG } from './generated/potato_oversized.schema';
 import { bindItemWorld, GROUND_ITEM_DEFINITIONS, type ItemPrefabDefinition } from './groundItems';
-import { instLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import {
   MakeHauntableWork,
   MakeHeavyObstaclePhysics,
   MakeMediumBurnable,
   MakeMediumPropagator,
 } from './standardcomponents';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export { POTATO_OVERSIZED_CONFIG } from './generated/potato_oversized.schema';
 
@@ -62,20 +61,6 @@ for (const id of OVERSIZED_VEGGIE_IDS) {
 
 /** The AnimState an equipment owner may have. */
 const ownerAnimState = (owner: object) => (owner as Partial<Pick<EquipmentArtOwner, 'AnimState'>>).AnimState;
-
-/** SpawnPrefab of the loot this project has: items, and loot_oversized_rot's fruitfly. */
-const lootSpawner = (inst: OversizedVeggie): LootSpawn => {
-  const spawn = instLootSpawner(inst);
-  return (prefab, position, skinId) => {
-    if (prefab === LORDFRUITFLY_CONFIG.minionPrefab) {
-      return inst.worldServices?.spawnPrefab?.(
-        prefab,
-        new Vector3().copy(position),
-      ) as unknown as ReturnType<LootSpawn>;
-    }
-    return Object.hasOwn(GROUND_ITEM_DEFINITIONS, prefab) ? spawn(prefab, position, skinId) : undefined;
-  };
-};
 
 // Lua 204-210
 const oversized_calcweightcoefficient: Lua.oversized_calcweightcoefficient = name => {
@@ -148,10 +133,7 @@ const oversized_onperish: Lua.oversized_onperish = inst => {
   } else {
     // Lua 252-253
     const rot = `${inst.prefab}_rotten`;
-    inst.worldServices?.spawnGroundItem?.(
-      { ...GROUND_ITEM_DEFINITIONS[rot]!, itemId: rot, count: 1 },
-      inst.getPosition(),
-    );
+    SpawnPrefab(rot, inst.getPosition());
   }
   // Lua 259
   inst.remove();
@@ -258,7 +240,7 @@ function fn_oversized(world: ItemPrefabWorld): OversizedVeggie {
   const coefficient = oversized_calcweightcoefficient(NAME);
   weighable.SetWeight(min + (max - min) * coefficient);
   // Lua 911-912
-  addComponent(inst, 'lootdropper', LootDropper, lootSpawner(inst)).SetLoot(oversized_makeloots(inst, NAME));
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(oversized_makeloots(inst, NAME));
   makeFlammable(inst);
   // Lua 920
   inst.from_plant = false;
@@ -288,7 +270,7 @@ function fn_oversized_rotten(world: ItemPrefabWorld): OversizedVeggie {
   addComponent(inst, 'submersible', Submersible);
   addComponent(inst, 'symbolswapdata', SymbolSwapData).SetData(...ROTTEN.symbolSwapData);
   // Lua 1070-1071
-  addComponent(inst, 'lootdropper', LootDropper, lootSpawner(inst)).SetLoot(ROTTEN.loot);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(ROTTEN.loot);
   // Lua 1073
   inst.components.inventoryitem.ChangeImageName(`${ROTTEN.image}.tex`, GROUND_ITEM_DEFINITIONS[ROTTEN.prefab]!.atlas);
   makeFlammable(inst);

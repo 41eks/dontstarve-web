@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { wortoxSoulPrefab } from './wortox_soul';
 import { moonrockidolPrefab } from './moonrockidol';
 import { TRAP_ID, trapPrefab } from './trap';
@@ -5,15 +6,40 @@ import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
 import { BEDROLL_STRAW_ID, bedrollStrawPrefab } from './bedroll';
 import { BUNDLE_ID, BUNDLEWRAP_ID, bundlePrefab, bundlewrapPrefab } from './bundle';
-import { MUSHROOM_ITEM_IDS } from './food';
+import { boatpatchPrefabs } from './boatpatch';
+import { carnivalFoodPrefabs } from './carnival_food';
+import { cutlichenPrefabs } from './cutlichen';
+import { eggPrefabs } from './egg';
+import { foliagePrefabs } from './foliage';
+import { forgetmelotsItemPrefabs } from './forgetmelots';
+import { froglegsPrefabs } from './froglegs';
+import { fumaroleToolPrefabs } from './fumaroletools';
+import { goatmilkPrefabs } from './goatmilk';
+import { hambatPrefabs } from './hambat';
+import { honeyPrefabs } from './honey';
+import { meatPrefabs } from './meats';
+import { milkywhitesPrefabs } from './milkywhites';
+import { moonMushroomPrefabs } from './moon_mushroom';
+import { moonglassPrefabs } from './moonglass';
+import { MUSHROOM_PERISH, mushroomPrefabs } from './mushrooms';
+import { petalsPrefabs } from './petals';
+import { petalsEvilPrefabs } from './petals_evil';
+import { royalJellyPrefabs } from './royal_jelly';
+import { seedPrefabs } from './seeds';
+import { spoiledfoodPrefabs } from './spoiledfood';
+import { succulentPickedPrefabs } from './succulent_plant';
+import { tillweedPrefabs } from './tillweed';
+import { trunkPrefabs } from './trunk';
+import { wormlightPrefabs } from './wormlight';
+import { yotpFoodPrefabs } from './yotp_food';
+import { yotrFoodPrefabs } from './yotr_food';
 import { FARM_PLOW_ITEM_ID } from './farm_plow';
 import { ROCK_AVOCADO_FRUIT_ID } from './rock_avocado_bush';
 import { TRINKET_IDS } from './trinkets';
 import { VEGGIE_ITEM_IDS } from './veggies';
 import { OVERSIZED_VEGGIE_IDS, oversizedVeggiePrefabs } from './veggies_oversized';
-import type { ItemEntity, InventoryStack } from '@dontstarve-web/inventory';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { foods } from '../../componets/src/preparedfoods';
@@ -31,7 +57,7 @@ import {
   noArtItemPrefab,
   type ItemPrefabDefinition,
 } from './groundItems';
-import type { GroundItemDefinition, GroundSpawnOptions, ItemPrefabWorld } from './groundPrefab';
+import type { ItemPrefabWorld } from './groundPrefab';
 import { DEER_ANTLER_IDS } from './deer_antler';
 import { glasscutterPrefab, GLASSCUTTER_CONFIG } from './glasscutter';
 import { gunpowderPrefabs, GUNPOWDER_ID } from './gunpowder';
@@ -206,6 +232,33 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     poopPrefabs(world),
     rockAvocadoFruitPrefabs(world),
     gunpowderPrefabs(world),
+    boatpatchPrefabs(world),
+    carnivalFoodPrefabs(world),
+    cutlichenPrefabs(world),
+    eggPrefabs(world),
+    foliagePrefabs(world),
+    forgetmelotsItemPrefabs(world),
+    froglegsPrefabs(world),
+    fumaroleToolPrefabs(world),
+    goatmilkPrefabs(world),
+    hambatPrefabs(world),
+    honeyPrefabs(world),
+    meatPrefabs(world),
+    milkywhitesPrefabs(world),
+    moonMushroomPrefabs(world),
+    moonglassPrefabs(world),
+    mushroomPrefabs(world),
+    petalsPrefabs(world),
+    petalsEvilPrefabs(world),
+    royalJellyPrefabs(world),
+    seedPrefabs(world),
+    spoiledfoodPrefabs(world),
+    succulentPickedPrefabs(world),
+    tillweedPrefabs(world),
+    trunkPrefabs(world),
+    wormlightPrefabs(world),
+    yotpFoodPrefabs(world),
+    yotrFoodPrefabs(world),
   );
 }
 
@@ -232,6 +285,12 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'lightflier',
       ...BIRD_IDS,
       'bird_egg',
+      'bird_egg_cooked',
+      'froglegs',
+      'froglegs_cooked',
+      'trunk_summer',
+      'trunk_winter',
+      'trunk_cooked',
       'rottenegg',
       'smallmeat',
       'pondfish',
@@ -260,7 +319,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       ...VEGGIE_ITEM_IDS,
       ...OVERSIZED_VEGGIE_IDS,
       ...Object.keys(foods),
-      ...MUSHROOM_ITEM_IDS,
+      ...Object.keys(MUSHROOM_PERISH),
       'spoiled_food',
       'farm_hoe',
       'golden_farm_hoe',
@@ -348,7 +407,9 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'opalstaff',
       'opalpreciousgem',
       // c_spawn of a wall item places its wall, which the buildings register.
-      ...Object.keys(BURNABLE_ITEM_DEFINITIONS).filter(id => !WALL_ITEM_IDS.some(item => item === id)),
+      ...Object.keys(BURNABLE_ITEM_DEFINITIONS).filter(
+        id => Object.hasOwn(GROUND_ART_DEFINITIONS, id) && !WALL_ITEM_IDS.some(item => item === id),
+      ),
       'ash',
     ]),
   ]);
@@ -362,72 +423,30 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
   };
 }
 
-/** A stack to put on the ground, optionally supplied with its item definition. */
-export type GroundStack = Omit<GroundItemDefinition, 'name' | 'icon'> &
-  Partial<Pick<GroundItemDefinition, 'name' | 'icon'>>;
-
-/** Strip display metadata and saved prefab records from a ground stack. */
-function definitionStack(definition: GroundStack): InventoryStack {
-  const {
-    entity: _entity,
-    name: _name,
-    icon: _icon,
-    atlas: _atlas,
-    torchLit: _torchLit,
-    lanternOn: _lanternOn,
-    playbackRemaining: _playback,
-    ...stack
-  } = definition;
-  return stack;
-}
-
-/** The body radius of a dropper that flings ground stacks without its own lootdropper, as a tree's loot. */
+/** The body radius of a dropper that flings loot without its own lootdropper, as a tree's. */
 const DROPPER_RADIUS = dstUnitsToWorld(0.4);
 
-/**
- * SpawnPrefab of a stack, set down at `position` as inventoryitem:OnDropped does, then thrown: by lootdropper FlingItem
- * (`fling`) or along the exact flight `launch`; otherwise it lands where it is put. A given `entity` is that inst itself.
- */
-export function spawnGroundStack(
-  world: Pick<ItemPrefabWorld, 'spawnItem'>,
-  definition: GroundStack,
-  position: ReadonlyVector3,
-  { fling = false, launch }: GroundSpawnOptions = {},
-): ItemEntity {
-  if (!Number.isSafeInteger(definition.count) || definition.count < 1) {
-    throw new RangeError('Invalid ground item count');
-  }
-  const inst = definition.entity ?? world.spawnItem(definitionStack(definition));
-  inst.setPosition(position.x, 0, position.z);
-  inst.components.inventoryitem.OnDropped();
-  if (launch) {
-    inst.components.inventoryphysics?.Launch(launch);
-  } else if (fling) {
-    new LootDropper({ getPosition: () => position, getPhysicsRadius: () => DROPPER_RADIUS }, () => undefined).FlingItem(
-      inst,
-      position,
-    );
-  }
-  return inst;
+/** One piece of loot DropLoot spawns `count` times. */
+export interface FlungLoot {
+  readonly itemId: string;
+  readonly count: number;
+  readonly skinId?: string;
 }
 
-/** lootdropper DropLoot: each piece of each stack is spawned on its own and flung. */
-export function flingLoot(
-  world: Pick<ItemPrefabWorld, 'spawnItem'>,
-  definitions: readonly GroundStack[],
-  position: ReadonlyVector3,
-  launch?: () => LootLaunch,
-): void {
+/** lootdropper DropLoot of an inst without one: each piece is spawned on its own and flung, or thrown along `launch`. */
+export function flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3): void {
   const origin = position.clone();
-  for (const definition of definitions) {
-    if (!Number.isSafeInteger(definition.count) || definition.count < 1) {
+  const dropper = new LootDropper({ getPosition: () => origin, getPhysicsRadius: () => DROPPER_RADIUS });
+  for (const { itemId, count, skinId } of loots) {
+    if (!Number.isSafeInteger(count) || count < 1) {
       throw new RangeError('Invalid loot count');
     }
-    for (let index = 0; index < definition.count; index++) {
-      spawnGroundStack(world, { ...definition, entity: undefined, count: 1 }, origin, {
-        fling: true,
-        launch: launch?.(),
-      });
+    for (let index = 0; index < count; index++) {
+      const loot = SpawnPrefab(itemId, origin, skinId) as ItemEntity | undefined;
+      if (loot === undefined) {
+        continue;
+      }
+      dropper.FlingItem(loot, origin);
     }
   }
 }

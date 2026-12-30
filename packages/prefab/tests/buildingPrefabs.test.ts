@@ -1,3 +1,4 @@
+import { mockWorldFx, mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -61,6 +62,7 @@ function setup() {
   const collapse = vi.fn(),
     dropLoot = vi.fn(),
     fire = FireFxHost.create();
+  mockWorldFx({ collapse });
   const world = {
     physics,
     scene,
@@ -71,9 +73,7 @@ function setup() {
     cameraHeading: createSignal(45),
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    fx: { collapse },
     fire,
-    dropLoot,
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);
@@ -152,6 +152,7 @@ it("declares a building's base symbols and skin animation banks on the spawned e
 
 it('takes its source hammer work, drops its loot and collapses', async () => {
   const { prefabs, physics, displays, collapse, dropLoot } = setup();
+  mockDropLoot(dropLoot);
   const house = prefabs.spawn(PIG_HOUSE_ID, new THREE.Vector3(1, 0, 2));
   expect(house.hasTag('structure')).toBe(true);
   await prefabDisplay(house.transform.model)!.artLoaded();
@@ -257,7 +258,6 @@ it('draws the moved animated buildings through their archive or controller art, 
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: content.getWatchWorldContent,
     getLocalTemperature: () => 35,
   } as unknown as WorldContext;
   const buildings = managedBuildings(world);

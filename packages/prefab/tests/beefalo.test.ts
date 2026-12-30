@@ -1,3 +1,4 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { herdPrefabs } from '../src/herds';
 import { findActionEntity } from '../src/actionEntity';
@@ -17,13 +18,7 @@ import {
   BeefaloInstance,
   type BeefaloWorld,
 } from '../src/beefalo';
-import {
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-  scheduler,
-} from '@dontstarve-web/signals';
+import { createSignal, type WorldPhase, type WorldContentEnvironment, scheduler } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
@@ -34,7 +29,6 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { updateSceneMatrices } from '../../animation/src/matrixUpdates';
 import { TransformRoot } from '../../animation/src/transformRoot';
-import { Pathfinder } from '../src/pathfinder';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
@@ -44,7 +38,6 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
-const OPEN_GROUND = { IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false };
 const DAY = 480;
 
 afterEach(() => {
@@ -81,17 +74,14 @@ function beefaloWorld({
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world: BeefaloWorld = {
     clock,
     random,
-    getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     secondsUntilNextDay: now => DAY - (now % DAY),
     spawnPrize: vi.fn(),
-    pathfinder: new Pathfinder(OPEN_GROUND),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, EventEmitter } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -27,7 +27,6 @@ import { TILE_SIZE } from '../src/tile';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { weighted_seed_table } from '../src/weed_defs';
 import { weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
-import type { WorldEvents } from '../src/worldContext';
 import { TheWorld } from '../src/TheWorld';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -49,45 +48,29 @@ function setup(playerPosition = new THREE.Vector3()) {
   // A plowed tile under the plants, with the farming_manager's nutrients and moisture.
   const turf = new TurfMap(20 * TILE_SIZE);
   TheWorld.BindMap(turf);
-  const worldEvents = new EventEmitter<WorldEvents>();
-  turf.onTerraform(data => worldEvents.emit('onterraform', data));
+  turf.onTerraform(data => TheWorld.PushEvent('onterraform', data));
+  TheWorld.AddComponent('worldsettingstimer', new WorldSettingsTimer({}));
   const farming_manager = new FarmingManager({
     map: turf,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
     tileSize: TILE_SIZE,
-    worldEvents,
     state: { wetness: createSignal(0), preciptype: createSignal('none'), precipitationRate: createSignal(0) },
     GetTemperatureAtXZ: () => 20,
     spawnOverlay: position => NUTRIENTS_OVERLAY_PREFABS[NUTRIENTS_OVERLAY_ID].fn(position, undefined as never),
-    worldsettingstimer: new WorldSettingsTimer({}),
-    IsNearPlayer: () => false,
     spawnLordFruitFly: () => {
       throw new Error('No crop ripens near a player here');
     },
   });
+  TheWorld.AddComponent('farming_manager', farming_manager);
   turf.plow(new THREE.Vector3(1, 0, 1));
-  const spawnPrefab = (prefab: string, position: { x: number; y: number; z: number }) =>
-    prefabs.has(prefab) ? prefabs.spawn(prefab, position as THREE.Vector3) : undefined;
-  prefabs.register(herdPrefabs({ getWatchWorldContent: content.getWatchWorldContent, spawnPrefab }));
+  prefabs.register(herdPrefabs({}));
   prefabs.register(
     farmPlantPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
-      farming_manager,
-      worldEvents,
-      spawnLoot: () => undefined,
-      spawnPrefab,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       weighted_seed_table,
     }),
   );
-  prefabs.register(
-    weedPlantPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
-      farming_manager,
-      worldEvents,
-      spawnPrefab,
-    } as unknown as WeedWorld),
-  );
+  prefabs.register(weedPlantPrefabs({} as WeedWorld));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.farmPlants);
   registry.registerPrefabs(PREFAB_DEFINITIONS.herds);

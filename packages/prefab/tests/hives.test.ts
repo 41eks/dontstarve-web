@@ -1,8 +1,11 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { beehivePrefabs, BEEHIVE_ID, BeehiveInstance } from '../src/beehive';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -28,7 +31,10 @@ import { scheduler } from '../../componets/src/gameTimeScheduler';
 useTestTileMap();
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spawnChild']) {
+function setup(playerPosition = new THREE.Vector3(), spawnChild?: (prefab: string) => unknown) {
+  if (spawnChild) {
+    mockSpawnPrefab(spawnChild);
+  }
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -42,10 +48,8 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spa
   });
   const sources = createTestWorldSources();
   sources.cycle.set('dusk');
-  const world: HiveWorld = {
-    getWatchWorldContent: (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options),
-    spawnChild,
-  };
+  bindWorldContent(sources);
+  const world: HiveWorld = {};
   const definitions = { ...beehivePrefabs(world), ...wasphivePrefabs(world) };
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
@@ -315,6 +319,7 @@ async function luaScenario(id: 'beehive' | 'wasphive', scenario: string): Promis
 const addTarget = (world: Pick<ReturnType<typeof setup>, 'prefabs'>, position: THREE.Vector3): PrefabInstance => {
   const target = new PrefabInstance('target', new SpriteState({ name: '' }));
   target.addTag('player');
+  addPlayer(target);
   target.addTag('character');
   addComponent(target, 'health', Health).SetMaxHealth(100);
   addComponent(target, 'combat', Combat);
@@ -354,8 +359,13 @@ it.each(['beehive', 'wasphive'] as const)(
           .map(({ args, method }) => [method, ...args]);
       const release = vi.spyOn(hive.components.childspawner!, 'ReleaseAllChildren');
       const loot = vi.spyOn(hive.components.lootdropper, 'DropLoot');
-      const dropLoot = vi.fn();
-      hive.BindWorld({ ...hive.worldServices, dropLoot });
+      const dropped: string[] = [];
+      mockItemSpawner(prefab => {
+        // childspawner's bees are items too.
+        if (!prefab.endsWith('bee')) {
+          dropped.push(prefab);
+        }
+      });
       const display = prefabDisplay(hive.transform.model)!;
       await display.artLoaded();
       if (hive instanceof BeehiveInstance) {
@@ -409,9 +419,7 @@ it.each(['beehive', 'wasphive'] as const)(
       hive.components.combat.GetAttacked(attacker, 1000);
       expect(hive.components.childspawner).toBeUndefined();
       expect(loot).toHaveBeenCalledOnce();
-      expect(
-        dropLoot.mock.calls.flatMap(([stacks]) => stacks.map((entry: { itemId: string }) => entry.itemId)),
-      ).toEqual(['honey', 'honey', 'honey', 'honeycomb']);
+      expect(dropped).toEqual(['honey', 'honey', 'honey', 'honeycomb']);
       expect(hive.persists).toBe(false);
       expect(clip(hive)).toMatchObject({ name: 'cocoon_dead', loop: true });
       expect(animTrace()).toEqual(
@@ -435,7 +443,7 @@ it('restores legacy deadlines and compares release targets from proximity, haunt
   const legacy = preload.find(op => op.kind === 'return' && op.name === 'OnPreLoad')!;
   const migrated = (legacy.args[0] as { worldsettingstimer: unknown }).worldsettingstimer;
   // childspawner.lua DoSpawnChild sets the release target on the spawned child's combat.
-  const release = vi.fn<NonNullable<HiveWorld['spawnChild']>>(() => {
+  const release = vi.fn((_prefab: string) => {
     const child = {
       id: crypto.randomUUID(),
       setHome: vi.fn(),

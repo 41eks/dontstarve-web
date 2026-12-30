@@ -1,15 +1,7 @@
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
-import {
-  GetTime,
-  WorldContentKey,
-  createRenderEffect,
-  untrack,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
+import { GetTime, WorldContentKey, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RockyBrain } from '../../brains/src/rockybrain';
 import { RockyStateGraph, type RockyGraph } from '../../stategraphs/src/SGrocky';
@@ -26,7 +18,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Scaler } from '../../componets/src/scaler';
 import { Sleeper, StandardSleepChecks, StandardWakeChecks } from '../../componets/src/sleeper';
@@ -54,6 +46,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const ROCKY_ID = CONFIG.prefab;
 const { tuning, colours } = CONFIG;
@@ -63,16 +56,9 @@ const GROWTH_PERIOD = 60;
 const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
 
-export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
-    getWatchWorldContent: GetWatchWorldContent;
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-  };
+export type RockyWorld = Pick<PrefabWorldContext, 'physics'> & {
+  restoreItem: PrefabWorldContext['restoreItem'];
+};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const FRAME_RATES = new Map(
@@ -529,10 +515,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   const inst = new RockyInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
-    player: world.player,
-    spawnPrefab: world.spawnPrefab,
   });
 
   // Lua 189-197. MakeCharacterPhysics is the definition's physics.
@@ -564,8 +547,8 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   SetColour(inst);
 
   // Lua 227-230
-  inst.isacidraining = world.getWatchWorldContent(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
+  inst.isacidraining = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acidFxLevel);
   acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   acidinfusible.SetOnInfuseFn(() => OnInfuse(inst));
@@ -594,28 +577,28 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   BindDeathFadeAndClock(inst);
 
   // Lua 251-252
-  const herdmember = addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab));
+  const herdmember = addComponent(inst, 'herdmember', HerdMember, herdSpawn);
   herdmember.SetHerdPrefab(CONFIG.herdprefab);
 
   // Lua 255
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
   // Lua 258
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 
   // Lua 261
   addComponent(inst, 'knownlocations', KnownLocations);
 
   // Lua 264-268. Not ported (Lua 267): pathcaps { ignorecreep = false }, the path finder's default.
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.SetSlowMultiplier(CONFIG.slowMultiplier);
   locomotor.SetTriggersCreep(false);
   locomotor.walkspeed = dstUnitsToWorld(tuning.ROCKY_WALK_SPEED);
   locomotor.runspeed = dstUnitsToWorld(tuning.ROCKY_WALK_SPEED);
 
   // Lua 271-272
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(CONFIG.loot);
 
   // Lua 275-276
@@ -623,7 +606,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   scaler.OnApplyScale = applyscale;
 
   // Lua 279-282
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeperResistance);
   sleeper.SetWakeTest(() => ShouldWake(inst));
   sleeper.SetSleepTest(() => ShouldSleep(inst));
@@ -665,7 +648,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.displaynamefn = DisplayNameFn;
 
   // Lua 572-573
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.SetBrain(entity => new RockyBrain(entity));
   inst.SetStateGraph(entity => RockyStateGraph(entity));
 

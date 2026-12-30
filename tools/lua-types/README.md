@@ -10,11 +10,13 @@ with the evidence it came from. The generators read it; they do not infer types 
 | [flow.mjs](flow.mjs) | Compiles each function's AST once into descriptors of what it passes, assigns, writes to fields and returns |
 | [visitor.mjs](visitor.mjs) | One walk of a function: its descriptors evaluated against what the solver knows, as facts about the slots they give values to |
 | [versions.mjs](versions.mjs) | Which assignments of a parameter or local reach each read of it, and what the conditions around the read narrow it to |
-| [solver.mjs](solver.mjs) | `solveFlow`: walks the functions and keeps their facts until the types stop changing (`static` evidence) |
+| [solver.mjs](solver.mjs) | `solveFlow`: walks the units and keeps their facts until the types stop changing (`static` evidence) |
+| [units.mjs](units.mjs) | `unitsOf`: the units of a function, each what it says of one slot, or of slots that read each other |
 | [globals.mjs](globals.mjs) | The globals the DST scripts define at top level (`globalDefinitions`, `globalModules`), and what calling one returns: `class:<Name>` for a class, the first return type of a global function from its module's table |
 | [uses.mjs](uses.mjs) | What each node requires of the expressions it uses (`usesOf`): an entity of `a:HasTag(x)`, a vector of `v:LengthSq()`, a list of `table.insert(t, x)`, a number of `math.floor(x)`, one kind for both sides of `a - b` or `x > 0`; walks send them back as constraints. `markEntityUses` makes a receiver an entity for the contracts |
 | [builtins.mjs](builtins.mjs) | Result types of the Lua standard library calls (`string.format`, `math.max`, util.lua's `math.clamp`) and the values net variables hold |
 | [component-results.mjs](component-results.mjs) | What a component's method returns by its own Lua file, where no TS class declares it |
+| [recent.mjs](recent.mjs) | A cache of the values asked for last, as file-types.mjs keeps the tables of files |
 | [classified.mjs](classified.mjs) | The net variables of the classified prefabs, which a replica reads on a client |
 | [engine-results.mjs](engine-results.mjs) | The predicates that TS does not declare and that always give a boolean: engine methods by receiver (`TheNet:IsDedicated()`, `x.entity:IsVisible()`), methods by name (`map:IsOceanAtPoint(...)`, `x:IsValid()`) and global functions (`CanEntitySeeTarget`) |
 | [file-types.mjs](file-types.mjs) | `fileTypes(file, source, sourceRoot)`: the static table of one file, keyed by where each function starts: what the scaffolds of lua-extractor read for return types; `typeOf(node)` the settled type of any expression node of the file, or for a parameter, local or field whose values give none, what its uses require, beside nil where nil is all the file gives (a field set elsewhere) |
@@ -82,14 +84,35 @@ constructor waits until its fields have evidence: a loop over the table would br
 The uses of a table made empty, or with some fields, add the fields it gets later (`local entry = {}`,
 `entry.time = x`); beside known fields they are optional.
 
-The solver (solver.mjs) walks a function again only when a slot it read changed: each walk records what it read and
-replaces all its function's facts at once (facts.mjs), so a repeated walk adds nothing and a guess a later walk drops is
-gone. A walk settles the function's own parameters and locals itself. The solve has three stages, each until the queue is empty: a slot
-without evidence is first pending, then reads its usage type, then reads unknown. Taken in this order, a guess cannot
-flow around a cycle (a function passing its parameter to itself, a field written from its own read) and outlive the
-evidence that came later, and the result does not depend on the order of the walks; `--order <seed>` of `baseline.mjs`
-checks that. Tables nest at most three deep in a fact, so a recursive structure settles. A function walked more than 500
-times is an error naming it and the slot it last changed.
+The solver (solver.mjs) works slot by slot, not function by function. A unit (units.mjs) is what one function says of one
+slot, its values or what its uses require: a parameter, a local and a return value are solved apart, each with only what
+it reads. A unit is walked again only when a slot it read changed: each walk records what it read and replaces all its
+unit's facts at once (facts.mjs), so a repeated walk adds nothing and a guess a later walk drops is gone. Slots that a
+function makes read each other, also through a field (`local x = self.x`, `self.x = x`), are one unit, which each walk
+settles from nothing, so that they do not hold up a value nothing gives any more. The next unit is always the first
+queued one in a fixed order: taken as they arrive, an old and a new value could follow each other around a cycle for ever.
+
+The solve has three stages, each until the queue is empty: a slot without evidence is first pending, then reads its usage
+type, then reads unknown. A value without a type that comes from a slot only nil is known of yet waits for the last stage
+too. Taken in this order, a guess cannot flow around a cycle (a function passing its parameter to itself, a field written
+from its own read) and outlive the evidence that came later, and the result does not depend on the order of the walks;
+`--order <seed>` of `baseline.mjs` checks that. Tables nest at most three deep in a fact, so a recursive structure
+settles. A unit walked more than 500 times is an error naming its function and the slot it last changed.
+
+A field of the global `TheWorld` has the class that TheWorld.ts declares (`TheWorld.Map` is a `TurfMap`), also through a
+local that holds the world, and a method of it that the class has under its Lua name gives what TS declares, a tuple as
+several results. A field of a generic component reads its type parameters as their default or constraint, and as
+`PrefabInstance` where they have neither.
+
+A call of an overloaded TS function gives what the first overload that takes the string it passes first returns:
+`SpawnPrefab("shatter")` is a `ShatterFxInstance | undefined`. A string that is not known gives what the implementation
+returns, which covers every overload.
+
+One slot can be asked for alone: `slotType(declarations, { kind, id, key })` of table.mjs gives the type of a parameter,
+local or result as the table of the whole file has it, without solving the others. The solve starts from the units that
+write the slot and adds those that write what a walk read; when a later stage finds another, it starts again with it, so
+that no unit misses a stage. What a method of another component (component-results.mjs) or a global of another module
+(globals.mjs) returns is asked for this way. A scaffold reads slots all over its own file, which is solved whole, once.
 
 Each assignment of a local, or of a parameter the function assigns, is a version of it (versions.mjs), and a read takes
 the versions that can reach it in execution order: `local a = 1 local b = a a = "x" return b` returns a number. The

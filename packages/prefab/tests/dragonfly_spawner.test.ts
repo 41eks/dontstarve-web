@@ -1,9 +1,11 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, createSignal, getWatchWorldContent, scheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { dragonflyPrefabs, DRAGONFLY_ID, type DragonflyInstance } from '../src/dragonfly';
 import { dragonflySpawnerPrefabs, DRAGONFLY_SPAWNER_ID, DragonflySpawnerInstance } from '../src/dragonfly_spawner';
@@ -47,6 +49,7 @@ function setup(initialAwake: boolean) {
     awake = createSignal(initialAwake);
   const tickingarea = () => createMemo(() => awake.get());
   const sources = createTestWorldSources();
+  bindWorldContent(sources);
   const displays = new PrefabDisplayGroup(scene);
   // The game's gravity and ground, src/physics.ts.
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
@@ -55,31 +58,18 @@ function setup(initialAwake: boolean) {
   ground.collisionFilterGroup = GROUND_COLLISION_GROUP;
   physics.addBody(ground);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
-      fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
-      player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
-      isWalkable: () => true,
       isSurroundedByWater: () => false,
-      spawnLoot: () => undefined,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at as THREE.Vector3),
-      dropItem: vi.fn(),
-      spawnItem: vi.fn(),
     }),
   );
-  prefabs.register(
-    dragonflySpawnerPrefabs({
-      spawnDragonfly: point => prefabs.spawn(DRAGONFLY_ID, point) as DragonflyInstance,
-      isPassable: () => true,
-    }),
-  );
+  prefabs.register(dragonflySpawnerPrefabs());
   registry.registerPrefabs(PREFAB_DEFINITIONS.dragonflies);
   registry.registerPrefabs(PREFAB_DEFINITIONS.dragonflySpawners);
   /** The dragonflies' save records, as the save loop exports them. */

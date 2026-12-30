@@ -35,6 +35,7 @@ import type { Tackler } from '../../componets/src/tackler';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Teleporter } from '../../componets/src/teleporter';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 export type WilsonMovementState = 'idle' | 'walk' | 'run' | 'jump';
 export type WilsonOneShotState = 'item_in' | 'item_out' | 'item_hat' | 'pickup';
@@ -398,7 +399,9 @@ export interface WarpBackData {
 }
 
 /** An effect of staffcastfx.lua. */
-export type CastFx = NonNullable<ReturnType<NonNullable<WilsonStateInst['SpawnPrefab']>>>;
+export type CastFx = PrefabInstance & {
+  SetUp?(colour: readonly [number, number, number], duration?: number, delay?: number): void;
+};
 
 /** GoToState("jumpin", { teleporter }). The teleporterexit of a temporary exit is not ported. */
 export interface JumpInData {
@@ -418,7 +421,6 @@ export interface WilsonSoulHopHost {
   snapCamera?(): void;
   setPhysicsEnabled(enabled: boolean): void;
   setTint(value: number): void;
-  spawnFx(prefab: 'wortox_portal_jumpin_fx' | 'wortox_portal_jumpout_fx'): void;
 }
 
 /**
@@ -535,17 +537,6 @@ export interface WilsonStateInst {
   readonly HUD?: PopupInst['HUD'] & {
     readonly controls?: { HideCraftingAndInventory(): void; ShowCraftingAndInventory(): void };
   };
-  SpawnPrefab?(
-    prefab: string,
-    position: Vector3,
-  ):
-    | {
-        isValid(): boolean;
-        remove(): void;
-        setPosition(x: number, y: number, z: number): void;
-        SetUp?(colour: readonly [number, number, number], duration?: number, delay?: number): void;
-      }
-    | undefined;
   /** child.entity:SetParent(inst.entity) / SetParent(nil). */
   AddChild?(child: object): void;
   RemoveChild?(child: object): void;
@@ -945,7 +936,7 @@ function SpawnCastingLight(
   delay: number,
   prefab: 'staff_castinglight' | 'staff_castinglight_small' = 'staff_castinglight',
 ) {
-  const light = entity.SpawnPrefab?.(prefab, entity.position.clone());
+  const light = SpawnPrefab(prefab, entity.position.clone()) as CastFx | undefined;
   light?.SetUp?.(colour, duration, delay);
   return light;
 }
@@ -964,7 +955,7 @@ function SpawnCastFx(
   prefab: string,
   colour: readonly [number, number, number] | undefined,
 ): CastFx | undefined {
-  const fx = inst.SpawnPrefab?.(prefab, inst.position.clone());
+  const fx = SpawnPrefab(prefab, inst.position.clone()) as CastFx | undefined;
   if (fx !== undefined) {
     inst.AddChild?.(fx);
     fx.SetUp?.(colour ?? [1, 1, 1]);
@@ -1825,7 +1816,7 @@ const states: WilsonState[] = [
       inst.AnimState.Hide('ARM_carry');
       inst.AnimState.Show('ARM_normal');
       if (!tool?.nobrokentoolfx) {
-        inst.SpawnPrefab?.('brokentool', inst.position.clone());
+        SpawnPrefab('brokentool', inst.position.clone());
       }
       inst.sg.statemem.toolname = tool?.prefab;
       inst.sg.setTimeout(10 * FRAMES);
@@ -3361,7 +3352,7 @@ const states: WilsonState[] = [
         inst.ScreenFade?.(true, 0.5);
       }
       inst.PushEvent('onwarpback', warpback_data);
-      const fx = inst.SpawnPrefab?.('pocketwatch_warpbackout_fx', inst.position.clone());
+      const fx = SpawnPrefab('pocketwatch_warpbackout_fx', inst.position.clone()) as CastFx | undefined;
       fx?.SetUp?.(data.castfxcolour ?? [1, 1, 1]);
     },
     timeline: [

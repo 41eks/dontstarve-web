@@ -1,17 +1,7 @@
+import { createTestWorldSources } from './worldSources';
+export { createTestWorldSources };
 import { Quaternion } from 'three';
-import {
-  bindWorldContent,
-  createIdleWeatherSources,
-  createMemo,
-  createSignal,
-  getWatchWorldContent,
-  type GetWatchWorldContent,
-  type WorldContentEnvironment,
-  type SeasonState,
-  type WorldPhase,
-  type WorldNightmarePhase,
-  type WorldMoonState,
-} from '../../packages/signals/src';
+import { bindWorldContent, type WorldContentEnvironment } from '../../packages/signals/src';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { Object3D } from 'three';
 import { prefabDisplay } from '../../packages/display/src/prefabDisplay';
@@ -46,34 +36,7 @@ export function plantInstance(model: Object3D): TestPlantInstance {
   return instance as TestPlantInstance;
 }
 
-/** Complete world inputs shared by standalone component fixtures. */
-export function createTestWorldSources() {
-  const season = createSignal<SeasonState>({ season: 'autumn', progress: 0 });
-  const snowLevel = createSignal(0);
-  const cycle = createSignal<WorldPhase>('day');
-  const moon = createSignal<WorldMoonState>({ phase: 'new', waxing: true });
-  const playerpositions = createSignal<import('three').Vector3[]>([]);
-  const camerarotation = createSignal(new Quaternion());
-  return {
-    season,
-    snowLevel,
-    cycle,
-    nightmarephase: createSignal<WorldNightmarePhase>('none'),
-    moon,
-    playerpositions,
-    camerarotation,
-    temperature: createSignal(20),
-    wind: createSignal({ angle: 0, velocity: 0 }),
-    perishTick: createSignal({ time: 0, total: 0 }),
-    ...createIdleWeatherSources(),
-    // Weather.snowCovered: weather.lua SNOW_COVERED_THRESHOLD over the level these tests set.
-    snowCovered: createMemo(() => snowLevel.get() >= 0.015),
-    // worldstate.lua isacidraining, which tests set as a cave weather would.
-    isacidraining: createSignal(false),
-  } satisfies WorldContentEnvironment;
-}
-
-/** Bind representative world sources and provide a getter that stays with this world. */
+/** Bind representative world sources as the current world. */
 export function bindTestWorld(tickingarea?: WorldContentEnvironment['tickingarea']) {
   const sources = { ...createTestWorldSources(), tickingarea };
   const {
@@ -87,16 +50,21 @@ export function bindTestWorld(tickingarea?: WorldContentEnvironment['tickingarea
     isacidraining,
     temperature,
   } = sources;
-  const release = bindWorldContent(sources);
-  boundCamera = camerarotation;
+  let release = () => {};
+  /** Makes this the running world again, in a test that has built another one since. */
+  const bind = () => {
+    release = bindWorldContent(sources);
+    boundCamera = camerarotation;
+  };
+  bind();
+  /** Leaves the test in a plain world, as resetTheWorld.ts starts it, if this one is still running. */
   const unbind = () => {
     if (boundCamera === camerarotation) {
       boundCamera = undefined;
+      release();
+      bindWorldContent(createTestWorldSources());
     }
-    release();
   };
-  const getContent: GetWatchWorldContent = (key, registerCleanup, options) =>
-    getWatchWorldContent(key, registerCleanup, sources, options);
   return {
     season,
     snowLevel,
@@ -107,8 +75,8 @@ export function bindTestWorld(tickingarea?: WorldContentEnvironment['tickingarea
     camerarotation,
     isacidraining,
     temperature,
-    getWatchWorldContent: getContent,
     tickingarea,
+    bind,
     unbind,
   };
 }

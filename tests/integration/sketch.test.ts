@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -215,6 +216,7 @@ it('is learned by the sculpting table, which gives it back when hammered', async
   const s = await setup();
   vi.stubGlobal('window', new EventTarget());
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const placement = managedBuildings(
     {
       scene: new THREE.Scene(),
@@ -222,7 +224,6 @@ it('is learned by the sculpting table, which gives it back when hammered', async
       camera: new THREE.PerspectiveCamera(),
       ground: new THREE.Group(),
       renderer: { domElement: new EventTarget() },
-      dropLoot,
     } as unknown as WorldContext,
     { consume: () => false },
   );

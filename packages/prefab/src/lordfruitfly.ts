@@ -33,12 +33,13 @@ import { weighted_random_choice } from './util';
 import { SEED_WEIGHTS } from './veggies';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { TheWorld } from './TheWorld';
 
 export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
 
 /** TheWorld as fn, minifn, SGfruitfly.lua and fruitflybrain.lua reach it. */
-export type LordFruitFlyWorld = FruitFlyWorld & Required<Pick<FruitFlyWorld, 'spawnPrefab'>>;
+export type LordFruitFlyWorld = FruitFlyWorld;
 
 /** What OnLoad reads. No save has it: OnSave returns its table, which entityscript.lua takes for entity references. */
 export interface FruitFlySaveData {
@@ -161,9 +162,9 @@ const OnAttacked: Lua.OnAttacked = luaFunction('OnAttacked', (inst, data): void 
   inst.components.combat.SetTarget(attacker);
 });
 
-// Lua 145-147: TheWorld is the inst's world here.
-const OnDead = luaFunction('OnDead', (world: LordFruitFlyWorld): void => {
-  world.worldEvents.emit('ms_lordfruitflykilled', undefined);
+// Lua 145-147
+const OnDead = luaFunction('OnDead', (): void => {
+  TheWorld.PushEvent('ms_lordfruitflykilled', undefined);
 });
 
 // Lua 149-152
@@ -215,7 +216,7 @@ function fn(
   // Lua 200
   inst.AddDynamicShadow().SetSize(1 * 2, 0.375 * 2);
   inst.TheWorld = world;
-  inst.season = world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop));
+  inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
 
   // Lua 200. Not ported: DynamicShadow:SetSize(1 * 2, 0.375 * 2).
   // Lua 202-205: the sounds are the class's; SetBuild is the definition's.
@@ -237,7 +238,7 @@ function fn(
   // Not ported (Lua 221): override_combat_fx_size, which sizes the electrocute FX.
 
   // Lua 227. The graph and the brain (Lua 223-225) follow the components they read, which Lua looks up later.
-  common_server(inst, world);
+  common_server(inst);
 
   // Lua 229
   addComponent(inst, 'leader', Leader);
@@ -261,7 +262,7 @@ function fn(
   inst.DoTaskInTime(0, RememberKnownLocation);
 
   // Lua 246-249
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(lord.lootTable.name);
   lootdropper.SetLootSetupFn(LordLootSetupFunction);
   LordLootSetupFunction(lootdropper);
@@ -278,7 +279,7 @@ function fn(
 
   // Lua 260-261
   inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data as Parameters<Lua.OnAttacked>[1]));
-  inst.ListenForEvent('death', () => OnDead(world));
+  inst.ListenForEvent('death', () => OnDead());
 
   // Lua 263-264
   inst.NumFruitFliesToSpawn = () => NumFruitFliesToSpawn(inst);
@@ -356,7 +357,7 @@ function minifn(
   // Not ported (Lua 322-323): override_combat_fx_size and override_combat_fx_height, which size the electrocute FX.
 
   // Lua 325-327
-  common_server(inst, world);
+  common_server(inst);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
 
   // Lua 329-336
@@ -379,7 +380,7 @@ function minifn(
   inst.components.sleeper.SetWakeTest(() => ShouldWake());
 
   // Lua 345-347
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
 

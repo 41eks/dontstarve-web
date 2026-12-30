@@ -1,5 +1,4 @@
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
+import { mockSpawnPrefab, mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -29,9 +28,9 @@ import {
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { WORLD_TILES } from '../../packages/prefab/src/turfMap';
-import type { WorldFx } from '../../packages/prefab/src/world_fx';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { worldMap } from '../fixtures/worldMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 interface Operation {
   readonly kind: 'call' | 'return' | 'write';
@@ -297,37 +296,32 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   worldMap({
     GetTileAtPoint: () => (scenario.tile === 'FARMING_SOIL' ? WORLD_TILES.FARMING_SOIL : WORLD_TILES.GRASS),
   });
+  mockSpawnPrefab((prefab, position) => {
+    const inst = prefabs.has(prefab) ? prefabs.spawn(prefab, position) : entity(prefab);
+    // The lowest draw wins the killjoy's 5% roll, which the scenario's luck stand-in refuses.
+    if (prefab !== 'fruitfly') {
+      // SpawnPrefab is recorded once the constructor returned.
+      spawned(prefab);
+    }
+    return inst;
+  });
+  mockWorldFx({ spawn: spawned });
+  TheWorld.AddComponent('farming_manager', {
+    CycleNutrientsAtPoint: (_position: unknown, consume: unknown, restore: boolean[], test_only: boolean) => {
+      trace.push([
+        'CycleNutrientsAtPoint',
+        consume,
+        restore.flatMap((restores, i) => (restores ? [i + 1] : [])),
+        test_only,
+      ]);
+      return scenario.worldReturns?.CycleNutrientsAtPoint === true;
+    },
+    AddSoilMoistureAtPoint: (_position: unknown, moisture: number) => {
+      trace.push(['AddSoilMoistureAtPoint', moisture]);
+    },
+  } as unknown as FarmingManager);
   prefabs.register(
     farmPlantPrefabs({
-      getWatchWorldContent: content.getWatchWorldContent,
-      farming_manager: {
-        CycleNutrientsAtPoint: (_position: unknown, consume: unknown, restore: boolean[], test_only: boolean) => {
-          trace.push([
-            'CycleNutrientsAtPoint',
-            consume,
-            restore.flatMap((restores, i) => (restores ? [i + 1] : [])),
-            test_only,
-          ]);
-          return scenario.worldReturns?.CycleNutrientsAtPoint === true;
-        },
-        AddSoilMoistureAtPoint: (_position: unknown, moisture: number) => {
-          trace.push(['AddSoilMoistureAtPoint', moisture]);
-        },
-      } as unknown as FarmingManager,
-      worldEvents: new EventEmitter<WorldEvents>(),
-      fx: { spawn: spawned } as unknown as WorldFx,
-      spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
-      spawnLoot: () => undefined,
-      spawnPrefab: (prefab, position) => {
-        const inst = prefabs.has(prefab) ? prefabs.spawn(prefab, position) : entity(prefab);
-        // The lowest draw wins the killjoy's 5% roll, which the scenario's luck stand-in refuses.
-        if (prefab === 'fruitfly') {
-          return inst;
-        }
-        // SpawnPrefab is recorded once the constructor returned.
-        spawned(prefab);
-        return inst;
-      },
       GetEntitiesOnTileAtPoint: () => {
         trace.push(['GetEntitiesOnTileAtPoint']);
         return Array.from({ length: scenario.tilePlants ?? 0 }, () => {

@@ -7,7 +7,6 @@ import {
   createSignal,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type WorldPhase,
 } from '@dontstarve-web/signals';
 import {
@@ -30,7 +29,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor } from '../../componets/src/locomotor';
 import type { Propagator } from '../../componets/src/propagator';
 import {
   DefaultSleepTest,
@@ -65,6 +64,7 @@ import {
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
+import { TheWorld } from './TheWorld';
 
 export const CHESTER_ID = CONFIG.prefab;
 export const SHADOW_CONTAINER_ID = 'shadow_container';
@@ -149,14 +149,8 @@ type ChesterLeader = PrefabInstance & {
 };
 
 export interface ChesterWorld extends FootstepWorld {
-  getWatchWorldContent: GetWatchWorldContent;
-  pathfinder?: LocoMotorPathfinder;
-  isWalkable(point: Vector3): boolean;
-  isPassable(point: Vector3): boolean;
-  isCave?: boolean;
   isInLight?(point: Vector3): boolean;
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer' | 'transfer' | 'DropItem'>;
-  spawnItem(state: InventoryStack): ItemEntity;
   restoreItem(record: HeldEntityRecord): ItemEntity;
   getShadowContainer(): ShadowContainerInstance;
   mountFx(display: PrefabDisplay): void;
@@ -223,12 +217,11 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     this.chesterWorld = world;
     this.sprites = sprites;
     this.BindWorld({
-      getWatchWorldContent: world.getWatchWorldContent,
       groundCreep: world.groundCreep,
     });
     this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
-    this._isfullmoon = world.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
+    this._isfullmoon = TheWorld.state.watch(WorldContentKey.Moon, stop => this.onRemove(stop));
   }
 
   // conventions-allow instance-method: GetTime(), which the brain reads on its inst.
@@ -243,16 +236,16 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
 }
 
 function ShouldWakeUp(inst: ChesterInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.chesterWorld;
-  const awake = isCave
+  const { isInLight } = inst.chesterWorld;
+  const awake = TheWorld.HasTag('cave')
     ? StandardWakeChecks(inst) || (phase !== 'night' && isInLight?.(inst.getPosition()) === true)
     : DefaultWakeTest(inst, phase);
   return awake || !inst.components.follower.IsNearLeader(CONFIG.followerDistance.wake * WORLD_SCALE);
 }
 
 function ShouldSleep(inst: ChesterInstance, phase: WorldPhase): boolean {
-  const { isCave, isInLight } = inst.chesterWorld;
-  const asleep = isCave
+  const { isInLight } = inst.chesterWorld;
+  const asleep = TheWorld.HasTag('cave')
     ? StandardSleepChecks(inst) && phase === 'night' && !isInLight?.(inst.getPosition())
     : DefaultSleepTest(inst, phase);
   return (
@@ -507,7 +500,6 @@ function ConfigureStorage(inst: PrefabInstance, world: ChesterWorld, slots: numb
           ? (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId)
           : undefined,
       ),
-    world.spawnItem,
     world.restoreItem,
   );
   storage.type = 'chest';
@@ -550,7 +542,7 @@ function SwitchToContainer(inst: ChesterInstance): void {
     const container = ConfigureStorage(inst, inst.chesterWorld, CONFIG.containers.normalSlots);
     container.onopenfn = ContainerOpen;
     container.onclosefn = ContainerClose;
-    container.SetAutoClose(inst.chesterWorld.getWatchWorldContent, WORLD_SCALE * 3);
+    container.SetAutoClose(WORLD_SCALE * 3);
     if (inst.entityId !== undefined) {
       inst.chesterWorld.inventory.registerContainer(containerId(inst), container);
     }
@@ -584,7 +576,7 @@ function SwitchToShadowContainerProxy(inst: ChesterInstance): void {
           item.snapshot(),
         )
       ) {
-        container.dropItem?.(item, index + 1, inst.getPosition());
+        container.DropItemBySlot(index + 1);
       }
     }
     container.Close();
@@ -830,17 +822,12 @@ function PlayFootstep(this: ChesterInstance): void {
   PlayFootstepOf(this);
 }
 
-export function CreateBrainWorld(
-  inst: PrefabInstance,
-  world: Pick<ChesterWorld, 'getWatchWorldContent' | 'isWalkable'>,
-): BrainWorld {
-  const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  const point = new Vector3();
+export function CreateBrainWorld(inst: PrefabInstance): BrainWorld {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(point.set(x, y, z)),
   };
 }
 
@@ -860,7 +847,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   inst.SetFourFaced();
 
-  addComponent(inst, 'container_proxy', ContainerProxy<Storage>, world.getWatchWorldContent, WORLD_SCALE * 3);
+  addComponent(inst, 'container_proxy', ContainerProxy<Storage>, WORLD_SCALE * 3);
   addComponent(inst, 'combat', Combat).SetKeepTargetFunction(ShouldKeepTarget);
   const health = addComponent(inst, 'health', Health, CONFIG.health);
   health.SetMaxHealth(CONFIG.health);
@@ -879,7 +866,6 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.onRemove(() => erosion.dispose());
   addComponent(inst, 'inspectable', Inspectable);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     arriveDistance: 0.15 * WORLD_SCALE,
   });
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
@@ -893,7 +879,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   SwitchToContainer(inst);
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
   const { base, variance } = CONFIG.sleepTestPeriod;
   sleeper.testperiod = base + (inst.random() * 2 - 1) * variance;
@@ -909,7 +895,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.PlayFootstep = PlayFootstep;
   inst.SetStateGraph(() => CreateChesterGraph(inst));
   inst.sg.goToState(CONFIG.initialState);
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(inst);
   inst.SetBrain(host => new ChesterBrain(host, WORLD_SCALE));
 
   inst.MorphChester = MorphChester;

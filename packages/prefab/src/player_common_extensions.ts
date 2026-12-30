@@ -15,6 +15,7 @@ import { isGhostValidAction } from '../../stategraphs/src/actions';
 import { AddSlipperyFeet, cancelEmote, type PlayerInstance, type PlayerWithInventory } from './player_common';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { GetShardId } from './shard';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** Lua 22-38: `local function ConfigurePlayerLocomotor`. */
 export function ConfigurePlayerLocomotor(inst: PlayerInstance): void {
@@ -103,7 +104,7 @@ export function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death
   inst.deathcause = data?.cause ?? 'unknown';
   // Lua 233-234
   inst.last_death_position = inst.getPosition().clone();
-  inst.last_death_shardid = GetShardId(inst);
+  inst.last_death_shardid = GetShardId();
   // Not ported (Lua 235-264): player killer and announcement metadata.
   //   if data == nil or data.afflicter == nil then
   //   inst.deathpkname = nil
@@ -204,7 +205,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
   if (inst.skeleton_prefab === undefined) {
     return;
   }
-  const skel = inst.SpawnPrefab?.(inst.skeleton_prefab, position);
+  const skel = SpawnPrefab(inst.skeleton_prefab, position);
   if (skel instanceof SkeletonInstance) {
     skel.SetSkeletonDescription(inst.prefab, inst.transform.model.name, inst.deathcause);
   }
@@ -227,7 +228,7 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
     SpawnDeathProduct(inst, position);
   }
   if (!loading) {
-    inst.SpawnPrefab?.('die_fx', position);
+    SpawnPrefab('die_fx', position);
   }
 
   makeGhost(inst, loading);
@@ -400,7 +401,7 @@ function DoMoveToRezPosition(inst: PlayerInstance, item: RezSource, delay: numbe
   setHidden(inst, true);
   setGhostLight(inst, false);
   // Lua 523-524. A ghost loaded from a save has not died in this session.
-  if (inst.last_death_position !== undefined && inst.last_death_shardid === GetShardId(inst)) {
+  if (inst.last_death_position !== undefined && inst.last_death_shardid === GetShardId()) {
     // Lua 525-526. Not ported: inst:SetCameraDistance(24)
     Teleport(inst, inst.last_death_position);
     inst.SnapCamera?.();
@@ -463,7 +464,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
     revertMove(inst);
     return;
   }
-  inst.SpawnPrefab?.('die_fx', position);
+  SpawnPrefab('die_fx', position);
   setHidden(inst, false);
   Teleport(inst, position);
   SetGhostMode(inst, false);
@@ -483,7 +484,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
   } else {
     // Lua 401-409. Not ported: the telltale heart's reviver_rebirth, and wereplayer.
     makeAlive(inst, inst.hasTag('wereplayer') ? 'wakeup' : 'rewindtime_rebirth');
-    inst.worldServices?.fx?.spawn('pocketwatch_ground_fx', position);
+    SpawnPrefab('pocketwatch_ground_fx', position);
   }
 
   // CommonActualRez

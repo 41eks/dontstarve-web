@@ -1,12 +1,7 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { expect, it, vi } from 'vitest';
-import {
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-  type GetWatchWorldContent,
-} from '../../signals/src';
+import { createSignal, type WorldPhase, type WorldContentEnvironment } from '../../signals/src';
 import { scheduler } from '../src/gameTimeScheduler';
 import { Sleeper } from '../src/sleeper';
 
@@ -22,6 +17,7 @@ it('reacts to day/night after effects settle, preserves other checks and cancels
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const components = { combat: { target: undefined as object | undefined }, locomotor: { Stop: vi.fn() } };
   const PushEvent = vi.fn();
   let busy = true;
@@ -35,7 +31,6 @@ it('reacts to day/night after effects settle, preserves other checks and cancels
       removeTag() {},
       sg: { hasStateTag: tag => tag === 'busy' && busy },
     },
-    (key, register) => getWatchWorldContent(key, register, sources),
     () => 0.5,
   );
 
@@ -99,11 +94,7 @@ it('nocturnal sleepers own independent cycle watches and wake at dusk or night',
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
-  const requests = vi.fn();
-  const watch: GetWatchWorldContent = (key, register) => {
-    requests(key);
-    return getWatchWorldContent(key, register, sources);
-  };
+  bindWorldContent(sources);
   const events = [vi.fn(), vi.fn()];
   const sleepers = events.map(
     PushEvent =>
@@ -116,12 +107,10 @@ it('nocturnal sleepers own independent cycle watches and wake at dusk or night',
           addTag() {},
           removeTag() {},
         },
-        watch,
         () => 0.5,
       ),
   );
   sleepers.forEach(sleeper => sleeper.SetNocturnal(true));
-  expect(requests).toHaveBeenCalledTimes(2);
   try {
     scheduler.advance(0);
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -159,6 +148,7 @@ it('wakes on attack, retests on a new target, drops the target, hibernates and b
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const listeners = new Map<string, (inst: unknown, data: unknown) => void>();
   const combat = { target: undefined as object | undefined, SetTarget: vi.fn() };
   let frozen = false;
@@ -174,7 +164,6 @@ it('wakes on attack, retests on a new target, drops the target, hibernates and b
       addTag() {},
       removeTag() {},
     },
-    (key, register) => getWatchWorldContent(key, register, sources),
     () => 0.5,
   );
   try {

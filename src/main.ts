@@ -40,7 +40,7 @@ import {
 import { SoundEmitter } from '@dontstarve-web/prefab/soundEmitter';
 import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
 import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
-import { cursorUi, renderer, scene } from './universal';
+import { cursorUi, renderer } from './universal';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
 import { DstLightingRenderer } from '@dontstarve-web/display';
@@ -66,6 +66,7 @@ import { PLAYERVISION_CCTABLES } from '../packages/componets/src/playervision';
 import { loadAnimationArchive } from '@dontstarve-web/animation/animationAssets';
 import { createEffect, createRenderEffect, untrack, watchSignal } from '@dontstarve-web/signals';
 import { loadSavedInventory } from './save/inventoryState';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 // Independent startup loads begin together; each is awaited where it is first needed.
 const animRoot = `${import.meta.env.BASE_URL}dst/data/anim`;
@@ -196,7 +197,7 @@ const sceneResources = await lightingReady
     applicationBindings.dispose();
     throw error;
   });
-const { buildingPlacement, worldFx, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
+const { buildingPlacement, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
 gameUi.crafting.setOwner(playerInstance);
 const stopPinControls = bindPinControls(
   gameUi.crafting,
@@ -263,7 +264,6 @@ try {
       world: view,
       body: playerBody,
       physics: playerPhysics,
-      fx: worldFx,
       isPassableAtPoint: position => turfMap.IsPassableAtPoint(position.x, position.y, position.z),
       resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
       snapCamera: () => followCamera.Snap(),
@@ -371,7 +371,6 @@ playerInstance.HUD = {
     },
   },
 };
-playerInstance.SpawnPrefab = (prefab, position) => registry.SpawnPrefab(prefab, position);
 playerInstance.mountFx = display => registry.mountPrefabDisplay(display);
 // player_classified's fade and the camera follow the player inst.
 const screenFade = createScreenFade();
@@ -399,7 +398,6 @@ if (playerStats.health.IsDead() && !playerGhostMode.value) {
 disposalEvents.on('dispose', () => {
   stopGhostWatch.splice(0).forEach(stop => stop());
   playerInstance.deathHost = undefined;
-  playerInstance.SpawnPrefab = undefined;
   playerInstance.mountFx = undefined;
   playerInstance.ScreenFade = undefined;
   playerInstance.SnapCamera = undefined;
@@ -415,7 +413,7 @@ let lastSavedSnapshotId = initialSave.snapshot.id;
 let pendingSave = Promise.resolve();
 let lobby: OpenLobbyScreen | undefined;
 // mainfunctions.lua: a client without a player pushes LobbyScreen(Profile, OnUserPickedCharacter, false).
-const playerSpawner = new PlayerSpawner(sceneResources.worldEvents, () => {
+const playerSpawner = new PlayerSpawner(() => {
   if (lobby) {
     return;
   }
@@ -513,13 +511,13 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     saveGame,
     setPlayerSanityPercent,
     async () => {
-      await SendLightningStrike({ root: scene, fx: worldFx }, player.position);
+      await SendLightningStrike(player.position);
     },
     teleportPlayerTo,
     findNextEntity,
     worldState.nightmareclock,
     { ConsoleWorldEntityUnderMouse, print },
-    mode => sceneResources.worldEvents.emit('ms_setlightningmode', mode),
+    mode => TheWorld.PushEvent('ms_setlightningmode', mode),
   )
     .then(result => {
       if (result.ok) {
@@ -630,12 +628,7 @@ export const gameReady = gameUi.minimap
     if (isReroll && hasPlayerInventory(playerInstance)) {
       SpawnNewPlayerSkins(rerollSpawnRequest ?? {});
       playerInstance.OnNewSpawn?.(playerInstance);
-      playerSpawner.SpawnAtLocation(
-        sceneResources.worldEvents,
-        playerInstance,
-        ...initialSave.players.local.transform.position,
-        false,
-      );
+      playerSpawner.SpawnAtLocation(TheWorld, playerInstance, ...initialSave.players.local.transform.position, false);
     }
     OnPlayerJoined(playerInstance);
     if (isReroll) {

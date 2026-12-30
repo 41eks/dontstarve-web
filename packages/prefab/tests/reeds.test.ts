@@ -33,7 +33,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const fire = FireFxHost.create('/dst/data/anim');
-  const definitions = reedsPrefabs({ fire, spawnGroundItem: () => undefined });
+  const definitions = reedsPrefabs({ fire });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.reeds);

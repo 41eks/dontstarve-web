@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import type { Combat, CombatInst } from '../../componets/src/combat';
@@ -76,8 +77,6 @@ export interface ShadowCreatureStateInst extends StateGraphOwner {
   PerformBufferedAction(): unknown;
   Hide(): void;
   remove(): void;
-  /** TheWorld.Map:IsPassableAtPoint, for the hit state's teleport. */
-  IsPassableAtPoint(point: Vector3): boolean;
   /** SpawnPrefab of an fx at a point; only a creature that follows its target to sea teleports. */
   SpawnFx?(prefab: 'shadow_teleport_out', point: Vector3): void;
   /** shadowcreature.lua gives it to the terrorbeak of a world with an ocean. */
@@ -259,7 +258,7 @@ const states: StateDef[] = [
           const x = x0 + dstUnitsToWorld(inst.random() * 20 - 10);
           const z = z0 + dstUnitsToWorld(inst.random() * 20 - 10);
           const point = inst.getPosition().set(x, 0, z);
-          if (inst.IsPassableAtPoint(point)) {
+          if (TheWorld.Map.IsPassableAtPoint(point.x, point.y, point.z)) {
             inst.setPosition(x, 0, z);
             inst.physics.Teleport();
             break;

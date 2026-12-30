@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { createMemo, scheduler } from '@dontstarve-web/signals';
@@ -37,31 +38,13 @@ function setup(position: Vector3) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile),
   });
-  prefabs.register(
-    fruitDragonPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      isWalkable: () => true,
-      spawnLoot,
-    }),
-  );
-  prefabs.register(
-    grassGekkoPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      getPlayers: () => [],
-      isWalkable: () => true,
-      spawnLoot,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    }),
-  );
-  prefabs.register(
-    herdPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
-    }),
-  );
+  prefabs.register(fruitDragonPrefabs({}));
+  prefabs.register(grassGekkoPrefabs({}));
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fruitDragons);
   const dragon = (at: Vector3) => {

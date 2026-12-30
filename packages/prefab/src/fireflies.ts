@@ -3,7 +3,6 @@ import {
   createEffect,
   createMemo,
   WorldContentKey,
-  type GetWatchWorldContent,
   type TileStateQuery,
   type WorldContentSignal,
   type WorldPhase,
@@ -18,6 +17,7 @@ import type { Inspectable } from '../../componets/src/inspectable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { WORLD_SCALE } from './tile';
+import { TheWorld } from './TheWorld';
 
 export const FIREFLIES_ID = 'fireflies';
 const INTENSITY = 0.5;
@@ -30,7 +30,6 @@ export const FIREFLIES_LIGHT = {
 };
 
 export interface FirefliesWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
   tickingarea?: TileStateQuery;
 }
 
@@ -238,7 +237,6 @@ function WatchIsNight(inst: FirefliesEntity, fn: (inst: FirefliesEntity) => void
  * swarm_loop joins one instance batch.
  */
 export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
-  const firefliesWorld = world.firefliesWorld;
   return {
     [FIREFLIES_ID]: {
       fn: () => {
@@ -258,12 +256,7 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
         inst.addTag('NOBLOCK');
         inst.addTag('NOCLICK');
 
-        const playerprox = addComponent(
-          inst,
-          'playerprox',
-          PlayerProx<FirefliesEntity>,
-          firefliesWorld.getWatchWorldContent,
-        );
+        const playerprox = addComponent(inst, 'playerprox', PlayerProx<FirefliesEntity>);
 
         inst.components.inspectable.getstatus = () => getstatus(inst);
 
@@ -286,7 +279,7 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
         playerprox.SetOnPlayerNear(updatelight);
         playerprox.SetOnPlayerFar(updatelight);
 
-        inst._worldphase = firefliesWorld.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+        inst._worldphase = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
         WatchIsNight(inst, OnIsNight);
 
         updatelight(inst);

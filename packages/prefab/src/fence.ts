@@ -11,7 +11,6 @@ import type { BuildingPlacerSpec } from './buildingPlacer';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
-import { spawnStructureLoot } from './structureLoot';
 import { PathfindingWall } from './pathfinder';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
@@ -20,8 +19,9 @@ import { FENCE_ID, FENCE_ITEM_ID, FENCE_SKIN_ARCHIVES, fenceWorldSkin } from './
 import type { PrefabWorldContext } from './worldContext';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
-import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { Deployable } from '../../componets/src/deployable';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export {
   FENCE_ID,
@@ -136,7 +136,7 @@ function onhammered(inst: PrefabInstance): void {
     return;
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -151,19 +151,14 @@ function onhit(inst: PrefabInstance, attacker: CombatActor): void {
 
 /** InitializePathFinding: inst._ispathfinding is set, so TheWorld.Pathfinder:AddWall at the fence; onremove clears it. */
 function InitializePathFinding(inst: PrefabInstance): void {
-  const pathfinding = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  const pathfinding = new PathfindingWall(() => inst.position);
   pathfinding.set(true);
   inst.onRemove(() => pathfinding.set(false));
 }
 
 /** DefaultBurntFn: one ash at the fence, then Remove. */
 function onburnt(inst: PrefabInstance): void {
-  const world = inst.worldServices,
-    position = inst.position.clone();
-  const ash = world?.spawnItem?.({ itemId: 'ash', count: 1 });
-  if (ash) {
-    world?.dropItem?.(ash, position);
-  }
+  SpawnPrefab('ash', inst.getPosition());
   inst.remove();
 }
 
@@ -198,7 +193,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   }
   inst.DoTaskInTime(0, InitializePathFinding);
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(FENCE_LOOT);
   lootdropper.droprecipeloot = false;
   const workable = addComponent(inst, 'workable', Workable);
@@ -301,8 +296,8 @@ export function fencePlacer(
 }
 
 /** fence_item ondeploywall: spawn with the linked skin and fix up its orientation against current neighbours. */
-function ondeploywall(inst: ItemEntity, point: Vector3, map: DeployMap, rotation: number): boolean {
-  const wall = map.SpawnPrefab(FENCE_ID, snapWallPoint(point), fenceWorldSkin(FENCE_ITEM_ID, inst.skinId));
+function ondeploywall(inst: ItemEntity, point: Vector3, rotation: number): boolean {
+  const wall = SpawnPrefab(FENCE_ID, snapWallPoint(point), fenceWorldSkin(FENCE_ITEM_ID, inst.skinId));
   if (!(wall instanceof FenceInstance)) {
     return false;
   }
@@ -321,7 +316,7 @@ export function configureFenceItemEntity(inst: ItemEntity): void {
     inst,
     'deployable',
     Deployable,
-    (point, _deployer, map, rotation) => ondeploywall(inst, point, map, rotation),
+    (point, _deployer, _map, rotation) => ondeploywall(inst, point, rotation),
     {
       mode: 'WALL',
       rotate: (point, map) => FixUpFenceOrientation(inst, point, placerRotation(map.GetCameraHeading?.() ?? 0)),

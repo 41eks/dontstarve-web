@@ -46,10 +46,6 @@ const pickup = (inst: MonkeyInstance, item: ItemEntity) =>
     () => inst.isValid() && item.isValid() && !item.components.inventoryitem.IsHeld(),
     { target: item, doer: inst },
   );
-function validGround(inst: MonkeyInstance, item: ItemEntity) {
-  const p = item.getPosition();
-  return inst.world.isAboveGroundAtPoint(p.x, p.y, p.z);
-}
 const GetPoop = luaFunction('GetPoop', (inst: MonkeyInstance) => {
   if (inst.sg.hasStateTag('busy')) {
     return;
@@ -63,7 +59,7 @@ const GetPoop = luaFunction('GetPoop', (inst: MonkeyInstance) => {
       item.prefab === MONKEY_CONFIG.spawn.prefab &&
       !!enemy &&
       item.getPosition().distanceToSquared(enemy.getPosition()) >= (config.RUN_AWAY_DIST * WORLD_SCALE) ** 2 &&
-      validGround(inst, item),
+      item.IsOnValidGround(),
     undefined,
     NO_PICKUP_TAGS,
   );
@@ -100,7 +96,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: MonkeyInstance) => {
   ]);
   const items = ents.filter(
     (item): item is ItemEntity =>
-      item instanceof ItemEntity && item.components.inventoryitem.canbepickedup && validGround(inst, item),
+      item instanceof ItemEntity && item.components.inventoryitem.canbepickedup && item.IsOnValidGround(),
   );
   if (!inventory.GetEquippedItem('head')) {
     for (const item of items) {

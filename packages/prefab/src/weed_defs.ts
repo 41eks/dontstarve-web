@@ -3,6 +3,7 @@ import type { Nutrients } from '../../componets/src/farming_manager';
 import { WORLD_SCALE } from './tile';
 import type { WeedPlantInstance } from './weed_plants';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** weed_plants.lua's `weed_def`: the WEED_DEFS entry MakeWeed builds a prefab from. */
 export interface WeedDef {
@@ -79,7 +80,7 @@ export const WEED_DEFS = {
         // luck stat, so GetEntityLuckChance returns the chance and ForgetMeLotsSpreadChanceMult (Lua 83-87) never runs.
         if (chance > 0 && Math.random() <= chance) {
           // Lua 96: SpawnPrefab("weed_forgetmelots_respawner").Transform:SetPosition(x, y, z)
-          inst.weedWorld.spawnPrefab('weed_forgetmelots_respawner', pos.clone());
+          SpawnPrefab('weed_forgetmelots_respawner', pos.clone());
         }
       }
     },

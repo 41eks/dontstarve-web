@@ -1,14 +1,7 @@
 import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
-import {
-  createMemo,
-  GetTime,
-  watchSignal,
-  WorldContentKey,
-  type GetWatchWorldContent,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createMemo, GetTime, watchSignal, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
 import { twoFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import { Occupier, type OccupiableInst } from '../../componets/src/occupiable';
@@ -34,13 +27,11 @@ import { CANARY_CONFIG } from './generated/canary.schema';
 import type * as CanaryLua from './generated/canary.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { groundLootSpawner } from './groundPrefab';
-import { spawnWorldItem } from './worldContext';
 import { MakeSmallBurnableCharacter, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEventPath } from './sound';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
-import { instLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const BIRD_IDS = ['crow', 'robin', 'robin_winter', 'canary'] as const;
 export type BirdId = (typeof BIRD_IDS)[number];
@@ -81,7 +72,7 @@ export function configureBirdEntity(entity: ItemEntity): void {
   }
   if (!entity.components.lootdropper) {
     // Lua 319-327: the carried bird without a world form is the bird prefab's inst here.
-    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
     lootdropper.AddRandomLoot(`feather_${entity.prefab}`, entity.prefab === 'canary' ? 0.1 : 1);
     lootdropper.AddRandomLoot('smallmeat', 1);
     lootdropper.numrandomloot = 1;
@@ -110,7 +101,6 @@ const BIRD_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.entri
 /** TheWorld as the birds reach it: the ground under a hop and the camera heading their two-faced art follows. */
 export interface BirdWorld {
   readonly cameraHeading: ReadonlySignal<number>;
-  isWalkable(position: Vector3): boolean;
 }
 
 type BirdComponents = ItemEntity['components'] & {
@@ -234,17 +224,16 @@ function TryDropLeavings(inst: BirdInstance): void {
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity over TheSim and the day phase. Lunar hail is not ported. */
-function CreateBrainWorld(inst: BirdInstance, watch: GetWatchWorldContent | undefined): BirdInstance['world'] {
-  const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
+function CreateBrainWorld(inst: BirdInstance): BirdInstance['world'] {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   return {
     get isDay() {
-      return cycle ? cycle.value === 'day' : true;
+      return cycle.value === 'day';
     },
     get isNight() {
-      return cycle?.value === 'night';
+      return cycle.value === 'night';
     },
     isLunarHailing: false,
-    isAboveGroundAtPoint: (x, y, z) => inst.birdWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
   };
 }
 
@@ -253,9 +242,8 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const watch = world.getWatchWorldContent;
   inst.birdWorld = world.birdWorld;
-  inst.world = CreateBrainWorld(inst, watch);
+  inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
   // Lua 254, 285
   inst.AddDynamicShadow().SetSize(1, 0.75);
@@ -277,12 +265,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   inst.DropDeathLoot = DropDeathLoot;
   inst.TryDropLeavings = TryDropLeavings;
   inst.SetStateGraph(entity => BirdStateGraph(entity));
-  const lootdropper = addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   for (const { prefab, weight } of CONFIG.randomLoot) {
     lootdropper.AddRandomLoot(prefab, weight);
   }
@@ -291,19 +274,17 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   const eater = addComponent(inst, 'eater', Eater);
   // SetDiet(caneat, preferseating): the project's eater keeps one list, and the bird's two are the same.
   eater.SetDiet(CONFIG.diet[0]);
-  if (watch) {
-    const sleeper = addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-    sleeper.sleeptestfn = () => ShouldSleep(inst);
-  }
+
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+  sleeper.sleeptestfn = () => ShouldSleep(inst);
+
   const item = inst.components.inventoryitem;
   item.nobounce = CONFIG.inventoryitem.nobounce;
   item.canbepickedup = CONFIG.inventoryitem.canbepickedup;
   item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
   item.SetSinks(CONFIG.inventoryitem.sinks);
   // The product is SpawnPrefab'd in the bird's world; ACTIONS.COOK gives it to the cook.
-  addComponent(inst, 'cookable', Cookable<BirdInstance>, prefab =>
-    spawnWorldItem(inst, { itemId: prefab, count: 1 }),
-  ).product = CONFIG.cookProduct;
+  addComponent(inst, 'cookable', Cookable<BirdInstance>).product = CONFIG.cookProduct;
   addComponent(inst, 'health', Health, CONFIG.health).murdersound = CONFIG.murdersound;
   addComponent(inst, 'inspectable', Inspectable);
   inst.flyawaydistance = CONFIG.flyawaydistance;
@@ -354,7 +335,7 @@ export function UpdateBird(inst: BirdInstance, dt: number): void {
     .multiplyScalar(dt);
   const next = inst.getPosition().clone().add(step);
   next.y = Math.max(0, next.y);
-  if (next.y > 0 || (inst.birdWorld?.isWalkable(next) ?? true)) {
+  if (next.y > 0 || TheWorld.Map.IsAboveGroundAtPoint(next.x, next.y, next.z)) {
     inst.setPosition(next.x, next.y, next.z);
   } else {
     inst.stopMotor();

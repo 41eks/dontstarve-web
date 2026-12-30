@@ -4,7 +4,6 @@ import type { EntityTask, PrefabInstance } from './prefabInstance';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { PlaySound, type SoundHandle } from './sound';
 import { WORLD_SCALE } from './standardcomponents';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 
 export const FLIES_SOUND = 'dontstarve/common/flies';
 
@@ -22,20 +21,13 @@ export class FliesController {
   private disposed = false;
   private animationRevision = 0;
 
-  constructor(
-    instance: PrefabInstance<ArchiveSpriteCommands>,
-    position: ReadonlyVector3,
-    getWatchWorldContent?: GetWatchWorldContent,
-  ) {
+  constructor(instance: PrefabInstance<ArchiveSpriteCommands>, position: ReadonlyVector3) {
     const sprite = (this.sprite = instance.sprite);
     this.position = position;
     for (const tag of ['NOCLICK', 'DECOR']) {
       instance.addTag(tag);
     }
-    this.playerprox = new PlayerProx(
-      { isValid: () => !this.disposed, getPosition: () => position },
-      getWatchWorldContent,
-    );
+    this.playerprox = new PlayerProx({ isValid: () => !this.disposed, getPosition: () => position });
     this.playerprox.SetDist(2 * WORLD_SCALE, 3 * WORLD_SCALE);
     this.playerprox.SetOnPlayerNear(() => {
       this.stopSound();

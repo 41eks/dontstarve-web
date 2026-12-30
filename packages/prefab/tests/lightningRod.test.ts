@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -35,6 +36,7 @@ async function createPlacement() {
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   const fx = { spawn: vi.fn() };
+  mockWorldFx(fx);
   const scene = new THREE.Scene();
   const world = {
     scene,
@@ -42,15 +44,11 @@ async function createPlacement() {
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    fx,
     secondsUntilNextDay: (now: number) => DAY - (now % DAY),
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   return { placement, fx, scene, play };
 }
-
-const strikeAt = (scene: THREE.Scene, fx: object, position: THREE.Vector3) =>
-  SendLightningStrike({ root: scene, fx: fx as never }, position);
 
 it('is charged by a strike for three days: zaps on the 10–40 s task, loses a day per cycle, then goes dark', async () => {
   const { placement, fx, scene, play } = await createPlacement();
@@ -66,7 +64,7 @@ it('is charged by a strike for three days: zaps on the 10–40 s task, loses a d
     expect(declaredLight(model)).toBeUndefined();
 
     // The strike lands 30 units away; the rod within 40 units takes it over.
-    const struck = strikeAt(scene, fx, model.position.clone().add(new THREE.Vector3(30 * 3, 0, 0)));
+    const struck = SendLightningStrike(model.position.clone().add(new THREE.Vector3(30 * 3, 0, 0)));
     expect(struck.x).toBeCloseTo(model.position.x);
     expect(fx.spawn).toHaveBeenCalledWith('lightning', expect.any(THREE.Vector3));
     expect(components.inspectable!.getstatus!()).toBe('CHARGED');
@@ -99,7 +97,7 @@ it('is charged by a strike for three days: zaps on the 10–40 s task, loses a d
 });
 
 it('draws a battery charge as one decaying point, not three', async () => {
-  const { placement, fx, scene } = await createPlacement();
+  const { placement, scene } = await createPlacement();
   try {
     await placement.spawn(LIGHTNING_ROD_ID);
     const [{ display }] = workTargets('HAMMER');
@@ -107,7 +105,7 @@ it('draws a battery charge as one decaying point, not three', async () => {
     scene.add(model);
     const battery = (lookupPrefabInstance(model) as LightningRodInstance).components.battery;
     expect(battery.CanBeUsed()).toEqual([false, 'NOT_ENOUGH_CHARGE']);
-    await strikeAt(scene, fx, model.position);
+    await SendLightningStrike(model.position);
     expect(battery.CanBeUsed()).toEqual([true]);
     // chargeleft 3 holds one full point: 0.4 is drawn without discharging, 1 empties it.
     battery.OnUsed(undefined, 0.4);
@@ -122,14 +120,14 @@ it('draws a battery charge as one decaying point, not three', async () => {
 });
 
 it('keeps its charge and skin through c_save, and re-arms its day timer from the current world time', async () => {
-  const { placement, fx, scene } = await createPlacement();
+  const { placement, scene } = await createPlacement();
   try {
     await placement.spawn(LIGHTNING_ROD_ID);
     const [{ display }] = workTargets('HAMMER');
     expect(reskinEntity(reskinTargetOf(prefabInstance(display.model))!)).toBe(true);
     const model = display.model;
     scene.add(model);
-    await strikeAt(scene, fx, model.position);
+    await SendLightningStrike(model.position);
     scheduler.advance(DAY);
     const saved = placement.exportRecords()[0].record;
     expect(saved.skinname).toBe('lightning_rod_adventure');

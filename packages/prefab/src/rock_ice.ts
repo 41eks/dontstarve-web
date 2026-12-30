@@ -11,7 +11,6 @@ import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
 import type * as Lua from './generated/rock_ice.schema';
 import { ROCK_ICE_CONFIG as CONFIG } from './generated/rock_ice.schema';
-import { instLootSpawner } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import {
@@ -38,13 +37,12 @@ import {
   SetLunarHailBuildupAmountMedium,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
 
 export const ROCK_ICE_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
-export type RockIceWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab'> & {
+export type RockIceWorld = {
   /** The delay of the next WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
 };
@@ -360,7 +358,7 @@ function rock_ice_fn(world: RockIceWorld, sprites: SpriteResources): ReturnType<
   OnStageDirty(inst);
 
   // Lua 369-379
-  addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   SetLoot(inst, 'tall');
   const workable = addComponent(inst, 'workable', Workable<RockIceInstance>);
   workable.SetWorkAction(CONFIG.workable.action);

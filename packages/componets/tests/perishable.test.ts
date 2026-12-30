@@ -1,3 +1,4 @@
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -48,6 +49,7 @@ const setup = () => {
     ],
     specs,
   );
+  inventoryItemWorld(store);
   const perishWorld = createPerishWorld();
   store.entities.bindPerishWorld(perishWorld);
   return Object.assign(store, { perishWorld });

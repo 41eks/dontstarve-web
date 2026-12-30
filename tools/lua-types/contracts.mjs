@@ -18,6 +18,7 @@ import {
   exportedReturnType,
   interfaceMethod,
   ownerMember,
+  worldFieldClass,
 } from '../lua-extractor/ts-components.mjs';
 
 import { callbackParameters, slotParameters } from './callback-contracts.mjs';
@@ -28,30 +29,28 @@ const instance = 'PrefabInstance';
 const SCHEDULER = 'packages/signals/src/gameTimeScheduler.ts';
 /**
  * Global functions and what TS declares their results as, besides those PUBLIC_FUNCTIONS records as `same` (the module
- * exports them under their Lua name): a module's export, or a member of an interface. mainfunctions.lua SpawnPrefab is
- * the world's spawnPrefab.
+ * exports them under their Lua name): the module that exports each, and with `arity` how many arguments Lua passes for
+ * this result, where TS takes others.
  */
 const globals = new Map([
   ['CreateEntity', 'packages/prefab/src/prefabInstance.ts'],
   ['GetTime', SCHEDULER],
   ['GetTick', SCHEDULER],
   ['GetTickTime', SCHEDULER],
-  // Only SpawnPrefab(name): the world's spawnPrefab takes no skin, skin id or creator.
-  ['SpawnPrefab', { member: ['packages/prefab/src/worldContext.ts', 'WorldContext', 'spawnPrefab'], arity: 1 }],
+  // Only SpawnPrefab(name): Lua's other arguments are a skin, skin id and creator, the port's a position and a skin.
+  ['SpawnPrefab', { module: 'packages/prefab/src/SpawnPrefab.ts', arity: 1 }],
 ]);
 
-/** What TS declares a global function to return, or undefined. */
-function globalResult(name, arity) {
+/** What TS declares a global function to return for `arity` arguments, the first being the string `first` if known. */
+function globalResult(name, arity, first) {
   const declared = globals.get(name);
   if (typeof declared === 'object') {
-    // Lua and TS pass different arguments (a position the world adds): `arity` is what Lua passes for this result.
-    const member = arity === declared.arity && interfaceMethod(...declared.member);
-    return member ? declaredResult(member, member.required) : undefined;
+    return arity === declared.arity ? exportedReturnType(declared.module, name, first) : undefined;
   }
   const fn = PUBLIC_FUNCTIONS.get(name);
   const module = declared ?? (fn?.port === 'same' ? fn.module : undefined);
   // A function of Lua's own parameters takes the arguments Lua passes; one the table names takes none.
-  const type = module && (declared === undefined || !arity) ? exportedReturnType(module, name) : undefined;
+  const type = module && (declared === undefined || !arity) ? exportedReturnType(module, name, first) : undefined;
   // A tuple is several Lua results (`[number, number, number]` for x, y, z), which one position cannot hold.
   return type?.startsWith('[') ? undefined : type === 'void' ? 'undefined' : type;
 }
@@ -124,17 +123,12 @@ function registration(call, bindings) {
 }
 
 /**
- * A component method's declared result as one Lua value: a predicate is a boolean and `void` is nil. Undefined for an
- * unannotated method, a call its arity does not fit, and a result that depends on the call: a tuple (several Lua
- * values), `this`, or a type parameter of the method or its class with no default or constraint.
+ * A declared type with each type parameter in it read as its default, or else its constraint: what any use can rely on.
+ * Undefined where one has neither.
  */
-function declaredResult(member, arity) {
-  let type = member.returnType;
-  if (!type || arity < member.required || arity > member.accepted || /^\[|\bthis\b/.test(type)) {
-    return undefined;
-  }
-  // A type parameter reads as its default, or else its constraint: what any call can rely on.
-  for (const { name, bound } of member.typeParameters ?? []) {
+export function withBounds(type, typeParameters = []) {
+  // The constraint of one can name those before it.
+  for (const { name, bound } of typeParameters.toReversed()) {
     const named = new RegExp(`\\b${name}\\b`);
     if (named.test(type)) {
       if (!bound || named.test(bound)) {
@@ -143,16 +137,55 @@ function declaredResult(member, arity) {
       type = type.replace(new RegExp(named.source, 'g'), /[|&]/.test(bound) ? `(${bound})` : bound);
     }
   }
+  return type;
+}
+
+/**
+ * A component method's declared result as one Lua value: a predicate is a boolean and `void` is nil. Undefined for an
+ * unannotated method, a call its arity does not fit, and a result that depends on the call: a tuple (several Lua
+ * values), `this`, or a type parameter of the method or its class with no default or constraint.
+ */
+function declaredResult(member, arity) {
+  if (!member.returnType || arity < member.required || arity > member.accepted) {
+    return undefined;
+  }
+  const type = withBounds(member.returnType, member.typeParameters);
+  if (!type || /^\[|\bthis\b/.test(type)) {
+    return undefined;
+  }
   if (/^asserts\b|\bis\b/.test(type)) {
     return /^asserts\b/.test(type) ? undefined : 'boolean';
   }
   return type === 'void' ? 'undefined' : type;
 }
 
+const isWorld = value => value?.type === 'Identifier' && !value.isLocal && value.name === 'TheWorld';
+
+/** The class of `TheWorld.Map` and what else TheWorld.ts declares, also through a local that holds the world. */
+export function worldFieldResult(node, bindings) {
+  return node?.type === 'MemberExpression' && node.indexer === '.' && isWorld(initializer(node.base, bindings))
+    ? worldFieldClass(node.identifier.name)
+    : undefined;
+}
+
+/** The results of a method that the class of a field of TheWorld has under its Lua name: a tuple is several. */
+function worldFieldMethod(className, method) {
+  const member = /^[A-Z]/.test(method) ? ownerMember(`${className}.${method}`) : undefined;
+  const type = member?.private ? undefined : member?.returnType;
+  // `[col: number, row: number]`.
+  const parts = /^\[(.*)\]$/.exec(type ?? '')?.[1].split(',');
+  if (parts) {
+    const types = parts.map(part => /^(?:\w+: )?(\w+)$/.exec(part.trim())?.[1]);
+    return types.includes(undefined) ? undefined : types;
+  }
+  // Lua may pass a position as `v:Get()`, so the count of arguments says nothing.
+  const result = member && !member.private && declaredResult(member, member.required);
+  return result ? [result] : undefined;
+}
+
 /** The type of `TheWorld.state.<name>` (worldstate.lua), also through a local that holds the world or its state. */
 export function worldStateResult(node, bindings) {
   const state = node.indexer === '.' ? initializer(node.base, bindings) : undefined;
-  const isWorld = value => value?.type === 'Identifier' && !value.isLocal && value.name === 'TheWorld';
   if (isWorld(state) && ['ismastersim', 'ismastershard'].includes(node.identifier.name)) {
     return 'boolean';
   }
@@ -178,7 +211,7 @@ export function apiResults(call, bindings) {
 function declaredResults(call, bindings) {
   const { base, arguments: args } = call;
   if (base.type === 'Identifier' && !base.isLocal) {
-    const type = globalResult(base.name, args.length);
+    const type = globalResult(base.name, args.length, stringValue(initializer(args[0], bindings)));
     return type ? [type] : undefined;
   }
   if (base.indexer !== ':') {
@@ -199,6 +232,10 @@ function declaredResults(call, bindings) {
   }
   const target = initializer(base.base, bindings);
   const method = base.identifier.name;
+  const ofWorld = worldFieldResult(target, bindings);
+  if (ofWorld) {
+    return worldFieldMethod(ofWorld, method);
+  }
   let receiver;
   // The receiver as written, which its uses can make an entity (`tool:HasTag(x)`), or the value it holds.
   if (entity(base.base, bindings) || entity(target, bindings)) {

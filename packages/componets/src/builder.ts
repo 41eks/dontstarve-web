@@ -5,9 +5,7 @@ import {
   createSignal,
   readonlySignal,
   watchSignal,
-  getBoundWatchWorldContent,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
@@ -20,6 +18,8 @@ import type { CharacterIngredient, InventoryRecipeDefinition } from '../../inven
 import { Health } from './health';
 import { InventoryStore } from '../../inventory/src/store';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 type BuildRecipe = Pick<InventoryRecipeDefinition, 'productId' | 'buffered' | 'minSpacing' | 'buildDistance'>;
 
@@ -89,9 +89,7 @@ export interface BuilderWorld {
   placement?: {
     recipe(id: string): BuildRecipe | undefined;
     CanDeployRecipeAtPoint(point: ReadonlyVector3, recipe: BuildRecipe): boolean;
-    SpawnPrefab(prefab: string, point: Vector3, skin?: string): BuildProduct | undefined;
   };
-  getWatchWorldContent?: GetWatchWorldContent;
   /** World query-index changes: creation, removal, activity and tags. */
   entitiesChanged?: ReadonlySignal<number>;
 }
@@ -132,18 +130,13 @@ export class Builder {
     if (this.disposed) {
       return;
     }
-    const positions = (world.getWatchWorldContent ?? getBoundWatchWorldContent())?.(
-      WorldContentKey.PlayerPositions,
-      stop => this.cleanups.push(stop),
-    );
+    const positions = TheWorld.state.watch(WorldContentKey.PlayerPositions, stop => this.cleanups.push(stop));
     const entities = world.entitiesChanged && watchSignal(world.entitiesChanged, stop => this.cleanups.push(stop));
-    if (positions || entities) {
-      createEffect(() => {
-        positions?.get();
-        entities?.get();
-        this.EvaluateTechTrees();
-      });
-    }
+    createEffect(() => {
+      positions.get();
+      entities?.get();
+      this.EvaluateTechTrees();
+    });
   }
   get current_prototyper(): PrototyperInst | undefined {
     return this.current;
@@ -304,7 +297,7 @@ export class Builder {
     let product: BuildProduct | undefined;
     if (
       !inventory.CommitBufferedBuild(recipeId, skin, () => {
-        product = placement.SpawnPrefab(recipe.productId, point, skin);
+        product = SpawnPrefab(recipe.productId, point, skin);
         return product !== undefined;
       }) ||
       !product

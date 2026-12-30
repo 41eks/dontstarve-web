@@ -1,8 +1,9 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import { RUINSNIGHTMARE_HORN_ATTACK_ID } from './ruinsnightmare_horn_attack';
 import { GetTime } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GetWatchWorldContent, WorldNightmarePhase } from '@dontstarve-web/signals';
+import type { WorldNightmarePhase } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { NightmareCreatureBrain } from '../../brains/src/nightmarecreaturebrain';
 import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
@@ -13,8 +14,8 @@ import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LocoMotor } from '../../componets/src/locomotor';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -37,7 +38,8 @@ import type { RuinsNightmareHornAttackInstance } from './ruinsnightmare_horn_att
 import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
-import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
+import { AllPlayers } from './AllPlayers';
 
 export const NIGHTMARECREATURE_IDS = ['crawlingnightmare', 'nightmarebeak', 'ruinsnightmare'] as const;
 export type NightmareCreatureId = (typeof NIGHTMARECREATURE_IDS)[number];
@@ -90,27 +92,6 @@ export const NIGHTMARECREATURE_ART = {
   ruinsnightmare: { ...art('ruinsnightmare'), pointFiltering: true },
 };
 
-/** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
-export interface NightmareCreatureWorld {
-  pathfinder?: LocoMotorPathfinder;
-  /** TheWorld.state.isnightmaredawn; standalone contexts without world content have no nightmare phase. */
-  getWatchWorldContent?: GetWatchWorldContent;
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
-  /** TheWorld.Map:IsPassableAtPoint, and the ground the brain's Wander stays on. */
-  isPassableAtPoint(position: Vector3): boolean;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
-  /** SpawnPrefab("ruinsnightmare_horn_attack"); its SetUp then places it. */
-  spawnHornAttack?(position: Vector3): RuinsNightmareHornAttackInstance;
-  /** TheWorld.components.riftspawner, read at Lua 142. */
-  riftspawner?: PrefabWorldContext['riftspawner'];
-  /** TheWorld, whose rift events ruinsnightmare listens for. */
-  worldEvents?: PrefabWorldContext['worldEvents'];
-  /** SpawnPrefab of planarentity.lua's effects. */
-  fx?: PrefabWorldContext['fx'];
-}
-
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
 type NightmareHome = PrefabInstance;
 
@@ -142,9 +123,7 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   sounds!: ShadowCreatureSounds;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  isPassableAtPoint!: (position: Vector3) => boolean;
   HostileToPlayerTest!: (player: { hasTag(tag: string): boolean }) => boolean;
-  getPlayers!: () => readonly PrefabInstance[];
   /** retargetfn's legacy flag: SGruinsnightmare sets it, and nothing in nightmarecreature.lua reads it. */
   forceretarget?: boolean;
   /** Read by the stategraphs; nightmarecreature.lua never sets either. */
@@ -166,11 +145,6 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
   random(): number {
     return Math.random();
-  }
-
-  // conventions-allow instance-method: TheWorld.Map:IsPassableAtPoint, read by the hit state's teleport.
-  IsPassableAtPoint(point: Vector3): boolean {
-    return this.isPassableAtPoint(point);
   }
 
   /**
@@ -196,7 +170,7 @@ function retargetfn(inst: NightmareCreatureInstance): [CombatInst | undefined, b
     rangesq2 = Infinity;
   let target1: PrefabInstance | undefined, target2: PrefabInstance | undefined;
   const { combat, shadowsubmissive } = inst.components;
-  for (const v of inst.getPlayers()) {
+  for (const v of AllPlayers) {
     if (/* v.components.sanity:IsCrazy() and */ !v.hasTag('playerghost')) {
       const distsq = v.getPosition().distanceToSquared(inst.getPosition());
       if (distsq < rangesq) {
@@ -296,7 +270,7 @@ const RuinsNightmare_OnNewState: Lua.RuinsNightmare_OnNewState = luaFunction(
 const RuinsNightmare_CheckRift: Lua.RuinsNightmare_CheckRift = luaFunction(
   'RuinsNightmare_CheckRift',
   (inst: NightmareCreatureInstance): void => {
-    const riftspawner = inst.worldServices?.riftspawner;
+    const { riftspawner } = TheWorld.components;
     const { rift, loot, walkspeed, multColour } = RUINSNIGHTMARE_CONFIG;
     if (riftspawner !== undefined && riftspawner.IsShadowPortalActive()) {
       if (inst.components.planarentity === undefined) {
@@ -339,18 +313,14 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
   _onriftchanged();
 
   inst.ListenForEvent('newstate', (_inst, eventData) => RuinsNightmare_OnNewState(inst, eventData));
-  const worldEvents = inst.worldServices?.worldEvents;
-  if (worldEvents) {
-    inst.onRemove(worldEvents.on('ms_riftaddedtopool', _onriftchanged));
-    inst.onRemove(worldEvents.on('ms_riftremovedfrompool', _onriftchanged));
-  }
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftaddedtopool', _onriftchanged));
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftremovedfrompool', _onriftchanged));
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
-function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
+function fn(id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx, worldEvents: world.worldEvents, riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
@@ -368,23 +338,20 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
-  inst.isPassableAtPoint = world.isPassableAtPoint;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   inst.HostileToPlayerTest = player => CLIENT_ShadowSubmissive_HostileToPlayerTest(inst, player);
 
   // locomotor must be constructed before the stategraph
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorecreep: true },
   });
   locomotor.SetTriggersCreep(false);
   locomotor.walkspeed = dstUnitsToWorld(creature.walkspeed);
   inst.sounds = creature.sounds;
 
-  const { spawnHornAttack } = world;
-  inst.SpawnHornAttack = spawnHornAttack && (() => spawnHornAttack(inst.getPosition()));
+  inst.SpawnHornAttack = () =>
+    SpawnPrefab(RUINSNIGHTMARE_HORN_ATTACK_ID, inst.getPosition()) as RuinsNightmareHornAttackInstance;
   if (id === 'ruinsnightmare') {
     inst.SetStateGraph(entity => RuinsNightmareStateGraph(entity));
   } else {
@@ -403,14 +370,12 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   addComponent(inst, 'shadowsubmissive', ShadowSubmissive);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));
 
-  followNightmarePhase(inst, world.getWatchWorldContent, (_inst, phase: WorldNightmarePhase) =>
-    OnNightmareDawn(inst, phase === 'dawn'),
-  );
+  followNightmarePhase(inst, (_inst, phase: WorldNightmarePhase) => OnNightmareDawn(inst, phase === 'dawn'));
 
   addComponent(inst, 'knownlocations', KnownLocations);
 
@@ -420,11 +385,12 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 }
 
 /** The Prefabs nightmarecreature.lua returns. */
-export function nightmareCreaturePrefabs(
-  world: NightmareCreatureWorld,
-): Record<NightmareCreatureId, PrefabEntityDefinition<NightmareCreatureInstance>> {
+export function nightmareCreaturePrefabs(): Record<
+  NightmareCreatureId,
+  PrefabEntityDefinition<NightmareCreatureInstance>
+> {
   const define = (id: NightmareCreatureId): PrefabEntityDefinition<NightmareCreatureInstance> => ({
-    fn: () => fn(world, id),
+    fn: () => fn(id),
     assets: NIGHTMARECREATURE_ART[id],
     // fn SetMultColour(1, 1, 1, .5): each creature draws with its own colour and opacity.
     assetOptions: { colour: [1, 1, 1], opacity: 1 },

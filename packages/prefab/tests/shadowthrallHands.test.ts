@@ -1,3 +1,5 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -50,21 +52,16 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const spawnLoot = vi.fn(() => undefined);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  mockItemSpawner(spawnLoot);
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics,
   });
-  prefabs.register(
-    shadowThrallHandsPrefabs({
-      getWatchWorldContent: world.getWatchWorldContent,
-      player: playerDisplay.model,
-      isWalkable: () => true,
-      spawnLoot,
-    }),
-  );
+  prefabs.register(shadowThrallHandsPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.shadowthrallhands);
   return {
@@ -334,9 +331,11 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   const effects: [string, number][] = [];
   const record = (entry: unknown[]) => effects.push([entry.join(' '), tick]);
   scheduler.advance(input.startTick * dt);
+  setAllPlayers(...(scenario.players?.length ? [context.player] : []));
   // AllPlayers: the world's player, alive and targetable as the Lua replay's player stand-in is.
   for (const p of scenario.players ?? []) {
     context.player.copyPosition(at(p.position));
+    context.prefabs.track(context.player);
     addComponent(context.player, 'health', Health).SetMaxHealth(10000);
     addComponent(context.player, 'combat', Combat);
     targets.set('scenarioPlayer', context.player);

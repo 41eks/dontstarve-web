@@ -22,7 +22,7 @@ import type { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -59,6 +59,7 @@ import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
@@ -129,15 +130,7 @@ const HOME_TELEPORT_DIST = dstUnitsToWorld(30);
 export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
-export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<
-    Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents' | 'spawnPrefab' | 'spawnGroundItem'>
-  > & {
-    fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire'>;
 
 /** A bank's clip lengths and anim.bin frame rates (frames over seconds), for its AnimPlayback. */
 const bankTimings = (
@@ -213,7 +206,6 @@ export class HoundInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brains read it. */
   world!: BrainWorld;
-  fx!: HoundWorld['fx'];
   erosion!: ErodeAway;
   /** TheWorld.state.isday. */
   isday?: ReadonlySignal<boolean>;
@@ -556,20 +548,10 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 /** What a hound's and a warglet's fn bind of the world. */
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
-    fx: world.fx,
     fire: world.fire,
-    player: world.player,
-    worldEvents: world.worldEvents,
-    spawnPrefab: world.spawnPrefab,
-    hounded: world.hounded,
   });
-  inst.fx = world.fx;
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-  inst.world = CreateBrainWorld({
-    isPassableAtPoint: (p, allowWater) =>
-      world.isWalkable(p) || (allowWater === true && TheWorld.Map.IsOceanAtPoint(p.x, p.y, p.z)),
-  });
+  inst.world = CreateBrainWorld();
 }
 
 /** AnimState:SetBank and SetBuild with the prefab's ANIM assets, and the clip clock of the bank it is on. */
@@ -600,8 +582,8 @@ export function AddAmphibiousCreature(inst: HoundInstance): AmphibiousCreature {
 }
 
 /** TheWorld.state.isday, and WatchWorldState("stopday", OnStopDay), which runs as the day ends. */
-export function WatchDay(inst: HoundInstance, world: HoundWorld, onstopday: () => void): void {
-  const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+export function WatchDay(inst: HoundInstance, onstopday: () => void): void {
+  const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.isday = {
     get value() {
       return cycle.value === 'day';
@@ -726,7 +708,6 @@ function fncommon(
 
   // Lua 521-522. The components the stategraph and the brains reach are added before either runs, below.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: amphibious ? { allowocean: true } : undefined,
   });
   locomotor.runspeed = dstUnitsToWorld(tuning.HOUND_SPEED);
@@ -773,7 +754,7 @@ function fncommon(
   combat.lastwasattackedtime = -Infinity; //for brain
 
   // Lua 566-570
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('hound');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('hound');
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
   // Lua 580-583
@@ -783,7 +764,7 @@ function fncommon(
   eater.SetStrongStomach(CONFIG.eater.strongStomach); // can eat monster meat!
 
   // Lua 585-590
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
   // GetRandomWithVariance(6, 2)
   const { base, variance } = CONFIG.sleeper.testPeriod;
@@ -802,7 +783,7 @@ function fncommon(
   }
 
   // Lua 601-602
-  WatchDay(inst, world, () => OnStopDay(inst));
+  WatchDay(inst, () => OnStopDay(inst));
   inst.OnEntitySleep = () => OnEntitySleep(inst);
 
   // Lua 606-607
@@ -942,7 +923,7 @@ const OnMoonPetrify: Lua.OnMoonPetrify = luaFunction('OnMoonPetrify', (inst: Hou
 // Lua 722-727
 const OnMoonTransformed: Lua.OnMoonTransformed = luaFunction('OnMoonTransformed', (inst: HoundInstance, data): void => {
   if (data.old.prefab !== 'hound') {
-    inst.fx.spawn('small_puff', inst.getPosition());
+    SpawnPrefab('small_puff', inst.getPosition());
   }
   inst.sg.goToState('taunt');
 });
@@ -1027,9 +1008,7 @@ function fnfiredrop(world: HoundWorld, position: ReadonlyVector3): HoundFireInst
   const inst = new HoundFireInstance(HOUNDFIRE_ID, new SpriteState({ name: '', none: true, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     fire: world.fire,
-    spawnGroundItem: world.spawnGroundItem,
   });
 
   MakeInventoryPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);

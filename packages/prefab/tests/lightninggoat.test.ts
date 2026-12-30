@@ -1,4 +1,4 @@
-import { TheSim } from '../src/TheSim';
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { HerdInstance, herdPrefabs } from '../src/herds';
 import { dstUnitsToWorld } from '../../animation/src/units';
@@ -15,16 +15,10 @@ import {
   type LightningGoatWorld,
 } from '../src/lightninggoat';
 import { SendLightningStrike } from '../src/lightning';
-import {
-  createSignal,
-  getWatchWorldContent,
-  type WorldPhase,
-  type WorldContentEnvironment,
-} from '@dontstarve-web/signals';
+import { createSignal, type WorldPhase, type WorldContentEnvironment } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
 import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
-import { Pathfinder } from '../src/pathfinder';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { SAVE_CATALOG } from '../../../src/save/catalog';
@@ -38,7 +32,6 @@ vi.mock('../src/sound', async importOriginal => ({
   PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => false })),
 }));
 
-const OPEN_GROUND = { IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false };
 const DAY = 480;
 const UNIT = 3;
 
@@ -70,16 +63,12 @@ function setup(random: () => number = () => 0) {
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
+  bindWorldContent(sources);
   const world: LightningGoatWorld = {
     clock,
     random,
-    getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     secondsUntilNextDay: now => DAY - (now % DAY),
-    pathfinder: new Pathfinder(OPEN_GROUND),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
-    spawnLoot: vi.fn(),
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   const physics = new PhysicsWorld(),
     displays = new PrefabDisplayGroup(new THREE.Scene());
@@ -105,8 +94,7 @@ function setup(random: () => number = () => 0) {
     },
     record: () => prefabs.exportRecords().find(({ record }) => record.id === inst.entityId)!.record,
     restore: (record: EntitySaveRecord) => prefabs.restore('lightninggoat', record) as LightningGoatInstance,
-    strike: (position: THREE.Vector3) =>
-      SendLightningStrike({ root: new THREE.Scene(), fx: { spawn: vi.fn() } }, position),
+    strike: (position: THREE.Vector3) => SendLightningStrike(position),
     endDay: () => {
       scheduler.advance(world.secondsUntilNextDay(scheduler.now));
     },
@@ -255,8 +243,7 @@ describe('lightninggoat', () => {
 
   it('gathers nearby goats into its herd, saves the members through the post pass and goes with the last one', () => {
     const s = setup();
-    const t = setup();
-    TheSim.BindEnts(s.prefabs);
+    let t: ReturnType<typeof setup> | undefined;
     try {
       const second = s.prefabs.spawnAs(
         LightningGoatInstance,
@@ -275,14 +262,16 @@ describe('lightninggoat', () => {
       expect(s.inst.components.knownlocations.GetLocation('herd')).toEqual(herd.position);
 
       const records = s.prefabs.exportRecords();
-      TheSim.BindEnts(t.prefabs);
+      // Its goats run on the same clock, so the loaded world starts once the saved one is done.
+      t = setup();
+      const { prefabs } = t;
       expect(records.find(({ prefabId }) => prefabId === 'lightninggoatherd')!.record.components.herd!.members).toEqual(
         expect.arrayContaining([s.inst.entityId, second.entityId]),
       );
       const newents = new Map<string, NewEnt>(
         records.map(({ prefabId, record }) => [
           record.id,
-          { entity: t.prefabs.restore(prefabId, record), data: record.components },
+          { entity: prefabs.restore(prefabId, record), data: record.components },
         ]),
       );
       LoadPostPass(newents);
@@ -298,7 +287,7 @@ describe('lightninggoat', () => {
       expect(herd.isRemoved).toBe(true);
     } finally {
       s.dispose();
-      t.dispose();
+      t?.dispose();
     }
   });
 

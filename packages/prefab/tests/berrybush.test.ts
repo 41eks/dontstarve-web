@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -53,10 +54,9 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const { season, snowLevel } = bindTestWorld();
+  const { season, snowLevel, bind } = bindTestWorld();
   const bushes = plantManager(berrybushPrefabs, scene, {
     physics,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.berrybushes, {
@@ -88,6 +88,7 @@ function setup() {
     physics,
     season,
     snowLevel,
+    bind,
     ground,
     bushes,
     registry,
@@ -105,6 +106,7 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  s.bind();
   try {
     expect(
       (
@@ -153,6 +155,7 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG),
       record = saved.world.entities.berrybush[0];
+    restored.bind();
     restored.season.set({ season: 'winter', progress: 0 });
     await settleEffects();
     await drawn(restored.bushes.restore('berrybush', record).transform.model);
@@ -161,6 +164,7 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.ground.exportEntities()).toEqual(s.ground.exportEntities());
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
+    s.bind();
     const remaining = pickable.task.remainingSeconds;
     s.advance(1000);
     expect(pickable.task.remainingSeconds).toBe(remaining);
@@ -186,6 +190,8 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const s = setup(),
     restored = setup();
+  // The world whose entities the test plays; `restored` only loads its save.
+  TheSim.BindEnts(s.bushes);
   try {
     const position = new THREE.Vector3(24, 0, 36);
     const model = await drawn(s.bushes.spawn('berrybush', position).transform.model),
@@ -222,14 +228,11 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,
           isOceanTileAtPoint: () => false,
           canDeployPlant: () => true,
-          SpawnPrefab: (_prefab: string, point: THREE.Vector3, skinId?: string) =>
-            s.bushes.spawn('berrybush', point, undefined, skinId),
         },
       ),
     ).toBe(true);

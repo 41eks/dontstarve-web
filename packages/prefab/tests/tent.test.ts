@@ -1,3 +1,4 @@
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -43,15 +44,14 @@ function tentWorld(id: TentId = 'tent') {
   );
   const awake = createSignal(true);
   const collapse = vi.fn();
+  mockWorldFx({ collapse });
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    fx: { collapse },
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: vi.fn(),
   } as unknown as WorldContext;
   const buildings = managedBuildings(world);
   const spawn = (components: EntityPersistData = { building: {} }, skinname?: string) =>

@@ -1,11 +1,11 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
-import type { BrainWorld, Vec3 } from '../../behaviours/src/types';
+import type { Vec3 } from '../../behaviours/src/types';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { luaFunction } from './luaTrace';
-import { TheWorld } from '../../prefab/src/TheWorld';
 import { TheSim } from '../../prefab/src/TheSim';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 const TWOPI = Math.PI * 2;
 /** math.random(n) */
@@ -23,15 +23,6 @@ const MOONBEASTS = [
   // Not ported (Lua 22): "moonpig", prefabs/pigman.lua's moon_fn; the prefab is not ported.
 ] as const;
 
-/** SpawnPrefab(prefab), then Transform:SetPosition: the world services set the new entity down where it belongs. */
-function SpawnPrefab(moonbase: PrefabInstance, prefab: string, position: Vector3): PrefabInstance {
-  const spawned = moonbase.worldServices?.spawnPrefab?.(prefab, position);
-  if (spawned === undefined) {
-    throw new Error(`${moonbase.prefab} has no world to spawn ${prefab} in`);
-  }
-  return spawned;
-}
-
 // Lua 25-41
 const MorphMoonBeast = luaFunction('MorphMoonBeast', (old: PrefabInstance, moonbase: PrefabInstance): void => {
   if (!(old.components.health !== undefined && old.components.health.IsDead())) {
@@ -39,7 +30,7 @@ const MorphMoonBeast = luaFunction('MorphMoonBeast', (old: PrefabInstance, moonb
     // Not ported (Lua 29): local oldprefab, which nothing reads.
     // Not ported (Lua 30): a werepig becomes "moonpig", which is not ported; DoSpawn does not claim werepigs.
     const newprefab = 'moonhound';
-    const _new = SpawnPrefab(moonbase, newprefab, old.getPosition());
+    const _new = SpawnPrefab(newprefab, old.getPosition())!;
     _new.components.entitytracker!.TrackEntity('moonbase', moonbase);
     _new.setRotation(rot);
     old.PushEvent('detachchild');
@@ -73,12 +64,9 @@ const CheckCCToFree = luaFunction(
   },
 );
 
-/** FindWalkableOffset(pos, angle, radius, 16, false, true), over TheWorld.Map's land tiles. */
+/** FindWalkableOffset(pos, angle, radius, 16, false, true). */
 function WalkableOffset(pos: Vector3, radius: number): Vec3 | undefined {
-  const map: Pick<BrainWorld, 'isAboveGroundAtPoint'> = {
-    isAboveGroundAtPoint: (x, y, z) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-  };
-  return FindWalkableOffset(map, pos, Math.random() * TWOPI, radius, 16)?.offset;
+  return FindWalkableOffset(pos, Math.random() * TWOPI, radius, 16)?.offset;
 }
 
 // Lua 61-63
@@ -208,10 +196,9 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
     }
     if (offset !== undefined) {
       const creature = SpawnPrefab(
-        inst,
         MOONBEASTS[random(MOONBEASTS.length) - 1],
         pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z),
-      );
+      )!;
       creature.components.entitytracker!.TrackEntity('moonbase', inst);
       creature.ForceFacePoint(pos);
       creature.components.spawnfader!.FadeIn();

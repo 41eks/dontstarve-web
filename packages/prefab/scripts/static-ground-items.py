@@ -128,6 +128,9 @@ def preserve_catalog_tags(items, read):
                 ['weapon'] if item == 'orangestaff' else
                 ['icestaff', 'weapon', 'rangedweapon', 'extinguisher'] if item == 'icestaff' else
                 ['nopunch', 'allow_action_on_impassable'] if item in ('yellowstaff', 'opalstaff') else ['nopunch'])
+        elif item == 'seeds_cooked':
+            # seeds.lua: only raw()'s common("idle", true, true) adds the tags.
+            definition.pop('tags', None)
         elif item == 'bird_egg':
             definition['tags'] = ['catfood', 'cookable']
         elif item == 'rottenegg':

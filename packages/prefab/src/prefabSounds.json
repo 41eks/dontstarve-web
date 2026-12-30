@@ -377,7 +377,8 @@
   "dontstarve/characters/woodie/lucy_warn_3",
   "dontstarve/characters/woodie/moose/footstep",
   "dontstarve/characters/woodie/moose/punch",
-  "dontstarve/characters/woodie/moose/slide"
+  "dontstarve/characters/woodie/moose/slide",
+  "dontstarve/creatures/bat/flap"
  ],
  "prefabs": {
   "acorn": [
@@ -3902,10 +3903,14 @@
    "dontstarve/creatures/together/hutch/light_off"
   ],
   "icebox": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],
   "icebox_placer": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],
@@ -5647,6 +5652,7 @@
    "dontstarve/music/gramaphone_creepyforest",
    "dontstarve/music/gramaphone_drstyle",
    "dontstarve/music/gramaphone_efs",
+   "dontstarve/music/gramaphone_wintersfeast2026",
    "dontstarve/music/gramaphone_hallowednights"
   ],
   "red_cap": [

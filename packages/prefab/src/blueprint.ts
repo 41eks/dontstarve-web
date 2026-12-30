@@ -15,6 +15,7 @@ import { bindItemWorld, GROUND_ART_DEFINITIONS, type ItemPrefabDefinition } from
 import type { ItemPrefabWorld } from './groundPrefab';
 import type { PrefabInstance } from './prefabInstance';
 import { AddHauntableCustomReaction, MakeHauntableLaunch } from './standardcomponents';
+import { AllPlayers } from './AllPlayers';
 
 /** SetPrefabName (Lua 120): what every blueprint is, and is saved as, whichever prefab spawned it. */
 export const BLUEPRINT_ID = CONFIG.prefab;
@@ -246,7 +247,7 @@ function MakeAnyBlueprint(world: ItemPrefabWorld): ReturnType<Lua.MakeAnyBluepri
   const unknownrecipes: Recipe[] = [];
   const knownrecipes: Recipe[] = [];
   // Lua 182
-  const allplayers = world.bernieWorld?.getPlayers() ?? [];
+  const allplayers = AllPlayers;
   // Lua 183
   for (const v of AllRecipes.values()) {
     // Lua 184

@@ -24,7 +24,7 @@ import { BeeStateGraph, type BeeGraph } from '../../stategraphs/src/SGbee';
 import { addComponent } from './components';
 import { BEE_CONFIG as CONFIG } from './generated/bee.schema';
 import type * as Lua from './generated/bee.schema';
-import { groundLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { PrefabInstance } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
@@ -39,6 +39,7 @@ import {
   MakeTinyFreezableCharacter,
 } from './standardcomponents';
 import { FindEntity } from '../../behaviours/src/simutil';
+import { TheWorld } from './TheWorld';
 
 /**
  * prefabs/bee.lua: commonfn, workerbee and killerbee. Not ported: inst.AnimState:SetRayTestOnBB (Lua
@@ -306,10 +307,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     inst.AnimState.SetBuild(build);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    inst.world = CreateBrainWorld({
-      isPassableAtPoint: (p, allowWater) =>
-        (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
-    });
+    inst.world = CreateBrainWorld();
     inst.AnimState.PlayAnimation(clips.idle.name, true);
     // Not ported (Lua 166): SetRayTestOnBB.
 
@@ -329,15 +327,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     item.canbepickedup = CONFIG.inventoryitem.canbepickedup;
     item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
     item.pushlandedevents = CONFIG.inventoryitem.pushlandedevents;
-
-    // Lua 194-197
-    const { spawnGroundItem } = world;
-    const loot = addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      spawnGroundItem ? groundLootSpawner({ spawnGroundItem }) : () => undefined,
-    );
+    const loot = addComponent(inst, 'lootdropper', LootDropper);
     for (const { prefab: lootprefab, weight } of CONFIG.loot.random) {
       loot.AddRandomLoot(lootprefab, weight);
     }
@@ -375,12 +365,8 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     combat.bonusdamagefn = (attacker, target, damage, weapon) =>
       bonus_damage_via_allergy(attacker as BeeInstance, target as PrefabInstance, damage, weapon as PrefabInstance);
 
-    // Lua 219-220
-    const watch = world.getWatchWorldContent;
-    if (watch) {
-      const sleeper = addComponent(inst, 'sleeper', Sleeper, watch, () => inst.random(), WORLD_SCALE);
-      sleeper.watchlight = CONFIG.sleeper.watchlight;
-    }
+    const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
+    sleeper.watchlight = CONFIG.sleeper.watchlight;
 
     // Lua 223-231
     addComponent(inst, 'knownlocations', KnownLocations);
@@ -408,23 +394,23 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     inst.OnEntitySleep = () => OnSleep(inst);
 
     // TheWorld.state's iscaveday (the clock's day phase, the cave clock not being separate), isspring and iswinter.
-    if (watch) {
-      const cleanups: (() => void)[] = [];
-      const cycle = watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
-      const season = watch(WorldContentKey.Season, stop => cleanups.push(stop));
-      const iscaveday = createMemo(() => cycle.get() === 'day');
-      const isspring = createMemo(() => season.get().season === 'spring');
-      const iswinter = createMemo(() => season.get().season === 'winter');
-      inst.iscaveday = iscaveday;
-      inst.isspring = isspring;
-      inst.iswinter = iswinter;
-      inst.onRemove(() => {
-        iscaveday.dispose();
-        isspring.dispose();
-        iswinter.dispose();
-        cleanups.forEach(stop => stop());
-      });
-    }
+
+    const cleanups: (() => void)[] = [];
+    const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => cleanups.push(stop));
+    const season = TheWorld.state.watch(WorldContentKey.Season, stop => cleanups.push(stop));
+    const iscaveday = createMemo(() => cycle.get() === 'day');
+    const isspring = createMemo(() => season.get().season === 'spring');
+    const iswinter = createMemo(() => season.get().season === 'winter');
+    inst.iscaveday = iscaveday;
+    inst.isspring = isspring;
+    inst.iswinter = iswinter;
+    inst.onRemove(() => {
+      iscaveday.dispose();
+      isspring.dispose();
+      iswinter.dispose();
+      cleanups.forEach(stop => stop());
+    });
+
     inst.onRemove(() => inst.animstate.dispose());
     return inst;
   };

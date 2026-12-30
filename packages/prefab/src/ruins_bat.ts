@@ -14,7 +14,7 @@ import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance } from './prefabInstance';
 import { ShadowtentacleInstance } from './shadowtentacle';
 import { MakeHauntableLaunch } from './standardcomponents';
-import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/ruins_bat.lua. The shadow tentacle its blows raise is ./shadowtentacle. */
 export { RUINS_BAT_CONFIG } from './generated/ruins_bat.schema';
@@ -80,16 +80,14 @@ const onattack: Lua.onattack = (inst, owner, target) => {
     }
     // Lua 46: allow_water is false and allow_boats true, so a point is walkable on the ground or a platform. check_los is
     // false, and ignore_walls and ignore_teleportchecks are true: neither walls nor teleport permission count.
-    const ground = {
-      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsPassableAtPoint(x, y, z),
-    };
     const offset = FindWalkableOffset(
-      ground,
       pt,
       Math.random() * PI2,
       dstUnitsToWorld(radius),
       attempts,
       NoHoles,
+      false,
+      true,
     )?.offset;
     // Lua 47
     if (offset !== undefined) {
@@ -98,7 +96,7 @@ const onattack: Lua.onattack = (inst, owner, target) => {
         inst.SoundEmitter!.PlaySound(sound);
       }
       // Lua 50, 53
-      const tentacle = inst.worldServices?.spawnPrefab?.(prefab, new Vector3(pt.x + offset.x, 0, pt.z + offset.z));
+      const tentacle = SpawnPrefab(prefab, new Vector3(pt.x + offset.x, 0, pt.z + offset.z));
       if (!(tentacle instanceof ShadowtentacleInstance)) {
         throw new Error(`${CONFIG.prefab} needs SpawnPrefab("${prefab}")`);
       }

@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { Update } from '../../prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -6,7 +7,6 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 
 vi.mock('@dontstarve-web/animation/imageAtlas', () => ({
   loadImageAtlas: async () => ({
@@ -20,10 +20,11 @@ afterEach(() => {
 });
 
 /** Land at x < 10, ocean from 10 to 20, and off the map beyond. */
-const map = {
-  isPassableAtPoint: (point: ReadonlyVector3, allowWater: boolean) => point.x < 10 || (allowWater && point.x < 20),
-  isOceanAtPoint: (point: ReadonlyVector3) => point.x >= 10 && point.x < 20,
-  isVisualGroundAtPoint: (point: ReadonlyVector3) => point.x < 10,
+const rules = {
+  IsPassableAtPoint: (x: number, _y: number, _z: number, allow_water?: boolean) =>
+    x < 10 || (allow_water === true && x < 20),
+  IsOceanAtPoint: (x: number) => x >= 10 && x < 20,
+  IsVisualGroundAtPoint: (x: number) => x < 10,
 };
 
 function setup() {
@@ -31,6 +32,7 @@ function setup() {
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
+  worldMap(rules);
   const inventory = createPickupInventory();
   const world = new ItemWorldFixture(
     new THREE.Scene(),
@@ -50,8 +52,6 @@ function setup() {
     undefined,
     undefined,
     undefined,
-    undefined,
-    map,
   );
   const spawn = (itemId: 'log' | 'rocks', x: number, fling = false) =>
     world.spawnGroundItem({ ...SAVE_CATALOG.items[itemId], itemId, count: 1 }, new THREE.Vector3(x, 0, 0), { fling });

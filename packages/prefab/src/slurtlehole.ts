@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import type { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import {
   ChildSpawner,
   type ChildSpawnerChild,
@@ -23,17 +22,16 @@ import { loadHiveHealth, saveHiveHealth } from './beehive';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
-import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID, type SlurtleId } from './slurtle';
-import { spawnStructureLoot } from './structureLoot';
+import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
-import type { WorldFx } from './world_fx';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -52,14 +50,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  /** TheWorld.net's endquake event, which starts the spawner after a quake. */
-  worldEvents?: WorldEventEmitter;
-  /** SpawnPrefab of the explosion. */
-  fx?: WorldFx;
-  /** SpawnPrefab of a child that left the mound. */
-  spawnChild?(prefab: SlurtleId, position: Vector3): SlurtleInstance | undefined;
-  /** TheWorld.Map:IsPassableAtPoint. */
-  isWalkable?(position: Vector3): boolean;
   /** SpawnPrefab of the burning mound's fire effect. */
   fire?: FireFxHost;
   /** math.random for the maximum child count and the rare-child chance. */
@@ -131,7 +121,7 @@ const OnExtinguishFn: Lua.OnExtinguishFn = inst => {
 
 const OnExplodeFn: Lua.OnExplodeFn = inst => {
   inst.SoundEmitter?.KillSound(CONFIG.sounds.blackpowder_fuse_LP.handle);
-  inst.worldServices?.fx?.spawn('explode_small_slurtlehole', inst.getPosition());
+  SpawnPrefab('explode_small_slurtlehole', inst.getPosition());
 };
 
 /**
@@ -140,25 +130,19 @@ const OnExplodeFn: Lua.OnExplodeFn = inst => {
  */
 function SpawnChild(
   inst: SlurtleholeInstance,
-  world: SlurtleholeWorld,
   prefab: string,
   target?: ChildSpawnerTarget,
 ): SlurtleholeChild | undefined {
-  if ((prefab !== SLURTLE_ID && prefab !== SNURTLE_ID) || !world.spawnChild) {
+  if (prefab !== SLURTLE_ID && prefab !== SNURTLE_ID) {
     return undefined;
   }
   const pos = inst.getPosition();
   const at = (offset: { x: number; z: number }) => pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
-  const found = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    (0.5 + CONFIG.physics.radius) * WORLD_SCALE,
-    8,
-    offset => world.isWalkable?.(at(offset)) ?? true,
-  );
+  const found = FindWalkableOffset(pos, Math.random() * 2 * Math.PI, (0.5 + CONFIG.physics.radius) * WORLD_SCALE, 8);
   if (!found) {
     return undefined;
   }
-  const child = world.spawnChild(prefab, at(found.offset));
+  const child = SpawnPrefab(prefab, at(found.offset)) as SlurtleInstance | undefined;
   if (target instanceof PrefabInstance) {
     child?.components.combat.SetTarget(target);
   }
@@ -177,7 +161,6 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
 function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   const random = world.random ?? Math.random;
   const inst = new SlurtleholeInstance(SLURTLEHOLE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx });
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.initialClip, CONFIG.loop);
   for (const tag of CONFIG.tags) {
@@ -215,18 +198,16 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   spawner.SetRareChild(CONFIG.childSpawner.rareChild, CONFIG.tuning.SLURTLEHOLE_RARECHILD_CHANCE);
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health.IsDead(),
-    spawn: (prefab, target) => SpawnChild(inst, world, prefab, target),
+    spawn: (prefab, target) => SpawnChild(inst, prefab, target),
     resolve: child => (child instanceof SlurtleInstance ? child : undefined),
   });
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetChanceLootTable(
-    CONFIG.loot.chanceLootTable,
-  );
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.chanceLootTable);
   addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);
-  world.worldEvents?.on('endquake', () => {
+  TheWorld.ListenForEvent('endquake', () => {
     if (inst.components.childspawner !== undefined) {
       inst.components.childspawner.StartSpawning();
       inst.DoTaskInTime(15, OnPostEndQuake);

@@ -10,7 +10,6 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn, MakeNoGrowInWinter } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { groundLootSpawner } from './groundPrefab';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -105,7 +104,7 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('DIG');
@@ -121,7 +120,7 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
       fxLevel: 3,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

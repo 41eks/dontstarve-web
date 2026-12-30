@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -7,7 +6,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   GetTime,
@@ -44,21 +42,11 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
+import { FindClosestPlayerToInst } from './simutil';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
-
-/** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
-export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  getWatchWorldContent: GetWatchWorldContent;
-  fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
-  /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
-  /** SpawnPrefab, for the mandrake item ondeath leaves. */
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
-};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Lua 10-14: Asset("ANIM", "anim/mandrake.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -93,8 +81,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   world!: BrainWorld;
   /** TheWorld.state.isday. */
   cycle?: ReadonlySignal<WorldPhase>;
-  getPlayers!: MandrakeActiveWorld['getPlayers'];
-  spawnPrefab!: MandrakeActiveWorld['spawnPrefab'];
   _findleadertask?: EntityTask;
   onpicked!: OnPickedFn;
   ondeath!: OnDeathFn;
@@ -168,7 +154,7 @@ export const replant: ReplantFn = luaFunction(
 
 /** Lua 84-92: `local function ondeath`. */
 export const ondeath: OnDeathFn = luaFunction('ondeath', (inst: MandrakeActiveInstance): void => {
-  const mandrake = inst.spawnPrefab(MANDRAKE_ID, inst.position);
+  const mandrake = SpawnPrefab(MANDRAKE_ID, inst.position);
   if (mandrake !== undefined) {
     // Lua 88-89: PlayAnimation("death") then SetTime(GetCurrentAnimationLength()): the clip held at its last frame.
     mandrake.AnimState.SetPercent(CONFIG.death.clip, 1);
@@ -197,27 +183,6 @@ export const FindNewLeader: FindNewLeaderFn = luaFunction('FindNewLeader', (inst
     inst.components.follower.SetLeader(player);
   }
 });
-
-/** simutil.lua FindClosestPlayerToInst(inst, range, isalive) over AllPlayers. */
-function FindClosestPlayerToInst(
-  inst: MandrakeActiveInstance,
-  range: number,
-  isalive?: boolean,
-): PrefabInstance | undefined {
-  let closest: PrefabInstance | undefined,
-    rangesq = range * range;
-  for (const v of inst.getPlayers()) {
-    const dead = v.hasTag('playerghost') || v.components.health?.IsDead() === true;
-    if ((isalive === undefined || isalive !== dead) && v.IsVisible()) {
-      const distsq = v.position.distanceToSquared(inst.position);
-      if (distsq < rangesq) {
-        rangesq = distsq;
-        closest = v;
-      }
-    }
-  }
-  return closest;
-}
 
 /** Lua 113-117: `local function StartFindLeaderTask`. */
 export const StartFindLeaderTask: StartFindLeaderTaskFn = luaFunction(
@@ -272,24 +237,22 @@ function WatchStartDay(inst: MandrakeActiveInstance, fn: (inst: MandrakeActiveIn
   });
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
-function CreateBrainWorld(inst: MandrakeActiveInstance, world: MandrakeActiveWorld): BrainWorld {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and isday. */
+function CreateBrainWorld(inst: MandrakeActiveInstance): BrainWorld {
   return {
     get isDay() {
       return inst.cycle ? inst.cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   };
 }
 
 /** Lua 136-195: `local function fn` on the master sim, in its order. */
-function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
   const inst = new MandrakeActiveInstance(
     MANDRAKE_ACTIVE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
   // Lua 141. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
@@ -309,10 +272,8 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
-  inst.spawnPrefab = world.spawnPrefab;
-  inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(inst, world);
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.world = CreateBrainWorld(inst);
 
   // Lua 163-170.
   addComponent(inst, 'inspectable', Inspectable);
@@ -322,7 +283,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   health.nofadeout = true;
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: dstUnitsToWorld(0.15),
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
@@ -375,12 +335,13 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
 }
 
 /** Prefab("mandrake_active", fn, assets, prefabs). */
-export function mandrakeActivePrefabs(
-  world: MandrakeActiveWorld,
-): Record<typeof MANDRAKE_ACTIVE_ID, PrefabEntityDefinition<MandrakeActiveInstance>> {
+export function mandrakeActivePrefabs(): Record<
+  typeof MANDRAKE_ACTIVE_ID,
+  PrefabEntityDefinition<MandrakeActiveInstance>
+> {
   return {
     [MANDRAKE_ACTIVE_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: fn,
       assets: MANDRAKE_ACTIVE_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

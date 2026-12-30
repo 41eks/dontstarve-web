@@ -24,7 +24,6 @@ import { Equippable } from '../../componets/src/equippable';
 import { Perishable, type PerishWorld } from '../../componets/src/perishable';
 import { Stackable } from '../../componets/src/stackable';
 import { POPULATING, PrefabInstance, RunPopulating } from '../../prefab/src/prefabInstance';
-import { Vector3 } from 'three';
 import type { Fuel } from '../../componets/src/fuel';
 import { Fueled } from '../../componets/src/fueled';
 import { Temperature, type TemperatureSaveData } from '../../componets/src/temperature';
@@ -62,8 +61,6 @@ export interface HeldSlot {
   replace(prefab: string): boolean;
   /** holder:GiveItem(item, slot): any slot of the holder takes the item, `slot` first when it is given and empty. */
   GiveItem?(item: ItemEntity, slot?: SlotAddress): boolean;
-  /** holder:DropItem(item). */
-  DropItem?(item: ItemEntity, position?: Vector3): void;
 }
 
 /** The sleeper an item's `onuse` dresses: its AnimState symbol overrides. */
@@ -466,6 +463,8 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   GetSkinBuild?(): string | undefined;
   private savedPhonographRecord?: string;
   private savedInventory?: InventoryStack[];
+  /** The inst of a stack in a runtime snapshot of the pack's contents. */
+  private readonly loadPackItem: (item: InventoryStack) => ItemEntity;
   /** Compatibility projection; the prefab's inventory owns the live record. */
   get phonographRecord(): string | undefined {
     return this.components.phonograph ? this.components.phonograph.record : this.savedPhonographRecord;
@@ -499,24 +498,24 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         ? this.freshnessState.get()
         : this.components.perishable.percent.get(),
     );
+    // container:OnLoad's GiveItem: each loaded inst is SpawnPrefab'd, then OnPutInInventory takes it out of the scene.
+    const held = (child: ItemEntity) => {
+      child.RemoveFromScene();
+      return child;
+    };
+    this.loadPackItem = item => held(createItem(item.itemId, stackRecord(item)));
     if (packSlots !== undefined) {
-      // container:OnLoad's GiveItem: each loaded inst is SpawnPrefab'd, then OnPutInInventory takes it out of the scene.
-      const held = (child: ItemEntity) => {
-        child.RemoveFromScene();
-        return child;
-      };
       const container = addComponent(
         this,
         'container',
         Container<InventoryStack, ItemEntity, StorageSlot>,
         () => new StorageSlot(),
-        (item: InventoryStack) => held(createItem(item.itemId, stackRecord(item))),
         (record: HeldEntityRecord) => held(createItem(record.prefab, record)),
       );
       container.type = 'pack';
       container.openlimit = 1;
       container.SetNumSlots(packSlots);
-      container.LoadSnapshot(state.container ?? {});
+      container.LoadSnapshot(state.container ?? {}, this.loadPackItem);
     }
     this.apply(state);
   }
@@ -579,7 +578,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     if (data.stack) {
       this.apply({ ...data.stack, itemId: this.prefab, entityId: this.id });
       if (data.stack.container) {
-        this.components.container?.LoadSnapshot(data.stack.container);
+        this.components.container?.LoadSnapshot(data.stack.container, this.loadPackItem);
       }
       this.OnLoad?.(this, data);
       return;
@@ -768,6 +767,10 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         this.freshnessState.set(undefined);
         perishable.onperishreplacement = spec.perishReplacement;
         perishable.StartPerishing();
+      } else if (perishable.perishtime.value !== undefined && this.freshnessState.value !== undefined) {
+        // The prefab's fn called SetPerishTime itself: the stack's percent loads after it, as perishable:OnLoad does.
+        perishable.SetPercent(this.freshnessState.value);
+        this.freshnessState.set(undefined);
       }
     });
     spec.configureEntity?.(this);

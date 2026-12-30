@@ -1,3 +1,4 @@
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as CANNON from 'cannon-es';
@@ -5,12 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
-import {
-  beeQueenHivePrefabs,
-  BEEQUEENHIVEGROWN_ID,
-  type BeeQueenHiveInstance,
-  type BeeQueenHiveWorld,
-} from '../src/beequeenhivegrown';
+import { beeQueenHivePrefabs, BEEQUEENHIVEGROWN_ID, type BeeQueenHiveInstance } from '../src/beequeenhivegrown';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -40,7 +36,7 @@ afterEach(() => {
 });
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
-function setup(spawnAt = new THREE.Vector3(2, 0, 3), world: Partial<BeeQueenHiveWorld> = {}) {
+function setup(spawnAt = new THREE.Vector3(2, 0, 3)) {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
     physics = new CANNON.World();
@@ -50,12 +46,7 @@ function setup(spawnAt = new THREE.Vector3(2, 0, 3), world: Partial<BeeQueenHive
     tickingarea: () => createMemo(() => awake.get()),
     physics,
   });
-  prefabs.register(
-    beeQueenHivePrefabs({
-      spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position as THREE.Vector3),
-      ...world,
-    }),
-  );
+  prefabs.register(beeQueenHivePrefabs());
   const registry = new EntityRegistry([], prefabs, () => spawnAt);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHives);
   const spawn = async () => {
@@ -229,31 +220,30 @@ it('does what the recorded Lua did for every hit, regeneration and load', async 
       components: { combat: { SetTarget: vi.fn() } },
       sg: { goToState: vi.fn() },
     };
-    const s = setup(new THREE.Vector3(), {
-      spawnPrefab: (prefab, at) => {
-        trace.push(['SpawnPrefab', prefab]);
-        expect(at).toEqual(new THREE.Vector3());
-        return queen as never;
-      },
-      fx: { spawn: prefab => void trace.push(['SpawnPrefab', prefab]) },
-      spawnGroundItem: (stack, position) => {
-        trace.push(['SpawnPrefab', stack.itemId]);
-        const loot = { x: position.x, z: position.z };
-        return {
-          isRemoved: false,
-          getPosition: () => new THREE.Vector3(loot.x, 0, loot.z),
-          setPosition: (x: number, _y: number, z: number) => Object.assign(loot, { x, z }),
-          components: {
-            inventoryphysics: {
-              Launch: ({ angle, height, speed, ySpeed }: LootLaunch) =>
-                trace.push(
-                  ['Teleport', round(loot.x / dstUnitsToWorld(1)), height, round(loot.z / dstUnitsToWorld(1))],
-                  ['SetVel', ...[speed.min * Math.cos(angle), ySpeed.min, speed.min * Math.sin(angle)].map(round)],
-                ),
-            },
+    mockWorldFx({ spawn: prefab => void trace.push(['SpawnPrefab', prefab]) });
+    mockItemSpawner((prefab, position) => {
+      trace.push(['SpawnPrefab', prefab]);
+      const loot = { x: position.x, z: position.z };
+      return {
+        isRemoved: false,
+        getPosition: () => new THREE.Vector3(loot.x, 0, loot.z),
+        setPosition: (x: number, _y: number, z: number) => Object.assign(loot, { x, z }),
+        components: {
+          inventoryphysics: {
+            Launch: ({ angle, height, speed, ySpeed }: LootLaunch) =>
+              trace.push(
+                ['Teleport', round(loot.x / dstUnitsToWorld(1)), height, round(loot.z / dstUnitsToWorld(1))],
+                ['SetVel', ...[speed.min * Math.cos(angle), ySpeed.min, speed.min * Math.sin(angle)].map(round)],
+              ),
           },
-        } as never;
-      },
+        },
+      } as never;
+    });
+    const s = setup(new THREE.Vector3());
+    mockSpawnPrefab((prefab, at) => {
+      trace.push(['SpawnPrefab', prefab]);
+      expect(at).toEqual(new THREE.Vector3());
+      return queen;
     });
     try {
       const hive = await s.spawn();

@@ -5,7 +5,6 @@ import { Workable } from '../../componets/src/workable';
 import { Prototyper } from '../../componets/src/prototyper';
 import { CreateTechTree } from '../../componets/src/techtree';
 import { WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { PrefabInstance } from './prefabInstance';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
@@ -16,6 +15,7 @@ import type { SketchInstance } from './sketch';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import type { EntityPersistData } from './saveRecord';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SCULPTING_TABLE_ID = 'sculptingtable' as const;
 export type SculptingTableId = typeof SCULPTING_TABLE_ID;
@@ -80,7 +80,7 @@ function onhammered(inst: SculptingTableInstance): void {
   for (const k of inst.components.craftingstation.GetItems()) {
     inst.components.lootdropper!.SpawnLootPrefab(k);
   }
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -239,7 +239,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): SculptingTable
   trader.acceptsNonTradable = true;
   trader.SetOnAccept(ongivenitem);
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(4);

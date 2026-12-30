@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
@@ -41,6 +42,7 @@ function setup(position: Vector3, getLightLevel = () => 1) {
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnCampfire = vi.spyOn(fire, 'spawnCampfire');
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
@@ -48,8 +50,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
     stagehandPrefabs({
       fire,
       getLightLevel,
-      spawnLoot,
-      getWatchWorldContent: world.getWatchWorldContent,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -216,7 +216,7 @@ it('round-trips the real c_spawn and c_save path, retaining only the source pers
     expect(spawned.sg.stateName).toBe('giveup');
     expect(workable.CanBeWorked()).toBe(false);
     scheduler.advance(14 / 30);
-    expect(first.spawnLoot).toHaveBeenCalledWith(CONFIG.loot.prefab, spawned.position, undefined);
+    expect(first.spawnLoot).toHaveBeenCalledWith(CONFIG.loot.prefab, spawned.position);
 
     const buildup = { workleft: 2, buildupcurrent: 1 };
     lunarhailbuildup.OnLoad(buildup);

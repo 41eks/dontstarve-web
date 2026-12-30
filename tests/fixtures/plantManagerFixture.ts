@@ -1,5 +1,4 @@
 import { afterEach } from 'vitest';
-import { getBoundWatchWorldContent } from '../../packages/signals/src';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import type { PlantPrefabWorld } from '../../packages/prefab/src/worldContext';
 import type { SpriteState } from '@dontstarve-web/display';
@@ -24,12 +23,11 @@ afterEach(() => {
 export function plantManager<Id extends string, Instance extends PrefabInstance<SpriteState, object>>(
   define: (world: PlantPrefabWorld) => Readonly<Record<Id, PrefabEntityDefinition<Instance>>>,
   scene: Scene,
-  options: Omit<PlantPrefabWorld, 'fire' | 'getWatchWorldContent'>,
+  options: Omit<PlantPrefabWorld, 'fire'>,
 ): PrefabEntityManager<Id, Instance> {
   const displays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
-  const getWatchWorldContent = getBoundWatchWorldContent();
-  const world = { ...options, fire, getWatchWorldContent };
+  const world = { ...options, fire };
   const manager = prefabManager(displays, '/dst/data/anim', world, define);
   plantFixtures.add(() => {
     manager.dispose();

@@ -6,8 +6,9 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { GetSoundListenerPosition } from './sound';
 import { SoundEmitter } from './soundEmitter';
 import { TILE_SIZE } from './tile';
-import type { WorldFx } from './world_fx';
 import { TheSim } from './TheSim';
+import { SpawnPrefab } from './SpawnPrefab';
+import { AllPlayers } from './AllPlayers';
 
 /** prefabs/lightning.lua: the bolt `lightning`, which plays its thunder at the listener and removes itself. */
 export const LIGHTNING_ID = 'lightning';
@@ -65,15 +66,10 @@ export function PlayThunderSound(lighting: PrefabInstance): void {
 /** A player StartFX shakes: player_common.lua's GetDistanceSqToInst and ShakeCamera. */
 export type LightningViewer = Pick<PlayerInstance, 'GetDistanceSqToInst' | 'ShakeCamera'>;
 
-/** TheWorld as lightning.lua reaches it: AllPlayers. */
-export interface LightningWorld {
-  AllPlayers(): readonly LightningViewer[];
-}
-
 /** Lua 45-57: `local function StartFX`. */
-export function StartFX(inst: PrefabInstance, world: LightningWorld): void {
+export function StartFX(inst: PrefabInstance): void {
   // Lua 46
-  for (const v of world.AllPlayers()) {
+  for (const v of AllPlayers as unknown as readonly LightningViewer[]) {
     // Lua 47
     const distSq = v.GetDistanceSqToInst(inst);
     // Lua 48
@@ -91,8 +87,8 @@ export function StartFX(inst: PrefabInstance, world: LightningWorld): void {
   }
 }
 
-/** Lua 59-97: `local function fn`. `world` is TheWorld, a global in the Lua. */
-export function fn(world: LightningWorld): PrefabInstance {
+/** Lua 59-97: `local function fn`. */
+export function fn(): PrefabInstance {
   // Lua 60-65; 73-75: bank and build lightning, clip anim.
   const inst = new PrefabInstance(LIGHTNING_ID, new SpriteState({ name: 'anim', billboard: true }));
   inst.AddSoundEmitter();
@@ -117,7 +113,7 @@ export function fn(world: LightningWorld): PrefabInstance {
   inst.DoTaskInTime(0, PlayThunderSound);
 
   // Lua 92: --so we can use the position to affect the screen flash
-  inst.DoTaskInTime(0, inst => StartFX(inst, world));
+  inst.DoTaskInTime(0, StartFX);
 
   // Lua 94: SetCanSleep(false) is lightningPrefab's alwaysActive.
   // Lua 95
@@ -132,10 +128,10 @@ export function fn(world: LightningWorld): PrefabInstance {
 // Not ported (Lua 100-125): thunderfn, the `thunder` prefab weather.lua spawns for a strike without a bolt; weather's
 // lightning is not ported.
 
-/** Lua 128: Prefab("lightning", fn, assets), spawned through WorldFx. */
-export function lightningPrefab(world: LightningWorld): PrefabEntityDefinition<PrefabInstance> {
+/** Lua 128: Prefab("lightning", fn, assets). */
+export function lightningPrefab(): PrefabEntityDefinition<PrefabInstance> {
   return {
-    fn: () => fn(world),
+    fn,
     assets: { animationArchive: LIGHTNING_ARCHIVE, buildArchives: [LIGHTNING_ARCHIVE], bank: 'lightning' },
     // A one-shot that only plays its clip: the shared batches draw it, as world_fx.ts does its effects.
     assetOptions: { instancedAnimations: 'all' },
@@ -149,17 +145,12 @@ const LIGHTNINGSTRIKE_CANT_TAGS = ['playerghost', 'INLIMBO'];
 const LIGHTNINGSTRIKE_ONEOF_TAGS = ['lightningrod'];
 const LIGHTNINGSTRIKE_SEARCH_RANGE = 40 * (TILE_SIZE / 4);
 
-export interface LightningStrikeWorld {
-  root: THREE.Object3D;
-  fx: Pick<WorldFx, 'spawn'>;
-}
-
 /**
  * weather.lua OnSendLightningStrike (ms_sendlightningstrike): the first lightning rod within 40 units redirects the
  * strike to itself and receives `lightningstrike`; otherwise the bolt lands at `position`. lightningblocker,
  * playerlightningtarget, moonstorm lightning and StrikeLightningAtPoint's shock and fire are not ported.
  */
-export function SendLightningStrike(world: LightningStrikeWorld, position: THREE.Vector3): THREE.Vector3 {
+export function SendLightningStrike(position: THREE.Vector3): THREE.Vector3 {
   const [rod] = TheSim.FindEntities(
     position.x,
     position.y,
@@ -172,6 +163,6 @@ export function SendLightningStrike(world: LightningStrikeWorld, position: THREE
   const strike = rod ? rod.getPosition().clone() : position.clone();
   // SpawnPrefab("lightning") is placed after the rod has handled the event.
   rod?.PushEvent('lightningstrike', undefined);
-  world.fx.spawn(LIGHTNING_ID, strike);
+  SpawnPrefab(LIGHTNING_ID, strike);
   return strike;
 }

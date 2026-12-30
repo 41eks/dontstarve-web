@@ -1,3 +1,5 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -54,18 +56,16 @@ function stationWorld(tags: string[] = [], playerAt = new THREE.Vector3()) {
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
       inventory.unregisterContainer(...args),
-    spawnItem: (state: Parameters<typeof inventory.entities.create>[0]) => {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
     restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);
       return item;
     },
   } as unknown as WorldContext;
-  return { inventory, buildings: managedBuildings(world), player: prefabInstance(player)! };
+  // The buildings' manager holds the Ents, the player among them.
+  const buildings = managedBuildings(world);
+  buildings.prefabs.track(prefabInstance(player)!);
+  return { inventory, buildings, player: testPlayer({ model: player }) };
 }
 
 function createStation(tags: string[] = [], playerAt = new THREE.Vector3(0, 0, 0)) {
@@ -187,21 +187,21 @@ it('accepts only bookcabinet items, shows shelf layers by fill level and restore
 });
 
 it('doubles the restore for a nearby bookbuilder and stops when the station burns down', () => {
-  const near = createStation(['bookbuilder']),
-    far = createStation(['bookbuilder'], new THREE.Vector3(dstUnitsToWorld(12), 0, 0));
+  const near = createStation(['bookbuilder']);
   try {
-    for (const { inventory } of [near, far]) {
-      inventory.add('book_rain', 1);
-      inventory.getEntity(held)!.components.finiteuses.use(2);
-      inventory.transfer(held, shelf(0), 1);
-    }
+    near.inventory.add('book_rain', 1);
+    near.inventory.getEntity(held)!.components.finiteuses.use(2);
+    near.inventory.transfer(held, shelf(0), 1);
     scheduler.advance(30);
     expect(near.uses(0).remaining).toBeCloseTo(3.1);
-    expect(far.uses(0).remaining).toBeCloseTo(3.05);
-
-    near.player.addTag('playerghost');
+    near.player.setPosition(dstUnitsToWorld(12), 0, 0);
     scheduler.advance(30);
     expect(near.uses(0).remaining).toBeCloseTo(3.15);
+
+    near.player.setPosition(0, 0, 0);
+    near.player.addTag('playerghost');
+    scheduler.advance(30);
+    expect(near.uses(0).remaining).toBeCloseTo(3.2);
 
     near.inst.PushEvent('ms_giftopened');
     // DefaultBurntStructureFn drops the books, and ItemLose cancels the task.
@@ -215,7 +215,6 @@ it('doubles the restore for a nearby bookbuilder and stops when the station burn
     expect(near.inst.GetPersistData().building).toEqual({ burnt: true });
   } finally {
     near.dispose();
-    far.dispose();
   }
 });
 
@@ -229,15 +228,14 @@ it('loads a burning shelf as burnt, drops its books and leaves one hammer hit', 
     const components = source.inst.GetPersistData();
     expect(components.building?.burnt).toBe(true);
     expect(components.container?.items[1].prefab).toBe('book_rain');
-    const drop = vi.spyOn(loaded.inventory, 'DropItem');
+    const dropped = droppedContents();
     const model = loaded.buildings.spawnFromSave('bookstation', {
       id: 'shelf',
       transform: { position: [3, 0, -6], rotationY: 0 },
       components,
     });
     const inst = prefabInstance<BookstationInstance>(model)!;
-    expect(drop).toHaveBeenCalledOnce();
-    expect(drop.mock.calls[0][0].prefab).toBe('book_rain');
+    expect(dropped().map(item => item.prefab)).toEqual(['book_rain']);
     expect(inst.hasTag('burnt')).toBe(true);
     expect(inst.components.container).toBeUndefined();
     expect(inst.RestoreTask).toBeUndefined();

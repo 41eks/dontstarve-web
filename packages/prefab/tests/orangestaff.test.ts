@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -60,7 +61,8 @@ function fixture(remainingUses?: number) {
   store.add('orangestaff', 1, undefined, undefined, remainingUses);
   store.transfer(bag, hand, 1);
   const staff = store.getEntity(hand)!;
-  staff.BindWorld({ map: world.map, spawnPrefab: world.spawnFx });
+  staff.BindWorld({ map: world.map });
+  mockSpawnPrefab(world.spawnFx);
   const blink = (point: THREE.Vector3) =>
     player.sg.pushBufferedAction(createBufferedAction('BLINK', { doer, invobject: staff, pos: point }));
   return { store, staff, world, player, doer, sanity, blink, hand };

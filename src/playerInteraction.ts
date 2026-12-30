@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import type { InventoryStore } from '@dontstarve-web/inventory';
 import type { BookWorld } from '@dontstarve-web/prefab/books';
 import { addComponent, removeComponent } from '@dontstarve-web/prefab/components';
@@ -8,7 +7,6 @@ import {
   type PlayerWithInventory,
 } from '@dontstarve-web/prefab/player_common';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import { isWorldFx } from '@dontstarve-web/prefab/world_fx';
 import { PlayerController, type PlayerLocomotor } from '@dontstarve-web/stategraphs';
 import { Reader } from '../packages/componets/src/reader';
 import { Talker } from '../packages/componets/src/talker';
@@ -25,29 +23,13 @@ type SceneResources = Awaited<ReturnType<typeof startScene>>;
 export function bindPlayerComponents(
   player: PlayerInstance,
   root: WorldContext['scene'],
-  {
-    weather,
-    moon,
-    farming_manager,
-    worldFx,
-    getWatchWorldContent,
-    prefabs,
-  }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager' | 'worldFx' | 'getWatchWorldContent' | 'prefabs'>,
+  { weather, moon }: Pick<SceneResources, 'weather' | 'moon'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
     root,
     weather,
     moon,
-    farming_manager,
-    getWatchWorldContent,
-    spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
-    spawnFx(prefab, reader) {
-      const { x, z } = reader.getPosition();
-      if (isWorldFx(prefab)) {
-        worldFx.spawn(prefab, new Vector3(x, 0, z));
-      }
-    },
   };
   addComponent(player, 'reader', Reader<PlayerInstance, BookWorld>, bookWorld);
   retain(() => removeComponent(player, 'reader'));
@@ -82,12 +64,7 @@ interface PlayerInteractionOptions {
 
 export function bindPlayerInteraction(
   { view, playerEntity, locomotor, inventory, isActionInterrupting, turfMap }: PlayerInteractionOptions,
-  {
-    registry,
-    prefabs,
-    farmMap,
-    buildingPlacement,
-  }: Pick<SceneResources, 'registry' | 'prefabs' | 'farmMap' | 'buildingPlacement'>,
+  { prefabs, farmMap, buildingPlacement }: Pick<SceneResources, 'prefabs' | 'farmMap' | 'buildingPlacement'>,
   retain: (dispose: () => void) => void,
 ): void {
   if (!hasPlayerInventory(playerEntity)) {
@@ -174,10 +151,8 @@ export function bindPlayerInteraction(
   const deployMap = createDeployMap({
     turf: turfMap,
     ents: prefabs,
-    worldEvents: view.worldEvents,
     farm: farmMap,
     getCameraHeading: () => view.cameraHeading.value,
-    spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),
   });
   playerEntity.Map = deployMap;
   let deployPlacer: DeployPlacer | undefined;

@@ -1,7 +1,6 @@
 import { SpriteState, prefabDisplay, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Grower } from '../../componets/src/grower';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -32,9 +31,10 @@ import {
 import type { EntitySaveRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const FARMPLOT_IDS = ['slow_farmplot', 'fast_farmplot'] as const;
 export type FarmPlotId = (typeof FARMPLOT_IDS)[number];
@@ -56,11 +56,8 @@ export const FARMPLOT_ARCHIVES = [
 /** What a farm plot reaches in its world: SpawnPrefab of its crops and products, and SpawnSaveRecord of its crops. */
 export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
   readonly fire: FireFxHost;
-  spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** SpawnSaveRecord of a world entity's record. */
   restorePrefab(prefab: string, record: EntitySaveRecord): PrefabInstance | undefined;
-  spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
-  dropItem: NonNullable<PrefabWorldContext['dropItem']>;
 }
 
 /** farm_decor.lua makefn's inst: a non-networked piece of the plot's decor. */
@@ -96,7 +93,7 @@ const onhammered: OnHammeredFn = inst => {
   inst.components.grower?.Reset();
   inst.components.lootdropper.DropLoot();
   // SpawnPrefab("collapse_small") at the plot, fx:SetMaterial("wood").
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapse.material);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapse.material);
   inst.remove();
 };
 
@@ -249,7 +246,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
 
   const grower = addComponent(inst, 'grower', Grower<FarmPlotInstance, PlantNormalInstance, ItemEntity>, {
     spawnCrop: () => {
-      const crop = world.spawnPrefab(PLANT_NORMAL_ID, inst.position);
+      const crop = SpawnPrefab(PLANT_NORMAL_ID, inst.position);
       if (!(crop instanceof PlantNormalInstance)) {
         throw new Error('SpawnPrefab("plant_normal") made no plant');
       }
@@ -260,9 +257,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
       const crop = world.restorePrefab(PLANT_NORMAL_ID, { ...saved, transform: { position: [x, 0, z], rotationY: 0 } });
       return crop instanceof PlantNormalInstance ? crop : undefined;
     },
-    spawnItem: prefab => world.spawnItem({ itemId: prefab, count: 1 }),
-    placeItem: (item, position) => world.dropItem(item, position),
-    itemPlanted: (doer, pos) => world.worldEvents?.emit('itemplanted', { doer, pos }),
+    itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   });
   grower.level = CONFIG.plots[prefab].grower.level;
   grower.onplantfn = () => inst.SoundEmitter.PlaySound('dontstarve/wilson/plant_seeds');
@@ -277,7 +272,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
   grower.cycles_left = grower.max_cycles_left;
   grower.setfertility = setfertilityfn;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable<FarmPlotInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
   workable.SetWorkLeft(CONFIG.workable.workLeft);

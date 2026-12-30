@@ -23,15 +23,13 @@ import {
   type UnregisterPathFinding as UnregisterPathFindingFn,
   type UpdateLevel as UpdateLevelFn,
 } from './generated/support_pillar.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
-import type { Pathfinder } from './pathfinder';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldFx } from './world_fx';
+import { TheWorld } from './TheWorld';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const SUPPORT_PILLAR_ID = CONFIG.prefab;
 /** OnDebrisFXDirty's CreateEntity has no prefab name; the manager that draws it needs one. */
@@ -58,17 +56,6 @@ export interface SupportPillarSaveState {
   reinforced?: number;
 }
 
-export interface SupportPillarWorld {
-  fx: Pick<WorldFx, 'collapse'>;
-  pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
-  spawnGroundItem: SpawnGroundItem;
-  isCave?: boolean;
-  spawnPrefab(
-    prefab: typeof SUPPORT_PILLAR_DEBRIS_ID | typeof SUPPORT_PILLAR_HELPER_ID,
-    position: Vector3,
-  ): PrefabInstance;
-}
-
 /** support_pillar.lua MakePillar's fn: the fields it sets on inst. */
 export class SupportPillarInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -79,7 +66,6 @@ export class SupportPillarInstance extends PrefabInstance {
     workable: Workable;
   };
   declare SoundEmitter: SoundEmitter;
-  declare world: SupportPillarWorld;
   /** inst._level (net_tinybyte): 0 full of material .. 4 empty. */
   _level = 4;
   /** inst.suffix: the idle / hit / quake / repair clips' level suffix. */
@@ -99,21 +85,21 @@ const walls = (inst: SupportPillarInstance): Vector3[] =>
 
 const UnregisterPathFinding: UnregisterPathFindingFn = inst => {
   for (const wall of walls(inst)) {
-    inst.world.pathfinder?.RemoveWall(wall);
+    TheWorld.Pathfinder.RemoveWall(wall);
   }
 };
 
 const RegisterPathFinding: RegisterPathFindingFn = inst => {
   inst._pfpos = inst.position.clone();
   for (const wall of walls(inst)) {
-    inst.world.pathfinder?.AddWall(wall);
+    TheWorld.Pathfinder.AddWall(wall);
   }
   inst.OnRemoveEntity = () => UnregisterPathFinding(inst);
 };
 
 /** PushDebrisFX and OnDebrisFXDirty: a debris entity at the pillar. The quake's debris comes with the unported quakes. */
 function PushDebrisFX(inst: SupportPillarInstance, clip: DebrisClip): void {
-  const fx = inst.world.spawnPrefab(SUPPORT_PILLAR_DEBRIS_ID, inst.position.clone());
+  const fx = SpawnPrefab(SUPPORT_PILLAR_DEBRIS_ID, inst.position.clone())!;
   if (clip === CONFIG.debris.collapseClip) {
     fx.SetEightFaced();
     fx.AnimState.PlayAnimation(clip);
@@ -261,10 +247,8 @@ const onhammered: OnHammered = inst => {
   lootdropper.y_speed = undefined;
   lootdropper.SetFlingTarget(undefined, undefined);
   lootdropper.DropLoot(inst.position);
-  constructionsite.DropAllMaterials((itemId, count) =>
-    inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count }, inst.position, { fling: true }),
-  );
-  inst.world.fx.collapse('big', inst.position, CONFIG.collapseMaterial);
+  constructionsite.DropAllMaterials(inst.position);
+  SpawnPrefab('collapse_big', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 
@@ -328,19 +312,19 @@ function CreateHelperRadiusCircle(): PrefabInstance {
   return inst;
 }
 
-/** Lua 61-73: OnEnableHelper. The ground ring is shown only in a cave or before TheWorld exists. */
+/** Lua 61-73: OnEnableHelper. The ground ring is shown only in a cave. */
 function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
   if (
     // Lua 62: enabled and (TheWorld == nil or TheWorld:HasTag("cave"))
     enabled &&
-    (inst.world.isCave === undefined || inst.world.isCave)
+    TheWorld.HasTag('cave')
   ) {
     if (
       // Lua 63: inst.helper == nil
       inst.helper === undefined
     ) {
       // Lua 64: inst.helper = CreateHelperRadiusCircle()
-      inst.helper = inst.world.spawnPrefab(SUPPORT_PILLAR_HELPER_ID, inst.getPosition());
+      inst.helper = SpawnPrefab(SUPPORT_PILLAR_HELPER_ID, inst.getPosition())!;
       // Lua 66: inst.helper.entity:SetParent(inst.entity)
       inst.helper.entityParent = inst;
     }
@@ -359,12 +343,11 @@ function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
  * support_pillar.lua MakePillar("support_pillar", ...) fn. Not ported, for want of what calls it: the quake watching
  * (the quaker's startquake), OnConstructed (the CONSTRUCT action), MakeReinforced (the scaffold) and onsink (the antlion sinkhole).
  */
-function fn(world: SupportPillarWorld): SupportPillarInstance {
+function fn(): SupportPillarInstance {
   const inst = new SupportPillarInstance(
     SUPPORT_PILLAR_ID,
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.world = world;
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   inst.SetEightFaced();
@@ -380,7 +363,7 @@ function fn(world: SupportPillarWorld): SupportPillarInstance {
   addComponent(inst, 'deployhelper', DeployHelper<SupportPillarInstance>).onenablehelper = OnEnableHelper;
   addComponent(inst, 'constructionsite', ConstructionSite).SetConstructionPrefab(CONFIG.constructionPrefab);
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFn);
   lootdropper.y_speed = CONFIG.lootSpeedY;
 
@@ -415,15 +398,13 @@ function MakeDebris(position: ReadonlyVector3): PrefabInstance {
 const ASSETS = { animationArchive: CONFIG.archive, buildArchives: [CONFIG.archive], bank: CONFIG.bank };
 
 /** The support_pillar Prefab support_pillar.lua returns; the dreadstone pillar, the scaffolds and placers are not ported. */
-export function supportPillarPrefabs(
-  world: SupportPillarWorld,
-): Readonly<
+export function supportPillarPrefabs(): Readonly<
   Record<typeof SUPPORT_PILLAR_ID, PrefabEntityDefinition<SupportPillarInstance>> &
     Record<typeof SUPPORT_PILLAR_DEBRIS_ID | typeof SUPPORT_PILLAR_HELPER_ID, PrefabEntityDefinition<PrefabInstance>>
 > {
   return {
     [SUPPORT_PILLAR_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: ASSETS,
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physics.radius, height: CONFIG.physics.height },
       minimapIcon: CONFIG.minimapIcon,

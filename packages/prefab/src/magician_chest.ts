@@ -20,9 +20,9 @@ import {
   onsaveBurnt,
   WORLD_SCALE,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const MAGICIAN_CHEST_ID = CONFIG.prefab;
 const CLIPS = CONFIG.clips;
@@ -70,7 +70,7 @@ const OnHammered: Lua.OnHammered = inst => {
     burnable.Extinguish();
   }
   inst.components.lootdropper?.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, CONFIG.collapseMaterial);
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial(CONFIG.collapseMaterial);
   inst.remove();
 };
 
@@ -132,7 +132,7 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
     }
     inst.AnimState.PlayAnimation(CLIPS[CONFIG.idleAnimation].name, false);
     MakeSnowCoveredPristine(inst);
-    const proxy = addComponent(inst, 'container_proxy', ContainerProxy<ShadowStorage>, world.getWatchWorldContent);
+    const proxy = addComponent(inst, 'container_proxy', ContainerProxy<ShadowStorage>);
 
     addComponent(inst, 'inspectable', Inspectable);
     proxy.SetCanBeOpened(true);
@@ -144,7 +144,7 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
       OnClose(inst);
       NotifyContainerInteraction(inst, false);
     });
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable<MagicianChestInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetWorkLeft(CONFIG.workable.workLeft);

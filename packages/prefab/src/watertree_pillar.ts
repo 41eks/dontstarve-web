@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerSave } from '../../componets/src/childspawner';
 import { Inspectable } from '../../componets/src/inspectable';
 import { PlayerProx } from '../../componets/src/playerprox';
@@ -46,10 +45,6 @@ export interface WatertreePillarSaveState {
   /** The grassgator children are not ported, so none is ever outside. */
   childspawner: Pick<ChildSpawnerSave, 'childreninside' | 'childrenoutside'>;
   timer?: NamedTimerSave;
-}
-
-export interface WatertreePillarWorld {
-  getWatchWorldContent?: GetWatchWorldContent;
 }
 
 /** watertree_pillar.lua fn: the fields it sets on inst. */
@@ -110,7 +105,7 @@ function OnLoad(inst: WatertreePillarInstance, data: EntityPersistData): void {
  * WorldSettings_ChildSpawner_*'s external timers, lightningblocker's OnLightningStrike, SetDeployExtraSpacing, SetAABB and
  * the SoundEmitter. The signature components take no configuration.
  */
-function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePillarInstance {
+function fn(sprites: SpriteResources): WatertreePillarInstance {
   // SetBank("oceantree_pillar"), SetBuild("oceantree_pillar_build1"), PlayAnimation("idle", true).
   const inst = new WatertreePillarInstance(WATERTREE_PILLAR_ID, new SpriteState({ name: 'idle', billboard: true }));
   // Lua: MakeWaterObstaclePhysics(inst, 4, 2, 0.75)
@@ -126,7 +121,7 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
   inst._cocoons_to_regrow = 0;
   addComponent(inst, 'canopylightrays', CanopyLightRays);
   inst.players = new Set();
-  const playerprox = addComponent(inst, 'playerprox', PlayerProx<WatertreePillarInstance>, world.getWatchWorldContent);
+  const playerprox = addComponent(inst, 'playerprox', PlayerProx<WatertreePillarInstance>);
   playerprox.SetDist(dstUnitsToWorld(MIN), dstUnitsToWorld(MAX));
   addComponent(inst, 'inspectable', Inspectable);
   const childspawner = addComponent(
@@ -150,12 +145,12 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
 }
 
 /** The watertree_pillar Prefab watertree_pillar.lua returns; watertree_pillar_ripples and _roots are not ported. */
-export function watertreePillarPrefabs(
-  world: WatertreePillarWorld,
-): Readonly<Record<typeof WATERTREE_PILLAR_ID, PrefabEntityDefinition<WatertreePillarInstance>>> {
+export function watertreePillarPrefabs(): Readonly<
+  Record<typeof WATERTREE_PILLAR_ID, PrefabEntityDefinition<WatertreePillarInstance>>
+> {
   return {
     [WATERTREE_PILLAR_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       assets: {
         animationArchive: 'oceantree_pillar.zip',
         buildArchives: ['oceantree_pillar_build1.zip'],

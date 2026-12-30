@@ -180,9 +180,8 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
 
   // What is done with an entity is code, and its type declares the ported components that PrefabInstance does not.
   assert.match(output, /\ninst\.SoundEmitter!\.KillSound\("hiss"\);/);
-  // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
-  assert.match(output, /\ninst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
-  assert.match(output, /\ninst\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
+  assert.match(output, /\nSpawnPrefab\("explode_small", inst\.getPosition\(\)\);/);
+  assert.match(output, /\nSpawnPrefab\("ash", owner\.getPosition\(\)\);/);
   assert.match(output, /\ninst\.components\.explosive!\.OnBurnt\(\);/);
   assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
   // Compared with nil, the field keeps its plain form.
@@ -701,4 +700,22 @@ end`;
   assert.match(output, /Units: radius 4 [^\n]*\n[^\n]*\nlet radius = TODO<number>\(10\);/);
   assert.match(output, /Lua 11: local damage = 2\nlet _damage: number = 2;/);
   assert.match(output, /\nreturn total;/);
+});
+
+test('a local of a type with a method or a named field in it is declared with that type', () => {
+  const output = emitSourceScaffold(
+    `local function OnRelease(inst)
+  local child = inst.components.childspawner:SpawnChild()
+  local map = TheWorld.Map
+  return child, map
+end`,
+    'prefabs/x.lua',
+    'OnRelease',
+    [],
+    { stateDrafts: true },
+  );
+  assert.match(output, /let child = TODO<ChildSpawnerChild<\{ getPosition\(\): Vector3 \}>/);
+  assert.match(output, /import type \{ ChildSpawnerChild \} from /);
+  assert.match(output, /let map = TODO<TurfMap>\(3\);/);
+  assert.match(output, /import type \{ TurfMap \} from '\.\/turfMap';/);
 });

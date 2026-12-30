@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { Embarker } from '../../componets/src/embarker';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { ItemEntity } from '@dontstarve-web/inventory';
@@ -9,7 +10,6 @@ import {
   createRenderEffect,
   untrack,
   WorldContentKey,
-  type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
   type ClockState,
@@ -25,7 +25,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper, DefaultSleepTest, DefaultWakeTest } from '../../componets/src/sleeper';
 import { PigBrain } from '../../brains/src/pigbrain';
@@ -50,16 +50,11 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
-type PigmanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type PigmanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
-    getWatchWorldContent: GetWatchWorldContent;
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
   };
 
 import { WerePigBrain } from '../../brains/src/werepigbrain';
@@ -69,6 +64,7 @@ import { Follower } from '../../componets/src/follower';
 import { WereBeast } from './components/werebeast';
 import type { EaterFood } from '../../componets/src/eater';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 export class PigmanInstance extends PrefabInstance {
   /** The creature as an equipped inst's onequip sees it: a slot of its AnimState for the item's art. */
@@ -129,12 +125,11 @@ export class PigmanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(world: PigmanWorld, cycle?: ReadonlySignal<WorldPhase>) {
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -213,12 +208,12 @@ function GetStatus(inst: PigmanInstance) {
         ? 'FOLLOWER'
         : undefined;
 }
-function OnEat(inst: PigmanInstance, food: EaterFood, world: PigmanWorld) {
+function OnEat(inst: PigmanInstance, food: EaterFood) {
   const edible = food.components?.edible;
   if (edible) {
     if (edible.foodtype === 'VEGGIE') {
       const pos = inst.getPosition();
-      world.spawnItem({ itemId: 'poop', count: 1 }).setPosition(pos.x, 0, pos.z);
+      (SpawnPrefab('poop') as ItemEntity).setPosition(pos.x, 0, pos.z);
     } else if (edible.foodtype === 'MEAT' && !inst.components.werebeast.IsInWereState() && edible.GetHealth(inst) < 0) {
       inst.components.werebeast.TriggerDelta(1);
     }
@@ -266,15 +261,15 @@ function OnItemLose(inst: PigmanInstance) {
     inst.AnimState.ClearOverrideSymbol('pig_belt');
   }
 }
-function SetupPigToken(inst: PigmanInstance, world: PigmanWorld) {
+function SetupPigToken(inst: PigmanInstance) {
   if (!inst._pigtokeninitialized) {
     inst._pigtokeninitialized = true;
     if (Math.random() <= CONFIG.tuning.PIG_TOKEN_CHANCE) {
-      inst.components.inventory.GiveItem(world.spawnItem({ itemId: CONFIG.token, count: 1 }));
+      inst.components.inventory.GiveItem(SpawnPrefab(CONFIG.token) as ItemEntity);
     }
   }
 }
-function ReplacePigToken(inst: PigmanInstance, world: PigmanWorld) {
+function ReplacePigToken(inst: PigmanInstance) {
   if (inst._pigtokeninitialized) {
     const item = GetPigToken(inst);
     const should_get_item = inst.random() <= CONFIG.tuning.PIG_TOKEN_CHANCE;
@@ -282,7 +277,7 @@ function ReplacePigToken(inst: PigmanInstance, world: PigmanWorld) {
       inst.components.inventory.RemoveItem(item);
       item.destroy();
     } else if (!item && should_get_item) {
-      inst.components.inventory.GiveItem(world.spawnItem({ itemId: CONFIG.token, count: 1 }));
+      inst.components.inventory.GiveItem(SpawnPrefab(CONFIG.token) as ItemEntity);
     }
   }
 }
@@ -444,7 +439,6 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundCreep: world.groundCreep,
   });
@@ -471,21 +465,20 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
     inst.addTag(tag);
   }
   inst.removeTag('_named');
-  inst.ListenForEvent('onvacatehome', () => ReplacePigToken(inst, world));
+  inst.ListenForEvent('onvacatehome', () => ReplacePigToken(inst));
   inst.ListenForEvent('itemget', OnItemGet);
   inst.ListenForEvent('itemlose', () => OnItemLose(inst));
-  inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(world, inst.cycle);
+  inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
+  inst.world = CreateBrainWorld(inst.cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
 
   locomotor.runspeed = CONFIG.normal.run * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.normal.walk * WORLD_SCALE;
   const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0].map(group => (typeof group === 'string' ? group : group.name)));
-  eater.SetOnEatFn((_, food) => OnEat(inst, food, world));
+  eater.SetOnEatFn((_, food) => OnEat(inst, food));
   addComponent(inst, 'health', Health, undefined);
   addComponent(inst, 'combat', Combat);
   MakeMediumBurnableCharacter(inst);
@@ -496,7 +489,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   const were = addComponent(inst, 'werebeast', WereBeast<PigmanInstance>, CONFIG.tuning.SEG_TIME * 4);
   were.SetOnWereFn(SetWerePig);
   were.SetTriggerLimit(CONFIG.trigger);
-  const moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));
+  const moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
   const remaining = () => CONFIG.tuning.TOTAL_DAY_TIME * (1 - (world.worldClock?.value.time ?? 0));
   AddHauntableCustomReaction(
     inst,
@@ -526,9 +519,9 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
     }),
   );
   addComponent(inst, 'follower', Follower<PrefabInstance>);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'knownlocations', KnownLocations);
   const trader = addComponent(inst, 'trader', Trader);
   trader.SetAcceptTest((_, item) => item instanceof ItemEntity && ShouldAcceptItem(inst, item));
@@ -540,7 +533,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   trader.SetOnRefuse(() => OnRefuseItem(inst));
   trader.deleteitemonaccept = false;
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_, observer) => CalcSanityAura(inst, observer);
-  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE);
+  addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE);
   MakeMediumFreezableCharacter(inst);
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
   inst.OnSave = OnSave;
@@ -562,7 +555,7 @@ function normal(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   setBuild(inst);
   inst.components.werebeast.SetOnNormalFn(entity => SetNormalPig(entity, world));
   SetNormalPig(inst, world);
-  inst.DoTaskInTime(0, () => SetupPigToken(inst, world));
+  inst.DoTaskInTime(0, () => SetupPigToken(inst));
   let shownStatus = inst.status.value;
   inst.onRemove(
     createRenderEffect(() => {

@@ -1,4 +1,4 @@
-import { EventEmitter } from '@dontstarve-web/signals';
+import { mockDropLoot } from './mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -11,7 +11,6 @@ import {
 } from '../../packages/prefab/src/prefabInstance';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 
 /** A test world's generic manager and the services the tree prefabs take from their world, including the fx they spawn. */
 export function treeWorld<Extra extends object>(
@@ -25,8 +24,10 @@ export function treeWorld<Extra extends object>(
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
   const world = { ...services(prefabs), ...extra };
+  // The loot as SpawnPrefab is asked for it, one piece a call.
+  mockDropLoot(world.dropLoot);
   prefabs.register(define(world));
-  prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
+  prefabs.register(worldFxPrefabs());
   let disposed = false;
   return {
     ...world,
@@ -51,7 +52,6 @@ function services(prefabs: PrefabEntityManager<string, PrefabInstance>) {
   return {
     fire: FireFxHost.create('/dst/data/anim'),
     camera: new THREE.PerspectiveCamera(),
-    worldEvents: new EventEmitter<WorldEvents>(),
     dropLoot: vi.fn(),
     spawnPrefab: (id: string, position: Parameters<typeof prefabs.spawn>[1]) => prefabs.spawn(id, position),
   };

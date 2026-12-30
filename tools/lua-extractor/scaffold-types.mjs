@@ -232,9 +232,10 @@ const isValueImport = (name, module, code) =>
   PUBLIC_FUNCTIONS.has(name) ||
   module.endsWith('/simutil') ||
   module.endsWith('/gameTimeScheduler') ||
+  module.endsWith('/SpawnPrefab') ||
   module.endsWith('/TheSim') ||
   module.endsWith('/TheWorld') ||
-  ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner', 'FRAMES'].includes(name) ||
+  ['WORLD_SCALE', 'dstUnitsToWorld', 'FRAMES'].includes(name) ||
   ['addComponent', 'removeComponent'].includes(name) ||
   new RegExp(`\\baddComponent\\([^\\n]*?, ["']\\w+["'], ${name}\\b`).test(code);
 
@@ -742,9 +743,10 @@ export function ownCall(call, self, methods, bindingOf, read, hole) {
     if (arg.type === 'BooleanLiteral' && !kind) {
       return String(arg.value);
     }
+    // An entity by a declared type, as SpawnPrefab gives, lists no `methods`: it leaves a hole where some are needed.
     const fits =
       binding &&
-      (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods.has(method))));
+      (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods?.has(method))));
     return fits ? (optional || !kind ? binding.name : read(binding)) : unknown();
   });
   return { code: `${self}.${base.identifier.name}(${args.join(', ')})`, open };

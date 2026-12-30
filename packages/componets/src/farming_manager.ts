@@ -1,16 +1,17 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
-import type { EventEmitter, ReadonlySignal } from '../../signals/src';
+import type { ReadonlySignal } from '../../signals/src';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { IsAnyPlayerInRange } from '../../prefab/src/simutil';
 import type { TurfMap } from '../../prefab/src/turfMap';
 import type { WorldEvents } from '../../prefab/src/worldContext';
 import { DataGrid, type DataGridEntry } from './datagrid';
 import type { FarmSoilDrinker } from './farmsoildrinker';
 import { LORDFRUITFLY_CONFIG } from '../../prefab/src/generated/lordfruitfly.schema';
 import { ComponentTimer, type TimerSnapshot } from './timer';
-import type { WorldSettingsTimer } from './worldsettingstimer';
 import { TheSim } from '../../prefab/src/TheSim';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** tuning.lua STARTING_NUTRIENTS_MIN / _MAX. */
 const STARTING_NUTRIENTS_MIN = 20;
@@ -58,7 +59,6 @@ export interface FarmingWorld {
   /** WORLD_TILES.FARMING_SOIL and the map's tile size. */
   readonly farmingSoilTile: number;
   readonly tileSize: number;
-  readonly worldEvents: EventEmitter<WorldEvents>;
   /** TheWorld.state.wetness, israining (a preciptype of rain) and precipitationrate. */
   readonly state: {
     readonly wetness: ReadonlySignal<number>;
@@ -68,10 +68,6 @@ export interface FarmingWorld {
   GetTemperatureAtXZ(x: number, z: number): number;
   /** SpawnPrefab("nutrients_overlay") at a tile's centre. */
   spawnOverlay(position: Vector3): NutrientsOverlay;
-  /** TheWorld.components.worldsettingstimer, which times and saves the lord of the fruit flies. */
-  readonly worldsettingstimer: WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>;
-  /** EntityScript:IsNearPlayer. */
-  IsNearPlayer(inst: PrefabInstance, range: number, isalive: boolean): boolean;
   /** SpawnPrefab("lordfruitfly") at a point. */
   spawnLordFruitFly(position: Vector3): LandingFly;
 }
@@ -106,6 +102,8 @@ function DecodeNutrients(nutrients: number): Nutrients {
  */
 export class FarmingManager {
   private readonly inst: FarmingWorld;
+  /** Lua 51: it times and saves the lord of the fruit flies. */
+  private readonly _worldsettingstimer = TheWorld.components.worldsettingstimer!;
   /** The soil's nutrients, kept when the soil is dug up. */
   private readonly _nutrientgrid: DataGrid<number>;
   private readonly _moisturegrid: DataGrid<number>;
@@ -121,7 +119,7 @@ export class FarmingManager {
     // Lua 43
     this.inst = inst;
     // Lua 78: TUNING.SPAWN_LORDFRUITFLY is on.
-    inst.worldsettingstimer.AddTimer(LORDFRUITFLY_TIMERNAME, LORDFRUITFLY.respawnTime, true, () =>
+    this._worldsettingstimer.AddTimer(LORDFRUITFLY_TIMERNAME, LORDFRUITFLY.respawnTime, true, () =>
       this.OnFruitFlyTimerFinished(),
     );
     // Lua 86
@@ -141,17 +139,17 @@ export class FarmingManager {
     this.refreshTimer.start(SOIL_MOISTURE_UPDATE_TIME);
     this.listeners = [
       // Lua 612
-      inst.worldEvents.on('onterraform', data => this.OnTerraform(data)),
+      TheWorld.ListenForEvent('onterraform', data => this.OnTerraform(data)),
       // Lua 613
-      inst.worldEvents.on('ms_registersoildrinker', m => this.OnRegisterSoilDrinker(m as SoilDrinker)),
+      TheWorld.ListenForEvent('ms_registersoildrinker', m => this.OnRegisterSoilDrinker(m as SoilDrinker)),
       // Lua 614
-      inst.worldEvents.on('ms_unregistersoildrinker', m => this.OnRemoveSoilDrinker(m as SoilDrinker)),
+      TheWorld.ListenForEvent('ms_unregistersoildrinker', m => this.OnRemoveSoilDrinker(m as SoilDrinker)),
       // Lua 615
-      inst.worldEvents.on('ms_fruitflyspawneractive', data => this.OnFruitFlySpawnerActive(data)),
+      TheWorld.ListenForEvent('ms_fruitflyspawneractive', data => this.OnFruitFlySpawnerActive(data)),
       // Lua 616
-      inst.worldEvents.on('ms_lordfruitflykilled', () => this.StartFruitFlyTimer(LORDFRUITFLY.respawnTime)),
+      TheWorld.ListenForEvent('ms_lordfruitflykilled', () => this.StartFruitFlyTimer(LORDFRUITFLY.respawnTime)),
       // Lua 617
-      inst.worldEvents.on('ms_oncroprotted', () => this.AdvanceFruitFlyTimer(LORDFRUITFLY.cropRottedAdvance)),
+      TheWorld.ListenForEvent('ms_oncroprotted', () => this.AdvanceFruitFlyTimer(LORDFRUITFLY.cropRottedAdvance)),
     ];
     // Not ported (Lua 619): only weed_forgetmelots of weed_defs' four weeds is ported; no season day counts.
     // self:WatchWorldState("season", OnSeasonChange)
@@ -159,27 +157,26 @@ export class FarmingManager {
 
   /** Lua 66-68 */
   private OnFruitFlyTimerFinished(): void {
-    this.inst.worldEvents.emit('ms_fruitflytimerfinished', undefined);
+    TheWorld.PushEvent('ms_fruitflytimerfinished', undefined);
   }
 
   /** Lua 70-72 */
   private StopFruitFlyTimer(): void {
-    this.inst.worldsettingstimer.StopTimer(LORDFRUITFLY_TIMERNAME);
+    this._worldsettingstimer.StopTimer(LORDFRUITFLY_TIMERNAME);
   }
 
   /** Lua 74-77 */
   private StartFruitFlyTimer(time: number): void {
     this.StopFruitFlyTimer();
-    this.inst.worldsettingstimer.StartTimer(LORDFRUITFLY_TIMERNAME, time);
+    this._worldsettingstimer.StartTimer(LORDFRUITFLY_TIMERNAME, time);
   }
 
   /** Lua 80-84 */
   private AdvanceFruitFlyTimer(time: number): void {
-    const { worldsettingstimer } = this.inst;
-    if (worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME)) {
-      worldsettingstimer.SetTimeLeft(
+    if (this._worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME)) {
+      this._worldsettingstimer.SetTimeLeft(
         LORDFRUITFLY_TIMERNAME,
-        Math.max(0, worldsettingstimer.GetTimeLeft(LORDFRUITFLY_TIMERNAME)! - time),
+        Math.max(0, this._worldsettingstimer.GetTimeLeft(LORDFRUITFLY_TIMERNAME)! - time),
       );
     }
   }
@@ -298,15 +295,14 @@ export class FarmingManager {
 
   /** Lua 217-236 */
   private OnFruitFlySpawnerActive(data: WorldEvents['ms_fruitflyspawneractive']): void {
-    const { worldsettingstimer } = this.inst;
     // Lua 219
     const { plant } = data;
     // Lua 220-222: TUNING.SPAWN_LORDFRUITFLY is on.
     if (
       plant.IsAsleep() ||
-      worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME) ||
+      this._worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME) ||
       TheSim.FindFirstEntityWithTag('lordfruitfly') !== undefined ||
-      (data.check_others === true && !this.inst.IsNearPlayer(plant, dstUnitsToWorld(15), true))
+      (data.check_others === true && !IsAnyPlayerInRange(plant.getPosition(), dstUnitsToWorld(15), true))
     ) {
       return;
     }
@@ -602,7 +598,7 @@ export class FarmingManager {
       nutrientgrid: this._nutrientgrid.Save(),
       moisturegrid: this._moisturegrid.Save(),
       // Lua 492
-      lordfruitfly_queued_spawn: !this.inst.worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME),
+      lordfruitfly_queued_spawn: !this._worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME),
     };
   }
 

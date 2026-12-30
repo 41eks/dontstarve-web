@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
@@ -81,11 +82,11 @@ describe('yellowstaff source lighting', () => {
       graph = controller.sg;
     const setUp = vi.spyOn(StaffCastingLightInstance.prototype, 'SetUp');
     const spawned: StaffCastingLightInstance[] = [];
-    controller.SpawnPrefab = (prefab, position) => {
+    mockSpawnPrefab((prefab, position) => {
       const light = lights.spawn(prefab as StaffCastingLightId, position);
       spawned.push(light);
       return light;
-    };
+    });
     player.setPosition(6, 0, 9);
     const cast = () =>
       graph.pushBufferedAction(

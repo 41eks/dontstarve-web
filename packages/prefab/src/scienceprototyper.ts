@@ -1,7 +1,6 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance } from './prefabInstance';
 import definitions from './definitions.json' with { type: 'json' };
@@ -15,6 +14,7 @@ import { PlaySound } from './sound';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { MAGIC_PROTOTYPERS } from './magicprototyper';
+import { SpawnPrefab } from './SpawnPrefab';
 
 export const RESEARCH_LAB_IDS = ['researchlab', 'researchlab2', 'researchlab3', 'researchlab4'] as const;
 
@@ -34,7 +34,7 @@ function onhammered(inst: PrefabInstance): void {
     inst.components.burnable.Extinguish();
   }
   inst.components.lootdropper!.DropLoot();
-  inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
+  SpawnPrefab('collapse_small', inst.position)?.SetMaterial('wood');
   inst.remove();
 }
 
@@ -121,7 +121,7 @@ function createmachine(
 
     inst.ListenForEvent('onbuilt', () => onbuilt(inst));
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(4);

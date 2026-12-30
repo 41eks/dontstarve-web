@@ -1,6 +1,7 @@
+import { bindWorldContent } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
 import { SpriteResources } from '@dontstarve-web/display';
-import { createSignal, getWatchWorldContent, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { createSignal } from '@dontstarve-web/signals';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AcidInfusible } from '../src/acidinfusible';
 import { Combat } from '../src/combat';
@@ -18,13 +19,12 @@ function setup(raining: boolean) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const isacidraining = createSignal(raining);
-  const sources = { ...createTestWorldSources(), isacidraining };
-  const watch: GetWatchWorldContent = (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options);
+  bindWorldContent({ ...createTestWorldSources(), isacidraining });
   const sprites = new SpriteResources('/dst/data/anim');
   const host = createEmptyEntity('acid_host').instance;
   const infuse = vi.fn();
   const combat = addComponent(host, 'combat', Combat);
-  const acid = addComponent(host, 'acidinfusible', AcidInfusible, watch);
+  const acid = addComponent(host, 'acidinfusible', AcidInfusible);
   acid.SetFXLevel(3);
   acid.SetMultipliers({ DAMAGE: 1.5, DAMAGE_TAKEN: 0.75, SPEED: 1.15 });
   acid.SetOnInfuseFn(infuse);

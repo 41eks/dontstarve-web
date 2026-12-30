@@ -1,3 +1,4 @@
+import { mockDropLoot, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabInstance } from '../src/prefabInstance';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
@@ -61,11 +62,10 @@ async function setup(
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    getWatchWorldContent: content.getWatchWorldContent,
     tickingarea,
-    dropLoot: (items: { itemId: string; count: number }[]) => loot.push(items),
     ...services,
   } as unknown as WorldContext;
+  mockDropLoot(items => loot.push(items));
   const placement = managedBuildings(world, { consume: () => false });
   placement.spawn(id);
   const model = workTargets('HAMMER')[0].display.model,
@@ -122,7 +122,6 @@ it.each(HEADS)(
 );
 
 it('flings each piece of hammered loot apart, as FlingItem does, through the scene item spawn', async () => {
-  // The application's item wiring: spawnItem, then the inventory's DropItem onto the ground.
   const items = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -131,10 +130,8 @@ it('flings each piece of hammered loot apart, as FlingItem does, through the sce
     '/dst/data/anim',
     withEntity(new THREE.Group(), 'wilson'),
   );
-  const s = await setup(PIG_HEAD_ID, undefined, {
-    spawnItem: items.world.spawnItem,
-    dropItem: items.world.dropItem,
-  });
+  const s = await setup(PIG_HEAD_ID);
+  mockItemSpawner();
   try {
     const head = workTargets('HAMMER')[0].entity,
       origin = head.getPosition().clone();
