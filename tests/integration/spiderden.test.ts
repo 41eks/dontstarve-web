@@ -373,7 +373,7 @@ async function replay(name: string, world: World): Promise<Trace> {
       runStep(inst, doer, step, trace);
     }
     if (world.load) {
-      scheduler.advance(0);
+      scheduler.advance(1 / 30);
     }
     const own = new Set<unknown>([
       inst.AnimState,
@@ -600,8 +600,8 @@ it('releases spiders at night, saves its link to them and its bedazzlement, and 
     const { registry, spawn } = populated(first);
     expect((await spawn('c_spawn("spiderden")')).ok).toBe(true);
     const den = first.prefabs.instances(SPIDERDEN_ID).next().value as SpiderdenInstance;
-    // OnInit's StartSpawning lets the first spider out at once.
-    scheduler.advance(0);
+    // OnInit's StartSpawning sets a spawn timer of 0 s, which lets the first spider out on the next tick.
+    scheduler.advance(2 / 30);
     const { childspawner, bedazzlement } = den.components;
     expect([childspawner.childreninside, childspawner.childrenoutside.size]).toEqual([2, 1]);
     const [spider] = childspawner.childrenoutside;
@@ -640,7 +640,7 @@ it('releases spiders at night, saves its link to them and its bedazzlement, and 
     await populated(second).registry.restoreAll({ spiderden: entities.spiderden!, spider: entities.spider! });
     const loaded = second.prefabs.get(den.entityId!) as SpiderdenInstance;
     const returned = second.prefabs.get(spider!.entityId!) as SpiderInstance;
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect([...loaded.components.childspawner.childrenoutside]).toEqual([returned]);
     expect(returned.bedazzled).toBe(true);
     expect([loaded.hasTag('bedazzled'), loaded.minimap.icon]).toEqual([true, CONFIG.bedazzledIcon]);

@@ -143,7 +143,7 @@ it('keeps the saved child queued while asleep and spawns it when the spawner wak
     expect(s.dragonflies.exportRecords()).toHaveLength(0);
     s.awake.set(true);
     await settle();
-    s.scheduler.advance(0);
+    s.scheduler.advance(1 / 30);
     await settle();
     const [child] = s.dragonflies.exportRecords();
     expect(child).toBeDefined();
@@ -168,7 +168,7 @@ it('relinks an outside dragonfly after load and regenerates one child after its 
   try {
     await first.spawner(saved);
     await settle();
-    first.scheduler.advance(0);
+    first.scheduler.advance(1 / 30);
     await settle();
     child = first.dragonflies.exportRecords()[0].record;
     spawner = first.spawnerRecord();
@@ -247,7 +247,7 @@ it('lands from the sky, and flies home to be released again', async () => {
   try {
     const spawner = await s.spawner(saved);
     await settle();
-    s.scheduler.advance(0);
+    s.scheduler.advance(1 / 30);
     await settle();
     const dragonfly = () => s.prefabs.instances(DRAGONFLY_ID).next().value as DragonflyInstance;
     const first = dragonfly();

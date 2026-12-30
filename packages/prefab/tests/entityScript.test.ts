@@ -190,10 +190,10 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     const pushed = inst.PushEventInTime(2, 'timerdone', { name: 'grow' });
     const periodic = vi.fn(),
       repeating = inst.DoPeriodicTask(1, periodic, 0);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(periodic).toHaveBeenCalledOnce();
     scheduler.advance(0.5);
-    expect(GetTaskRemaining(pushed)).toBe(1.5);
+    expect(GetTaskRemaining(pushed)).toBeCloseTo(2 - 0.5 - 1 / 30);
     // The world is bound by reference, as TheWorld: the entities that join it share one object.
     const world = {} as PrefabWorldContext;
     const neighbour = entity('lightflier');

@@ -335,7 +335,7 @@ it('slows a walker on creep, alerts the triggered dens and itself once, and push
   const den = { position: tile(0), PushEvent: vi.fn() };
   new GroundCreepEntity(den, creep).SetRadius(5 * WORLD_SCALE);
   creep.FastForward();
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const player = body();
   player.position.set(tile(6).x, 0, tile(6).z);
   const walker = { hasTag: vi.fn((_tag: string) => false), PushEvent: vi.fn() };
