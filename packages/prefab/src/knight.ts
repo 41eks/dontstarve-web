@@ -48,7 +48,6 @@ export const KNIGHT_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
 export type KnightWorld = Pick<PrefabWorldContext, 'physics'> &
-  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     spawnLoot: LootSpawn;
   };
@@ -145,7 +144,6 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = CreateBrainWorld();
 

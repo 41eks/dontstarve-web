@@ -52,7 +52,7 @@ function deck() {
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(240, tiles);
-  const platforms = new WalkablePlatformManager(turf, () => []);
+  const platforms = new WalkablePlatformManager(turf);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }));
   const center = 90;
   return {

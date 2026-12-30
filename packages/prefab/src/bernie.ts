@@ -17,6 +17,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { EntityPersistData } from './saveRecord';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { SpawnPrefab } from './SpawnPrefab';
+import { AllPlayers } from './AllPlayers';
 
 export type { BerniePlayer } from '../../brains/src/berniebrain';
 
@@ -25,9 +26,8 @@ export const BERNIE_ACTIVE_ID = 'bernie_active';
 export const BERNIE_BIG_ID = 'bernie_big';
 export type BernieCreatureId = typeof BERNIE_ACTIVE_ID | typeof BERNIE_BIG_ID;
 
-/** AllPlayers and SpawnPrefab, supplied by the shared world manager. */
+/** SpawnPrefab("bernie_inactive"), supplied by the shared world manager. */
 export interface BernieWorld {
-  getPlayers(): readonly BerniePlayer[];
   spawnInactive(position: ReadonlyVector3, skinId?: string): ItemEntity | undefined;
 }
 
@@ -87,16 +87,13 @@ registerItemEntityClass(BERNIE_ITEM_ID, (...args) => new BernieItem(...args));
 
 /** bernie_inactive.lua tryreanimate: only a nearby, visible crazy player can wake a ground item. */
 function tryreanimate(inst: BernieItem): void {
-  const world = inst.bernieWorld;
-  const canReanimate = world
-    ?.getPlayers()
-    .some(
-      player =>
-        isleadercrazy(player) &&
-        player.IsVisible() &&
-        player.position.distanceToSquared(inst.position) < REANIMATE_RANGE_SQ,
-    );
-  if (!world || !canReanimate) {
+  const canReanimate = (AllPlayers as readonly BerniePlayer[]).some(
+    player =>
+      isleadercrazy(player) &&
+      player.IsVisible() &&
+      player.position.distanceToSquared(inst.position) < REANIMATE_RANGE_SQ,
+  );
+  if (!canReanimate) {
     return;
   }
   const active = SpawnPrefab(BERNIE_ACTIVE_ID, inst.position, formSkin(inst.skinId, '', FORMS.bernie_active.suffix));
@@ -172,9 +169,6 @@ export class BernieInstance extends PrefabInstance implements BernieStateInst {
   }
   random(): number {
     return Math.random();
-  }
-  getPlayers(): readonly BerniePlayer[] {
-    return this.bernieWorld.getPlayers();
   }
   isleadercrazy(leader: BerniePlayer): boolean {
     return isleadercrazy(leader);

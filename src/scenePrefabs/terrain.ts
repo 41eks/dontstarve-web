@@ -255,13 +255,8 @@ export function registerSupportPillars(target: ScenePrefabTarget, { groundItems 
   });
 }
 
-export function registerNightmareRocks(
-  target: ScenePrefabTarget,
-  { playerInstance }: ScenePrefabInputs<'playerInstance'>,
-) {
-  registerPrefabFamily(target, nightmareRockRegistration, {
-    getPlayers: () => [playerInstance],
-  });
+export function registerNightmareRocks(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, nightmareRockRegistration);
 }
 
 export function registerPonds(

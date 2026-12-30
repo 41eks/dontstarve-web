@@ -39,10 +39,9 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const LAVAE_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
-export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    spawnLoot: LootSpawn;
-  };
+export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  spawnLoot: LootSpawn;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -187,7 +186,6 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = CreateBrainWorld();
   inst.snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));

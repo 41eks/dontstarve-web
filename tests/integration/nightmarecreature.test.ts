@@ -11,7 +11,6 @@ import { addComponent } from '../../packages/prefab/src/components';
 import { CRAWLINGNIGHTMARE_CONFIG as CONFIG } from '../../packages/prefab/src/generated/crawlingnightmare.schema';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '../../packages/prefab/src/nightmarecreature';
 import { NightmareLightInstance, nightmareLightRegistration } from '../../packages/prefab/src/nightmarelight';
-import type { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
 import { SAVE_CATALOG } from '../../src/save/catalog';
@@ -77,8 +76,6 @@ async function setup() {
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    // The test player draws through archive sprite commands; the creatures only read its tags, position and components.
-    getPlayers: () => [player as unknown as PrefabInstance],
     spawnLoot: prefab => {
       loot.push(prefab);
       return undefined;

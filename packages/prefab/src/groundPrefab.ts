@@ -76,7 +76,7 @@ export interface ItemPrefabWorld
   rabbitWorld?: import('./rabbit').RabbitWorld;
   /** The birds' ground under a hop and camera heading. */
   birdWorld?: import('./birds').BirdWorld;
-  /** AllPlayers and SpawnPrefab for the Bernie item's tryreanimate; without it the item never reanimates. */
+  /** The world of the Bernie item's tryreanimate; without it the item never reanimates. */
   bernieWorld?: BernieWorld;
   butterflyWorld: ButterflyWorld;
   firefliesWorld: FirefliesWorld;

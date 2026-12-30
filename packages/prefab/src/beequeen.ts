@@ -34,7 +34,7 @@ import { BEEQUEEN_CONFIG as CONFIG } from './generated/beequeen.schema';
 import type { BeeQueenHiveBaseInstance } from './beequeenhivegrown';
 import type * as Lua from './generated/beequeen.schema';
 import { HONEY_TRAIL_ID, honeyTrailPrefabs, type HoneyTrailInstance } from './honey_trail';
-import { PrefabInstance, prefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { CreateBrainWorld } from './shadowcreature';
 import { FindPlayersInRange } from './simutil';
@@ -67,14 +67,13 @@ export const BEEQUEEN_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
-export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsOceanAtPoint. */
-    isOceanAtPoint(position: ReadonlyVector3): boolean;
-    spawnLoot: LootSpawn;
-    /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  };
+export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  /** Map:IsOceanAtPoint. */
+  isOceanAtPoint(position: ReadonlyVector3): boolean;
+  spawnLoot: LootSpawn;
+  /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 const ATTACK_RANGE = dstUnitsToWorld(TUNING.BEEQUEEN_ATTACK_RANGE);
@@ -167,12 +166,6 @@ export class BeeQueenInstance extends PrefabInstance {
   // conventions-allow instance-method: math.random(m, n), read by the prefab and the stategraph.
   randomInt(min: number, max: number): number {
     return min + Math.floor(this.random() * (max - min + 1));
-  }
-
-  // conventions-allow instance-method: AllPlayers; the world has one player.
-  AllPlayers(): readonly PrefabInstance[] {
-    const player = prefabInstance<PrefabInstance>(this.worldServices?.player);
-    return player === undefined ? [] : [player];
   }
 
   // conventions-allow instance-method: SpawnPrefab("beeguard"), which the stategraph then places.
@@ -497,7 +490,6 @@ function fn(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.beeWorld = world;
   inst.world = CreateBrainWorld();

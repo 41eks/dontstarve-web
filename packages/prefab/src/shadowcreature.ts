@@ -30,6 +30,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
 import { SpawnPrefab } from './SpawnPrefab';
+import { AllPlayers } from './AllPlayers';
 
 export const SHADOWCREATURE_IDS = ['crawlinghorror', 'terrorbeak'] as const;
 export type ShadowCreatureId = (typeof SHADOWCREATURE_IDS)[number];
@@ -58,10 +59,8 @@ export interface ShadowCreaturePlayer extends PrefabInstance {
   };
 }
 
-/** TheWorld, AllPlayers and SpawnPrefab as shadowcreature.lua and its brain reach them. */
+/** TheWorld and SpawnPrefab as shadowcreature.lua and its brain reach them. */
 export interface ShadowCreatureWorld {
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
   /** TheWorld.has_ocean. */
   readonly has_ocean?: boolean;
   /**
@@ -121,7 +120,6 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
   followtosea?: boolean;
   ExchangeWithOceanTerror?: () => void;
   HostileToPlayerTest!: (player: PrefabInstance) => boolean;
-  getPlayers!: () => readonly PrefabInstance[];
 
   // conventions-allow instance-method: GetTime(), read by the brain and its behaviours.
   getTime(): number {
@@ -158,7 +156,7 @@ const retargetfn: Lua.retargetfn = luaFunction('retargetfn', (inst: ShadowCreatu
     rangesq2 = Infinity;
   let target1: ShadowCreaturePlayer | undefined, target2: ShadowCreaturePlayer | undefined;
   const { combat, shadowsubmissive } = inst.components;
-  for (const v of inst.getPlayers() as readonly ShadowCreaturePlayer[]) {
+  for (const v of AllPlayers as readonly ShadowCreaturePlayer[]) {
     if (v.components.sanity?.IsCrazy() && !v.hasTag('playerghost')) {
       const distsq = v.getPosition().distanceToSquared(inst.getPosition());
       if (distsq < rangesq) {
@@ -405,12 +403,11 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   const [r, g, b, a] = data.multColour;
   inst.sprite.setMultColour([r, g, b, a]);
 
-  inst.getPlayers = world.getPlayers;
   inst.shadowWorld = world;
   inst.world = CreateBrainWorld();
 
-  // this is purely view related: ThePlayer is the one player of this world
-  addComponent(inst, 'transparentonsanity', TransparentOnSanity, () => world.getPlayers()[0]).ForceUpdate();
+  // this is purely view related
+  addComponent(inst, 'transparentonsanity', TransparentOnSanity).ForceUpdate();
 
   inst.HostileToPlayerTest = player =>
     CLIENT_ShadowSubmissive_HostileToPlayerTest(inst, player as ShadowCreaturePlayer);

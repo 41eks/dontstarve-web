@@ -1,4 +1,4 @@
-import { mockAllPlayers } from '../fixtures/mockAllPlayers';
+import { addPlayer, setAllPlayers } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -71,13 +71,13 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => position);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
   const world = {
-    player: playerDisplay.model,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
@@ -450,7 +450,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       }
       if (!scenario.players?.length) {
         // AllPlayers is empty: FindClosestPlayerToInst finds no one.
-        mockAllPlayers([]);
+        setAllPlayers();
       }
       vi.spyOn(RockyInstance.prototype, 'random').mockReturnValue(input.random);
       vi.spyOn(Math, 'random').mockReturnValue(input.random);

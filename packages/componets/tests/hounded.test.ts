@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '../../animation/src/units';
@@ -11,10 +12,10 @@ function setup(options: Partial<HoundedWorld> = {}, ageInDays = 100) {
   const FacePoint = vi.fn();
   const spawnPrefab = vi.fn(() => ({ FacePoint, components: { spawnfader: { FadeIn } } }) as never);
   mockSpawnPrefab(spawnPrefab);
+  setAllPlayers({ components: { age: { GetAgeInDays: () => ageInDays } } });
   const hounded = new Hounded({
     has_ocean: true,
     getSeason: () => 'autumn',
-    getPlayers: () => [{ components: { age: { GetAgeInDays: () => ageInDays } } } as never],
     isPointNearHole: () => false,
     ...options,
   });

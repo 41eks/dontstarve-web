@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { GRASSGEKKOHERD_ID, HerdInstance, herdPrefabs } from '../src/herds';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
@@ -514,6 +515,9 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
       target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());
       for (const tag of entity.tags) {
         target.addTag(tag);
+      }
+      if (target.hasTag('player')) {
+        addPlayer(target);
       }
       targets.push(target);
       context.prefabs.track(target);

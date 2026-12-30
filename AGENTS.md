@@ -80,6 +80,8 @@
 
 - `TheSim` 是全局单例，对应 Lua 的同名全局：`import { TheSim } from`（`packages/prefab/src/TheSim.ts`）。目前有 `FindEntities(x, y, z, radius, musttags?, canttags?, mustoneoftags?)` 和 `FindFirstEntityWithTag(tag)`，在 Lua 调用它们的位置直接调用，不经实体（`inst.TheSim`）、构造参数或世界上下文传递，也不为「没有世界」写后备分支。`TheSim:GetTick()`／`GetTickTime()` 用 `packages/signals` 的 `GetTick()`／`GetTickTime()`。它查询当前世界的 `Ents`：`PrefabEntityManager` 构造时自行绑定，后构造的取代先前的；组件和 brain 自己在 Lua 的位置查询，不接收注入的查询函数；`simutil.lua` 的 `FindEntity` 和 `GetClosestInstWithTag` 是 `packages/behaviours/src/simutil.ts` 的同名函数。该文件中按 `AllPlayers` 查玩家的 `FindPlayersInRange`、`FindClosestPlayerToInst`、`IsAnyPlayerInRange` 等是 `packages/prefab/src/simutil.ts` 的同名函数，直接调用，不注入。测试由全局 setup 在每个用例前绑定一个空世界；同时建有原世界和读档世界的用例，用 `TheSim.BindEnts(manager)` 指明当前运行的是哪一个。
 
+- `AllPlayers` 是全局数组，对应 Lua 的同名全局：`import { AllPlayers } from`（`packages/prefab/src/AllPlayers.ts`）。在 Lua 遍历它的位置直接遍历，不经 `getPlayers` 之类的回调、构造参数、世界上下文或 `worldServices.player` 传递。只有 `player_common.ts` 的 `fn` 和 `OnRemoveEntity` 增删它。单机只有一个玩家，Lua 读 `ThePlayer` 的位置用 `AllPlayers[0]`，没有玩家时为 `undefined`。测试由全局 setup 在每个用例前清空它；`testPlayer` 和 `wilsonPlayer` 建立的玩家自动加入，其他实体用 `tests/fixtures/mockAllPlayers.ts` 的 `addPlayer` 加入，或用 `setAllPlayers` 指定全部玩家。
+
 - 不得用 `Object.assign` 或对象展开合并的方式写入实体、组件或其他对象的状态（`components`、实例字段、`userData` 等）；必须通过属主提供的接口写入，比如 `addComponent`、setter 或组件方法。只有构造新对象时（`Object.assign({}, ...)`、`{ ...a, ...b }`）可以使用。
 
 ## Spatial queries and distance calculations

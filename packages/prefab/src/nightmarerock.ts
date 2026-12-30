@@ -13,6 +13,7 @@ import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import { COLLISION } from '../../componets/src/physicsState';
 import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from './components';
+import { AllPlayers } from './AllPlayers';
 
 export const NIGHTMAREROCK_IDS = ['sanityrock', 'insanityrock'] as const;
 export type NightmareRockId = (typeof NIGHTMAREROCK_IDS)[number];
@@ -22,11 +23,6 @@ export interface NightmareRockPlayer {
   readonly position: ReadonlyVector3;
   hasTag(tag: string): boolean;
   readonly components: { readonly sanity?: { IsSane(): boolean; IsInsane(): boolean } };
-}
-
-export interface NightmareRockWorld {
-  /** AllPlayers. */
-  getPlayers(): readonly NightmareRockPlayer[];
 }
 
 /** blocker_sanity's clips, from the source anim.bin. */
@@ -65,8 +61,6 @@ export class NightmareRockInstance extends PrefabInstance implements NightmareRo
   declare sg: NightmareRockStateGraph;
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
   animstate!: AnimPlayback;
-  /** TheWorld and AllPlayers, as this rock's callbacks reach them. */
-  world!: NightmareRockWorld;
   OnActiveStateChanged!: (inst: NightmareRockInstance) => void;
   OnConcealStateChanged!: (inst: NightmareRockInstance) => void;
   ConcealForMinigame!: (inst: NightmareRockInstance, conceal: boolean) => void;
@@ -166,9 +160,9 @@ function refresh(inst: NightmareRockInstance): void {
   } else {
     // A raised rock lets go only beyond FAR_DIST, a lowered one rises within NEAR_DIST.
     const limit = inst.active ? FAR_DIST_SQ : NEAR_DIST_SQ;
-    inst.active_queue = inst.world
-      .getPlayers()
-      .some(player => matchessanity(inst, player) && player.position.distanceToSquared(inst.position) < limit);
+    inst.active_queue = (AllPlayers as readonly NightmareRockPlayer[]).some(
+      player => matchessanity(inst, player) && player.position.distanceToSquared(inst.position) < limit,
+    );
   }
   if (
     (inst.conceal !== inst.conceal_queued || inst.active_queue !== inst.active) &&
@@ -207,10 +201,9 @@ function onremove(inst: NightmareRockInstance): void {
 
 /**
  * commonfn(tags). MakeObstaclePhysics and updatephysics come from the prefab's `physics`. */
-function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRockInstance {
+function commonfn(id: NightmareRockId): NightmareRockInstance {
   const inst = new NightmareRockInstance(id, new SpriteState({ name: 'idle_inactive', billboard: true }));
   inst.AddSoundEmitter();
-  inst.world = world;
   inst.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
@@ -233,11 +226,11 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
 }
 
 /** nightmarerock.lua sanityrock / insanityrock: obelisks that rise and lower with the nearby player's sanity. */
-export function nightmareRockPrefabs(
-  world: NightmareRockWorld,
-): Readonly<Record<NightmareRockId, PrefabEntityDefinition<NightmareRockInstance>>> {
+export function nightmareRockPrefabs(): Readonly<
+  Record<NightmareRockId, PrefabEntityDefinition<NightmareRockInstance>>
+> {
   const prefab = (id: NightmareRockId): PrefabEntityDefinition<NightmareRockInstance> => ({
-    fn: () => commonfn(world, id),
+    fn: () => commonfn(id),
     assets: { animationArchive: 'blocker_sanity.zip', buildArchives: ['blocker_sanity.zip'], bank: 'blocker_sanity' },
     // MakeObstaclePhysics(inst, COLLISION_SIZE), then updatephysics for the lowered rock.
     physics: {

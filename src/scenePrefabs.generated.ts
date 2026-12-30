@@ -177,7 +177,7 @@ export function registerScenePrefabs(
   const buildingPlacement = registerBuildings(target, services);
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
-  registerPrefabFamily(target, worldFxRegistration, { AllPlayers: () => [services.playerInstance] });
+  registerPrefabFamily(target, worldFxRegistration);
   registerPrefabFamily(target, staffProjectileRegistration);
   registerPrefabFamily(target, spiderWebSpitRegistration);
   registerPrefabFamily(target, moonspiderSpikeRegistration);
@@ -361,7 +361,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, archiveCentipedeHuskRegistration);
   registerMarshPlants(target, services);
   registerPonds(target, services);
-  registerNightmareRocks(target, services);
+  registerNightmareRocks(target);
   registerRain(target, services);
   registerSnow(target, services);
   registerOceanWaves(target, services, retain);

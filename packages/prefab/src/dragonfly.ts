@@ -72,16 +72,15 @@ export const DRAGONFLY_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
-export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsSurroundedByWater, with the radius in DST units. */
-    isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
-    spawnLoot: LootSpawn;
-    dropItem(item: ItemEntity, position: Vector3): void;
-    spawnItem(state: InventoryStack): ItemEntity;
-    /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  };
+export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  /** Map:IsSurroundedByWater, with the radius in DST units. */
+  isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
+  spawnLoot: LootSpawn;
+  dropItem(item: ItemEntity, position: Vector3): void;
+  spawnItem(state: InventoryStack): ItemEntity;
+  /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 
@@ -581,7 +580,6 @@ function fn(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;

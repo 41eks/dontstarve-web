@@ -51,7 +51,6 @@ export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
 export type RookWorld = Pick<PrefabWorldContext, 'physics'> &
-  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     spawnLoot: LootSpawn;
     /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
@@ -250,7 +249,6 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld();

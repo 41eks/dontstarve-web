@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** What hounded.lua reads of TheWorld, and SpawnPrefab with the position it is teleported to. */
 export interface HoundedWorld {
@@ -12,8 +13,6 @@ export interface HoundedWorld {
   readonly has_ocean: boolean;
   /** TheWorld.state's season. */
   getSeason(): WorldSeason;
-  /** _activeplayers. */
-  getPlayers(): readonly PrefabInstance[];
   /** Map:IsPointNearHole. */
   isPointNearHole(point: Vector3): boolean;
 }
@@ -63,9 +62,9 @@ export class Hounded {
 
   // Lua 110-116
   private GetAveragePlayerAgeInDays(): number {
-    const players = this.world.getPlayers();
-    const sum = players.reduce((days, v) => days + v.components.age!.GetAgeInDays(), 0);
-    return sum > 0 ? sum / players.length : 0;
+    // _activeplayers, which ms_playerjoined and ms_playerleft keep, are AllPlayers.
+    const sum = AllPlayers.reduce((days, v) => days + v.components.age!.GetAgeInDays(), 0);
+    return sum > 0 ? sum / AllPlayers.length : 0;
   }
 
   // Lua 347-376

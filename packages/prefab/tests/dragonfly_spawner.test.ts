@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
@@ -57,14 +58,14 @@ function setup(initialAwake: boolean) {
   ground.collisionFilterGroup = GROUND_COLLISION_GROUP;
   physics.addBody(ground);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(900, 0, 900);
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      player: playerDisplay.model,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,
       dropItem: vi.fn(),

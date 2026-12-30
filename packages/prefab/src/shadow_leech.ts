@@ -12,7 +12,7 @@ import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { SanityAura } from '../../componets/src/sanityaura';
-import { TransparentOnSanity, type TransparentOnSanityPlayer } from '../../componets/src/transparentonsanity';
+import { TransparentOnSanity } from '../../componets/src/transparentonsanity';
 import { ShadowLeechStateGraph, type ShadowLeechGraph } from '../../stategraphs/src/SGshadow_leech';
 import { addComponent } from './components';
 import { SHADOW_LEECH_CONFIG as CONFIG } from './generated/shadow_leech.schema';
@@ -33,10 +33,8 @@ import { LuaMath } from './util';
  */
 export const SHADOW_LEECH_ID = CONFIG.prefab;
 
-/** TheWorld, ThePlayer and SpawnPrefab as shadow_leech.lua, its stategraph and its brain reach them. */
+/** TheWorld and SpawnPrefab as shadow_leech.lua, its stategraph and its brain reach them. */
 export interface ShadowLeechWorld {
-  /** ThePlayer, whose sanity transparentonsanity fades the leech by. */
-  getPlayer(): TransparentOnSanityPlayer | undefined;
   /** lootdropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
 }
@@ -190,8 +188,8 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.AnimState.PlayAnimation(CONFIG.initialClip, CONFIG.loop);
   inst.AnimState.SetMultColour(...CONFIG.multColour);
 
-  // Lua 88-94: not TheNet:IsDedicated(). this is purely view related: ThePlayer is the one player of this world.
-  const transparentonsanity = addComponent(inst, 'transparentonsanity', TransparentOnSanity, world.getPlayer);
+  // Lua 88-94: not TheNet:IsDedicated(). this is purely view related.
+  const transparentonsanity = addComponent(inst, 'transparentonsanity', TransparentOnSanity);
   transparentonsanity.most_alpha = CONFIG.transparentOnSanity.mostAlpha;
   transparentonsanity.osc_amp = CONFIG.transparentOnSanity.oscAmp;
   transparentonsanity.ForceUpdate();

@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -19,9 +20,8 @@ const AT = new THREE.Vector3(2.5 * TILE_SIZE, 0, 2.5 * TILE_SIZE);
 
 function setup() {
   vi.stubGlobal('window', new EventTarget());
-  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -32, max: 32 }), canHoldCreep: () => true }, () => [
-    { position: AT },
-  ]);
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -32, max: 32 }), canHoldCreep: () => true });
+  setAllPlayers({ position: AT });
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
   prefabs.register(dropperwebPrefabs({ groundCreep, random: () => 0.99 }));

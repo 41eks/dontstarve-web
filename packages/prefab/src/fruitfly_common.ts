@@ -32,10 +32,9 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    spawnLoot: LootSpawn;
-  };
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  spawnLoot: LootSpawn;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -119,7 +118,6 @@ export function common<Inst extends FruitFlyEntity>(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = {
     ...CreateBrainWorld(),

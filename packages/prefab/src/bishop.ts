@@ -62,7 +62,6 @@ export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
 export type BishopWorld = Pick<PrefabWorldContext, 'physics'> &
-  Required<Pick<PrefabWorldContext, 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     spawnLoot: LootSpawn;
   };
@@ -399,7 +398,6 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = CreateBrainWorld();
 

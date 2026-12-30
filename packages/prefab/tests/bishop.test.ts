@@ -1,4 +1,4 @@
-import { mockAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplay, PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
@@ -61,8 +61,9 @@ async function setup() {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn(() => undefined);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -71,7 +72,6 @@ async function setup() {
   prefabs.register(
     bishopPrefabs({
       physics,
-      player: playerDisplay.model,
       spawnLoot,
     }),
   );
@@ -317,8 +317,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     ...(input.entities ?? []),
   ];
   scheduler.advance(input.startTick * dt);
-  const players: PrefabInstance[] = [];
-  mockAllPlayers(players);
+  setAllPlayers();
   for (const e of entities) {
     const entity: Actor =
       e.id === 'player0' ? context.player : new PrefabInstance(e.id, new SpriteState({ name: '', none: true }));
@@ -347,7 +346,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     }
     targets.set(e.id, entity);
     if (/^player\d+$/.test(e.id)) {
-      players.push(entity);
+      addPlayer(entity);
     }
   }
   vi.spyOn(BishopInstance.prototype, 'random').mockReturnValue(input.random);

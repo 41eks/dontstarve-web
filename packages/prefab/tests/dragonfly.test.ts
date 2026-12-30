@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -50,8 +51,9 @@ async function setup() {
   const isSurroundedByWater = vi.fn(() => false);
   /** SpawnPrefab of the lavae, which a replay hands its own stand-ins for. */
   const spawnLavae = vi.fn((_at: Vector3): PrefabInstance => thing('lavae'));
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -60,7 +62,6 @@ async function setup() {
   mockSpawnPrefab((prefab, at) => (prefab === 'lavae' ? spawnLavae(at) : prefabs.spawn(prefab, at)));
   prefabs.register(
     dragonflyPrefabs({
-      player: playerDisplay.model,
       isSurroundedByWater,
       spawnLoot: spawnLoot as never,
       dropItem: vi.fn(),
@@ -421,6 +422,9 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     }
     entity.copyPosition(at(e.position));
     e.tags?.forEach(tag => entity.addTag(tag));
+    if (entity.hasTag('player')) {
+      addPlayer(entity);
+    }
     context.prefabs.track(entity);
     if (e.health) {
       const health = addComponent(entity, 'health', Health);
