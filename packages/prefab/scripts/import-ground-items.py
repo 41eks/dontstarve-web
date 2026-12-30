@@ -518,6 +518,8 @@ def main():
     add('book_rain', 'books', 'books', 'book_rain', 'books')
     # fx.lua fx_book_moon: bank/build fx_book_moon, play_fx.
     add('book_moon', 'books', 'books', 'book_moon', 'books')
+    # Its fx_under is fx_books tentacles.
+    add('book_tentacles', 'books', 'books', 'book_tentacles', 'books')
     assets.update(['anim/player_actions_uniqueitem.zip', 'anim/swap_books.zip',
                    'anim/book_fx_wicker.zip', 'anim/fx_books.zip', 'anim/fx_book_rain.zip', 'anim/fx_book_moon.zip'])
     add('hammer', 'hammer', 'swap_hammer', 'idle', 'hammer', animation_archive='hammer.zip')

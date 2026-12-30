@@ -5591,6 +5591,14 @@ const sounds = {
     volume: 0.5011872053146362,
     layers: [{ bank: 'wickerbottom_rework', streams: [20] }],
   },
+  // books.lua layer_sound → wickerbottom_rework.fev sounddefs 13 / 19 (book_tentacles_DST-001, book_web_sparkle).
+  'wickerbottom_rework/book_spells/tentacles': {
+    bank: 'wickerbottom_rework',
+    streams: [16],
+    loop: false,
+    volume: 0.5011872053146362,
+    layers: [{ bank: 'wickerbottom_rework', streams: [20] }],
+  },
   // fx.lua fx_book_rain → wickerbottom_rework.fev sounddefs 9 / 20 (file_index 9 / 10 → book_rain_DST, book_rain_sparkle).
   'wickerbottom_rework/book_spells/rain': {
     bank: 'wickerbottom_rework',

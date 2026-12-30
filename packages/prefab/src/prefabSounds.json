@@ -1074,22 +1074,27 @@
   ],
   "book_bees": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_birds": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_brimstone": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fire": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fish": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fx": [
@@ -1100,58 +1105,72 @@
   ],
   "book_gardening": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture_spell": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture_upgraded": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_light": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_light_upgraded": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_moon": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_rain": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_research_station": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_silviculture": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_sleep": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_temperature": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_tentacles": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_web": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "bookstation": [
@@ -3584,10 +3603,12 @@
   ],
   "fx_fish_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_fish_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_grass_boat_fluff": [
@@ -3598,42 +3619,52 @@
   ],
   "fx_lightning_over_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_lightning_over_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_big_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_big_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_small_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_small_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_roots_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_roots_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_tentacles_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_tentacles_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "gargoyle_houndatk": [

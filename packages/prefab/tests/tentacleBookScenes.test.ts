@@ -4,9 +4,19 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { Reader } from '../../componets/src/reader';
+import { Sanity } from '../../componets/src/sanity';
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { testItem } from '../../../tests/fixtures/testInventory';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { BOOK_ITEM_SPECS, type BookWorld } from '../src/books';
+import { addComponent } from '../src/components';
 import { PigmanInstance, pigmanPrefabs } from '../src/pigman';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { TheSim } from '../src/TheSim';
+import { TheWorld } from '../src/TheWorld';
 import { TENTACLE_ID, TentacleInstance, tentaclePrefabs } from '../src/tentacle';
 import { Update } from '../src/update';
 
@@ -25,7 +35,8 @@ interface Operation {
   entity?: string;
   kind: string;
   name: string;
-  data?: { damage?: number; target?: { entity?: string } };
+  args?: unknown[];
+  data?: { damage?: number; target?: { entity?: string }; oldpercent?: number; newpercent?: number };
 }
 const EVENTS = ['attacked', 'onmissother', 'newcombattarget', 'droppedtarget'] as const;
 const TENTACLES = ['tentacle#1', 'tentacle#2', 'tentacle#3'];
@@ -63,12 +74,11 @@ function setup() {
   const traces: Trace[] = [];
   const ids = new Map<unknown, string>();
   let tick = 0;
-  /** Spawns a prefab `x`, `z` DST units from the origin and traces it as `entity`. */
-  function spawn(prefab: string, entity: string, x: number, z: number): PrefabInstance {
-    const spawned: PrefabInstance = prefabs.spawn(prefab, new THREE.Vector3(dstUnitsToWorld(x), 0, dstUnitsToWorld(z)));
+  /** Traces `spawned` as `entity`. */
+  function watch(spawned: PrefabInstance, entity: string): PrefabInstance {
     const inst = spawned;
     if (!(inst instanceof PigmanInstance || inst instanceof TentacleInstance)) {
-      throw new Error(`${prefab} is not of these scenes`);
+      throw new Error(`${spawned.prefab} is not of these scenes`);
     }
     ids.set(inst, entity);
     inst.sg!.onNewState(({ name }) => traces.push({ tick, entity, kind: 'state', name }));
@@ -86,7 +96,12 @@ function setup() {
     });
     return inst;
   }
+  /** Spawns a prefab `x`, `z` DST units from the origin and traces it as `entity`. */
+  const spawn = (prefab: string, entity: string, x: number, z: number) =>
+    watch(prefabs.spawn(prefab, new THREE.Vector3(dstUnitsToWorld(x), 0, dstUnitsToWorld(z))), entity);
   return {
+    watch,
+    tick: () => tick,
     traces,
     /** What the book does for each tentacle: SpawnPrefab, then tentacle.sg:GoToState("attack_pre"). */
     raise(entity: string, x: number, z: number) {
@@ -172,30 +187,92 @@ function targetAt(traces: Trace[], entity: string, tick: number): string | undef
     .at(-1);
 }
 
-it('raises three tentacles that strike twice without a target and sink back, as the recording does', () => {
+/** A reader at the origin with the book, whose tentacles are traced as they rise. The effects are only counted. */
+function setupReader(world: ReturnType<typeof setup>) {
+  const reader = testPlayer({ tags: ['character'] });
+  addComponent(reader, 'sanity', Sanity, 100);
+  // The tentacle book reads none of the world's services.
+  const component = new Reader<typeof reader, BookWorld>(reader, {} as BookWorld);
+  const ShakeCamera = vi.fn();
+  setAllPlayers({ ShakeCamera });
+  const book = testItem({ itemId: 'book_tentacles', count: 1 });
+  book.configure(BOOK_ITEM_SPECS.book_tentacles);
+  const tentacles: PrefabInstance[] = [];
+  const splashes: { tick: number; position: THREE.Vector3 }[] = [];
+  const SpawnPrefab = TheSim.SpawnPrefab.bind(TheSim);
+  vi.spyOn(TheSim, 'SpawnPrefab').mockImplementation((prefab, position, skin) => {
+    if (prefab === 'splash_ocean') {
+      splashes.push({ tick: world.tick(), position: new THREE.Vector3().copy(position) });
+      return undefined;
+    }
+    const inst = SpawnPrefab(prefab, position, skin);
+    if (inst && prefab === TENTACLE_ID) {
+      tentacles.push(world.watch(inst, `tentacle#${tentacles.length + 1}`));
+    }
+    return inst;
+  });
+  return { reader, component, book, tentacles, splashes, ShakeCamera };
+}
+
+it('reads the book for three tentacles that strike twice without a target and sink back, as the recording does', () => {
+  const { operations } = scenes.find(({ name }) => name === 'tentacles-alone')!;
   const lua = recorded('tentacles-alone').filter(({ entity }) => TENTACLES.includes(entity));
   const world = setup();
   try {
-    let now = 0;
-    for (const [index, entity] of TENTACLES.entries()) {
-      const { tick } = lua.find(trace => trace.entity === entity)!;
-      world.advance(tick - now);
-      now = tick;
-      world.raise(entity, index * 6, 0);
+    const { reader, component, book, tentacles, splashes, ShakeCamera } = setupReader(world);
+    const uses = book.components.finiteuses.GetUses();
+    expect(component.Read(book)).toEqual([true]);
+    // What the read costs is paid at once, before the first tentacle.
+    const { args } = operations.find(({ name }) => name === 'finiteuses:Use')!;
+    expect(uses - book.components.finiteuses.GetUses()).toBe(args![0]);
+    const { data } = operations.find(({ name }) => name === 'sanitydelta')!;
+    expect(reader.components.sanity!.GetPercent()).toBe(data!.newpercent);
+    expect(tentacles).toHaveLength(0);
+
+    reader.setPosition(dstUnitsToWorld(40), 0, 0);
+    world.advance(150);
+    const splashed = operations
+      .filter(({ entity, name }) => entity?.startsWith('splash_ocean#') && name === 'SpawnPrefab')
+      .map(({ tick }) => tick);
+    expect(splashes.map(({ tick }) => tick)).toEqual(splashed);
+    expect(splashes.map(({ position }) => position)).toEqual(tentacles.map(({ position }) => position));
+    expect(ShakeCamera).toHaveBeenCalledTimes(3);
+    for (const { position } of tentacles) {
+      // math.random(3, 8) from where the book was read.
+      const radius = position.length() / dstUnitsToWorld(1);
+      expect(radius).toBeCloseTo(Math.round(radius), 6);
+      expect(Math.round(radius)).toBeGreaterThanOrEqual(3);
+      expect(Math.round(radius)).toBeLessThanOrEqual(8);
     }
-    world.advance(150 - now);
     for (const entity of TENTACLES) {
       const [ts, expected] = [world.traces, lua].map(traces => traces.filter(trace => trace.entity === entity));
       expect(
         ts.map(({ kind, name }) => [kind, name]),
         entity,
       ).toEqual(expected.map(({ kind, name }) => [kind, name]));
+      expect(ts[0].tick, entity).toBe(expected[0].tick);
       for (const [index, { tick, name }] of ts.entries()) {
         // Up to one tick for each of attack_pre, attack and attack_post.
         expect(expected[index].tick - tick, `${entity} ${name}`).toBeGreaterThanOrEqual(0);
         expect(expected[index].tick - tick, `${entity} ${name}`).toBeLessThanOrEqual(3);
       }
     }
+  } finally {
+    world.dispose();
+  }
+});
+
+it('refuses to read where no tentacle can rise, at no cost', () => {
+  const world = setup();
+  try {
+    const { reader, component, book, tentacles } = setupReader(world);
+    TheWorld.BindMap(worldMap({ IsPassableAtPoint: () => false }));
+    const uses = book.components.finiteuses.GetUses();
+    expect(component.Read(book)).toEqual([false, 'NOTENTACLEGROUND']);
+    world.advance(30);
+    expect(tentacles).toHaveLength(0);
+    expect(book.components.finiteuses.GetUses()).toBe(uses);
+    expect(reader.components.sanity!.GetPercent()).toBe(1);
   } finally {
     world.dispose();
   }

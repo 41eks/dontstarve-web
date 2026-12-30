@@ -6553,6 +6553,25 @@
         "scale": 0.75
       }
     },
+    "book_tentacles": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/books.lua",
+      "name": "触手的召唤",
+      "icon": "book_tentacles.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "books.zip",
+      "buildArchives": [
+        "books.zip"
+      ],
+      "bank": "books",
+      "animation": "book_tentacles",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "med",
+        "scale": 0.75
+      }
+    },
     "hammer": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/hammer.lua",
       "name": "锤子",

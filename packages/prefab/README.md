@@ -441,6 +441,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_give("book_horticulture")` 或 `c_spawn("book_horticulture")` 取得《园艺学简编版》，无额外参数，`c_save()` 保留耐久。带 `reader` 标签的玩家阅读后，30 单位（DST）内的植物逐株催熟：先一株，之后每隔 0.1～0.4 秒一株，最多 10 株。附近没有可催熟的植物时阅读失败，不耗次数。法术实体 `book_horticulture_spell` 随存档保存并在读档后继续，不能用 `c_spawn` 生成。
 
+`c_give("book_tentacles")` 或 `c_spawn("book_tentacles")` 取得《触手的召唤》，无额外参数，`c_save()` 保留耐久（共 5 次）。带 `reader` 标签的玩家阅读后，在 3～8 单位（DST）外每隔 0.33 秒升起一根触手，共三根，消耗 1 次耐久和 50 点理智。周围没有可用的地面时阅读失败，两者都不扣。
+
 `c_spawn("farm_plant_<id>")` 在鼠标位置生成一株农田作物，从种子阶段开始，无额外参数；`<id>` 为 `randomseed`、`asparagus`、`carrot`、`corn`、`dragonfruit`、`durian`、`eggplant`、`garlic`、`onion`、`pepper`、`pomegranate`、`potato`、`pumpkin`、`tomato`、`watermelon`。例如 `c_spawn("farm_plant_corn")`。`randomseed` 发芽时变成按季节加权抽取的作物。作物只有世界形态，`c_give` 会拒绝。空手对未照料的作物左键“对话”即照料，成熟或腐烂后可采摘，用铲子可挖起。农田地皮以外也能生成，但那里没有养分和湿度。`c_save()` 保存阶段与剩余时间、压力、干湿时间、照料状态、巨型／长寿、体型和催熟时间。`c_spawn("domesticplantherd")` 生成作物群的不可见群实体，通常由作物自动创建。
 
 `c_spawn("potato_oversized")` 在鼠标位置生成一个巨型土豆，`c_spawn("potato_oversized_rotten")` 生成腐烂的，都没有额外参数。两者是重物：只能右键拾取，拿起即背在身体槽，移速乘 0.15；锤一下或烧尽就掉落并消失。巨型土豆掉 5 件（2 个 `potato`、2 个 `potato_seeds`，第 5 件 75% 是 `potato`），重 340.2～582.64；`PERISH_MED` 的 4 倍时间后腐烂，在地上变成 `potato_oversized_rotten`，背着时变成 5 个 `spoiled_food`。采摘巨型作物时，它落在玩家脚边，因为没有格子能放它（`Inventory:SetActiveItem`）。腐烂的可以直接采摘，得到 3 个 `spoiled_food` 和 1 份 `potato_seeds`。`c_give("potato_oversized")` 与祭坛部件一样把它放进物品栏的一格（原版 `cangoincontainer = false` 不让它进物品栏），装备后背起。`c_save()` 保存位置或身体槽、新鲜度、`weighable`、`from_plant`、`harvested_on_day` 和 `submersible`。未移植：打蜡（`potato_oversized_waxed`）、健身房、农产品秤和战利品里的 `fruitfly`。

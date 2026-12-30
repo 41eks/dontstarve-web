@@ -1,5 +1,7 @@
 import { IsEntityDeadOrGhost } from '../../componets/src/componentutil';
 import { WorldContentKey } from '@dontstarve-web/signals';
+import type { CameraShakeMode } from './followcamera';
+import type { PlayerInstance } from './player_common';
 import type { PrefabInstance } from './prefabInstance';
 import { AllPlayers } from './AllPlayers';
 import { TheWorld } from './TheWorld';
@@ -109,4 +111,19 @@ export function GetClosest(target: PrefabInstance, entities: Iterable<PrefabInst
     }
   }
   return closest_entity;
+}
+
+/** simutil.lua 268-272: every player's camera shakes, less the further it is from the source. maxDist is in DST units. */
+export function ShakeAllCameras(
+  mode: CameraShakeMode,
+  duration: number,
+  speed: number,
+  scale: number,
+  source_or_pt?: PrefabInstance | ReadonlyVector3,
+  maxDist?: number,
+): void {
+  // Lua 269-271
+  for (const v of AllPlayers as unknown as readonly Pick<PlayerInstance, 'ShakeCamera'>[]) {
+    v.ShakeCamera(mode, duration, speed, scale, source_or_pt, maxDist);
+  }
 }
