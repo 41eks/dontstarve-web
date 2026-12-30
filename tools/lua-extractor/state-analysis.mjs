@@ -14,6 +14,7 @@ import {
   isPortedComponent,
   lacksComponentMethod,
   ownerMember,
+  subclassMethod,
 } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
 import {
@@ -834,6 +835,9 @@ export function analyzeState(
 
     const { result, kind, owner, access, tsOwner, note } = info ?? unknown;
     const isMissing = !info && base.receiver === 'component' && lacksComponentMethod(base.owner, method);
+    // An entity of a class of its own, as SpawnPrefab("collapse_small") gives, has the methods that class declares.
+    const [held, ...rest] = nodeType(node.base.base)?.atoms.filter(atom => atom !== 'nil') ?? [];
+    const own = !info && held && !rest.length ? subclassMethod(held, method) : undefined;
     const missing = isMissing && !isPortedComponent(base.owner) ? `component ${base.owner} is not ported` : undefined;
     record(node, scope, {
       kind,
@@ -845,6 +849,7 @@ export function analyzeState(
       method,
       ...argumentsOf(args, values),
       ...calleeOf(base, method, tsOwner, args.length),
+      ...(own ? { kind: 'function', ...own } : {}),
       access: access ?? 'call',
       api,
       ...inputs(values),

@@ -40,16 +40,16 @@ const globals = new Map([
   ['SpawnPrefab', { module: 'packages/prefab/src/SpawnPrefab.ts', arity: 1 }],
 ]);
 
-/** What TS declares a global function to return, or undefined. */
-function globalResult(name, arity) {
+/** What TS declares a global function to return for `arity` arguments, the first being the string `first` if known. */
+function globalResult(name, arity, first) {
   const declared = globals.get(name);
   if (typeof declared === 'object') {
-    return arity === declared.arity ? exportedReturnType(declared.module, name) : undefined;
+    return arity === declared.arity ? exportedReturnType(declared.module, name, first) : undefined;
   }
   const fn = PUBLIC_FUNCTIONS.get(name);
   const module = declared ?? (fn?.port === 'same' ? fn.module : undefined);
   // A function of Lua's own parameters takes the arguments Lua passes; one the table names takes none.
-  const type = module && (declared === undefined || !arity) ? exportedReturnType(module, name) : undefined;
+  const type = module && (declared === undefined || !arity) ? exportedReturnType(module, name, first) : undefined;
   // A tuple is several Lua results (`[number, number, number]` for x, y, z), which one position cannot hold.
   return type?.startsWith('[') ? undefined : type === 'void' ? 'undefined' : type;
 }
@@ -176,7 +176,7 @@ export function apiResults(call, bindings) {
 function declaredResults(call, bindings) {
   const { base, arguments: args } = call;
   if (base.type === 'Identifier' && !base.isLocal) {
-    const type = globalResult(base.name, args.length);
+    const type = globalResult(base.name, args.length, stringValue(initializer(args[0], bindings)));
     return type ? [type] : undefined;
   }
   if (base.indexer !== ':') {

@@ -308,10 +308,49 @@ function literalUnion(path, name) {
 }
 
 /**
- * Only an explicit return annotation on an exported, non-generic function is a contract. Of an overloaded one it is that
- * of the implementation, which covers what each overload returns.
+ * The strings of a type that lists them, as `'shatter'` and `` `collapse_${'small' | 'big'}` `` do; undefined for another
+ * type.
  */
-export function exportedReturnType(path, name) {
+function stringLiterals(type) {
+  if (ts.isParenthesizedTypeNode(type)) {
+    return stringLiterals(type.type);
+  }
+  if (ts.isUnionTypeNode(type)) {
+    const members = type.types.map(stringLiterals);
+    return members.includes(undefined) ? undefined : members.flat();
+  }
+  if (ts.isLiteralTypeNode(type)) {
+    return ts.isStringLiteralLike(type.literal) ? [type.literal.text] : undefined;
+  }
+  if (!ts.isTemplateLiteralTypeNode(type)) {
+    return undefined;
+  }
+  let texts = [type.head.text];
+  for (const { type: part, literal } of type.templateSpans) {
+    const members = stringLiterals(part);
+    if (!members) {
+      return undefined;
+    }
+    texts = texts.flatMap(text => members.map(member => text + member + literal.text));
+  }
+  return texts;
+}
+
+/** Whether the string `value`, undefined for one not known, is of the type of a parameter; undefined where that is not known. */
+function takesString(type, value) {
+  if (type?.kind === ts.SyntaxKind.StringKeyword) {
+    return true;
+  }
+  const literals = type && value !== undefined ? stringLiterals(type) : undefined;
+  return literals?.includes(value);
+}
+
+/**
+ * Only an explicit return annotation on an exported, non-generic function is a contract. Of an overloaded one it is that
+ * of the first overload that takes `first`, the string the call passes first. Where that is not known, or an overload
+ * before it may take the string too, it is that of the implementation, which covers what each overload returns.
+ */
+export function exportedReturnType(path, name, first) {
   const declarations = sourceOf(path).statements.filter(
     node =>
       ts.isFunctionDeclaration(node) &&
@@ -320,9 +359,15 @@ export function exportedReturnType(path, name) {
   );
   const implementations = declarations.filter(node => node.body);
   const [fn] = implementations;
-  return implementations.length === 1 && !declarations.some(node => node.typeParameters) && fn.type
-    ? typeText(fn.type)
-    : undefined;
+  if (implementations.length !== 1 || declarations.some(node => node.typeParameters)) {
+    return undefined;
+  }
+  const taken = declarations
+    .filter(node => !node.body)
+    .map(node => ({ node, takes: takesString(node.parameters[0]?.type, first) }))
+    .find(({ takes }) => takes !== false);
+  const { type } = taken?.takes && first !== undefined ? taken.node : fn;
+  return type && typeText(type);
 }
 
 /**
@@ -807,6 +852,8 @@ const OWNER_FILES = {
   MiniMapState: 'packages/map/src/minimapState.ts',
   PhysicsState: 'packages/componets/src/physicsState.ts',
   StateGraphInstance: 'packages/stategraphs/src/stategraph.ts',
+  CollapseFxInstance: 'packages/prefab/src/world_fx.ts',
+  ShatterFxInstance: 'packages/prefab/src/world_fx.ts',
 };
 const owners = new Map();
 function ownerClass(name) {
@@ -842,6 +889,21 @@ export function entityField(name, className = 'PrefabInstance') {
     }
   }
   return undefined;
+}
+
+/**
+ * `{ tsOwner, signature }` of the method, or the field that holds a function, that a subclass of PrefabInstance declares
+ * itself; undefined for another class and for what PrefabInstance has too.
+ */
+export function subclassMethod(className, name) {
+  const entry = ownerClass(className);
+  if (entry?.base !== 'PrefabInstance') {
+    return undefined;
+  }
+  // `SetMaterial!: (material: X) => void` is called as the method `SetMaterial(material: X): void`.
+  const signature =
+    entry.methods.get(name)?.signature ?? entry.properties.get(name)?.replace(/^(\([^()]*\)) => /, '$1: ');
+  return signature?.startsWith('(') ? { tsOwner: `${className}.${name}`, signature } : undefined;
 }
 
 let memberNames;

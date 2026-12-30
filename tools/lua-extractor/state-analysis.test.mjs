@@ -352,3 +352,19 @@ local function Run(inst) return Check(inst, inst) end`,
   assert.equal(returns(8, 'GetMount'), 'EntityScript | nil');
   assert.equal(returns(10, 'Check'), 'EntityScript | boolean | nil');
 });
+
+test('a method of the class that a spawned effect has names its TS member', () => {
+  const output = emitSourceScaffold(
+    `local function OnHammered(inst, material)
+  local fx = SpawnPrefab("collapse_small")
+  fx:SetMaterial(material)
+  fx:NoSuchMethod()
+end`,
+    'prefabs/x.lua',
+    'OnHammered',
+    [],
+    { stateHints: true },
+  );
+  assert.match(output, /SetMaterial\([^\n]*\) → CollapseFxInstance\.SetMaterial\(material: [^\n]+\): void/);
+  assert.match(output, /State: unknown call EntityScript:NoSuchMethod\(\)/);
+});
