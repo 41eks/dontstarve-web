@@ -6825,3 +6825,46 @@ the original Lua. `taskHandles` keeps `_killtask`, and `animationLengths` gives 
 - The recorded container is a stand-in, so its `Close` does not run `onclose`: in the game, hitting an open box ends on `close`.
 - `--scaffold` takes neither `prefabskin.lua` (`icebox_opened`, `icebox_closed`, `icebox_init_fn`, `icebox_clear_fn`, 3735-3797)
   nor `containers.lua` (`params.icebox.itemtestfn`, 1019-1041); the port writes them by hand from the source.
+
+## Crock pot (`cookpot`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab cookpot --check
+pnpm extract:lua --prefab cookpot
+pnpm extract:lua --prefab cookpot --unexecuted
+pnpm extract:lua --prefab cookpot --check
+for fn in onhammered onhit startcookfn onopen onclose SetProductSymbol spoilfn ShowProduct donecookfn continuedonefn \
+  continuecookfn harvestfn getstatus onbuilt onsave onload onloadpostpass cookpot_common cookpot_common_master \
+  MakeCookPot fn; do
+  pnpm extract:lua --prefab cookpot --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --state-drafts --scaffold components/stewer.lua
+```
+
+`prefabs/cookpot.lua` sets no stategraph and no brain, so `--declarations` and `--replay` do not apply: the steps of the MasterSim
+scenarios are its replays. In them `stewer.lua`, `container.lua`, `containers.lua` and `cooking.lua` are the original Lua, and
+`dispatchEvents` lets the stewer hear the container. The burnable, workable, lootdropper and the items are stand-ins. A cook
+opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` runs the stewer's task at its delay.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `cook_pot`, `idle_empty`, one facing; tags `structure`, `stewer`; `cookpot.png`; obstacle radius 0.5; Light off, radius 0.6, falloff 1, intensity 0.5 |
+| `placer` | `cookpot_placer` | bank and build `cook_pot`, `idle_empty` |
+| `master`, `master-seed-43` | eight skins; two draws of the propagator | hammer 4, `HAUNT_TINY`, small hail, medium burnable of 20 s, small propagator; `cookpot_cauldronp` wears `cookpot_cauldron` |
+| `master-cook` | `onbuilt`; open, four ingredients half fresh, close, `StartCooking`; hit while cooking and when done; harvested by its chef at 1000 s | Play `place`, Push `idle_empty`; Play `cooking_pre_loop`; Play `idle_empty`; Play `cooking_loop`, Light on; Play `hit_cooking`, Push `cooking_loop`; after 14.9985 s Play `cooking_pst`, Push `idle_full`, Light off; Play `hit_full`, Push `idle_full`; `learncookbookrecipe`, 0.75 of the time left as the percent, `GiveItem`; Play `idle_empty`; status `EMPTY`, `COOKING_SHORT`, `DONE`, `EMPTY`; the second `Harvest` returns nothing |
+| `master-spoil` | lit while open, by nobody; the product's task falls due; harvested by nobody | `onstartcooking` before `Close`, so `onclose` only plays its sound; `chef_id` is `false`; `spoiled_food` shows in `swap_mid` with no new clip; `LaunchAt` |
+| `master-low`, `master-mid`, `master-hat` | `icecream`, `wetgoop`, `batnosehat` | `swap_low`; `swap_mid`; `swap_mid` from `hat_batnose`'s `swap_cookpot`, `COOKING_LONG` above 15 s, no spoil task |
+| `master-hit` | `onhit` while closed, open and closed; `onfinish` | Play `hit_empty`, Push `idle_empty`; the open pot closes first, with one close sound; the ingredient drops, `DropLoot`, `collapse_small` of `metal` |
+| `master-hammer-done`, `-cooking`, `-burning` | `onfinish` | the product is launched; nothing of what still cooks; `Extinguish` first, and `burnt` in the save |
+| `master-burnt-cooking`, `-open`, `-done` | `onburnt`; then status, save, hit, hammer | Play `burnt` looping; `DropEverything`, `Close`, no container; `StopCooking("fire")` spawns the product, no stewer; Light off; `BURNT` |
+| `master-load` | `OnLoad` of nothing, `{}` and `burnt` | nothing twice, then `burnt` |
+| `master-load-cooking`, `-done`, `-spoiled`, `-restart`, `-empty` | `stewer:OnLoad` | `cooking_loop` and the rest of the time; `idle_full` and its spoil task; `idle_full` of `spoiled_food`; `cooking_loop`, then `dostew` at once; nothing |
+| `master-long-update` | `LongUpdate` of 5, 100, 1000 and 4800 s | 9.9985 s left; done with 4709.9985 s left; 3709.9985 s left; spoiled |
+| `master-additems` | `OnLoadPostPass` without data, with `{}`, with `carrot` and `log` | `GiveItem` keeps the carrot and drops the log beside the pot |
+| `master-snow`, `master-hail` | workable hail with and without snow cover | the snow symbol from `lunarhail_snow_buildup` and `lunarhail_buildup` |
+
+- `--unexecuted` lists `cookpot_archive` (255-261) and `cookpot_archive_master` (263-265), which belong to `archive_cookpot`, and the
+  `CREATING_SCRAPBOOK_DATA` branch (305-307), which only the scrapbook export runs. None is in scope.
+- `clipsNotInBank` and `dynamicClips` are empty. The bank's `cook_pot` clip is not played.
+- `ShowProduct`'s `overridebuild` is only set for a mod's product (`IsModCookingProduct`, 138); the recording has no mods.
+- `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).
