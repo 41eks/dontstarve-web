@@ -6,7 +6,6 @@ import type { WorldMigrator, WorldMigratorInst } from '../packages/componets/src
 import { IsPointNearHole } from '../packages/prefab/src/mapEntities';
 import { PrefabInstance } from '../packages/prefab/src/prefabInstance';
 import type { PlayerMigration } from './save/migration';
-import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export { readMigration, withMigration, type PlayerMigration } from './save/migration';
 
@@ -82,10 +81,6 @@ export function GetMigrationPortalLocation(
     // Lua 1078: FindWalkableOffset(Vector3(x, 0, z), math.random() * TWOPI, portal:GetPhysicsRadius(0) + .5, 8, false,
     // true, NoHoles). check_los is false and ignore_walls true, so the ground and NoHoles are what is tested.
     const offset = FindWalkableOffset(
-      {
-        // TheWorld.Map:IsAboveGroundAtPoint without allow_water: a land tile.
-        isAboveGroundAtPoint: (px, _py, pz) => TheWorld.Map.IsAboveGroundAtPoint(px, 0, pz),
-      },
       new THREE.Vector3(x, 0, z),
       Math.random() * 2 * Math.PI,
       portal.getPhysicsRadius(0) + dstUnitsToWorld(0.5),
@@ -111,16 +106,7 @@ export function GetMigrationPortalLocation(
     // Lua 1090
     const pt = new THREE.Vector3(dest_x, dest_y, dest_z);
     // Lua 1092
-    const offset = FindWalkableOffset(
-      {
-        isAboveGroundAtPoint: (px, _py, pz) => TheWorld.Map.IsAboveGroundAtPoint(px, 0, pz),
-      },
-      pt,
-      Math.random() * 2 * Math.PI,
-      dstUnitsToWorld(2),
-      8,
-      NoHoles,
-    );
+    const offset = FindWalkableOffset(pt, Math.random() * 2 * Math.PI, dstUnitsToWorld(2), 8, NoHoles);
     // Lua 1093
     return [dest_x + (offset?.offset.x ?? 0), dest_y, dest_z + (offset?.offset.z ?? 0)];
   }

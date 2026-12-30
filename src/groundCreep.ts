@@ -1,4 +1,4 @@
-import { GroundCreep, type GroundCreepPlayer } from '../packages/componets/src/groundcreep';
+import { GroundCreep } from '../packages/componets/src/groundcreep';
 import type { GroundCreepDeclaration } from '@dontstarve-web/display';
 import { creepTileQuads, GROUND_CREEP_ART, isInvisibleTile, isLandTile } from '@dontstarve-web/prefab/groundTileQuads';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
@@ -10,20 +10,14 @@ const GROUND_CREEP_RENDER_ORDER = -0.58;
  * world.lua AddGroundCreep: the world's creep grid over the map's tiles. Creep covers land tiles that are not
  * invisible (TileGroupManager IsLandTile and not IsInvisibleTile), read live so dug or placed turf applies.
  */
-export function createGroundCreep(
-  turfMap: Pick<TurfMap, 'cellRange' | 'GetTile'>,
-  getPlayers: () => readonly GroundCreepPlayer[],
-): GroundCreep {
-  return new GroundCreep(
-    {
-      cellRange: () => turfMap.cellRange(),
-      canHoldCreep: (col, row) => {
-        const tile = turfMap.GetTile(col, row);
-        return isLandTile(tile) && !isInvisibleTile(tile);
-      },
+export function createGroundCreep(turfMap: Pick<TurfMap, 'cellRange' | 'GetTile'>): GroundCreep {
+  return new GroundCreep({
+    cellRange: () => turfMap.cellRange(),
+    canHoldCreep: (col, row) => {
+      const tile = turfMap.GetTile(col, row);
+      return isLandTile(tile) && !isInvisibleTile(tile);
     },
-    getPlayers,
-  );
+  });
 }
 
 /** world.lua GroundCreep:AddRenderLayer for groundcreepdefs.lua's layer, drawing the creep's own cells. */

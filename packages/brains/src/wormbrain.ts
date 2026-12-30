@@ -79,13 +79,12 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
 
   //Look for food on the ground, pick it up
   for (const item of ents) {
-    const { x, y, z } = item.getPosition();
     if (
       item instanceof ItemEntity &&
       item.GetTimeAlive() > 8 &&
       item.components.inventoryitem.canbepickedup &&
       !item.components.inventoryitem.IsHeld() &&
-      inst.world.isAboveGroundAtPoint(x, y, z) &&
+      item.IsOnValidGround() &&
       eater.CanEat(item)
     ) {
       return new BufferedAction(

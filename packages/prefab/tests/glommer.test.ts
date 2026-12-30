@@ -58,7 +58,6 @@ async function setup() {
   });
   prefabs.register(
     glommerPrefabs({
-      isPassableAtPoint: () => true,
       spawnGroundItem,
     }),
   );

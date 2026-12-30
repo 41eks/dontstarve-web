@@ -64,7 +64,7 @@ async function voyage() {
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   prefabs.track(player);
-  const platforms = new WalkablePlatformManager(turf, () => [player]);
+  const platforms = new WalkablePlatformManager(turf);
   prefabs.register({
     ...boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }),
     ...seastackPrefabs(),

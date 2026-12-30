@@ -1,3 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -46,16 +48,12 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const spawnLoot = vi.fn((_prefab: string) => undefined);
-  const players: PrefabInstance[] = [];
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
   prefabs.register(
     shadowCreaturePrefabs({
-      getPlayers: () => players,
-      isPassableAtPoint: () => true,
-      isVisualGroundAtPoint: () => true,
       has_ocean: true,
       spawnLoot,
       ...services,
@@ -66,7 +64,6 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
   return {
     area,
     fetch,
-    players,
     prefabs,
     registry,
     spawnLoot,
@@ -83,7 +80,7 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
         IsCrazy: () => mind.percent < 0.15,
       } as never;
       prefabs.track(player);
-      players.push(player);
+      addPlayer(player);
       return player;
     },
     dispose() {
@@ -365,9 +362,11 @@ async function replay({ scenario, replay: recorded }: Recording) {
       line('SetPosition', local(point));
     }) as never,
   });
+  worldMap({
+    IsPassableAtPoint: (x, y, z) => ground(new Vector3(x, y, z)),
+    IsVisualGroundAtPoint: (x, y, z) => ground(new Vector3(x, y, z)),
+  });
   const context: Context = await setup({
-    isPassableAtPoint: ground,
-    isVisualGroundAtPoint: ground,
     spawnOceanHorror() {
       line('SpawnPrefab', 'oceanhorror');
       return {
@@ -412,7 +411,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       } as never;
     }
     if (entity.hasTag('player')) {
-      context.players.push(entity);
+      addPlayer(entity);
     }
     entity.ListenForEvent('onwenthome', () => void line('onwenthome', e.id));
     targets.set(e.id, entity);

@@ -20,8 +20,6 @@ export interface NightmareRockStateInst extends StateGraphOwner {
   readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound'>;
   readonly position: ReadonlyVector3;
-  /** SpawnPrefab(prefab).Transform:SetPosition(position), injected with the rock's world. */
-  readonly world: {};
   /** inst:OnActiveStateChanged(), a field the prefab assigns: called with the inst. */
   OnActiveStateChanged(inst: NightmareRockStateInst): void;
   OnConcealStateChanged(inst: NightmareRockStateInst): void;

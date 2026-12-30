@@ -107,12 +107,8 @@ const fish_target_valid_on_action = (target: BrainEntity | undefined): boolean =
 // Lua 68-74
 const EATFOOD_CANT_TAGS = ['INLIMBO', 'outofreach'];
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
-  // item:IsOnPassablePoint(true): Map:IsPassableAtPoint with water allowed.
-  const p = item.getPosition();
   return (
-    inst.components.eater.CanEat(item) &&
-    inst.world.isAboveGroundAtPoint(p.x, p.y, p.z, true) &&
-    item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY
+    inst.components.eater.CanEat(item) && item.IsOnPassablePoint(true) && item.GetTimeAlive() > tuning.SPIDER_EAT_DELAY
   );
 });
 

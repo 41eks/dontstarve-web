@@ -227,7 +227,6 @@ const on_dropped: Lua.on_dropped = inst => inst.sg.goToState('stunned');
 function addLocomotor(inst: CarratInstance) {
   const loco = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: dstUnitsToWorld(0.15),
-    pathfinder: inst.itemWorld.rabbitWorld?.pathfinder,
   });
   loco.walkspeed = dstUnitsToWorld(tuning.WALK_SPEED);
   loco.runspeed = dstUnitsToWorld(tuning.RUN_SPEED);
@@ -308,7 +307,7 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.AnimState.DeclareAnimationAssets(CONFIG.animations, world.sprites.archives);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    inst.world = CreateBrainWorld({ isPassableAtPoint: p => world.rabbitWorld?.isWalkable(p) ?? true });
+    inst.world = CreateBrainWorld();
     inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
     inst.AnimState.BindPlayback(inst.animstate);
     inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);

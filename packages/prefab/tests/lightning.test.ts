@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -7,7 +8,6 @@ import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { SpriteState } from '@dontstarve-web/display';
 import { fixedCamera } from '../src/followcamera';
-import type { LightningViewer } from '../src/lightning';
 import { PlayerInstance, fns_ShakeCamera } from '../src/player_common';
 
 afterEach(() => {
@@ -16,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(AllPlayers?: () => readonly LightningViewer[]) {
+function setup() {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
     'fetch',
@@ -28,7 +28,7 @@ function setup(AllPlayers?: () => readonly LightningViewer[]) {
     isPlaying: () => true,
     setVolume: volume => volumes.push(volume),
   }));
-  return { fx: createTestWorldFx(new THREE.Scene(), AllPlayers), play, volumes };
+  return { fx: createTestWorldFx(new THREE.Scene()), play, volumes };
 }
 
 /** A player with a HUD whose TheCamera records its shakes, as the scene binds the local player. */
@@ -58,7 +58,8 @@ it('shakes each player by its distance from the bolt the frame after it strikes'
   const near = viewer();
   const far = viewer();
   far.player.setPosition(dstUnitsToWorld(200), 0, 0);
-  const { fx } = setup(() => [near.player, far.player]);
+  setAllPlayers(near.player, far.player);
+  const { fx } = setup();
   try {
     // 70 of LIGHTNING_MAX_DIST_SQ's 140 DST units: k = 0.25, intensity = 0.75^3, scale intensity / 3.
     fx.spawn('lightning', new THREE.Vector3(-dstUnitsToWorld(70), 0, 0));

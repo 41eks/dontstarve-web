@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
@@ -7,7 +8,6 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { atriumGatePrefabs, ATRIUM_GATE_ID, AtriumGateInstance } from '../src/atrium_gate';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData } from '../src/saveRecord';
-import { Pathfinder } from '../src/pathfinder';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -26,7 +26,7 @@ const record = (x: number, components: EntityPersistData) => ({
   components,
 });
 
-function setup(pathfinder?: Pathfinder) {
+function setup() {
   const scene = new THREE.Scene(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
@@ -35,7 +35,6 @@ function setup(pathfinder?: Pathfinder) {
   });
   prefabs.register(
     atriumGatePrefabs({
-      pathfinder,
       spawnGroundItem: () => undefined,
     }),
   );
@@ -204,9 +203,8 @@ it('rebuilds the declared idle clip and floor after tile sleep', async () => {
 });
 
 it('walls off its 2×2 path tiles until it is removed', () => {
-  const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
-  const s = setup(pathfinder);
-  const clear = (z: number) => pathfinder.IsClear({ x: 0, y: 0, z }, { x: 12, y: 0, z });
+  const s = setup();
+  const clear = (z: number) => TheWorld.Pathfinder.IsClear({ x: 0, y: 0, z }, { x: 12, y: 0, z });
   const gate = s.prefabs.spawn(ATRIUM_GATE_ID, new THREE.Vector3(6, 0, 6));
   // Each of the four corners stands .5 DST units (1.5 here) from the centre.
   expect([clear(4.5), clear(7.5), clear(0), clear(12)]).toEqual([false, false, true, true]);

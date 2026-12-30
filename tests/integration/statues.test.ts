@@ -19,7 +19,6 @@ import {
   STATUEMAXWELL_ID,
   StatueMaxwellInstance,
 } from '../../packages/prefab/src/statuemaxwell';
-import { TurfMap } from '../../packages/prefab/src/turfMap';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -122,7 +121,6 @@ async function setup() {
           return world.spawnGroundItem(definition, point, options);
         },
       },
-      turfMap: new TurfMap(1000),
     },
   );
   const get = <T extends PrefabInstance>(type: abstract new (...args: never[]) => T, prefab: string, id?: string) => {

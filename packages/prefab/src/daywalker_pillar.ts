@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
@@ -26,8 +27,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries as unknown as ChanceLo
 export interface DaywalkerPillarWorld {
   tickingarea?: TileStateQuery;
   spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
-  /** TheWorld.Map:IsAboveGroundAtPoint, for ClearNearbyColliders. */
-  isAboveGroundAtPoint?: (position: Vector3) => boolean;
 }
 
 type PillarLevel = 'full' | 'med' | 'low' | 'lowest';
@@ -401,7 +400,7 @@ function ClearNearbyColliders(inst: DaywalkerPillarInstance): void {
   for (let theta = 0; theta <= 2 * Math.PI; theta += Math.PI / 8) {
     const px = inst.position.x + (BLOCKERS_RADIUS_CLEAR * dx) / d;
     const pz = inst.position.z + (BLOCKERS_RADIUS_CLEAR * dz) / d;
-    if (inst.world.isAboveGroundAtPoint?.(new Vector3(px, 0, pz)) ?? true) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(px, 0, pz, false)) {
       inst.setPosition(px, 0, pz);
       break;
     }

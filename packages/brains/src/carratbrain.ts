@@ -68,13 +68,12 @@ const get_nearby_trainer_pt = luaFunction('get_nearby_trainer_pt', (inst: Inst) 
 
 // Lua 84-89
 const edible = luaFunction('edible', (inst: Inst, item: PrefabInstance) => {
-  const point = item.getPosition();
   return (
     inst.components.eater.CanEat(item) &&
     !!item.components.bait &&
     !item.hasTag('planted') &&
     item.components.inventoryitem?.owner == null &&
-    inst.world.isAboveGroundAtPoint(point.x, point.y, point.z) &&
+    item.IsOnPassablePoint() &&
     item.GetCurrentPlatform() === inst.GetCurrentPlatform()
   );
 });

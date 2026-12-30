@@ -1,3 +1,4 @@
+import { TheWorld } from '../src/TheWorld';
 import { TheSim } from '../src/TheSim';
 import { headingCamera } from '../src/followcamera';
 import { SpriteState, PrefabDisplayGroup, prefabDisplay } from '../../display/src';
@@ -83,8 +84,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     fire = FireFxHost.create();
   const dropLoot = vi.fn(),
     dropItem = vi.fn(),
-    addWall = vi.fn(),
-    removeWall = vi.fn();
+    addWall = vi.spyOn(TheWorld.Pathfinder, 'AddWall'),
+    removeWall = vi.spyOn(TheWorld.Pathfinder, 'RemoveWall');
   const spawnItem = vi.fn((state: { itemId: string; count: number }) => testItem(state));
   const player = new THREE.Group();
   player.position.copy(playerPosition);
@@ -100,7 +101,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     renderer: { domElement: canvas },
     fire,
     tickingarea: () => createMemo(() => awake.get()),
-    pathfinder: { AddWall: addWall, RemoveWall: removeWall },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     actionEvents: new EventEmitter<PlayerActionEvents>(),
     dropLoot,

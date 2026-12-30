@@ -14,7 +14,6 @@ import { BeefBellInstance } from '../../packages/prefab/src/beef_bell';
 import { BeefaloInstance, beefaloPrefabs } from '../../packages/prefab/src/beefalo';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
 import { BEEF_BELL_CONFIG as CONFIG } from '../../packages/prefab/src/generated/beef_bell.schema';
-import { Pathfinder } from '../../packages/prefab/src/pathfinder';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { createSignal, scheduler, type WorldContentEnvironment, type WorldPhase } from '../../packages/signals/src';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
@@ -97,8 +96,6 @@ async function setup() {
     random: () => 0,
     secondsUntilNextDay: () => 480,
     spawnPrize: vi.fn(),
-    pathfinder: new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false }),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
   };

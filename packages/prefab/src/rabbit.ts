@@ -23,7 +23,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LootDropper } from '../../componets/src/lootdropper';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -58,12 +58,9 @@ const RABBIT_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.ent
 /** inventoryitem:ChangeImageName's images: both are in images/inventoryimages.xml. */
 const INVENTORY_ATLAS = 'images/inventoryimages.xml';
 
-/** TheWorld as the rabbits reach it: the walkable ground, its pathfinder and the camera heading their facing follows. */
+/** TheWorld as the rabbits reach it: the camera heading their facing follows. */
 export interface RabbitWorld {
   readonly cameraHeading: ReadonlySignal<number>;
-  isWalkable(position: Vector3): boolean;
-  /** TheWorld.Pathfinder. */
-  readonly pathfinder?: LocoMotorPathfinder;
 }
 
 type RabbitSounds = typeof CONFIG.sounds | typeof CONFIG.winterSounds;
@@ -134,11 +131,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
     return this.randomSource();
-  }
-  // conventions-allow instance-method: item:IsOnPassablePoint(), which rabbitbrain's EatFoodAction calls.
-  isOnPassablePoint(item: BrainEntity): boolean {
-    const { x, y, z } = item.getPosition();
-    return this.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true;
   }
   // conventions-allow instance-method: item:GetCurrentPlatform() == inst:GetCurrentPlatform(), as EatFoodAction tests.
   isOnSamePlatform(item: BrainEntity): boolean {
@@ -305,7 +297,7 @@ function DropDeathLoot(inst: RabbitInstance): void {
   inst.erosion?.start(2);
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity over TheSim, the walkable ground and the day and spring states. */
+/** The brain's TheWorld: simutil.lua FindEntity over TheSim, and the day and spring states. */
 function CreateBrainWorld(inst: RabbitInstance): BrainWorld & { readonly isSpring: boolean } {
   const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   const season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.cleanups.push(stop));
@@ -316,7 +308,6 @@ function CreateBrainWorld(inst: RabbitInstance): BrainWorld & { readonly isSprin
     get isSpring() {
       return season.value.season === 'spring';
     },
-    isAboveGroundAtPoint: (x, y, z) => inst.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
   };
 }
 
@@ -334,7 +325,6 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   // locomotor must be constructed before the stategraph.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.rabbitWorld?.pathfinder,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   inst.animstate = new AnimPlayback(RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
@@ -424,7 +414,7 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
       .getPosition()
       .clone()
       .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
-    if (inst.rabbitWorld?.isWalkable(p) ?? true) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(p.x, p.y, p.z)) {
       if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }

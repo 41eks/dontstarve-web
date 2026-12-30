@@ -1,3 +1,4 @@
+import { addPlayer } from '../fixtures/mockAllPlayers';
 import { mockSpawnPrefab } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -171,10 +172,10 @@ async function setup() {
     area.query,
     undefined,
     { isPassableAtPoint: () => true, isOceanAtPoint: () => false, isVisualGroundAtPoint: () => true },
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    { cameraHeading: createSignal(0) },
     () => 0,
   );
-  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true }, () => []);
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true });
   return {
     area,
     content,
@@ -294,6 +295,7 @@ async function replay(name: string, world: World): Promise<Trace> {
   });
   const player = entity(prefabs, 'wilson', world.player === 'near' ? 5 : 100);
   player.addTag('player');
+  addPlayer(player);
   mockSpawnPrefab((prefab, position) => {
     trace.push(['SpawnPrefab', prefab]);
     const spider = prefabs.spawnAs(SpiderInstance, prefab, position);
@@ -318,8 +320,6 @@ async function replay(name: string, world: World): Promise<Trace> {
   });
   const definitions = spiderdenPrefabs({
     groundCreep,
-    player: player.transform.model,
-    isWalkable: () => true,
     spawnQueen: world.noQueen
       ? undefined
       : (prefab, position) => {
@@ -584,7 +584,6 @@ function populated({ groundCreep, inventory, prefabs }: Awaited<ReturnType<typeo
   prefabs.register(
     spiderdenPrefabs({
       groundCreep,
-      isWalkable: () => true,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new Vector3());

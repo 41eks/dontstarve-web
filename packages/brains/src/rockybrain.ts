@@ -98,12 +98,9 @@ const KeepFaceCombatTargetFn = luaFunction('KeepFaceCombatTargetFn', (inst: Inst
   inst.components.combat.TargetIs(target as unknown as CombatInst),
 );
 
-// Lua 77-81. item:IsOnValidGround() asks the inst's map for the land under it.
-const CanPickup = luaFunction('CanPickup', (item: ItemEntity, inst: Inst): boolean => {
-  const { x, y, z } = item.getPosition();
-  return (
-    item.components.inventoryitem.canbepickedup && item.GetTimeAlive() >= 8 && inst.world.isAboveGroundAtPoint(x, y, z)
-  );
+// Lua 77-81
+const CanPickup = luaFunction('CanPickup', (item: ItemEntity): boolean => {
+  return item.components.inventoryitem.canbepickedup && item.GetTimeAlive() >= 8 && item.IsOnValidGround();
 });
 
 // Lua 83-84
@@ -128,7 +125,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
   const target = FindEntity(
     inst,
     dstUnitsToWorld(15),
-    item => item instanceof ItemEntity && CanPickup(item, inst),
+    item => item instanceof ItemEntity && CanPickup(item),
     EATFOOD_MUST_TAGS,
     EATFOOD_CANT_TAGS,
   );

@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
 import { PlayerInstance, fns_ShowHUD } from '../../packages/prefab/src/player_common';
 import { WilsonStateGraph } from '../../packages/stategraphs/src/SGwilson';
+import { addPlayer } from './mockAllPlayers';
 import { trackInWorld } from './entsFixture';
 import { bindInstance } from '../../packages/prefab/src/prefabInstance';
 
@@ -26,6 +27,7 @@ export function wilsonPlayer(
   // The model is the inst's, as a display binds it.
   bindInstance(inst.transform.model, inst);
   inst.addTag('player');
+  addPlayer(inst);
   // Its locomotor component adds it.
   inst.addTag('locomotor');
   inst.ShowHUD = show => fns_ShowHUD(inst, show);

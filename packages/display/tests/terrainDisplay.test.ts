@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { PrefabDisplayGroup } from '../src';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabDisplay } from '@dontstarve-web/display';
@@ -175,11 +176,8 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
     hasTag: () => false,
     components: { sanity: { IsSane: () => true, IsInsane: () => false } },
   };
-  const manager = nightmareRockWorld(
-    scene,
-    { getPlayers: () => [player] },
-    { physics, tickingarea: () => createMemo(() => awake.get()) },
-  );
+  setAllPlayers(player);
+  const manager = nightmareRockWorld(scene, { physics, tickingarea: () => createMemo(() => awake.get()) });
   try {
     const rock = manager.spawn('sanityrock', new THREE.Vector3(12, 0, 6)),
       model = rock.transform.model;

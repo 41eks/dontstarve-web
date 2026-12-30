@@ -177,7 +177,7 @@ export function registerScenePrefabs(
   const buildingPlacement = registerBuildings(target, services);
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
-  registerPrefabFamily(target, worldFxRegistration, { AllPlayers: () => [services.playerInstance] });
+  registerPrefabFamily(target, worldFxRegistration);
   registerPrefabFamily(target, staffProjectileRegistration);
   registerPrefabFamily(target, spiderWebSpitRegistration);
   registerPrefabFamily(target, moonspiderSpikeRegistration);
@@ -228,7 +228,7 @@ export function registerScenePrefabs(
   registerBeeQueenHives(target, services);
   registerBeeQueens(target, services);
   registerDragonflies(target, services);
-  registerDragonflySpawners(target, services);
+  registerDragonflySpawners(target);
   registerMarbleBeanSaplings(target, services);
   registerRockAvocadoBushes(target, services);
   registerRockAvocadoSaplings(target, services);
@@ -274,7 +274,7 @@ export function registerScenePrefabs(
   registerWorms(target, services);
   registerMonkeys(target, services);
   registerGrassGekkos(target, services);
-  registerMandrakes(target, services);
+  registerMandrakes(target);
   registerFruitDragons(target, services);
   registerDeer(target, services);
   registerRooks(target, services);
@@ -284,7 +284,7 @@ export function registerScenePrefabs(
   registerGlommers(target, services);
   registerLunarThrallPlants(target, services);
   registerShadowtentacles(target);
-  registerTornadoes(target, services);
+  registerTornadoes(target);
   registerKnights(target, services);
   registerShadowThrallHorns(target, services);
   registerShadowThrallHands(target, services);
@@ -336,7 +336,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerSlurtleholes(target, services);
   registerPrefabFamily(target, shadowForgeRegistration);
@@ -347,7 +346,6 @@ export function registerScenePrefabs(
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
-    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);
@@ -363,7 +361,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, archiveCentipedeHuskRegistration);
   registerMarshPlants(target, services);
   registerPonds(target, services);
-  registerNightmareRocks(target, services);
+  registerNightmareRocks(target);
   registerRain(target, services);
   registerSnow(target, services);
   registerOceanWaves(target, services, retain);

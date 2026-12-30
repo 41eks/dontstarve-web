@@ -141,7 +141,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   spawner.canemergencyspawn = child.emergencyEnabled;
   spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
   spawner.SetEmergencyRadius(child.emergencyRadius);
-  configureHiveRelease(inst, spawner, world, CONFIG.physics.radius);
+  configureHiveRelease(inst, spawner, CONFIG.physics.radius);
   WorldSettings_ChildSpawner_SpawnPeriod(
     inst,
     CONFIG.timers.ChildSpawner_SpawnPeriod.duration,

@@ -23,14 +23,13 @@ const GetTraderFn = luaFunction('GetTraderFn', (inst: Inst) =>
 );
 // Lua 59-64, 81-114
 const IsFoodValid = luaFunction('IsFoodValid', (item: ItemEntity, inst: Inst) => {
-  const p = item.getPosition();
   return (
     item.GetTimeAlive() >= 8 &&
     // conventions-allow prefab-id-branch: pigbrain.lua IsFoodValid explicitly excludes mandrake.
     item.prefab !== 'mandrake' &&
     !!item.components.edible &&
     (!inst.brain_noveggie || item.components.edible.foodtype === 'MEAT') &&
-    inst.world.isAboveGroundAtPoint(p.x, p.y, p.z) &&
+    item.IsOnPassablePoint() &&
     inst.components.eater.CanEat(item)
   );
 });

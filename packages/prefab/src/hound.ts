@@ -130,10 +130,8 @@ const HOME_TELEPORT_DIST = dstUnitsToWorld(30);
 export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
-export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<Pick<PrefabWorldContext, 'player' | 'spawnGroundItem'>> & {
-    /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
-    isWalkable(position: Vector3): boolean;
+export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire' | 'hounded'> &
+  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
     spawnLoot: LootSpawn;
   };
 
@@ -554,14 +552,10 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
     hounded: world.hounded,
   });
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-  inst.world = CreateBrainWorld({
-    isPassableAtPoint: (p, allowWater) =>
-      world.isWalkable(p) || (allowWater === true && TheWorld.Map.IsOceanAtPoint(p.x, p.y, p.z)),
-  });
+  inst.world = CreateBrainWorld();
 }
 
 /** AnimState:SetBank and SetBuild with the prefab's ANIM assets, and the clip clock of the bank it is on. */
@@ -718,7 +712,6 @@ function fncommon(
 
   // Lua 521-522. The components the stategraph and the brains reach are added before either runs, below.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: amphibious ? { allowocean: true } : undefined,
   });
   locomotor.runspeed = dstUnitsToWorld(tuning.HOUND_SPEED);

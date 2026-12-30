@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { DRAGONFLY_ID } from './dragonfly';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
@@ -25,10 +26,6 @@ export interface DragonflySpawnerSaveState {
   childspawner: ChildSpawnerSave;
   worldsettingstimer?: NamedTimerSave;
 }
-export interface DragonflySpawnerWorld {
-  isPassable(position: Vector3): boolean;
-}
-
 /** dragonfly_spawner.lua fn: an invisible CLASSIFIED home with one queued child and a world-settings respawn timer.
  * Not ported: Disengage, Engage and OnDragonflyEngaged (Lua 36-71) with the ponds' registration (Lua 124-139), which only
  * tell the lava ponds to play the dragonfly's music; DynamicMusic has no triggeredevent. */
@@ -39,7 +36,7 @@ export class DragonflySpawnerInstance extends PrefabInstance {
   /** inst.components.worldsettingstimer; saved with the childspawner under data.dragonflySpawner. */
   readonly worldsettingstimer: Timer;
 
-  constructor(world: DragonflySpawnerWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(DRAGONFLY_SPAWNER_ID, new SpriteState({ name: '', billboard: false }));
     this.setPosition(position.x, 0, position.z);
     this.addTag('CLASSIFIED');
@@ -49,7 +46,7 @@ export class DragonflySpawnerInstance extends PrefabInstance {
       'childspawner',
       ChildSpawner<DragonflySpawnerInstance, DragonflyInstance>,
     );
-    childspawner.ConfigureSpawning(() => spawnChild(this, world), SPAWN_PERIOD, 0);
+    childspawner.ConfigureSpawning(() => spawnChild(this), SPAWN_PERIOD, 0);
     childspawner.onchildkilled = () => StartSpawning(this);
     childspawner.StartSpawning();
     childspawner.StopRegen();
@@ -124,7 +121,7 @@ function OnLoadPostPass(inst: DragonflySpawnerInstance, newents: NewEnts, data: 
 }
 
 /** childspawner SpawnChild at a free point .5 units out, then onspawned. */
-function spawnChild(inst: DragonflySpawnerInstance, world: DragonflySpawnerWorld): DragonflyInstance | undefined {
+function spawnChild(inst: DragonflySpawnerInstance): DragonflyInstance | undefined {
   const origin = inst.position;
   const start = Math.random() * Math.PI * 2;
   for (let i = 0; i < 8; i++) {
@@ -134,7 +131,7 @@ function spawnChild(inst: DragonflySpawnerInstance, world: DragonflySpawnerWorld
       0,
       origin.z + Math.sin(angle) * 0.5 * WORLD_SCALE,
     );
-    if (world.isPassable(point)) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(point.x, point.y, point.z)) {
       const child = SpawnPrefab(DRAGONFLY_ID, point) as DragonflyInstance;
       onspawned(child);
       return child;
@@ -155,11 +152,11 @@ function onspawned(child: DragonflyInstance): void {
 }
 
 /** The Prefab dragonfly_spawner.lua returns: no assets, a transform only. */
-export function dragonflySpawnerPrefabs(
-  world: DragonflySpawnerWorld,
-): Readonly<Record<typeof DRAGONFLY_SPAWNER_ID, PrefabEntityDefinition<DragonflySpawnerInstance>>> {
+export function dragonflySpawnerPrefabs(): Readonly<
+  Record<typeof DRAGONFLY_SPAWNER_ID, PrefabEntityDefinition<DragonflySpawnerInstance>>
+> {
   return {
-    [DRAGONFLY_SPAWNER_ID]: { fn: position => new DragonflySpawnerInstance(world, position), targetable: false },
+    [DRAGONFLY_SPAWNER_ID]: { fn: position => new DragonflySpawnerInstance(position), targetable: false },
   };
 }
 

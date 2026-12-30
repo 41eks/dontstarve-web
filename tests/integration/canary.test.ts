@@ -62,7 +62,7 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    { cameraHeading, isWalkable: () => true },
+    { cameraHeading },
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);

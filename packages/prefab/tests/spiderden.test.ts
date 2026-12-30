@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -55,9 +56,8 @@ function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGrou
     tickingarea: () => createMemo(() => awake.get()),
   });
   // TheWorld.GroundCreep over open land around the player, which wakes its chunks.
-  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true }, () => [
-    { position: playerPosition },
-  ]);
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true });
+  setAllPlayers({ position: playerPosition });
   const definitions = spiderdenPrefabs({ groundCreep, spawnGroundItem });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);

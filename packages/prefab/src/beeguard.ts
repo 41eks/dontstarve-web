@@ -1,3 +1,4 @@
+import { FindClosestPlayerToInst } from './simutil';
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
@@ -23,7 +24,7 @@ import type { BeeQueenInstance, BeeQueenWorld } from './beequeen';
 import { addComponent } from './components';
 import { BEEGUARD_CONFIG as CONFIG } from './generated/beeguard.schema';
 import type * as Lua from './generated/beeguard.schema';
-import { PrefabInstance, prefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import {
@@ -204,8 +205,8 @@ const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: BeeGuardInst
     }
   }
 
-  const player = prefabInstance<PrefabInstance>(inst.worldServices?.player);
-  return player !== undefined && player.GetDistanceSqToInst(inst) < dstUnitsToWorld(15) ** 2 ? player : undefined;
+  // Lua 216-217: inst:GetNearestPlayer()
+  return FindClosestPlayerToInst(inst, dstUnitsToWorld(15));
 });
 
 // Lua 220-226
@@ -395,10 +396,9 @@ function fn(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
 
   // Lua 540-553. MakeFlyingCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -431,7 +431,6 @@ function fn(
   sleeper.diminishingreturns = true;
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { allowocean: true },
   });
   locomotor.EnableGroundSpeedMultiplier(false);

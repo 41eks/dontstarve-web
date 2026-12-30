@@ -1,3 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
@@ -53,7 +55,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   await area.visit(position);
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
-  const players: PrefabInstance[] = [];
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -65,8 +66,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const rift = { open: false };
   prefabs.register(
     nightmareCreaturePrefabs({
-      getPlayers: () => players,
-      isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       riftspawner: { IsShadowPortalActive: () => rift.open },
       ...services,
@@ -78,7 +77,6 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
     area,
     fetch,
     fx,
-    players,
     prefabs,
     registry,
     rift,
@@ -421,9 +419,8 @@ async function replay({ scenario, replay: recorded }: Recording) {
   // math.random(8) of the first horn's SetUp comes from the recorder's seed, not `input.random`: where the horn was put,
   // ten units from its target, tells the angle.
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
-  const context: Context = await setup({
-    isPassableAtPoint: () => !ocean,
-  });
+  worldMap({ IsPassableAtPoint: () => !ocean });
+  const context: Context = await setup();
   mockSpawnPrefab((_prefab, point) => {
     const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
     const { SetUp } = horn;
@@ -457,7 +454,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       addComponent(entity, 'combat', Combat);
     }
     if (entity.hasTag('player')) {
-      context.players.push(entity);
+      addPlayer(entity);
     }
     entity.ListenForEvent('onwenthome', () => line('onwenthome', e.id));
     entity.ListenForEvent('knockback', () => line('knockback', e.id));

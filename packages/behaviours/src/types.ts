@@ -46,8 +46,6 @@ export interface BrainComponents {
 /** What the ported brains read of TheWorld. */
 export interface BrainWorld {
   readonly isDay: boolean;
-  /** Map:IsAboveGroundAtPoint(x, y, z, allow_water): land, and the ocean too when water is allowed. */
-  isAboveGroundAtPoint(x: number, y: number, z: number, allow_water?: boolean): boolean;
   readonly weighted_seed_table?: Readonly<Record<string, number>>;
 }
 

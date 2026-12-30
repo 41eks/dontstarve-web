@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
@@ -318,6 +319,7 @@ async function luaScenario(id: 'beehive' | 'wasphive', scenario: string): Promis
 const addTarget = (world: Pick<ReturnType<typeof setup>, 'prefabs'>, position: THREE.Vector3): PrefabInstance => {
   const target = new PrefabInstance('target', new SpriteState({ name: '' }));
   target.addTag('player');
+  addPlayer(target);
   target.addTag('character');
   addComponent(target, 'health', Health).SetMaxHealth(100);
   addComponent(target, 'combat', Combat);

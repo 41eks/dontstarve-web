@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
@@ -63,11 +64,7 @@ function setup(position: Vector3) {
     return item;
   });
   mockSpawnPrefab(spawnPrefab);
-  prefabs.register(
-    mandrakeActivePrefabs({
-      isWalkable: () => true,
-    }),
-  );
+  prefabs.register(mandrakeActivePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.mandrakes);
   const mandrake = () => {
@@ -239,6 +236,7 @@ it('follows a player it is picked near, and dies into a raw mandrake when picked
   const position = new Vector3(0, 0, 0);
   const player = new PrefabInstance('wilson', new SpriteState({ name: '' }));
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(CONFIG.findLeader.range * WORLD_SCALE - 0.1, 0, 0);
   const context = setup(position);
   context.prefabs.track(player);

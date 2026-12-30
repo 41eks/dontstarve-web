@@ -29,7 +29,6 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { updateSceneMatrices } from '../../animation/src/matrixUpdates';
 import { TransformRoot } from '../../animation/src/transformRoot';
-import { Pathfinder } from '../src/pathfinder';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
@@ -39,7 +38,6 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
-const OPEN_GROUND = { IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false };
 const DAY = 480;
 
 afterEach(() => {
@@ -82,8 +80,6 @@ function beefaloWorld({
     random,
     secondsUntilNextDay: now => DAY - (now % DAY),
     spawnPrize: vi.fn(),
-    pathfinder: new Pathfinder(OPEN_GROUND),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
     spawnPoop: vi.fn(),
   };

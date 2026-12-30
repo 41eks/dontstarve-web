@@ -23,7 +23,7 @@ import { Vector3 } from 'three';
 import type { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
 import type { camera, followCamera } from '../camera';
-import type { groundDisplay, pathfinder } from '../building';
+import type { groundDisplay } from '../building';
 import type { player, playerInstance } from '../player';
 import type { playerStats } from '../playerStats';
 import type { dstLighting } from '../universal';
@@ -56,7 +56,6 @@ export interface ScenePrefabServices {
   readonly camera: typeof camera;
   readonly followCamera: typeof followCamera;
   readonly groundDisplay: typeof groundDisplay;
-  readonly pathfinder: typeof pathfinder;
   readonly turfMap: TurfMap;
   readonly view: WorldContext;
   readonly player: typeof player;

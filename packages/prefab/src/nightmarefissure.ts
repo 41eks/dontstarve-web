@@ -635,7 +635,7 @@ function fn(
   childspawner.SetRareChild(GetRareChildFn, CONFIG.childSpawner.rareChance);
   childspawner.ConfigureRelease({
     valid: () => inst.isValid(),
-    spawn: prefab => spawnNightmareChild(inst, world, prefab),
+    spawn: prefab => spawnNightmareChild<FissureChild>(inst, prefab),
     resolve: child => world.resolveChild?.(child),
   });
 

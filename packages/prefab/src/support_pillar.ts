@@ -25,7 +25,6 @@ import {
 } from './generated/support_pillar.schema';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
-import type { Pathfinder } from './pathfinder';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -60,7 +59,6 @@ export interface SupportPillarSaveState {
 }
 
 export interface SupportPillarWorld {
-  pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   spawnGroundItem: SpawnGroundItem;
 }
 
@@ -94,14 +92,14 @@ const walls = (inst: SupportPillarInstance): Vector3[] =>
 
 const UnregisterPathFinding: UnregisterPathFindingFn = inst => {
   for (const wall of walls(inst)) {
-    inst.world.pathfinder?.RemoveWall(wall);
+    TheWorld.Pathfinder.RemoveWall(wall);
   }
 };
 
 const RegisterPathFinding: RegisterPathFindingFn = inst => {
   inst._pfpos = inst.position.clone();
   for (const wall of walls(inst)) {
-    inst.world.pathfinder?.AddWall(wall);
+    TheWorld.Pathfinder.AddWall(wall);
   }
   inst.OnRemoveEntity = () => UnregisterPathFinding(inst);
 };

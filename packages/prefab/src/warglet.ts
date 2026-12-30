@@ -336,7 +336,6 @@ function fncommon(
 
   // Lua 274-275. The motor's velocity is in the entity's scaled frame, so it runs at a hound's speed.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     // Lua 306
     pathcaps: { allowocean: true },
   });

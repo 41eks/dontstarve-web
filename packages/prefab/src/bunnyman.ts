@@ -8,7 +8,6 @@ import {
   type ReadonlySignal,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { BunnymanBrain } from '../../brains/src/bunnymanbrain';
 import { BunnymanStateGraph, type BunnymanGraph } from '../../stategraphs/src/SGbunnyman';
@@ -60,9 +59,8 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type BunnymanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
-    isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
@@ -131,12 +129,11 @@ export class BunnymanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase>): BrainWorld {
+function CreateBrainWorld(cycle: ReadonlySignal<WorldPhase>): BrainWorld {
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   };
 }
 // Lua 38-59
@@ -431,10 +428,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   inst.ListenForEvent('ontalk', () => ontalk(inst));
   const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(world, cycle);
+  inst.world = CreateBrainWorld(cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.runspeed = CONFIG.startingRun * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.startingWalk * WORLD_SCALE;

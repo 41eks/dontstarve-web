@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -32,8 +33,6 @@ import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
 import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
-/** AllPlayers of a replay with several players; the ported world has one. */
-const players: PrefabInstance[] = [];
 const position = new Vector3(3, 0, -6);
 const thing = (id: string) => new PrefabInstance(id, new SpriteState({ name: '', none: true }));
 
@@ -52,8 +51,9 @@ async function setup() {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const shakeCamera = vi.fn();
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -64,8 +64,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   prefabs.register(
     beeQueenPrefabs({
-      player: playerDisplay.model,
-      isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,
       shakeCamera,
@@ -99,7 +97,6 @@ async function setup() {
 type Context = Awaited<ReturnType<typeof setup>>;
 
 afterEach(() => {
-  players.length = 0;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -426,7 +423,7 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     e.tags?.forEach(tag => entity.addTag(tag));
     vi.spyOn(entity, 'getPhysicsRadius').mockReturnValue((e.physicsRadius ?? 0) * WORLD_SCALE);
     if (e.tags?.includes('player')) {
-      players.push(entity);
+      addPlayer(entity);
       context.prefabs.track(entity);
     }
     if (e.health) {
@@ -506,7 +503,6 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     expect([min, max]).toEqual(args.length === 1 ? [1, args[0]] : args);
     return returns![0] as number;
   });
-  vi.spyOn(BeeQueenInstance.prototype, 'AllPlayers').mockImplementation(() => players);
   vi.spyOn(Combat.prototype, 'GetLastAttackedTime').mockReturnValue(input.lastAttacked ?? 0);
 
   // The Lua engine delivers clip completion explicitly: pause only the clip clock.

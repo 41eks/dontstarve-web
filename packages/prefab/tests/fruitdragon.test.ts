@@ -42,13 +42,11 @@ function setup(position: Vector3) {
   });
   prefabs.register(
     fruitDragonPrefabs({
-      isWalkable: () => true,
       spawnLoot,
     }),
   );
   prefabs.register(
     grassGekkoPrefabs({
-      isWalkable: () => true,
       spawnLoot,
     }),
   );

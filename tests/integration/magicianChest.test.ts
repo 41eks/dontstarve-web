@@ -71,8 +71,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     chesterPrefabs({
-      isWalkable: () => true,
-      isPassable: () => true,
       inventory,
       spawnItem: testItem,
       restoreItem: testRestoreItem,

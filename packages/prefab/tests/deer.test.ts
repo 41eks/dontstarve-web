@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createSignal, scheduler, type WorldSeason } from '@dontstarve-web/signals';
@@ -50,8 +51,9 @@ async function setup(deerherding?: DeerHerding) {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _at: Vector3) => undefined);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -59,8 +61,6 @@ async function setup(deerherding?: DeerHerding) {
   });
   const deerWorld: DeerWorld = {
     physics,
-    player: playerDisplay.model,
-    isWalkable: () => true,
     spawnLoot: spawnLoot as never,
     deerherding,
   };
@@ -224,12 +224,10 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
 function herdWorld() {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
   const deerherding = new DeerHerding({
-    isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
   });
   const spawner = () =>
     new DeerHerdSpawner({
-      isAboveGroundAtPoint: () => true,
       deerherding,
       season,
       cycles: () => 5,

@@ -42,7 +42,7 @@ import { SpawnPrefab } from './SpawnPrefab';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder'> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics'> & {
   getLightLevel(position: Vector3): number;
   spawnLoot: LootSpawn;
 };
@@ -202,7 +202,6 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
     pathcaps: CONFIG.locomotor.pathCaps,
   });
   locomotor.walkspeed = CONFIG.locomotor.walkSpeed * WORLD_SCALE;

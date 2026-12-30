@@ -2,7 +2,6 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime, WorldContentKey, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RockyBrain } from '../../brains/src/rockybrain';
 import { RockyStateGraph, type RockyGraph } from '../../stategraphs/src/SGrocky';
@@ -57,14 +56,12 @@ const GROWTH_PERIOD = 60;
 const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
 
-export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-  };
+export type RockyWorld = Pick<PrefabWorldContext, 'physics'> & {
+  spawnLoot: LootSpawn;
+  restoreItem: PrefabWorldContext['restoreItem'];
+  dropItem: ConstructorParameters<typeof Inventory>[2];
+  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
+};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const FRAME_RATES = new Map(
@@ -522,7 +519,6 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    player: world.player,
   });
 
   // Lua 189-197. MakeCharacterPhysics is the definition's physics.
@@ -598,7 +594,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   addComponent(inst, 'knownlocations', KnownLocations);
 
   // Lua 264-268. Not ported (Lua 267): pathcaps { ignorecreep = false }, the path finder's default.
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.SetSlowMultiplier(CONFIG.slowMultiplier);
   locomotor.SetTriggersCreep(false);
   locomotor.walkspeed = dstUnitsToWorld(tuning.ROCKY_WALK_SPEED);
@@ -655,7 +651,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.displaynamefn = DisplayNameFn;
 
   // Lua 572-573
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.SetBrain(entity => new RockyBrain(entity));
   inst.SetStateGraph(entity => RockyStateGraph(entity));
 

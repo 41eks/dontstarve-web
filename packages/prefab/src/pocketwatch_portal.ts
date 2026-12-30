@@ -24,7 +24,6 @@ import { GetShardId } from './shard';
 import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
-import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -75,12 +74,8 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
     // Lua 44
     const pt = doer.getPosition().clone();
     // Lua 45-50
-    const world = {
-      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
-    };
     for (const radius of [3, 5, 7]) {
       const found = FindWalkableOffset(
-        world,
         pt,
         Math.random() * Math.PI * 2,
         dstUnitsToWorld(radius + Math.random()),

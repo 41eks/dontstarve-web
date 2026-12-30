@@ -73,7 +73,7 @@ async function setup(physics?: CANNON.World) {
     area.query,
     physics,
     undefined,
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    { cameraHeading: createSignal(0) },
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);

@@ -155,8 +155,7 @@ const states: StateDefinition<Inst, Name>[] = [
     name: 'submerge',
     tags: ['busy', 'noattack', 'noelectrocute'],
     onenter(inst) {
-      const point = inst.getPosition();
-      if (!inst.world.isAboveGroundAtPoint(point.x, point.y, point.z) && !inst.GetCurrentPlatform()) {
+      if (!inst.IsOnValidGround() && !inst.GetCurrentPlatform()) {
         inst.sg.goToState('idle');
         return;
       }
