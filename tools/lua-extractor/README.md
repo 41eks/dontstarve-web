@@ -1422,8 +1422,11 @@ share. A scene declares:
   `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
   (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
-  `timeLeft: [id, timer, seconds]`. A step may name a spawned entity.
-- `calls`: the component methods to record by component, and `quiet`: the events to leave out.
+  `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
+  `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
+  `face: [id, degrees]`. A step may name a spawned entity.
+- `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
+  state after each step has the place and rotation of the entities.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
 condition, target and state of every declared entity after each step. A spawned entity is named `<prefab>#<n>`.
@@ -1447,6 +1450,10 @@ have none; in their scenes a plain player with the tags and components asked for
 | `waxwelljournal` | `trap-pigmen` | the shadow trap: set by the third spell, woken by a pigman within 6, set off by one within 3; panic and 2/3 speed for 12 s for each within 6 that can panic |
 | | `trap-rabbit` | a rabbit forced into its nightmare state, without panic |
 | | `trap-expires` | the trap dispelled at the end of its lifetime |
+| `pumpkin_bomb` | `bomb-thrown` | the throw and its blast: 50 damage, 4 work and a knockback within 3.5; another player is only knocked back |
+| | `bomb-self` | the thrower within its own blast, hurt |
+| | `bomb-stack` | a stack of three, set off by `ExplodeOnChew`: 150 damage |
+| | `bomb-knockback` | the speed of `SGpig`'s knockback, tick by tick, facing the bomb and turned away from it |
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 

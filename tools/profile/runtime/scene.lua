@@ -231,25 +231,37 @@ return function(scene, read_source, clips)
 
     local function physics(owner)
         local radius, vx, vy, vz, mask, active = 0, 0, 0, 0, 0, true
-        local motor = { 0, 0, 0 }
-        -- The motor moves the entity along its rotation. Nothing collides: a scene stands on open ground.
+        local motor, override = { 0, 0, 0 }, nil
+        -- The motor's velocity in the world: it turns with the entity. An override, as of a knockback, replaces it.
+        local function motor_velocity()
+            local forward, up, side = table.unpack(override or motor)
+            local angle = math.rad(owner().Transform:GetRotation())
+            local cos, sin = math.cos(angle), math.sin(angle)
+            return forward * cos + side * sin, up, side * cos - forward * sin
+        end
+        -- Nothing collides: a scene stands on open ground.
         local function move()
-            if not active or motor[1] == 0 and motor[3] == 0 then return end
+            local now = override or motor
+            if not active or now[1] == 0 and now[2] == 0 and now[3] == 0 then return end
             local transform = owner().Transform
             local x, y, z = transform:GetWorldPosition()
-            local angle = math.rad(transform:GetRotation())
-            local cos, sin = math.cos(angle), math.sin(angle)
-            transform:SetPosition(x + (motor[1] * cos + motor[3] * sin) / 30, y, z + (motor[3] * cos - motor[1] * sin) / 30)
+            local mx, my, mz = motor_velocity()
+            transform:SetPosition(x + mx / 30, y + my / 30, z + mz / 30)
         end
         return engine_object(owner, "Physics", {
             SetMotorVel = function(_, x, y, z) motor = { x, y, z } end,
+            SetMotorVelOverride = function(_, x, y, z) override = { x, y, z } end,
+            ClearMotorVelOverride = function() override = nil end,
             SetCapsule = function(_, value) radius = value end,
             SetSphere = function(_, value) radius = value end,
             SetCylinder = function(_, value) radius = value end,
             GetRadius = function() return radius end,
             GetMass = function() return 0 end,
             SetVel = function(_, x, y, z) vx, vy, vz = x, y, z end,
-            GetVelocity = function() return vx, vy, vz end,
+            GetVelocity = function()
+                local mx, my, mz = motor_velocity()
+                return vx + mx, vy + my, vz + mz
+            end,
             GetMotorVel = function() return table.unpack(motor) end,
             GetMotorSpeed = function() return motor[1] end,
             SetCollisionMask = function(_, value) mask = value end,
@@ -258,7 +270,7 @@ return function(scene, read_source, clips)
             IsActive = function() return active end,
             Teleport = function(_, x, y, z) owner().Transform:SetPosition(x, y, z) end,
             Stop = function() vx, vy, vz = 0, 0, 0; motor = { 0, 0, 0 } end,
-        }), move
+        }, { SetMotorVelOverride = true, ClearMotorVelOverride = true }), move
     end
 
     local animated, moving, scripts = {}, {}, {}
@@ -418,6 +430,7 @@ return function(scene, read_source, clips)
         GetServerModsEnabled = function() return false end, GetDefaultPVPSetting = function() return false end,
     })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
+    env.TheCamera = engine_object(function() end, "TheCamera", {})
     env.TheInput = engine_object(function() end, "TheInput", {})
 
     -- Loading ------------------------------------------------------------------------------------------------------
@@ -471,7 +484,7 @@ return function(scene, read_source, clips)
         GetVirtualRoomSetHashes = function() return {} end, GetVirtualRoomSetNameAtPoint = function() end,
         IsOceanTileAtPoint = function() return false end, IsNotValidGroundAtPoint = function() return false end,
         IsGroundTargetBlocked = function() return false end, CanCastAtPoint = function() return true end,
-        IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
+        IsLandTileAtPoint = function() return true end, IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
     })
 
@@ -593,6 +606,10 @@ return function(scene, read_source, clips)
         if components.armor then row.condition = components.armor.condition end
         if components.combat and components.combat.target then row.target = ids[components.combat.target] end
         if inst.sg then row.state = inst.sg.currentstate.name end
+        if scene.positions and row.valid then
+            row.x, row.y, row.z = inst.Transform:GetWorldPosition()
+            row.rotation = inst.Transform:GetRotation()
+        end
         return row
     end
 
@@ -639,6 +656,17 @@ return function(scene, read_source, clips)
         assert(book.components.aoespell:CastSpell(caster, position))
     end
     function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
+    -- What the action TOSS does with an item of one: { item, thrower, x, z }.
+    function handlers.throw(args)
+        entities[args[1]].components.complexprojectile:Launch(env.Vector3(args[3], 0, args[4]), entities[args[2]])
+    end
+    -- Calls a method the prefab puts on the inst: { id, method, entity or nil }.
+    function handlers.call(args)
+        local inst = entities[args[1]]
+        inst[args[2]](inst, args[3] and entities[args[3]] or nil)
+    end
+    function handlers.stackSize(args) entities[args[1]].components.stackable:SetStackSize(args[2]) end
+    function handlers.face(args) entities[args[1]].Transform:SetRotation(args[2]) end
     function handlers.moveTo(args) entities[args[1]].Transform:SetPosition(args[2], args[3], args[4]) end
     function handlers.armorCondition(args) entities[args[1]].components.armor:SetCondition(args[2]) end
     local states = {}
