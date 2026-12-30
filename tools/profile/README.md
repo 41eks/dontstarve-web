@@ -27,6 +27,8 @@ from the mirrored bank with `bankClips`; the recorder returns the count for the 
 `sortDependencies: true` records the prefab's `prefabs` list sorted. Use it when the Lua fills that list with `pairs()`,
 whose order differs between runs (`plant_normal.lua` adds every `VEGGIES` key), so `--check` stays stable.
 
+`sortAssets: true` does the same for the `assets` list (`cookpot.lua` adds each recipe's `overridebuild` in `pairs()` order).
+
 Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
 
 `equip` runs the item's equip callback on a stand-in wearer with an `AnimState` and a `SoundEmitter`, then its
@@ -46,6 +48,11 @@ With `componentUpdates: true`, an original component finds what it asks of its e
 `AddOrRemoveTag` and the replica setters of `health` and `equippable`. `entity:GetParent()` returns the inst whose
 `entity` was given to `SetParent`. `voidcloth-umbrella-config.mjs` runs `equippable`, `fueled`, `machine` and
 `raindome` this way, so an equip, a depletion or a switch reaches the prefab's callbacks as in the game.
+
+`dispatchEvents: true` makes `inst:PushEvent` also run the listeners the entity registered on itself, once the call is
+recorded. It needs `sourceComponents` or `allListeners`. With it, `cookpot-config.mjs` runs `stewer` and `container`
+together: `container.lua`'s `onclose` and `itemlose` reach `stewer.lua`. `componentReferences: true` records an original
+component passed to a task or stored on another entity as a reference, not as its fields.
 
 A step names an entity argument by string. `prefab:<name>` is the entity the `fn` of a prefab in the profile's file or
 `prefabFiles` builds, the same one at each use; `doer` with `scenario.doer.inventory` records `inventory:GiveItem`.
