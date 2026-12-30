@@ -247,7 +247,7 @@ export function PigStateGraph(inst: PigmanInstance): PigmanGraph {
   };
   CommonStates.AddFrozenStates(states);
   CommonStates.AddElectrocuteStates(states);
-  // Lua 651-662
+  // Lua 651-661
   CommonStates.AddKnockbackStates(
     states,
     { knockback: [time(3, inst => inst.SoundEmitter.PlaySound('dontstarve/pig/scream'))] },

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import { profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
+import { hasSceneSource } from './scene-definition.mjs';
 import journal from './waxwelljournal-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
@@ -75,7 +76,7 @@ test('a trap whose time is up dispels without touching the pigman near it', () =
   assert.ok(removed - done >= 30 && removed - done <= 31);
 });
 
-test('the checked-in scenes are what the Lua source records', { skip: !sourceRoot }, async () => {
+test('the checked-in scenes are what the Lua source records', { skip: !hasSceneSource(sourceRoot) }, async () => {
   const { profile, prefab } = journal;
   const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
   assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
