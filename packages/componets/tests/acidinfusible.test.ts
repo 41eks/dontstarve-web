@@ -43,7 +43,7 @@ it('declares the acid smoke while the world acid rains and rain immunity does no
   try {
     // Already raining: the initialize task, not construction, infuses, after the prefab configured the component.
     expect(acid.infused.value).toBe(false);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(acid.infused.value).toBe(true);
     expect(infuse).toHaveBeenCalledTimes(1);
     expect(combat.externaldamagemultipliers.Get()).toBe(1.5);

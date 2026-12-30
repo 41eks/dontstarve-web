@@ -188,7 +188,7 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
     // worldgenitemfn: DoTaskInTime(0, Remove).
     const rubble = [...s.find('rubble1'), ...s.find('rubble2')];
     expect(rubble.map(inst => inst.isRemoved)).toEqual([false, false]);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(rubble.map(inst => inst.isRemoved)).toEqual([true, true]);
 
     const runes = s.find<ArchiveRuneStatueInstance>('archive_rune_statue');

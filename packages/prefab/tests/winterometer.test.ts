@@ -51,7 +51,7 @@ it('reads the local temperature once per second, clamped to 0..OVERHEAT_TEMP, an
     const model = workTargets('HAMMER')[0].display.model;
     const percent = spyPercent(model);
     // StartCheckTemp uses delay 0: the first reading happens on the next scheduler tick, then every second.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(percent).toHaveBeenLastCalledWith('meter', 0.5);
     temperature.value = 100;
     scheduler.advance(0.9);
@@ -86,7 +86,7 @@ it('cancels the check while the hit clip plays and restarts it when the clip end
     const sprite = prefabInstance(model)!.sprite as SpriteState;
     // The hit clip plays out only once the display has drawn the meter.
     await vi.waitFor(() => expect(sprite.loaded).toBe(true));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const percent = spyPercent(model);
     playHit();
     expect(sprite.currentAnimation).toBe('hit');
@@ -95,7 +95,7 @@ it('cancels the check while the hit clip plays and restarts it when the clip end
     for (let i = 0; i < 90; i++) {
       placement.displays.update(1 / 30);
     }
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(percent).toHaveBeenLastCalledWith('meter', 0);
   } finally {
     placement.dispose();
@@ -133,7 +133,7 @@ it('keeps its skin through c_save, restores the reading, and saves only the burn
     const restored = await placement.spawnFromSave(WINTEROMETER_ID, parse(saved));
     expect(lookupPrefabInstance(restored)?.skinId).toBe('winterometer_circus');
     const percent = spyPercent(restored);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(percent).toHaveBeenLastCalledWith('meter', 0.5);
 
     const burnt = await placement.spawnFromSave(

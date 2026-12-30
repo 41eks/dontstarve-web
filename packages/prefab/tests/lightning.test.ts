@@ -64,7 +64,7 @@ it('shakes each player by its distance from the bolt the frame after it strikes'
     // 70 of LIGHTNING_MAX_DIST_SQ's 140 DST units: k = 0.25, intensity = 0.75^3, scale intensity / 3.
     fx.spawn('lightning', new THREE.Vector3(-dstUnitsToWorld(70), 0, 0));
     expect(near.Shake).not.toHaveBeenCalled();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const scale = Math.floor((0.75 ** 3 / 3) * 32 + 0.5) / 32;
     expect(near.Shake).toHaveBeenCalledExactlyOnceWith('FULL', 11 / 16, 5 / 256, scale);
     expect(far.Shake).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ it('plays thunder at the bolt, then nearer the listener by distance, and removes
     expect(fx.renderEntities).toHaveLength(1);
 
     // PlayThunderSound on the next tick: 10 DST units from the listener toward the bolt, at k * 1.1 * (k - 2) + 1.1.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(play).toHaveBeenCalledTimes(2);
     expect(play.mock.calls[1][0]).toBe('dontstarve/rain/thunder_close');
     expect((play.mock.calls[1][1] as THREE.Vector3).x).toBeCloseTo(4 + dstUnitsToWorld(10));
@@ -102,7 +102,7 @@ it('plays thunder at the bolt, then nearer the listener by distance, and removes
 
     // At 140 DST units and beyond the intensity is 0: no thunder at the listener.
     fx.spawn('lightning', new THREE.Vector3(4 + dstUnitsToWorld(150), 0, 0));
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(play).toHaveBeenCalledTimes(3);
   } finally {
     fx.dispose();

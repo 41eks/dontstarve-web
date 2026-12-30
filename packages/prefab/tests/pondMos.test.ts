@@ -97,7 +97,7 @@ it('loads the imported pond records with the mosquito spawner, timers and plants
     expect(inst.components.watersource?.available).toBe(true);
     expect(inst.components.worldsettingstimer?.ActiveTimerExists('ChildSpawner_SpawnPeriod')).toBe(true);
     // OnLoad restored the saved offsets, then OnInit's first snowlevel call parented the plants.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(inst.plant_ents).toHaveLength(ponds[0]!.components.plants!.length);
     expect(plants.every(plant => plant.entityParent === inst && plant.persists === false)).toBe(true);
     expect(inst.frozen).toBe(false);
@@ -138,7 +138,7 @@ it('freezes on snow and thaws back to idle_mos', async () => {
   const { spawn, snow, dispose } = setup();
   try {
     const inst = spawn({ id: 'frozen-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(inst.frozen).toBe(false);
     snow.set(0.5);
     await settle();
@@ -166,7 +166,7 @@ it('keeps a c_spawn pond through c_save and a reload, and rejects c_give', async
       (await executeDebugCommand('c_spawn("pond_mos")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("pond_mos")', inventory)).ok).toBe(false);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const before = first.registry.exportRecords();
     expect(before.pond_mos).toHaveLength(1);
     expect(before.pond_mos![0]!.components).toMatchObject({

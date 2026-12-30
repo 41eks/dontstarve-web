@@ -54,7 +54,7 @@ it('c_spawn makes an artless web that spreads 5-unit creep, and c_save keeps its
     expect([web.components.health.maxhealth, web.components.childspawner.maxchildren]).toEqual([100, 3]);
     expect(web.GroundCreepEntity!.radius).toBeCloseTo(5 * WORLD_SCALE);
     first.groundCreep.FastForward();
-    first.scheduler.advance(0);
+    first.scheduler.advance(1 / 30);
     expect(first.groundCreep.OnCreep(AT)).toBe(true);
     expect(first.groundCreep.GetTriggeredCreepSpawners(AT)).toEqual([web]);
 
@@ -95,7 +95,7 @@ it('c_spawn makes an artless web that spreads 5-unit creep, and c_save keeps its
     expect(web.components.childspawner.childreninside).toBe(3);
     // The creep is not saved: the reloaded web feeds it again.
     second.groundCreep.FastForward();
-    second.scheduler.advance(0);
+    second.scheduler.advance(1 / 30);
     expect(second.groundCreep.OnCreep(AT)).toBe(true);
   } finally {
     second.dispose();

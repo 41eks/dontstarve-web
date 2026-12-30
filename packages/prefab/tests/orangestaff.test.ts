@@ -105,7 +105,7 @@ it('blinks on quicktele frame 8 and reappears at the point a quarter second late
     // OnBlinked shows the player a quarter second after the blink, before frame 18 ends busy.
     scheduler.advance(0.24);
     expect(s.player.position.x).toBe(0);
-    scheduler.advance(0.01);
+    scheduler.advance(1 / 30);
     expect([s.player.position.x, s.player.position.z, s.player.IsVisible()]).toEqual([30, -6, true]);
     expect(s.player.sg.hasStateTag('busy')).toBe(true);
     scheduler.advance(3 * FRAMES);

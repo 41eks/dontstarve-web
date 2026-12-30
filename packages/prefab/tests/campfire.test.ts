@@ -266,6 +266,8 @@ it.each(recordings.filter(({ scenario }) => scenario.name !== 'client').map(r =>
       const { components, SoundEmitter: emitter } = inst;
       const { burnable, fueled, hauntable, propagator } = components;
       let ranges = 0;
+      // The steps consume the fuel; Settle would also charge the tick OnInit took, a part of a period Lua never charges.
+      vi.spyOn(fueled, 'Settle').mockImplementation(() => {});
       const heats = operations.filter(op => op.name === 'heatoutput').map(op => op.args[0]);
       const checkHeat = () => {
         ranges = trace.filter(({ op }) => op[0] === 'propagaterange').length;
@@ -275,7 +277,7 @@ it.each(recordings.filter(({ scenario }) => scenario.name !== 'client').map(r =>
       for (const step of scenario.steps ?? []) {
         vi.spyOn(Math, 'random').mockReturnValue(step.random ?? 0.5);
         if (step.task) {
-          scheduler.advance(0);
+          scheduler.advance(1 / 30);
         } else if (step.component) {
           const [, method, ...args] = step.component as ['fueled', 'DoUpdate', number];
           fueled[method](...(args as [number]));

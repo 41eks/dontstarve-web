@@ -144,7 +144,7 @@ it('restores a stage with its loop, scale, tags, soil and stress, and grows agai
     expect(full.components.lootdropper.loot).toEqual(['carrot', 'carrot_seeds', 'carrot_seeds']);
     // OnLoadPostPass pauses the growth; OnIsDark a frame later resumes it by day.
     expect(full.components.growable.IsGrowing()).toBe(false);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(full.components.growable.IsGrowing()).toBe(true);
     await prefabDisplay(full.transform.model)!.artLoaded();
     const requested = vi.mocked(fetch).mock.calls.map(([url]) => String(url).split('/').at(-1));
@@ -184,7 +184,7 @@ it('grows by day, stops in the dark, joins a herd and rots into the next sprout'
     const point = plant.getPosition();
     world.farming_manager.SetTileNutrients(0, 0, 40, 40, 40);
     world.farming_manager.AddSoilMoistureAtPoint(point, 5);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(growable.IsGrowing()).toBe(true);
     world.content.cycle.set('night');
     expect(growable.IsGrowing()).toBe(false);
