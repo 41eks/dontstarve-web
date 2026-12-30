@@ -11,7 +11,7 @@ const componentMethods = {
     'ShareTarget',
     'TargetIs',
   ],
-  drownable: [],
+  drownable: ['CheckDrownable'],
   eater: [
     'CanEat',
     'SetCanEatHorrible',
@@ -42,7 +42,7 @@ const componentMethods = {
   lootdropper: ['AddRandomLoot', 'SetLoot'],
   named: ['PickNewName', 'SetName'],
   sanityaura: [],
-  sleeper: ['IsAsleep', 'SetResistance', 'SetSleepTest', 'SetWakeTest', 'WakeUp'],
+  sleeper: ['GoToSleep', 'IsAsleep', 'SetResistance', 'SetSleepTest', 'SetWakeTest', 'WakeUp'],
   spawnfader: [],
   talker: ['IgnoreAll', 'MakeChatter', 'StopIgnoringAll'],
   trader: ['Disable', 'Enable', 'IsTryingToTradeWithMe', 'SetAcceptTest'],
@@ -53,7 +53,6 @@ import {
   animAssets,
   archiveName,
   args,
-  bankClips,
   clipSeconds,
   facings,
   propagator,
@@ -63,21 +62,11 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { archives, attacked, over, pigClips, player, sharedStates, werepigReplay } from './werepig-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PrefabInstance';
-const archives = [
-  'ds_pig_basic',
-  'ds_pig_actions',
-  'ds_pig_attacks',
-  'ds_pig_boat_jump',
-  'werepig_basic',
-  'werepig_actions',
-  'ds_pig_parasite_death',
-  'merm_actions',
-  'pigman_yotb',
-];
-const clips = () => new Map(archives.flatMap(a => [...bankClips('anim/' + a + '.zip', 'pigman')]));
+const clips = pigClips;
 const replay = (steps, stategraphOnly = true) => ({
   world: true,
   stategraphOnly,
@@ -119,6 +108,24 @@ const master = (name, seed, options = {}) => ({
   componentMethods,
   ...options,
 });
+/** A replay of the were form: SetWerePig runs first, as werebeast:SetWere calls it, so its graph and brain are recorded. */
+const were = (name, seed, { sourceComponents, queries, ...options }) =>
+  master(name, seed, {
+    ...(sourceComponents ? { sourceComponents } : { steps: [{ registeredCallback: 'SetOnWereFn' }] }),
+    ...werepigReplay({
+      queries: {
+        follower: { GetLeader: 'nil' },
+        trader: { IsTryingToTradeWithMe: false },
+        entitytracker: { GetEntity: 'nil' },
+        ...queries,
+      },
+      ...options,
+    }),
+  });
+const meat = { id: 'meat', prefab: 'meat', position: [3, 0, 0], tags: ['edible_MEAT'], food: true, noncombat: true };
+/** init enters idle at once. */
+const settle = [{ advance: 1 }];
+
 const profile = {
   brainConstants: {
     'brains/pigbrain.lua': [
@@ -218,6 +225,101 @@ const profile = {
     master('seed', 259, {
       steps: [{ call: ['OnLoad', { build: 'pig_build', _pigtokeninitialized: true }] }, { save: true }],
     }),
+    were('replay-transform', 60, {
+      declarations: true,
+      stategraphOnly: true,
+      steps: [...settle, { event: 'transformwere' }, { advance: 60 }, over(), { advance: 28 }, over(), { advance: 2 }],
+    }),
+    were('replay-transform-attacked', 61, {
+      stategraphOnly: true,
+      entities: [{ ...player, position: [2, 0, 0] }],
+      steps: [
+        ...settle,
+        { event: 'transformwere' },
+        { advance: 5 },
+        attacked(),
+        { advance: 13 },
+        over(),
+        { advance: 2 },
+      ],
+    }),
+    were('replay-transform-electrocuted', 69, {
+      stategraphOnly: true,
+      entities: [{ ...player, position: [2, 0, 0], electricattacks: true }],
+      steps: [
+        ...settle,
+        { event: 'transformwere' },
+        { advance: 5 },
+        { event: 'attacked', data: { attacker: 'player', damage: 10, stimuli: 'electric' }, dataTargets: ['attacker'] },
+        { advance: 30 },
+      ],
+    }),
+    // werebeast.lua itself, from the normal form: four triggers, the were time, and the reversion.
+    were('replay-cycle', 62, {
+      sourceComponents: ['werebeast'],
+      switchGraph: true,
+      stategraphOnly: true,
+      steps: [
+        ...settle,
+        { componentCall: ['werebeast', 'TriggerDelta', 3] },
+        { advance: 2 },
+        { componentCall: ['werebeast', 'TriggerDelta', 1] },
+        { advance: 60 },
+        over(),
+        { advance: 28 },
+        over(),
+        { advance: 2 },
+        { componentCall: ['werebeast', 'SetNormal'] },
+        { advance: 40 },
+        over(),
+        { advance: 2 },
+      ],
+    }),
+    were('replay-wander', 63, { locations: { home: [30, 0, 0] }, steps: [{ advance: 60 }] }),
+    were('replay-eat', 64, {
+      actions: ['EAT'],
+      actionResults: true,
+      entities: [meat],
+      steps: [{ advance: 24 }, over(), { advance: 30 }, over(), { advance: 2 }],
+    }),
+    were('replay-eat-gone', 65, {
+      actions: ['EAT'],
+      actionResults: true,
+      entities: [meat],
+      steps: [{ advance: 10 }, { removeTarget: 'meat' }, { advance: 20 }, over(), { advance: 2 }],
+    }),
+    were('replay-chase', 66, {
+      entities: [{ ...player, position: [8, 0, 0] }],
+      steps: [
+        { advance: 60 },
+        { moveTarget: ['player', 2, 0, 0] },
+        { advance: 40 },
+        over('animqueueover'),
+        { advance: 10 },
+      ],
+    }),
+    were('replay-aggressive', 67, {
+      actions: ['EAT'],
+      entities: [{ ...player, position: [2, 0, 0], combat: { target: 'self', defaultdamage: 10 } }, meat],
+      steps: [attacked(), { advance: 13 }, over(), { advance: 30 }],
+    }),
+    were('replay-walk', 68, {
+      stategraphOnly: true,
+      steps: [
+        ...settle,
+        { locomotor: ['WalkInDirection', 0] },
+        { advance: 4 },
+        over(),
+        { advance: 20 },
+        over(),
+        { advance: 2 },
+        { locomotor: ['Stop'] },
+        { advance: 4 },
+        over(),
+        { advance: 2 },
+      ],
+    }),
+    ...sharedStates(were, 80, settle),
   ],
 };
 function config(snapshot) {
