@@ -849576,7 +849576,11 @@
             "container": {
               "items": {}
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 2
+            }
           },
           "skinname": "cookpot_kitchen"
         },
@@ -849594,7 +849598,11 @@
             "container": {
               "items": {}
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
           },
           "skinname": "cookpot_kitchen"
         },
@@ -849612,7 +849620,11 @@
             "container": {
               "items": {}
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
           },
           "skinname": "cookpot_kitchen"
         },
@@ -849630,7 +849642,11 @@
             "container": {
               "items": {}
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
           },
           "skinname": "cookpot_kitchen"
         }

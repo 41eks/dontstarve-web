@@ -105,12 +105,15 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 
 火把的 `onequip` 点燃并在持有者的 `swap_object` 上生成 torchfire 与 `AttachLightTo(owner)` 的光源，`onunequip` 移除它们并熄灭；被外部熄灭时，持有中的火把保留 `inst.fires`，与源码一致。`OnPutInInventory` 恢复闲置状态并停止火焰，保留 fuel；`OnExtinguish` 只处理未持有且未耗尽的地面火把并按源弹起（`inventoryphysics.Launch`）；`IgniteTossed` 在实例自己的 `swap_torch` 上生成 torchfire 与光源。`torchPrefabs()` 只负责地面 prefab 的存读档：`OnSave` 只在未处于 limbo 且燃烧时写 `torch.lit`，读档时按源 `OnLoad` 播放 `land` 并 `IgniteTossed`。声音通过共享 `PlaySound()` / `PreloadSounds()` 播放，地面声音在拾取或移除时释放，玩家拥有的一次性音效允许自然播放结束。地面 lit 状态及 fuel 可保存和恢复，换肤保持状态，恢复不重播点燃声。
 
-烹饪锅 `cookpot` 按 `cookpot.lua` 的 `MakeCookPot` 组装（`anim/cook_pot.zip`，`MakeObstaclePhysics(inst, .5)`，
-小地图图标 `cookpot.png`），默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。`stewer` 经
-`addComponent` 加在容器之后，`startcookfn`／`donecookfn`／`harvestfn` 等回调以 `inst` 为参数，`SetProductSymbol`
-写入 `inst.AnimState`，`cookingpot_rattle` 走实例 `SoundEmitter` 的 `snd`。存档由 `GetPersistData` 写
-`stewer.lua` 的 `OnSave` 形状：`stewer.product`、`done: true` 或 `remainingtime`，以及 `ingredient_prefabs`／`chef_id`；
-收获后的锅只留 `ingredient_prefabs`，读档时忽略。Light、腐坏、`cookingpot_open`／`cookpot` 循环／`cook_pot_craft` 声音未移植。
+烹饪锅 `cookpot` 按 `cookpot.lua` 的 scaffold 实现（`cook_pot.ts`），clip、声音、灯光、物理半径、标签、皮肤和敲击次数取自
+`generated/cookpot.schema.ts`，回调用其中的生成签名。默认停在 `idle_empty`，放置时播放 `place` 后回到 `idle_empty`。
+烹饪时亮灯并播放 `cooking_loop` 和 `cookingpot_rattle`，完成后 `SetProductSymbol` 按配方的 build、符号和 `potlevel` 显示产物。
+易腐的产物在锅里继续腐坏：初始新鲜度是食材损失的一半，到期后变成 `spoiled_food`；收获时按剩余时间设置新鲜度，厨师本人收获时推送
+`learncookbookrecipe`。敲毁时产物弹出锅外，烧毁时按 `StopCooking("fire")` 生成产物。检查状态、作祟（`HAUNT_TINY`）、积雪和月雹
+（工作量 2）、燃烧与引燃都已接入。存档由 `GetPersistData` 写 `stewer.lua` 的 `OnSave` 形状：`product`、`done`、`product_spoilage`、
+`spoiltime`、`remainingtime`、`ingredient_prefabs`、`chef_id`（没有玩家点火时为 `false`），以及 `lunarhailbuildup`；收获后的锅只留
+`ingredient_prefabs`／`chef_id`，读档时忽略。未移植：`archive_cookpot`、模组食谱（`IsModCookingProduct`）和
+`preparednonfoods.lua` 的 `batnosehat`。
 应用已接入制作放置、`c_spawn("cookpot")` 和存档恢复；支持 8 个皮肤 ID。靠近后点击锅会播放
 `cooking_pre_loop`，面板的动画原点位于 HUD 中心右侧 200 个 UI 单位，随 HUD 比例缩放。面板内有 4 个竖向的
 `PreparedFoodSlot`，每格最多 1 个物品，背景取自 `images/hud2.xml` 的 `preparedfood_slot.tex`。再次点击或走远会关闭
@@ -630,6 +633,10 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 用 `c_spawn("pigman", 1)` 在鼠标位置创建普通猪人，第二个参数指定数量。新实例从两套普通外观中随机选择。`c_give("pigman")` 会被拒绝。猪人携带的金腰带也能用 `c_give("pig_token", 2)` 放入玩家物品栏。`c_save()` 导出世界和玩家数据，重载可恢复猪人位置、名字、外观、物品栏和变身剩余时间。
 
+满月、累计进食怪物肉或作祟会让猪人变成疯猪（`SetWerePig`，状态图 `SGwerepig`，大脑 `werepigbrain.lua`）：生命 525、伤害 40，吃地上的肉，追击 `werepig` 以外的可攻击实体，被击中时叫 30 单位内的其他疯猪帮忙。死亡掉 2 个 `meat`、1 个 `pigskin`。
+
+用 `c_spawn("moonpig")` 在鼠标位置生成一只月台疯猪（`pigman.lua` 的 `moon`），第二个参数是数量，`c_give("moonpig")` 会被拒绝。它用 build `werepig_build`，由充能中的 `moonbase` 生成，或由月台 30 单位内的疯猪变成（保留名字和物品栏），并记住该月台：近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内离开月台追击；离月台 15 单位内才主动索敌，超过 30 单位就放弃目标。单独生成的个体没有月台，5 秒后按 `LOST_TIME` 死亡。充能结束后收到 `moonpetrify`，丢下物品并移除。`c_save()` 导出后重载可恢复 ID、位置、名字、生命、物品栏、进食间隔和记住的月台。默认 `Cluster_1` 的 Master 和 Caves 都没有 `moonpig`。未接入：石像 `gargoyle_*`（石化时直接移除，也不会从石像复活）、跳船、溺水与坠入虚空、吐根糖浆、万圣节外观。
+
 ### 调试胡萝卜鼠
 
 `c_spawn("carrat")` 在鼠标位置生成一只出土的胡萝卜鼠。`c_give("carrat", 2)` 向物品栏放入两只活体，每只一格，数量默认 1。两条命令都不接受颜色或赛事参数。地面暂停腐败，入栏后开始计时，丢下时进入眩晕。用 `c_save()` 导出后重载可恢复位置、颜色、生命、进食与腐败计时。钻地个体从 `planted` 恢复，采摘或挖掘可令其出土。当前世界没有鼠年赛事管理器，比赛报名、训练和领奖流程尚未接通。详见[回放与移植记录](../../tools/lua-extractor/carrat-port.md)。
@@ -806,9 +813,9 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 - 作祟：`hound`、`firehound`、`icehound` 有 50% 概率变成另外两种之一（各 25%），变出的个体恐慌 3 秒；失败时进入冷却。
 - `moonhound`：由充能中的 `moonbase` 生成并记住该月台。近期未受攻击时走到月台边，用 `workmoonbase` 每次敲掉 1 点工作量；受攻击后 6 秒内追击攻击者。用 `c_spawn("moonhound")` 单独生成的月犬没有月台，5 秒后按 `LOST_TIME` 死亡。
 
-袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬，把普通猎犬变成月犬并唤醒／解冻被控制的个体，再在边缘补 1–2 只，最多 6 只。充能结束后月犬收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
+袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬和疯猪，把普通猎犬变成月犬、疯猪变成 `moonpig`，并唤醒／解冻被控制的个体，再在边缘补 1–2 只月犬或 `moonpig`，最多 6 只。充能结束后它们收到 `moonpetrify` 并移除。月台休眠时按概率在后台敲击。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、疯猪变月猪 `moonpig`、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：石像 `gargoyle_*`（月犬石化时直接移除，不留石像，也不会被 `Reanimate`）、`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
 
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 

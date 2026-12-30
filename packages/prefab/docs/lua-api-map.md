@@ -177,7 +177,9 @@
 | `TheWorld.components.klaussackloot:GetLoot()` | `KlausSackLoot`（`componets/src/klaussackloot.ts`），`TheWorld.components.klaussackloot`，由 `src/scene.ts` 创建 | `klaus_sack.ts` | 存在 `world.systems.klaussackloot`；冬季盛宴的掉落未移植 |
 | `TheWorld.components.deerherding`、`TheWorld.components.deerherdspawner` | `DeerHerding`、`DeerHerdSpawner`（`componets/src/deerherding.ts`、`deerherdspawner.ts`），森林世界由 `createDeerHerd`（`src/scenePrefabs/creatures.ts`）创建；直接读 `TheWorld.components` | `deer.ts`、`deerbrain.ts` | 洞穴中为 `undefined`，同 Lua 的 nil 判断；存在 `world.systems`；`deerspawningground` 未移植，没有鹿群时不会召来新的 |
 | `container:FindItems(fn)` | `Container.FindItems(fn)`（`componets/src/container.ts`） | `mushroom_light.ts` | 按格子顺序返回满足条件的物品 |
-| `container:GiveItem(item)`（不可堆叠、不指定格子） | `Container.GiveItem(item)`（`componets/src/container.ts`） | `componets/src/oceantrawler.ts` | 放进第一个空格，没有空格时返回 `false`；`itemget` 由 `ListenForItemEvents` 推送 |
+| `container:GiveItem(item, slot, src_pos, drop_on_fail)`、`CanTakeItemInSlot` | `Container` 的同名方法（`componets/src/container.ts`） | `oceantrawler.ts`、`cook_pot.ts` 的 `onloadpostpass` | 先用 `itemtestfn` 检查；放进指定的空格或第一个空格，否则在容器位置 `OnDropped(true)` 并返回 `false`，`drop_on_fail` 为 `false` 时不丢；未移植与已有物品堆叠；`itemget` 由 `ListenForItemEvents` 推送 |
+| `stewer:Harvest(harvester)`、`StopCooking("fire")`（stewer.lua） | `Stewer` 的同名方法（`componets/src/stewer.ts`），参数是收获者实体 | `cook_pot.ts`、`actionfns.ts` 的 HARVEST、`staff.ts` | 产物由 `SpawnPrefab` 生成后交给 `inventory.GiveItem`，没有收获者时 `LaunchAt`；厨师本人收获时推送 `learncookbookrecipe`，食谱界面未移植 |
+| `cooking.cookbook_recipes`（cooking.lua） | `cooking.ts` 的同名导出，由 `AddCookerRecipe` 登记 | `stewer.ts` | 跳过 `portablespicer`；`no_cookbook` 未移植 |
 | `pickable:SetUp(nil)`、`use_lootdropper_for_product`（pickable.lua 450–491） | `pickable.SetUp(undefined)`、`pickable.use_lootdropper_for_product = true`（`components/pickable.ts`） | `farm_plants.ts`、`weed_plants.ts`（`MakePickable`） | 产物由 `lootdropper` 生成，交给采摘者或落地 |
 | `pickable:Pick(picker)`、`SpawnProductLoot`（pickable.lua） | `pickable.Pick(picker)`：产物用全局 `SpawnPrefab` 生成，再交给 `picker.components.inventory.GiveItem` | `actionfns.ts` 的 PICK、`monkeybrain.ts` | 没有 inventory 的采摘者把产物留在原地 |
 | `GetRandomMinMax(min, max)`（util.lua 549–551） | 同名函数（`util.ts`） | `farm_plants.ts`、`weed_plants.ts`（`GetGrowTime`） | 经 `LuaMath.random` |
@@ -470,6 +472,6 @@
 ### pigman
 
 - `components.named` 由 Named 持有随机名字并保存和加载。possiblenames 来自快照中的 STRINGS.PIGNAMES。
-- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换。保存的 time 取剩余整秒。
+- `components.werebeast` 由 WereBeast 在游戏时钟上调度变身、复原和进食触发计数。两种形态通过 SetBrain 和 SetStateGraph 切换，状态图分别是 `SGpig.ts` 和 `SGwerepig.ts`；`moonpig` 用 `SGmoonpig.ts` 和 `MoonBeastBrain`，没有 werebeast 和 trader。保存的 time 取剩余整秒。
 - CreatureInventory 在 PutInSlot 和 RemoveItem 后分别向宿主发送 itemget 和 itemlose。腰带由猪人的回调用 AnimState.OverrideSymbol / ClearOverrideSymbol 声明。
 - CommonStates.AddIdle 查询已有 clip 的时长并维护超时。AddSimpleActionState 在 timeline 指定时间调用 performbufferedaction，animover 以 AnimDone 为条件。

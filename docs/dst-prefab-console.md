@@ -682,6 +682,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
 | `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
+| `cookpot` | 可生成 | 不能入栏 | `prefabs/cookpot.lua`：`c_save()` 保留皮肤、4 格食材、烹饪与腐坏进度、月雹堆积；`archive_cookpot` 未移植 |
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
@@ -709,11 +710,11 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
-| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复 |
+| `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复；疯猪形态由 `SGwerepig` 和 `werepigbrain` 驱动 |
 | `bunnyman` | 可生成 | 不能入栏 | `prefabs/bunnyman.lua:521`，支持名字、生命、库存、强制噩梦计时器与外观的存档恢复 |
 | `pig_token` | 可生成 | 可入栏 | `prefabs/pig_token.lua`，猪人的腰带，最多堆叠 40 |
 | `pigguard` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
-| `moonpig` | 可生成 | 不能入栏 | `prefabs/pigman.lua` |
+| `moonpig` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/pigman.lua:748–914,1007–1045`（`common(true)`、`moon`）。没有月台时 5 秒后死亡（`moonbeastbrain.lua` 的 `LostMoonBase`）。用 `c_spawn("moonpig")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、物品栏、记住的月台）；`c_give("moonpig")` 被拒绝 |
 | `hound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
 | `firehound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
 | `icehound` | 可生成 | 不能入栏 | `prefabs/hound.lua` |
@@ -1047,3 +1048,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-30 移植 `prefabs/foodbuffs.lua` 的七种食物增益：`buff_attack`、`buff_playerabsorption`、`buff_workeffectiveness`（各 240 秒）、`buff_moistureimmunity`、`buff_electricattack`（各 300 秒）、`buff_sleepresistance`（480 秒）和 `buff_sleepimmunity`（30 秒）。它们是不联网、不显示的增益实体，由 `AddDebuff` 挂到食用者身上，没有 `c_spawn`／`c_give` 形态；剩余时间写在玩家存档的 `debuffable.debuffs.<名字>.components.timer`。可用现有物品验证：`c_give("shroomcake")` 食用后 30 秒内免疫昏沉，480 秒内抗性从 3 升到 13，中途 `c_save()` 再读档会接着计时。其余五种增益来自沃利的 `voltgoatjelly`、`frogfishbowl` 和 `spicedfoods.lua` 的调味食物，见下一条。同时移植 `electricchargedfx`、`electrichitsparks`、`electrichitsparks_electricimmune` 特效和 `wisecracker` 组件的增益台词。验证见 `tests/integration/foodbuffs.test.ts`。
 
 2026-12-30 补充沃利的 `voltgoatjelly`（伏特羊肉冻，食用后 `buff_electricattack`）和 `frogfishbowl`（蓝带鱼排，食用后 `buff_moistureimmunity`），以及 `spicedfoods.lua` 的调味食物：每种已支持的锅煮料理（含这两种）都有 `<料理>_spice_garlic`（`buff_playerabsorption`）、`<料理>_spice_sugar`（`buff_workeffectiveness`）、`<料理>_spice_chili`（`buff_attack`，并使非冷食带来 15 秒升温）和 `<料理>_spice_salt`（生命恢复 +25%，腐烂后失效）四种。它们都由 `prefabs/preparedfoods.lua` 注册，支持 `c_spawn("<ID>")` 和 `c_give("<ID>", 数量)`，例如 `c_give("meatballs_spice_chili", 3)`，堆叠上限 40，存档字段与其他食物相同。冷热料理现在会改变食用者的体温，剩余时间写在玩家存档的 `stats.belly`（`delta`、`time`）。便携烹饪锅、便携香料站和香料物品未移植，所以目前只能用调试命令取得；沃利的其余九种料理、食物在冰箱里降温（`edible.chill`）和 WX-78 的充电也未移植。验证见 `packages/prefab/tests/spicedFoods.test.ts`。
+
+2026-12-30 按 schema 重写 `cookpot`（烹饪锅）。`prefabs/cookpot.lua` 以 `MakeCookPot("cookpot", …)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("cookpot")`，不能放入物品栏；`c_give("cookpot")` 拒绝。命令语法不变。存档的 `stewer` 新增 `product_spoilage`、`spoiltime`，完成后的 `remainingtime` 是锅内腐坏的剩余时间，另新增 `lunarhailbuildup`；旧存档正在烹饪的易腐产物按全新鲜载入。`skinname` 限八个 `cookpot_*` 皮肤。`Cluster_65` 最新快照 Master 4 条、Caves 1 条，全部导入。同文件的 `archive_cookpot` 未移植。验证见 `packages/prefab/tests/cookPot.test.ts` 和 `cookPotReplay.test.ts`。
