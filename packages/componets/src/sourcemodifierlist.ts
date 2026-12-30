@@ -64,6 +64,17 @@ export class SourceModifierList {
     entry.stop?.();
     this.sources.delete(source);
   }
+  /** Lua CalculateModifierFromKey: the modifiers of one key, over every source. */
+  CalculateModifierFromKey(key: unknown): number {
+    let result = this.base;
+    for (const { values } of this.sources.values()) {
+      const value = values.get(key);
+      if (value !== undefined) {
+        result = this.combine(result, value);
+      }
+    }
+    return result;
+  }
   Reset(): void {
     for (const source of this.sources.keys()) {
       this.RemoveModifier(source);

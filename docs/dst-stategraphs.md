@@ -8,7 +8,9 @@
 
 | Lua 状态 | 当前实现的主要时序 |
 | --- | --- |
-| `idle` | `idle, canrotate`；普通进入播放 `idle_loop`，进入参数 `true` 时保留当前动画队列并追加待机 |
+| `idle` | `idle, canrotate`；普通进入播放 `idle_loop`，进入参数 `true` 时保留当前动画队列并追加待机；带 `groggy` 标签时播放 `idle_groggy_pre → idle_groggy`，刚打完哈欠时跳过 `_pre` |
+| `knockout` | `dozy`，第 32 帧加 `lyingdown`；播完后循环 `sleep_loop` 并加 `sleeping`；`cometo`／`firedamage` 进入 `wakeup`，还没睡着时等 `dozy` 播完；没有 `grogginess` 组件时 30 秒后醒来。跳船途中昏倒时，落地后才进入 |
+| `yawn` | 进入时增加昏沉，`yawn` 状态标签暂时挡住昏倒；第 15 帧（鹅第 8 帧）播放哈欠声；播完移除标签，退出时再加 0.01 触发昏倒 |
 | `mine_start` / `mine` | `pickaxe_pre → pickaxe_loop`；loop 第 7 帧提交，第 9 帧移除 `premine`；完成后播放 `pickaxe_pst` 并进入 `idle, true` |
 | `chop_start` / `chop` | `chop_pre → chop_loop`（`prechop, working` → `prechop, chopping, working`）；loop 第 2 帧提交，第 9 帧移除 `prechop`，第 16 帧移除 `chopping`；没有 `chop_pst`，动画完成直接进入 `idle`；`CHOP` 处理器按 `prechop` / `chopping` 选择 `chop_start` 或 `chop` |
 | `hammer_start` / `hammer` | 与采矿分别声明；使用 `prehammer, hammering, working`，第 7 帧声音及提交、第 9 帧移除 `prehammer` |

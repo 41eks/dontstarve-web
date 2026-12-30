@@ -3653,6 +3653,84 @@
       "frames": 9
     }
   ],
+  "player_idles_groggy.zip": [
+    {
+      "name": "idle_groggy_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "idle_groggy",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 53
+    },
+    {
+      "name": "idle_groggy_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "idle_groggy01_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "idle_groggy01_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 40
+    },
+    {
+      "name": "idle_groggy01_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 24
+    }
+  ],
+  "player_groggy.zip": [
+    {
+      "name": "idle_walk_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "idle_walk",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 24
+    },
+    {
+      "name": "idle_walk_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "yawn",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 60
+    }
+  ],
+  "player_knockedout.zip": [
+    {
+      "name": "dozy",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 40
+    },
+    {
+      "name": "sleep_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 59
+    }
+  ],
   "player_actions_useitem.zip": [
     {
       "name": "useitem_pre",

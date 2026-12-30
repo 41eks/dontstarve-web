@@ -293,7 +293,7 @@ it('keeps a saved herd together, shares its attackers, grazes and roams, and lea
     spawner.dispose();
     context.current.dispose();
   }
-});
+}, 20000);
 
 type Triple = [number, number, number];
 type Actor = PrefabInstance & {

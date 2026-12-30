@@ -315,6 +315,11 @@ export class LocoMotor {
     this.externalspeedmultiplier.RemoveModifier(source, key);
   }
 
+  // Lua ExternalSpeedMultiplier
+  ExternalSpeedMultiplier(): number {
+    return this.externalspeedmultiplier.Get();
+  }
+
   GetWalkSpeed(): number {
     return this.walkspeed;
   }
