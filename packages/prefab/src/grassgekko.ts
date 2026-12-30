@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
   createRenderEffect,
@@ -22,7 +21,7 @@ import { herdSpawn } from './herds';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
 import type { Propagator } from '../../componets/src/propagator';
@@ -55,12 +54,7 @@ import { TheWorld } from './TheWorld';
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
 /** TheWorld as grassgekko.lua and its brain reach them. */
-export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  FootstepWorld & {
-    /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Asset("ANIM", "anim/grassgecko.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -202,13 +196,12 @@ const onnear = luaFunction('function@133', (inst: GrassGekkoInstance): void => {
   }
 });
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
-function CreateBrainWorld(world: GrassGekkoWorld, cycle?: ReadonlySignal<WorldPhase>) {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and isday. */
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -240,7 +233,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
   inst.preciptype = TheWorld.state.watch(WorldContentKey.PrecipType, cleanup);
-  inst.world = CreateBrainWorld(world, TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
+  inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
 
   addComponent(inst, 'timer', Timer);
   inst.hasTail = true;
@@ -254,7 +247,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   addComponent(inst, 'combat', Combat).SetHurtSound(CONFIG.hurtSound);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.prefab);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.prefab);
 
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<GrassGekkoInstance, PrefabInstance>);
   const [near, far] = CONFIG.playerprox;
@@ -275,7 +268,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;

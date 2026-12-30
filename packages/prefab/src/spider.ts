@@ -59,7 +59,7 @@ import { Weapon } from '../../componets/src/weapon';
 import { Equippable } from '../../componets/src/equippable';
 import type { ProjectileTarget } from '../../componets/src/projectile';
 import { LaunchSpiderWebSpit } from './spider_web_spit';
-import { groundLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { PrefabInstance } from './prefabInstance';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -250,7 +250,7 @@ export class SpiderInstance extends ItemEntity {
   }
   // conventions-allow instance-method: TheWorld.Map:IsVisualGroundAtPoint for CommonStates' amphibious hop states
   IsVisualGroundAtPoint(point: ReadonlyVector3): boolean {
-    return this.itemWorld.map?.isVisualGroundAtPoint(point) ?? true;
+    return TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z);
   }
 }
 
@@ -772,7 +772,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       const z1 = z + r * Math.sin(theta);
 
       const point = new Vector3(x1, 0, z1);
-      if ((world.map?.isVisualGroundAtPoint(point) ?? true) && !IsPointNearHole(point)) {
+      if (TheWorld.Map.IsVisualGroundAtPoint(x1, 0, z1) && !IsPointNearHole(point)) {
         const spike = SpawnPrefab(MOONSPIDER_SPIKE_ID, point);
         if (!(spike instanceof MoonspiderSpikeInstance)) {
           throw new Error(`Unable to spawn ${MOONSPIDER_SPIKE_ID}`);
@@ -875,11 +875,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.AnimState.SetBuild(prefab.config.buildArchive);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-    inst.world = CreateBrainWorld({
-      isPassableAtPoint: (p, allowWater) =>
-        (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
-    });
+    inst.world = CreateBrainWorld();
     inst.AnimState.PlayAnimation(clips.idle.name);
     // Lua 614
     MakeFeedableSmallLivestockPristine(inst);
@@ -892,7 +888,6 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.OnEntitySleep = () => OnEntitySleep(inst);
     // Lua 632-637. The pathcaps reach the path finder through the constructor's options.
     const loco = addComponent(inst, 'locomotor', LocoMotor, {
-      pathfinder: world.rabbitWorld?.pathfinder,
       pathcaps: (extra_data && extra_data.pathcaps) || CONFIG.locomotor.pathcaps,
     });
     loco.SetSlowMultiplier(CONFIG.locomotor.slowMultiplier);
@@ -901,14 +896,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
     // Not ported (Lua 640): drownable.
     inst.SetStateGraph((extra_data && extra_data.sg) || (i => SpiderStateGraph(i)));
-    // Lua 644-649
-    const { spawnGroundItem } = world;
-    const loot = addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      spawnGroundItem ? groundLootSpawner({ spawnGroundItem }) : () => undefined,
-    );
+    const loot = addComponent(inst, 'lootdropper', LootDropper);
     for (const [prefab, weight] of CONFIG.loot.random) {
       loot.AddRandomLoot(prefab, weight);
     }
@@ -960,7 +948,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 688
     addComponent(inst, 'inspectable', Inspectable);
     // Lua 692-699
-    addComponent(inst, 'inventory', Inventory, 15, world.dropItem ?? (() => undefined), world.spawnItem);
+    addComponent(inst, 'inventory', Inventory, 15);
     const trader = addComponent(inst, 'trader', Trader<ItemEntity, PrefabInstance, SpiderInstance>);
     trader.SetAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!).ok);
     trader.SetAbleToAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!));
@@ -1109,8 +1097,10 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
   const MakeWeapon: SpitterLua.MakeWeapon = inst => {
     if (inst.components.inventory !== undefined) {
       // CreateEntity(): no registered prefab, world art or save record, as monkey.lua's weapons.
-      const weapon = new ItemEntity({ itemId: 'spider_spitter_weapon', count: 1 }, undefined, prefab =>
-        world.spawnItem({ itemId: prefab, count: 1 }),
+      const weapon = new ItemEntity(
+        { itemId: 'spider_spitter_weapon', count: 1 },
+        undefined,
+        prefab => SpawnPrefab(prefab) as ItemEntity,
       );
       // Not ported (Lua 416): MakeInventoryPhysics; the weapon never leaves the spitter's inventory but to be removed.
 
@@ -1245,7 +1235,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.lunar_mutation_chance = WATER.lunarMutationChance;
 
     const amphibiouscreature = addComponent(inst, 'amphibiouscreature', AmphibiousCreature, {
-      IsPassableAtPoint: p => world.map?.isPassableAtPoint(p, false) ?? true,
+      IsPassableAtPoint: p => TheWorld.Map.IsPassableAtPoint(p.x, p.y, p.z, false),
       IsVisualGroundAtPoint: p => inst.IsVisualGroundAtPoint(p),
     });
     amphibiouscreature.SetBanks(WATER.bank, WATER.oceanBank);

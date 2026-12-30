@@ -76,7 +76,6 @@ function setup() {
           waterfalls.delete(position);
         };
       },
-      spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => player.position);

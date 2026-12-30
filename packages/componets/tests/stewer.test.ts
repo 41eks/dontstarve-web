@@ -1,15 +1,19 @@
 import { expect, it, vi } from 'vitest';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
-import { type InventoryItemSpec } from '../../inventory/src';
+import { type InventoryItemSpec, type ItemEntity } from '../../inventory/src';
 import { scheduler } from '../../signals/src';
 import { createBuildingContainer } from '../../prefab/src/containers';
 import { Stewer } from '../src/stewer';
 import { BASE_COOK_TIME } from '../src/cooking';
 import { performCookAction } from '../../stategraphs/src/cook';
-import { testInventoryStore } from '../../../tests/fixtures/testInventory';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { Vector3 } from 'three';
+import { testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
 
-function createPot(dropProduct: (prefab: string, count?: number) => void = () => {}, startTime = 0) {
+const POT_POSITION = new Vector3(1, 0, 2);
+
+function createPot(startTime = 0) {
   const specs = Object.fromEntries(
     ['twigs', 'red_cap', 'monstermeat', 'log'].map(id => [
       id,
@@ -23,16 +27,14 @@ function createPot(dropProduct: (prefab: string, count?: number) => void = () =>
   const tags = new Set<string>();
   const components = { container, stewer: undefined as Stewer | undefined };
   scheduler.Reset(startTime);
-  const stewer = new Stewer(
-    {
-      prefab: 'cookpot',
-      components,
-      position: { x: 1, y: 0, z: 2 },
-      addTag: tag => tags.add(tag),
-      removeTag: tag => tags.delete(tag),
-    },
-    dropProduct,
-  );
+  const stewer = new Stewer({
+    prefab: 'cookpot',
+    components,
+    position: POT_POSITION,
+    getPosition: () => POT_POSITION,
+    addTag: tag => tags.add(tag),
+    removeTag: tag => tags.delete(tag),
+  });
   components.stewer = stewer;
   return { inventory, container, containerId, components, stewer, tags };
 }
@@ -157,14 +159,19 @@ it('harvests a saved finished recipe once, uses its output count and reopens the
 
   // Greenstaff calls Harvest without a receiver before removing the pot, and a receiver without an inventory refuses
   // the product: either way it is launched from the pot.
-  const drop = vi.fn(),
-    dismantled = createPot(drop);
+  const dismantled = createPot();
+  const drops: ItemEntity[] = [];
+  mockItemSpawner(itemId => {
+    const item = testItem({ itemId, count: 1 });
+    drops.push(item);
+    return item;
+  });
   dismantled.stewer.OnLoad({ product: 'jellybean', done: true });
   expect(dismantled.stewer.Harvest()).toBe(true);
-  expect(drop).toHaveBeenCalledExactlyOnceWith('jellybean', 3);
+  expect(drops.map(item => [item.prefab, item.components.stackable.stacksize])).toEqual([['jellybean', 3]]);
   dismantled.stewer.OnLoad({ product: 'kabobs', done: true });
   expect(dismantled.stewer.Harvest({ giveItem: () => false })).toBe(true);
-  expect(drop).toHaveBeenLastCalledWith('kabobs', 1);
+  expect([drops[1].prefab, drops[1].components.stackable.stacksize]).toEqual(['kabobs', 1]);
   expect(dismantled.stewer.Harvest()).toBe(false);
   dismantled.stewer.OnRemoveFromEntity();
   dismantled.inventory.dispose();
@@ -220,6 +227,7 @@ it('finishes on the scheduler at its deadline, with no update between, and cance
   expect(pot.stewer.GetTimeToCook()).toBe(0);
   expect(pot.tags.has('donecooking')).toBe(true);
 
+  mockItemSpawner(() => undefined);
   const burnt = createPot(),
     burntDone = vi.fn();
   fill(burnt);
@@ -244,7 +252,7 @@ it('never reports more cook time than the recipe has, late in the world', () => 
     .map(i => i + 0.1)
     .find(now => now + BASE_COOK_TIME * 2 - now > BASE_COOK_TIME * 2)!;
   expect(startTime).toBeDefined();
-  const pot = createPot(undefined, startTime);
+  const pot = createPot(startTime);
   pot.stewer.OnLoad({ product: 'kabobs', remainingtime: BASE_COOK_TIME * 2 });
   expect(pot.stewer.GetTimeToCook()).toBe(BASE_COOK_TIME * 2);
   expect(pot.stewer.OnSave().remainingtime).toBe(BASE_COOK_TIME * 2);

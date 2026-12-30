@@ -72,14 +72,12 @@ async function setup() {
   prefabs.register(
     lunarThrallPlantPrefabs({
       fire: { spawn: vi.fn() } as never,
-      spawnGroundItem: vi.fn(),
     }),
   );
   // The plants to infest.
   prefabs.register(
     grassPrefabs({
       fire: { spawn: vi.fn() } as never,
-      spawnGroundItem: vi.fn(),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

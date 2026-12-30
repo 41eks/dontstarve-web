@@ -22,7 +22,6 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { registerPrefabFamily } from '../../src/scenePrefabs/registry';
-import { createGroundItems } from '../../src/scenePrefabs/services';
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createInventoryStore } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
@@ -76,18 +75,9 @@ async function setup() {
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
   const turf = new TurfMap(1024);
-  const groundItems = createGroundItems(inventory);
   const register = vi.spyOn(prefabs, 'register');
-  const dropLoot = (items: readonly { itemId: string; count: number }[], point: THREE.Vector3) =>
-    groundItems.flingLoot(
-      items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
-      point,
-    );
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
     fire,
-    spawnGroundItem: groundItems.spawnGroundItem,
-    dropLoot,
-    isOcean: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
   });
   const assets = register.mock.calls[0][0][CONFIG.prefab].assets;
   register.mockRestore();
@@ -95,7 +85,6 @@ async function setup() {
     evergreenPrefabs({
       fire,
       camera,
-      dropLoot,
     }),
   );
   registry.registerPrefabs(PREFAB_DEFINITIONS.evergreens);

@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -43,18 +42,11 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { FindClosestPlayerToInst } from './simutil';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
-
-/** TheWorld as mandrake_active.lua and its brain reach them. */
-export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
-  isWalkable(position: Vector3): boolean;
-};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Lua 10-14: Asset("ANIM", "anim/mandrake.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -245,18 +237,17 @@ function WatchStartDay(inst: MandrakeActiveInstance, fn: (inst: MandrakeActiveIn
   });
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
-function CreateBrainWorld(inst: MandrakeActiveInstance, world: MandrakeActiveWorld): BrainWorld {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and isday. */
+function CreateBrainWorld(inst: MandrakeActiveInstance): BrainWorld {
   return {
     get isDay() {
       return inst.cycle ? inst.cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   };
 }
 
 /** Lua 136-195: `local function fn` on the master sim, in its order. */
-function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
   const inst = new MandrakeActiveInstance(
     MANDRAKE_ACTIVE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
@@ -282,7 +273,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   }
 
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(inst);
 
   // Lua 163-170.
   addComponent(inst, 'inspectable', Inspectable);
@@ -292,7 +283,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   health.nofadeout = true;
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: dstUnitsToWorld(0.15),
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
@@ -345,12 +335,13 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
 }
 
 /** Prefab("mandrake_active", fn, assets, prefabs). */
-export function mandrakeActivePrefabs(
-  world: MandrakeActiveWorld,
-): Record<typeof MANDRAKE_ACTIVE_ID, PrefabEntityDefinition<MandrakeActiveInstance>> {
+export function mandrakeActivePrefabs(): Record<
+  typeof MANDRAKE_ACTIVE_ID,
+  PrefabEntityDefinition<MandrakeActiveInstance>
+> {
   return {
     [MANDRAKE_ACTIVE_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: fn,
       assets: MANDRAKE_ACTIVE_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

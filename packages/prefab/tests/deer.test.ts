@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createSignal, scheduler, type WorldSeason } from '@dontstarve-web/signals';
@@ -30,7 +31,8 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
-import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 
@@ -50,8 +52,10 @@ async function setup(deerherding?: DeerHerding) {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _at: Vector3) => undefined);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  mockItemSpawner(spawnLoot);
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -59,11 +63,10 @@ async function setup(deerherding?: DeerHerding) {
   });
   const deerWorld: DeerWorld = {
     physics,
-    player: playerDisplay.model,
-    isWalkable: () => true,
-    spawnLoot: spawnLoot as never,
-    deerherding,
   };
+  if (deerherding) {
+    TheWorld.AddComponent('deerherding', deerherding);
+  }
   prefabs.register(deerPrefabs(deerWorld));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.deer);
@@ -224,16 +227,9 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
 function herdWorld() {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
   const deerherding = new DeerHerding({
-    isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
   });
-  const spawner = () =>
-    new DeerHerdSpawner({
-      isAboveGroundAtPoint: () => true,
-      deerherding,
-      season,
-      cycles: () => 5,
-    });
+  const spawner = () => TheWorld.AddComponent('deerherdspawner', new DeerHerdSpawner({ season, cycles: () => 5 }));
   return { deerherding, season, spawner };
 }
 
@@ -255,7 +251,7 @@ it('keeps a saved herd together, shares its attackers, grazes and roams, and lea
     spawner.OnLoad(data);
     world.deerherding.OnLoad({ herdlocation: { x: 4, z: -6 }, grazetimer: 1, isgrazing: true });
     spawner.LoadPostPass(id => prefabs.get(id), data);
-    world.deerherding.LoadPostPass(spawner);
+    world.deerherding.LoadPostPass();
     spawner.OnPostInit();
     const [first, second, third] = records.map(r => prefabs.get(r.id) as DeerInstance);
     expect([...spawner.GetDeer().keys()]).toEqual([first, second, third]);

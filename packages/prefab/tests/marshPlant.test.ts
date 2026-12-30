@@ -1,4 +1,4 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
@@ -43,15 +43,11 @@ function setup() {
     fire = FireFxHost.create('/dst/data/anim');
   const snow = createSignal(0),
     spawnGroundItem = vi.fn();
+  mockItemSpawner(spawnGroundItem);
   bindWorldContent({ ...createTestWorldSources(), snowLevel: snow });
   const plantDisplays = new PrefabDisplayGroup(scene),
     pondDisplays = new PrefabDisplayGroup(scene);
-  const plants = prefabManager(
-    plantDisplays,
-    '/dst/data/anim',
-    { fire, spawnGroundItem: spawnGroundItem as never },
-    marshPlantPrefabs,
-  );
+  const plants = prefabManager(plantDisplays, '/dst/data/anim', { fire }, marshPlantPrefabs);
   const spawned: MarshPlantInstance[] = [];
   mockSpawnPrefab((_prefab, position) => {
     const plant = plants.spawn(MARSH_PLANT_ID, position);
@@ -162,7 +158,7 @@ it('burns to ash where it stands; a burnt plant stays gone from the world but no
   scheduler.advance(20);
   expect(burnt.isRemoved).toBe(true);
   expect(spawnGroundItem).toHaveBeenCalledOnce();
-  expect(spawnGroundItem.mock.calls[0][0]).toMatchObject({ itemId: 'ash', count: 1 });
+  expect(spawnGroundItem.mock.calls[0][0]).toBe('ash');
   expect(offsets(pond)).toHaveLength(2);
 });
 
@@ -172,12 +168,7 @@ it('haunting fails with the source cooldown, and c_spawn plants save and reload 
   const createRegistry = () => {
     const registry = new EntityRegistry([], undefined, () => position),
       displays = new PrefabDisplayGroup(new THREE.Scene());
-    const plants = prefabManager(
-      displays,
-      '/dst/data/anim',
-      { fire, spawnGroundItem: vi.fn() as never },
-      marshPlantPrefabs,
-    );
+    const plants = prefabManager(displays, '/dst/data/anim', { fire }, marshPlantPrefabs);
     registry.register(PREFAB_DEFINITIONS.marshPlants, {
       restore: (id, record) => plants.restore(id, record),
       debugSpawn: (id, at) => plants.spawn(id, at.clone()),

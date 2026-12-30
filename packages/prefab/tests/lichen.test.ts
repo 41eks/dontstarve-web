@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
@@ -34,12 +35,9 @@ function setup(player = new THREE.Vector3()) {
     awake = createSignal(true);
   const world = bindTestWorld();
   const loot: string[] = [];
+  mockItemSpawner(prefab => void loot.push(prefab));
   const lichens = plantManager(lichenPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: definition => {
-      loot.push(definition.itemId);
-      return undefined;
-    },
   });
   const registry = new EntityRegistry([], undefined, () => player),
     inventory = createInventoryStore([]);

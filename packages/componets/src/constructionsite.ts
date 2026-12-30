@@ -1,3 +1,6 @@
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { ItemEntity } from '../../inventory/src/entity';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 /** recipes.lua CONSTRUCTION_PLANS: the materials each construction site takes, as { type, amount } slots. */
 export const CONSTRUCTION_PLANS: Readonly<Record<string, readonly { type: string; amount: number }[]>> = {
   support_pillar: [{ type: 'rocks', amount: 40 }],
@@ -67,10 +70,21 @@ export class ConstructionSite {
     return removed;
   }
 
-  /** DropAllMaterials: `drop` spawns each material's items, which splits them into stacks. */
-  DropAllMaterials(drop: (prefab: string, count: number) => void): void {
+  /** Lua 169-193: the materials leave as full stacks, dropped at `drop_pos`. */
+  DropAllMaterials(drop_pos: ReadonlyVector3): void {
+    const { x, y, z } = drop_pos;
     for (const [prefab, { amount }] of [...this.materials]) {
-      drop(prefab, this.RemoveMaterial(prefab, amount));
+      let num = this.RemoveMaterial(prefab, amount);
+      while (num > 0) {
+        const loot = SpawnPrefab(prefab, drop_pos) as ItemEntity | undefined;
+        if (loot === undefined) {
+          break;
+        }
+        const { stackable, inventoryitem } = loot.components;
+        stackable.SetStackSize(Math.min(num, stackable.maxsize));
+        num = num - stackable.stacksize;
+        inventoryitem.DoDropPhysics(x, y, z, true);
+      }
     }
   }
 

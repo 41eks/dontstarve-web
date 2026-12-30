@@ -79,7 +79,7 @@ function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
       fxLevel: 2,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

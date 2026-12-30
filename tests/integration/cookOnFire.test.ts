@@ -29,15 +29,10 @@ function setup() {
     [0, 1, 2].map(index => ({ address: inventorySlotAddress(index), slot: new InventorySlot() })),
     INVENTORY_ITEM_SPECS,
   );
-  // SpawnPrefab of an item binds its world's spawnItem, as bindItemWorld does: a cookable spawns its product there.
   const { entities } = inventory;
   bindTestItemWorld(entities, {
     isItemPrefab: () => true,
-    SpawnPrefab: (prefab, saved) => {
-      const inst = entities.constructSaved(prefab, saved);
-      inst.BindWorld({ ...inst.worldServices, spawnItem: state => entities.create(state) });
-      return inst;
-    },
+    SpawnPrefab: (prefab, saved) => entities.constructSaved(prefab, saved),
   });
   inventory.add('carrot', 2);
   const carrot = inventory.getEntity(inventorySlotAddress(0))!;

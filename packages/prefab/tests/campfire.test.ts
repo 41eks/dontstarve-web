@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -54,6 +54,7 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
     inventory = createInventoryStore(),
     spawnGroundItem = vi.fn(),
     collapse = vi.fn();
+  mockItemSpawner(spawnGroundItem);
   mockWorldFx({ collapse });
   const world = {
     scene,
@@ -162,7 +163,7 @@ it('loads with its Lua clip, tags, components, fire and art, and burns out into 
     scheduler.advance(200.5);
     expect(inst.sprite.currentAnimation).toBe('dead');
     expect(s.flame()).toBeUndefined();
-    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['charcoal']);
+    expect(s.spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(['charcoal']);
     expect(s.registry.exportRecords()[ID] ?? []).toEqual([]);
     scheduler.advance(3);
     expect(inst.isRemoved).toBe(true);
@@ -256,7 +257,7 @@ it.each(recordings.filter(({ scenario }) => scenario.name !== 'client').map(r =>
         trace.push({ self: this, op: ['propagaterange', value] });
       });
       const world = (op: unknown[]) => trace.push({ self: undefined, op });
-      s.spawnGroundItem.mockImplementation((item: { itemId: string }) => world(['SpawnPrefab', item.itemId]));
+      s.spawnGroundItem.mockImplementation((prefab: string) => world(['SpawnPrefab', prefab]));
       s.collapse.mockImplementation((size: string) => world(['SpawnPrefab', `collapse_${size}`]));
       const answer = (name: string, value: unknown) => world([name, JSON.stringify(value)]);
 

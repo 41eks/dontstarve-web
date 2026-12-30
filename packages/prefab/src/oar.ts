@@ -38,7 +38,6 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
-import { SpawnPrefab } from './SpawnPrefab';
 
 export const OAR_ID = CONFIG.prefab;
 export const OAR_MAX_USES = CONFIG.finiteUses.maxUses;
@@ -112,9 +111,9 @@ const rippleEffects = [
 
 /** The wooden variant of oar.lua's shared fn. */
 function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
-  const { map, fire, spawnGroundItem } = world;
-  if (!map || !fire || !spawnGroundItem) {
-    throw new Error('The oar requires the item world map, fire effects and ground spawner');
+  const { fire } = world;
+  if (!fire) {
+    throw new Error('The oar requires fire effects');
   }
   const inst = world.newItem(OAR_ID);
   if (!(inst instanceof OarInstance)) {
@@ -129,10 +128,6 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
   addComponent(inst, 'inventoryphysics', InventoryPhysics, WORLD_SCALE);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idle].name, CONFIG.loop);
   const floater = MakeInventoryFloatable(inst, CONFIG.floater.size, undefined, CONFIG.floater.scale);
-  floater.BindWorld({
-    isOceanAtPoint: position => map.isOceanAtPoint(position),
-    SpawnSplash: position => SpawnPrefab('splash', position),
-  });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE, rippleEffects);
   inst.scrapbook_specialinfo = CONFIG.scrapbookSpecialInfo;
 
@@ -156,7 +151,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
 
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture, inst);
   inst.components.inventoryitem.BindLandingWorld({
-    ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
+    ShouldEntitySink,
     SinkEntity,
   });
   inst.ListenForEvent('enterlimbo', () => inst.components.inventoryphysics.Stop());
@@ -177,11 +172,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
       propagator: CONFIG.propagator.preset,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () =>
-        DefaultBurntFn(inst, {
-          spawnGroundItem,
-          isOcean: position => map.isOceanAtPoint(position),
-        }),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     { fire },
   );

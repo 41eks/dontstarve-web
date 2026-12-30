@@ -269,9 +269,12 @@ it('commits source axe work, cancels before impact, preserves logical components
     expect(current.isValid()).toBe(false);
     expect(current.entity.hasTag('CHOP_workable')).toBe(false);
     expect(current.entity.hasTag('DIG_workable')).toBe(true);
-    expect(s.dropLoot.mock.calls[0][0]).toEqual([
-      { itemId: 'log', count: 3 },
-      { itemId: 'pinecone', count: 2 },
+    expect(s.dropLoot.mock.calls.map(([[{ itemId }]]) => itemId)).toEqual([
+      'log',
+      'log',
+      'log',
+      'pinecone',
+      'pinecone',
     ]);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.physics.bodies).toEqual([]);

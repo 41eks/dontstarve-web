@@ -113,7 +113,7 @@ it('limits GIVE to the receiving inventory capacity and distinguishes refusal fr
   const s = setup(),
     target = s.inventory.entities.create({ itemId: 'log', count: 1 });
   const trader = addComponent(target, 'trader', Trader);
-  const inventory = addComponent(target, 'inventory', Inventory, 1, vi.fn());
+  const inventory = addComponent(target, 'inventory', Inventory, 1);
   try {
     target.copyPosition(s.instance.position);
     trader.SetAcceptStacks();

@@ -2,7 +2,6 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { PlayerInstance } from '../../prefab/src/player_common';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { WorldFxPrefab } from '../../prefab/src/world_fx';
-import { spawnWorldItem } from '../../prefab/src/worldContext';
 import { Vector3 } from 'three';
 import { GetTime } from './gameTimeScheduler';
 import { TOTAL_DAY_TIME } from './perishable';
@@ -171,20 +170,17 @@ export class PossessedAxe {
   /** Lua 180-219. */
   Revert(): ItemEntity {
     const { inst } = this;
-    const axe = spawnWorldItem(inst, {
-      itemId: this.revert_prefab,
-      count: 1,
-      ...(this.revert_uses === undefined ? {} : { remainingUses: Math.max(1, this.revert_uses) }),
-    });
+    const axe = SpawnPrefab(this.revert_prefab) as ItemEntity;
+    if (this.revert_uses !== undefined) {
+      axe.components.finiteuses.setUses(Math.max(1, this.revert_uses));
+    }
     const { equippable, inventoryitem } = inst.components;
     const { slot } = inventoryitem;
     if (!slot) {
       // Lua 189-199
       const position = new Vector3().copy(inst.getPosition());
-      const drop = inst.worldServices?.dropItem;
       inst.remove();
       axe.transform.setPosition(position.x, position.y, position.z);
-      drop?.(axe, position);
       if (this.revert_fx !== undefined) {
         SpawnPrefab(this.revert_fx, position);
       }

@@ -36,7 +36,6 @@ import {
 } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { WORLD_SCALE } from './tile';
-import { groundLootSpawner } from './groundPrefab';
 import { STRINGS } from '../../componets/src/stringutil';
 import { MakePondPhysics } from './standardcomponents';
 import { POND_MOS_CONFIG as MOS } from './generated/pond_mos.schema';
@@ -70,8 +69,6 @@ function SlipperyRate(_inst: PondInstance, target: unknown): number {
 export interface PondWorld {
   tickingarea?: TileStateQuery;
   physics?: CANNON.World;
-  /** SpawnPrefab for the loot the cave pond's mining drops. */
-  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
 }
 
 /** A mosquito child: the mosquito prefab is not ported, so only what ReturnChildren would use. */
@@ -627,12 +624,7 @@ function pondcave(world: PondWorld, sprites: SpriteResources): PondInstance {
   inst.scrapbook_anim = CAVE.scrapbookAnim;
   inst.scrapbook_specialinfo = CAVE.scrapbookSpecialInfo;
   inst.components.fishable!.AddFish(CAVE.fish.prefab);
-  addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable<PondInstance>);
   workable.SetWorkAction(CAVE.workable.action);
   workable.SetOnFinishCallback(() => OnPondCaveMinedFinished(inst));

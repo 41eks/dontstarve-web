@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { animationTiming } from './animationTimings';
@@ -200,7 +199,7 @@ function createmachine(
 
     inst.ListenForEvent('onbuilt', () => onbuilt(inst));
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable);
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(4);

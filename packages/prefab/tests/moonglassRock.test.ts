@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -32,8 +33,9 @@ function setup() {
   const tickingarea = () => createMemo(() => awake.get());
   const displays = new PrefabDisplayGroup(scene),
     spawnGroundItem = vi.fn(() => undefined);
+  mockItemSpawner(spawnGroundItem);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
-  prefabs.register(moonglassRockPrefabs({ spawnGroundItem }));
+  prefabs.register(moonglassRockPrefabs());
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonglassRocks);
@@ -126,7 +128,7 @@ it('mines through the source poses and drops the moon glass table', async () => 
     workable.WorkedBy(worker, 1);
     expect(rock.isRemoved).toBe(true);
     // Two certain pieces; the .25 third misses at random .5.
-    expect((s.spawnGroundItem.mock.calls as unknown as [{ itemId: string }][]).map(([item]) => item.itemId)).toEqual([
+    expect((s.spawnGroundItem.mock.calls as unknown as [string][]).map(([prefab]) => prefab)).toEqual([
       'moonglass',
       'moonglass',
     ]);

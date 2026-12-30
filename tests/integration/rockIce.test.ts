@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { readFile } from 'node:fs/promises';
@@ -32,7 +33,6 @@ import { PREFAB_DEFINITIONS } from '../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
-import { createGroundItems } from '../../src/scenePrefabs/services';
 import rockIceSnapshot from '../../tools/profile/snapshots/rock_ice.json' with { type: 'json' };
 import temperatureSnapshot from '../../tools/profile/snapshots/rock_ice_temperature.json' with { type: 'json' };
 import hazardSnapshot from '../../tools/profile/snapshots/sharkboi_ice_hazard.json' with { type: 'json' };
@@ -92,16 +92,12 @@ async function setup({ ocean = false } = {}) {
     undefined,
   );
   const temperature = { value: 20 };
-  const services = {
-    spawnGroundItem: createGroundItems(inventory).spawnGroundItem,
-  };
-  world.prefabs.register(rockIceRegistration.create({ ...services, secondsUntilNextDay: now => DAY - (now % DAY) }));
-  world.prefabs.register(
-    rockIceTemperatureRegistration.create({ ...services, getLocalTemperature: () => temperature.value }),
-  );
+  world.prefabs.register(rockIceRegistration.create({ secondsUntilNextDay: now => DAY - (now % DAY) }));
+  world.prefabs.register(rockIceTemperatureRegistration.create({ getLocalTemperature: () => temperature.value }));
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
-  world.prefabs.register(sharkboiIceHazardRegistration.create({ ...services, isOcean: () => ocean }));
+  worldMap({ IsOceanAtPoint: () => ocean });
+  world.prefabs.register(sharkboiIceHazardRegistration.create());
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.rockIces);

@@ -1,4 +1,6 @@
-import { mockAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -52,10 +54,13 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const shakeCamera = vi.fn();
   const ground = { passable: true };
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  worldMap({ IsPassableAtPoint: () => ground.passable });
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
@@ -63,10 +68,7 @@ async function setup() {
   });
   prefabs.register(
     shadowThrallHornsPrefabs({
-      player: playerDisplay.model,
-      isWalkable: () => ground.passable,
       shakeCamera,
-      spawnLoot,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -404,7 +406,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   const effects: unknown[][] = [];
   const record = (entry: unknown[]) => effects.push([...entry, tick]);
   scheduler.advance(input.startTick * dt);
-  mockAllPlayers(scenario.players?.length ? [context.player] : []);
+  setAllPlayers(...(scenario.players?.length ? [context.player] : []));
   // AllPlayers: the world's player, alive and targetable as the Lua replay's player stand-in is.
   for (const [i, p] of (scenario.players ?? []).entries()) {
     context.player.copyPosition(at(p.position));

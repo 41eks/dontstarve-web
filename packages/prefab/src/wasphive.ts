@@ -29,7 +29,6 @@ import {
   MakeSnowCoveredPristine,
   RemovePhysicsColliders,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import {
   WorldSettings_ChildSpawner_PreLoad,
@@ -141,7 +140,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   spawner.canemergencyspawn = child.emergencyEnabled;
   spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
   spawner.SetEmergencyRadius(child.emergencyRadius);
-  configureHiveRelease(inst, spawner, world, CONFIG.physics.radius);
+  configureHiveRelease(inst, spawner, CONFIG.physics.radius);
   WorldSettings_ChildSpawner_SpawnPeriod(
     inst,
     CONFIG.timers.ChildSpawner_SpawnPeriod.duration,
@@ -155,7 +154,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   if (!child.emergencyEnabled) {
     spawner.childreninside = 0;
   }
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot([...CONFIG.loot]);
   addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
 
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<WasphiveInstance, PrefabInstance>);

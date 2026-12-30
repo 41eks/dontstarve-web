@@ -16,6 +16,7 @@ with the evidence it came from. The generators read it; they do not infer types 
 | [uses.mjs](uses.mjs) | What each node requires of the expressions it uses (`usesOf`): an entity of `a:HasTag(x)`, a vector of `v:LengthSq()`, a list of `table.insert(t, x)`, a number of `math.floor(x)`, one kind for both sides of `a - b` or `x > 0`; walks send them back as constraints. `markEntityUses` makes a receiver an entity for the contracts |
 | [builtins.mjs](builtins.mjs) | Result types of the Lua standard library calls (`string.format`, `math.max`, util.lua's `math.clamp`) and the values net variables hold |
 | [component-results.mjs](component-results.mjs) | What a component's method returns by its own Lua file, where no TS class declares it |
+| [recent.mjs](recent.mjs) | A cache of the values asked for last, as file-types.mjs keeps the tables of files |
 | [classified.mjs](classified.mjs) | The net variables of the classified prefabs, which a replica reads on a client |
 | [engine-results.mjs](engine-results.mjs) | The predicates that TS does not declare and that always give a boolean: engine methods by receiver (`TheNet:IsDedicated()`, `x.entity:IsVisible()`), methods by name (`map:IsOceanAtPoint(...)`, `x:IsValid()`) and global functions (`CanEntitySeeTarget`) |
 | [file-types.mjs](file-types.mjs) | `fileTypes(file, source, sourceRoot)`: the static table of one file, keyed by where each function starts: what the scaffolds of lua-extractor read for return types; `typeOf(node)` the settled type of any expression node of the file, or for a parameter, local or field whose values give none, what its uses require, beside nil where nil is all the file gives (a field set elsewhere) |
@@ -97,6 +98,15 @@ too. Taken in this order, a guess cannot flow around a cycle (a function passing
 from its own read) and outlive the evidence that came later, and the result does not depend on the order of the walks;
 `--order <seed>` of `baseline.mjs` checks that. Tables nest at most three deep in a fact, so a recursive structure
 settles. A unit walked more than 500 times is an error naming its function and the slot it last changed.
+
+A field of the global `TheWorld` has the class that TheWorld.ts declares (`TheWorld.Map` is a `TurfMap`), also through a
+local that holds the world, and a method of it that the class has under its Lua name gives what TS declares, a tuple as
+several results. A field of a generic component reads its type parameters as their default or constraint, and as
+`PrefabInstance` where they have neither.
+
+A call of an overloaded TS function gives what the first overload that takes the string it passes first returns:
+`SpawnPrefab("shatter")` is a `ShatterFxInstance | undefined`. A string that is not known gives what the implementation
+returns, which covers every overload.
 
 One slot can be asked for alone: `slotType(declarations, { kind, id, key })` of table.mjs gives the type of a parameter,
 local or result as the table of the whole file has it, without solving the others. The solve starts from the units that

@@ -11,7 +11,6 @@ import type { BuildingPlacerSpec } from './buildingPlacer';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
-import { spawnStructureLoot } from './structureLoot';
 import { PathfindingWall } from './pathfinder';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
@@ -152,19 +151,14 @@ function onhit(inst: PrefabInstance, attacker: CombatActor): void {
 
 /** InitializePathFinding: inst._ispathfinding is set, so TheWorld.Pathfinder:AddWall at the fence; onremove clears it. */
 function InitializePathFinding(inst: PrefabInstance): void {
-  const pathfinding = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  const pathfinding = new PathfindingWall(() => inst.position);
   pathfinding.set(true);
   inst.onRemove(() => pathfinding.set(false));
 }
 
 /** DefaultBurntFn: one ash at the fence, then Remove. */
 function onburnt(inst: PrefabInstance): void {
-  const world = inst.worldServices,
-    position = inst.position.clone();
-  const ash = world?.spawnItem?.({ itemId: 'ash', count: 1 });
-  if (ash) {
-    world?.dropItem?.(ash, position);
-  }
+  SpawnPrefab('ash', inst.getPosition());
   inst.remove();
 }
 
@@ -199,7 +193,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   }
   inst.DoTaskInTime(0, InitializePathFinding);
   addComponent(inst, 'inspectable', Inspectable);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(FENCE_LOOT);
   lootdropper.droprecipeloot = false;
   const workable = addComponent(inst, 'workable', Workable);

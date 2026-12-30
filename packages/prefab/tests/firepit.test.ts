@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -32,13 +33,13 @@ function createPlacement(overrides: Partial<WorldContext> = {}) {
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   const dropLoot = vi.fn();
+  mockDropLoot(dropLoot);
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    dropLoot,
     ...overrides,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });

@@ -14,7 +14,6 @@ test('renders container slot insts through shared slots and releases replaced pa
         new Container(
           {},
           () => new StorageSlot(),
-          item,
           (record: any) => item({ itemId: record.prefab, count: 1 }),
         );
       const toItem = (item: any) => ({
@@ -29,8 +28,8 @@ test('renders container slot insts through shared slots and releases replaced pa
       container.SetNumSlots(2);
       panel.open({ containerId: 'container:first', slotCount: 2 });
       const stop = panel.bindContainer(container.slots, toItem);
-      container.LoadSnapshot({ slots: [{ slotKey: '1', item: { itemId: 'log', count: 3 } }] });
-      (window as any).containerBinding = { panel, container, create, toItem, stop };
+      container.LoadSnapshot({ slots: [{ slotKey: '1', item: { itemId: 'log', count: 3 } }] }, item);
+      (window as any).containerBinding = { panel, container, create, item, toItem, stop };
     },
     {
       container: '/packages/componets/src/container.ts',
@@ -56,7 +55,7 @@ test('renders container slot insts through shared slots and releases replaced pa
     state.panel.bindContainer(next.slots, state.toItem);
     state.stop();
     state.container.GetItemInSlot(2).components.stackable.stacksize = 9;
-    next.LoadSnapshot({ slots: [{ slotKey: '0', item: { itemId: 'cutgrass', count: 4 } }] });
+    next.LoadSnapshot({ slots: [{ slotKey: '0', item: { itemId: 'cutgrass', count: 4 } }] }, state.item);
     state.next = next;
   });
   await expect(panel.locator('[data-slot-key="0"]')).toHaveAttribute('data-item-id', 'cutgrass');

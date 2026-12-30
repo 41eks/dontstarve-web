@@ -29,7 +29,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor } from '../../componets/src/locomotor';
 import type { Propagator } from '../../componets/src/propagator';
 import {
   DefaultSleepTest,
@@ -149,12 +149,8 @@ type ChesterLeader = PrefabInstance & {
 };
 
 export interface ChesterWorld extends FootstepWorld {
-  pathfinder?: LocoMotorPathfinder;
-  isWalkable(point: Vector3): boolean;
-  isPassable(point: Vector3): boolean;
   isInLight?(point: Vector3): boolean;
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer' | 'transfer' | 'DropItem'>;
-  spawnItem(state: InventoryStack): ItemEntity;
   restoreItem(record: HeldEntityRecord): ItemEntity;
   getShadowContainer(): ShadowContainerInstance;
   mountFx(display: PrefabDisplay): void;
@@ -504,7 +500,6 @@ function ConfigureStorage(inst: PrefabInstance, world: ChesterWorld, slots: numb
           ? (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId)
           : undefined,
       ),
-    world.spawnItem,
     world.restoreItem,
   );
   storage.type = 'chest';
@@ -581,7 +576,7 @@ function SwitchToShadowContainerProxy(inst: ChesterInstance): void {
           item.snapshot(),
         )
       ) {
-        container.dropItem?.(item, index + 1, inst.getPosition());
+        container.DropItemBySlot(index + 1);
       }
     }
     container.Close();
@@ -827,14 +822,12 @@ function PlayFootstep(this: ChesterInstance): void {
   PlayFootstepOf(this);
 }
 
-export function CreateBrainWorld(inst: PrefabInstance, world: Pick<ChesterWorld, 'isWalkable'>): BrainWorld {
+export function CreateBrainWorld(inst: PrefabInstance): BrainWorld {
   const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  const point = new Vector3();
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(point.set(x, y, z)),
   };
 }
 
@@ -873,7 +866,6 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.onRemove(() => erosion.dispose());
   addComponent(inst, 'inspectable', Inspectable);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     arriveDistance: 0.15 * WORLD_SCALE,
   });
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
@@ -903,7 +895,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.PlayFootstep = PlayFootstep;
   inst.SetStateGraph(() => CreateChesterGraph(inst));
   inst.sg.goToState(CONFIG.initialState);
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(inst);
   inst.SetBrain(host => new ChesterBrain(host, WORLD_SCALE));
 
   inst.MorphChester = MorphChester;

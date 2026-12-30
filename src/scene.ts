@@ -12,14 +12,15 @@ import { PostUpdate, Update, WallUpdate } from '../packages/prefab/src/update';
 import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
 import { createAnimationUpdater } from './animation';
-import { ground, groundDisplay, turfMap, pathfinder } from './building';
+import { ground, groundDisplay, turfMap } from './building';
 import { camera, followCamera, TheFocalPoint } from './camera';
 import { createDeerHerd } from './scenePrefabs/creatures';
+import { DockManager } from '../packages/componets/src/dockmanager';
+import { dockMapOf } from '../packages/prefab/src/dock_kit';
 import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
-import type { FarmingManager } from '../packages/componets/src/farming_manager';
 import { registerScenePrefabs } from './scenePrefabs.generated';
 import { createScenePrefabRegistry } from './scenePrefabs/registry';
-import { bindDugTurf, createGroundItems, type ScenePrefabServices } from './scenePrefabs/services';
+import { bindDugTurf, type ScenePrefabServices } from './scenePrefabs/services';
 import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
@@ -58,6 +59,7 @@ import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefa
 import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
 import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
+import { WORLD_TILES } from '../packages/prefab/src/turfMap';
 
 export { world, worldState };
 export type DisposalEvents = { dispose: void };
@@ -84,7 +86,6 @@ export const locomotor = new Locomotor(playerBody, {
   // The ground, and the player collision wall of the platform the player stands on, or of every platform otherwise.
   isPassable: (x, z) => PlayerLimitsAllow(playerInstance, turfMap, x, z),
   isDestinationPassable: (x, z) => turfMap.IsPassableAtPoint(x, 0, z),
-  pathfinder,
   // player_common_extensions.lua.
   pathcaps: { player: true, ignorecreep: true },
 });
@@ -112,7 +113,7 @@ function getVelocity(): number {
 }
 
 middleTasks.push((dt: number) => {
-  pathfinder.update();
+  TheWorld.Pathfinder.update();
   updatePlayerMovement(getVelocity(), dt);
 });
 middleTasks.push(updateAnimation);
@@ -146,7 +147,6 @@ export async function startScene(
   );
   const registry = createScenePrefabRegistry(prefabs, ConsoleWorldPosition, prefabDisplays);
   const target = { prefabs, registry };
-  const groundItems = createGroundItems(inventory);
   // The adapter only spawns on demand. Buildings can receive it before world_fx registers.
   const prefabDisposers: (() => void)[] = [];
   const sharedPrefabDisposers = [() => prefabDisplays.dispose()];
@@ -181,12 +181,8 @@ export async function startScene(
   };
   let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
   // world.lua:570: TheWorld:AddComponent("klaussackloot").
-  const klaussackloot = new KlausSackLoot();
-  klaussackloot.OnLoad(initialSave.world.systems.klaussackloot);
-  let farming_manager: FarmingManager;
+  TheWorld.AddComponent('klaussackloot', new KlausSackLoot()).OnLoad(initialSave.world.systems.klaussackloot);
   let deerHerd: ReturnType<typeof createDeerHerd> | undefined;
-  let walkableplatformmanager: WalkablePlatformManager;
-  let worldsettingstimer: ReturnType<typeof createFarmingManager>['worldsettingstimer'];
   try {
     const prefabFire = FireFxHost.create(PREFAB_BASE_URL);
     sharedPrefabDisposers.push(() => prefabFire.dispose());
@@ -202,7 +198,7 @@ export async function startScene(
     );
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
-    const groundCreep = createGroundCreep(turfMap, () => [playerInstance]);
+    const groundCreep = createGroundCreep(turfMap);
     groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
     // The player's locomotor reads TheWorld.GroundCreep in UpdateGroundSpeedMultiplier.
     const unbindPlayerCreep = locomotor.BindGroundCreep(groundCreep, playerInstance);
@@ -226,8 +222,6 @@ export async function startScene(
     );
     const farming = createFarmingManager(target, { turfMap, worldState }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
-    farming_manager = farming.farming_manager;
-    worldsettingstimer = farming.worldsettingstimer;
     const shardLink = createShardLink(isCave ? CAVES_SHARD : MASTER_SHARD, (shard, migration) => {
       // SerializeUserSession: the player's record travels with it; the shard it leaves is not saved.
       if (migration) {
@@ -239,19 +233,16 @@ export async function startScene(
       }
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
-    // world.lua: TheWorld.components.walkableplatformmanager.
-    walkableplatformmanager = new WalkablePlatformManager(turfMap, () => [playerInstance]);
+    // world.lua 563, 585
+    TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+    TheWorld.AddComponent('dockmanager', new DockManager(dockMapOf(turfMap), WORLD_TILES));
     world.limits = createOceanLimits(turfMap);
     prefabDisposers.push(() => {
       world.limits = undefined;
     });
     // forest.lua:651-652.
     if (!isCave) {
-      deerHerd = createDeerHerd(
-        target,
-        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2 },
-        initialSave.world.systems,
-      );
+      deerHerd = createDeerHerd(target, { worldState }, initialSave.world.systems);
       prefabDisposers.push(deerHerd.dispose);
     }
     const services: ScenePrefabServices = {
@@ -263,11 +254,6 @@ export async function startScene(
       prefabBaseUrl: PREFAB_BASE_URL,
       dynamicMusic,
       groundCreep,
-      walkableplatformmanager,
-      farming_manager,
-      deerherding: deerHerd?.deerherding,
-      klaussackloot,
-      groundItems,
       onBuildingInteraction,
       shardLink,
       topology: initialSave.world.map.topology,
@@ -275,7 +261,6 @@ export async function startScene(
       camera,
       followCamera,
       groundDisplay,
-      pathfinder,
       turfMap,
       view,
       player,
@@ -293,7 +278,7 @@ export async function startScene(
       // weather.lua's weathertick light dims ambientlighting.lua's colour; caveweather.lua's light is always 1.
       prefabDisposers.unshift(dstLighting.bindWeatherLight(worldState.weather.light));
     }
-    stopDugTurf = bindDugTurf(turfMap, groundItems);
+    stopDugTurf = bindDugTurf(turfMap);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
     playerInstance.BindWorld({
       ...playerInstance.worldServices,
@@ -301,7 +286,6 @@ export async function startScene(
       TheCamera: followCamera,
       TheFocalPoint,
       shard: shardLink,
-      spawnItem: state => inventory.entities.create(state),
     });
     // The player outlives the scene, whose services go.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
@@ -356,7 +340,7 @@ export async function startScene(
     WallUpdate(wallDt);
     groundDisplay.update(dt);
     // What was spawned or loaded between frames is aboard before its first tasks run, as mast.lua's reads its platform.
-    walkableplatformmanager.PostUpdate();
+    TheWorld.components.walkableplatformmanager!.PostUpdate();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
     Update(dt);
     publishCameraRotation();
@@ -367,7 +351,7 @@ export async function startScene(
     cameraDepth.down.normalize();
     registry.update(dt, cameraWorldQuaternion, cameraDepth);
     // update.lua PostPhysicsWallUpdate: before the next movement, with the tags this frame's states set.
-    walkableplatformmanager.PostUpdate();
+    TheWorld.components.walkableplatformmanager!.PostUpdate();
     PostUpdate();
     updateCharacterRenderOrder(registry);
   };
@@ -397,11 +381,11 @@ export async function startScene(
       worldtemperature: worldState.worldtemperature.OnSave(),
       weather: worldState.weather.OnSave(),
       nightmareclock: worldState.nightmareclock?.OnSave(),
-      farming_manager: farming_manager.OnSave(),
-      klaussackloot: klaussackloot.OnSave(),
-      deerherding: deerHerd?.deerherding.OnSave(),
-      deerherdspawner: deerHerd?.deerherdspawner.OnSave(),
-      worldsettingstimer: worldsettingstimer.OnSave(),
+      farming_manager: TheWorld.components.farming_manager!.OnSave(),
+      klaussackloot: TheWorld.components.klaussackloot!.OnSave(),
+      deerherding: TheWorld.components.deerherding?.OnSave(),
+      deerherdspawner: TheWorld.components.deerherdspawner?.OnSave(),
+      worldsettingstimer: TheWorld.components.worldsettingstimer!.OnSave(),
       moon: { mooomphasecycle: worldState.moonPhaseCycle() },
       ...getPlayerSaveState(),
     };
@@ -509,10 +493,8 @@ export async function startScene(
   };
   return {
     ...scenePrefabs,
-    farming_manager,
     registry,
     prefabs,
-    groundItems,
     byEntityId: registry.byEntityId,
     weather: worldState.weather,
     moon: { SetMoonPhase: worldState.SetMoonPhase },

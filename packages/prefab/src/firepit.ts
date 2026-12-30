@@ -14,7 +14,6 @@ import { addComponent } from './components';
 import { PrefabInstance } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -89,7 +88,7 @@ export class FirePitInstance extends PrefabInstance {
     workable.SetOnWorkCallback(onworked);
     workable.SetOnFinishCallback(onhammered);
     addComponent(this, 'cooker', Cooker);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
 
     // Settled before the burnable goes: its last update can still reach the fire level.
     const fueled = (this.fueled = addComponent(this, 'fueled', Fueled<FirePitInstance>));
@@ -166,7 +165,7 @@ export class FirePitInstance extends PrefabInstance {
     if (newsection <= 0) {
       burnable.Extinguish();
       if (this.queued_charcoal) {
-        this.worldServices?.dropLoot?.([{ itemId: 'charcoal', count: 1 }], this.position);
+        this.components.lootdropper!.SpawnLootPrefab('charcoal');
         this.queued_charcoal = false;
       }
       return;

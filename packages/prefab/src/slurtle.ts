@@ -2,7 +2,6 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { SlurtleBrain } from '../../brains/src/slurtlebrain';
 import { SlurtleSnailBrain } from '../../brains/src/slurtlesnailbrain';
@@ -20,7 +19,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import type { Propagator } from '../../componets/src/propagator';
@@ -51,12 +50,7 @@ export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
 
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem' | 'fire'> & {
-  isWalkable(position: Vector3): boolean;
-  spawnLoot: LootSpawn;
-  dropItem: ConstructorParameters<typeof Inventory>[2];
-  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-};
+export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem' | 'fire'> & {};
 
 // Lua 17-22
 SetSharedLootTable(SLURTLE_CONFIG.chanceLootTable, [
@@ -120,7 +114,6 @@ export class SlurtleInstance extends PrefabInstance {
   world!: BrainWorld;
   animstate!: AnimPlayback;
   erosion!: ErodeAway;
-  spawnItem!: SlurtleWorld['spawnItem'];
   lastmeal = 0;
   stomach = 0;
   // conventions-allow instance-method: simulation clock for BrainInst.
@@ -213,7 +206,7 @@ const OnEatElement: Lua.OnEatElement = luaFunction('OnEatElement', (inst: Slurtl
       inst.stomach = inst.stomach - SPAWN_SLIME_VALUE;
       stacksize = stacksize + 1;
     }
-    const slime = inst.spawnItem({ itemId: 'slurtleslime', count: 1 });
+    const slime = SpawnPrefab('slurtleslime') as ItemEntity;
     slime.copyPosition(inst.getPosition());
     slime.components.stackable.SetStackSize(stacksize);
   }
@@ -283,11 +276,8 @@ function commonfn(
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    spawnItem: world.spawnItem,
-    player: world.player,
     fire: world.fire,
   });
-  inst.spawnItem = world.spawnItem;
 
   // Lua 112-122. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -316,7 +306,7 @@ function commonfn(
   }
 
   // Lua 145-147. The components the graph reaches are added before it runs: startGraph starts it.
-  addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  addComponent(inst, 'locomotor', LocoMotor);
 
   // Lua 149-151
   const eater = addComponent(inst, 'eater', Eater);
@@ -328,7 +318,7 @@ function commonfn(
   });
 
   // Lua 153-156
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'knownlocations', KnownLocations);
 
@@ -341,7 +331,7 @@ function commonfn(
     'periodicspawner',
     PeriodicSpawner,
     () => {
-      world.spawnItem({ itemId: CONFIG.periodicspawner.prefab, count: 1 }).copyPosition(inst.getPosition());
+      (SpawnPrefab(CONFIG.periodicspawner.prefab) as ItemEntity).copyPosition(inst.getPosition());
       return { spawned: true };
     },
     () => Math.random(),
@@ -354,7 +344,7 @@ function commonfn(
 
   // Lua 167-169. inventory.lua 60: the inventory drops what it holds on "death", also when that is the explosion's.
   addComponent(inst, 'thief', Thief);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 171-175. explosiverange stays in Lua units, which the component converts.
@@ -391,8 +381,8 @@ function addCombatAndHealth(inst: SlurtleInstance, CONFIG: Config): void {
 }
 
 /** Lua 147: SetStateGraph("SGslurtle"), once the components the graph reaches are there. */
-function startGraph(inst: SlurtleInstance, world: SlurtleWorld): void {
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+function startGraph(inst: SlurtleInstance): void {
+  inst.world = CreateBrainWorld();
   inst.SetStateGraph(entity => SlurtleStateGraph(entity));
 }
 
@@ -402,7 +392,7 @@ function makeslurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: Sp
   const inst = commonfn(world, position, sprites, CONFIG, 'slurtle');
 
   addCombatAndHealth(inst, CONFIG);
-  startGraph(inst, world);
+  startGraph(inst);
   inst.SetBrain(entity => new SlurtleBrain(entity));
 
   const { lootdropper, locomotor, explosive, health, combat } = inst.components;
@@ -436,7 +426,7 @@ function makesnurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: Sp
   const inst = commonfn(world, position, sprites, CONFIG, 'snurtle', snurtle_common_postinit);
 
   addCombatAndHealth(inst, CONFIG);
-  startGraph(inst, world);
+  startGraph(inst);
   inst.SetBrain(entity => new SlurtleSnailBrain(entity));
 
   const { lootdropper, locomotor, explosive, health } = inst.components;

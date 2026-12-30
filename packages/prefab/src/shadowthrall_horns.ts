@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowThrallHornsBrain } from '../../brains/src/shadowthrall_horns_brain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -11,7 +10,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -25,14 +24,14 @@ import { addComponent } from './components';
 import { SHADOWTHRALL_HORNS_CONFIG as CONFIG } from './generated/shadowthrall_horns.schema';
 import type * as Lua from './generated/shadowthrall_horns.schema';
 import { definePrefabIds } from './prefabRegistration';
-import { prefabInstance, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
 import { CreateWingFx } from './shadowthrall_fx';
 import { FindClosestPlayerInRange } from './simutil';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
+import { AllPlayers } from './AllPlayers';
 
 /**
  * prefabs/shadowthrall_horns.lua. Not ported: drownable and the void fall it drives (Lua 260), colouradder,
@@ -42,14 +41,10 @@ import type { PrefabWorldContext } from './worldContext';
 export const SHADOWTHRALL_HORNS_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as shadowthrall_horns.lua, its stategraph and its brain reach them. */
-export type ShadowThrallHornsWorld = Pick<PrefabWorldContext, 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** TheWorld.Map:IsPassableAtPoint, for the jump's landing and the brain's Wander. */
-    isWalkable(position: Vector3): boolean;
-    /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-    spawnLoot: LootSpawn;
-  };
+export type ShadowThrallHornsWorld = {
+  /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 /** A member of the thrall team (hands, horns or wings), as the others read it. The wings is not ported. */
 export type ShadowThrallTeammate = PrefabInstance & {
@@ -97,8 +92,6 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  /** TheWorld.Map:IsPassableAtPoint. */
-  isPassableAtPoint!: (position: Vector3) => boolean;
   shakeCamera?: ShadowThrallHornsWorld['shakeCamera'];
   /** The angle around the target the team keeps this one at (SGshadowthrall_horns SetTeamAttackCooldown). */
   formation?: number;
@@ -227,8 +220,8 @@ export const OnLoadPostPass: Lua.OnLoadPostPass = luaFunction('OnLoadPostPass', 
 });
 
 // Lua 115-117
-export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', (inst: ShadowThrallHornsInstance) => {
-  const ThePlayer = prefabInstance<PrefabInstance>(inst.worldServices?.player);
+export const DisplayNameFn: Lua.DisplayNameFn = luaFunction('DisplayNameFn', () => {
+  const ThePlayer = AllPlayers[0] as PrefabInstance | undefined;
   return ThePlayer !== undefined && ThePlayer.hasTag('player_shadow_aligned')
     ? STRINGS.NAMES.SHADOWTHRALL_HORNS_ALLEGIANCE
     : undefined;
@@ -267,10 +260,8 @@ function fn(
     new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ player: world.player });
-  inst.isPassableAtPoint = world.isWalkable;
   inst.shakeCamera = world.shakeCamera;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 187-196. MakeCharacterPhysics (Lua 194) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
@@ -318,7 +309,7 @@ function fn(
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
   // Lua 257-258
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
   // Not ported (Lua 260): drownable.
@@ -345,7 +336,7 @@ function fn(
   addComponent(inst, 'planardamage', PlanarDamage).SetBaseDamage(CONFIG.planarDamage);
 
   // Lua 281-286. Not ported (Lua 283): GetWintersFeastOrnaments.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(SHADOWTHRALL_HORNS_ID);
   lootdropper.y_speed = CONFIG.lootdropper.ySpeed;
   lootdropper.y_speed_variance = CONFIG.lootdropper.ySpeedVariance;

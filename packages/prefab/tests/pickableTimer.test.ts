@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
@@ -45,17 +46,14 @@ it('preserves paused regrowth through restoration and applies spring growth only
   bindWorldContent({ ...createTestWorldSources(), season });
   const order: string[] = [];
   const loot = testItem({ itemId: 'cutgrass', count: 1 });
-  const world = {
-    spawnGroundItem: () => {
-      order.push('product');
-      return loot;
-    },
-  };
+  mockItemSpawner(() => {
+    order.push('product');
+    return loot;
+  });
   const { instance, display } = createEmptyEntity('grass');
   instance.addTag('plant');
   instance.addTag('renewable');
   const onRegen = vi.fn();
-  instance.BindWorld(world);
   const pickable = addComponent(instance, 'pickable', Pickable);
   pickable.SetUp('cutgrass', 1440);
   pickable.onregenfn = onRegen;
@@ -85,7 +83,6 @@ it('preserves paused regrowth through restoration and applies spring growth only
   instance.remove();
   display.dispose();
   const restoredInstance = createEmptyEntity('grass').instance;
-  restoredInstance.BindWorld(world);
   const restored = addComponent(restoredInstance, 'pickable', Pickable);
   restored.SetUp('cutgrass', 1440);
   restored.onregenfn = onRegen;

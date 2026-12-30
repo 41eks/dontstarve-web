@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import type { LuaFn } from './luaFn';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type * as THREE from 'three';
@@ -17,7 +18,6 @@ export interface SpellCastDoer {
 /** The TheWorld.Map queries CanCast makes at a point. */
 export interface SpellCastMap {
   isAboveGroundAtPoint(position: THREE.Vector3, allowWater: boolean): boolean;
-  isOceanAtPoint(position: THREE.Vector3): boolean;
   isGroundTargetBlocked(position: THREE.Vector3): boolean;
 }
 
@@ -386,7 +386,7 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
           return Map.isAboveGroundAtPoint(pos, this.canuseonpoint_water) && !Map.isGroundTargetBlocked(pos);
         } else if (this.canuseonpoint_water) {
           const Map = this.Map();
-          return Map.isOceanAtPoint(pos) && !Map.isGroundTargetBlocked(pos);
+          return TheWorld.Map.IsOceanAtPoint(pos.x, pos.y, pos.z) && !Map.isGroundTargetBlocked(pos);
         } else {
           return false;
         }

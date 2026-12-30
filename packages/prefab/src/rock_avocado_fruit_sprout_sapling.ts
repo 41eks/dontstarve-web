@@ -3,8 +3,6 @@ import { Workable } from '../../componets/src/workable';
 import { SpriteState } from '@dontstarve-web/display';
 import { Timer } from '../../componets/src/timer';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
-import catalog from './groundItems.json' with { type: 'json' };
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { ROCK_AVOCADO_BUSH_ID } from './rock_avocado_bush';
 import { PlaySound } from './sound';
@@ -26,8 +24,6 @@ const BURN_FX_LEVEL = 2;
 export interface RockAvocadoSaplingWorld {
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
-  /** dig_sprout's loot and DefaultBurntFn's ash; their displays load the art. */
-  spawnGroundItem: SpawnGroundItem;
 }
 
 /** rock_avocado_fruit.lua rock_avocado_fruit_sprout_sapling: a buried sprout on a named growth timer. */
@@ -60,7 +56,7 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
         fxLevel: BURN_FX_LEVEL,
         onIgnite: () => stop_sprout_growing(this),
         onExtinguish: () => start_sprout_growing(this),
-        onBurnt: () => DefaultBurntFn(this, world),
+        onBurnt: () => DefaultBurntFn(this),
       },
       world,
     );
@@ -78,10 +74,7 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
 }
 
 function dig_sprout(inst: RockAvocadoSaplingInstance): void {
-  inst.world.spawnGroundItem(
-    { ...catalog.items.rock_avocado_fruit_sprout, itemId: 'rock_avocado_fruit_sprout', count: 1 },
-    inst.position,
-  );
+  SpawnPrefab('rock_avocado_fruit_sprout', inst.position);
   inst.remove();
 }
 

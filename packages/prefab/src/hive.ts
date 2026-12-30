@@ -5,7 +5,7 @@ import {
   type ChildSpawnerTimerName,
 } from '../../componets/src/childspawner';
 import { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { Burnable } from '../../componets/src/burnable';
@@ -15,9 +15,7 @@ import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer'
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
-import type { SpawnGroundItem } from './groundPrefab';
 import type { FireFxHost } from './treeFire';
-import type { ReadonlyVector3 } from './transform';
 import { WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -27,10 +25,6 @@ export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, H
 
 export interface HiveWorld {
   fire?: FireFxHost;
-  spawnGroundItem?: SpawnGroundItem;
-  isOcean?(position: ReadonlyVector3): boolean;
-  /** FindWalkableOffset's test for DoSpawnChild's offset. */
-  isWalkable?(position: Vector3): boolean;
 }
 
 export interface HiveBody<Home extends PrefabInstance> extends PrefabInstance {
@@ -67,18 +61,17 @@ export function addHiveHealth(inst: PrefabInstance, maximum: number): void {
  */
 function DoSpawnChild(
   inst: PrefabInstance,
-  world: HiveWorld,
   physicsRadius: number,
   prefab: string,
   target?: ChildSpawnerTarget,
 ): HiveChild | undefined {
   const { x, z } = inst.getPosition();
   const at = (offset: { x: number; z: number }) => new Vector3(x + offset.x, 0, z + offset.z);
-  const found = FindValidPositionByFan(
+  const found = FindWalkableOffset(
+    inst.getPosition(),
     Math.random() * 2 * Math.PI,
     (0.5 + physicsRadius) * WORLD_SCALE,
     8,
-    offset => world.isWalkable?.(at(offset)) ?? true,
   );
   if (!found) {
     return undefined;
@@ -111,12 +104,11 @@ function resolveHiveChild(child: unknown): HiveChild | undefined {
 export function configureHiveRelease<Home extends HiveBody<Home>>(
   inst: Home,
   spawner: HiveChildSpawner<Home>,
-  world: HiveWorld,
   physicsRadius: number,
 ): void {
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health?.IsDead(),
-    spawn: (prefab, target) => DoSpawnChild(inst, world, physicsRadius, prefab, target),
+    spawn: (prefab, target) => DoSpawnChild(inst, physicsRadius, prefab, target),
     resolve: resolveHiveChild,
   });
 }
@@ -134,14 +126,7 @@ export function addHiveBurnable(
   burnable.SetFXSpawner(() => world.fire?.spawn(inst));
   burnable.SetSmokeSpawner(data => world.fire?.spawnSmoke(inst, data));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
-  burnable.SetOnBurntFn(() => {
-    const { spawnGroundItem, isOcean } = world;
-    if (spawnGroundItem) {
-      DefaultBurntFn(inst, { spawnGroundItem, isOcean });
-    } else {
-      inst.remove();
-    }
-  });
+  burnable.SetOnBurntFn(() => DefaultBurntFn(inst));
   return burnable;
 }
 

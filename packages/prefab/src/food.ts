@@ -3,7 +3,6 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Edible } from '../../componets/src/edible';
 import { Cookable } from '../../componets/src/cookable';
 import { COOKABLE_PRODUCTS } from './cookableItems';
-import { spawnWorldItem } from './worldContext';
 import { PERISH_FAST, PERISH_MED, PERISH_SUPERFAST } from '../../componets/src/perishable';
 import { foods, type PreparedFoodId } from '../../componets/src/preparedfoods';
 import { SEEDS_HUNGER, configureSeedEntity } from './seeds';
@@ -131,9 +130,7 @@ export function configureFoodEntity(entity: ItemEntity): void {
   const product = COOKABLE_PRODUCTS[entity.prefab];
   if (product !== undefined && !entity.components.cookable) {
     // The product is SpawnPrefab'd in the item's world; ACTIONS.COOK gives it to the cook.
-    addComponent(entity, 'cookable', Cookable<ItemEntity>, prefab =>
-      spawnWorldItem(entity, { itemId: prefab, count: 1 }),
-    ).product = product;
+    addComponent(entity, 'cookable', Cookable<ItemEntity>).product = product;
   }
   const recipe = Object.hasOwn(foods, entity.prefab) ? foods[entity.prefab as PreparedFoodId] : undefined;
   if (recipe) {

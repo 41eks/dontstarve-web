@@ -7,9 +7,9 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Timer } from '../../componets/src/timer';
-import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { HerdMember } from '../../componets/src/herdmember';
 import { herdSpawn } from './herds';
@@ -55,13 +55,7 @@ export interface LightningGoatWorld {
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
-  /** TheWorld.Pathfinder. */
-  pathfinder: LocoMotorPathfinder;
-  /** Whether the goat can stand here: on land and clear of colliders. */
-  isWalkable(point: THREE.Vector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
   /** math.random. */
   random?: () => number;
 }
@@ -219,16 +213,11 @@ function getstatus(inst: LightningGoatInstance): string | undefined {
   return inst.charged ? 'CHARGED' : undefined;
 }
 
-/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and the map's IsAboveGroundAtPoint. */
+/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
 function CreateBrainWorld(world: LightningGoatWorld): BrainWorld {
   return {
     get isDay() {
       return world.clock.value.phase === 'day';
-    },
-    isAboveGroundAtPoint: (x, y, z) => {
-      const point = new THREE.Vector3(x, y, z);
-      world.constrainPosition(point);
-      return point.x === x && point.z === z && world.isWalkable(point);
     },
   };
 }
@@ -255,7 +244,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE).SetResistance(4);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('lightninggoat');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('lightninggoat');
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
@@ -276,7 +265,6 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.walkspeed = LIGHTNING_GOAT_WALK_SPEED;
   locomotor.runspeed = LIGHTNING_GOAT_RUN_SPEED;

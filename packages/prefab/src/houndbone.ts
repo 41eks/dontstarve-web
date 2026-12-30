@@ -1,14 +1,11 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import * as THREE from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const HOUNDBONE_ID = 'houndbone' as const;
@@ -22,17 +19,12 @@ export interface HoundboneSaveState {
   bonetype: number;
 }
 
-export interface HoundboneWorld {
-  /** lootdropper:SpawnLootPrefab when the bone is hammered; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
-
 /** prefabs/houndbone.lua fn: a piece of hound remains, hammered once into boneshards (and, for piece3, maybe a houndstooth). */
 export class HoundboneInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { workable: Workable; lootdropper: LootDropper };
   bonetype = 1;
 
-  constructor(world: HoundboneWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(HOUNDBONE_ID, new SpriteState({ name: 'piece1', billboard: true }));
     this.setPosition(position.x, 0, position.z);
     this.sprite.playOnce('piece1');
@@ -42,12 +34,7 @@ export class HoundboneInstance extends PrefabInstance {
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(() => onhammered(this));
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, (itemId, point) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[itemId], itemId, count: 1 },
-        new THREE.Vector3(point.x, point.y, point.z),
-      ),
-    );
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable('houndbone');
 
     SetBoneType(this, 1 + Math.floor(Math.random() * HOUNDBONE_PIECES.length));
@@ -83,12 +70,10 @@ function onhammered(inst: HoundboneInstance): void {
 }
 
 /** The Prefab houndbone.lua returns. */
-export function houndbonePrefabs(
-  world: HoundboneWorld,
-): Readonly<Record<typeof HOUNDBONE_ID, PrefabEntityDefinition<HoundboneInstance>>> {
+export function houndbonePrefabs(): Readonly<Record<typeof HOUNDBONE_ID, PrefabEntityDefinition<HoundboneInstance>>> {
   return {
     [HOUNDBONE_ID]: {
-      fn: position => new HoundboneInstance(world, position),
+      fn: position => new HoundboneInstance(position),
       assets: { animationArchive: 'hound_base.zip', buildArchives: ['hound_base.zip'], bank: 'houndbase' },
       assetOptions: { instancedAnimations: 'all' },
       onSpawned: inst => {

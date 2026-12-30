@@ -1,3 +1,6 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -49,21 +52,18 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const spawnLoot = vi.fn((_prefab: string, _at: ReadonlyVector3) => undefined);
+  mockItemSpawner(spawnLoot);
   const ground = { passable: true };
+  worldMap({ IsPassableAtPoint: () => ground.passable });
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   player.setPosition(500, 0, 500);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics,
   });
-  prefabs.register(
-    shadowLeechPrefabs({
-      getPlayer: () => undefined,
-      isPassableAtPoint: () => ground.passable,
-      spawnLoot,
-    }),
-  );
+  prefabs.register(shadowLeechPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.shadowLeeches);
   return {

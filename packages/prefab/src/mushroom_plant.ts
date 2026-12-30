@@ -16,7 +16,6 @@ import {
   type ReadonlySignal,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { groundLootSpawner } from './groundPrefab';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -174,7 +173,7 @@ function mushcommonfn(
 
   inst.rain = 0;
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable<MushroomPlantInstance>);
   workable.SetWorkAction('DIG');
   workable.SetOnFinishCallback(inst => {
@@ -195,7 +194,7 @@ function mushcommonfn(
       fxLevel: 2,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

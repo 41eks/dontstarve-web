@@ -22,7 +22,7 @@ import type { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -130,12 +130,7 @@ const HOME_TELEPORT_DIST = dstUnitsToWorld(30);
 export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
-export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<Pick<PrefabWorldContext, 'player' | 'spawnGroundItem'>> & {
-    /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire'>;
 
 /** A bank's clip lengths and anim.bin frame rates (frames over seconds), for its AnimPlayback. */
 const bankTimings = (
@@ -554,14 +549,9 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
-    hounded: world.hounded,
   });
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-  inst.world = CreateBrainWorld({
-    isPassableAtPoint: (p, allowWater) =>
-      world.isWalkable(p) || (allowWater === true && TheWorld.Map.IsOceanAtPoint(p.x, p.y, p.z)),
-  });
+  inst.world = CreateBrainWorld();
 }
 
 /** AnimState:SetBank and SetBuild with the prefab's ANIM assets, and the clip clock of the bank it is on. */
@@ -718,7 +708,6 @@ function fncommon(
 
   // Lua 521-522. The components the stategraph and the brains reach are added before either runs, below.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: amphibious ? { allowocean: true } : undefined,
   });
   locomotor.runspeed = dstUnitsToWorld(tuning.HOUND_SPEED);
@@ -765,7 +754,7 @@ function fncommon(
   combat.lastwasattackedtime = -Infinity; //for brain
 
   // Lua 566-570
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('hound');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('hound');
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
   // Lua 580-583
@@ -1020,7 +1009,6 @@ function fnfiredrop(world: HoundWorld, position: ReadonlyVector3): HoundFireInst
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    spawnGroundItem: world.spawnGroundItem,
   });
 
   MakeInventoryPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);

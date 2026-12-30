@@ -1,3 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import {
@@ -123,8 +125,9 @@ it('stops a search at its limit, and a wall leaves the grid only when it stops b
   const limited = new GroundPathSearch(point(0), point(8), { isWalkable, maxVisited: 100 });
   limited.advance(Infinity);
   expect(limited.result).toBeNull();
-  const pathfinder = new Pathfinder(map),
-    wall = new PathfindingWall(pathfinder, () => point(10.5));
+  worldMap(map);
+  const pathfinder = TheWorld.Pathfinder,
+    wall = new PathfindingWall(() => point(10.5));
   wall.set(true);
   wall.set(true);
   expect(pathfinder.IsClear(point(0), point(20))).toBe(false);

@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
@@ -16,7 +17,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -44,12 +45,7 @@ import { FindEntity } from '../../behaviours/src/simutil';
 export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
 
-export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'player' | 'restoreItem'> & {
-  isWalkable(position: Vector3): boolean;
-  spawnLoot: LootSpawn;
-  dropItem: ConstructorParameters<typeof Inventory>[2];
-  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
-};
+export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem'> & {};
 
 // Lua 55-62
 SetSharedLootTable(CONFIG.chanceLootTable, [
@@ -292,7 +288,7 @@ const LookForHome: Lua.LookForHome = luaFunction('LookForHome', (inst: WormInsta
     const x1 = x + Math.sin(a) * b;
     const z1 = z + Math.cos(a) * b;
 
-    if (inst.world.isAboveGroundAtPoint(x1, 0, z1) && areaislush(x1, 0, z1) && notclaimed(x1, 0, z1)) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(x1, 0, z1) && areaislush(x1, 0, z1) && notclaimed(x1, 0, z1)) {
       //Yay! Set this as my home
       inst.components.knownlocations.RememberLocation('home', new Vector3(x1, 0, z1));
       return;
@@ -384,8 +380,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    spawnItem: world.spawnItem,
-    player: world.player,
   });
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.
@@ -429,7 +423,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
 
   // Lua 332-336
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorecreep: true, ignorebridges: true },
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
@@ -458,14 +451,14 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
 
   // Lua 352-354
   addComponent(inst, 'knownlocations', KnownLocations);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 356-357
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 359-360
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.chanceLootTable);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.chanceLootTable);
 
   // Lua 362-364
   const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
@@ -481,7 +474,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   AddHauntableCustomReaction(inst, () => CustomOnHaunt(inst));
 
   // Lua 376-377
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.SetStateGraph(entity => WormStateGraph(entity));
   inst.SetBrain(entity => new WormBrain(entity));
 

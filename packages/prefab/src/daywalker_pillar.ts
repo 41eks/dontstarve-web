@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
@@ -12,7 +13,6 @@ import { DAYWALKER_PILLAR_CONFIG as CONFIG } from './generated/daywalker_pillar.
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -25,9 +25,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries as unknown as ChanceLo
 /** What the scene injects into the pillar. */
 export interface DaywalkerPillarWorld {
   tickingarea?: TileStateQuery;
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
-  /** TheWorld.Map:IsAboveGroundAtPoint, for ClearNearbyColliders. */
-  isAboveGroundAtPoint?: (position: Vector3) => boolean;
 }
 
 type PillarLevel = 'full' | 'med' | 'low' | 'lowest';
@@ -401,7 +398,7 @@ function ClearNearbyColliders(inst: DaywalkerPillarInstance): void {
   for (let theta = 0; theta <= 2 * Math.PI; theta += Math.PI / 8) {
     const px = inst.position.x + (BLOCKERS_RADIUS_CLEAR * dx) / d;
     const pz = inst.position.z + (BLOCKERS_RADIUS_CLEAR * dz) / d;
-    if (inst.world.isAboveGroundAtPoint?.(new Vector3(px, 0, pz)) ?? true) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(px, 0, pz, false)) {
       inst.setPosition(px, 0, pz);
       break;
     }
@@ -507,7 +504,7 @@ function fn(world: DaywalkerPillarWorld, sprites: SpriteResources): DaywalkerPil
   workable.SetOnFinishCallback(() => OnWorkFinished(inst));
   workable.SetOnLoadFn(() => OnWorkLoad(inst));
   workable.savestate = CONFIG.workable.savestate;
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(CONFIG.loot.table);
   const Tracker: new (home: DaywalkerPillarInstance) => EntityTracker<PrefabInstance> = EntityTracker;
   addComponent(inst, 'entitytracker', Tracker);

@@ -8,7 +8,6 @@ import {
   type ReadonlySignal,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { BunnymanBrain } from '../../brains/src/bunnymanbrain';
 import { BunnymanStateGraph, type BunnymanGraph } from '../../stategraphs/src/SGbunnyman';
@@ -23,7 +22,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { Named } from '../../componets/src/named';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -60,13 +59,9 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type BunnymanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const normalArchive = `${CONFIG.build}.zip`;
@@ -131,12 +126,11 @@ export class BunnymanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase>): BrainWorld {
+function CreateBrainWorld(cycle: ReadonlySignal<WorldPhase>): BrainWorld {
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   };
 }
 // Lua 38-59
@@ -431,10 +425,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   inst.ListenForEvent('ontalk', () => ontalk(inst));
   const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(world, cycle);
+  inst.world = CreateBrainWorld(cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.runspeed = CONFIG.startingRun * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.startingWalk * WORLD_SCALE;
@@ -467,9 +460,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     inst.erosion.start(2);
   });
   inst.onRemove(() => inst.erosion.dispose());
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(LootSetupFunction);
+  addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(LootSetupFunction);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer, ['forcenightmare']);
   const trader = addComponent(inst, 'trader', Trader);

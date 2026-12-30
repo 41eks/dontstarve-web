@@ -85,7 +85,7 @@ export function registerSnow(
 /** The waves' prefabs, and the forest's wavemanager that spawns them; cave.lua adds none. */
 export function registerOceanWaves(
   target: ScenePrefabTarget,
-  { turfMap, followCamera, playerInstance }: ScenePrefabInputs<'turfMap' | 'followCamera' | 'playerInstance'>,
+  { turfMap, followCamera }: ScenePrefabInputs<'turfMap' | 'followCamera'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
@@ -100,9 +100,9 @@ export function registerOceanWaves(
   }
   const forest = createForest({
     Map: turfMap,
-    ThePlayer: () => playerInstance,
     TheCamera: { GetDistance: () => followCamera.getDistance() / WORLD_SCALE },
   });
+  TheWorld.AddComponent('wavemanager', forest.components.wavemanager);
   retain(() => forest.remove());
 }
 

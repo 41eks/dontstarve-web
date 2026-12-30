@@ -24,7 +24,6 @@ export function farmFixture(
   options: {
     random?: () => number;
     spawnSaveRecord?: (position: THREE.Vector3, item: HeldEntityRecord) => void;
-    spawnLoot?: (itemId: string, position: THREE.Vector3) => void;
     plants?: Partial<FarmPlantWorld>;
   } = {},
 ) {
@@ -37,13 +36,11 @@ export function farmFixture(
       map,
       random: options.random,
       spawnSaveRecord: options.spawnSaveRecord ?? (() => {}),
-      spawnLoot: options.spawnLoot,
     }),
   );
   prefabs.register(herdPrefabs({}));
   prefabs.register(
     farmPlantPrefabs({
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
       ...options.plants,
     }),

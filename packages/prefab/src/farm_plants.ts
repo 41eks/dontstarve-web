@@ -11,7 +11,6 @@ import {
   type SeasonState,
 } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
-import type { FarmingManager } from '../../componets/src/farming_manager';
 import { FARM_PLANT_STRESS, FarmPlantStress } from '../../componets/src/farmplantstress';
 import { FarmPlantTendable } from '../../componets/src/farmplanttendable';
 import { FarmSoilDrinker } from '../../componets/src/farmsoildrinker';
@@ -20,7 +19,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { HerdMember } from '../../componets/src/herdmember';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { PlantResearchable } from '../../componets/src/plantresearchable';
 import { GetDescription, STRINGS } from '../../componets/src/stringutil';
 import { Workable } from '../../componets/src/workable';
@@ -29,8 +28,6 @@ import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
 import { FARM_PLANTS_CONFIG as CONFIG } from './generated/farm_plants.schema';
 import type * as Lua from './generated/farm_plants.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { herdSpawn } from './herds';
 import {
   GetTaskRemaining,
@@ -116,11 +113,7 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  farming_manager?: FarmingManager;
   fire?: FireFxHost;
-  spawnGroundItem?: SpawnGroundItem;
-  /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
-  spawnLoot: LootSpawn;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -285,7 +278,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
 // Lua 84-91
 const onburnt: Lua.onburnt = inst => {
   // Lua 85
-  inst.world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS.ash, itemId: 'ash', count: 1 }, inst.getPosition());
+  SpawnPrefab('ash', inst.getPosition());
   // Lua 86-88
   inst.components.lootdropper.DropLoot();
   // Lua 90
@@ -426,7 +419,7 @@ const MoistureStressTest: Lua.MoistureStressTest = inst =>
 
 // Lua 211-217
 const NutrientsStressTest: Lua.NutrientsStressTest = (inst, _currentstress, apply) => {
-  const { farming_manager } = inst.world;
+  const { farming_manager } = TheWorld.components;
   // Lua 213-215: farm_plant_defs.lua 126-131 derives nutrient_restoration as the unconsumed ones.
   if (farming_manager !== undefined) {
     const { nutrientConsumption } = inst.plant_def;
@@ -819,7 +812,7 @@ const domagicgrowthfn: Lua.domagicgrowthfn = inst => {
     const timer = inst.components.growable.timer.value;
     const remaining_time = timer.status === 'scheduled' ? timer.targettime - GetTime() : 0;
     const drink = remaining_time * inst.components.farmsoildrinker.GetMoistureRate();
-    inst.world.farming_manager?.AddSoilMoistureAtPoint(inst.getPosition(), drink);
+    TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), drink);
     // Lua 606
     const magic_tending = inst.magic_tending;
     // Lua 608-611
@@ -1003,9 +996,7 @@ const MakePlant =
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
     inst.BindWorld({
-      farming_manager: world.farming_manager,
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
     });
     const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
@@ -1081,7 +1072,7 @@ const MakePlant =
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
 
     // Lua 873-874
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(SetupLoot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(SetupLoot);
 
     // Lua 876-885
     const growable = addComponent(inst, 'growable', Growable);

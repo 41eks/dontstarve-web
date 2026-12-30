@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { fixedCamera } from '../../prefab/src/followcamera';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { Combat } from '../../componets/src/combat';
@@ -44,6 +45,7 @@ import { createSignal } from '../../signals/src';
 import type { PlayerInstance } from '../../prefab/src/player_common';
 import type { BookWorld } from '../../prefab/src/books';
 import { testItem } from '../../../tests/fixtures/testInventory';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 vi.mock('../../prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -498,7 +500,8 @@ describe('PlayerController with the Wilson stategraph', () => {
     const tool = inventory.getEntity(equipmentSlotAddress('hand'))!;
     const scene = new THREE.Scene();
     const loot = vi.fn(() => undefined);
-    const rocks = rockWorld(scene, { spawnGroundItem: loot });
+    const rocks = rockWorld(scene);
+    mockItemSpawner(loot);
     const world = {
       player,
       scene,
@@ -645,11 +648,11 @@ describe('PlayerController with the Wilson stategraph', () => {
     const locomotor = new Locomotor({ position: player.position, velocity: new THREE.Vector3() });
     const controller = new PlayerController(world, animation.sg, locomotor, inventory.handEquipment, doer);
     const ForcePrecipitation = vi.fn();
+    TheWorld.AddComponent('farming_manager', { AddSoilMoistureAtPoint: vi.fn() } as never);
     const bookWorld = {
       root: world.scene,
       weather: { preciptype: createSignal('none'), ForcePrecipitation },
       moon: { SetMoonPhase: vi.fn() },
-      farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     } as unknown as BookWorld;
     const finish = () => {
       for (let i = 0; i < 300 && animation.sg.stateName !== 'idle'; i++) {

@@ -38,7 +38,6 @@ import {
   RemovePhysicsColliders,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { WorldPhase } from '@dontstarve-web/signals';
 import {
   WorldSettings_ChildSpawner_PreLoad,
@@ -212,7 +211,6 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   );
   inst.BindWorld({
     fire: world.fire,
-    spawnGroundItem: world.spawnGroundItem,
   });
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
@@ -244,7 +242,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   spawner.canemergencyspawn = child.emergencyEnabled;
   spawner.SetMaxEmergencyChildren(child.maxEmergencyChildren);
   spawner.SetEmergencyRadius(child.emergencyRadius);
-  configureHiveRelease(inst, spawner, world, CONFIG.physics.radius);
+  configureHiveRelease(inst, spawner, CONFIG.physics.radius);
   WorldSettings_ChildSpawner_SpawnPeriod(
     inst,
     CONFIG.timers.ChildSpawner_SpawnPeriod.duration,
@@ -261,7 +259,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.DoTaskInTime(0, OnInit);
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetLoot([...CONFIG.loot]);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot([...CONFIG.loot]);
   addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
   MakeMediumFreezableCharacter(inst);
   inst.ListenForEvent('freeze', OnFreeze);

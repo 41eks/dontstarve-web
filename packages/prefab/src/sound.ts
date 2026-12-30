@@ -5244,8 +5244,33 @@ const sounds = {
   'dontstarve/wilson/use_pick_rock': { bank: 'wilson', streams: [124], loop: false, volume: 0.4466835856437683 },
   // rock_break_fx.lua → dontstarve.fev sounddef 84 → wilson file_index 24 (Stone_break.wav).
   'dontstarve/wilson/rock_break': { bank: 'wilson', streams: [25], loop: false, volume: 0.25118863582611084 },
+  // icebox.lua fn and onbuilt → dontstarve.fev sounddefs 2327 (ice_box_running, common file_index 206) and 1317
+  // (ice_box_craft, common file_index 179).
+  'dontstarve/common/ice_box_LP': {
+    bank: 'common',
+    streams: [207],
+    loop: true,
+    volume: 0.05623413249850273,
+    fadeOut: 0.2,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/icebox_craft': {
+    bank: 'common',
+    streams: [180],
+    loop: false,
+    volume: 0.5623413324356079,
+    playMode: 'randomNoRepeat',
+  },
   'dontstarve/common/icebox_open': { bank: 'sfx', streams: [383], loop: false, volume: 0.5623413324356079 },
   'dontstarve/common/icebox_close': { bank: 'sfx', streams: [382], loop: false, volume: 0.5623413324356079 },
+  // icebox_coffin_bat_fx.lua → dontstarve.fev sounddef 3267 (bat_wingflap_1, 6-11, 2-5; bat file_index 25, 32-35, 26-31).
+  'dontstarve/creatures/bat/flap': {
+    bank: 'bat',
+    streams: [26, 33, 34, 35, 36, 27, 28, 29, 30, 31, 32],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
   'dontstarve/wilson/chest_open': { bank: 'wilson', streams: [15], loop: false, volume: 0.3981071710586548 },
   'dontstarve/wilson/chest_close': { bank: 'wilson', streams: [14], loop: false, volume: 0.3981071710586548 },
   // SGwilson.lua attack / quicktele → dontstarve.fev sounddef 39 (attack_whoosh_weapon_1..4), sfx file_index 1229–1232.
@@ -8523,6 +8548,9 @@ function loadSound(filename: string, audio: AudioContext): Promise<AudioBuffer> 
       const buffer = await audio.decodeAudioData(await response.arrayBuffer());
       if (audio === context) {
         buffers.set(filename, buffer);
+        const loops = waitingLoops.get(filename);
+        waitingLoops.delete(filename);
+        loops?.forEach(start => start());
       }
       return buffer;
     })();
@@ -8614,6 +8642,9 @@ export function LoadPrefabSounds(prefab: string): Promise<void> {
   return events.length ? PreloadSounds(...events) : Promise.resolve();
 }
 
+/** Looping sources asked for before their waveform was decoded, by file: each starts once it is. */
+const waitingLoops = new Map<string, Set<() => void>>();
+
 /** Optional ground position enables distance attenuation; all sounds use the overall volume multiplier. */
 export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offsetSeconds = 0): SoundHandle {
   const audio = getContext();
@@ -8683,6 +8714,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const spawnTimers = new Set<ReturnType<typeof setTimeout>>();
   const layerSources = filenames.map(() => new Set<AudioBufferSourceNode>());
   const waiting = new Set<number>();
+  const stopWaiting: (() => void)[] = [];
   const sound: SoundGain | undefined = gain ? { position, gain, volume: eventVolume } : undefined;
   const handle: SoundHandle = {
     looping: sounds[path].loop || spawning,
@@ -8738,6 +8770,9 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         return;
       }
       stopped = true;
+      for (const stop of stopWaiting) {
+        stop();
+      }
       for (const timer of spawnTimers) {
         clearTimeout(timer);
       }
@@ -8828,6 +8863,13 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
     const buffer = buffers.get(filename);
     if (buffer) {
       start(buffer, layerIndex);
+    } else if (sounds[path].loop && !spawning) {
+      // A prefab's fn starts its loop before the entity wakes and its sounds load; in the engine its bank already is.
+      const loops = waitingLoops.get(filename) ?? new Set();
+      waitingLoops.set(filename, loops);
+      const startLoop = () => start(buffers.get(filename)!, layerIndex);
+      loops.add(startLoop);
+      stopWaiting.push(() => loops.delete(startLoop));
     } else if (!spawning && --remaining === 0) {
       // As in the engine, a waveform whose bank is not loaded sounds nothing: a prefab's load once one of its
       // entities wakes (LoadPrefabSounds), and the event is not delayed until it arrives.
@@ -8882,6 +8924,7 @@ export function DisposeSounds(): void {
   void context?.close().catch(() => undefined);
   context = undefined;
   buffers.clear();
+  waitingLoops.clear();
   requests.clear();
   requestedPrefabSounds.clear();
   listener.set(0, 0, 0);

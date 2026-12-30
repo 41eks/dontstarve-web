@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { TheSim, type EntityQuery } from '../../prefab/src/TheSim';
 import { createSignal, scheduler } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
@@ -47,18 +48,17 @@ function world(saved?: {
   const precipitationRate = createSignal(0);
   const climate = { temperature: 0 };
   const overlays: NutrientsOverlayInstance[] = [];
-  const worldsettingstimer: Timer = new WorldSettingsTimer({});
+  const worldsettingstimer: Timer = TheWorld.AddComponent('worldsettingstimer', new WorldSettingsTimer({}));
   const spawners: PrefabInstance[] = [];
   const lord = { setPosition: vi.fn(), physics: { Teleport: vi.fn() }, sg: { goToState: vi.fn() } };
   const spawnLordFruitFly = vi.fn(() => lord);
-  const near = { player: true, lord: false };
+  const near = { lord: false };
   // The player stands on the crop it is asked about.
   const player = new PrefabInstance('wilson', new SpriteState({ name: '', none: true }));
+  setAllPlayers(player);
   const ents: EntityQuery = {
-    FindEntities: (x, y, z, radius, musttags) =>
-      (musttags?.includes('player') ? (near.player ? [player] : []) : spawners).filter(
-        e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius,
-      ) as never,
+    FindEntities: (x, y, z, radius) =>
+      spawners.filter(e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius) as never,
     FindFirstEntityWithTag: () => (near.lord ? spawners[0] : undefined) as never,
   };
   TheSim.BindEnts(ents);
@@ -73,9 +73,9 @@ function world(saved?: {
       overlays.push(overlay);
       return overlay;
     },
-    worldsettingstimer,
     spawnLordFruitFly,
   });
+  TheWorld.AddComponent('farming_manager', manager);
   if (saved) {
     manager.OnLoad(saved.farming);
     if (saved.timers) {
@@ -86,7 +86,6 @@ function world(saved?: {
   const plant = (position: Vector3) => {
     const inst = new PrefabInstance('farm_plant', new SpriteState({ name: '', none: true })) as Plant;
     inst.copyPosition(position);
-    inst.BindWorld({ farming_manager: manager });
     const drinker = addComponent(inst, 'farmsoildrinker', FarmSoilDrinker<Plant>);
     return {
       inst,
@@ -106,6 +105,7 @@ function world(saved?: {
     worldsettingstimer,
     spawners,
     near,
+    player,
     lord,
     spawnLordFruitFly,
   };
@@ -217,7 +217,7 @@ it('keeps nutrients and moisture over a save, with a new overlay for each soil t
 
 it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran out, and times him over a save', () => {
   const context = world();
-  const { worldsettingstimer: timer, spawners, near, lord, spawnLordFruitFly, turf, manager } = context;
+  const { worldsettingstimer: timer, spawners, near, player, lord, spawnLordFruitFly, turf, manager } = context;
   const { initialTime, respawnTime, cropRottedAdvance, count } = LORDFRUITFLY_CONFIG.spawner;
   const left = () => timer.GetTimeLeft(LORDFRUITFLY_TIMERNAME);
   for (let i = 0; i < count; i++) {
@@ -250,9 +250,9 @@ it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran o
   expect(world(queued).worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME)).toBe(false);
   TheSim.BindEnts(context.ents);
 
-  near.player = false;
+  setAllPlayers();
   ripen();
-  near.player = true;
+  setAllPlayers(player);
   near.lord = true;
   ripen();
   near.lord = false;

@@ -54,7 +54,6 @@ import {
   onsaveBurnt,
   SetLunarHailBuildupAmountLarge,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
@@ -395,7 +394,7 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
     }
     MakeSnowCoveredPristine(inst);
 
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable<RabbitHouseInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetWorkLeft(CONFIG.workable.workLeft);

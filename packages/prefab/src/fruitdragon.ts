@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -20,7 +19,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
@@ -53,12 +52,7 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
  */
 
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
-export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  FootstepWorld & {
-    /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 
 const { tuning } = CONFIG;
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -124,7 +118,6 @@ export class FruitDragonInstance extends PrefabInstance implements FruitDragonSt
   /** inst.MakeRipe = MakeRipe / inst.MakeUnripe = MakeUnripe, called as inst:MakeRipe(force). */
   MakeRipe!: (force?: boolean) => void;
   MakeUnripe!: (force?: boolean) => void;
-  isWalkable!: FruitDragonWorld['isWalkable'];
   erosion?: ErodeAway;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
@@ -150,9 +143,6 @@ export class FruitDragonInstance extends PrefabInstance implements FruitDragonSt
 
 /** A fruit dragon another one reads: only fruit dragons carry the "fruitdragon" tag. */
 const asFruitDragon = (target: { hasTag(tag: string): boolean }) => target as unknown as FruitDragonInstance;
-
-/** EntityScript:IsOnValidGround: visual ground at the entity's position; no platform is ported. */
-const IsOnValidGround = (inst: FruitDragonInstance, entity: PrefabInstance) => inst.isWalkable(entity.getPosition());
 
 /** Lua 26-29. */
 const IsBetterHeatSource = luaFunction(
@@ -182,7 +172,7 @@ const FindNewHome = luaFunction('FindNewHome', (inst: FruitDragonInstance): void
   let cur_heat = 0;
   if (home && home.components.heater && inst.IsNear(home, dstUnitsToWorld(tuning.KEEP_HOME_RANGE))) {
     const heat = home.components.heater.GetHeat(inst);
-    if (heat !== undefined && home.components.heater.IsExothermic() && heat > 0 && IsOnValidGround(inst, home)) {
+    if (heat !== undefined && home.components.heater.IsExothermic() && heat > 0 && home.IsOnValidGround()) {
       new_home = home;
       cur_heat = heat;
     }
@@ -575,8 +565,8 @@ const GetStatus = luaFunction('GetStatus', (inst: FruitDragonInstance): string |
 // 			.. inst:_GetDebugString()
 // end
 
-/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, the ground and the night. */
-function CreateBrainWorld(world: FruitDragonWorld, cycle: ReadonlySignal<WorldPhase>) {
+/** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the night. */
+function CreateBrainWorld(cycle: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle.value === 'day';
@@ -584,7 +574,6 @@ function CreateBrainWorld(world: FruitDragonWorld, cycle: ReadonlySignal<WorldPh
     get isNight() {
       return cycle.value === 'night';
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies FruitDragonInstance['world'];
 }
 
@@ -620,8 +609,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   }
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
-  inst.isWalkable = world.isWalkable;
-  inst.world = CreateBrainWorld(world, TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
+  inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, cleanup));
 
   // Lua 411-414.
   inst.sounds = CONFIG.sounds;
@@ -653,7 +641,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   addComponent(inst, 'entitytracker', EntityTracker<FruitDragonHomeInst>);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('fruit_dragon');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('fruit_dragon');
 
   // Not ported (Lua 444): no drownable component.
   // inst:AddComponent("drownable")
@@ -669,7 +657,6 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: dstUnitsToWorld(0.15),
-    pathfinder: world.pathfinder,
   });
   locomotor.runspeed = dstUnitsToWorld(tuning.RUN_SPEED);
   locomotor.walkspeed = dstUnitsToWorld(tuning.WALK_SPEED);

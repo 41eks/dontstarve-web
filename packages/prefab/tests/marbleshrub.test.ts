@@ -49,10 +49,8 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const spawnGroundItem: ItemWorldFixture['spawnGroundItem'] = (definition, position, options) =>
-    ground.spawnGroundItem(definition, position, options);
   const { snowLevel } = bindTestWorld();
-  const shrubs = marbleShrubWorld(scene, { spawnGroundItem }, { physics });
+  const shrubs = marbleShrubWorld(scene, { physics });
   const { saplings } = shrubs;
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.marbleShrubs, {
@@ -138,7 +136,6 @@ it('plants a marblebean, digs it back up, and grows it into a mineable shrub tha
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,

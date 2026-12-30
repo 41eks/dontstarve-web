@@ -166,12 +166,11 @@ it('chops a moon tree into a stump with an axe, dropping loot, keeping progress 
       expect(performToolWork('CHOP', tree.entity, worker, axe)).toBe(true);
     }
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/forest/treeFall', expect.any(THREE.Vector3));
-    expect(dropLoot).toHaveBeenCalledOnce();
     // Four logs, two blossoms and the guaranteed moonbutterfly; the 50% second one stays away at random 0.9.
-    expect(dropLoot.mock.calls[0][0]).toEqual([
-      { itemId: 'log', count: 4 },
-      { itemId: 'moon_tree_blossom', count: 2 },
-      { itemId: 'moonbutterfly', count: 1 },
+    expect(dropLoot.mock.calls.map(([[{ itemId }]]) => itemId).sort()).toEqual([
+      ...Array(4).fill('log'),
+      ...Array(2).fill('moon_tree_blossom'),
+      'moonbutterfly',
     ]);
     expect(prefabInstance(tree.model)!.sprite.currentAnimation).toMatch(/^fall(left|right)_tall$/);
     expect(workTargets('CHOP')).toEqual([]);
@@ -293,7 +292,10 @@ it('digs a restored moon tree stump at shovel frame 15 and permanently removes i
     expect(reloaded.isValid()).toBe(true);
     expect(dropLoot).not.toHaveBeenCalled();
     advance(1);
-    expect(dropLoot).toHaveBeenCalledExactlyOnceWith([{ itemId: 'log', count: 2 }], reloaded.position);
+    expect(dropLoot.mock.calls).toEqual([
+      [[{ itemId: 'log', count: 1 }], reloaded.position],
+      [[{ itemId: 'log', count: 1 }], reloaded.position],
+    ]);
     expect(shovel.components.finiteuses.remaining).toBe(24);
     expect(reloaded.entity!.isRemoved).toBe(true);
     expect(reloaded.isValid()).toBe(false);

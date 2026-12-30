@@ -1,12 +1,12 @@
+import { stackRecord } from '@dontstarve-web/inventory';
 import { FurnitureDecor } from '../../componets/src/furnituredecor';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import type * as THREE from 'three';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld, GroundItemDefinition } from './groundPrefab';
-import { spawnStructureLoot } from './structureLoot';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { spawnWorldItem } from './worldContext';
+import { restoreWorldItem } from './worldContext';
 import { GetTaskRemaining, type EntityTask } from './prefabInstance';
 import { Inventory } from '../../componets/src/inventory';
 import { Trader } from '../../componets/src/trader';
@@ -207,14 +207,7 @@ export function configurePhonographEntity(entity: ItemEntity): void {
   }
   if (!entity.components.inventory) {
     const saved = entity.snapshot();
-    const inventory = addComponent(entity, 'inventory', Inventory, 15, (item, position) => {
-      const drop = entity.worldServices?.dropItem;
-      if (drop) {
-        drop(item, position);
-      } else {
-        entity.components.inventoryitem.slot?.DropItem?.(item, position);
-      }
-    });
+    const inventory = addComponent(entity, 'inventory', Inventory, 15);
     // Old saves only named the song. New saves retain each stored inst's identity and state.
     const items =
       saved.inventory ??
@@ -228,7 +221,7 @@ export function configurePhonographEntity(entity: ItemEntity): void {
           ]
         : []);
     inventory.LoadSnapshot(items, state => {
-      const item = spawnWorldItem(entity, state);
+      const item = restoreWorldItem(entity, { prefab: state.itemId, ...stackRecord(state) });
       configureRecordEntity(item);
       return item;
     });
@@ -265,7 +258,7 @@ export function phonographPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
       configure: inst => {
         configurePhonographEntity(inst);
         const controller = inst.components.phonograph!;
-        addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+        addComponent(inst, 'lootdropper', LootDropper);
         const workable = inst.components.workable ?? addComponent(inst, 'workable', Workable);
         workable.SetWorkAction('HAMMER');
         workable.SetWorkLeft(1);

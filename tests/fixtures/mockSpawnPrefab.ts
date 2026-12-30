@@ -1,14 +1,26 @@
 import { SpriteState } from '@dontstarve-web/display';
+import type { InventoryStack } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
 import { vi, type Mock } from 'vitest';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import groundItems from '../../packages/prefab/src/groundItems.json' with { type: 'json' };
+import { SAVE_CATALOG } from '../../src/save/catalog';
+import { RENAMED_ITEM_IDS } from '../../packages/prefab/src/renamedItems';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { CollapseFxInstance, isWorldFx, ShatterFxInstance } from '../../packages/prefab/src/world_fx';
 
 type Spawner = (prefab: string, position: Vector3, skinId?: string) => unknown;
 
-/** What answers the test's SpawnPrefab: `fx` the effects of world_fx.ts, and `spawn` the rest, or both. */
-let answers: { spawn?: Spawner; fx?: Spawner } = {};
+/** What answers the test's SpawnPrefab: `fx` the effects of world_fx.ts, `items` the items, and `spawn` the rest, or all. */
+let answers: { spawn?: Spawner; fx?: Spawner; items?: Spawner } = {};
+/** TheSim's own SpawnPrefab, under the mock. */
+let real: Spawner;
+const isItem = (prefab: string) =>
+  Object.hasOwn(groundItems.items, prefab) ||
+  Object.hasOwn(SAVE_CATALOG.items, prefab) ||
+  RENAMED_ITEM_IDS.includes(prefab) ||
+  // The blueprints without art yet are items too.
+  prefab.endsWith('_blueprint');
 const isFx = (prefab: string) => prefab.startsWith('collapse_') || isWorldFx(prefab);
 
 /** Puts one mock on TheSim, which resetTheWorld.ts takes away before the next test. */
@@ -17,10 +29,10 @@ function answer(given: typeof answers): void {
     Object.assign(answers, given);
     return;
   }
-  const real = TheSim.SpawnPrefab.bind(TheSim);
+  real = TheSim.SpawnPrefab.bind(TheSim);
   const current = (answers = { ...given });
   vi.spyOn(TheSim, 'SpawnPrefab').mockImplementation(((prefab: string, position: Vector3, skinId?: string) => {
-    const spawn = (isFx(prefab) && current.fx) || current.spawn || real;
+    const spawn = (isFx(prefab) && current.fx) || (isItem(prefab) && current.items) || current.spawn || real;
     // The arguments the caller leaves out are left out.
     return skinId === undefined ? spawn(prefab, position) : spawn(prefab, position, skinId);
   }) as never);
@@ -37,6 +49,21 @@ export function mockSpawnPrefab(spawn: Spawner): void {
 /** Answers SpawnPrefab of the effects of world_fx.ts with `spawn`, such as another manager's. */
 export function mockFxSpawner(spawn: Spawner): void {
   answer({ fx: spawn });
+}
+
+/**
+ * Answers SpawnPrefab of an item with `spawn`, for a test that watches the loot or hands in stand-ins. Without one the
+ * test's item world makes it, beside a `mockSpawnPrefab` that answers other prefabs.
+ */
+export function mockItemSpawner(spawn?: Spawner): void {
+  answer({ items: spawn ?? ((prefab, position, skinId) => real(prefab, position, skinId)) });
+}
+
+/** Hands `dropLoot` each item spawned as a stack at its position, in place of the item. */
+export function mockDropLoot(dropLoot: (items: InventoryStack[], position: Vector3) => unknown): void {
+  mockItemSpawner((itemId, position, skinId) => {
+    dropLoot([{ itemId, count: 1, ...(skinId === undefined ? {} : { skinId }) }], position);
+  });
 }
 
 /** What a test watches of the effects: each call has what the spawner does to the effect as further arguments. */

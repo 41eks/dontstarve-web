@@ -8,7 +8,7 @@ import { Rechargeable } from '../../componets/src/rechargeable';
 import { animationFrameRates, animationLengths } from './animationTimings';
 import { addComponent } from './components';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
-import { instLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import type { PlayerInstance } from './player_common';
 import { PrefabInstance, type EntityEventListener } from './prefabInstance';
 import { GetShardId } from './shard';
@@ -132,7 +132,7 @@ export function common_fn(
   }
 
   // Lua 72
-  addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 75
   inst.components.inventoryitem.SetOnDroppedFn(OnDropped);
   // Lua 77-79

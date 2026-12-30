@@ -7,7 +7,6 @@ import type { PrefabWorldContext } from '@dontstarve-web/prefab/worldContext';
 import { IsGroundTargetBlocked } from '../../packages/prefab/src/mapEntities';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import type { ItemPrefabWorld } from '@dontstarve-web/prefab/groundPrefab';
-import { BERNIE_ITEM_ID, type BernieWorld } from '@dontstarve-web/prefab/bernie';
 import { BUNDLE_CONTAINER_ID, bundleContainerPrefab } from '@dontstarve-web/prefab/bundle';
 import { SAVE_CATALOG } from '../save/catalog';
 import { ITEM_PREFAB_REGISTRATION } from '../prefabDefinitions';
@@ -15,7 +14,7 @@ import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
 type ItemCompanionWorlds = Required<
-  Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld' | 'rabbitWorld' | 'birdWorld' | 'bernieWorld'>
+  Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld' | 'rabbitWorld' | 'birdWorld'>
 >;
 
 type ItemWorldInputs = ScenePrefabInputs<
@@ -24,13 +23,11 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'inventory'
   | 'itemSprites'
   | 'prefabBaseUrl'
-  | 'groundItems'
   | 'prefabFire'
   | 'mapHalfSize'
   | 'turfMap'
   | 'shardLink'
   | 'topology'
-  | 'farming_manager'
   | 'dstLighting'
 >;
 
@@ -76,11 +73,6 @@ export function registerBundleContainer(
   prefabs.register({
     [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
       inventory,
-      spawnItem(state) {
-        const item = inventory.entities.create(state);
-        inventory.configureItem(item);
-        return item;
-      },
       restoreItem(record) {
         const item = inventory.entities.restore(record);
         inventory.configureItem(item);
@@ -99,13 +91,11 @@ function createItemWorld(
     inventory,
     itemSprites,
     prefabBaseUrl,
-    groundItems,
     prefabFire,
     mapHalfSize,
     turfMap,
     shardLink,
     topology,
-    farming_manager,
     dstLighting,
   }: ItemWorldInputs,
   companions: ItemCompanionWorlds,
@@ -120,29 +110,19 @@ function createItemWorld(
   }
   return {
     newItem,
-    spawnItem: state => inventory.entities.create(state),
     restoreItem: record => inventory.entities.restore(record),
     isInventoryItem: prefab => inventory.hasItemSpec(prefab),
     configureItem: entity => {
       inventory.entities.adopt(entity);
       inventory.configureItem(entity);
     },
-    dropItem: (entity, position, randomdir, speedmult) =>
-      void inventory.DropItem(entity, true, randomdir, position, speedmult),
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
     fire: prefabFire,
     getLightLevel: point => dstLighting.sampleLightLevel(point),
-    map: {
-      // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, a platform, and the ocean when allowed.
-      isPassableAtPoint: (point, allowWater) => turfMap.IsPassableAtPoint(point.x, point.y, point.z, allowWater),
-      isOceanAtPoint: point => turfMap.IsOceanAtPoint(point.x, point.y, point.z),
-      isVisualGroundAtPoint: point => turfMap.IsVisualGroundAtPoint(point.x, point.y, point.z),
-    },
     actionMap: {
       isAboveGroundAtPoint: point => turfMap.GetTileAtPoint(point.x, point.y, point.z) !== WORLD_TILES.INVALID,
       isLandTileAtPoint: point => turfMap.IsLandTileAtPoint(point.x, point.y, point.z),
-      isOceanAtPoint: point => turfMap.IsOceanAtPoint(point.x, point.y, point.z),
       isPassableAtPoint: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
       isGroundTargetBlocked: point => IsGroundTargetBlocked(point, 0.5 * WORLD_SCALE),
       canTerraform: point => turfMap.canTerraform(point),
@@ -152,7 +132,6 @@ function createItemWorld(
     },
     topology,
     shard: shardLink,
-    farming_manager,
     reskinEffects,
     physics: world,
     ...companions,
@@ -164,27 +143,5 @@ function createItemWorld(
       },
     },
     firefliesWorld: { tickingarea: worldState.tickingarea },
-    dropLoot: groundItems.flingLoot,
-    spawnGroundItem: groundItems.spawnGroundItem,
-  };
-}
-
-/** AllPlayers and SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
-export function createBernieWorld({
-  groundItems,
-  playerInstance,
-}: ScenePrefabInputs<'groundItems' | 'playerInstance'>): BernieWorld {
-  return {
-    getPlayers: () => [playerInstance],
-    spawnInactive: (position, skinId) =>
-      groundItems.spawnGroundItem(
-        {
-          ...SAVE_CATALOG.items[BERNIE_ITEM_ID],
-          itemId: BERNIE_ITEM_ID,
-          count: 1,
-          ...(skinId === undefined ? {} : { skinId }),
-        },
-        position,
-      ),
   };
 }

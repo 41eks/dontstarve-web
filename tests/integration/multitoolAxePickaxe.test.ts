@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -114,7 +115,7 @@ it('loads the recorded multitool art and restores its floating children after ti
     expect(events).toHaveBeenCalledWith(CONFIG.equip.unequipEvent, skinname);
 
     const floater = item.components.floater!;
-    floater.BindWorld({ isOceanAtPoint: () => true });
+    worldMap({ IsOceanAtPoint: () => true });
     floater.OnLandedServer();
     expect(state().clip.name).toBe(CONFIG.floating.clips.left.name);
     expect(state().frame).toBe(Math.abs(CONFIG.floater.bankSwap.floatIndex));

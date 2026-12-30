@@ -751,8 +751,8 @@ with the imports of both.
   other function a service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity that such a
   function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a Lua name
   `world`, or that the Lua stores in a field, takes no `world` and keeps the hole.
-- `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
-  `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
+- `LootDropper` takes the entity only: it spawns its loot with the global `SpawnPrefab`. A `unitsPerMeter`, `unitScale` or
+  `worldScale` is `WORLD_SCALE`.
 - `Equippable` starts with `'hand'`, as the Lua constructor does; `equipslot = 'body';` follows where the Lua sets it.
 - An item is a special case: the constructor of `ItemEntity` adds `perishable`, and `inst.AddFueled()` and
   `inst.AddTemperature()` add components that the item follows.
@@ -6790,3 +6790,38 @@ the steps of the MasterSim scenarios are its replays. Every component is a stand
   instead of `closed`; the TS test covers it with the real component.
 - `containers.lua`'s `params.saltbox.itemtestfn` (1049-1055) is outside the prefab file and `--scaffold` does not take
   `containers.lua`; the port writes it by hand from the source.
+
+## Ice box (`icebox`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab icebox --check
+pnpm extract:lua --prefab icebox
+pnpm extract:lua --prefab icebox --unexecuted
+pnpm extract:lua --prefab icebox --check
+for fn in onopen onclose onhammered onhit onbuilt fn; do
+  pnpm extract:lua --prefab icebox --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --state-drafts --scaffold prefabs/icebox_crystal_fx.lua
+pnpm extract:lua --state-drafts --scaffold prefabs/icebox_coffin_bat_fx.lua
+```
+
+`prefabs/icebox.lua` sets no stategraph and no brain, so `--declarations` and `--replay` do not apply: the steps of the MasterSim
+scenarios are its replays. The components are stand-ins; the skins' `icebox_init_fn` and `icebox_clear_fn` and the FX prefabs are
+the original Lua. `taskHandles` keeps `_killtask`, and `animationLengths` gives `GetCurrentAnimationLength` the seconds of each clip.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank `icebox`, build `ice_box`, `closed` without a loop, one facing; tags `fridge`, `structure`; icon `icebox.png`; `ice_box_LP` as `idlesound`; no physics |
+| `placer` | `icebox_placer` | bank `icebox`, build `ice_box`, `closed` |
+| `master` | the six skins and `HAUNT_COOLDOWN_SMALL` | hammer 2, both container sounds skipped; five skins set `frost_fx`, `icebox_coffin` sets `open_fx` |
+| `master-use` | `onbuilt`; open, close, open; `onwork` with 1 and 0 left; `onfinish` | Play `place`, Push `closed`, `icebox_craft`; Play `open`, `icebox_open`; Play `close`, `icebox_close`; Play `open`, `icebox_open`; twice Play `hit`, `DropEverything`, Push `closed`, `Close`; `DropLoot`, `DropEverything`, `collapse_small` of `metal`, `Remove` |
+| `master-haunt` | the hauntable's callback | `false`, and no other call |
+| `master-snow`, `master-hail` | workable hail with and without snow cover | the snow symbol from `lunarhail_snow_buildup` and `lunarhail_buildup` |
+| `master-icebox_<skin>` (advent, crystal, kitchen, porcelain, victorian) | worn; `onopen` twice, `onclose` 0.5 s into `loop`, `Kill` again, its task, `onclose`, `onopen`, taken off | one FX: Play `pre`, Push `loop`, `cold_air` and `blink_dot` from the skin; `Kill` waits for the rest of the clip once, then Play `pst` and removal after its length and two frames; the second FX is killed by `icebox_clear_fn` |
+| `master-reskin-open` | open, then worn | the frost starts at once |
+| `master-icebox_coffin-42` to `-46` | worn; `onopen` at 0, 1.2 and 1.3 s | two `icebox_coffin_bat_fx`; `bat1`, `bat2` or `bat3` by seed, nine flaps 5 or 6 frames apart with falling volume; the proxy goes after 1 s, the bats with `animover` |
+
+- `--unexecuted` lists nothing. `clipsNotInBank` and `dynamicClips` are empty for the box and for each FX bank.
+- The recorded container is a stand-in, so its `Close` does not run `onclose`: in the game, hitting an open box ends on `close`.
+- `--scaffold` takes neither `prefabskin.lua` (`icebox_opened`, `icebox_closed`, `icebox_init_fn`, `icebox_clear_fn`, 3735-3797)
+  nor `containers.lua` (`params.icebox.itemtestfn`, 1019-1041); the port writes them by hand from the source.

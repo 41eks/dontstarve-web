@@ -355,6 +355,56 @@ end`);
   assert.equal(fns.near.locals.key, 'unknown');
 });
 
+test('what TheWorld.ts and TurfMap declare types the fields of TheWorld and the methods of its map', () => {
+  const { locals } = solve(`local _world = TheWorld
+local function f(pt)
+  local map = TheWorld.Map
+  local aliased = _world.Map
+  local pathfinder = TheWorld.Pathfinder
+  local col, row = map:GetTileCoordsAtPoint(pt:Get())
+  local tile = _world.Map:GetTileAtPoint(pt:Get())
+  local missing = map:NoSuchMethod()
+  local lower = TheWorld.map
+end`).f;
+  assert.equal(locals.map, 'TurfMap');
+  assert.equal(locals.aliased, 'TurfMap');
+  assert.equal(locals.pathfinder, 'Pathfinder');
+  assert.deepEqual([locals.col, locals.row, locals.tile], ['number', 'number', 'number']);
+  // One the port lacks, and a private field of the TS class.
+  assert.deepEqual([locals.missing, locals.lower], ['unknown', 'unknown']);
+});
+
+test('a field of a generic component reads as what bounds its type parameter', () => {
+  const { locals } = solve(`local function f(inst)
+  local home = inst.components.homeseeker.home
+  local leader = inst.components.follower.leader
+end`).f;
+  assert.equal(locals.home, 'Home | undefined');
+  // Follower<Target> bounds it by nothing: an entity, as scaffolds write its argument.
+  assert.equal(locals.leader, 'PrefabInstance | undefined');
+});
+
+test('a call of an overloaded function returns what the overload its string picks does', () => {
+  const { functions } = indexDeclarations(
+    'prefabs/x.lua',
+    `local BIG = "collapse_big"
+local function f(name, small)
+  local big = SpawnPrefab(BIG)
+  local shatter = SpawnPrefab("shatter")
+  local spider = SpawnPrefab("spider")
+  local any = SpawnPrefab(name)
+  local either = SpawnPrefab(small and "collapse_small" or "spider")
+end`,
+  );
+  const { locals } = mergeTables(functions, []).find(({ name }) => name === 'f');
+  assert.equal(locals.big, 'CollapseFxInstance | undefined');
+  assert.equal(locals.shatter, 'ShatterFxInstance | undefined');
+  // Another prefab, and one that is not known, which may be any.
+  for (const name of ['spider', 'any', 'either']) {
+    assert.equal(locals[name], 'PrefabInstance | undefined', name);
+  }
+});
+
 test('a global or component call returns what TS declares: same exports, SpawnPrefab and a re-exported component', () => {
   const fns = solve(`local function f(inst)
   local fx = SpawnPrefab("collapse_small")
@@ -363,7 +413,7 @@ test('a global or component call returns what TS declares: same exports, SpawnPr
   return fx, dead, hat
 end`);
   // SpawnPrefab is overloaded by the prefab's name; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
-  assert.equal(fns.f.locals.fx, 'PrefabInstance | undefined');
+  assert.equal(fns.f.locals.fx, 'CollapseFxInstance | undefined');
   assert.equal(fns.f.locals.dead, 'boolean');
   // inventory.ts re-exports CreatureInventory as Inventory.
   assert.equal(fns.f.locals.hat, 'ItemEntity | null');

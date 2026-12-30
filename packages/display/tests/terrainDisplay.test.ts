@@ -1,3 +1,4 @@
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { PrefabDisplayGroup } from '../src';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabDisplay } from '@dontstarve-web/display';
@@ -19,7 +20,6 @@ vi.mock('../../prefab/src/sound', () => ({
   PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-const spawnGroundItem = () => undefined;
 const meshes = (model: THREE.Object3D) => {
   const found: THREE.Mesh[] = [];
   model.traverse(o => {
@@ -51,7 +51,6 @@ it('restores portal ground layers, its shadow child and statue work state withou
   });
   prefabs.register(
     archivePropsPrefabs({
-      spawnGroundItem,
       cameraFacing,
     }),
   );
@@ -121,7 +120,7 @@ it('restores portal ground layers, its shadow child and statue work state withou
 it('grows an unloaded marble shrub on waking and keeps shape, colour and the scheduled mined-removal deadline', async () => {
   const scene = new THREE.Scene(),
     awake = createSignal(false);
-  const manager = marbleShrubWorld(scene, { spawnGroundItem }, { tickingarea: () => createMemo(() => awake.get()) });
+  const manager = marbleShrubWorld(scene, { tickingarea: () => createMemo(() => awake.get()) });
   try {
     const instance = manager.spawn('marbleshrub', new THREE.Vector3(12, 0, 24), {
       id: 'growing-shrub',
@@ -175,11 +174,8 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
     hasTag: () => false,
     components: { sanity: { IsSane: () => true, IsInsane: () => false } },
   };
-  const manager = nightmareRockWorld(
-    scene,
-    { getPlayers: () => [player] },
-    { physics, tickingarea: () => createMemo(() => awake.get()) },
-  );
+  setAllPlayers(player);
+  const manager = nightmareRockWorld(scene, { physics, tickingarea: () => createMemo(() => awake.get()) });
   try {
     const rock = manager.spawn('sanityrock', new THREE.Vector3(12, 0, 6)),
       model = rock.transform.model;

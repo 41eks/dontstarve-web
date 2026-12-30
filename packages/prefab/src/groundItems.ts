@@ -15,7 +15,6 @@ import { bindFloatFx, type FloatEffectDefinition } from './float_fx';
 import { TILE_SIZE } from './tile';
 import definitions from './definitions.json' with { type: 'json' };
 import { configureTurfEntity } from './turfs';
-import { SpawnPrefab } from './SpawnPrefab';
 
 export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
   readonly source: string;
@@ -314,14 +313,9 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       topology: world.topology,
       shard: world.shard,
       physics: world.physics,
-      farming_manager: world.farming_manager,
       reskinEffects: world.reskinEffects,
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
-      spawnItem: state => world.spawnItem(state),
       restoreItem: record => world.restoreItem(record),
-      dropItem: world.dropItem,
-      dropLoot: world.dropLoot,
     } satisfies Partial<PrefabWorldContext>);
     ITEM_WORLD_SERVICES.set(world, services);
   }
@@ -384,7 +378,6 @@ export function bindItemWorld(
   inst.ListenForEvent('ondropped', settle);
   inst.ListenForEvent('on_landed', settle);
   // inventoryitem's landing: it polls until the body rests, then sinks off the passable ground.
-  const map = world.map;
   // The loose static art floats as its source prefab does, too.
   const definition = GROUND_ART_DEFINITIONS[inst.prefab];
   if (definition?.sinks) {
@@ -410,10 +403,6 @@ export function bindItemWorld(
         floating: floatingArt?.floating,
       },
     );
-    floater.BindWorld({
-      isOceanAtPoint: point => map?.isOceanAtPoint(point) ?? false,
-      SpawnSplash: position => SpawnPrefab('splash', position),
-    });
     bindFloatFx(inst, floater, world.sprites, TILE_SIZE / 4, floatingArt?.effects);
     if (floatingArt?.skinArchives) {
       const skin = createMemo(() => inst.skinId);
@@ -432,7 +421,7 @@ export function bindItemWorld(
     }
   }
   inst.components.inventoryitem.BindLandingWorld({
-    ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
+    ShouldEntitySink,
     SinkEntity,
   });
   // RemoveFromScene takes the body out of the physics world: a flight caught mid-air ends at once.

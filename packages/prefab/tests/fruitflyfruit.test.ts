@@ -47,15 +47,7 @@ function setup() {
     player,
   );
   // The friendly fruit fly is the fruit's follower, in the same manager as the scene's.
-  ground.prefabs.register(
-    friendlyFruitFlyPrefabs({
-      player,
-      isPassableAtPoint: () => true,
-      spawnLoot: () => undefined,
-    }),
-  );
-  // The scene's walkable ground.
-  ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
+  ground.prefabs.register(friendlyFruitFlyPrefabs({}));
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,

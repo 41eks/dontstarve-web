@@ -55,6 +55,38 @@ export interface WorldEvents {
 }
 export type WorldEventEmitter = EventEmitter<WorldEvents>;
 
+/**
+ * TheWorld.components, by their Lua names: what world.lua, forest.lua and cave.lua add. A world has only those its
+ * prefab adds, so each may be missing, as in the Lua's `TheWorld.components.x ~= nil`.
+ */
+export interface WorldComponents {
+  deerherding?: import('../../componets/src/deerherding').DeerHerding;
+  deerherdspawner?: import('../../componets/src/deerherdspawner').DeerHerdSpawner;
+  dockmanager?: import('../../componets/src/dockmanager').DockManager;
+  farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
+  hounded?: import('../../componets/src/hounded').Hounded;
+  klaussackloot?: import('../../componets/src/klaussackloot').KlausSackLoot;
+  /** Not ported: no world has one yet. */
+  riftspawner?: { IsShadowPortalActive(): boolean };
+  /**
+   * Not ported: no world has one yet. Map:CalcPercentOceanTilesAtPoint, an engine function only its callers need, comes
+   * with it; its radius is in DST units.
+   */
+  schoolspawner?: {
+    GetFishPrefabAtPoint(point: ReadonlyVector3): string | undefined;
+    CalcPercentOceanTilesAtPoint(point: ReadonlyVector3, radius: number): number;
+  };
+  /** Not ported: no world has one yet, so nothing controls a fissure, grows its dreadstone or makes a temp one. */
+  shadowthrallmanager?: import('./nightmarefissure').ShadowThrallManager;
+  walkableplatformmanager?: import('../../componets/src/walkableplatform').WalkablePlatformManager;
+  wavemanager?: import('../../componets/src/wavemanager').WaveManager;
+  /** Only the farming_manager's timer is ported. */
+  worldsettingstimer?: import('../../componets/src/worldsettingstimer').WorldSettingsTimer<
+    typeof import('../../componets/src/farming_manager').LORDFRUITFLY_TIMERNAME
+  >;
+  worldwind?: import('../../componets/src/worldwind').WorldWind;
+}
+
 /** TheWorld.Map services read by item and action components. */
 export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTillerMap {
   isLandTileAtPoint(position: THREE.Vector3): boolean;
@@ -67,18 +99,6 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
  */
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   map?: PrefabWorldMap;
-  /** TheWorld.components.farming_manager. */
-  farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
-  /** TheWorld.components.riftspawner, which is not ported: no world has one yet. */
-  riftspawner?: { IsShadowPortalActive(): boolean };
-  /**
-   * TheWorld.components.schoolspawner, which is not ported: no world has one yet. Map:CalcPercentOceanTilesAtPoint, an
-   * engine function only its callers need, comes with it; its radius is in DST units.
-   */
-  schoolspawner?: {
-    GetFishPrefabAtPoint(point: ReadonlyVector3): string | undefined;
-    CalcPercentOceanTilesAtPoint(point: ReadonlyVector3, radius: number): number;
-  };
   /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
   shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
@@ -91,8 +111,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   TheCamera: import('./followcamera').TheCamera;
   /** TheFocalPoint, where the camera and the listener are. */
   TheFocalPoint?: import('./focalpoint').FocalPointInstance;
-  /** TheWorld.Pathfinder. */
-  pathfinder?: import('./pathfinder').Pathfinder;
   /** The host's physics world, for prefabs that own static obstacle bodies. */
   physics?: CANNON.World;
   itemEntities?: import('@dontstarve-web/inventory').ItemEntityRegistry;
@@ -119,30 +137,12 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
-  /** SpawnPrefab for a ground item, such as the ash DefaultBurntFn leaves. */
-  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
-  /** TheWorld.Map:IsOceanAtPoint. */
-  isOcean?(position: ReadonlyVector3): boolean;
-  /** TheWorld.components.hounded. */
-  hounded?: import('../../componets/src/hounded').Hounded;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
-  /** SpawnPrefab for an inventory item: a configured inst that nothing owns yet. */
-  spawnItem?: (
-    state: import('@dontstarve-web/inventory').InventoryStack,
-  ) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnSaveRecord of an item a container or inventory held: a configured inst that nothing owns yet. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnPrefab for a planted crop; the farm prefab owner creates its logical instance and display. */
   spawnFarmPlant?: import('../../componets/src/farmplantable').FarmPlantWorld['spawnFarmPlant'];
-  /** inventoryitem:OnDropped for an existing inst, placed on the ground at the position. */
-  dropItem?: (entity: import('@dontstarve-web/inventory').ItemEntity, position: ReadonlyVector3) => void;
-  /** Place destruction loot in the application's authoritative ground-item store. */
-  dropLoot?: (
-    items: readonly { itemId: string; count: number; skinId?: string }[],
-    position: ReadonlyVector3,
-    launch?: () => import('../../componets/src/inventoryphysics').LootLaunch,
-  ) => void;
 }
 
 /** TheWorld and SpawnPrefab as the pickable plant prefabs' fns reach them. */
@@ -150,7 +150,7 @@ const PLANT_WORLD_SERVICES = new WeakMap<PlantPrefabWorld, Readonly<Partial<Pref
 
 /**
  * TheWorld as the plant prefabs' callbacks and Make* helpers reach it: one frozen object per plant world, shared by all
- * its plants, with fire art, seasons, ash and loot spawning.
+ * its plants, with fire art and seasons.
  */
 export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<PrefabWorldContext>> {
   let services = PLANT_WORLD_SERVICES.get(world);
@@ -159,10 +159,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
       fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      spawnGroundItem: (...args: Parameters<PlantPrefabWorld['spawnGroundItem']>) => world.spawnGroundItem(...args),
-      isOcean: world.isOcean && ((position: ReadonlyVector3) => world.isOcean!(position)),
-      spawnItem: world.spawnItem && (state => world.spawnItem!(state)),
-      dropItem: world.dropItem && ((entity, position) => world.dropItem!(entity, position)),
     } satisfies Partial<PrefabWorldContext>);
     PLANT_WORLD_SERVICES.set(world, services);
   }
@@ -179,13 +175,6 @@ export interface PlantPrefabWorld {
   tickingarea?: import('@dontstarve-web/signals').TileStateQuery;
   physics?: CANNON.World;
   getLocalTemperature?(position: ReadonlyVector3): number;
-  /** Loot, ash and dug plants are spawned when they are produced; their displays load the art. */
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
-  isOcean?(position: ReadonlyVector3): boolean;
-  /** SpawnPrefab for an inventory item a prefab hands to its picker. */
-  spawnItem?(state: import('@dontstarve-web/inventory').InventoryStack): import('@dontstarve-web/inventory').ItemEntity;
-  /** inventoryitem:DoDropPhysics at the plant, for pickers without an inventory. */
-  dropItem?(entity: import('@dontstarve-web/inventory').ItemEntity, position: ReadonlyVector3): void;
 }
 
 /** The subset a prefab needs to turn raw pointer events into raycasts. */
@@ -193,18 +182,6 @@ export type PointerContext = Pick<WorldContext, 'camera' | 'renderer'>;
 
 /** Long-lived prefab services exclude the application-owned scene. */
 export type PrefabWorldContext = Omit<WorldContext, 'scene'>;
-
-/** SpawnPrefab of an item a prefab loads or makes, in the inst's own world; an inst outside a world cannot hold one. */
-export function spawnWorldItem(
-  inst: { readonly prefab: string; readonly worldServices?: Pick<WorldContext, 'spawnItem'> },
-  state: import('@dontstarve-web/inventory').InventoryStack,
-): import('@dontstarve-web/inventory').ItemEntity {
-  const spawn = inst.worldServices?.spawnItem;
-  if (!spawn) {
-    throw new Error(`${inst.prefab} has no world to spawn ${state.itemId} in`);
-  }
-  return spawn(state);
-}
 
 /** SpawnSaveRecord of an item a prefab loads into a container or inventory, in the inst's own world. */
 export function restoreWorldItem(

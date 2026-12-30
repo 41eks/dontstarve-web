@@ -8,16 +8,10 @@ import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Leader } from '../../componets/src/leader';
 import { PointOfInterest } from '../../componets/src/statueglommerSignatures';
 import { Pickable } from './components/pickable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
-
-export interface StatueGlommerWorld {
-  /** SpawnPrefab of what a picker takes. */
-  spawnGroundItem: SpawnGroundItem;
-}
 
 export const STATUEGLOMMER_ID = 'statueglommer' as const;
 /** TUNING.ROCKS_MINE. */
@@ -126,12 +120,11 @@ function OnLoadWorked(inst: StatueGlommerInstance): void {
  * handoff and the leader's OnLoseChild are not ported: no full moon grows the flower here. OnInit's first RemoveGland
  * empties a new statue's shelf, so the flower symbol starts hidden.
  */
-function fn(world: StatueGlommerWorld): StatueGlommerInstance {
+function fn(): StatueGlommerInstance {
   const inst = new StatueGlommerInstance(
     STATUEGLOMMER_ID,
     new SpriteState({ name: 'full', held: true, billboard: true }),
   );
-  inst.BindWorld({ spawnGroundItem: world.spawnGroundItem });
   inst.minimap.SetPriority(5);
   inst.minimap.SetIcon('statueglommer.png');
   // SetBank / SetBuild("glommer_statue"), PlayAnimation("full") without the loop flag.
@@ -153,7 +146,7 @@ function fn(world: StatueGlommerWorld): StatueGlommerInstance {
   workable.SetOnWorkCallback(OnWorked);
   workable.savestate = true;
   workable.SetOnLoadFn(() => OnLoadWorked(inst));
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable('statueglommer');
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
@@ -165,12 +158,12 @@ function fn(world: StatueGlommerWorld): StatueGlommerInstance {
 }
 
 /** The Prefab statueglommer.lua returns. */
-export function statueGlommerPrefabs(
-  world: StatueGlommerWorld,
-): Readonly<Record<typeof STATUEGLOMMER_ID, PrefabEntityDefinition<StatueGlommerInstance>>> {
+export function statueGlommerPrefabs(): Readonly<
+  Record<typeof STATUEGLOMMER_ID, PrefabEntityDefinition<StatueGlommerInstance>>
+> {
   return {
     [STATUEGLOMMER_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: 'glommer_statue.zip',
         buildArchives: ['glommer_statue.zip', 'glommer_swap_flower.zip'],

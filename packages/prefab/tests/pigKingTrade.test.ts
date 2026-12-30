@@ -1,3 +1,5 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { fixedCamera } from '../src/followcamera';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -43,7 +45,13 @@ const item = (itemId: string, tradable = true) => {
 
 async function setup() {
   const world = bindTestWorld();
-  const dropLoot = vi.fn();
+  /** launchitem's nuggets: where each was spawned and how it was thrown. */
+  const tosses: { prefab: string; position: THREE.Vector3; launch: LootLaunch }[] = [];
+  mockItemSpawner((prefab, position) => ({
+    components: {
+      inventoryphysics: { Launch: (launch: LootLaunch) => tosses.push({ prefab, position: position.clone(), launch }) },
+    },
+  }));
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     physics: new CANNON.World(),
@@ -51,7 +59,6 @@ async function setup() {
   prefabs.register(
     pigKingPrefabs({
       TheCamera: fixedCamera(45),
-      dropLoot,
     }),
   );
   const instance = prefabs.spawnAs(PigKingInstance, PIGKING_ID, new THREE.Vector3(6, 0, 6));
@@ -72,7 +79,7 @@ async function setup() {
     displays.dispose();
     world.unbind();
   };
-  return { king, instance, setNight, dropLoot, run, dispose };
+  return { king, instance, setNight, tosses, run, dispose };
 }
 
 const give = (
@@ -86,19 +93,18 @@ const give = (
 
 describe('Pig King trading and sleeping', () => {
   it('pays its goldvalue in gold thrown toward the giver two thirds of a second after the toss', async () => {
-    const { king, dropLoot, run, dispose } = await setup();
+    const { king, tosses, run, dispose } = await setup();
     const { accepted, take } = give(king, item('meat'), { position: new THREE.Vector3(26, 0, 6) });
     expect(accepted).toBe(true);
     expect(take).toHaveBeenCalledWith(true);
     expect(king.sg.stateName).toBe('cointoss');
     run(0.5);
-    expect(dropLoot).not.toHaveBeenCalled();
+    expect(tosses).toEqual([]);
     run(0.25);
-    expect(dropLoot).toHaveBeenCalledTimes(1);
-    const [items, origin, launch] = dropLoot.mock.calls[0];
-    expect(items).toEqual([{ itemId: 'goldnugget', count: 1 }]);
-    expect(origin.toArray()).toEqual([6, 0, 6]);
-    const toss = launch();
+    expect(tosses).toHaveLength(1);
+    const [{ prefab, position, launch: toss }] = tosses;
+    expect(prefab).toBe('goldnugget');
+    expect(position.toArray()).toEqual([6, 0, 6]);
     expect(Math.abs(toss.angle)).toBeLessThanOrEqual(Math.PI / 6);
     expect(toss).toMatchObject({ height: 4.5, speed: { min: 2, range: 4 }, ySpeed: { min: 8, range: 2 } });
     run(6);
@@ -107,21 +113,19 @@ describe('Pig King trading and sleeping', () => {
   });
 
   it('trades trinkets for their GOLD_VALUES.TRINKETS entry, or 3 past the table', async () => {
-    const { king, dropLoot, run, dispose } = await setup();
+    const { king, tosses, run, dispose } = await setup();
     expect(hasTradableGoldValue('trinket_1')).toBe(true);
     expect(give(king, item('trinket_1')).accepted).toBe(true);
     run(6);
+    expect(tosses).toHaveLength(4);
     expect(give(king, item('trinket_46')).accepted).toBe(true);
     run(6);
-    expect(dropLoot.mock.calls.map(([items]) => items)).toEqual([
-      [{ itemId: 'goldnugget', count: 4 }],
-      [{ itemId: 'goldnugget', count: 3 }],
-    ]);
+    expect(tosses.map(({ prefab }) => prefab)).toEqual(Array(4 + 3).fill('goldnugget'));
     dispose();
   });
 
   it('refuses items without gold value, and non-tradable items cannot be given at all', async () => {
-    const { king, dropLoot, run, dispose } = await setup();
+    const { king, tosses, run, dispose } = await setup();
     const inventory = createPickupInventory();
     try {
       inventory.add('bonestew', 1);
@@ -136,7 +140,7 @@ describe('Pig King trading and sleeping', () => {
       expect(king.sg.stateName).toBe('idle');
       expect(king.trader.AbleToAccept(item('axe', false)).ok).toBe(false);
       run(1);
-      expect(dropLoot).not.toHaveBeenCalled();
+      expect(tosses).toEqual([]);
     } finally {
       inventory.dispose();
       dispose();

@@ -1,3 +1,4 @@
+import { worldMap } from '../fixtures/worldMap';
 import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -51,14 +52,7 @@ async function setup() {
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const collapse = vi.fn();
   mockWorldFx({ collapse });
-  registerFossilStalkers(
-    { prefabs: world.prefabs, registry },
-    {
-      groundItems: {
-        spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),
-      },
-    },
-  );
+  registerFossilStalkers({ prefabs: world.prefabs, registry });
   return {
     area,
     collapse,
@@ -129,7 +123,7 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     expect(mound.listTags()).toEqual(expect.arrayContaining([...MOUND.tags, 'HAMMER_workable', 'repairable_fossil']));
     const floater = piece.components.floater!;
     expect([floater.xscale, floater.yscale, floater.zscale]).toEqual(PIECE.floater.scale);
-    floater.BindWorld({ isOceanAtPoint: () => true });
+    worldMap({ IsOceanAtPoint: () => true });
     floater.OnLandedServer();
     const ripples = [...piece.sprite.peekFx().values()];
     const children = ripples.map(({ display }) => {

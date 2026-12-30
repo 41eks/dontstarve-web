@@ -1,12 +1,12 @@
 // Scaffold from prefabs/klaus_sack.lua.
+import { SpawnPrefab } from './SpawnPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { EntityTracker } from '../../componets/src/entitytracker';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KlausSackLock } from '../../componets/src/klaussacklock';
-import type { KlausSackLoot } from '../../componets/src/klaussackloot';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent, removeComponent } from './components';
 import type * as Lua from './generated/klaus_sack.schema';
@@ -15,6 +15,7 @@ import { LaunchAt } from './physics';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeHauntableWork, MakeSmallObstaclePhysics } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export const KLAUS_SACK_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -25,12 +26,6 @@ export interface KlausSackWorld {
   cycles(): number;
   /** TheWorld.state.winterlength, in days. */
   winterlength(): number;
-  /** TheWorld.components.klaussackloot. */
-  readonly klaussackloot: Pick<KlausSackLoot, 'GetLoot'>;
-  /** SpawnPrefab of an item nothing owns yet; undefined for an item that is not ported. */
-  spawnItem(prefab: string): ItemEntity | undefined;
-  /** SpawnPrefab of an item on the ground. */
-  spawnLoot: LootSpawn;
 }
 
 declare module '../../componets/src/entityEvents' {
@@ -71,12 +66,11 @@ function erodeAway(inst: KlausSackInstance): void {
 
 /** Lua 34-50: `local function DropBundle`. */
 const DropBundle: Lua.DropBundle = (inst, items) => {
-  const { world } = inst;
   const spawned: ItemEntity[] = [];
   // Lua 35-42. A prefab that is not ported spawns nothing, and the bundle goes without it.
   for (const v of items) {
     const [prefab, stacksize] = typeof v === 'string' ? [v] : v;
-    const item = world.spawnItem(prefab);
+    const item = SpawnPrefab(prefab) as ItemEntity | undefined;
     if (item === undefined) {
       continue;
     }
@@ -90,7 +84,7 @@ const DropBundle: Lua.DropBundle = (inst, items) => {
     return;
   }
   // Lua 44. Not ported: IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) and "gift"; neither is modelled.
-  const bundle = world.spawnLoot(CONFIG.bundle.prefab, inst.getPosition()) as ItemEntity | undefined;
+  const bundle = SpawnPrefab(CONFIG.bundle.prefab, inst.getPosition()) as ItemEntity | undefined;
   // Lua 45: bundle.components.unwrappable:WrapItems(items)
   bundle?.components.unwrappable?.WrapItems(spawned);
   // Lua 46-48
@@ -117,7 +111,7 @@ const onuseklauskey: Lua.onuseklauskey = (inst, key, doer) => {
       inst.SoundEmitter!.PlaySound(sound);
     }
     // Lua 66-68
-    for (const items of inst.world.klaussackloot.GetLoot()) {
+    for (const items of TheWorld.components.klaussackloot!.GetLoot()) {
       DropBundle(inst, items);
     }
     // Lua 70-72
@@ -132,7 +126,7 @@ const onuseklauskey: Lua.onuseklauskey = (inst, key, doer) => {
     // Lua 78: LaunchAt(SpawnPrefab("boneshard"), inst, doer, .2, 1, 1)
     const { speedmult, startheight, startradius } = CONFIG.shard.launch;
     LaunchAt(
-      inst.world.spawnLoot(CONFIG.shard.prefab, inst.getPosition()),
+      SpawnPrefab(CONFIG.shard.prefab, inst.getPosition()) as ItemEntity | undefined,
       inst,
       doer,
       speedmult,
@@ -229,7 +223,7 @@ function fn(world: KlausSackWorld): ReturnType<Lua.fn> {
   }
   // Lua 208-209
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 211-212
   const klaussacklock = addComponent(inst, 'klaussacklock', KlausSackLock<KlausSackInstance>);
   klaussacklock.SetOnUseKey(onuseklauskey);

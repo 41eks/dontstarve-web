@@ -5,7 +5,7 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/inspectable';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Propagator } from '../../componets/src/propagator';
 import {
@@ -52,11 +52,6 @@ export interface OceanTreePillarSaveState {
   droppedvines?: true;
 }
 
-export interface OceanTreePillarWorld {
-  /** LootDropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
-}
-
 /** oceantree_pillar.lua fn: the fields it sets on inst. */
 export class OceanTreePillarInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -99,7 +94,7 @@ function OnLoad(inst: OceanTreePillarInstance, data: EntityPersistData): void {
  * propagator's SetOnFlashPoint, lightningblocker's OnLightningStrike, SetDeployExtraSpacing, SetAABB and the
  * SoundEmitter. The signature components take no configuration.
  */
-function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: SpriteResources): OceanTreePillarInstance {
+function fn(position: ReadonlyVector3, sprites: SpriteResources): OceanTreePillarInstance {
   // SetBank("oceantree_pillar_small"), SetBuild("oceantree_pillar_small_build1"), PlayAnimation("idle", true).
   const inst = new OceanTreePillarInstance(OCEANTREE_PILLAR_ID, new SpriteState({ name: 'idle', billboard: true }));
   // Lua: MakeWaterObstaclePhysics(inst, 1.5, 2, 0.75)
@@ -112,15 +107,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   addComponent(inst, 'distancefade', DistanceFade).Setup(15 * WORLD_SCALE, 25 * WORLD_SCALE);
   addComponent(inst, 'canopyshadows', CanopyShadows);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot([
-    'log',
-    'log',
-    'log',
-    'log',
-    'twigs',
-    'twigs',
-    'twigs',
-  ]);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(['log', 'log', 'log', 'log', 'twigs', 'twigs', 'twigs']);
   inst.players = new Set();
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<OceanTreePillarInstance>);
   playerprox.SetDist(dstUnitsToWorld(MIN), dstUnitsToWorld(MAX));
@@ -204,7 +191,7 @@ const ASSETS = {
 } as const;
 
 /** The four Prefabs oceantree_pillar.lua returns. */
-export function oceanTreePillarPrefabs(world: OceanTreePillarWorld): Readonly<{
+export function oceanTreePillarPrefabs(): Readonly<{
   [OCEANTREE_PILLAR_ID]: PrefabEntityDefinition<OceanTreePillarInstance>;
   [OCEANTREE_PILLAR_RIPPLES_ID]: PrefabEntityDefinition<PrefabInstance>;
   [OCEANTREE_PILLAR_ROOTS_ID]: PrefabEntityDefinition<PrefabInstance>;
@@ -212,7 +199,7 @@ export function oceanTreePillarPrefabs(world: OceanTreePillarWorld): Readonly<{
 }> {
   return {
     [OCEANTREE_PILLAR_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: ASSETS,
       assetOptions: { opacity: 1 },
       physics: { declared: true },

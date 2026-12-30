@@ -128,6 +128,12 @@ function unreadableFields(node) {
 const optionalProperties = node =>
   new Set(node.members.filter(m => ts.isPropertyDeclaration(m) && m.questionToken).map(m => m.name.getText()));
 
+/** A type parameter, and what any argument for it is: its default, or else its constraint. */
+const boundOf = type => ({
+  name: type.name.text,
+  bound: type.default?.getText() ?? type.constraint?.getText(),
+});
+
 /** Each public, non-static method: the arguments it requires and accepts (Infinity after a rest parameter). */
 function classMethods(node, overloads) {
   const methods = new Map();
@@ -161,10 +167,7 @@ function classMethods(node, overloads) {
       private: (modifiers & ts.ModifierFlags.Private) !== 0,
       returnType: member.type?.getText(),
       // The method's and its class's type parameters: a return type that names one depends on the call.
-      typeParameters: [...(node.typeParameters ?? []), ...(member.typeParameters ?? [])].map(type => ({
-        name: type.name.text,
-        bound: type.default?.getText() ?? type.constraint?.getText(),
-      })),
+      typeParameters: [...(node.typeParameters ?? []), ...(member.typeParameters ?? [])].map(boundOf),
       types: params.map(p => p.type && typeText(p.type) + (p.questionToken ? ' | nil' : '')),
       signature,
     });
@@ -308,10 +311,49 @@ function literalUnion(path, name) {
 }
 
 /**
- * Only an explicit return annotation on an exported, non-generic function is a contract. Of an overloaded one it is that
- * of the implementation, which covers what each overload returns.
+ * The strings of a type that lists them, as `'shatter'` and `` `collapse_${'small' | 'big'}` `` do; undefined for another
+ * type.
  */
-export function exportedReturnType(path, name) {
+function stringLiterals(type) {
+  if (ts.isParenthesizedTypeNode(type)) {
+    return stringLiterals(type.type);
+  }
+  if (ts.isUnionTypeNode(type)) {
+    const members = type.types.map(stringLiterals);
+    return members.includes(undefined) ? undefined : members.flat();
+  }
+  if (ts.isLiteralTypeNode(type)) {
+    return ts.isStringLiteralLike(type.literal) ? [type.literal.text] : undefined;
+  }
+  if (!ts.isTemplateLiteralTypeNode(type)) {
+    return undefined;
+  }
+  let texts = [type.head.text];
+  for (const { type: part, literal } of type.templateSpans) {
+    const members = stringLiterals(part);
+    if (!members) {
+      return undefined;
+    }
+    texts = texts.flatMap(text => members.map(member => text + member + literal.text));
+  }
+  return texts;
+}
+
+/** Whether the string `value`, undefined for one not known, is of the type of a parameter; undefined where that is not known. */
+function takesString(type, value) {
+  if (type?.kind === ts.SyntaxKind.StringKeyword) {
+    return true;
+  }
+  const literals = type && value !== undefined ? stringLiterals(type) : undefined;
+  return literals?.includes(value);
+}
+
+/**
+ * Only an explicit return annotation on an exported, non-generic function is a contract. Of an overloaded one it is that
+ * of the first overload that takes `first`, the string the call passes first. Where that is not known, or an overload
+ * before it may take the string too, it is that of the implementation, which covers what each overload returns.
+ */
+export function exportedReturnType(path, name, first) {
   const declarations = sourceOf(path).statements.filter(
     node =>
       ts.isFunctionDeclaration(node) &&
@@ -320,9 +362,15 @@ export function exportedReturnType(path, name) {
   );
   const implementations = declarations.filter(node => node.body);
   const [fn] = implementations;
-  return implementations.length === 1 && !declarations.some(node => node.typeParameters) && fn.type
-    ? typeText(fn.type)
-    : undefined;
+  if (implementations.length !== 1 || declarations.some(node => node.typeParameters)) {
+    return undefined;
+  }
+  const taken = declarations
+    .filter(node => !node.body)
+    .map(node => ({ node, takes: takesString(node.parameters[0]?.type, first) }))
+    .find(({ takes }) => takes !== false);
+  const { type } = taken?.takes && first !== undefined ? taken.node : fn;
+  return type && typeText(type);
 }
 
 /**
@@ -486,7 +534,8 @@ function typeMembers(path, type) {
 
 const members = new Map();
 /**
- * A public member of a component's class: `{ parameters }` of a method, or `{ types, readonly }` of a field or accessor.
+ * A public member of a component's class: `{ parameters }` of a method, or `{ types, readonly, typeParameters }` of a
+ * field, with the type parameters of the class (see boundOf), and `{ types }` of an accessor.
  * Each parameter and field has its `name`, the members of its declared `types` (`undefined` for an optional one) and, when
  * it takes a function, the `callback` (callbackType). Undefined for a private or overloaded one, and for a signal.
  */
@@ -600,7 +649,13 @@ function readMember(entry, name) {
     return undefined;
   }
   const isReadonly = (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Readonly) !== 0;
-  return { ...describe(member, !!member.questionToken), readonly: isReadonly };
+  // One without a bound is the entity type where a scaffold writes that for it (typeArguments), as Follower's leader is.
+  const [open] = typeArguments(node);
+  const typeParameters = (node.typeParameters ?? []).map(boundOf).map(({ name, bound }) => ({
+    name,
+    bound: bound ?? (open === 'PrefabInstance' ? open : undefined),
+  }));
+  return { ...describe(member, !!member.questionToken), readonly: isReadonly, typeParameters };
 }
 
 /**
@@ -807,6 +862,10 @@ const OWNER_FILES = {
   MiniMapState: 'packages/map/src/minimapState.ts',
   PhysicsState: 'packages/componets/src/physicsState.ts',
   StateGraphInstance: 'packages/stategraphs/src/stategraph.ts',
+  CollapseFxInstance: 'packages/prefab/src/world_fx.ts',
+  ShatterFxInstance: 'packages/prefab/src/world_fx.ts',
+  World: 'packages/prefab/src/TheWorld.ts',
+  TurfMap: 'packages/prefab/src/turfMap.ts',
 };
 const owners = new Map();
 function ownerClass(name) {
@@ -842,6 +901,30 @@ export function entityField(name, className = 'PrefabInstance') {
     }
   }
   return undefined;
+}
+
+/**
+ * `{ tsOwner, signature }` of the method, or the field that holds a function, that a subclass of PrefabInstance declares
+ * itself; undefined for another class and for what PrefabInstance has too.
+ */
+export function subclassMethod(className, name) {
+  const entry = ownerClass(className);
+  if (entry?.base !== 'PrefabInstance') {
+    return undefined;
+  }
+  // `SetMaterial!: (material: X) => void` is called as the method `SetMaterial(material: X): void`.
+  const signature =
+    entry.methods.get(name)?.signature ?? entry.properties.get(name)?.replace(/^(\([^()]*\)) => /, '$1: ');
+  return signature?.startsWith('(') ? { tsOwner: `${className}.${name}`, signature } : undefined;
+}
+
+/**
+ * The class of what the global `TheWorld` has as `name`, such as TurfMap of `Map` and Pathfinder; undefined for a name in
+ * lower case, which is TS's own there or has no Lua type to give (`components`, `state`).
+ */
+export function worldFieldClass(name) {
+  const type = /^[A-Z]/.test(name) ? ownerClass('World').properties.get(name) : undefined;
+  return /^\w+$/.test(type ?? '') ? type : undefined;
 }
 
 let memberNames;

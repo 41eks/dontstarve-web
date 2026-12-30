@@ -1,3 +1,4 @@
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -36,7 +37,7 @@ import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/p
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { Update } from '../src/update';
 import { TheWorld } from '../src/TheWorld';
-import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 
 const position = new Vector3(3, 0, -6);
 
@@ -54,8 +55,9 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
-  const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
+  const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
+  addPlayer(player);
   addComponent(player, 'health', Health).SetMaxHealth(10000);
   addComponent(player, 'combat', Combat);
   player.setPosition(500, 0, 500);
@@ -64,6 +66,7 @@ async function setup() {
     physics: new PhysicsWorld(),
   });
   const loot: string[] = [];
+  mockItemSpawner(prefab => void loot.push(prefab));
   const emit = vi.fn();
   TheWorld.ListenForEvent('ms_lordfruitflykilled', data => emit('ms_lordfruitflykilled', data));
   /** SpawnPrefab of what is not registered: the weed. */
@@ -77,13 +80,7 @@ async function setup() {
     return inst;
   });
   mockSpawnPrefab(spawnPrefab);
-  prefabs.register(
-    lordFruitFlyPrefabs({
-      player: playerDisplay.model,
-      isPassableAtPoint: () => true,
-      spawnLoot: prefab => void loot.push(prefab),
-    }),
-  );
+  prefabs.register(lordFruitFlyPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lordFruitFlies);
   return {

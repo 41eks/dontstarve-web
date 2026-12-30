@@ -18,7 +18,6 @@ import { Pickable } from './components/pickable';
 import type { FarmWorld } from './farm_plow';
 import { WEED_FORGETMELOTS_CONFIG as CONFIG } from './generated/weed_forgetmelots.schema';
 import type * as Lua from './generated/weed_forgetmelots.schema';
-import { instLootSpawner } from './groundPrefab';
 import {
   GetTaskRemaining,
   POPULATING,
@@ -53,8 +52,8 @@ export const WEED_FORGETMELOTS_ART = {
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
   extends Pick<FarmWorld, 'map'>,
-    Required<Pick<PrefabWorldContext, 'fire' | 'spawnGroundItem' | 'farming_manager'>>,
-    Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
+    Required<Pick<PrefabWorldContext, 'fire'>>,
+    Pick<PrefabWorldContext, 'tickingarea' | 'physics'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
 export interface WeedGrowthStage extends GrowthStage {
@@ -148,10 +147,10 @@ const GetResearchStage: Lua.GetResearchStage = inst => inst._research_stage + 1;
 /** Lua 36-38 */
 const GetPlantRegistryKey: Lua.GetPlantRegistryKey = inst => inst.plantregistrykey;
 
-/** Lua 40-45. Lua 41: this world always has its farming_manager. */
+/** Lua 40-45. */
 const ConsumeNutrients: Lua.ConsumeNutrients = inst => {
-  // Lua 42-43
-  inst.weedWorld.farming_manager.CycleNutrientsAtPoint(
+  // Lua 41-44
+  TheWorld.components.farming_manager?.CycleNutrientsAtPoint(
     inst.getPosition(),
     inst.weed_def.nutrient_consumption,
     undefined,
@@ -204,7 +203,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
 /** Lua 81-88 */
 const onburnt: Lua.onburnt = inst => {
   // Lua 82
-  instLootSpawner(inst)('ash', inst.getPosition());
+  SpawnPrefab('ash', inst.getPosition());
   // Lua 83-85
   if (inst.components.lootdropper !== undefined) {
     inst.components.lootdropper.DropLoot();
@@ -561,7 +560,7 @@ const domagicgrowthfn: Lua.domagicgrowthfn = inst => {
     if (inst.components.farmsoildrinker !== undefined) {
       const remaining_time = timer.targettime - GetTime();
       const drink = remaining_time * inst.components.farmsoildrinker.GetMoistureRate();
-      inst.weedWorld.farming_manager.AddSoilMoistureAtPoint(inst.getPosition(), drink);
+      TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), drink);
     }
     // Lua 379
     const magic_tending = inst.magic_tending;
@@ -669,11 +668,8 @@ const MakeWeed =
     const inst = new WeedPlantInstance(weed_def, world);
     inst.BindWorld({
       fire: world.fire,
-      farming_manager: world.farming_manager,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      spawnGroundItem: world.spawnGroundItem,
-      isOcean: world.isOcean,
     });
 
     // Lua 500: match visuals, seeds use CUSTOM spacing
@@ -729,7 +725,7 @@ const MakeWeed =
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
 
     // Lua 568-569
-    addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst)).SetLootSetupFn(SetupLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(SetupLoot(inst));
 
     // Lua 571-574
     const workable = addComponent(inst, 'workable', Workable<WeedPlantInstance>);

@@ -1,3 +1,4 @@
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
 import { DEGREES, PI2 } from '../../behaviours/src/simutil';
@@ -154,7 +155,7 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
                 : LuaMath.random() * PI2;
             const x = x0 + Math.cos(angle) * radius;
             const z = z0 - Math.sin(angle) * radius;
-            if (inst.isPassableAtPoint(new Vector3(x, 0, z))) {
+            if (TheWorld.Map.IsPassableAtPoint(x, 0, z)) {
               inst.setPosition(x, 0, z);
               inst.physics.Teleport();
               break;

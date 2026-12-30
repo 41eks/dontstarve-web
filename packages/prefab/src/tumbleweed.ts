@@ -1,3 +1,4 @@
+import type { ItemEntity } from '../../inventory/src/entity';
 import { definePrefabIds } from './prefabRegistration';
 import { Pickable } from './components/pickable';
 import { addComponent } from './components';
@@ -8,7 +9,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { DEFAULT_RUN_SPEED, DEFAULT_WALK_SPEED, LocoMotor } from '../../componets/src/locomotor';
-import type { WorldWind, WorldWindChange } from '../../componets/src/worldwind';
+import type { WorldWindChange } from '../../componets/src/worldwind';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -82,12 +83,8 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 }
 
 export interface TumbleweedWorld {
-  /** `TheWorld.components.worldwind`. */
-  wind?: WorldWind;
   isOnValidGround(position: ReadonlyVector3): boolean;
   constrainPosition(position: THREE.Vector3): void;
-  /** Spawn the rolled loot items at the tumbleweed's position. Items the world cannot spawn are the caller's concern. */
-  dropLoot(items: readonly string[], position: ReadonlyVector3): void;
   random?: () => number;
 }
 
@@ -232,7 +229,11 @@ export class TumbleweedInstance extends PrefabInstance {
       return false;
     }
     const position = this.position.clone();
-    this.world.dropLoot(this.loot, position);
+    for (const v of this.loot) {
+      const item = SpawnPrefab(v, position) as ItemEntity | undefined;
+      item?.components.inventoryitem?.ondropfn?.(item);
+      // Not ported (Lua 324-331): inst.lootaggro, as the rolled loot has none of the creatures.
+    }
     SpawnPrefab(TUMBLEWEED_BREAKFX_ID, position);
     this.remove();
     return true;

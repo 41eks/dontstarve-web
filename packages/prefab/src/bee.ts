@@ -24,7 +24,7 @@ import { BeeStateGraph, type BeeGraph } from '../../stategraphs/src/SGbee';
 import { addComponent } from './components';
 import { BEE_CONFIG as CONFIG } from './generated/bee.schema';
 import type * as Lua from './generated/bee.schema';
-import { groundLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { PrefabInstance } from './prefabInstance';
 import { CreateBrainWorld } from './shadowcreature';
@@ -307,10 +307,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     inst.AnimState.SetBuild(build);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    inst.world = CreateBrainWorld({
-      isPassableAtPoint: (p, allowWater) =>
-        (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
-    });
+    inst.world = CreateBrainWorld();
     inst.AnimState.PlayAnimation(clips.idle.name, true);
     // Not ported (Lua 166): SetRayTestOnBB.
 
@@ -330,15 +327,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     item.canbepickedup = CONFIG.inventoryitem.canbepickedup;
     item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
     item.pushlandedevents = CONFIG.inventoryitem.pushlandedevents;
-
-    // Lua 194-197
-    const { spawnGroundItem } = world;
-    const loot = addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      spawnGroundItem ? groundLootSpawner({ spawnGroundItem }) : () => undefined,
-    );
+    const loot = addComponent(inst, 'lootdropper', LootDropper);
     for (const { prefab: lootprefab, weight } of CONFIG.loot.random) {
       loot.AddRandomLoot(lootprefab, weight);
     }

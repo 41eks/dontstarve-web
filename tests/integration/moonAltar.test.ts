@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
@@ -10,7 +11,6 @@ import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { Combat } from '../../packages/componets/src/combat';
 import { Health } from '../../packages/componets/src/health';
 import { addComponent } from '../../packages/prefab/src/components';
-import { groundLootSpawner } from '../../packages/prefab/src/groundPrefab';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { MoonAltarInstance, moonAltarPrefabs } from '../../packages/prefab/src/moon_altar';
 import { moonFissurePrefabs } from '../../packages/prefab/src/moon_fissure';
@@ -72,11 +72,12 @@ async function setup() {
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const spawnPrefab = (prefab: string, at: ReadonlyVector3 = position) => world.prefabs.spawn(prefab, at);
-  const spawnLoot = vi.fn(groundLootSpawner(world));
-  world.prefabs.register(moonAltarPrefabs({ spawnLoot }));
+  const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) => world.prefabs.spawn(prefab, at));
+  mockItemSpawner(spawnLoot);
+  world.prefabs.register(moonAltarPrefabs({}));
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonAltars);
   world.prefabs.register(moonFissurePrefabs());
-  world.prefabs.register({ collapse_small: worldFxPrefabs({ AllPlayers: () => [] }).collapse_small });
+  world.prefabs.register({ collapse_small: worldFxPrefabs().collapse_small });
   const doer: PlayerActionDoer = {
     position,
     getPosition: () => position,

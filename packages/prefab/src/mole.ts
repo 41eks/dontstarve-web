@@ -1,3 +1,4 @@
+import { stackRecord } from '@dontstarve-web/inventory';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent } from './components';
 import { Vector3 } from 'three';
@@ -19,7 +20,7 @@ import { Combat } from '../../componets/src/combat';
 import { Inventory } from '../../componets/src/inventory';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
+import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EntityTask } from './prefabInstance';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
@@ -34,7 +35,6 @@ import { animationLengths } from './animationTimings';
 import { COLLISION } from '../../componets/src/physicsState';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
-import { instLootSpawner } from './groundPrefab';
 import { TheWorld } from './TheWorld';
 
 export const MOLE_ID = 'mole' as const;
@@ -48,14 +48,8 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
 export interface MoleWorld {
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
-  isWalkable(position: Vector3): boolean;
-  /** TheWorld.Pathfinder. */
-  pathfinder?: LocoMotorPathfinder;
-  spawnItem(state: InventoryStack): ItemEntity;
   /** SpawnSaveRecord of an item a holder saved: a mole or its stolen items, the occupant of a hill. */
   restoreItem(record: HeldEntityRecord): ItemEntity;
-  dropItem(item: ItemEntity, position: Vector3): void;
-  dropLoot(prefab: string, position: Vector3): void;
   makeHome(mole: Mole): MolehillInstance;
   registerMole(mole: Mole): () => void;
   spawnMoveFx(position: Vector3): void;
@@ -262,16 +256,13 @@ export function BindMoleWorld(
     get isDay() {
       return cycle.value === 'day';
     },
-    isAboveGroundAtPoint: (x, y, z) => services.isWalkable(new Vector3(x, y, z)),
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
-  addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(
-    inst.saved?.items ?? [],
-    services.spawnItem,
+  addComponent(inst, 'inventory', Inventory, 3).LoadSnapshot(inst.saved?.items ?? [], state =>
+    services.restoreItem({ prefab: state.itemId, ...stackRecord(state) }),
   );
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: services.pathfinder,
     pathcaps: { ignorecreep: true, ignorebridges: true },
   });
   inst.locomotor.walkspeed = 2.75 * WORLD_SCALE;
@@ -430,7 +421,7 @@ export function UpdateMole(inst: Mole, dt: number): void {
       .getPosition()
       .clone()
       .add(new Vector3(Math.cos(angle) * speed * dt, 0, -Math.sin(angle) * speed * dt));
-    if (inst.moleWorld?.isWalkable(p)) {
+    if (TheWorld.Map.IsAboveGroundAtPoint(p.x, p.y, p.z)) {
       if (!body) {
         inst.setPosition(p.x, p.y, p.z);
       }
@@ -499,7 +490,7 @@ export function configureMoleEntity(entity: ItemEntity): void {
   const eater = addComponent(entity, 'eater', Eater);
   eater.SetDiet(['ELEMENTAL']);
   // Lua 231-233
-  const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+  const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
   lootdropper.SetLoot(['smallmeat']);
   lootdropper.trappable = false;
   // Lua 276: onpickup and ondrop are the world form's 'onputininventory' / 'ondropped' listeners, which

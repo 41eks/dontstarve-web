@@ -19,7 +19,6 @@ import { createSignal, type WorldPhase, type WorldContentEnvironment } from '@do
 import { Update } from '../../prefab/src/update';
 import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
-import { Pathfinder } from '../src/pathfinder';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { SAVE_CATALOG } from '../../../src/save/catalog';
@@ -33,7 +32,6 @@ vi.mock('../src/sound', async importOriginal => ({
   PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => false })),
 }));
 
-const OPEN_GROUND = { IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false };
 const DAY = 480;
 const UNIT = 3;
 
@@ -70,10 +68,7 @@ function setup(random: () => number = () => 0) {
     clock,
     random,
     secondsUntilNextDay: now => DAY - (now % DAY),
-    pathfinder: new Pathfinder(OPEN_GROUND),
-    isWalkable: () => true,
     constrainPosition: vi.fn(),
-    spawnLoot: vi.fn(),
   };
   const physics = new PhysicsWorld(),
     displays = new PrefabDisplayGroup(new THREE.Scene());

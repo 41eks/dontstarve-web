@@ -1,3 +1,6 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
+import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -7,7 +10,7 @@ import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { PhysicsState } from '../../componets/src/physicsState';
-import { Pathfinder, STATUS_CALCULATING } from '../src/pathfinder';
+import { STATUS_CALCULATING, type Pathfinder, type PathfinderMap } from '../src/pathfinder';
 import { GroundCreep, GroundCreepEntity } from '../../componets/src/groundcreep';
 import { GetSpeedMultiplier } from '../src/player_common';
 import { TILE_SIZE, WORLD_SCALE } from '../src/tile';
@@ -66,6 +69,11 @@ const land = {
   IsOceanTileAtPoint: () => false,
 };
 const passable = (x: number, z: number) => land.IsLandTileAtPoint(x, 0, z);
+/** TheWorld.Pathfinder over a map of these tiles. */
+function bindPathfinder(map: PathfinderMap): Pathfinder {
+  worldMap(map);
+  return TheWorld.Pathfinder;
+}
 /** A wall line across x = 12, from z = -15 to 15. */
 function wallLine(pathfinder: Pathfinder) {
   for (let z = -15; z <= 15; z += 3) {
@@ -85,9 +93,9 @@ it('heads for the point while it searches, then follows the path around a wall t
   const player = body();
   const world = new CANNON.World();
   world.addBody(player);
-  const pathfinder = new Pathfinder(land);
+  const pathfinder = bindPathfinder(land);
   wallLine(pathfinder);
-  const locomotor = new Locomotor(player, { pathfinder, physicsRadius: 0.5 });
+  const locomotor = new Locomotor(player, { physicsRadius: 0.5 });
   const target = new THREE.Vector3(24, 0, 0);
   expect(locomotor.goToPoint(target)).toBe(true);
   expect(locomotor.destination!.toArray()).toEqual(target.toArray());
@@ -105,10 +113,10 @@ it('heads for the point while it searches, then follows the path around a wall t
 
 it('searches only without a clear line and for a new path tile, and kills the search when it stops', () => {
   const player = body();
-  const pathfinder = new Pathfinder(land);
+  const pathfinder = bindPathfinder(land);
   const submit = vi.spyOn(pathfinder, 'SubmitSearch'),
     kill = vi.spyOn(pathfinder, 'KillSearch');
-  const locomotor = new Locomotor(player, { pathfinder });
+  const locomotor = new Locomotor(player);
   locomotor.goToPoint(new THREE.Vector3(24, 0, 0));
   expect(submit).not.toHaveBeenCalled();
   locomotor.stop();
@@ -130,18 +138,17 @@ it('refuses a point off the ground, walks straight when no path exists, and stop
   const player = body();
   const world = new CANNON.World();
   world.addBody(player);
-  const pathfinder = new Pathfinder(land);
-  const locomotor = new Locomotor(player, { pathfinder, isPassable: passable });
+  bindPathfinder(land);
+  const locomotor = new Locomotor(player, { isPassable: passable });
   player.velocity.set(2, 3, 4);
   expect(locomotor.goToPoint(new THREE.Vector3(60, 0, 0))).toBe(false);
   expect(player.velocity).toEqual(new CANNON.Vec3(0, 3, 0));
   // Land cut off by water on every side has no path; locomotor.lua keeps heading straight for it.
-  const isle = new Pathfinder({
+  const isle = bindPathfinder({
     IsLandTileAtPoint: (x, y, z) => land.IsLandTileAtPoint(x, y, z) && !(x >= 12 && x <= 18),
     IsOceanTileAtPoint: () => false,
   });
   const cutOff = new Locomotor(player, {
-    pathfinder: isle,
     isPassable: (x, z) => isle.IsClear({ x, y: 0, z }, { x, y: 0, z }),
   });
   player.position.set(0, player.position.y, 0);
@@ -154,7 +161,7 @@ it('refuses a point off the ground, walks straight when no path exists, and stop
 });
 
 it('moves a creature around a wall through the same search, and holds it at the ocean when no path exists', () => {
-  const pathfinder = new Pathfinder(land);
+  const pathfinder = bindPathfinder(land);
   wallLine(pathfinder);
   const position = { x: 0, y: 0, z: 0 };
   let heading = 0;
@@ -177,7 +184,7 @@ it('moves a creature around a wall through the same search, and holds it at the 
     physics,
     GetAngleToPoint: (x: number, _y: number, z: number) => (Math.atan2(position.z - z, x - position.x) * 180) / Math.PI,
   };
-  const motor = new LocoMotor(inst, { arriveDistance: 0.45, pathfinder });
+  const motor = new LocoMotor(inst, { arriveDistance: 0.45 });
   motor.walkspeed = 8;
   motor.GoToPoint({ x: 24, y: 0, z: 0 });
   expect(motor.HasDestination()).toBe(true);
@@ -199,7 +206,7 @@ it('moves a creature around a wall through the same search, and holds it at the 
   const moving = { hasStateTag: (tag: string) => tag === 'moving' || tag === 'canrotate' };
   position.x = 44.7;
   position.z = 0;
-  const shore = new LocoMotor({ ...inst, sg: moving }, { arriveDistance: 0.45, pathfinder });
+  const shore = new LocoMotor({ ...inst, sg: moving }, { arriveDistance: 0.45 });
   shore.walkspeed = 8;
   shore.GoToPoint({ x: 60, y: 0, z: 0 });
   pathfinder.update(Infinity);
@@ -291,9 +298,9 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
   world.addBody(player);
   const obstacle = new THREE.Vector3(10, 0, 0);
   // The obstacle's own path tile is a wall, so its search finds no path and the body heads straight for it.
-  const pathfinder = new Pathfinder(land);
+  const pathfinder = bindPathfinder(land);
   pathfinder.AddWall(obstacle);
-  const locomotor = new Locomotor(player, { pathfinder, physicsRadius: 1.5 });
+  const locomotor = new Locomotor(player, { physicsRadius: 1.5 });
   const arrive = vi.fn(() => true),
     fail = vi.fn();
   const { instance: target } = createEmptyEntity('target');
@@ -323,9 +330,8 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
 
 it('slows a walker on creep, alerts the triggered dens and itself once, and pushes walkoffcreep when it leaves', () => {
   const tile = (col: number) => new THREE.Vector3((col + 0.5) * TILE_SIZE, 0, 0.5 * TILE_SIZE);
-  const creep = new GroundCreep({ cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true }, () => [
-    { position: tile(0) },
-  ]);
+  const creep = new GroundCreep({ cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true });
+  setAllPlayers({ position: tile(0) });
   const den = { position: tile(0), PushEvent: vi.fn() };
   new GroundCreepEntity(den, creep).SetRadius(5 * WORLD_SCALE);
   creep.FastForward();

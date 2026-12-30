@@ -58,7 +58,6 @@ function setup(world: Partial<CaveEntranceWorld> & { tickingarea?: TileStateQuer
   });
   caves.register(
     caveEntrancePrefabs({
-      spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
       ...world,
     }),
   );

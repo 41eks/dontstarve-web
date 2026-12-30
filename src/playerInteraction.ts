@@ -23,14 +23,13 @@ type SceneResources = Awaited<ReturnType<typeof startScene>>;
 export function bindPlayerComponents(
   player: PlayerInstance,
   root: WorldContext['scene'],
-  { weather, moon, farming_manager }: Pick<SceneResources, 'weather' | 'moon' | 'farming_manager'>,
+  { weather, moon }: Pick<SceneResources, 'weather' | 'moon'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
     root,
     weather,
     moon,
-    farming_manager,
   };
   addComponent(player, 'reader', Reader<PlayerInstance, BookWorld>, bookWorld);
   retain(() => removeComponent(player, 'reader'));

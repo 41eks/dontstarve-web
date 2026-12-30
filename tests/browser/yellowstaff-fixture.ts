@@ -1,3 +1,5 @@
+import { TurfMap } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { prefabWorldMap } from '../fixtures/prefabWorldMapFixture';
 import * as CANNON from 'cannon-es';
@@ -154,6 +156,8 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   // The player inst as act.doer: spellcaster.lua reads its position, tags and sanity; the point is in CASTSPELL range.
   const doer = testPlayer({ model: player, inventory });
   // The player's own locomotor: the cast point is within reach, so the walk arrives at once.
+  // The walk reads TheWorld.Pathfinder: land everywhere.
+  TheWorld.BindMap(new TurfMap(1000));
   const walker = testLocomotor(player);
   animation.stats.sanity.SetCurrent(100);
   const casting = new PlayerController(

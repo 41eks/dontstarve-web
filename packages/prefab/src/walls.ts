@@ -24,7 +24,6 @@ import { PathfindingWall } from './pathfinder';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHauntableLaunch, MakeObstaclePhysics } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { snapWallPoint, TILE_SIZE } from './tile';
 import { BurnableBinding } from './treeFire';
 import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
@@ -123,7 +122,7 @@ const OnIsPathFindingDirty: Lua.OnIsPathFindingDirty = inst => {
 
 /** Delayed so the wall is at its position before it is added. */
 const InitializePathFinding: Lua.InitializePathFinding = inst => {
-  inst._pfwall = new PathfindingWall(inst.worldServices?.pathfinder, () => inst.position);
+  inst._pfwall = new PathfindingWall(() => inst.position);
   OnIsPathFindingDirty(inst);
 };
 
@@ -236,12 +235,7 @@ const ValidRepairFn: Lua.ValidRepairFn = inst => {
 
 /** DefaultBurntFn: one ash at the wall, then Remove. */
 function onburnt(inst: WallInstance): void {
-  const world = inst.worldServices,
-    position = inst.position.clone();
-  const ash = world?.spawnItem?.({ itemId: 'ash', count: 1 });
-  if (ash) {
-    world?.dropItem?.(ash, position);
-  }
+  SpawnPrefab('ash', inst.position);
   inst.remove();
 }
 
@@ -322,7 +316,7 @@ function MakeWallType(
     inst.onRemove(() => onremove(inst));
 
     addComponent(inst, 'inspectable', Inspectable);
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     const combat = addComponent(inst, 'combat', Combat);
     combat.SetKeepTargetFunction(keeptargetfn);
     combat.onhitfn = onhit;

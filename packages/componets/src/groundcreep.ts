@@ -2,6 +2,7 @@ import { createSignal, readonlySignal } from '../../signals/src/signal.ts';
 import { scheduler } from './gameTimeScheduler';
 import { TILE_SIZE, WORLD_SCALE } from '../../prefab/src/tile';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 /** A ground point (y = 0), as the creep reads its sources and the players. */
 type Position = ReadonlyVector3;
@@ -15,11 +16,6 @@ export interface GroundCreepTerrain {
   cellRange(): { min: number; max: number };
   /** TileGroupManager IsLandTile and not IsInvisibleTile: the tiles creep may cover. */
   canHoldCreep(col: number, row: number): boolean;
-}
-
-/** What GroundCreep reads from AllPlayers: where they stand, to wake the creep chunks around them. */
-export interface GroundCreepPlayer {
-  readonly position: Position;
 }
 
 /** Inclusive-exclusive signed cells an update changed. */
@@ -85,7 +81,6 @@ export class GroundCreepEntity {
  */
 export class GroundCreep {
   private readonly terrain: GroundCreepTerrain;
-  private readonly getPlayers: () => readonly GroundCreepPlayer[];
   private readonly entities = new Set<GroundCreepEntity>();
   private readonly min: number;
   private readonly width: number;
@@ -102,9 +97,8 @@ export class GroundCreep {
   /** The cells the last update changed, a new value per changing update; the display redraws from it. */
   readonly changes = readonlySignal(this.changesState);
 
-  constructor(terrain: GroundCreepTerrain, getPlayers: () => readonly GroundCreepPlayer[]) {
+  constructor(terrain: GroundCreepTerrain) {
     this.terrain = terrain;
-    this.getPlayers = getPlayers;
     const { min, max } = terrain.cellRange();
     this.min = min;
     this.width = Math.max(0, max - min);
@@ -194,7 +188,7 @@ export class GroundCreep {
   /** Marks the chunks whose centre cell lies within the wake distance of a player; they stay active. */
   private wakeChunks(): void {
     const reachCells = Math.ceil(Math.sqrt(CHUNK_WAKE_DISTANCE_SQ) / TILE_SIZE);
-    for (const { position } of this.getPlayers()) {
+    for (const { position } of AllPlayers) {
       const px = Math.floor(position.x / TILE_SIZE) - this.min,
         pz = Math.floor(position.z / TILE_SIZE) - this.min;
       const fromX = Math.max(0, Math.floor((px - reachCells) / CHUNK_CELLS)),

@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { onSignalChange } from '../../signals/tests/signalChanges';
@@ -130,7 +131,7 @@ function tumbleweedManager(
 function fixture() {
   const scene = new THREE.Scene(),
     physics = new PhysicsWorld();
-  const drops: { items: readonly string[]; position: THREE.Vector3 }[] = [],
+  const drops: { prefab: string; position: THREE.Vector3 }[] = [],
     awake = createSignal(true);
   const wind = new WorldWind(() => 0);
   const sources: WorldContentEnvironment = {
@@ -150,8 +151,8 @@ function fixture() {
     random: () => 0.5,
     isOnValidGround: () => state.ground,
     constrainPosition: () => undefined,
-    dropLoot: (items: readonly string[], position: THREE.Vector3) => drops.push({ items, position: position.clone() }),
   };
+  mockItemSpawner((prefab, position) => void drops.push({ prefab, position: position.clone() }));
   const manager = tumbleweedManager(scene, physics, world, () => createMemo(() => awake.get()));
   // The scene's frame: scheduler, physics step, then the updating components and the displays.
   const step = (seconds: number) => {
@@ -185,10 +186,7 @@ function fixture() {
 
 it('rolls with the wind, stops for a long action and restarts, is picked for loot and a break fx, and reloads by position', async () => {
   const { scene, drops, state, world, manager, step, modelOf, artLoaded, dispose } = fixture();
-  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), {
-    ...world,
-    wind: undefined,
-  });
+  const restoredManager = tumbleweedManager(new THREE.Scene(), new PhysicsWorld(), world);
   TheSim.BindEnts(manager.prefabs);
   try {
     // SpawnPrefab is synchronous: the entity rolls and is pickable before its art arrives.
@@ -237,8 +235,7 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
     await manager.preloadArt('tumbleweedbreakfx');
     expect(pickable.Pick()).toBe(true);
     expect(weed.isRemoved).toBe(true);
-    expect(drops).toHaveLength(1);
-    expect(drops[0].items).toEqual(['twigs', 'twigs', 'twigs']);
+    expect(drops.map(({ prefab }) => prefab)).toEqual(['twigs', 'twigs', 'twigs']);
     expect(manager.exportRecords()).toEqual([]);
     const fx = manager.renderEntities.filter(({ object }) => object.name === 'tumbleweedbreakfx');
     expect(fx).toHaveLength(1);

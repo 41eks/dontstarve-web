@@ -11,7 +11,7 @@ import { ChildSpawner, type ChildSpawnerTimerName } from '../../componets/src/ch
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { STRINGS } from '../../componets/src/stringutil';
 import { Workable } from '../../componets/src/workable';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
@@ -38,6 +38,7 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
 
 export { CONFIG as FISSURE_CONFIG };
 export type FissureId = keyof typeof CONFIG.prefabs;
@@ -60,8 +61,8 @@ const CLIPS = CONFIG.banks[CONFIG.controlled.bank].clips;
 const STACK_SYMBOLS = CONFIG.controlled.hiddenSymbols;
 
 /**
- * TheWorld.components.shadowthrallmanager as a fissure calls it. components/shadowthrallmanager.lua is not ported, so the
- * game injects none: nothing controls a fissure, grows its dreadstone or makes a temp one.
+ * TheWorld.components.shadowthrallmanager as a fissure calls it. components/shadowthrallmanager.lua is not ported, so no
+ * world has one: nothing controls a fissure, grows its dreadstone or makes a temp one.
  */
 export interface ShadowThrallManager {
   GetControlledFissure(): FissureInstance | undefined;
@@ -71,13 +72,7 @@ export interface ShadowThrallManager {
   OnFissureMinedFinished(fissure: FissureInstance): void;
 }
 
-export interface FissureWorld extends NightmareChildWorld<FissureChild> {
-  readonly shadowthrallmanager?: ShadowThrallManager;
-  /** TheWorld.components.riftspawner, which is not ported. */
-  readonly riftspawner?: { IsShadowPortalActive(): boolean };
-  /** lootdropper:SpawnLootPrefab. */
-  readonly spawnLoot?: LootSpawn;
-}
+export interface FissureWorld extends NightmareChildWorld<FissureChild> {}
 
 export class FissureInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
@@ -153,7 +148,7 @@ const killchildren: Lua.killchildren = inst => {
 const OnAnimOverControlled: Lua.OnAnimOverControlled = inst => {
   if (inst.AnimState.IsCurrentAnimation(CLIPS.idle_open_rift.name)) {
     inst.RemoveEventCallback('animover', OnAnimOverControlled);
-    inst.world.shadowthrallmanager?.OnFissureAnimationsFinished(inst);
+    TheWorld.components.shadowthrallmanager?.OnFissureAnimationsFinished(inst);
   }
 };
 
@@ -164,7 +159,7 @@ const DisableTempFissure: Lua.DisableTempFissure = inst => {
     inst.OnEntityWake = undefined;
     inst.OnEntitySleep = undefined;
     inst.StopWatchingNightmarePhase?.();
-    inst.world.shadowthrallmanager?.UnregisterFissure(inst);
+    TheWorld.components.shadowthrallmanager?.UnregisterFissure(inst);
   }
 };
 
@@ -341,7 +336,7 @@ const ShowPhaseState: Lua.ShowPhaseState = (inst, phase, instant) => {
 
 /** Lua 273-299 */
 const OnNightmarePhaseChanged: Lua.OnNightmarePhaseChanged = (inst, phase, instant, instanttask) => {
-  if (inst.world.shadowthrallmanager?.GetControlledFissure() === inst) {
+  if (TheWorld.components.shadowthrallmanager?.GetControlledFissure() === inst) {
     // Force phase to controlled if it is being controlled and do not play any animations.
     phase = 'controlled';
     instant = true;
@@ -376,7 +371,7 @@ const OnEntitySleep: Lua.OnEntitySleep = inst => {
     ShowPhaseState(inst, inst.temp ? 'calm' : (inst._nightmarephase?.value ?? 'none'), true);
   }
   if (AllowShadowThralls(inst)) {
-    inst.world.shadowthrallmanager?.UnregisterFissure(inst);
+    TheWorld.components.shadowthrallmanager?.UnregisterFissure(inst);
   }
 };
 
@@ -389,7 +384,7 @@ const OnEntityWake: Lua.OnEntityWake = inst => {
     inst.SoundEmitter.PlaySound('dontstarve/cave/nightmare_fissure_open_LP', 'loop');
   }
   if (AllowShadowThralls(inst)) {
-    inst.world.shadowthrallmanager?.RegisterFissure(inst);
+    TheWorld.components.shadowthrallmanager?.RegisterFissure(inst);
   }
 };
 
@@ -427,7 +422,7 @@ const OnFissureMinedFinished: Lua.OnFissureMinedFinished = inst => {
     inst.components.lootdropper!.SpawnLootPrefab(CONFIG.dreadstone.loot, pt);
   }
   inst.SoundEmitter.PlaySound('dontstarve/impacts/lava_arena/fossilized_break');
-  inst.world.shadowthrallmanager?.OnFissureMinedFinished(inst);
+  TheWorld.components.shadowthrallmanager?.OnFissureMinedFinished(inst);
 };
 
 /** Lua 356-364 */
@@ -535,8 +530,8 @@ const displaynamefn: Lua.displaynamefn = inst => {
 };
 
 /** Lua 440-447. TryLuckRoll is the plain chance: the project has no luck stat. */
-const GetRareChildFn: Lua.GetRareChildFn = inst => {
-  const rift_active = inst.world.riftspawner?.IsShadowPortalActive() ?? false;
+const GetRareChildFn: Lua.GetRareChildFn = _inst => {
+  const rift_active = TheWorld.components.riftspawner?.IsShadowPortalActive() ?? false;
   const ruinsnightmare_chance = rift_active
     ? CONFIG.tuning.RUINSNIGHTMARE_SPAWN_CHANCE_RIFTS
     : CONFIG.tuning.RUINSNIGHTMARE_SPAWN_CHANCE;
@@ -635,13 +630,13 @@ function fn(
   childspawner.SetRareChild(GetRareChildFn, CONFIG.childSpawner.rareChance);
   childspawner.ConfigureRelease({
     valid: () => inst.isValid(),
-    spawn: prefab => spawnNightmareChild(inst, world, prefab),
+    spawn: prefab => spawnNightmareChild<FissureChild>(inst, prefab),
     resolve: child => world.resolveChild?.(child),
   });
 
   // Lua 537-549
   if (dreadstone) {
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot ?? (() => undefined));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable<FissureInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetOnFinishCallback(OnFissureMinedFinished);

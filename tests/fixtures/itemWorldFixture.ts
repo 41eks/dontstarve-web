@@ -13,8 +13,8 @@ import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { GROUND_ART_DEFINITIONS, GroundItemAssets } from '../../packages/prefab/src/groundItems';
-import type { GroundItemDefinition, GroundSpawnOptions, ItemPrefabWorld } from '../../packages/prefab/src/groundPrefab';
-import { flingLoot, itemPrefabs, spawnGroundStack, type GroundStack } from '../../packages/prefab/src/itemPrefabs';
+import type { GroundItemDefinition, ItemPrefabWorld } from '../../packages/prefab/src/groundPrefab';
+import { flingLoot, itemPrefabs, type FlungLoot } from '../../packages/prefab/src/itemPrefabs';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { ITEM_PREFAB_IDS } from '../../src/prefabDefinitions';
@@ -22,10 +22,32 @@ import { RENAMED_ITEM_IDS } from '../../packages/prefab/src/renamedItems';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 
 import type { EntityRegistration } from '../../src/entityRegistry';
+import { LootDropper } from '../../packages/componets/src/lootdropper';
+import { TheSim } from '../../packages/prefab/src/TheSim';
+import { WORLD_SCALE } from '../../packages/animation/src/units';
 import { bindTestItemWorld } from './testInventory';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 const ORIGIN = new THREE.Vector3();
+
+/** A stack a test puts on the ground, optionally with its item definition. */
+export type GroundStack = Omit<GroundItemDefinition, 'name' | 'icon'> &
+  Partial<Pick<GroundItemDefinition, 'name' | 'icon'>>;
+
+/** The inventory stack of a definition, apart from its display metadata and the records its prefab saves. */
+function definitionParts(definition: GroundStack) {
+  const {
+    entity: _entity,
+    name: _name,
+    icon: _icon,
+    atlas: _atlas,
+    torchLit,
+    lanternOn,
+    playbackRemaining,
+    ...stack
+  } = definition;
+  return { torchLit, lanternOn, playbackRemaining, stack };
+}
 
 /**
  * The application's item wiring in a test scene: the item prefabs on a PrefabEntityManager of their own, the
@@ -40,6 +62,8 @@ export class ItemWorldFixture {
   private readonly sprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
   private readonly stopAsh?: () => void;
 
+  private readonly itemWorld: Parameters<typeof bindTestItemWorld>[1];
+
   constructor(
     scene: THREE.Scene,
     _camera: THREE.Camera,
@@ -49,7 +73,7 @@ export class ItemWorldFixture {
     _player: THREE.Object3D,
     butterflyWorld: ItemPrefabWorld['butterflyWorld'] = {},
     firefliesWorld: ItemPrefabWorld['firefliesWorld'] = {},
-    bernieWorld?: ItemPrefabWorld['bernieWorld'],
+    _bernieWorld?: unknown,
     _entities?: ItemEntityRegistry,
     _fx?: unknown,
     moleWorld?: ItemPrefabWorld['moleWorld'],
@@ -58,7 +82,7 @@ export class ItemWorldFixture {
     lightflierWorld?: ItemPrefabWorld['lightflierWorld'],
     tickingarea?: import('../../packages/signals/src').TileStateQuery,
     physics?: import('cannon-es').World,
-    map?: ItemPrefabWorld['map'],
+    _map?: undefined,
     rabbitWorld?: ItemPrefabWorld['rabbitWorld'],
     getLightLevel?: ItemPrefabWorld['getLightLevel'],
   ) {
@@ -77,39 +101,33 @@ export class ItemWorldFixture {
     }
     this.world = {
       newItem,
-      spawnItem: state => inventory.entities.create(state),
       restoreItem: record => inventory.entities.restore(record),
       isInventoryItem: prefab => inventory.hasItemSpec(prefab),
       configureItem: entity => {
         inventory.entities.adopt(entity);
         inventory.configureItem(entity);
       },
-      dropItem: (entity, position, randomdir, speedmult) =>
-        void inventory.DropItem(entity, true, randomdir, position, speedmult),
       sprites: this.sprites,
       animationBaseUrl,
-      map,
       physics,
       getLightLevel,
       moleWorld,
       lightflierWorld,
       rabbitWorld,
       birdWorld: rabbitWorld,
-      bernieWorld,
       butterflyWorld,
       firefliesWorld,
-      dropLoot: (items, position) => this.flingLoot(items, position),
-      spawnGroundItem: (definition, position, options) => this.spawnGroundItem(definition, position, options),
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));
     const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
     this.prefabs.register(
       Object.fromEntries(Object.entries(itemPrefabs(this.world, noArtIds)).filter(([id]) => ids.has(id))),
     );
-    bindTestItemWorld(inventory.entities, {
+    this.itemWorld = {
       isItemPrefab: prefab => ids.has(prefab),
       SpawnPrefab: (prefab, saved) => this.prefabs.spawnAs(ItemEntity, prefab, ORIGIN, saved),
-    });
+    };
+    bindTestItemWorld(inventory.entities, this.itemWorld);
     // DefaultBurntFn's ash.
     this.stopAsh = TheWorld.ListenForEvent('spawnAsh', position => {
       this.spawnGroundItem({ ...SAVE_CATALOG.items.ash, itemId: 'ash', count: 1 }, position);
@@ -127,16 +145,7 @@ export class ItemWorldFixture {
 
   /** SpawnSaveRecord of an item record, as the registry restores it: the stack and the prefab's own records. */
   spawnFromSave(id: string, definition: GroundItemDefinition, position: ReadonlyVector3): THREE.Group {
-    const {
-      entity: _entity,
-      name: _name,
-      icon: _icon,
-      atlas: _atlas,
-      torchLit,
-      lanternOn,
-      playbackRemaining,
-      ...stack
-    } = definition;
+    const { torchLit, lanternOn, playbackRemaining, stack } = definitionParts(definition);
     const record: EntitySaveRecord = {
       id,
       transform: { position: [position.x, position.y, position.z], rotationY: 0 },
@@ -152,16 +161,43 @@ export class ItemWorldFixture {
     return inst.transform.model;
   }
 
+  /**
+   * Puts a stack with the state the test gives it on the ground, set down as inventoryitem:OnDropped does, then flung or
+   * thrown along `launch`. A given `entity` is that inst itself.
+   */
   spawnGroundItem(
-    definition: GroundItemDefinition,
+    definition: GroundStack,
     position: ReadonlyVector3,
-    options?: GroundSpawnOptions,
+    { fling = false, launch }: { fling?: boolean; launch?: LootLaunch } = {},
   ): ItemEntity {
-    return spawnGroundStack(this.world, definition, position, options);
+    const inst = definition.entity ?? this.inventory.entities.create(definitionParts(definition).stack);
+    inst.setPosition(position.x, 0, position.z);
+    inst.components.inventoryitem.OnDropped();
+    if (launch) {
+      inst.components.inventoryphysics?.Launch(launch);
+    } else if (fling) {
+      new LootDropper({ getPosition: () => position, getPhysicsRadius: () => 0.4 * WORLD_SCALE }).FlingItem(
+        inst,
+        position,
+      );
+    }
+    return inst;
   }
 
-  flingLoot(definitions: readonly GroundStack[], position: ReadonlyVector3, launch?: () => LootLaunch): void {
-    flingLoot(this.world, definitions, position, launch);
+  /** Makes this the running world of a test that built another: SpawnPrefab puts its items here. */
+  bind(): void {
+    bindTestItemWorld(this.inventory.entities, this.itemWorld, true);
+    // Another item world's manager may be the one TheSim searches; a manager of other prefabs stays.
+    const { ents } = TheSim as unknown as { ents?: { has?(prefab: string): boolean } };
+    if (ents?.has?.('ash')) {
+      TheSim.BindEnts(this.prefabs);
+    }
+  }
+
+  /** lootdropper DropLoot of pieces in this world, which may not be the last one built. */
+  flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3): void {
+    this.bind();
+    flingLoot(loots, position);
   }
 
   /** DROP: the inst the holder lets go of is set down at `position`, or a stack the definition describes is spawned there. */

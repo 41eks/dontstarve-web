@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -19,7 +20,6 @@ import {
   STATUEMAXWELL_ID,
   StatueMaxwellInstance,
 } from '../../packages/prefab/src/statuemaxwell';
-import { TurfMap } from '../../packages/prefab/src/turfMap';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -113,18 +113,11 @@ async function setup() {
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const dropped: string[] = [];
-  registerStatues(
-    { prefabs: world.prefabs, registry },
-    {
-      groundItems: {
-        spawnGroundItem: (definition, point, options) => {
-          dropped.push(definition.itemId);
-          return world.spawnGroundItem(definition, point, options);
-        },
-      },
-      turfMap: new TurfMap(1000),
-    },
-  );
+  mockItemSpawner((prefab, at, skinId) => {
+    dropped.push(prefab);
+    return world.prefabs.spawn(prefab, at, undefined, skinId);
+  });
+  registerStatues({ prefabs: world.prefabs, registry });
   const get = <T extends PrefabInstance>(type: abstract new (...args: never[]) => T, prefab: string, id?: string) => {
     const inst = id ? world.prefabs.get(id) : world.prefabs.instances(prefab).next().value;
     if (!(inst instanceof type)) {
@@ -252,8 +245,8 @@ it('restores saved statues and sculptures, their art and poses, and keeps them t
 });
 
 it('round-trips spawned statues and an uncovered sculpture through c_save, and rejects c_give', async () => {
-  const context = await setup();
   const restored = await setup();
+  const context = await setup();
   try {
     // statue_marble_pawn's draw is overridden by SetStatueType(4); the Maxwell statue's test: vines, then 1 work.
     vi.spyOn(Math, 'random').mockReturnValue(0.1);

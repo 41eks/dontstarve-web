@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { LavaeBrain } from '../../brains/src/lavaebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -15,7 +14,7 @@ import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { Timer } from '../../componets/src/timer';
@@ -40,12 +39,7 @@ import { SpawnPrefab } from './SpawnPrefab';
 export const LAVAE_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
-export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsPassableAtPoint, for the brain. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -190,9 +184,8 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
   inst.snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   inst.wetness = TheWorld.state.watch(WorldContentKey.Wetness, stop => inst.onRemove(stop));
   inst.SpawnMoveFx = at => SpawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;
@@ -224,9 +217,9 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   // Lua 138-144
   const health = addComponent(inst, 'health', Health, undefined);
   const combat = addComponent(inst, 'combat', Combat);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   addComponent(inst, 'homeseeker', HomeSeeker<PrefabInstance>);
   addComponent(inst, 'entitytracker', EntityTracker<PrefabInstance>);
   // Lua 145-146

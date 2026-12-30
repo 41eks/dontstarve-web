@@ -1,8 +1,7 @@
-import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { prefabDisplay, PrefabDisplayGroup } from '../src';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -16,7 +15,6 @@ import { FireFxHost } from '../../prefab/src/treeFire';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
-import type { GroundItemDefinition } from '../../prefab/src/groundPrefab';
 import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixture';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
@@ -59,12 +57,12 @@ function environment() {
   const tickingarea = () => createMemo(() => awake.get());
   const sources = bindTestWorld(tickingarea);
   const spawned = vi.fn();
-  const spawnGroundItem = (definition: GroundItemDefinition, point: ReadonlyVector3) => {
-    const entity = testItem({ itemId: definition.itemId, count: definition.count });
+  mockItemSpawner((itemId, point) => {
+    const entity = testItem({ itemId, count: 1 });
     entity.transform.copyPosition(point);
-    spawned(definition.itemId, point.clone());
+    spawned(itemId, point.clone());
     return entity;
-  };
+  });
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.6);
   return {
     scene,
@@ -72,7 +70,6 @@ function environment() {
     awake,
     tickingarea,
     sources,
-    spawnGroundItem,
     spawned,
     rotation,
     dispose: () => {
@@ -85,12 +82,7 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
   const env = environment();
   const displays = new PrefabDisplayGroup(env.scene),
     fire = FireFxHost.create('/dst/data/anim');
-  const flowers = prefabManager(
-    displays,
-    '/dst/data/anim',
-    { tickingarea: env.tickingarea, fire, spawnGroundItem: env.spawnGroundItem },
-    flowerPrefabs,
-  );
+  const flowers = prefabManager(displays, '/dst/data/anim', { tickingarea: env.tickingarea, fire }, flowerPrefabs);
   try {
     const rose = flowers.spawn('flower', new THREE.Vector3(12, 0, 24), {
       id: 'rose',
@@ -146,12 +138,9 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
 
 it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the mined removal deadline', async () => {
   const env = environment();
-  const shrubWorld = {
-    spawnGroundItem: env.spawnGroundItem,
-  };
-  const shrubs = marbleShrubWorld(env.scene, shrubWorld, { physics: env.physics, tickingarea: env.tickingarea });
+  const shrubs = marbleShrubWorld(env.scene, { physics: env.physics, tickingarea: env.tickingarea });
   const { saplings } = shrubs;
-  const restored = marbleShrubWorld(env.scene, shrubWorld, { tickingarea: env.tickingarea });
+  const restored = marbleShrubWorld(env.scene, { tickingarea: env.tickingarea });
   TheSim.BindEnts(shrubs.prefabs);
   try {
     const bean = saplings.spawn(new THREE.Vector3(12, 0, 24));
@@ -246,7 +235,6 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
     {
       tickingarea: env.tickingarea,
       fire,
-      spawnGroundItem: env.spawnGroundItem,
     },
     rockAvocadoSaplingPrefabs,
   );

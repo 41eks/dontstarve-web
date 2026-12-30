@@ -1,13 +1,14 @@
 import { SpawnPrefab } from '../src/SpawnPrefab';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { RuinsRelicInstance } from '../src/ruinsrelic';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Quaternion, Scene, Vector3 } from 'three';
+import type { SpriteResources } from '../../display/src';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
 import { prefabInstance } from '../src/prefabInstance';
 import type { PrefabWorldContext } from '../src/worldContext';
-import { IceBoxInstance } from '../src/icebox';
+import { iceBoxPrefabs } from '../src/icebox';
 import { mushroomLightPrefabs } from '../src/mushroom_light';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
 import { readFile } from 'node:fs/promises';
@@ -22,7 +23,8 @@ it('runs a prefab’s work callbacks without loaded art and leaves component sta
   const dropLoot = vi.fn(),
     collapse = vi.fn();
   mockWorldFx({ spawn: vi.fn(), collapse });
-  const inst = new IceBoxInstance({ dropLoot } as unknown as PrefabWorldContext);
+  mockDropLoot(dropLoot);
+  const inst = iceBoxPrefabs({} as PrefabWorldContext).icebox.fn(new Vector3(), {} as SpriteResources);
   inst.setPosition(3, 0, -7);
   inst.entityId = 'saved-icebox';
   inst.skinId = 'icebox_crystal';
@@ -37,7 +39,7 @@ it('runs a prefab’s work callbacks without loaded art and leaves component sta
       clip: { name: 'hit', loop: false },
       queue: [{ name: 'closed', loop: false }],
     });
-    expect(container.DropEverything).toHaveBeenCalledExactlyOnceWith(inst.position);
+    expect(container.DropEverything).toHaveBeenCalledExactlyOnceWith();
     expect(container.Close).toHaveBeenCalledOnce();
     expect(inst.entityId).toBe('saved-icebox');
     expect(inst.skinId).toBe('icebox_crystal');
@@ -141,8 +143,9 @@ it('hammers a replica chair through its real instance, declaring material FX bef
   const dropLoot = vi.fn(() => {
     calls.push('loot');
   });
+  mockDropLoot(dropLoot);
   mockWorldFx({ spawn: vi.fn(), collapse });
-  const inst = new RuinsRelicInstance('ruinsrelic_chair', { dropLoot }, new Vector3(4, 0, -3));
+  const inst = new RuinsRelicInstance('ruinsrelic_chair', new Vector3(4, 0, -3));
   inst.onRemove(() => {
     calls.push('remove');
   });

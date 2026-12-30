@@ -162,9 +162,12 @@ it('drops two autumn acorns, preserves a saved stump and its seasonal build, and
       work = target.entity.components.workable!;
     const leaves = leavesOf(tree.transform.model);
     expect(work.WorkedBy(testPlayer({ position: new THREE.Vector3(3, 0, 0) }), 15)).toBe(true);
-    expect(s.dropLoot.mock.calls[0][0]).toEqual([
-      { itemId: 'log', count: 3 },
-      { itemId: 'acorn', count: 2 },
+    expect(s.dropLoot.mock.calls.map(([[{ itemId }]]) => itemId).sort()).toEqual([
+      'acorn',
+      'acorn',
+      'log',
+      'log',
+      'log',
     ]);
     expect(target.isValid()).toBe(false);
     await new Promise(resolve => setTimeout(resolve, 0));

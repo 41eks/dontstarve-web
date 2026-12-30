@@ -6,7 +6,7 @@ import { Weapon } from '../../componets/src/weapon';
 import { addComponent } from './components';
 import { handEquipmentVisual, type EquipmentVisualFactory, type HeldEquipFunctions } from './equipmentVisual';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
-import { instLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import type { HandEquipmentContext } from './handEquipment';
 import type { PlayerInstance } from './player_common';
 import { spawnPocketWatchWeaponFx } from './pocketwatch_weapon_fx';
@@ -166,7 +166,7 @@ export function configurePocketWatchWeaponEntity(entity: ItemEntity): void {
   // Lua 131
   inst.addTag('pocketwatch');
   // Lua 154
-  addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 163
   inst.components.equippable!.restrictedtag = 'pocketwatchcaster';
   // Lua 165-168

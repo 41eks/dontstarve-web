@@ -10,7 +10,6 @@ import { Timer } from '../../componets/src/timer';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import definitions from './definitions.json' with { type: 'json' };
-import catalog from './groundItems.json' with { type: 'json' };
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
@@ -51,7 +50,7 @@ SetSharedLootTable('moontree_normal', [
   ['moonbutterfly', 1],
 ]);
 
-// moontree.lua moontree_tall; entries whose prefab is not in the ground-item catalog are not dropped.
+// moontree.lua moontree_tall.
 SetSharedLootTable('moontree_tall', [
   ['log', 1],
   ['log', 1],
@@ -71,7 +70,6 @@ const UNIT = TILE_SIZE / 4;
 export interface MoonTreeWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
 /** moontree.lua OnSave keeps the stump flag; workable progress is not saved. */
@@ -114,10 +112,7 @@ export class MoonTreeInstance extends PrefabInstance {
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(on_chop_tree);
     workable.SetOnFinishCallback(on_chop_tree_down);
-    addComponent(this, 'lootdropper', LootDropper, prefab => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     const growable = addComponent(this, 'growable', Growable);
     growable.stages = MOON_TREE_SIZES.map((size, index) => ({
       time: () => MOON_TREE_GROWTH_TIME[index].base + (random() * 2 - 1) * MOON_TREE_GROWTH_TIME[index].random,
@@ -280,30 +275,22 @@ function on_moon_tree_burnt(inst: MoonTreeInstance, immediate: boolean): void {
   }
 }
 
-/** The prefabs the lootdropper generates that the ground-item catalog has, grouped into stacks. */
-function catalogLoot(inst: MoonTreeInstance): { itemId: string; count: number }[] {
-  const items = new Map<string, number>();
-  for (const itemId of inst.components.lootdropper.GenerateLoot()) {
-    if (Object.hasOwn(catalog.items, itemId)) {
-      items.set(itemId, (items.get(itemId) ?? 0) + 1);
-    }
-  }
-  return [...items].map(([itemId, count]) => ({ itemId, count }));
-}
-
 /** chop_down_burnt_moon_tree: the crumble and chop sounds, charcoal, and removal when the clip ends. */
 function chop_down_burnt_moon_tree(inst: MoonTreeInstance): void {
   RemovePhysicsColliders(inst);
   removeComponent(inst, 'workable');
   playSound(inst, 'dontstarve/forest/treeCrumble');
   playSound(inst, 'dontstarve/wilson/use_axe_tree');
-  inst.world.dropLoot(catalogLoot(inst), inst.getPosition().clone());
+  inst.components.lootdropper.DropLoot();
   inst.sprite.playOnce(`chop_burnt_${sizeOf(inst)}`, () => inst.remove());
 }
 
 /** dig_up_stump: NORMAL/TALL drop two logs, then inst:Remove(). */
 function dig_up_stump(inst: MoonTreeInstance): void {
-  inst.world.dropLoot([{ itemId: 'log', count: sizeOf(inst) === 'short' ? 1 : 2 }], inst.position);
+  inst.components.lootdropper.SpawnLootPrefab('log');
+  if (sizeOf(inst) !== 'short') {
+    inst.components.lootdropper.SpawnLootPrefab('log');
+  }
   inst.remove();
 }
 
@@ -350,8 +337,7 @@ function on_chop_tree_down(inst: MoonTreeInstance, worker: Worker): void {
   const chopper = worker.getPosition?.();
   const { x, z } = inst.position;
   const chopperOnRight = chopper ? (chopper.x - x) * right.x + (chopper.z - z) * right.z > 0 : inst.random() > 0.5;
-  inst.world.dropLoot(
-    catalogLoot(inst),
+  inst.components.lootdropper.DropLoot(
     inst
       .getPosition()
       .clone()
@@ -422,7 +408,7 @@ function onSpawned(inst: MoonTreeInstance): void {
 
 /** moonbutterfly's planted form: a timer until it becomes a short moon tree, or one DIG for twigs. */
 export class MoonButterflySaplingInstance extends PrefabInstance {
-  declare readonly components: PrefabInstance['components'] & { timer: Timer };
+  declare readonly components: PrefabInstance['components'] & { timer: Timer; lootdropper: LootDropper };
   readonly world: MoonTreeWorld;
 
   constructor(world: MoonTreeWorld, position: ReadonlyVector3, random: () => number) {
@@ -439,6 +425,8 @@ export class MoonButterflySaplingInstance extends PrefabInstance {
     workable.SetWorkAction('DIG');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(dig_up_sapling);
+    // planted_tree.lua 156-157
+    addComponent(this, 'lootdropper', LootDropper).SetLoot(['twigs']);
     const timer = addComponent(this, 'timer', Timer, ['grow']);
     this.ListenForEvent('timerdone', () => grow_sapling(this));
     timer.StartTimer(
@@ -457,7 +445,7 @@ export class MoonButterflySaplingInstance extends PrefabInstance {
 }
 
 function dig_up_sapling(inst: MoonButterflySaplingInstance): void {
-  inst.world.dropLoot([{ itemId: 'twigs', count: 1 }], inst.position);
+  inst.components.lootdropper.DropLoot();
   inst.remove();
 }
 

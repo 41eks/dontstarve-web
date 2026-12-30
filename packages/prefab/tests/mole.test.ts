@@ -17,13 +17,6 @@ import { dstUnitsToWorld } from '../../animation/src/units';
 import { loadAnim } from '../../animation/src/animationAssets';
 import { BindMoleWorld, MakeMole, Mole, SetAbovePhysics, UpdateMole, configureMoleEntity } from '../src/mole';
 import { createMoleHabitat, molehillPrefabs, MOLEHILL_ID, MolehillInstance } from '../src/molehill';
-
-function molehill(inst: unknown): MolehillInstance {
-  if (!(inst instanceof MolehillInstance)) {
-    throw new Error('Expected a molehill');
-  }
-  return inst;
-}
 import { configureMoleBaitEntity } from '../src/molebait';
 import { StealMoleBaitAction } from '../../stategraphs/src/moleactions';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
@@ -41,6 +34,13 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { createInventoryStore, testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
 import type { HeldEntityRecord } from '../src/saveRecord';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+
+function molehill(inst: unknown): MolehillInstance {
+  if (!(inst instanceof MolehillInstance)) {
+    throw new Error('Expected a molehill');
+  }
+  return inst;
+}
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -69,6 +69,9 @@ async function fixture(daytime = false) {
       configureMoleEntity(item);
     } else {
       configureMoleBaitEntity(item);
+      item.ListenForEvent('ondropped', () => {
+        drops.push({ entity: item, prefab: item.prefab, position: item.position.clone() });
+      });
     }
     // TheSim: the moles and the items they steal stand in the manager that holds the hills.
     prefabs.track(item);
@@ -100,16 +103,8 @@ async function fixture(daytime = false) {
   mockWorldFx({ spawn: fx });
   const habitat = createMoleHabitat({
     cameraHeading: heading,
-    isWalkable: () => true,
-    spawnItem,
     restoreItem,
-    dropItem: (entity, position) => {
-      entity.transform.copyPosition(position);
-      entity.PushEvent('ondropped', undefined);
-      drops.push({ entity, prefab: entity.prefab, position: position.clone() });
-    },
     showMole: () => undefined,
-    dropLoot: (prefab, position) => drops.push({ prefab, position }),
   });
   prefabs.register(molehillPrefabs(habitat));
   const hills = () => prefabs.exportRecords().map(({ record }) => record);
@@ -472,12 +467,8 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
   const habitat = (store: typeof inventory) =>
     createMoleHabitat({
       cameraHeading: createSignal(0),
-      isWalkable: () => true,
-      spawnItem: state => store.entities.create(state),
       restoreItem: record => store.entities.restore(record),
-      dropItem: () => {},
       showMole: () => undefined,
-      dropLoot: () => {},
     });
   const fixture = (store: typeof inventory) =>
     new ItemWorldFixture(

@@ -24,6 +24,7 @@ import { BEEQUEEN_CONFIG as CONFIG } from '../../prefab/src/generated/beequeen.s
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { CommonHandlers } from '../../stategraphs/src/commonstates';
 import { Brain } from './brain';
+import { AllPlayers } from '../../prefab/src/AllPlayers';
 
 const { tuning: TUNING } = CONFIG;
 const FLEE_DELAY = 15;
@@ -179,7 +180,7 @@ const ShouldDodge = luaFunction('ShouldDodge', (self: BeeQueenBrain): boolean =>
     let theta = 2 * Math.PI * inst.random();
     const dtheta = Math.PI * 0.25;
     for (let attempt = 1; attempt <= 8; attempt++) {
-      const offset = FindWalkableOffset(inst.world, pos, theta, r, 1, undefined, true)?.offset;
+      const offset = FindWalkableOffset(pos, theta, r, 1, undefined, true)?.offset;
       if (offset !== undefined) {
         dest.set(offset.x + pos.x, 0, offset.z + pos.z);
         if (homepos.distanceToSquared(dest) < MAX_RANGE_SQ) {
@@ -190,7 +191,7 @@ const ShouldDodge = luaFunction('ShouldDodge', (self: BeeQueenBrain): boolean =>
             test.at.set(nx * along + pos.x, 0, nz * along + pos.z);
           }
           let danger = 0;
-          for (const v of inst.AllPlayers()) {
+          for (const v of AllPlayers) {
             if (!v.hasTag('playerghost') && v.IsVisible()) {
               const at = v.getPosition();
               if (at.distanceToSquared(dest) < DANGER_RANGE_SQ) {

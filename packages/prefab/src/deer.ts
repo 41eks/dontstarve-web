@@ -1,13 +1,11 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DeerBrain } from '../../brains/src/deerbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatInst } from '../../componets/src/combat';
-import type { DeerHerding } from '../../componets/src/deerherding';
 import type { EventData } from '../../componets/src/entityEvents';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
@@ -16,7 +14,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SaltLicker } from '../../componets/src/saltlicker';
@@ -65,15 +63,9 @@ declare module '../../componets/src/entityEvents' {
 }
 
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
-export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    groundCreep?: PrefabWorldContext['groundCreep'];
-    /** Map:IsAboveGroundAtPoint, for the brain's walks. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-    /** TheWorld.components.deerherding, which only a forest has. */
-    deerherding?: DeerHerding;
-  };
+export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  groundCreep?: PrefabWorldContext['groundCreep'];
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -116,7 +108,6 @@ export class DeerInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  deerherding?: DeerHerding;
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
@@ -394,10 +385,8 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.BindWorld({
     fire: world.fire,
     groundCreep: world.groundCreep,
-    player: world.player,
   });
-  inst.deerherding = world.deerherding;
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets.
   inst.AddSoundEmitter();
@@ -448,13 +437,13 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   sleeper.SetResistance(CONFIG.sleepResistance);
 
   // Lua 535-536
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(DEER_ID);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(DEER_ID);
 
   // Lua 538-539
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 541-543. Not ported (Lua 545): drownable.
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
 

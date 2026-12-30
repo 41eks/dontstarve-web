@@ -55,11 +55,6 @@ async function setup() {
   const worldContent = bindTestWorld(area.query);
   worldContent.cycle.set('day');
   const light = { level: 1 };
-  const map = {
-    isPassableAtPoint: () => true,
-    isOceanAtPoint: () => false,
-    isVisualGroundAtPoint: () => true,
-  };
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const world = new ItemWorldFixture(
@@ -80,8 +75,8 @@ async function setup() {
     undefined,
     area.query,
     undefined,
-    map,
-    { cameraHeading: createSignal(0), isWalkable: () => true },
+    undefined,
+    { cameraHeading: createSignal(0) },
     () => light.level,
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
@@ -249,11 +244,7 @@ it('is taken back by its saved hive after load, and the hive releases killer bee
   const context = await setup();
   try {
     // The scene's beehive inputs: childspawner.lua DoSpawnChild spawns the bee prefab through the shared manager.
-    context.world.prefabs.register(
-      beehivePrefabs({
-        isWalkable: () => true,
-      }),
-    );
+    context.world.prefabs.register(beehivePrefabs({}));
     context.registry.registerPrefabs(PREFAB_DEFINITIONS.beehives);
     await context.registry.restoreAll({
       beehive: [

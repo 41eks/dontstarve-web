@@ -148,15 +148,7 @@ export class Wander extends BehaviourNode {
       const radius = FunctionOrValue(this.wander_dist, this.inst);
       // Lua 149-158: the walkable offset is in the ocean too when the locomotor's path caps allow it.
       const can_pathfind_in_water = locomotor.CanPathfindOnWater();
-      const found = FindWalkableOffset(
-        this.inst.world,
-        pt,
-        angle,
-        radius,
-        this.offest_attempts,
-        undefined,
-        can_pathfind_in_water,
-      );
+      const found = FindWalkableOffset(pt, angle, radius, this.offest_attempts, undefined, can_pathfind_in_water);
       if (found) {
         angle = found.angle;
         this.setdirectionFn?.(this.inst, angle);

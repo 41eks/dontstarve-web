@@ -84,7 +84,6 @@ const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);
 export const UNITS_MODULE = '@dontstarve-web/animation/units';
 /** What the Lua constructor starts with, for a parameter that TS requires: equippable.lua 29, EQUIPSLOTS.HANDS. */
 const LUA_DEFAULTS = { EquipmentKind: '"hand"' };
-const LOOT_MODULE = 'packages/prefab/src/groundPrefab.ts';
 /** The methods of ItemEntity that add a component, which the item also follows. */
 const ITEM_METHODS = { fueled: 'AddFueled', temperature: 'AddTemperature' };
 const SIMPLE = /^(?:string|number|boolean)$/;
@@ -550,19 +549,14 @@ export function componentLifecycle(node, { bindingOf, read, hole, addedComponent
   const construct = (classCode, extraImports) => {
     const built = { classCode, imports: [...imports, ...extraImports], open: false, services: [] };
     /** What the port gives from the entity's world, also for a parameter that its class leaves optional. */
-    const worldArgument = ({ name, types }) => {
+    const worldArgument = ({ name }) => {
       if (LENGTH_UNITS.has(name) && !taken.has('WORLD_SCALE')) {
         built.imports.push(['WORLD_SCALE', UNITS_MODULE]);
         return 'WORLD_SCALE';
       }
-      if (types.includes('LootSpawn') && file.startsWith('prefabs/') && !taken.has('instLootSpawner')) {
-        built.imports.push(['instLootSpawner', componentModule(LOOT_MODULE, file)]);
-        built.services.push('spawnGroundItem');
-        return `instLootSpawner(${read(entity)})`;
-      }
       return undefined;
     };
-    const isWorldArgument = ({ name, types }) => LENGTH_UNITS.has(name) || types.some(type => type === 'LootSpawn');
+    const isWorldArgument = ({ name }) => LENGTH_UNITS.has(name);
     const last = parameters.findLastIndex(parameter => !parameter.optional || isWorldArgument(parameter));
     built.args = parameters.slice(0, last + 1).map((parameter, index) => {
       const { optional, types, named, plain } = parameter;

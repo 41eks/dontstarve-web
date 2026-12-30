@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import type { Vector3 } from 'three';
-import { FindValidPositionByFan } from '../../behaviours/src/simutil';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import {
   ChildSpawner,
   type ChildSpawnerChild,
@@ -24,7 +23,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
 import {
@@ -52,8 +50,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  /** TheWorld.Map:IsPassableAtPoint. */
-  isWalkable?(position: Vector3): boolean;
   /** SpawnPrefab of the burning mound's fire effect. */
   fire?: FireFxHost;
   /** math.random for the maximum child count and the rare-child chance. */
@@ -134,7 +130,6 @@ const OnExplodeFn: Lua.OnExplodeFn = inst => {
  */
 function SpawnChild(
   inst: SlurtleholeInstance,
-  world: SlurtleholeWorld,
   prefab: string,
   target?: ChildSpawnerTarget,
 ): SlurtleholeChild | undefined {
@@ -143,12 +138,7 @@ function SpawnChild(
   }
   const pos = inst.getPosition();
   const at = (offset: { x: number; z: number }) => pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
-  const found = FindValidPositionByFan(
-    Math.random() * 2 * Math.PI,
-    (0.5 + CONFIG.physics.radius) * WORLD_SCALE,
-    8,
-    offset => world.isWalkable?.(at(offset)) ?? true,
-  );
+  const found = FindWalkableOffset(pos, Math.random() * 2 * Math.PI, (0.5 + CONFIG.physics.radius) * WORLD_SCALE, 8);
   if (!found) {
     return undefined;
   }
@@ -208,13 +198,11 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   spawner.SetRareChild(CONFIG.childSpawner.rareChild, CONFIG.tuning.SLURTLEHOLE_RARECHILD_CHANCE);
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health.IsDead(),
-    spawn: (prefab, target) => SpawnChild(inst, world, prefab, target),
+    spawn: (prefab, target) => SpawnChild(inst, prefab, target),
     resolve: child => (child instanceof SlurtleInstance ? child : undefined),
   });
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetChanceLootTable(
-    CONFIG.loot.chanceLootTable,
-  );
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.chanceLootTable);
   addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );

@@ -2,8 +2,10 @@ import { beforeEach, vi } from 'vitest';
 import { TILE_SIZE } from '../../packages/animation/src/units';
 import { bindWorldContent } from '../../packages/signals/src';
 import { createTestWorldSources } from './worldSources';
+import { AllPlayers } from '../../packages/prefab/src/AllPlayers';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import { resetItemSpawners } from './testItemSpawner';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
 
 /** A tile without a TileInfo: footsteps on it are silent. */
@@ -30,12 +32,15 @@ const LAND = {
 
 // TheWorld is global, as in the Lua: each test starts in a world of its own. A test of other ground binds its map with
 // TheWorld.BindMap or `worldMap`, and one of another season or phase binds its sources with bindWorldContent.
+// So is AllPlayers: each test starts without players.
 // So is TheSim: each test starts without entities, until it builds a PrefabEntityManager.
 const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefined };
 beforeEach(() => {
   if (vi.isMockFunction(TheSim.SpawnPrefab)) {
     vi.mocked(TheSim.SpawnPrefab).mockRestore();
   }
+  resetItemSpawners();
+  AllPlayers.length = 0;
   TheSim.BindEnts(NO_ENTS);
   TheWorld.Reset();
   bindWorldContent(createTestWorldSources());

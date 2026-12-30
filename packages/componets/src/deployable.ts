@@ -34,8 +34,6 @@ export interface DeployMap {
   GetCameraHeading?(): number;
   /** dock_kit.lua's CLIENT_CanDeployDockKit, reaching Map:CanDeployDockAtPoint. */
   canDeployDock(point: Vector3): boolean;
-  /** dock_kit.lua on_deploy: TheWorld.components.dockmanager:CreateDockAtPoint and ResolveDockSafetyAtPoint. */
-  createDock(point: Vector3): void;
   /** farm_plow.lua can_plow_tile; `inst` is the item being deployed. */
   canDeployPlow(point: Vector3, inst: DeployInst): boolean;
   /** farm_plow.lua item_ondeploy; the item is `inst`. */

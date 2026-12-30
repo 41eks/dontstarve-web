@@ -1,5 +1,6 @@
 // Scaffold from components/oceantrawler.lua.
 
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { GetTime } from '@dontstarve-web/signals';
@@ -10,7 +11,6 @@ import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import { Physics } from '../../prefab/src/physics';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { ReadonlyVector3 } from '../../prefab/src/transform';
-import { spawnWorldItem } from '../../prefab/src/worldContext';
 import type { OceanTrawlerSpec, OceanTrawlerStateName } from '../../stategraphs/src/SGoceantrawler';
 import type { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import type { Health } from './health';
@@ -83,13 +83,6 @@ function UpdateFishNetAnim(inst: OceanTrawlerInst): void {
   }
 }
 
-/** SpawnPrefab(fish) then Transform:SetPosition(pt). */
-function SpawnAt(inst: OceanTrawlerInst, prefab: string, pt: ReadonlyVector3): ItemEntity {
-  const item = spawnWorldItem(inst, { itemId: prefab, count: 1 });
-  inst.worldServices?.dropItem?.(item, pt);
-  return item;
-}
-
 /** Lua 165-174. */
 function launch_away(inst: ItemEntity, launch_height: number, speed_xz: number, speed_y: number): void {
   const physics = Physics(inst);
@@ -126,7 +119,7 @@ function ProcessFishOverflow(self: OceanTrawler, container: BuildingContainer, w
       for (let i = 1; i <= container.GetNumSlots(); i++) {
         const item = container.GetItemInSlot(i);
         if (item !== null) {
-          const escapedfish = SpawnAt(self.inst, item.prefab, pt);
+          const escapedfish = SpawnPrefab(item.prefab, pt) as ItemEntity;
           launch_away(escapedfish, ESCAPE_LAUNCH_HEIGHT, ESCAPE_SPEED_XZ, ESCAPE_SPEED_Y);
         }
       }
@@ -157,7 +150,7 @@ function AddFish(self: OceanTrawler, fishprefab: string): void {
   // Lua 294
   if (!container.IsFull()) {
     // Lua 295-296
-    container.GiveItem(spawnWorldItem(self.inst, { itemId: `${fishprefab}_inv`, count: 1 }));
+    container.GiveItem(SpawnPrefab(`${fishprefab}_inv`) as ItemEntity);
   } else {
     // Lua 298-299
     self.overflowfish.push(`${fishprefab}_inv`);
@@ -322,7 +315,7 @@ export class OceanTrawler {
   ReleaseOverflowFish(): void {
     // Lua 178-185
     for (const fish of this.overflowfish) {
-      const fishprefab = SpawnAt(this.inst, fish, this.inst.getPosition());
+      const fishprefab = SpawnPrefab(fish, this.inst.getPosition()) as ItemEntity;
       launch_away(fishprefab, INITIAL_LAUNCH_HEIGHT, SPEED_XZ, SPEED_Y);
     }
     // Lua 187
@@ -379,8 +372,7 @@ export class OceanTrawler {
     if (this.lowered && container && !this.fishescaped) {
       // Lua 313-317
       const pt = this.inst.getPosition();
-      const world = this.inst.worldServices;
-      const schoolspawner = world?.schoolspawner;
+      const { schoolspawner } = TheWorld.components;
       if (!schoolspawner) {
         return;
       }

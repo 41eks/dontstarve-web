@@ -238,7 +238,7 @@ function fn(
   // Not ported (Lua 221): override_combat_fx_size, which sizes the electrocute FX.
 
   // Lua 227. The graph and the brain (Lua 223-225) follow the components they read, which Lua looks up later.
-  common_server(inst, world);
+  common_server(inst);
 
   // Lua 229
   addComponent(inst, 'leader', Leader);
@@ -262,7 +262,7 @@ function fn(
   inst.DoTaskInTime(0, RememberKnownLocation);
 
   // Lua 246-249
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(lord.lootTable.name);
   lootdropper.SetLootSetupFn(LordLootSetupFunction);
   LordLootSetupFunction(lootdropper);
@@ -357,7 +357,7 @@ function minifn(
   // Not ported (Lua 322-323): override_combat_fx_size and override_combat_fx_height, which size the electrocute FX.
 
   // Lua 325-327
-  common_server(inst, world);
+  common_server(inst);
   addComponent(inst, 'follower', Follower<PrefabInstance>, (leader, distance) => inst.IsNear(leader, distance));
 
   // Lua 329-336
@@ -380,7 +380,7 @@ function minifn(
   inst.components.sleeper.SetWakeTest(() => ShouldWake());
 
   // Lua 345-347
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
 

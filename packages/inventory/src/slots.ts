@@ -8,7 +8,8 @@ export interface ItemSlot {
   get(): InventoryStack | null;
   getEntity(): ItemEntity | null;
   setEntity(entity: ItemEntity | null): void;
-  accepts(spec: InventoryItemSpec, itemId?: string): boolean;
+  /** `item` is the inst that would go in, for a slot whose itemtestfn reads its tags; a slot that needs it refuses without one. */
+  accepts(spec: InventoryItemSpec, itemId?: string, item?: ItemEntity): boolean;
   /** How many `itemId` one stack in this slot holds; `item` is the inst that would go in. */
   maxStack?(itemId: string, item?: ItemEntity): number;
 }
@@ -149,10 +150,10 @@ export class StorageSlot implements ItemSlot {
   private readonly entityState = createSignal<ItemEntity | null>(null);
   /** The inst in this slot; UI subscribes to it. */
   readonly entity = readonlySignal(this.entityState);
-  private readonly itemTest: (spec: InventoryItemSpec, itemId?: string) => boolean;
+  private readonly itemTest: (spec: InventoryItemSpec, itemId?: string, item?: ItemEntity) => boolean;
 
   /** `itemTest` is the widget's itemtestfn; chests accept everything that can go in a container. */
-  constructor(itemTest: (spec: InventoryItemSpec, itemId?: string) => boolean = () => true) {
+  constructor(itemTest: (spec: InventoryItemSpec, itemId?: string, item?: ItemEntity) => boolean = () => true) {
     this.itemTest = itemTest;
   }
 
@@ -167,8 +168,8 @@ export class StorageSlot implements ItemSlot {
     this.entityState.set(entity);
   }
 
-  accepts(spec: InventoryItemSpec, itemId?: string): boolean {
-    return spec.canGoInContainer !== false && this.itemTest(spec, itemId);
+  accepts(spec: InventoryItemSpec, itemId?: string, item?: ItemEntity): boolean {
+    return spec.canGoInContainer !== false && this.itemTest(spec, itemId, item);
   }
 }
 

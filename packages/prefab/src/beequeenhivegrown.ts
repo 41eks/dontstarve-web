@@ -1,3 +1,4 @@
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { SpriteState } from '@dontstarve-web/display';
 import type { CombatInst } from '../../componets/src/combat';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -22,14 +23,12 @@ import {
   type RefreshHoneyState as RefreshHoneyStateFn,
   type SetHoneyLevel as SetHoneyLevelFn,
 } from './generated/beequeenhivegrown.schema';
-import { instLootSpawner } from './groundPrefab';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { LaunchAt } from './physics';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
-import type { PrefabWorldContext } from './worldContext';
 import { MakeHauntableWork, MakeObstaclePhysics } from './standardcomponents';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -38,9 +37,6 @@ export const BEEQUEENHIVE_ID = BASE.prefab;
 const CLIPS = CONFIG.clips;
 const REGEN_TIMER = CONFIG.regen.timer;
 const LENGTHS = new Map<string, number>(Object.entries(BASE.clipSeconds));
-
-/** SpawnPrefab of the honey splash, of the loot OnWorked launches, and of the queen and the hive that call for each other. */
-export type BeeQueenHiveWorld = Pick<PrefabWorldContext, 'spawnGroundItem'> & {};
 
 /** beequeenhive.lua fn: the fields it sets on inst. */
 export class BeeQueenHiveInstance extends PrefabInstance {
@@ -51,7 +47,6 @@ export class BeeQueenHiveInstance extends PrefabInstance {
     workable: Workable<BeeQueenHiveInstance>;
   };
   declare SoundEmitter: SoundEmitter;
-  hiveWorld!: BeeQueenHiveWorld;
   /** The honey level a transition is about to show. */
   _honeytask?: EntityTask;
   /** The base the hive grew from, which it holds back while it stands. */
@@ -66,7 +61,6 @@ export class BeeQueenHiveBaseInstance extends PrefabInstance {
     timer: Timer;
   };
   declare SoundEmitter: SoundEmitter;
-  hiveWorld!: BeeQueenHiveWorld;
   _honeytask?: EntityTask;
   /** Set as the queen dies, until she is removed: the next hive then takes BEEQUEEN_RESPAWN_TIME. */
   queenkilled = false;
@@ -235,7 +229,14 @@ const OnWorked: OnWorkedFn = (inst, worker, workleft) => {
     // Lua 210-212
     if (loot !== undefined) {
       const { startheight, startradius } = CONFIG.loot.launch;
-      LaunchAt(instLootSpawner(inst)(loot, inst.getPosition()), inst, worker, 1, startheight, startradius);
+      LaunchAt(
+        SpawnPrefab(loot, inst.getPosition()) as ItemEntity | undefined,
+        inst,
+        worker,
+        1,
+        startheight,
+        startradius,
+      );
     }
   }
   // Lua 215-216
@@ -504,13 +505,11 @@ function bindPlayback(inst: PrefabInstance): void {
 }
 
 /** Lua 444-504. MakeObstaclePhysics(inst, PHYS_RAD_LRG) is the definition's `physics`. */
-function fn(world: BeeQueenHiveWorld): BeeQueenHiveInstance {
+function fn(): BeeQueenHiveInstance {
   const inst = new BeeQueenHiveInstance(
     BEEQUEENHIVEGROWN_ID,
     new SpriteState({ name: CONFIG.initialClip, held: true, billboard: true }),
   );
-  inst.BindWorld(world);
-  inst.hiveWorld = world;
   // Lua 449
   inst.AddSoundEmitter();
   // Lua 455-456
@@ -559,12 +558,11 @@ function makeBasePhysics(inst: PrefabInstance, radius: number): void {
 }
 
 /** Lua 506-579. The physics are the definition's `physics`. */
-function base_fn(world: BeeQueenHiveWorld): BeeQueenHiveBaseInstance {
+function base_fn(): BeeQueenHiveBaseInstance {
   const inst = new BeeQueenHiveBaseInstance(
     BEEQUEENHIVE_ID,
     new SpriteState({ name: BASE.initialClip, billboard: true }),
   );
-  inst.hiveWorld = world;
   // Lua 511
   inst.AddSoundEmitter();
   // Lua 529-536
@@ -595,15 +593,13 @@ function base_fn(world: BeeQueenHiveWorld): BeeQueenHiveBaseInstance {
 }
 
 /** The Prefab("beequeenhive", base_fn, assets) and Prefab("beequeenhivegrown", fn, assets) beequeenhive.lua returns. */
-export function beeQueenHivePrefabs(
-  world: BeeQueenHiveWorld,
-): Readonly<
+export function beeQueenHivePrefabs(): Readonly<
   Record<typeof BEEQUEENHIVE_ID, PrefabEntityDefinition<BeeQueenHiveBaseInstance>> &
     Record<typeof BEEQUEENHIVEGROWN_ID, PrefabEntityDefinition<BeeQueenHiveInstance>>
 > {
   return {
     [BEEQUEENHIVE_ID]: {
-      fn: () => base_fn(world),
+      fn: () => base_fn(),
       assets: { animationArchive: BASE.archive, buildArchives: [BASE.build], bank: BASE.bank },
       physics: { make: makeBasePhysics, radius: BASE.radii.small },
       onSpawned: inst => {
@@ -611,7 +607,7 @@ export function beeQueenHivePrefabs(
       },
     },
     [BEEQUEENHIVEGROWN_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: { animationArchive: CONFIG.archive, buildArchives: [CONFIG.build], bank: CONFIG.bank },
       assetOptions: { instancedAnimations: 'all' },
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physicsRadius },

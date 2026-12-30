@@ -50,9 +50,7 @@ async function setup() {
     '/dst/data/anim',
     prefab.model,
   );
-  inst.BindWorld({
-    spawnItem: state => inventory.entities.create(state),
-  });
+  inst.BindWorld({});
   testPlayer({ entity: inst, inventory });
   addComponent(inst, 'talker', Talker);
   return {

@@ -1,3 +1,5 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
@@ -9,8 +11,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound } from './sound';
 import { LaunchAt } from './physics';
 
@@ -34,11 +34,6 @@ SetSharedLootTable(CAVEIN_BOULDER_ID, [
   ['flint', 0.1],
 ]);
 
-export interface CaveinBoulderWorld {
-  /** lootdropper:SpawnLootPrefab; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
-
 interface Worker {
   sg?: { hasStateTag(tag: string): boolean };
   getPosition?(): { x: number; z: number };
@@ -53,21 +48,14 @@ export class CaveinBoulderInstance extends PrefabInstance {
   variation = 1;
   raised?: true;
   formed?: true;
-  readonly world: CaveinBoulderWorld;
 
-  constructor(world: CaveinBoulderWorld) {
+  constructor() {
     super(CAVEIN_BOULDER_ID, new SpriteState({ name: 'idle', billboard: true }));
-    this.world = world;
     this.sprite.playOnce('idle');
     this.addTag('heavy');
     this.addTag('boulder');
     this.addTag('caveindebris');
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, (loot, position) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[loot], itemId: loot, count: 1 },
-        new THREE.Vector3(position.x, position.y, position.z),
-      ),
-    );
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable(CAVEIN_BOULDER_ID);
 
     const workable = addComponent(this, 'workable', Workable);
@@ -86,7 +74,7 @@ function OnWorked(inst: CaveinBoulderInstance, worker: Worker): void {
     lootdropper.DropLoot(new THREE.Vector3(inst.position.x, dstUnitsToWorld(2), inst.position.z));
   } else if (inst.formed && worker.sg?.hasStateTag('working')) {
     for (const v of lootdropper.GenerateLoot()) {
-      const loot = inst.world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[v], itemId: v, count: 1 }, inst.position);
+      const loot = SpawnPrefab(v, inst.position) as ItemEntity;
       // Not ported (Lua 110): the boulder has no inventoryitem moisture to inherit.
       //   loot.components.inventoryitem:InheritMoisture(inst.components.inventoryitem:GetMoisture(), inst.components.inventoryitem:IsWet())
       LaunchAt(loot, inst, worker, 1, 1);
@@ -140,13 +128,13 @@ function OnPreLoad(inst: CaveinBoulderInstance, { caveinBoulder: data }: EntityP
 }
 
 /** The cavein_boulder Prefab; its dust FX prefabs are not ported. */
-export function caveinBoulderPrefabs(
-  world: CaveinBoulderWorld,
-): Readonly<Record<typeof CAVEIN_BOULDER_ID, PrefabEntityDefinition<CaveinBoulderInstance>>> {
+export function caveinBoulderPrefabs(): Readonly<
+  Record<typeof CAVEIN_BOULDER_ID, PrefabEntityDefinition<CaveinBoulderInstance>>
+> {
   return {
     [CAVEIN_BOULDER_ID]: {
       fn: () => {
-        const inst = new CaveinBoulderInstance(world);
+        const inst = new CaveinBoulderInstance();
         inst.OnSave = OnSave;
         inst.OnPreLoad = OnPreLoad;
         return inst;

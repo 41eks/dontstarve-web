@@ -130,7 +130,6 @@ export class BurnableItemController {
   readonly burnt = readonlySignal(this.burntState);
   readonly burnable: Burnable;
   readonly propagator?: Propagator;
-  private world?: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>;
   private removed = false;
 
   constructor(entity: ItemEntity) {
@@ -161,27 +160,13 @@ export class BurnableItemController {
             propagatorSize,
             flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
           );
-    this.burnable.SetOnBurntFn(() => {
-      const world = this.world;
-      if (!world?.spawnGroundItem) {
-        throw new Error('Burning item requires a world to spawn ash');
-      }
-      DefaultBurntFn(
-        entity,
-        { spawnGroundItem: world.spawnGroundItem, isOcean: position => world.map?.isOceanAtPoint(position) ?? false },
-        () => this.burntState.set(true),
-      );
-    });
-  }
-  bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>): void {
-    this.world = world;
+    this.burnable.SetOnBurntFn(() => DefaultBurntFn(entity, () => this.burntState.set(true)));
   }
   dispose(): void {
     if (this.removed) {
       return;
     }
     this.removed = true;
-    this.world = undefined;
   }
 }
 
@@ -205,7 +190,6 @@ export function bindBurnableItem(
   const { igniteSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
   configureBurnableItemEntity(inst);
   const controller = inst.getComponent<BurnableItemController>('burnable_item')!;
-  controller.bind(world);
   const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
   const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
   controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));

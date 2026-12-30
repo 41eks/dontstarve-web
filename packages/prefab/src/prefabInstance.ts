@@ -1525,6 +1525,12 @@ export class PrefabInstance<
     return TheWorld.Map.IsVisualGroundAtPoint(this.position.x, this.position.y, this.position.z);
   }
 
+  /** EntityScript:IsOnPassablePoint (Lua 1851-1854): TheWorld.Map:IsPassableAtPoint under the entity. */
+  IsOnPassablePoint(include_water = false, floating_platforms_are_not_passable = false): boolean {
+    const { x, y, z } = this.position;
+    return TheWorld.Map.IsPassableAtPoint(x, y, z, include_water, floating_platforms_are_not_passable);
+  }
+
   /**
    * EntityScript:GetCurrentTileType: the tile under the entity and its GetTileInfo. Off land, the highest tile id among
    * the neighbours the entity is within a sixth of a tile of.
@@ -2291,7 +2297,8 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       alwaysActive,
       materialOptions,
     } = this.prefabs[prefabId];
-    if (skinId !== undefined && !skins?.[skinId]) {
+    // An item whose skin has no art on the ground declares none, and its inst only records the skin.
+    if (skinId !== undefined && skins && !skins[skinId]) {
       throw new Error(`Unsupported ${prefabId} skin: ${skinId}`);
     }
     const instance = fn(position, this.resources);

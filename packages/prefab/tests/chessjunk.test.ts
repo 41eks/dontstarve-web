@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -40,15 +40,8 @@ function setup(playerPosition = new THREE.Vector3()) {
       collapses.push(`${size}:${material}`);
     },
   });
-  prefabs.register(
-    chessJunkPrefabs({
-      dropLoot: items => {
-        for (const item of items) {
-          dropped.push(item.itemId);
-        }
-      },
-    }),
-  );
+  mockItemSpawner(prefab => void dropped.push(prefab));
+  prefabs.register(chessJunkPrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.chessJunk);
   const spawn = (id: ChessJunkId, record?: EntitySaveRecord) =>

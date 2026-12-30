@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -47,21 +47,17 @@ async function setup() {
   mockWorldFx(fx);
   /** periodicspawner's glommerfuel: an entity that is hidden and shown. */
   const fuels: PrefabInstance[] = [];
-  const spawnGroundItem = vi.fn((definition: { itemId: string }) => {
-    const fuel = new PrefabInstance(definition.itemId, new SpriteState({ name: '', none: true }));
+  const spawnGroundItem = vi.fn((prefab: string) => {
+    const fuel = new PrefabInstance(prefab, new SpriteState({ name: '', none: true }));
     fuels.push(fuel);
     return fuel as never;
   });
+  mockItemSpawner(spawnGroundItem);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(
-    glommerPrefabs({
-      isPassableAtPoint: () => true,
-      spawnGroundItem,
-    }),
-  );
+  prefabs.register(glommerPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.glommers);
   return {
@@ -574,10 +570,7 @@ it('is a companion only of a glommerflower, and sleeps at night near its leader 
     // periodicspawner: glommerfuel at its feet, which the goo state hides and shows.
     glommer.StopBrain('test');
     glommer.components.periodicspawner.DoSpawn();
-    expect(context.spawnGroundItem).toHaveBeenCalledWith(
-      expect.objectContaining({ itemId: CONFIG.periodicspawner.prefab, count: 1 }),
-      glommer.getPosition(),
-    );
+    expect(context.spawnGroundItem).toHaveBeenCalledWith(CONFIG.periodicspawner.prefab, glommer.getPosition());
     expect(glommer.sg.stateName).toBe('goo');
     expect(glommer.components.periodicspawner.remainingSeconds).toBeGreaterThanOrEqual(CONFIG.periodicspawner.basetime);
   } finally {

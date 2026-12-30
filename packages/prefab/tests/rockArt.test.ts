@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -76,10 +77,9 @@ it('shares split-bank cave-in art and preserves its variation, raised pose, iden
 });
 
 it('keeps the celestial orb as static art without mining or dropping loot', async () => {
-  const manager = rockWorld(new THREE.Scene(), {
-    spawnGroundItem: () => {
-      throw new Error('Static art must not drop loot');
-    },
+  const manager = rockWorld(new THREE.Scene());
+  mockItemSpawner(() => {
+    throw new Error('Static art must not drop loot');
   });
   try {
     const model = manager.spawn('moonrockseed', new THREE.Vector3());

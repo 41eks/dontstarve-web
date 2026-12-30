@@ -16,7 +16,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -61,13 +61,7 @@ export const BISHOP_TARGETING_FX_ID = 'bishop_targeting_fx';
 export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
-export type BishopWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'player'>> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    /** Map:IsPassableAtPoint, for the brain. */
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type BishopWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -401,9 +395,8 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
-  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld();
 
   inst.SpawnTargetingFx = at => SpawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
   inst.SpawnChargeFx = at => SpawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;
@@ -463,14 +456,14 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   addComponent(inst, 'knownlocations', KnownLocations);
 
   // Lua 259-262
-  const locomotor = addComponent(inst, 'locomotor', LocoMotor, { pathfinder: world.pathfinder });
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
 
   // Lua 264, 266. Not ported (Lua 265): drownable.
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 268-271
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

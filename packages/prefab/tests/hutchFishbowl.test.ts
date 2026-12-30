@@ -10,7 +10,7 @@ import { WORLD_SCALE } from '../src/tile';
 import snapshot from '../../../tools/profile/snapshots/hutch_fishbowl.json' with { type: 'json' };
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createSignal } from '../../signals/src';
 import { DisposeTileStates, GetTileStateAtPoint } from '../../componets/src/tileManager';
@@ -52,17 +52,12 @@ function setup() {
   const world = bindTestWorld();
   ground.prefabs.register(
     hutchPrefabs({
-      isWalkable: () => true,
-      isPassable: () => true,
       random: () => 0.5,
       inventory,
-      spawnItem: testItem,
       restoreItem: testRestoreItem,
       mountFx: () => () => {},
     }),
   );
-  // The scene's walkable ground.
-  ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
     PREFAB_DEFINITIONS.groundItems,

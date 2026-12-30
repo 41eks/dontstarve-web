@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabInstance } from '../src/prefabInstance';
@@ -76,8 +77,9 @@ it('uses 33 ordinary or 132 golden mining hits and removes depleted equipment th
 it('changes full/med/low source poses and resets surviving rock work on reload', async () => {
   const scene = new THREE.Scene(),
     spawn = vi.fn(() => undefined);
-  const rocks = rockWorld(scene, { spawnGroundItem: spawn });
-  const restored = rockWorld(new THREE.Scene(), { spawnGroundItem: spawn });
+  const rocks = rockWorld(scene);
+  const restored = rockWorld(new THREE.Scene());
+  mockItemSpawner(spawn);
   try {
     rocks.spawn('rock1', new THREE.Vector3(3, 0, 4));
     const target = workTargets('MINE')[0],

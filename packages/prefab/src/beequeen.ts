@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
@@ -20,7 +21,7 @@ import type { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -33,7 +34,7 @@ import { BEEQUEEN_CONFIG as CONFIG } from './generated/beequeen.schema';
 import type { BeeQueenHiveBaseInstance } from './beequeenhivegrown';
 import type * as Lua from './generated/beequeen.schema';
 import { HONEY_TRAIL_ID, honeyTrailPrefabs, type HoneyTrailInstance } from './honey_trail';
-import { PrefabInstance, prefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { CreateBrainWorld } from './shadowcreature';
 import { FindPlayersInRange } from './simutil';
@@ -66,16 +67,10 @@ export const BEEQUEEN_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
-export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsPassableAtPoint, which takes the ocean for passable when water is allowed. */
-    isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
-    /** Map:IsOceanAtPoint. */
-    isOceanAtPoint(position: ReadonlyVector3): boolean;
-    spawnLoot: LootSpawn;
-    /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  };
+export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+  /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 const ATTACK_RANGE = dstUnitsToWorld(TUNING.BEEQUEEN_ATTACK_RANGE);
@@ -170,12 +165,6 @@ export class BeeQueenInstance extends PrefabInstance {
     return min + Math.floor(this.random() * (max - min + 1));
   }
 
-  // conventions-allow instance-method: AllPlayers; the world has one player.
-  AllPlayers(): readonly PrefabInstance[] {
-    const player = prefabInstance<PrefabInstance>(this.worldServices?.player);
-    return player === undefined ? [] : [player];
-  }
-
   // conventions-allow instance-method: SpawnPrefab("beeguard"), which the stategraph then places.
   SpawnGuard(position: ReadonlyVector3): BeeGuardInstance {
     return SpawnPrefab(BEEGUARD_ID, position) as BeeGuardInstance;
@@ -213,7 +202,7 @@ const TrySpawnHoney: Lua.TrySpawnHoney = luaFunction(
   'TrySpawnHoney',
   (inst: BeeQueenInstance, x, z, min_scale, max_scale, duration): void => {
     const position = new Vector3(x, 0, z);
-    if (inst.beeWorld.isPassableAtPoint(position)) {
+    if (TheWorld.Map.IsPassableAtPoint(x, 0, z)) {
       const fx = SpawnPrefab(HONEY_TRAIL_ID, position) as HoneyTrailInstance;
       const variation = PickHoney(inst);
       const scale = min_scale + inst.random() * (max_scale - min_scale);
@@ -498,10 +487,9 @@ function fn(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(world);
+  inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;
 
   // Lua 356-370. MakeFlyingGiantCharacterPhysics (Lua 370) is the definition's physics.
@@ -528,7 +516,7 @@ function fn(
 
   // Lua 402-406
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(BEEQUEEN_ID);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(BEEQUEEN_ID);
 
   // Lua 408-412
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
@@ -539,7 +527,6 @@ function fn(
 
   // Lua 414-418
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: { ignorewalls: true, allowocean: true },
   });
   locomotor.EnableGroundSpeedMultiplier(false);

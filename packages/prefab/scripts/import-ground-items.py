@@ -289,6 +289,8 @@ def main():
     # poop.lua spawns flies as a NOCLICK/DECOR child, not as an inventory item.
     assets.add('anim/flies.zip')
     add('spoiled_food', 'spoiled', 'spoiled_food', 'idle', 'spoiledfood')
+    # spoiledfood.lua's icebox_valid, which containers.lua's params.icebox.itemtestfn reads.
+    items['spoiled_food']['tags'] = ['icebox_valid']
     # gunpowder.lua ground art; explode_small.lua plays anim/explode.zip (bank/build explode, clip small) as its fx.
     add('gunpowder', 'gunpowder', 'gunpowder', 'idle', 'gunpowder')
     # fence.lua MakeInvItem: bank/build `fence`, clip `inventory`. The placed `fence` uses bank `fence` (wide) and

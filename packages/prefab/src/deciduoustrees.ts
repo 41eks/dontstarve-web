@@ -62,7 +62,6 @@ SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 export interface DeciduousWorld extends LeafWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
 /** deciduoustrees.lua's normal build. Growth and work belong to the logical tree, independently of loaded art. */
@@ -104,10 +103,7 @@ export class DeciduousInstance extends PrefabInstance {
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(chop_tree);
     workable.SetOnFinishCallback(chop_down_tree);
-    addComponent(this, 'lootdropper', LootDropper, prefab => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     const growable = addComponent(this, 'growable', Growable);
     growable.stages = DECIDUOUS_GROW_TIME.map(time => ({
       time: () => time.base + (random() * 2 - 1) * time.random,
@@ -300,16 +296,7 @@ function startAcornTask(inst: DeciduousInstance): void {
       .getPosition()
       .clone()
       .addScaledVector(cameraRight(inst), inst.random() < 0.5 ? WORLD_SCALE : -WORLD_SCALE);
-    const loot = new Map<string, number>();
-    for (const itemId of inst.components.lootdropper.GenerateLoot()) {
-      loot.set(itemId, (loot.get(itemId) ?? 0) + 1);
-    }
-    if (loot.size) {
-      inst.world.dropLoot(
-        [...loot].map(([itemId, count]) => ({ itemId, count })),
-        position,
-      );
-    }
+    inst.components.lootdropper.DropLoot(position);
     inst.burntcone = true;
   });
 }
@@ -390,20 +377,14 @@ function chop_down_tree(inst: DeciduousInstance, worker: Worker): void {
   const right = cameraRight(inst);
   const workerPosition = worker.getPosition?.();
   const onRight = workerPosition ? workerPosition.clone().sub(inst.position).dot(right) > 0 : inst.random() <= 0.5;
-  const loot = new Map<string, number>();
-  for (const itemId of inst.components.lootdropper.GenerateLoot()) {
-    loot.set(itemId, (loot.get(itemId) ?? 0) + 1);
-  }
+  const pt = inst
+    .getPosition()
+    .clone()
+    .addScaledVector(right, onRight ? -WORLD_SCALE : WORLD_SCALE);
   if (stageOf(inst) === 2 && inst.leaves.state.leaf.value === 'colorful') {
-    loot.set('acorn', (loot.get('acorn') ?? 0) + 1);
+    inst.components.lootdropper.SpawnLootPrefab('acorn', pt);
   }
-  inst.world.dropLoot(
-    [...loot].map(([itemId, count]) => ({ itemId, count })),
-    inst
-      .getPosition()
-      .clone()
-      .addScaledVector(right, onRight ? -WORLD_SCALE : WORLD_SCALE),
-  );
+  inst.components.lootdropper.DropLoot(pt);
   const clip = `${onRight ? 'fallleft' : 'fallright'}_${DECIDUOUS_STAGES[stageOf(inst)]}`;
   make_stump(inst);
   playOnce(inst, clip);

@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -30,17 +31,11 @@ function setup(playerPosition = new THREE.Vector3()) {
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     dropped: string[] = [];
+  mockItemSpawner(prefab => void dropped.push(prefab));
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(
-    chesspiecePrefabs({
-      spawnGroundItem: definition => {
-        dropped.push(definition.itemId);
-        return undefined;
-      },
-    }),
-  );
+  prefabs.register(chesspiecePrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.chesspieces);
   const pieces = {

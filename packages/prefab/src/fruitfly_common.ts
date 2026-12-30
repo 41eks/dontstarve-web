@@ -1,7 +1,6 @@
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
@@ -11,7 +10,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import type { LootDropper, LootSpawn } from '../../componets/src/lootdropper';
+import type { LootDropper } from '../../componets/src/lootdropper';
 import type { SanityAura } from '../../componets/src/sanityaura';
 import { Sleeper } from '../../componets/src/sleeper';
 import type { FruitFlyGraph } from '../../stategraphs/src/SGfruitfly';
@@ -33,12 +32,7 @@ import { weighted_seed_table } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'player'>> & {
-    /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
-    isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
-    spawnLoot: LootSpawn;
-  };
+export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -122,10 +116,9 @@ export function common<Inst extends FruitFlyEntity>(
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     fire: world.fire,
-    player: world.player,
   });
   inst.world = {
-    ...CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint }),
+    ...CreateBrainWorld(),
     weighted_seed_table,
   };
   inst.AddSoundEmitter();
@@ -152,14 +145,13 @@ export function PlayInitialAnimation(inst: FruitFlyEntity, sprites: { readonly a
 }
 
 /** Lua 78-95: common_server. */
-export function common_server(inst: FruitFlyEntity, world: FruitFlyWorld): FruitFlyEntity {
+export function common_server(inst: FruitFlyEntity): FruitFlyEntity {
   addComponent(inst, 'inspectable', Inspectable);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleeper.resistance);
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-    pathfinder: world.pathfinder,
     pathcaps: CONFIG.pathcaps,
   });
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);

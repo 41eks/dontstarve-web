@@ -1,13 +1,11 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import { groundLootSpawner } from './groundPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { WorldMigrator, type WorldMigratorShard } from '../../componets/src/worldmigrator';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound } from './sound';
 import { MakeObstaclePhysics } from './standardcomponents';
@@ -34,8 +32,6 @@ export const CAVES_SHARD = 'Caves';
 export interface CaveEntranceWorld {
   /** The shard link behind `cave_entrance_open`; without it the destination is never available. */
   shard?: WorldMigratorShard;
-  /** lootdropper:DropLoot when the closed entrance is mined open; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
 }
 
 const NO_SHARD: WorldMigratorShard = {
@@ -76,17 +72,17 @@ export class CaveEntranceInstance extends PrefabInstance {
     if (open) {
       open_fn(this);
     } else {
-      closed_fn(this, world);
+      closed_fn(this);
     }
   }
 }
 
 /** closed_fn: MINE for ROCKS_MINE work; OnWork shows low/med/idle_closed and finally drops the loot and opens. */
-function closed_fn(inst: CaveEntranceInstance, world: CaveEntranceWorld): void {
+function closed_fn(inst: CaveEntranceInstance): void {
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('MINE');
   workable.SetWorkLeft(ROCKS_MINE);
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => OnWork(inst, workleft));
   // shard_name "Caves", kept as the destination the arriving player's portal id is matched against.
   inst.components.worldmigrator.SetEnabled(false);

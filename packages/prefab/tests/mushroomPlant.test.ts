@@ -45,7 +45,6 @@ function setup() {
     rain = createSignal<'none' | 'rain' | 'snow'>('none');
   const mushrooms = plantManager(mushroomPlantPrefabs, scene, {
     rain,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const advance = (seconds: number) => {
     scheduler.advance(seconds);
@@ -97,7 +96,6 @@ it('opens at night, is picked for a blue_cap, regrows after rainy periods and ke
 
     const restored = plantManager(mushroomPlantPrefabs, new THREE.Scene(), {
       rain: s.rain,
-      spawnGroundItem: (definition, position, options) => s.ground.spawnGroundItem(definition, position, options),
     });
     try {
       await drawn(restored.restore('blue_mushroom', record).transform.model);
@@ -229,7 +227,6 @@ it('releases the mushroom sprite outside the tickingarea and keeps its pose and 
   const mushrooms = plantManager(mushroomPlantPrefabs, new THREE.Scene(), {
     rain: createSignal<'none' | 'rain' | 'snow'>('none'),
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const meshes = (model: THREE.Object3D) => {
     let count = 0;

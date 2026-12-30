@@ -369,7 +369,8 @@
   "dontstarve/characters/woodie/lucy_warn_3",
   "dontstarve/characters/woodie/moose/footstep",
   "dontstarve/characters/woodie/moose/punch",
-  "dontstarve/characters/woodie/moose/slide"
+  "dontstarve/characters/woodie/moose/slide",
+  "dontstarve/creatures/bat/flap"
  ],
  "prefabs": {
   "acorn": [
@@ -3894,10 +3895,14 @@
    "dontstarve/creatures/together/hutch/light_off"
   ],
   "icebox": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],
   "icebox_placer": [
+   "dontstarve/common/ice_box_LP",
+   "dontstarve/common/icebox_craft",
    "dontstarve/common/icebox_open",
    "dontstarve/common/icebox_close"
   ],

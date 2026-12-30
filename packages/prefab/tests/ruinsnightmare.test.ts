@@ -1,4 +1,6 @@
-import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
+import { spawnedFx, mockSpawnPrefab, mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -24,11 +26,7 @@ import { BindTileMapSize } from '../../componets/src/tileManager';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { RUINSNIGHTMARE_CONFIG as CONFIG } from '../src/generated/ruinsnightmare.schema';
-import {
-  NightmareCreatureInstance,
-  nightmareCreaturePrefabs,
-  type NightmareCreatureWorld,
-} from '../src/nightmarecreature';
+import { NightmareCreatureInstance, nightmareCreaturePrefabs } from '../src/nightmarecreature';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import {
   RUINSNIGHTMARE_HORN_ATTACK_ID,
@@ -41,7 +39,7 @@ import { TheWorld } from '../src/TheWorld';
 const ID = 'ruinsnightmare';
 const position = new Vector3(3, 0, -6);
 
-async function setup(services: Partial<NightmareCreatureWorld> = {}) {
+async function setup() {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -53,9 +51,9 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   await area.visit(position);
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
-  const players: PrefabInstance[] = [];
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
+  mockItemSpawner(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -63,22 +61,14 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   prefabs.register(ruinsNightmareHornAttackPrefabs());
   /** TheWorld.components.riftspawner:IsShadowPortalActive(). */
   const rift = { open: false };
-  prefabs.register(
-    nightmareCreaturePrefabs({
-      getPlayers: () => players,
-      isPassableAtPoint: () => true,
-      spawnLoot: () => undefined,
-      riftspawner: { IsShadowPortalActive: () => rift.open },
-      ...services,
-    }),
-  );
+  TheWorld.AddComponent('riftspawner', { IsShadowPortalActive: () => rift.open });
+  prefabs.register(nightmareCreaturePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareCreatures);
   return {
     area,
     fetch,
     fx,
-    players,
     prefabs,
     registry,
     rift,
@@ -421,9 +411,8 @@ async function replay({ scenario, replay: recorded }: Recording) {
   // math.random(8) of the first horn's SetUp comes from the recorder's seed, not `input.random`: where the horn was put,
   // ten units from its target, tells the angle.
   const placed = recorded!.operations.find(o => o.entity > 1 && o.name === 'SetPosition');
-  const context: Context = await setup({
-    isPassableAtPoint: () => !ocean,
-  });
+  worldMap({ IsPassableAtPoint: () => !ocean });
+  const context: Context = await setup();
   mockSpawnPrefab((_prefab, point) => {
     const horn = context.prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, point);
     const { SetUp } = horn;
@@ -457,7 +446,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       addComponent(entity, 'combat', Combat);
     }
     if (entity.hasTag('player')) {
-      context.players.push(entity);
+      addPlayer(entity);
     }
     entity.ListenForEvent('onwenthome', () => line('onwenthome', e.id));
     entity.ListenForEvent('knockback', () => line('knockback', e.id));

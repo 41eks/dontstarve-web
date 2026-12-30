@@ -55,7 +55,6 @@ function setup() {
   const { season, snowLevel } = bindTestWorld();
   const bushes = plantManager(rockAvocadoBushPrefabs, scene, {
     physics,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.rockAvocadoBushes, {
@@ -187,7 +186,6 @@ it('digs three separate fruits and a root, transplants, fertilizes and stops aft
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,
@@ -286,6 +284,7 @@ it('exports and reloads debug commands, roots and fruit; a saved burning mature 
     restored.ground.restoreEntities(saved.world.entities);
     expect(restored.ground.exportEntities()).toEqual(s.ground.exportEntities());
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
+    restored.ground.bind();
     await drawn(restored.bushes.restore('rock_avocado_bush', record).transform.model);
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(
@@ -294,6 +293,7 @@ it('exports and reloads debug commands, roots and fruit; a saved burning mature 
         .slice(-4)
         .map(stack => stack.itemId),
     ).toEqual(['rock_avocado_fruit', 'rock_avocado_fruit', 'rock_avocado_fruit', 'ash']);
+    s.ground.bind();
     s.advance(20);
     expect(s.bushes.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(

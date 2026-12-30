@@ -17,7 +17,6 @@ import { MONKEYBARREL_CONFIG as CONFIG } from './generated/monkeybarrel.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { definePrefabIds } from './prefabRegistration';
-import { groundLootSpawner } from './groundPrefab';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeObstaclePhysics } from './standardcomponents';
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
@@ -242,7 +241,7 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
   // spawn function answers nothing.
   childspawner.ConfigureSpawning(() => undefined, CONFIG.childspawner.spawnPeriod);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(CONFIG.loot.table);
 
   const workable = addComponent(inst, 'workable', Workable<MonkeyBarrelInstance>);
@@ -278,7 +277,7 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
       fxLevel: CONFIG.burnable.fxLevel,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

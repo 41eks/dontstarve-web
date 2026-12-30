@@ -1,3 +1,5 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
+import { TheWorld } from '../src/TheWorld';
 import { TheSim } from '../src/TheSim';
 import { headingCamera } from '../src/followcamera';
 import { SpriteState, PrefabDisplayGroup, prefabDisplay } from '../../display/src';
@@ -82,10 +84,10 @@ function setup(playerPosition = new THREE.Vector3()) {
   const heading = createSignal(45),
     fire = FireFxHost.create();
   const dropLoot = vi.fn(),
-    dropItem = vi.fn(),
-    addWall = vi.fn(),
-    removeWall = vi.fn();
-  const spawnItem = vi.fn((state: { itemId: string; count: number }) => testItem(state));
+    addWall = vi.spyOn(TheWorld.Pathfinder, 'AddWall'),
+    removeWall = vi.spyOn(TheWorld.Pathfinder, 'RemoveWall');
+  const spawnItem = vi.fn((itemId: string) => testItem({ itemId, count: 1 }));
+  mockItemSpawner(spawnItem);
   const player = new THREE.Group();
   player.position.copy(playerPosition);
   const world = {
@@ -100,12 +102,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     renderer: { domElement: canvas },
     fire,
     tickingarea: () => createMemo(() => awake.get()),
-    pathfinder: { AddWall: addWall, RemoveWall: removeWall },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     actionEvents: new EventEmitter<PlayerActionEvents>(),
-    dropLoot,
-    dropItem,
-    spawnItem,
   } as unknown as WorldContext;
   const displays = new PrefabDisplayGroup(world.scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -144,7 +142,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     update,
     dispose,
     dropLoot,
-    dropItem,
     spawnItem,
     addWall,
     removeWall,
@@ -338,7 +335,7 @@ it('previews against the camera, swaps banks as it rotates, places on click and 
 }, 20000);
 
 it('is hammered in three hits for a twig, can be reskinned, and burns into ash without being saved', async () => {
-  const { world, registry, fences, update, dispose, dropItem, spawnItem, addWall, removeWall } = setup();
+  const { world, registry, fences, update, dispose, spawnItem, addWall, removeWall } = setup();
   try {
     await registry.restoreAll({ fence: [fenceRecord('fence:1', [6, 0, 6], { rot: 2 })] });
     const [fence] = fences(),
@@ -363,8 +360,7 @@ it('is hammered in three hits for a twig, can be reskinned, and burns into ash w
     fire.StopSmoldering();
     // DefaultBurntFn: ash at the fence, then Remove.
     update(25);
-    expect(spawnItem).toHaveBeenCalledWith({ itemId: 'ash', count: 1 });
-    expect(dropItem).toHaveBeenCalled();
+    expect(spawnItem).toHaveBeenCalledWith('ash', expect.anything());
     expect(fence.isRemoved).toBe(true);
     expect(removeWall).toHaveBeenCalled();
     expect(workTargets('HAMMER')).toEqual([]);
@@ -389,8 +385,7 @@ it('is hammered in three hits for a twig, can be reskinned, and burns into ash w
       target.work();
     }
     attacker.remove();
-    expect(spawnItem).toHaveBeenCalledWith({ itemId: 'twigs', count: 1 });
-    expect(dropItem).toHaveBeenCalledWith(expect.objectContaining({ prefab: 'twigs' }), expect.any(THREE.Vector3));
+    expect(spawnItem).toHaveBeenCalledWith('twigs', expect.anything());
     expect(second.isRemoved).toBe(true);
     expect(world.physics!.bodies).toHaveLength(0);
   } finally {
@@ -399,10 +394,11 @@ it('is hammered in three hits for a twig, can be reskinned, and burns into ash w
 }, 20000);
 
 it('settles a fence hit on sleep, reskins dormant art, restores mirroring, and completes burning while dormant', async () => {
-  const { world, awake, heading, registry, fences, update, dispose } = setup();
+  const { world, awake, heading, registry, fences, update, dispose, spawnItem } = setup();
   const content = bindTestWorld();
   content.camerarotation.set(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4));
   const restored = setup();
+  mockItemSpawner(spawnItem);
   try {
     await registry.restoreAll({ fence: [fenceRecord('fence', [3, 0, 6])] });
     const [instance] = fences(),
@@ -435,7 +431,7 @@ it('settles a fence hit on sleep, reskins dormant art, restores mirroring, and c
     awake.set(false);
     await settle();
     update(25);
-    expect(world.spawnItem).toHaveBeenCalledWith({ itemId: 'ash', count: 1 });
+    expect(spawnItem).toHaveBeenCalledWith('ash', expect.anything());
     expect(records(registry)).toEqual([]);
     expect(world.physics!.bodies).toHaveLength(0);
     awake.set(true);

@@ -1,8 +1,8 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { createRenderEffect, GetTime, untrack, WorldContentKey, type WorldPhase } from '@dontstarve-web/signals';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import type { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { GlommerBrain } from '../../brains/src/glommerbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -27,8 +27,6 @@ import { addComponent } from './components';
 import { GLOMMER_CONFIG as CONFIG } from './generated/glommer.schema';
 import type * as Lua from './generated/glommer.schema';
 import type { GlommerSaveData } from './generated/saveData';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { instLootSpawner } from './groundPrefab';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
@@ -48,11 +46,7 @@ import { TheWorld } from './TheWorld';
 export const GLOMMER_ID = CONFIG.prefab;
 
 /** TheWorld as glommer.lua, SGglommer.lua and glommerbrain.lua reach it. */
-export type GlommerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'spawnGroundItem'>> & {
-    /** Map:IsPassableAtPoint(x, 0, z, allow_water): pathcaps.allowocean lets it cross the ocean. */
-    isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
-  };
+export type GlommerWorld = Pick<PrefabWorldContext, 'physics'>;
 
 /** Lua 1-5, and frozen.zip for the frozen states' swap_frozen symbol (SGglommer.lua:146). */
 export const GLOMMER_ART = {
@@ -195,25 +189,22 @@ export const OnStartFollowing: Lua.OnStartFollowing = luaFunction('OnStartFollow
  * periodicspawner.lua TrySpawn's SpawnPrefab(prefab) and Transform:SetPosition at the spawner (Lua 182-186), for the
  * ground item glommerfuel is.
  */
-function SpawnFuel(inst: GlommerInstance, world: GlommerWorld, prefab: string | undefined): ItemEntity | undefined {
+function SpawnFuel(inst: GlommerInstance, prefab: string | undefined): ItemEntity | undefined {
   if (prefab === undefined) {
     return undefined;
   }
-  return world.spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, inst.getPosition());
+  return SpawnPrefab(prefab, inst.getPosition()) as ItemEntity;
 }
 
 /** Lua 73-158: fn on the master sim, in its order. */
 export const fn = luaFunction(
   'fn',
-  (world: GlommerWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): GlommerInstance => {
+  (position: ReadonlyVector3, sprites: { readonly archives: unknown }): GlommerInstance => {
     // Lua 74-81: the transform is the instance's, the AnimState is made on first use.
     const inst = new GlommerInstance(GLOMMER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
     inst.setPosition(position.x, 0, position.z);
-    inst.BindWorld({
-      spawnGroundItem: world.spawnGroundItem,
-    });
     inst.moon = TheWorld.state.watch(WorldContentKey.Moon, stop => inst.onRemove(stop));
-    inst.world = CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint });
+    inst.world = CreateBrainWorld();
     inst.AddSoundEmitter();
     // Lua 79, 83
     inst.AddDynamicShadow().SetSize(2, 0.75);
@@ -257,7 +248,7 @@ export const fn = luaFunction(
     addComponent(inst, 'health', Health);
     addComponent(inst, 'combat', Combat);
     addComponent(inst, 'knownlocations', KnownLocations);
-    addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     inst.components.lootdropper.SetChanceLootTable(GLOMMER_ID);
 
     // Lua 125-130
@@ -274,14 +265,13 @@ export const fn = luaFunction(
 
     // Lua 135-137
     const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
-      pathfinder: world.pathfinder,
       pathcaps: CONFIG.pathcaps,
     });
     locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
     // Lua 139-144
     const periodicspawner = addComponent(inst, 'periodicspawner', PeriodicSpawner<ItemEntity>, prefab => {
-      const ent = SpawnFuel(inst, world, prefab);
+      const ent = SpawnFuel(inst, prefab);
       return { spawned: true, ent };
     });
     periodicspawner.SetOnSpawnFn((_, fuel) => OnSpawnFuel(inst, fuel!));
@@ -346,12 +336,10 @@ function BindGlommerLifecycle(inst: GlommerInstance): void {
 }
 
 /** Prefab("glommer", fn, assets, prefabs), Lua 160. */
-export function glommerPrefabs(
-  world: GlommerWorld,
-): Record<typeof GLOMMER_ID, PrefabEntityDefinition<GlommerInstance>> {
+export function glommerPrefabs(): Record<typeof GLOMMER_ID, PrefabEntityDefinition<GlommerInstance>> {
   return {
     [GLOMMER_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: GLOMMER_ART,
       skins: CONFIG.skins,
       minimapIcon: CONFIG.minimap.icon,

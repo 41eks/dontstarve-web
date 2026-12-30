@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -401,6 +401,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   const trace: Trace = [];
   let tick = 0;
   const line = (...parts: unknown[]) => trace.push([parts.join(' '), tick]);
+  // The recording has the container's DropEverything as one call, without how each item lands.
+  let dropping = false;
   const item = ({ prefab, tags = input.spawnTags[prefab] ?? [], edible, loot }: StoredItem): ItemEntity => {
     const made = new ItemEntity({ itemId: prefab, count: 1 }, undefined, id => item({ prefab: id }));
     for (const tag of tags) {
@@ -410,7 +412,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
       edible: edible && {},
       lootdropper: loot && { GenerateLoot: () => loot },
       inventoryphysics: {
-        Launch: ({ height, speed, ySpeed }: LootLaunch) => line('launch', height, Math.round(speed.min), ySpeed.min),
+        Launch: ({ height, speed, ySpeed }: LootLaunch) =>
+          dropping || line('launch', height, Math.round(speed.min), ySpeed.min),
       },
     }).forEach(([name, component]) => component && Reflect.set(made.components, name, component));
     return made;
@@ -418,15 +421,17 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   let random = [input.random];
   vi.spyOn(Math, 'random').mockImplementation(() => (random.length > 1 ? random.shift()! : random[0]));
   mockWorldFx({ spawn: vi.fn(), collapse: () => line('collapse') });
-  const context = setup({
-    spawnItem: ({ itemId }: { itemId: string }) => {
-      line('spawn', itemId);
-      return item({ prefab: itemId });
-    },
-    spawnLoot: (itemId: string) => line('spawn', itemId),
-    dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
-    schoolspawner: { GetFishPrefabAtPoint: () => 'oceanfish_small_1', CalcPercentOceanTilesAtPoint: () => 1 },
-  } as never);
+  mockSpawnPrefab((prefab, at) => {
+    line('spawn', prefab);
+    const spawned = item({ prefab });
+    spawned.copyPosition(at);
+    return spawned;
+  });
+  const context = setup();
+  TheWorld.AddComponent('schoolspawner', {
+    GetFishPrefabAtPoint: () => 'oceanfish_small_1',
+    CalcPercentOceanTilesAtPoint: () => 1,
+  });
   TheWorld.ListenForEvent('ms_shoalfishhooked', shoal => line('ms_shoalfishhooked', shoal?.prefab ?? 'none'));
   scheduler.advance(input.startTick * dt - scheduler.now);
   const { load, play, buildings } = context;
@@ -479,7 +484,13 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   spy(inst, 'removeTag', trawlerTag('RemoveTag'));
   // The recording's DropLoot drops nothing.
   vi.spyOn(inst.components.lootdropper!, 'DropLoot').mockImplementation(() => line('DropLoot') as never);
-  spy(container, 'DropEverything', () => ['DropEverything']);
+  const DropEverything = container.DropEverything.bind(container);
+  vi.spyOn(container, 'DropEverything').mockImplementation(pt => {
+    line('DropEverything');
+    dropping = true;
+    DropEverything(pt);
+    dropping = false;
+  });
   spy(inst, 'remove', () => ['Remove']);
   const sg = inst.sg as unknown as { enterState(name: string, params: unknown): void };
   spy(sg, 'enterState', name => ['state', name]);

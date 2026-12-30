@@ -1,3 +1,4 @@
+import { LootDropper } from '../../componets/src/lootdropper';
 import type { MarbleShrubInstance } from './marbleshrub';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
@@ -9,12 +10,10 @@ import { Deployable } from '../../componets/src/deployable';
 import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { configureBurnableItemEntity } from './burnableItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import catalog from './groundItems.json' with { type: 'json' };
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const MARBLEBEAN_SAPLING_ID = 'marblebean_sapling' as const;
@@ -22,11 +21,6 @@ const DAY_TIME = 300; // tuning.lua day_time.
 // planted_tree.lua startgrowing without growtimes: TUNING.PINECONE_GROWTIME = {base = .75 * day_time, random = .25 * day_time}.
 export const MARBLEBEAN_GROW_TIME = { base: 0.75 * DAY_TIME, random: 0.25 * DAY_TIME } as const;
 const GROW = 'grow';
-
-export interface MarbleBeanSaplingWorld {
-  /** digup's marblebean; its display loads the art. */
-  spawnGroundItem: SpawnGroundItem;
-}
 
 /** marblebean.lua: deployable(PLANT) with default spacing and its ondeploy; the sapling starts growing as it spawns. */
 export function configureMarbleBeanEntity(entity: ItemEntity): void {
@@ -62,12 +56,9 @@ export function configureMarbleBeanEntity(entity: ItemEntity): void {
 
 /** planted_tree.lua sapling_fn("marblebean", ...): a fireproof sapling with a `grow` timer and a DIG workable. */
 export class MarbleBeanSaplingInstance extends PrefabInstance {
-  private readonly world: MarbleBeanSaplingWorld;
-
-  constructor(position: ReadonlyVector3, world: MarbleBeanSaplingWorld) {
+  constructor(position: ReadonlyVector3) {
     super(MARBLEBEAN_SAPLING_ID, new SpriteState({ name: 'idle_planted', billboard: true }));
     this.setPosition(position.x, 0, position.z);
-    this.world = world;
     this.deploySmartRadius = dstUnitsToWorld(1);
     this.sprite.playOnce('idle_planted');
     this.addTag('marbleshrub');
@@ -78,6 +69,7 @@ export class MarbleBeanSaplingInstance extends PrefabInstance {
         this.growtree();
       }
     });
+    addComponent(this, 'lootdropper', LootDropper).SetLoot(['marblebean']);
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('DIG');
     workable.SetWorkLeft(1);
@@ -104,20 +96,18 @@ export class MarbleBeanSaplingInstance extends PrefabInstance {
 
   /** lootdropper loot is `marblebean`, then the sapling is removed. */
   private digup(): void {
-    this.world.spawnGroundItem({ ...catalog.items.marblebean, itemId: 'marblebean', count: 1 }, this.position.clone(), {
-      fling: true,
-    });
+    this.components.lootdropper!.DropLoot();
     this.remove();
   }
 }
 
 /** planted_tree.lua's marblebean_sapling Prefab. */
-export function marbleBeanSaplingPrefabs(
-  world: MarbleBeanSaplingWorld,
-): Readonly<Record<typeof MARBLEBEAN_SAPLING_ID, PrefabEntityDefinition<MarbleBeanSaplingInstance>>> {
+export function marbleBeanSaplingPrefabs(): Readonly<
+  Record<typeof MARBLEBEAN_SAPLING_ID, PrefabEntityDefinition<MarbleBeanSaplingInstance>>
+> {
   return {
     [MARBLEBEAN_SAPLING_ID]: {
-      fn: position => new MarbleBeanSaplingInstance(position, world),
+      fn: position => new MarbleBeanSaplingInstance(position),
       assets: { animationArchive: 'marblebean.zip', buildArchives: ['marblebean.zip'], bank: 'marblebean' },
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
       onSpawned: inst => {

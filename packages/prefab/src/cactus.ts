@@ -1,3 +1,5 @@
+import { SpawnPrefab } from './SpawnPrefab';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
@@ -56,12 +58,14 @@ function onpickedfn(inst: CactusInstance, picker?: PickActor): void {
     }
     if (inst.has_flower) {
       // You get a cactus flower, yay.
-      const loot = inst.world.spawnItem?.({ itemId: CACTUS_FLOWER_ID, count: 1 });
+      const loot = SpawnPrefab(CACTUS_FLOWER_ID) as ItemEntity;
       if (loot) {
         if (inventory?.GiveItem) {
           inventory.GiveItem(loot, inst.position.clone());
         } else {
-          inst.world.dropItem?.(loot, inst.position.clone());
+          // Lua 36-37
+          const { x, y, z } = inst.position;
+          loot.components.inventoryitem.DoDropPhysics(x, y, z, true);
         }
       }
     }
@@ -130,7 +134,7 @@ function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
       fxLevel: 4,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

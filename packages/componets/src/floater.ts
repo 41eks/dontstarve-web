@@ -1,4 +1,6 @@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
 
 /** TUNING.OCEAN_WETNESS: the wetness an item that lands in the ocean has at least. */
@@ -45,14 +47,6 @@ export interface FloaterInst {
   };
 }
 
-/** TheWorld as the floater reaches it. */
-export interface FloaterWorld {
-  /** Map:IsOceanAtPoint(x, 0, z), which already leaves out the land's overhang (Map:IsVisualGroundAtPoint). */
-  isOceanAtPoint(point: ReadonlyVector3): boolean;
-  /** SpawnPrefab("splash") at `position`. */
-  SpawnSplash?(position: ReadonlyVector3): void;
-}
-
 /**
  * floater.lua: an item that lands in the ocean floats. Landing there wets it, splashes and pushes
  * `floater_startfloating`; a bank-swapping item (a tool) is drawn as floating_items' floating_item with its swap
@@ -62,7 +56,6 @@ export interface FloaterWorld {
  */
 export class Floater {
   private readonly inst: FloaterInst;
-  private world?: FloaterWorld;
   size: FloaterSize = 'small';
   vert_offset?: number;
   xscale = 1;
@@ -84,11 +77,6 @@ export class Floater {
     inst.ListenForEvent('on_landed', () => this.OnLandedServer());
     inst.ListenForEvent('on_no_longer_landed', () => this.OnNoLongerLandedServer());
     inst.ListenForEvent('onremove', () => this.OnNoLongerLandedServer());
-  }
-
-  /** TheWorld.Map and SpawnPrefab, bound with the inst's world. */
-  BindWorld(world: FloaterWorld): void {
-    this.world = world;
   }
 
   SetIsObstacle(obstacle = true): void {
@@ -116,7 +104,8 @@ export class Floater {
   }
 
   ShouldShowEffect(): boolean {
-    return this.world?.isOceanAtPoint(this.inst.position) ?? false;
+    const { x, y, z } = this.inst.position;
+    return TheWorld.Map.IsOceanAtPoint(x, y, z);
   }
 
   IsFloating(): boolean {
@@ -180,7 +169,7 @@ export class Floater {
       inventoryitem.MakeMoistureAtLeast?.(OCEAN_WETNESS);
     }
     if (this.splash && !held) {
-      this.world?.SpawnSplash?.(this.inst.position);
+      SpawnPrefab('splash', this.inst.position);
     }
     this.inst.PushEvent('floater_startfloating');
     this.landed.set(true);

@@ -10,6 +10,7 @@ import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } 
 import type { ItemPrefabWorld } from './groundPrefab';
 import { AddWeapon } from './handTool';
 import { MakeHauntableLaunch } from './standardcomponents';
+import { TheWorld } from './TheWorld';
 
 export const WATERINGCAN_ID = 'wateringcan';
 /** tuning.lua WATERINGCAN_USES. */
@@ -70,7 +71,7 @@ function onburnt(inst: ItemEntity): void {
     inst.components.finiteuses.GetUses() * inst.components.wateryprotection!.addwetness * MOISTURE_ON_BURNT_MULTIPLIER,
   );
   if (amount > 0) {
-    inst.worldServices?.farming_manager?.AddSoilMoistureAtPoint(inst.getPosition(), amount);
+    TheWorld.components.farming_manager!.AddSoilMoistureAtPoint(inst.getPosition(), amount);
   }
 }
 

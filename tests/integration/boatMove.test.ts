@@ -30,6 +30,7 @@ import { wortox } from '../../packages/prefab/src/wortox';
 import { createBufferedAction, customArriveCheck } from '../../packages/stategraphs/src/actionfns';
 import { collectPointActions } from '../../packages/stategraphs/src/componentactions';
 import { createPickupInventory } from '../fixtures/pickupFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 const DT = 1 / 30;
 /** The boat's centre: open ocean from x 0 east, land west of it. */
@@ -57,6 +58,7 @@ async function voyage() {
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(960, tiles);
+  TheWorld.BindMap(turf);
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   physics.limits = createOceanLimits(turf);
   const { instance: player, body, display } = wortox('/dst/data/anim', physics, {});
@@ -64,9 +66,9 @@ async function voyage() {
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   prefabs.track(player);
-  const platforms = new WalkablePlatformManager(turf, () => [player]);
+  const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   prefabs.register({
-    ...boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }),
+    ...boatPrefabs({}),
     ...seastackPrefabs(),
     ...mastMalbatrossPrefabs(),
   });

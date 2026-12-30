@@ -57,7 +57,6 @@ function setup() {
   const { season, snowLevel, bind } = bindTestWorld();
   const bushes = plantManager(berrybushPrefabs, scene, {
     physics,
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.berrybushes, {
@@ -229,7 +228,6 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,

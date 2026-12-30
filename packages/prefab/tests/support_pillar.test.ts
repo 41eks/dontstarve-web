@@ -1,4 +1,6 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import { testItem } from '../../../tests/fixtures/testInventory';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -45,17 +47,19 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
   });
   const walls = new Set<string>(),
     collapses: unknown[] = [],
-    loot: string[] = [];
+    loot: ItemEntity[] = [];
+  /** What was spawned, as `<prefab>x<stack size>`. */
+  const dropped = () => loot.map(item => `${item.prefab}x${item.components.stackable.stacksize}`);
   const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
+  vi.spyOn(TheWorld.Pathfinder, 'AddWall').mockImplementation(point => void walls.add(key(point)));
+  vi.spyOn(TheWorld.Pathfinder, 'RemoveWall').mockImplementation(point => void walls.delete(key(point)));
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   mockWorldFx({ collapse: (size, _position, material) => void collapses.push([size, material]) });
-  const definitions = supportPillarPrefabs({
-    pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
-    spawnGroundItem: ({ itemId, count }) => {
-      loot.push(`${itemId}x${count}`);
-      return undefined;
-    },
+  mockItemSpawner(itemId => {
+    loot.push(testItem({ itemId, count: 1 }));
+    return loot.at(-1);
   });
+  const definitions = supportPillarPrefabs();
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.supportPillars);
@@ -74,6 +78,7 @@ function setup(playerPosition = new THREE.Vector3(), isCave = true) {
     walls,
     collapses,
     loot,
+    dropped,
     scene,
     awake,
     prefabs,
@@ -109,7 +114,7 @@ afterEach(() => {
 });
 
 it('loads a saved pillar with the clip, tags, bank and component values MakePillar fn and OnLoad declare', async () => {
-  const { walls, collapses, loot, prefabs, spawn, records, definitions, requested, dispose } = setup();
+  const { walls, collapses, loot, dropped, prefabs, spawn, records, definitions, requested, dispose } = setup();
   try {
     const saved = importedRecord('dst_04E26ADB66396E8D_support_pillar_id_102571', [4, 0, -8], 40, 9);
     const inst = spawn(saved);
@@ -180,7 +185,11 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
       '_4',
       'support_pillar_broken',
     ]);
-    expect([clip(inst).name, inst.components.workable.CanBeWorked(), loot]).toEqual(['idle_hit_3', false, ['rocksx1']]);
+    expect([clip(inst).name, inst.components.workable.CanBeWorked(), dropped()]).toEqual([
+      'idle_hit_3',
+      false,
+      ['rocksx1'],
+    ]);
     expect([...prefabs.instances(SUPPORT_PILLAR_DEBRIS_ID)].map(fx => clip(fx).name)).toEqual(['hit_debris']);
     // onhammered: the scaffold's cutstone, the materials left and collapse_big; its walls go with it.
     loot.length = 0;
@@ -188,7 +197,7 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
     partial.components.workable.SetWorkLeft(1);
     partial.components.workable.SetOnWorkCallback(undefined);
     partial.components.workable.WorkedBy(player, 1);
-    expect([partial.isRemoved, loot, collapses, walls.size]).toEqual([
+    expect([partial.isRemoved, dropped(), collapses, walls.size]).toEqual([
       true,
       ['cutstonex1', 'rocksx14'],
       [['big', 'rock']],

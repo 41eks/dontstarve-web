@@ -3,7 +3,6 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import { createInventoryEquipmentViews } from './equipmentVisual';
 import { Weapon } from '../../componets/src/weapon';
 import { Equippable } from '../../componets/src/equippable';
-import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
   createRenderEffect,
@@ -23,7 +22,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -60,14 +59,10 @@ import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
-type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
+type MonkeyWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld &
   AreaAwareWorld & {
-    isWalkable(position: Vector3): boolean;
-    spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 SetSharedLootTable(
@@ -182,12 +177,10 @@ function FindTargetOfInterest(inst: MonkeyInstance) {
 function onthrow(_weapon: ItemEntity, inst: MonkeyInstance) {
   inst.components.inventory.ConsumeByName(CONFIG.spawn.prefab);
 }
-function EquipWeapons(inst: MonkeyInstance, world: MonkeyWorld) {
+function EquipWeapons(inst: MonkeyInstance) {
   // Lua 77-107: CreateEntity, no registered prefab, world art or save record.
   const make = (name: string, index: 0 | 1) => {
-    const item = new ItemEntity({ itemId: name, count: 1 }, undefined, prefab =>
-      world.spawnItem({ itemId: prefab, count: 1 }),
-    );
+    const item = new ItemEntity({ itemId: name, count: 1 }, undefined, prefab => SpawnPrefab(prefab) as ItemEntity);
     const weapon = addComponent(item, 'weapon', Weapon<ItemEntity>);
     weapon.SetDamage(CONFIG.weapons[index].damage);
     weapon.SetRange(CONFIG.weapons[index].range * WORLD_SCALE);
@@ -366,12 +359,11 @@ const OnLoad: Lua.OnLoad = (inst, data) => {
     SetNightmareMonkeyLoot(inst, false);
   }
 };
-function CreateBrainWorld(world: MonkeyWorld, cycle?: ReadonlySignal<WorldPhase>) {
+function CreateBrainWorld(cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;
 }
 
@@ -401,19 +393,15 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
     inst.addTag(tag);
   }
   inst.acidRain = TheWorld.state.watch(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(
-    world,
-    TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)),
-  );
+  inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)));
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'thief', Thief);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
-    pathfinder: world.pathfinder,
   });
   locomotor.SetTriggersCreep(false);
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
@@ -430,7 +418,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
     PeriodicSpawner,
     () => {
       const p = inst.getPosition();
-      world.spawnItem({ itemId: CONFIG.spawn.prefab, count: 1 }).setPosition(p.x, 0, p.z);
+      (SpawnPrefab(CONFIG.spawn.prefab) as ItemEntity).setPosition(p.x, 0, p.z);
       return { spawned: true };
     },
     Math.random,
@@ -440,10 +428,10 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   spawner.SetDensityInRange(CONFIG.spawn.density[0] * WORLD_SCALE, CONFIG.spawn.density[1]);
   spawner.SetMinimumSpacing(CONFIG.spawn.spacing * WORLD_SCALE);
   spawner.Start();
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(CONFIG.loot);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot(CONFIG.loot);
   const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0]);
-  eater.SetOnEatFn(() => oneat(inst, world));
+  eater.SetOnEatFn(() => oneat(inst));
   addComponent(inst, 'sleeper', Sleeper, Math.random, WORLD_SCALE).SetNocturnal(true);
   addComponent(inst, 'areaaware', AreaAware, world);
   const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
@@ -463,7 +451,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   );
   MakeHauntablePanic(inst);
   AddHauntableCustomReaction(inst, () => OnCustomHaunt(inst), true, false, true);
-  EquipWeapons(inst, world);
+  EquipWeapons(inst);
   inst.onRemove(() => {
     inst.stopHarass?.();
   });
@@ -488,10 +476,10 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   );
   return inst;
 }
-function oneat(inst: MonkeyInstance, world: MonkeyWorld) {
+function oneat(inst: MonkeyInstance) {
   const poopstack = inst.components.inventory.GetItems().find(IsPoop);
   if (!poopstack || (poopstack.components.stackable?.StackSize() ?? 1) < 3) {
-    inst.components.inventory.GiveItem(world.spawnItem({ itemId: CONFIG.spawn.prefab, count: 1 }));
+    inst.components.inventory.GiveItem(SpawnPrefab(CONFIG.spawn.prefab) as ItemEntity);
   }
 }
 export function monkeyPrefabs(world: MonkeyWorld): Record<'monkey', PrefabEntityDefinition<MonkeyInstance>> {

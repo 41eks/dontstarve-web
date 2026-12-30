@@ -40,6 +40,8 @@ export type PerishStage = 'fresh' | 'stale' | 'spoiled';
 export interface PerishableInst {
   readonly isRemoved: boolean;
   hasTag?(tag: string): boolean;
+  addTag?(tag: string): unknown;
+  removeTag?(tag: string): unknown;
   readonly components: {
     inventoryitem: { readonly owner: PerishableOwner | null; readonly slot: PerishableSlot | null };
     stackable?: { stacksize: number };
@@ -86,6 +88,33 @@ function perishPercent(perishtime: number | undefined, timer: PerishTimer): numb
   return Math.max(0, Math.min(1, timer.remainingSeconds / perishtime));
 }
 
+const PERISH_STAGES: readonly PerishStage[] = ['fresh', 'stale', 'spoiled'];
+
+function perishStage(percent: number | undefined): PerishStage | undefined {
+  return percent === undefined
+    ? undefined
+    : percent >= PERISH_FRESH
+      ? 'fresh'
+      : percent > PERISH_STALE
+        ? 'stale'
+        : 'spoiled';
+}
+
+/** Lua 1-25: `local function onpercent`, the setter of perishtime and perishremainingtime. */
+function onpercent(inst: PerishableInst, percent: number | undefined): void {
+  const stage = perishStage(percent);
+  if (stage === undefined || inst.hasTag?.(stage)) {
+    return;
+  }
+  for (const other of PERISH_STAGES) {
+    if (other !== stage) {
+      inst.removeTag?.(other);
+    }
+  }
+  inst.addTag?.(stage);
+  // Not ported (Lua 9, 17, 24): inst:PushEvent("forceperishchange"); the spoilage icons follow `percent` themselves.
+}
+
 /** components/perishable.lua; elapsed time settles every 10 game seconds. */
 export class Perishable {
   private readonly perishTimeState = createSignal<number | undefined>(undefined);
@@ -129,16 +158,7 @@ export class Perishable {
     this.stopWatchingWet = stop;
     this.settledWet = this.wet.value;
     this.percentMemo = createMemo(() => perishPercent(this.perishTimeState.get(), this.timerState.get()));
-    this.stageMemo = createMemo((): PerishStage | undefined => {
-      const percent = this.percentMemo.get();
-      return percent === undefined
-        ? undefined
-        : percent >= PERISH_FRESH
-          ? 'fresh'
-          : percent > PERISH_STALE
-            ? 'stale'
-            : 'spoiled';
-    });
+    this.stageMemo = createMemo(() => perishStage(this.percentMemo.get()));
     this.percent = readonlySignal(this.percentMemo);
     this.stage = readonlySignal(this.stageMemo);
     createEffect(() => {
@@ -146,6 +166,25 @@ export class Perishable {
     });
     if (world) {
       this.BindWorld(world);
+    }
+  }
+
+  /** perishremainingtime with its task; the property setter runs onpercent. */
+  private setTimer(timer: PerishTimer): void {
+    this.timerState.set(timer);
+    onpercent(this.inst, perishPercent(this.perishTimeState.value, timer));
+  }
+
+  /** Lua 56-58. */
+  OnRemoveEntity(): void {
+    this.dispose();
+  }
+
+  /** Lua 50-54. */
+  OnRemoveFromEntity(): void {
+    this.dispose();
+    for (const stage of PERISH_STAGES) {
+      this.inst.removeTag?.(stage);
     }
   }
 
@@ -204,9 +243,7 @@ export class Perishable {
     }
     batch(() => {
       this.perishTimeState.set(time);
-      this.timerState.set(
-        Object.freeze({ status: status === 'perishing' ? 'perishing' : 'paused', remainingSeconds: time }),
-      );
+      this.setTimer(Object.freeze({ status: status === 'perishing' ? 'perishing' : 'paused', remainingSeconds: time }));
     });
     if (status === 'perishing') {
       this.updateTask?.start(UPDATE_PERIOD);
@@ -238,7 +275,7 @@ export class Perishable {
     if (timer.status !== 'stopped' && timer.remainingSeconds / perishtime === clamped) {
       return;
     }
-    this.timerState.set(
+    this.setTimer(
       Object.freeze({
         status: timer.status === 'perishing' ? 'perishing' : 'paused',
         remainingSeconds,
@@ -257,7 +294,7 @@ export class Perishable {
     this.flush();
     const timer = this.timerState.value;
     if (timer.status === 'paused' || timer.status === 'perishing') {
-      this.timerState.set(Object.freeze({ status: 'perishing', remainingSeconds: timer.remainingSeconds }));
+      this.setTimer(Object.freeze({ status: 'perishing', remainingSeconds: timer.remainingSeconds }));
       this.updateTask?.start(UPDATE_PERIOD);
     }
   }
@@ -267,7 +304,7 @@ export class Perishable {
     this.updateTask?.stop();
     const timer = this.timerState.value;
     if (timer.status === 'perishing') {
-      this.timerState.set(Object.freeze({ status: 'paused', remainingSeconds: timer.remainingSeconds }));
+      this.setTimer(Object.freeze({ status: 'paused', remainingSeconds: timer.remainingSeconds }));
     }
   }
 
@@ -294,7 +331,7 @@ export class Perishable {
         throw new RangeError('Invalid perish time');
       }
       this.flush();
-      this.timerState.set(Object.freeze({ status: 'paused', remainingSeconds: data.time }));
+      this.setTimer(Object.freeze({ status: 'paused', remainingSeconds: data.time }));
     }
     if (data.paused) {
       this.StopPerishing();
@@ -363,7 +400,7 @@ export class Perishable {
   private updateRemainingTime(remaining: number, perishtime: number, accumulatedPerish: number): void {
     const remainingSeconds = Math.min(perishtime, remaining - accumulatedPerish * this.rateModifier());
     if (remainingSeconds > 0) {
-      this.timerState.set(Object.freeze({ status: 'perishing', remainingSeconds }));
+      this.setTimer(Object.freeze({ status: 'perishing', remainingSeconds }));
       return;
     }
     this.Perish();
@@ -371,7 +408,7 @@ export class Perishable {
 
   Perish(): void {
     this.updateTask?.stop();
-    this.timerState.set(PERISHED);
+    this.setTimer(PERISHED);
     this.perishfn?.(this.inst);
     if (this.inst.isRemoved) {
       return;

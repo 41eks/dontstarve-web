@@ -15,8 +15,6 @@ import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } fr
 import { MakeObstaclePhysics } from './standardcomponents';
 import { clearPersistData, type EntityPersistData, structureHealth } from './saveRecord';
 import type { ReadonlyVector3 } from './transform';
-import type { WorldContext } from './worldContext';
-import { spawnStructureLoot } from './structureLoot';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -47,9 +45,6 @@ export const RUINS_CHAIR_SKINS = {
 } as const;
 export interface RuinsRelicSaveState {
   rubble?: true;
-}
-export interface RuinsRelicWorld {
-  dropLoot?: WorldContext['dropLoot'];
 }
 export function relicName(id: RuinsRelicId): RelicName {
   const name = RELIC_NAMES.find(relic => id.endsWith(`_${relic}`));
@@ -109,7 +104,7 @@ export function configureRuinsRelicItem(inst: ItemEntity): void {
   // The item's MakeInventoryFloatable comes from the ground item catalog with its world (bindItemWorld).
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture);
   addComponent(inst, 'inspectable', Inspectable).SetNameOverride('relic');
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(1);
@@ -124,10 +119,9 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
   readonly name: RelicName;
   readonly animated: boolean;
   rubble = false;
-  constructor(prefabId: RuinsRelicId, world: RuinsRelicWorld, position: ReadonlyVector3) {
+  constructor(prefabId: RuinsRelicId, position: ReadonlyVector3) {
     const initialRubble = prefabId.startsWith('ruins_rubble_');
     super(prefabId, new SpriteState({ name: initialRubble ? 'broken' : 'idle', held: true, billboard: true }));
-    this.BindWorld(world);
     this.prefabId = prefabId;
     this.name = relicName(prefabId);
     this.replica = isRelicReplica(prefabId);
@@ -139,7 +133,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
       this.sprite.setBehindFoot(true);
     }
     addComponent(this, 'inspectable', Inspectable).SetNameOverride('relic');
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
     const hauntable = addComponent(this, 'hauntable', Hauntable);
     // standardcomponents.lua MakeHauntableWork's work callback is commented out; it returns false.
     hauntable.SetOnHauntFn(() => false);
@@ -279,9 +273,7 @@ function OnSave(inst: RuinsRelicInstance, data: EntityPersistData): void {
 }
 
 /** The Prefabs ruinsrelic.lua and smashables.lua return: two replica furniture pieces, six natural relics and three rubble pieces. */
-export function ruinsRelicPrefabs(
-  world: RuinsRelicWorld,
-): Readonly<Record<RuinsRelicId, PrefabEntityDefinition<RuinsRelicInstance>>> {
+export function ruinsRelicPrefabs(): Readonly<Record<RuinsRelicId, PrefabEntityDefinition<RuinsRelicInstance>>> {
   const define = (id: RuinsRelicId): PrefabEntityDefinition<RuinsRelicInstance> => {
     const name = relicName(id),
       bank = `ruins_${name}`,
@@ -291,7 +283,7 @@ export function ruinsRelicPrefabs(
     const skins = relicSkins(id);
     return {
       fn: position => {
-        const inst = new RuinsRelicInstance(id, world, position);
+        const inst = new RuinsRelicInstance(id, position);
         inst.OnSave = OnSave;
         if (!replica) {
           inst.OnPreLoad = OnPreLoad;

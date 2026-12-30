@@ -1,3 +1,4 @@
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { clockstate, createEffect, createMemo, moonphasestate, watchSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
@@ -11,7 +12,7 @@ import type { WorkAction } from '../../componets/src/workable';
 import { Worker } from '../../componets/src/worker';
 import { WereEater } from '../../componets/src/wereeater';
 import { Wereness } from '../../componets/src/wereness';
-import { FindWalkableOffset } from '../../behaviours/src/simutil';
+import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import type { ClickOverride } from '../../stategraphs/src/playeractionpicker';
 import type { WilsonStateInst } from '../../stategraphs/src/SGwilson';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -302,7 +303,7 @@ function onworked(inst: PlayerInstance, data: { readonly target?: unknown }): vo
     return;
   }
   // Lua 690-694
-  const lucy = inst.worldServices?.spawnItem?.({ itemId: 'lucy', count: 1 });
+  const lucy = SpawnPrefab('lucy') as ItemEntity;
   if (!lucy) {
     return;
   }
@@ -358,11 +359,10 @@ function ReturnToShore(inst: PlayerInstance): void {
     return;
   }
   const { x, z } = inst.getPosition();
-  const world = {
-    isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsVisualGroundAtPoint(x, y, z),
-  };
   for (let radius = 1; radius <= SHORE_SEARCH; radius++) {
-    const found = FindWalkableOffset(world, { x, y: 0, z }, 0, dstUnitsToWorld(radius), 8 + radius);
+    const found = FindValidPositionByFan(0, dstUnitsToWorld(radius), 8 + radius, offset =>
+      TheWorld.Map.IsVisualGroundAtPoint(x + offset.x, 0, z + offset.z),
+    );
     if (found) {
       Teleport(inst, new Vector3(x + found.offset.x, 0, z + found.offset.z));
       return;

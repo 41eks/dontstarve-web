@@ -21,7 +21,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Repairable } from '../../componets/src/repairable';
 import { SavedRotation } from '../../componets/src/savedrotation';
-import { WalkablePlatform, type WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { WalkablePlatform } from '../../componets/src/walkableplatform';
 import { WaterPhysics } from '../../componets/src/waterphysics';
 import { BoatStateGraph, type BoatStateInst } from '../../stategraphs/src/SGboat';
 import { WalkingPlankStateGraph, type WalkingPlankStateInst } from '../../stategraphs/src/SGwalkingplank';
@@ -33,7 +33,7 @@ import {
   type wood_fn as WoodFn,
 } from './generated/boat.schema';
 import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
-import type { ItemPrefabWorld, SpawnGroundItem } from './groundPrefab';
+import type { ItemPrefabWorld } from './groundPrefab';
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
@@ -67,10 +67,6 @@ export const WORLD_BACKGROUND_MESH_ORDER = -0.4;
 const SHOWN = readonlySignal(createSignal(true));
 
 export interface BoatWorld {
-  /** sinkloot's SpawnFragment("boards"). */
-  readonly spawnGroundItem: SpawnGroundItem;
-  /** TheWorld.components.walkableplatformmanager. */
-  readonly walkableplatformmanager: WalkablePlatformManager;
   /** TheCamera, which a collision shakes for the players aboard. */
   readonly followCamera?: {
     shakeFullAt(position: THREE.Vector3, duration: number, speed: number, scale: number, maxDistance: number): void;
@@ -251,7 +247,7 @@ function walkingplank(owner: BoatInstance, sprites: SpriteResources) {
     SetGroundLayering(inst, plank);
     inst.persists = plank.persists;
     // The loot comes from the uncraftable recipe; nothing destroys the plank here.
-    addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+    addComponent(inst, 'lootdropper', LootDropper);
     addComponent(inst, 'inspectable', Inspectable);
     // walkingplank: Extend / Retract / Mount / AbandonShip are not ported.
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(plank.hauntValue);
@@ -280,12 +276,9 @@ const OnLoadPostPass: OnLoadPostPassSignature = inst => {
 };
 
 /** SpawnFragment(lp, "boards", x, 0, z, ignite): a burnable fragment would ignite, which no fire here does. */
-function SpawnFragment(world: BoatWorld, lp: THREE.Vector3, offset_x: number, offset_z: number): void {
+function SpawnFragment(lp: THREE.Vector3, offset_x: number, offset_z: number): void {
   const prefab = CONFIG.sink.prefab;
-  world.spawnGroundItem(
-    { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
-    new THREE.Vector3(lp.x + offset_x * WORLD_SCALE, lp.y, lp.z + offset_z * WORLD_SCALE),
-  );
+  SpawnPrefab(prefab, new THREE.Vector3(lp.x + offset_x * WORLD_SCALE, lp.y, lp.z + offset_z * WORLD_SCALE));
 }
 
 function wood_fn(world: BoatWorld, sprites: SpriteResources): ReturnType<WoodFn> {
@@ -305,7 +298,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources): ReturnType<WoodFn>
   SetGroundLayering(inst, CONFIG);
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
 
-  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, world.walkableplatformmanager, () =>
+  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, () =>
     DestroyObjectsOnPlatform(inst),
   );
   walkableplatform.platform_radius = CONFIG.radius;
@@ -379,7 +372,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources): ReturnType<WoodFn>
     for (let i = 1; i <= count; i++) {
       const r = Math.sqrt(Math.random()) * span + inner;
       const t = (i + 2 * Math.random()) * loot_angle;
-      SpawnFragment(world, locus_point, Math.cos(t) * r, Math.sin(t) * r);
+      SpawnFragment(locus_point, Math.cos(t) * r, Math.sin(t) * r);
     }
   };
   inst.postsinkfn = () => {
