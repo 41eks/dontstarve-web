@@ -563,7 +563,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(spec.savesCharge ? ['rechargeable'] : []),
       ...(spec.savesRecallMark ? ['recallmark'] : []),
       ...(spec.savesPossessedAxe ? ['possessedaxe'] : []),
-      ...(spec.savesHarvest ? ['weighable', 'from_plant', 'harvested_on_day'] : []),
+      ...(spec.savesWeight ? ['weighable'] : []),
+      ...(spec.savesHarvest ? ['from_plant', 'harvested_on_day'] : []),
     ]);
     const has = (key: string, available: unknown): boolean => {
       if (o[key] === undefined) {

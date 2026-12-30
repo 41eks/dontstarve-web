@@ -46,6 +46,7 @@ function printCatalog(catalog, noArtItems) {
     'containerSlots',
     'savesSubmersible',
     'savesHarvest',
+    'savesWeight',
   ];
   const items = Object.fromEntries(
     Object.entries(catalog.items).map(([itemId, spec]) => [

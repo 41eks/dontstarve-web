@@ -617,7 +617,7 @@ def main():
         if constructor in constructors and not item.startswith('quagmire_'):
             add(item, *constructors[constructor], 'meats')
 
-    # pondfish.lua commonfn("fish", "fish", ...) plays the one-frame idle; mermhead's deconstruct loot returns it.
+    # pondfish.lua commonfn("fish", "fish", ...) plays idle once, and pondfish.ts flops it; mermhead's deconstruct loot returns it.
     add('pondfish', 'fish', 'fish', 'idle', 'pondfish')
 
     # veggies.lua uses each vegetable's bank/build with idle and cooked clips.

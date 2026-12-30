@@ -2,6 +2,7 @@ import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { foods } from '../../componets/src/preparedfoods';
 import { Tradable } from '../../componets/src/tradable';
+import { PONDFISH_CONFIG } from './generated/pondfish.schema';
 import { TRINKET_IDS } from './trinkets';
 
 // tuning.lua GOLD_VALUES.MEAT
@@ -31,7 +32,7 @@ export const TRADABLE_GOLD_VALUES: Readonly<Record<string, number>> = {
   smallmeat_dried: MEAT,
   drumstick: MEAT,
   drumstick_cooked: MEAT,
-  pondfish: MEAT,
+  pondfish: PONDFISH_CONFIG.goldvalue,
   fishmeat_small: MEAT,
   fishmeat_small_cooked: MEAT,
   fishmeat_small_dried: MEAT,

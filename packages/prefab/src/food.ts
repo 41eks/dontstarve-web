@@ -20,6 +20,7 @@ import { HONEY_PERISH } from './honey';
 import { MILKYWHITES_PERISH } from './milkywhites';
 import { MOON_CAP_PERISH } from './moon_mushroom';
 import { MOONGLASS_CHARGED_PERISH } from './moonglass';
+import { PONDFISH_PERISH } from './pondfish';
 import { PETALS_PERISH } from './petals';
 import { PETALS_EVIL_PERISH } from './petals_evil';
 import { ROYAL_JELLY_PERISH } from './royal_jelly';
@@ -74,8 +75,6 @@ export const FOOD_EFFECTS: Readonly<
   cactus_flower: { health: 8, hunger: 12.5, sanity: 5 },
   // prefabs/moonbutterflywings.lua: HEALING_MEDSMALL, CALORIES_TINY, SANITY_MED.
   moonbutterflywings: { health: 8, hunger: 9.375, sanity: 15 },
-  // prefabs/pondfish.lua pondfish_data: HEALING_TINY, CALORIES_SMALL, no sanity, MEAT.
-  pondfish: { health: 1, hunger: 12.5, sanity: 0, foodtype: 'MEAT' },
 };
 
 /** SetPerishTime, StartPerishing and spoiled_food replacement from the owning prefab file. */
@@ -100,6 +99,7 @@ export const PERISHABLE_FOODS: Readonly<
   moon_cap_cooked: MOON_CAP_PERISH,
   moonglass_charged: MOONGLASS_CHARGED_PERISH,
   petals: PETALS_PERISH,
+  pondfish: PONDFISH_PERISH,
   petals_evil: PETALS_EVIL_PERISH,
   royal_jelly: ROYAL_JELLY_PERISH,
   succulent_picked: SUCCULENT_PICKED_PERISH,
@@ -125,8 +125,6 @@ export const PERISHABLE_FOODS: Readonly<
   cactus_flower: { perishTime: PERISH_SUPERFAST, replacement: 'spoiled_food' },
   // prefabs/moonbutterflywings.lua: PERISH_FAST, spoiled_food.
   moonbutterflywings: { perishTime: PERISH_FAST, replacement: 'spoiled_food' },
-  // prefabs/pondfish.lua pondfish_data: PERISH_SUPERFAST into fishmeat_small.
-  pondfish: { perishTime: PERISH_SUPERFAST, replacement: 'fishmeat_small' },
   // prefabs/birds.lua MakeFeedableSmallLivestock(BIRD_PERISH_TIME): a starved bird is replaced by its loot, not a goop prefab.
   ...Object.fromEntries(BIRD_IDS.map(id => [id, { perishTime: BIRD_PERISH_TIME }])),
   // prefabs/moonbutterfly.lua: MOONBUTTERFLY_PERISH_TIME; no replacement (removed in an inventory, dies on the ground).

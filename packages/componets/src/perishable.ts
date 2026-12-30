@@ -131,6 +131,8 @@ export class Perishable {
   readonly stage: ReadonlySignal<PerishStage | undefined>;
   onperishreplacement?: string;
   perishfn?: (inst: PerishableInst) => void;
+  /** Lua 134: being wet does not speed up the perishing. */
+  ignorewentness = false;
   /** perishable.lua SetLocalMultiplier, evaluated at each settlement so holder changes take effect. */
   localMultiplier?: () => number;
   /** perishable.lua Update: with no owner, a caged occupant uses occupier:GetOwner() (a "cage", PERISH_CAGE_MULT). */
@@ -503,7 +505,7 @@ export class Perishable {
           : this.occupierCage?.()
             ? PERISH_CAGE_MULT
             : PERISH_GROUND_MULT;
-    if (this.settledWet) {
+    if (this.settledWet && !this.ignorewentness) {
       modifier *= PERISH_WET_MULT;
     }
     return modifier * PERISH_GLOBAL_MULT * (this.localMultiplier?.() ?? 1);
