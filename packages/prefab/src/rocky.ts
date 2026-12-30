@@ -18,7 +18,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Scaler } from '../../componets/src/scaler';
 import { Sleeper, StandardSleepChecks, StandardWakeChecks } from '../../componets/src/sleeper';
@@ -57,10 +57,8 @@ const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
 
 export type RockyWorld = Pick<PrefabWorldContext, 'physics'> & {
-  spawnLoot: LootSpawn;
   restoreItem: PrefabWorldContext['restoreItem'];
   dropItem: ConstructorParameters<typeof Inventory>[2];
-  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -587,7 +585,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
   // Lua 258
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 
   // Lua 261
@@ -601,7 +599,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   locomotor.runspeed = dstUnitsToWorld(tuning.ROCKY_WALK_SPEED);
 
   // Lua 271-272
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(CONFIG.loot);
 
   // Lua 275-276

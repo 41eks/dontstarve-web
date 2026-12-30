@@ -151,7 +151,6 @@ type ChesterLeader = PrefabInstance & {
 export interface ChesterWorld extends FootstepWorld {
   isInLight?(point: Vector3): boolean;
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer' | 'transfer' | 'DropItem'>;
-  spawnItem(state: InventoryStack): ItemEntity;
   restoreItem(record: HeldEntityRecord): ItemEntity;
   getShadowContainer(): ShadowContainerInstance;
   mountFx(display: PrefabDisplay): void;
@@ -501,7 +500,6 @@ function ConfigureStorage(inst: PrefabInstance, world: ChesterWorld, slots: numb
           ? (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId)
           : undefined,
       ),
-    world.spawnItem,
     world.restoreItem,
   );
   storage.type = 'chest';

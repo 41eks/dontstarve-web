@@ -30,9 +30,6 @@ import type { EntityTask, PrefabInstance } from './prefabInstance';
 import type { PrefabWorldContext } from './worldContext';
 import { WORLD_SCALE } from './tile';
 import type { EntityPersistData } from './saveRecord';
-import type { SpawnGroundItem } from './groundPrefab';
-import type { ReadonlyVector3 } from './transform';
-import catalog from './groundItems.json' with { type: 'json' };
 import { createRenderEffect, untrack, WorldContentKey } from '@dontstarve-web/signals';
 import type { Pickable } from './components/pickable';
 import {
@@ -441,23 +438,19 @@ export function DefaultExtinguishFn(inst: PrefabInstance): void {
   }
 }
 
-/** What DefaultBurntFn reaches in TheWorld: SpawnPrefab("ash") and the ocean test. */
-export interface BurntWorld {
-  spawnGroundItem: SpawnGroundItem;
-  isOcean?(position: ReadonlyVector3): boolean;
-}
-
-const ASH_MAX_STACK = 40; // ash.lua: TUNING.STACK_SIZE_SMALLITEM
-
-export function DefaultBurntFn(inst: PrefabInstance, world: BurntWorld, beforeRemove?: () => void): void {
+export function DefaultBurntFn(inst: PrefabInstance, beforeRemove?: () => void): void {
   inst.components.growable?.StopGrowing();
   if (inst.components.workable?.GetWorkAction() !== 'HAMMER') {
     inst.components.workable?.SetWorkLeft(0);
   }
   // Lua 31-41: ash stays at the burnt entity's position and inherits its stack size, up to the ash stack limit.
-  if (!world.isOcean?.(inst.position)) {
-    const count = Math.min(ASH_MAX_STACK, inst.components.stackable?.stacksize ?? 1);
-    world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, inst.position);
+  const { x, y, z } = inst.getPosition();
+  if (!TheWorld.Map.IsOceanAtPoint(x, y, z, false)) {
+    const ash = SpawnPrefab('ash', inst.getPosition()) as ItemEntity | undefined;
+    if (ash !== undefined && inst.components.stackable !== undefined) {
+      const { stackable } = ash.components;
+      stackable.SetStackSize(Math.min(stackable.maxsize, inst.components.stackable.stacksize));
+    }
   }
   // Lua 43: inst:Remove()
   beforeRemove?.();
@@ -482,15 +475,6 @@ export function addBurnable(inst: PrefabInstance): Burnable {
   return burnable;
 }
 
-/** standardcomponents.lua DefaultBurntFn as the Make*Burnable callbacks run it, in the inst's world. */
-export function DefaultBurntFnInWorld(inst: PrefabInstance): void {
-  const world = inst.worldServices;
-  if (!world?.spawnGroundItem) {
-    throw new Error(`${inst.prefab} needs a world to spawn ash`);
-  }
-  DefaultBurntFn(inst, { spawnGroundItem: world.spawnGroundItem, isOcean: world.isOcean });
-}
-
 /** Make{Small,Medium,Large}Burnable by FX level. */
 export function makeBurnable(
   inst: PrefabInstance,
@@ -513,7 +497,7 @@ export function makeBurnable(
       DefaultBurntStructureFn(inst);
       removeComponent(inst, 'burnable'); // Lua 127-129 of DefaultBurntStructureFn.
     } else {
-      DefaultBurntFnInWorld(inst);
+      DefaultBurntFn(inst);
     }
   });
   return burnable;
@@ -1474,8 +1458,10 @@ function onperish(inst: ItemEntity): void {
         }
       }
       for (const [itemId, count] of loots_stackable) {
-        const loot = inst.worldServices?.spawnItem?.({ itemId, count });
+        const loot = SpawnPrefab(itemId) as ItemEntity | undefined;
         if (loot !== undefined) {
+          loot.components.stackable.SetIgnoreMaxSize(true);
+          loot.components.stackable.SetStackSize(count);
           loots.push(loot);
         }
       }

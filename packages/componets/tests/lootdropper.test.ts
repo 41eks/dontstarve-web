@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
 import { WORLD_SCALE } from '@dontstarve-web/animation/units';
@@ -42,7 +43,7 @@ it('owns recipe returns, finite uses scaling and burnt charcoal probability', ()
     components: { finiteuses: { GetPercent: () => percent } },
     getPosition: () => new Vector3(),
   };
-  const loot = new LootDropper(inst, () => undefined);
+  const loot = new LootDropper(inst);
   random(0.8);
   expect(loot.GenerateLoot().sort()).toEqual(['cutstone', 'gears', 'goldnugget']);
   percent = 0;
@@ -57,17 +58,18 @@ it('owns recipe returns, finite uses scaling and burnt charcoal probability', ()
 it('spawns each piece, flings it off the dropper body and reports it with loot events', () => {
   const pieces = [spawnedLoot(), spawnedLoot()];
   const spawn = vi.fn(() => pieces[spawn.mock.calls.length - 1].loot);
+  mockItemSpawner(spawn);
   const PushEvent = vi.fn();
   const origin = new Vector3(4, 0, -2);
   const inst: LootInst = { getPosition: () => origin, getPhysicsRadius: () => 0.4 * WORLD_SCALE, PushEvent };
-  const lootdropper = new LootDropper(inst, spawn);
+  const lootdropper = new LootDropper(inst);
   lootdropper.SetLoot(['log', 'twigs']);
   // FlingItem draws the angle, the speed and the vertical variance.
   random(0.25, 0.5, 0.75, 0);
   lootdropper.DropLoot();
   expect(spawn.mock.calls).toEqual([
-    ['log', origin, undefined],
-    ['twigs', origin, undefined],
+    ['log', origin],
+    ['twigs', origin],
   ]);
   const [{ launches, position, loot, PushEvent: lootEvent, components }] = pieces;
   expect(position.x).toBeCloseTo(4);
@@ -85,10 +87,12 @@ it('spawns each piece, flings it off the dropper body and reports it with loot e
 
 it('flings towards its target with its own speeds, from inside the dropper body', () => {
   const { loot, launches, position } = spawnedLoot();
-  const lootdropper = new LootDropper(
-    { getPosition: () => new Vector3(), getPhysicsRadius: () => 0.5 * WORLD_SCALE, GetAngleToPoint: () => 90 },
-    () => loot,
-  );
+  mockItemSpawner(() => loot);
+  const lootdropper = new LootDropper({
+    getPosition: () => new Vector3(),
+    getPhysicsRadius: () => 0.5 * WORLD_SCALE,
+    GetAngleToPoint: () => 90,
+  });
   lootdropper.min_speed = 1;
   lootdropper.max_speed = 3;
   lootdropper.y_speed = 14;
@@ -109,10 +113,12 @@ it('cooks or burns the loot of a burning inst, and leaves it smouldering in a co
   const burnable = { IsBurning: () => true, GetControlledBurn: () => controlled };
   const last = spawnedLoot();
   const spawn = vi.fn((_prefab: string) => last.loot);
-  const lootdropper = new LootDropper(
-    { getPosition: () => new Vector3(), hasTag: tag => tags.has(tag), components: { burnable } },
-    spawn,
-  );
+  mockItemSpawner(spawn);
+  const lootdropper = new LootDropper({
+    getPosition: () => new Vector3(),
+    hasTag: tag => tags.has(tag),
+    components: { burnable },
+  });
   const drop = () => {
     spawn.mockClear();
     lootdropper.DropLoot(undefined, ['carrot', 'smallmeat', 'corn_seeds', 'silk']);
@@ -142,7 +148,7 @@ it('draws numrandomloot weighted picks, which SetLoot clears, and names the vali
       hauntable: { IsHaunted: () => haunted },
     },
   };
-  const loot = new LootDropper(inst, () => undefined);
+  const loot = new LootDropper(inst);
   const generate = (value: number) => {
     random(value);
     return loot.GenerateLoot();

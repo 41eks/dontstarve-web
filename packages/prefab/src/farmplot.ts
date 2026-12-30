@@ -31,7 +31,6 @@ import {
 import type { EntitySaveRecord } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
@@ -59,7 +58,6 @@ export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
   readonly fire: FireFxHost;
   /** SpawnSaveRecord of a world entity's record. */
   restorePrefab(prefab: string, record: EntitySaveRecord): PrefabInstance | undefined;
-  spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
   dropItem: NonNullable<PrefabWorldContext['dropItem']>;
 }
 
@@ -260,8 +258,6 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
       const crop = world.restorePrefab(PLANT_NORMAL_ID, { ...saved, transform: { position: [x, 0, z], rotationY: 0 } });
       return crop instanceof PlantNormalInstance ? crop : undefined;
     },
-    spawnItem: prefab => world.spawnItem({ itemId: prefab, count: 1 }),
-    placeItem: (item, position) => world.dropItem(item, position),
     itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   });
   grower.level = CONFIG.plots[prefab].grower.level;
@@ -277,7 +273,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
   grower.cycles_left = grower.max_cycles_left;
   grower.setfertility = setfertilityfn;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable<FarmPlotInstance>);
   workable.SetWorkAction(CONFIG.workable.action);
   workable.SetWorkLeft(CONFIG.workable.workLeft);

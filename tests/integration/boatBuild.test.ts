@@ -55,7 +55,7 @@ function deck() {
   const turf = new TurfMap(240, tiles);
   TheWorld.BindMap(turf);
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
-  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
+  prefabs.register(boatPrefabs({}));
   const center = 90;
   return {
     buildings,

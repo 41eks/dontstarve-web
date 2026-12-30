@@ -137,16 +137,10 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
-  /** SpawnPrefab for a ground item, such as the ash DefaultBurntFn leaves. */
-  spawnGroundItem?: import('./groundPrefab').SpawnGroundItem;
   /** TheWorld.Map:IsOceanAtPoint. */
   isOcean?(position: ReadonlyVector3): boolean;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
-  /** SpawnPrefab for an inventory item: a configured inst that nothing owns yet. */
-  spawnItem?: (
-    state: import('@dontstarve-web/inventory').InventoryStack,
-  ) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnSaveRecord of an item a container or inventory held: a configured inst that nothing owns yet. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnPrefab for a planted crop; the farm prefab owner creates its logical instance and display. */
@@ -175,9 +169,7 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
       fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      spawnGroundItem: (...args: Parameters<PlantPrefabWorld['spawnGroundItem']>) => world.spawnGroundItem(...args),
       isOcean: world.isOcean && ((position: ReadonlyVector3) => world.isOcean!(position)),
-      spawnItem: world.spawnItem && (state => world.spawnItem!(state)),
       dropItem: world.dropItem && ((entity, position) => world.dropItem!(entity, position)),
     } satisfies Partial<PrefabWorldContext>);
     PLANT_WORLD_SERVICES.set(world, services);
@@ -195,11 +187,7 @@ export interface PlantPrefabWorld {
   tickingarea?: import('@dontstarve-web/signals').TileStateQuery;
   physics?: CANNON.World;
   getLocalTemperature?(position: ReadonlyVector3): number;
-  /** Loot, ash and dug plants are spawned when they are produced; their displays load the art. */
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
   isOcean?(position: ReadonlyVector3): boolean;
-  /** SpawnPrefab for an inventory item a prefab hands to its picker. */
-  spawnItem?(state: import('@dontstarve-web/inventory').InventoryStack): import('@dontstarve-web/inventory').ItemEntity;
   /** inventoryitem:DoDropPhysics at the plant, for pickers without an inventory. */
   dropItem?(entity: import('@dontstarve-web/inventory').ItemEntity, position: ReadonlyVector3): void;
 }
@@ -209,18 +197,6 @@ export type PointerContext = Pick<WorldContext, 'camera' | 'renderer'>;
 
 /** Long-lived prefab services exclude the application-owned scene. */
 export type PrefabWorldContext = Omit<WorldContext, 'scene'>;
-
-/** SpawnPrefab of an item a prefab loads or makes, in the inst's own world; an inst outside a world cannot hold one. */
-export function spawnWorldItem(
-  inst: { readonly prefab: string; readonly worldServices?: Pick<WorldContext, 'spawnItem'> },
-  state: import('@dontstarve-web/inventory').InventoryStack,
-): import('@dontstarve-web/inventory').ItemEntity {
-  const spawn = inst.worldServices?.spawnItem;
-  if (!spawn) {
-    throw new Error(`${inst.prefab} has no world to spawn ${state.itemId} in`);
-  }
-  return spawn(state);
-}
 
 /** SpawnSaveRecord of an item a prefab loads into a container or inventory, in the inst's own world. */
 export function restoreWorldItem(

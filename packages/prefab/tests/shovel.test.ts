@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer } from '../../../tests/fixtures/playerVisual';
 import { playerDoer } from '../../../tests/fixtures/playerDoer';
@@ -51,7 +52,10 @@ function setup(
     renderer: { domElement: new EventTarget() },
   } as unknown as WorldContext;
   const turf = new TurfMap(96);
-  const farm = farmFixture(world.scene, turf, { random, spawnLoot });
+  const farm = farmFixture(world.scene, turf, { random });
+  if (spawnLoot) {
+    mockItemSpawner(spawnLoot);
+  }
   return { farm, turf, world };
 }
 function advance(animation: PlayerInstance, frames: number) {

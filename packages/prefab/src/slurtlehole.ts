@@ -23,7 +23,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
 import {
@@ -203,9 +202,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
     resolve: child => (child instanceof SlurtleInstance ? child : undefined),
   });
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst)).SetChanceLootTable(
-    CONFIG.loot.chanceLootTable,
-  );
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.chanceLootTable);
   addComponent(inst, 'combat', Combat).SetOnHit((_owner, attacker, damage) =>
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );

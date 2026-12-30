@@ -25,7 +25,6 @@ import {
 import { PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
 import type { SoundEmitter } from './soundEmitter';
-import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
@@ -142,7 +141,7 @@ function fn(inst: MoondialInstance, world: PrefabWorldContext, sprites: SpriteRe
   workable.SetOnFinishCallback(onhammered);
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = getstatus;
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   const cleanup = (stop: () => void) => inst.onRemove(stop);
   const moon = (inst.moon = TheWorld.state.watch(WorldContentKey.Moon, cleanup));

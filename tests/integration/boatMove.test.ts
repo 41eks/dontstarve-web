@@ -68,7 +68,7 @@ async function voyage() {
   prefabs.track(player);
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   prefabs.register({
-    ...boatPrefabs({ spawnGroundItem: () => undefined }),
+    ...boatPrefabs({}),
     ...seastackPrefabs(),
     ...mastMalbatrossPrefabs(),
   });

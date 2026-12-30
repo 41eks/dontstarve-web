@@ -66,9 +66,6 @@ function inventoryImage(name: string): { readonly icon: string; readonly atlas: 
   return image;
 }
 
-/** What OnUnwrapped's SpawnPrefab reaches: the ground loot and the unwrap fx. */
-export type BundleWorld = Pick<ItemPrefabWorld, 'spawnGroundItem'>;
-
 /** The bundle's inst fields bundle.lua sets: inst.suffix, inst.burnt and the scrapbook / scanner names. */
 export class BundleInstance extends ItemEntity {
   suffix?: string;
@@ -77,8 +74,6 @@ export class BundleInstance extends ItemEntity {
   scrapbook_specialinfo?: typeof CONFIG.scrapbookSpecialInfo;
   SCANNABLE_RECIPENAME?: typeof CONFIG.scannableRecipeName;
   UpdateInventoryImage?: UpdateInventoryImageFn;
-  /** SpawnPrefab of OnUnwrapped's loot and fx: the item world fn spawned the bundle into. */
-  world!: BundleWorld;
   declare readonly components: ItemEntity['components'] & {
     unwrappable: Unwrappable<ItemEntity, ItemEntity, UnwrapDoer>;
   };
@@ -135,20 +130,13 @@ const OnWrapped: OnWrappedFn = (inst, num, doer) => {
   // The jiggle branch is the gift's (MakeJiggle); the bundle has none.
 };
 
-/** SpawnPrefab(prefab) at pos: a ground stack of one, with its ground art. */
-function SpawnLoot(world: BundleWorld, prefab: string, pos: THREE.Vector3): ItemEntity | undefined {
-  const art = GROUND_ART_DEFINITIONS[prefab];
-  return world.spawnGroundItem!({ ...art, icon: art.icon ?? '', itemId: prefab, count: 1 }, pos);
-}
-
 /**
  * bundle.lua OnUnwrapped: a burnt bundle leaves ash; otherwise its loot (waxpaper) takes the bundle's moisture where
  * Unwrap put the items, and bundle_unwrap plays there. The doer hears it, and the bundle is removed.
  */
 const OnUnwrapped: OnUnwrappedFn = (inst, pos, doer) => {
-  const { world } = asBundle(inst);
   if (asBundle(inst).burnt) {
-    SpawnLoot(world, CONFIG.burntLoot, pos);
+    SpawnPrefab(CONFIG.burntLoot, pos);
   } else {
     // setupdata.lootfn is nil for the bundle: its loot table.
     // Not ported (Lua 277): inventoryitem:GetMoisture() is not kept, only whether the item is wet: a wet bundle passes
@@ -156,9 +144,9 @@ const OnUnwrapped: OnUnwrappedFn = (inst, pos, doer) => {
     const iswet = inst.GetIsWet();
     const moisture = iswet ? 100 : 0;
     for (const v of CONFIG.loot) {
-      const item = SpawnLoot(world, v, pos);
+      const item = SpawnPrefab(v, pos) as ItemEntity | undefined;
       if (item !== undefined) {
-        // spawnGroundItem places the loot at pos (Physics:Teleport); tossloot is nil, so it is not dropped.
+        // SpawnPrefab places the loot at pos (Physics:Teleport); tossloot is nil, so it is not dropped.
         item.components.inventoryitem.InheritMoisture(moisture, iswet);
         item.PushEvent('unwrappeditem', { bundle: inst, doer });
       }
@@ -202,7 +190,6 @@ function unwrapWorld(world: ItemPrefabWorld): UnwrappableWorld<ItemEntity> {
       );
       return found?.offset;
     },
-    spawnItem: prefab => world.spawnItem({ itemId: prefab, count: 1 }),
   };
 }
 
@@ -212,11 +199,7 @@ function unwrapWorld(world: ItemPrefabWorld): UnwrappableWorld<ItemEntity> {
  * comes from the ground art, the burnable and haunt from the definition's onSpawned.
  */
 function bundleFn(world: ItemPrefabWorld): ReturnType<LuaBundle> {
-  if (!world.spawnGroundItem) {
-    throw new Error('The bundle requires the item world ground spawner');
-  }
   const inst = asBundle(world.newItem(BUNDLE_ID));
-  inst.world = world;
   inst.sprite.resetPresentation({ name: CONFIG.clips[CONFIG.idle].name, held: !CONFIG.loop, billboard: true });
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
   for (const tag of CONFIG.tags) {
@@ -341,10 +324,9 @@ export function bundlewrapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
 /** bundle.lua MakeContainer("bundle_container", "ui_bundle_2x2"): the four-slot container a wrap is filled in. */
 export const BUNDLE_CONTAINER_ID = 'bundle_container';
 
-/** The bundling container's world: its slots' item spawns and address, and the storage panel it opens. */
+/** The bundling container's world: its slots' address and saved items, and the storage panel it opens. */
 export interface BundleContainerWorld {
   inventory: Pick<InventoryStore, 'registerContainer' | 'unregisterContainer'>;
-  spawnItem(state: InventoryStack): ItemEntity;
   restoreItem(record: HeldEntityRecord): ItemEntity;
   onContainerInteraction?(change: { buildId: string; containerId?: string; isOpen: boolean; model: THREE.Group }): void;
 }
@@ -391,7 +373,6 @@ export function bundleContainerPrefab(world: BundleContainerWorld): PrefabEntity
         'container',
         Container<InventoryStack, ItemEntity, ItemSlot>,
         () => new StorageSlot(BundleContainerItemTest),
-        world.spawnItem,
         world.restoreItem,
       );
       // WidgetSetup("bundle_container"): type "cooker" and four slots.

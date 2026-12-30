@@ -1,3 +1,4 @@
+import { flingLoot } from '@dontstarve-web/prefab/itemPrefabs';
 import type { ItemEntity, ItemEntityFactory } from '@dontstarve-web/inventory';
 import * as THREE from 'three';
 import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
@@ -7,7 +8,6 @@ import type { PrefabWorldContext } from '@dontstarve-web/prefab/worldContext';
 import { IsGroundTargetBlocked } from '../../packages/prefab/src/mapEntities';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import type { ItemPrefabWorld } from '@dontstarve-web/prefab/groundPrefab';
-import { BERNIE_ITEM_ID, type BernieWorld } from '@dontstarve-web/prefab/bernie';
 import { BUNDLE_CONTAINER_ID, bundleContainerPrefab } from '@dontstarve-web/prefab/bundle';
 import { SAVE_CATALOG } from '../save/catalog';
 import { ITEM_PREFAB_REGISTRATION } from '../prefabDefinitions';
@@ -15,7 +15,7 @@ import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
 type ItemCompanionWorlds = Required<
-  Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld' | 'rabbitWorld' | 'birdWorld' | 'bernieWorld'>
+  Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld' | 'rabbitWorld' | 'birdWorld'>
 >;
 
 type ItemWorldInputs = ScenePrefabInputs<
@@ -24,7 +24,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'inventory'
   | 'itemSprites'
   | 'prefabBaseUrl'
-  | 'groundItems'
   | 'prefabFire'
   | 'mapHalfSize'
   | 'turfMap'
@@ -75,11 +74,6 @@ export function registerBundleContainer(
   prefabs.register({
     [BUNDLE_CONTAINER_ID]: bundleContainerPrefab({
       inventory,
-      spawnItem(state) {
-        const item = inventory.entities.create(state);
-        inventory.configureItem(item);
-        return item;
-      },
       restoreItem(record) {
         const item = inventory.entities.restore(record);
         inventory.configureItem(item);
@@ -98,7 +92,6 @@ function createItemWorld(
     inventory,
     itemSprites,
     prefabBaseUrl,
-    groundItems,
     prefabFire,
     mapHalfSize,
     turfMap,
@@ -118,7 +111,6 @@ function createItemWorld(
   }
   return {
     newItem,
-    spawnItem: state => inventory.entities.create(state),
     restoreItem: record => inventory.entities.restore(record),
     isInventoryItem: prefab => inventory.hasItemSpec(prefab),
     configureItem: entity => {
@@ -161,23 +153,6 @@ function createItemWorld(
       },
     },
     firefliesWorld: { tickingarea: worldState.tickingarea },
-    dropLoot: groundItems.flingLoot,
-    spawnGroundItem: groundItems.spawnGroundItem,
-  };
-}
-
-/** SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
-export function createBernieWorld({ groundItems }: ScenePrefabInputs<'groundItems'>): BernieWorld {
-  return {
-    spawnInactive: (position, skinId) =>
-      groundItems.spawnGroundItem(
-        {
-          ...SAVE_CATALOG.items[BERNIE_ITEM_ID],
-          itemId: BERNIE_ITEM_ID,
-          count: 1,
-          ...(skinId === undefined ? {} : { skinId }),
-        },
-        position,
-      ),
+    dropLoot: flingLoot,
   };
 }

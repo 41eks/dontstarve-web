@@ -54,9 +54,7 @@ function setup() {
   );
   const worker = pickupDoer(player, inventory);
   bindTestWorld();
-  const grass = plantManager(grassPrefabs, scene, {
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-  });
+  const grass = plantManager(grassPrefabs, scene, {});
   const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
   const save = () =>
     serializeSave(

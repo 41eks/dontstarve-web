@@ -106,7 +106,6 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   /** container.lua's opencount, for components that follow opening and closing. */
   readonly openCount = readonlySignal(this.openCountState);
   private readonly createSlot: () => TSlot;
-  private readonly loadItem: (record: TRecord) => TItem;
   private readonly restoreItem: (record: HeldEntityRecord) => TItem;
   /** Set by SetAutoClose; without it the container never closes by distance on its own. */
   private autoCloseDistance?: number;
@@ -144,16 +143,10 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     }
   }
 
-  /** `loadItem` SpawnPrefabs an item from its runtime record; `restoreItem` is SpawnSaveRecord of a saved one. */
-  constructor(
-    inst: ContainerInst,
-    createSlot: () => TSlot,
-    loadItem: (record: TRecord) => TItem,
-    restoreItem: (record: HeldEntityRecord) => TItem,
-  ) {
+  /** `restoreItem` is SpawnSaveRecord of a saved item. */
+  constructor(inst: ContainerInst, createSlot: () => TSlot, restoreItem: (record: HeldEntityRecord) => TItem) {
     this.inst = inst;
     this.createSlot = createSlot;
-    this.loadItem = loadItem;
     this.restoreItem = restoreItem;
   }
 
@@ -481,12 +474,15 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     );
   }
 
-  /** A held item's runtime snapshot of its contents, as it travels as a stack. */
-  LoadSnapshot(data: { slots?: readonly { slotKey: string; item: TRecord }[] }): void {
+  /** A held item's runtime snapshot of its contents, as it travels as a stack; `loadItem` makes each one's inst. */
+  LoadSnapshot(
+    data: { slots?: readonly { slotKey: string; item: TRecord }[] },
+    loadItem: (record: TRecord) => TItem,
+  ): void {
     this.place(
       (data.slots ?? []).map(({ slotKey, item }) => [
         String(Number(slotKey)) === slotKey ? Number(slotKey) + 1 : Number.NaN,
-        () => this.loadItem(item),
+        () => loadItem(item),
       ]),
     );
   }

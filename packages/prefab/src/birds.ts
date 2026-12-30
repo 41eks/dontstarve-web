@@ -27,12 +27,9 @@ import { CANARY_CONFIG } from './generated/canary.schema';
 import type * as CanaryLua from './generated/canary.schema';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
-import { groundLootSpawner } from './groundPrefab';
-import { spawnWorldItem } from './worldContext';
 import { MakeSmallBurnableCharacter, MakeTinyFreezableCharacter, WORLD_SCALE } from './standardcomponents';
 import type { SoundEventPath } from './sound';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
-import { instLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 
@@ -75,7 +72,7 @@ export function configureBirdEntity(entity: ItemEntity): void {
   }
   if (!entity.components.lootdropper) {
     // Lua 319-327: the carried bird without a world form is the bird prefab's inst here.
-    const lootdropper = addComponent(entity, 'lootdropper', LootDropper, instLootSpawner(entity));
+    const lootdropper = addComponent(entity, 'lootdropper', LootDropper);
     lootdropper.AddRandomLoot(`feather_${entity.prefab}`, entity.prefab === 'canary' ? 0.1 : 1);
     lootdropper.AddRandomLoot('smallmeat', 1);
     lootdropper.numrandomloot = 1;
@@ -268,12 +265,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   inst.DropDeathLoot = DropDeathLoot;
   inst.TryDropLeavings = TryDropLeavings;
   inst.SetStateGraph(entity => BirdStateGraph(entity));
-  const lootdropper = addComponent(
-    inst,
-    'lootdropper',
-    LootDropper,
-    world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-  );
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   for (const { prefab, weight } of CONFIG.randomLoot) {
     lootdropper.AddRandomLoot(prefab, weight);
   }
@@ -292,9 +284,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   item.canbepickedupalive = CONFIG.inventoryitem.canbepickedupalive;
   item.SetSinks(CONFIG.inventoryitem.sinks);
   // The product is SpawnPrefab'd in the bird's world; ACTIONS.COOK gives it to the cook.
-  addComponent(inst, 'cookable', Cookable<BirdInstance>, prefab =>
-    spawnWorldItem(inst, { itemId: prefab, count: 1 }),
-  ).product = CONFIG.cookProduct;
+  addComponent(inst, 'cookable', Cookable<BirdInstance>).product = CONFIG.cookProduct;
   addComponent(inst, 'health', Health, CONFIG.health).murdersound = CONFIG.murdersound;
   addComponent(inst, 'inspectable', Inspectable);
   inst.flyawaydistance = CONFIG.flyawaydistance;

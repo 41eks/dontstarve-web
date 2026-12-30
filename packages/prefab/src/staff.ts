@@ -191,7 +191,7 @@ function onattack_red(
       }
     } else if (fueled.accepting) {
       // Takes burnable fuel, so fuel it.
-      const fuel = inst.worldServices?.spawnItem?.({ itemId: 'cutgrass', count: 1 });
+      const fuel = SpawnPrefab('cutgrass') as ItemEntity;
       if (fuel) {
         if (fuel.components.fuel?.fueltype !== 'BURNABLE' || !fueled.TakeFuelItem(fuel)) {
           fuel.remove();

@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { fixedCamera } from '../../prefab/src/followcamera';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { Combat } from '../../componets/src/combat';
@@ -499,7 +500,8 @@ describe('PlayerController with the Wilson stategraph', () => {
     const tool = inventory.getEntity(equipmentSlotAddress('hand'))!;
     const scene = new THREE.Scene();
     const loot = vi.fn(() => undefined);
-    const rocks = rockWorld(scene, { spawnGroundItem: loot });
+    const rocks = rockWorld(scene);
+    mockItemSpawner(loot);
     const world = {
       player,
       scene,

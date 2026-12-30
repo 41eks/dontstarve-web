@@ -1,3 +1,4 @@
+import { mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../../prefab/src/TheSim';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
@@ -20,6 +21,7 @@ function spawnProduct(prefab: string): TestProduct {
     prefab,
     removed: false,
     position: new Vector3(),
+    setPosition: (x, y, z) => void product.position.set(x, y, z),
     components: prefab === 'carrot' ? { cookable: { product: 'carrot_cooked' } } : {},
     remove() {
       product.removed = true;
@@ -46,10 +48,7 @@ class TestPlant implements CropInst, GrowerCrop {
   constructor() {
     TheSim.BindEnts({ FindEntities: () => this.lights as never, FindFirstEntityWithTag: () => undefined });
     this.components = {
-      crop: new Crop<TestPlant, TestProduct>(this, {
-        spawn: spawnProduct,
-        place: (p, at) => void p.position.copy(at),
-      }),
+      crop: new Crop<TestPlant, TestProduct>(this),
     };
   }
   hasTag(tag: string): boolean {
@@ -82,7 +81,16 @@ class TestPlant implements CropInst, GrowerCrop {
   }
 }
 
+/** SpawnPrefab of a crop's product at a position, as the global does it. */
+function productAt(prefab: string, at: Vector3): TestProduct {
+  const product = spawnProduct(prefab);
+  product.position.copy(at);
+  return product;
+}
+
 describe('crop', () => {
+  beforeEach(() => mockSpawnPrefab(productAt));
+
   let world: World;
 
   beforeEach(() => {
@@ -186,6 +194,11 @@ describe('grower', () => {
   function plot() {
     const tags = new Set<string>();
     const burnt: TestProduct[] = [];
+    mockSpawnPrefab((prefab, at) => {
+      const product = productAt(prefab, at);
+      burnt.push(product);
+      return product;
+    });
     const planted: unknown[] = [];
     const inst = {
       tags,
@@ -204,12 +217,6 @@ describe('grower', () => {
         plant.components.crop.OnLoad((record as ReturnType<TestPlant['GetSaveRecord']>).crop);
         return plant;
       },
-      spawnItem: prefab => {
-        const product = spawnProduct(prefab);
-        burnt.push(product);
-        return product;
-      },
-      placeItem: (item, at) => void item.position.copy(at),
       itemPlanted: (doer, pos) => void planted.push([doer, pos]),
     });
     inst.components.grower = grower;

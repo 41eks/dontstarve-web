@@ -52,7 +52,6 @@ function tentWorld(id: TentId = 'tent') {
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: vi.fn(),
   } as unknown as WorldContext;
   const buildings = managedBuildings(world);
   const spawn = (components: EntityPersistData = { building: {} }, skinname?: string) =>

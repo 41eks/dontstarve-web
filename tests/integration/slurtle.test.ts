@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { addPlayer } from '../fixtures/mockAllPlayers';
 import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
 import type { PickActor } from '../../packages/stategraphs/src/pick';
@@ -96,9 +97,7 @@ function setup() {
   prefabs.track(player);
   const world = {
     dropItem: vi.fn(),
-    spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    spawnLoot: vi.fn(),
   } as unknown as SlurtleWorld;
   registerPrefabFamily({ prefabs, registry }, slurtleRegistration, world);
   return {
@@ -186,7 +185,7 @@ it.each([
     context.bag.configureItem(rocks);
     const { hungervalue } = rocks.components.edible!;
     inst.stomach = 12 - hungervalue;
-    const spawnItem = vi.spyOn(inst, 'spawnItem');
+    const spawnItem = vi.spyOn(TheSim, 'SpawnPrefab');
     inst.components.eater.Eat(rocks, inst as never);
     const slimes = spawnItem.mock.results.map(({ value }) => value as ItemEntity);
     expect(slimes.map(item => [item.prefab, item.components.stackable.stacksize])).toEqual([['slurtleslime', 2]]);
@@ -218,6 +217,7 @@ it('explodes once burnt: no death loot, what it held drops, and what is near is 
 
     const fx = { spawn: vi.fn() };
     mockWorldFx(fx);
+    const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
     inst.components.burnable.Ignite();
     expect(inst.persists).toBe(false);
     inst.components.burnable.Extinguish();
@@ -228,7 +228,7 @@ it('explodes once burnt: no death loot, what it held drops, and what is near is 
     expect(context.player.components.health!.currenthealth).toBe(1000 - SNURTLE_CONFIG.explosive.damage);
     expect(fx.spawn).toHaveBeenCalledWith('explode_small_slurtle', expect.anything());
     expect(context.world.dropItem).toHaveBeenCalledWith(rocks, expect.anything());
-    expect(context.world.spawnLoot).not.toHaveBeenCalled();
+    expect(loot).not.toHaveBeenCalled();
   } finally {
     context.dispose();
   }
@@ -553,7 +553,6 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
             'container',
             Container<InventoryStack, ItemEntity, ItemSlot>,
             () => new StorageSlot(),
-            context.bag.entities.create.bind(context.bag.entities),
             context.bag.entities.restore.bind(context.bag.entities),
           );
           container.SetNumSlots(9);
@@ -611,6 +610,7 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
     const traced: { call: LuaCall; tick: number }[] = [];
 
     const inst = context.prefabs.spawn(id, position) as SlurtleInstance;
+    const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
     stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
     inst.components.knownlocations.RememberLocation('home', at(input.locations.home));
     if (mound) {
@@ -812,7 +812,7 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
       ),
     ).toEqual(changes(luaCalls));
     if (name === 'replay-death') {
-      expect(context.world.spawnLoot).toHaveBeenCalled();
+      expect(loot).toHaveBeenCalled();
     }
     if (name === 'replay-pick') {
       const [fruit] = inst.components.inventory.GetItems();

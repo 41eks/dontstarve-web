@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -59,12 +60,14 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
     fire = FireFxHost.create('/dst/data/anim');
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
   TheWorld.ListenForEvent('spawnAsh', position => ash.push(position));
+  const dropLoot = (items: readonly { itemId: string; count: number }[]) => void drops.push(...items);
+  mockDropLoot(dropLoot);
   prefabs.register(
     mushtreePrefabs({
       fire,
       tickingarea,
       sprites: new SpriteResources('/dst/data/anim'),
-      dropLoot: items => drops.push(...items),
+      dropLoot,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),

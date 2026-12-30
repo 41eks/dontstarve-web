@@ -1,5 +1,5 @@
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -87,6 +87,7 @@ async function setup() {
   const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) =>
     prefabs.has(prefab) ? (prefabs.spawn(prefab, at) as never) : undefined,
   );
+  mockItemSpawner(spawnLoot);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
@@ -109,8 +110,6 @@ async function setup() {
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
     physics,
-    spawnLoot,
-    spawnGroundItem: vi.fn() as never,
   };
   TheWorld.AddComponent('hounded', { SummonSpawn } as never);
   prefabs.register(houndPrefabs(houndWorld));

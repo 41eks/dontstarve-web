@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
@@ -53,6 +54,7 @@ async function setup() {
   const world = bindTestWorld(area.query);
   const physics = new World();
   const spawnLoot = vi.fn(() => undefined);
+  mockItemSpawner(spawnLoot);
   const shakeCamera = vi.fn();
   const ground = { passable: true };
   worldMap({ IsPassableAtPoint: () => ground.passable });
@@ -67,7 +69,6 @@ async function setup() {
   prefabs.register(
     shadowThrallHornsPrefabs({
       shakeCamera,
-      spawnLoot,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

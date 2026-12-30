@@ -75,7 +75,7 @@ async function setup(item: string, ground: THREE.Vector3) {
 }
 
 function grassActor(s: Awaited<ReturnType<typeof setup>>, placement?: PlayerPlacement) {
-  const grasses = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
+  const grasses = plantManager(grassPrefabs, s.scene, {});
   const map = createDeployMap({
     turf: landTurf({ canDeployPlantAtPoint: (point: THREE.Vector3) => point.x >= 0 }),
     ents: grasses,
@@ -120,7 +120,7 @@ it('a right click walks, plants dug_grass barren at frame six, keeps the stack h
         })
       ).ok,
     ).toBe(true);
-    const reloaded = plantManager(grassPrefabs, s.scene, { spawnGroundItem: vi.fn() as never });
+    const reloaded = plantManager(grassPrefabs, s.scene, {});
     const model = await drawn(
       reloaded.spawn('grass', new THREE.Vector3(8, 0, 0), deserializeSave(json, SAVE_CATALOG).world.entities.grass[0])
         .transform.model,

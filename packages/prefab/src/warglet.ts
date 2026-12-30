@@ -395,7 +395,7 @@ function fncommon(
   combat.SetHurtSound(inst.sounds.hurt);
 
   // Lua 327-330
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('warglet');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('warglet');
   addComponent(inst, 'inspectable', Inspectable);
 
   // Lua 332-335

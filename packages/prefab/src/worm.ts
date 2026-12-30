@@ -17,7 +17,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -46,9 +46,7 @@ export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
 
 export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem'> & {
-  spawnLoot: LootSpawn;
   dropItem: ConstructorParameters<typeof Inventory>[2];
-  spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
 };
 
 // Lua 55-62
@@ -384,7 +382,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   inst.setPosition(position.x, position.y, position.z);
   inst.BindWorld({
     restoreItem: world.restoreItem,
-    spawnItem: world.spawnItem,
   });
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.
@@ -456,14 +453,14 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
 
   // Lua 352-354
   addComponent(inst, 'knownlocations', KnownLocations);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 356-357
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 359-360
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.chanceLootTable);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.chanceLootTable);
 
   // Lua 362-364
   const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);

@@ -17,7 +17,6 @@ import {
   MakeSnowCovered,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -191,13 +190,13 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
       fxLevel: 4,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst, world),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );
   inst.onRemove(() => burn.dispose());
 
-  addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  addComponent(inst, 'lootdropper', LootDropper);
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('DIG');
   workable.SetWorkLeft(1);

@@ -1,6 +1,6 @@
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -48,6 +48,7 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const spawnLoot = vi.fn((_prefab: string) => undefined);
+  mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -55,7 +56,6 @@ async function setup(services: Partial<ShadowCreatureWorld> = {}) {
   prefabs.register(
     shadowCreaturePrefabs({
       has_ocean: true,
-      spawnLoot,
       ...services,
     }),
   );

@@ -41,7 +41,6 @@ import {
   onsaveBurnt,
   WORLD_SCALE,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -287,7 +286,7 @@ function AddTable(prefab_name: FurnitureTableId, world: PrefabWorldContext): { f
     inspectable.nameoverride = data.inspectable.nameoverride;
 
     // Lua 167
-    addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
 
     // Lua 170-171
     const savedrotation = addComponent(inst, 'savedrotation', SavedRotation);

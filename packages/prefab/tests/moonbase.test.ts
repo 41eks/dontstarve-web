@@ -100,7 +100,6 @@ it('spawns moonbase through the debug command using its source art and restores 
     TheCamera: fixedCamera(90),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;
@@ -191,7 +190,6 @@ async function createMoonbase(
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     ...options,
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
     itemEntities: testItemRegistry(),
   } as unknown as WorldContext;

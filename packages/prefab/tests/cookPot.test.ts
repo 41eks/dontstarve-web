@@ -42,7 +42,6 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: canvas },
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const changed = vi.fn();
@@ -60,12 +59,15 @@ it('cooks with source food layers, resumes saved progress and preserves the prod
   expect(placement.performContainerAction(model, 'COOK', world.player)).toBe(false);
   expect(cookPotState(model)).toBeUndefined();
   expect(animation.currentAnimation).toBe('cooking_pre_loop');
-  container!.LoadSnapshot({
-    slots: ['twigs', 'red_cap', 'red_cap', 'red_cap'].map((itemId, index) => ({
-      slotKey: String(index),
-      item: { itemId, count: 1 },
-    })),
-  });
+  container!.LoadSnapshot(
+    {
+      slots: ['twigs', 'red_cap', 'red_cap', 'red_cap'].map((itemId, index) => ({
+        slotKey: String(index),
+        item: { itemId, count: 1 },
+      })),
+    },
+    testItem,
+  );
   expect(placement.performContainerAction(model, 'COOK', world.player)).toBe(true);
   expect(container!.IsEmpty()).toBe(true);
   expect(changed).toHaveBeenLastCalledWith({ buildId: 'cookpot', model, isOpen: false });

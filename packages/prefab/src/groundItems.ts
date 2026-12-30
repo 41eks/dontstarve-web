@@ -316,8 +316,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       physics: world.physics,
       reskinEffects: world.reskinEffects,
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
-      spawnItem: state => world.spawnItem(state),
       restoreItem: record => world.restoreItem(record),
       dropItem: world.dropItem,
       dropLoot: world.dropLoot,

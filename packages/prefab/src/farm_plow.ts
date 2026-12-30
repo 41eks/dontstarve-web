@@ -73,8 +73,6 @@ export interface FarmWorld {
   map: FarmSoilMap;
   /** SpawnSaveRecord(deploy_item_save_record) at the position. */
   spawnSaveRecord(position: THREE.Vector3, item: import('./saveRecord').HeldEntityRecord): void;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot?(itemId: string, position: THREE.Vector3): void;
   handEquipment?: ReadonlySignal<HandEquipment | null>;
   random?: () => number;
 }
@@ -460,10 +458,7 @@ function debris_fn(world: FarmWorld): FarmDebrisInstance {
   workable.SetWorkAction('DIG');
   workable.SetWorkLeft(1);
   workable.SetOnFinishCallback(onfinishcallback);
-  addComponent(inst, 'lootdropper', LootDropper, (prefab, position) => {
-    world.spawnLoot?.(prefab, new THREE.Vector3(position.x, 0, position.z));
-    return undefined;
-  });
+  addComponent(inst, 'lootdropper', LootDropper);
   inst.OnSave = (_inst, data) => {
     data.farmDebris = { animation: inst.animname };
   };

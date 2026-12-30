@@ -56,11 +56,7 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(
-    friendlyFruitFlyPrefabs({
-      spawnLoot: () => undefined,
-    }),
-  );
+  prefabs.register(friendlyFruitFlyPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.friendlyFruitFlies);
   return {

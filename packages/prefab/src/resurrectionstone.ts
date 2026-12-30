@@ -10,7 +10,6 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { RESURRECTIONSTONE_CONFIG as CONFIG } from './generated/resurrectionstone.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import { groundLootSpawner } from './groundPrefab';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { EntityPersistData } from './saveRecord';
 import { TheSim } from './TheSim';
@@ -25,7 +24,6 @@ const CHANGED_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO', 'playerghost', '
 /** What the scene injects into the touch stone. */
 export interface ResurrectionStoneWorld {
   tickingarea?: TileStateQuery;
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
 }
 
 /** The haunter's touch-stone query, which only a player has. */
@@ -220,7 +218,7 @@ function fn(world: ResurrectionStoneWorld): ResurrectionStoneInstance {
   inst.DoTaskInTime(0, () => OnInit(inst));
 
   // The port builds the MasterSim instance only.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLoot(CONFIG.loot);
   addComponent(inst, 'inspectable', Inspectable);
   // MakeHauntableLaunch's launch is not applied: the stone has no inventoryitem to launch. The haunt value and

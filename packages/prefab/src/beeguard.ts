@@ -421,7 +421,7 @@ function fn(
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.AddChanceLoot(...CONFIG.chanceLoot);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

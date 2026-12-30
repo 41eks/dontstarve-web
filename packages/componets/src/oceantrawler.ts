@@ -1,5 +1,6 @@
 // Scaffold from components/oceantrawler.lua.
 
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { GetTime } from '@dontstarve-web/signals';
@@ -10,7 +11,6 @@ import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import { Physics } from '../../prefab/src/physics';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { ReadonlyVector3 } from '../../prefab/src/transform';
-import { spawnWorldItem } from '../../prefab/src/worldContext';
 import type { OceanTrawlerSpec, OceanTrawlerStateName } from '../../stategraphs/src/SGoceantrawler';
 import type { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import type { Health } from './health';
@@ -85,7 +85,7 @@ function UpdateFishNetAnim(inst: OceanTrawlerInst): void {
 
 /** SpawnPrefab(fish) then Transform:SetPosition(pt). */
 function SpawnAt(inst: OceanTrawlerInst, prefab: string, pt: ReadonlyVector3): ItemEntity {
-  const item = spawnWorldItem(inst, { itemId: prefab, count: 1 });
+  const item = SpawnPrefab(prefab) as ItemEntity;
   inst.worldServices?.dropItem?.(item, pt);
   return item;
 }
@@ -157,7 +157,7 @@ function AddFish(self: OceanTrawler, fishprefab: string): void {
   // Lua 294
   if (!container.IsFull()) {
     // Lua 295-296
-    container.GiveItem(spawnWorldItem(self.inst, { itemId: `${fishprefab}_inv`, count: 1 }));
+    container.GiveItem(SpawnPrefab(`${fishprefab}_inv`) as ItemEntity);
   } else {
     // Lua 298-299
     self.overflowfish.push(`${fishprefab}_inv`);

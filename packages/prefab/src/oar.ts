@@ -112,9 +112,9 @@ const rippleEffects = [
 
 /** The wooden variant of oar.lua's shared fn. */
 function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFactory> {
-  const { map, fire, spawnGroundItem } = world;
-  if (!map || !fire || !spawnGroundItem) {
-    throw new Error('The oar requires the item world map, fire effects and ground spawner');
+  const { map, fire } = world;
+  if (!map || !fire) {
+    throw new Error('The oar requires the item world map and fire effects');
   }
   const inst = world.newItem(OAR_ID);
   if (!(inst instanceof OarInstance)) {
@@ -177,11 +177,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
       propagator: CONFIG.propagator.preset,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () =>
-        DefaultBurntFn(inst, {
-          spawnGroundItem,
-          isOcean: position => map.isOceanAtPoint(position),
-        }),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     { fire },
   );

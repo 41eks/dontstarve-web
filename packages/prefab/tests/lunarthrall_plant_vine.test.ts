@@ -66,7 +66,6 @@ async function setup() {
   mockSpawnPrefab(spawnPrefab);
   const context = {
     fire: { spawn: vi.fn() } as never,
-    spawnGroundItem: vi.fn(),
   };
   prefabs.register(lunarThrallPlantPrefabs(context));
   prefabs.register(lunarThrallVinePrefabs(context));

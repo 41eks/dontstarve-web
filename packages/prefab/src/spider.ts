@@ -59,7 +59,7 @@ import { Weapon } from '../../componets/src/weapon';
 import { Equippable } from '../../componets/src/equippable';
 import type { ProjectileTarget } from '../../componets/src/projectile';
 import { LaunchSpiderWebSpit } from './spider_web_spit';
-import { groundLootSpawner, type ItemPrefabWorld } from './groundPrefab';
+import { type ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { PrefabInstance } from './prefabInstance';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -896,14 +896,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
     // Not ported (Lua 640): drownable.
     inst.SetStateGraph((extra_data && extra_data.sg) || (i => SpiderStateGraph(i)));
-    // Lua 644-649
-    const { spawnGroundItem } = world;
-    const loot = addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      spawnGroundItem ? groundLootSpawner({ spawnGroundItem }) : () => undefined,
-    );
+    const loot = addComponent(inst, 'lootdropper', LootDropper);
     for (const [prefab, weight] of CONFIG.loot.random) {
       loot.AddRandomLoot(prefab, weight);
     }
@@ -955,7 +948,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 688
     addComponent(inst, 'inspectable', Inspectable);
     // Lua 692-699
-    addComponent(inst, 'inventory', Inventory, 15, world.dropItem ?? (() => undefined), world.spawnItem);
+    addComponent(inst, 'inventory', Inventory, 15, world.dropItem ?? (() => undefined));
     const trader = addComponent(inst, 'trader', Trader<ItemEntity, PrefabInstance, SpiderInstance>);
     trader.SetAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!).ok);
     trader.SetAbleToAcceptTest((_, item, giver) => ShouldAcceptItem(inst, item, giver!));
@@ -1104,8 +1097,10 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
   const MakeWeapon: SpitterLua.MakeWeapon = inst => {
     if (inst.components.inventory !== undefined) {
       // CreateEntity(): no registered prefab, world art or save record, as monkey.lua's weapons.
-      const weapon = new ItemEntity({ itemId: 'spider_spitter_weapon', count: 1 }, undefined, prefab =>
-        world.spawnItem({ itemId: prefab, count: 1 }),
+      const weapon = new ItemEntity(
+        { itemId: 'spider_spitter_weapon', count: 1 },
+        undefined,
+        prefab => SpawnPrefab(prefab) as ItemEntity,
       );
       // Not ported (Lua 416): MakeInventoryPhysics; the weapon never leaves the spitter's inventory but to be removed.
 

@@ -1,5 +1,5 @@
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -48,6 +48,7 @@ async function setup() {
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   mockWorldFx(fx);
   const spawnLoot = vi.fn((_prefab: string, _position?: unknown): unknown => undefined);
+  mockItemSpawner(spawnLoot);
   const isSurroundedByWater = vi.fn(() => false);
   /** SpawnPrefab of the lavae, which a replay hands its own stand-ins for. */
   const spawnLavae = vi.fn((_at: Vector3): PrefabInstance => thing('lavae'));
@@ -63,9 +64,7 @@ async function setup() {
   prefabs.register(
     dragonflyPrefabs({
       isSurroundedByWater,
-      spawnLoot: spawnLoot as never,
       dropItem: vi.fn(),
-      spawnItem: vi.fn(),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

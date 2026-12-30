@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { testPicker } from '../fixtures/pickerFixture';
 import { readFile } from 'node:fs/promises';
 import { Body, ContactEquation, Sphere, World } from 'cannon-es';
@@ -55,16 +56,17 @@ function setup() {
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
+  const spawnItem = vi.fn(() => undefined);
+  mockItemSpawner(spawnItem);
   const world = {
     fire,
     map: { IsVisualGroundAtPoint: () => ground.value, IsOceanAtPoint: () => !ground.value },
-    spawnGroundItem: vi.fn(() => undefined),
   };
   registerPrefabFamily({ prefabs, registry }, bullkelpPlantRegistration, world);
   return {
     active,
     ground,
-    spawnGroundItem: world.spawnGroundItem,
+    spawnItem,
     physics,
     definition: bullkelpPlantRegistration.create(world)[ID],
     prefabs,
@@ -225,10 +227,7 @@ it('restores the picked loop and ripple after the plant and its leaf sleep by ti
     });
     expect([inst.status.value, underwater.status.value]).toEqual(['active', 'active']);
     scheduler.advance(CONFIG.beach.delay.min + CONFIG.beach.delay.span);
-    expect(world.spawnGroundItem).toHaveBeenCalledWith(
-      expect.objectContaining({ itemId: CONFIG.pickable.product, count: 1 }),
-      spawnPosition,
-    );
+    expect(world.spawnItem).toHaveBeenCalledWith(CONFIG.pickable.product, spawnPosition);
     expect([inst.status.value, underwater.status.value]).toEqual(['removed', 'removed']);
   } finally {
     world.dispose();
@@ -236,8 +235,8 @@ it('restores the picked loop and ripple after the plant and its leaf sleep by ti
 });
 
 it('runs c_spawn, harvest and c_save through the real command and restores the exported picked plant', async () => {
-  const world = setup();
   const reload = setup();
+  const world = setup();
   const inventory = createPickupInventory();
   try {
     expect((await executeDebugCommand('c_spawn("bullkelp_plant")', inventory, id => world.registry.spawn(id))).ok).toBe(
@@ -247,10 +246,7 @@ it('runs c_spawn, harvest and c_save through the real command and restores the e
     const inst = getPlant([...world.prefabs.instances(ID)][0]);
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(inst.components.pickable.Pick(testPicker())).toBe(true);
-    expect(world.spawnGroundItem).toHaveBeenCalledWith(
-      expect.objectContaining({ itemId: CONFIG.pickable.product, count: 1 }),
-      spawnPosition,
-    );
+    expect(world.spawnItem).toHaveBeenCalledWith(CONFIG.pickable.product, spawnPosition);
     for (const entity of [inst, inst.underwater]) {
       expect(entity.sprite.sprite.value.clip).toMatchObject({ name: 'picking', loop: false });
       expect(entity.sprite.sprite.value.queue).toEqual([{ name: 'picked', loop: true }]);

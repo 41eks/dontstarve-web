@@ -235,7 +235,7 @@ const isValueImport = (name, module, code) =>
   module.endsWith('/SpawnPrefab') ||
   module.endsWith('/TheSim') ||
   module.endsWith('/TheWorld') ||
-  ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner', 'FRAMES'].includes(name) ||
+  ['WORLD_SCALE', 'dstUnitsToWorld', 'FRAMES'].includes(name) ||
   ['addComponent', 'removeComponent'].includes(name) ||
   new RegExp(`\\baddComponent\\([^\\n]*?, ["']\\w+["'], ${name}\\b`).test(code);
 

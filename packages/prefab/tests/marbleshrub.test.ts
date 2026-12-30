@@ -49,10 +49,8 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const spawnGroundItem: ItemWorldFixture['spawnGroundItem'] = (definition, position, options) =>
-    ground.spawnGroundItem(definition, position, options);
   const { snowLevel } = bindTestWorld();
-  const shrubs = marbleShrubWorld(scene, { spawnGroundItem }, { physics });
+  const shrubs = marbleShrubWorld(scene, { physics });
   const { saplings } = shrubs;
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.marbleShrubs, {

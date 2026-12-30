@@ -59,11 +59,6 @@ function setup() {
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
-    spawnItem: (state: Parameters<typeof inventory.entities.create>[0]) => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
     restoreItem: (record: Parameters<typeof inventory.entities.restore>[0]) => {
       const entity = inventory.entities.restore(record);
       inventory.configureItem(entity);

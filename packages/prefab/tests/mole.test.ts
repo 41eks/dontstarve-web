@@ -100,7 +100,6 @@ async function fixture(daytime = false) {
   mockWorldFx({ spawn: fx });
   const habitat = createMoleHabitat({
     cameraHeading: heading,
-    spawnItem,
     restoreItem,
     dropItem: (entity, position) => {
       entity.transform.copyPosition(position);
@@ -471,7 +470,6 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
   const habitat = (store: typeof inventory) =>
     createMoleHabitat({
       cameraHeading: createSignal(0),
-      spawnItem: state => store.entities.create(state),
       restoreItem: record => store.entities.restore(record),
       dropItem: () => {},
       showMole: () => undefined,

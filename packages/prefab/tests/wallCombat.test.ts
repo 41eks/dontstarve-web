@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { advancePlayer } from '../../../tests/fixtures/playerVisual';
 import { addComponent } from '../src/components';
 import { playerDoer } from '../../../tests/fixtures/playerDoer';
@@ -92,6 +93,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 it('hammers out a middle wall once, invalidates stale targets and preserves the other walls and their export order', async () => {
   const dropLoot = vi.fn();
   const { placement } = setup(dropLoot);
+  mockDropLoot(dropLoot);
   try {
     for (const [id, x] of [
       ['first', 3],

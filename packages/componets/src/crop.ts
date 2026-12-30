@@ -12,6 +12,7 @@ import {
 import type { DerivedTags } from './derivedTags';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer, type TimerSnapshot } from './timer';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { TheSim } from '../../prefab/src/TheSim';
 
 // tuning.lua (total_day_time = 480).
@@ -52,15 +53,8 @@ export interface CropProduct {
     readonly cookable?: { readonly product?: unknown };
     readonly inventoryitem?: { InheritWorldWetnessAtTarget(target: object): void };
   };
+  setPosition(x: number, y: number, z: number): void;
   remove(): unknown;
-}
-
-/** What crop.lua spawns in the crop's world. */
-export interface CropWorld<Product> {
-  /** SpawnPrefab(prefab); undefined when the prefab does not exist. */
-  spawn(prefab: string): Product | undefined;
-  /** product.Transform:SetPosition(x, y, z) of a product just spawned: it is set down in the world there. */
-  place(product: Product, position: ReadonlyVector3): void;
 }
 
 /** The harvester whose inventory receives the product. */
@@ -146,11 +140,9 @@ export class Crop<
   readonly task: ReadonlySignal<ReadonlySignal<TimerSnapshot> | undefined>;
   private readonly taskState = createSignal<ReadonlySignal<TimerSnapshot> | undefined>(undefined);
   private growTimer?: ComponentTimer;
-  private readonly world: CropWorld<Product>;
 
-  constructor(inst: Inst, world: CropWorld<Product>) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.world = world;
     this.derivedTags = readonlySignal(createMemo(() => (this.maturedState.get() ? READY_TAGS : NOT_READY_TAGS)));
     this.task = readonlySignal(this.taskState);
   }
@@ -325,12 +317,12 @@ export class Crop<
       (this.grower !== undefined && this.grower.components.burnable?.IsBurning()) ||
       this.inst.components.burnable?.IsBurning()
     ) {
-      const temp = this.world.spawn(this.product_prefab!);
+      const temp = SpawnPrefab(this.product_prefab!) as unknown as Product | undefined;
       const cooked = temp?.components.cookable?.product;
-      product = this.world.spawn(typeof cooked === 'string' ? cooked : 'seeds_cooked');
+      product = SpawnPrefab(typeof cooked === 'string' ? cooked : 'seeds_cooked') as unknown as Product | undefined;
       temp?.remove();
     } else {
-      product = this.world.spawn(this.product_prefab!);
+      product = SpawnPrefab(this.product_prefab!) as unknown as Product | undefined;
     }
 
     this.onharvest?.(this.inst, product, harvester);
@@ -342,7 +334,8 @@ export class Crop<
         harvester.components.inventory.GiveItem(product, this.inst.getPosition());
       } else {
         // just drop the thing (happens if you haunt the fully grown crop)
-        this.world.place(product, this.inst.position);
+        const { x, y, z } = this.inst.position;
+        product.setPosition(x, y, z);
       }
       // Not ported (Lua 224): profile stats.
       //   ProfileStatsAdd("grown_"..product.prefab)

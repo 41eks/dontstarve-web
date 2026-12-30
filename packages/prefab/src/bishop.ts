@@ -16,7 +16,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -61,10 +61,7 @@ export const BISHOP_TARGETING_FX_ID = 'bishop_targeting_fx';
 export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
-export type BishopWorld = Pick<PrefabWorldContext, 'physics'> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    spawnLoot: LootSpawn;
-  };
+export type BishopWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -466,7 +463,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
 
   // Lua 264, 266. Not ported (Lua 265): drownable.
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 268-271
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

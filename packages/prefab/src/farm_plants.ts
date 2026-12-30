@@ -19,7 +19,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { HerdMember } from '../../componets/src/herdmember';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { PlantResearchable } from '../../componets/src/plantresearchable';
 import { GetDescription, STRINGS } from '../../componets/src/stringutil';
 import { Workable } from '../../componets/src/workable';
@@ -28,8 +28,6 @@ import { addComponent, removeComponent } from './components';
 import { Pickable } from './components/pickable';
 import { FARM_PLANTS_CONFIG as CONFIG } from './generated/farm_plants.schema';
 import type * as Lua from './generated/farm_plants.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import type { SpawnGroundItem } from './groundPrefab';
 import { herdSpawn } from './herds';
 import {
   GetTaskRemaining,
@@ -116,9 +114,6 @@ export interface FarmPlantSaveState {
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
   fire?: FireFxHost;
-  spawnGroundItem?: SpawnGroundItem;
-  /** lootdropper's SpawnPrefab: an item or, as the oversized produce, a world prefab. */
-  spawnLoot: LootSpawn;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -283,7 +278,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
 // Lua 84-91
 const onburnt: Lua.onburnt = inst => {
   // Lua 85
-  inst.world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS.ash, itemId: 'ash', count: 1 }, inst.getPosition());
+  SpawnPrefab('ash', inst.getPosition());
   // Lua 86-88
   inst.components.lootdropper.DropLoot();
   // Lua 90
@@ -1002,7 +997,6 @@ const MakePlant =
     inst.world = world;
     inst.BindWorld({
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
     });
     const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
@@ -1078,7 +1072,7 @@ const MakePlant =
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
 
     // Lua 873-874
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLootSetupFn(SetupLoot);
+    addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(SetupLoot);
 
     // Lua 876-885
     const growable = addComponent(inst, 'growable', Growable);

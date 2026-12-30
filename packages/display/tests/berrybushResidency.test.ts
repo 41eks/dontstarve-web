@@ -42,7 +42,6 @@ it('restores a sleeping plant with its identity and skin, and finishes burning w
   );
   const bushes = plantManager(berrybushPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
   try {
     await drawn(

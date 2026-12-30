@@ -79,9 +79,7 @@ function setup() {
   prefabs.track(player);
   const world = {
     dropItem: vi.fn(),
-    spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    spawnLoot: vi.fn(),
   } as unknown as RockyWorld;
   registerPrefabFamily({ prefabs, registry }, rockyRegistration, world);
   registerPrefabFamily({ prefabs, registry }, herdRegistration, world as never);
@@ -497,6 +495,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       const traced: { call: LuaCall; tick: number }[] = [];
 
       const inst = context.prefabs.spawn(ROCKY_ID, position) as RockyInstance;
+      const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
       // The recording has no herdmember.lua, whose herd would form after 5 s and be a place to wander to.
       inst.components.herdmember.Enable(false);
       stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
@@ -711,7 +710,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         ),
       ).toEqual(changes(luaCalls));
       if (name === 'replay-death') {
-        expect(context.world.spawnLoot).toHaveBeenCalled();
+        expect(loot).toHaveBeenCalled();
       }
     } finally {
       context.dispose();

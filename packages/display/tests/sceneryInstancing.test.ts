@@ -47,13 +47,8 @@ it('batches both stalagmite banks and the lichen idle loop, retaining instance t
   const world = bindTestWorld();
   const tickingarea = () => createMemo(() => awake.get());
   const rockDisplays = new PrefabDisplayGroup(scene);
-  const rocks = prefabManager(
-    rockDisplays,
-    '/dst/data/anim',
-    { tickingarea, spawnLoot: () => undefined },
-    stalagmitePrefabs,
-  );
-  const lichens = plantManager(lichenPrefabs, scene, { tickingarea, spawnGroundItem: () => undefined });
+  const rocks = prefabManager(rockDisplays, '/dst/data/anim', { tickingarea }, stalagmitePrefabs);
+  const lichens = plantManager(lichenPrefabs, scene, { tickingarea });
   const camera = new THREE.OrthographicCamera(-20, 20, 20, -20, 0.1, 1000);
   camera.position.set(0, 30, 30);
   camera.lookAt(0, 0, 0);

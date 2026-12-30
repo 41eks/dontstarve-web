@@ -74,7 +74,6 @@ function world() {
   TheWorld.AddComponent('farming_manager', new Proxy({}, { get: () => () => false }) as never);
   prefabs.register(
     farmPlantPrefabs({
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: () => [],
       weighted_seed_table,
     } as never),

@@ -21,7 +21,7 @@ import { herdSpawn } from './herds';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlayerProx } from '../../componets/src/playerprox';
 import type { Propagator } from '../../componets/src/propagator';
@@ -54,10 +54,7 @@ import { TheWorld } from './TheWorld';
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
 /** TheWorld as grassgekko.lua and its brain reach them. */
-export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics'> &
-  FootstepWorld & {
-    spawnLoot: LootSpawn;
-  };
+export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 /** Asset("ANIM", "anim/grassgecko.zip"), and frozen.zip for the frozen states' swap_frozen symbol. */
@@ -250,7 +247,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   addComponent(inst, 'combat', Combat).SetHurtSound(CONFIG.hurtSound);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.prefab);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.prefab);
 
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<GrassGekkoInstance, PrefabInstance>);
   const [near, far] = CONFIG.playerprox;

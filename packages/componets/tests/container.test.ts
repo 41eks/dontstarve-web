@@ -2,7 +2,7 @@ import { onSignalChange } from '../../signals/tests/signalChanges';
 import { describe, expect, it, vi } from 'vitest';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { Container } from '../src/container';
-import { StorageSlot, type InventoryStack } from '../../inventory/src';
+import { StorageSlot } from '../../inventory/src';
 import { Vector3 } from 'three';
 import { createSignal } from '@dontstarve-web/signals';
 import { scheduler } from '../src/gameTimeScheduler';
@@ -14,12 +14,7 @@ import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
 
 /** A chest's container whose SpawnSaveRecord is `restoreItem`. */
 function createContainer(restoreItem = (record: HeldEntityRecord) => testSavedItem(record.prefab, record)) {
-  return new Container(
-    createEmptyEntity('treasurechest').instance,
-    () => new StorageSlot(),
-    (record: InventoryStack) => testItem(record),
-    restoreItem,
-  );
+  return new Container(createEmptyEntity('treasurechest').instance, () => new StorageSlot(), restoreItem);
 }
 
 describe('Lua container component', () => {
@@ -62,7 +57,6 @@ describe('Lua container component', () => {
     const container = new Container(
       instance,
       () => new StorageSlot(),
-      (record: InventoryStack) => testItem(record),
       (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
     );
     container.SetNumSlots(2);

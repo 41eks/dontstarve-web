@@ -13,7 +13,6 @@ import { DAYWALKER_PILLAR_CONFIG as CONFIG } from './generated/daywalker_pillar.
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics } from './standardcomponents';
-import { groundLootSpawner } from './groundPrefab';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -26,7 +25,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries as unknown as ChanceLo
 /** What the scene injects into the pillar. */
 export interface DaywalkerPillarWorld {
   tickingarea?: TileStateQuery;
-  spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
 }
 
 type PillarLevel = 'full' | 'med' | 'low' | 'lowest';
@@ -506,7 +504,7 @@ function fn(world: DaywalkerPillarWorld, sprites: SpriteResources): DaywalkerPil
   workable.SetOnFinishCallback(() => OnWorkFinished(inst));
   workable.SetOnLoadFn(() => OnWorkLoad(inst));
   workable.savestate = CONFIG.workable.savestate;
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(CONFIG.loot.table);
   const Tracker: new (home: DaywalkerPillarInstance) => EntityTracker<PrefabInstance> = EntityTracker;
   addComponent(inst, 'entitytracker', Tracker);

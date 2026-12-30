@@ -51,7 +51,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});
   const prefabs = playerEnts(instance);
   const walkableplatformmanager = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
-  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
+  prefabs.register(boatPrefabs({}));
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(19.5, 0, 0));
   expect(boat).toBeInstanceOf(BoatInstance);
   try {

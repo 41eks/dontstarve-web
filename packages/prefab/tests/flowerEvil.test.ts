@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -34,7 +35,8 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnGroundItem = vi.fn();
-  const definitions = flowerEvilPrefabs({ fire, spawnGroundItem });
+  mockItemSpawner(spawnGroundItem);
+  const definitions = flowerEvilPrefabs({ fire });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.evilFlowers);
@@ -152,7 +154,7 @@ it("changes the picker's sanity as each recorded Lua pick did, and removes the f
       expect(inst.components.pickable.Pick(picker)).toBe(true);
       expect(DoDelta.mock.calls).toEqual(calls('components.sanity').map(op => op.args));
       expect(IsActivated.mock.calls).toEqual(calls('components.skilltreeupdater').map(op => op.args));
-      expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['petals_evil']);
+      expect(spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(['petals_evil']);
       expect(inst.isRemoved).toBe(true);
     }
   } finally {
@@ -167,7 +169,7 @@ it('leaves ash when it burns out', () => {
     inst.components.burnable.Ignite();
     scheduler.advance(CONFIG.burnable.burnTime + 0.1);
     expect(inst.isRemoved).toBe(true);
-    expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['ash']);
+    expect(spawnGroundItem.mock.calls.map(([prefab]) => prefab)).toEqual(['ash']);
   } finally {
     dispose();
   }

@@ -4,7 +4,6 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 import { Pickable } from './components/pickable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
@@ -16,7 +15,6 @@ import { TheWorld } from './TheWorld';
 export interface FlowerWorld {
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
-  spawnGroundItem: SpawnGroundItem;
   random?: () => number;
 }
 
@@ -103,7 +101,6 @@ export class FlowerInstance extends PrefabInstance {
 
   constructor(world: FlowerWorld, random = Math.random) {
     super('flower', new SpriteState({ name: 'f1', none: true, billboard: true }));
-    this.BindWorld({ spawnGroundItem: world.spawnGroundItem });
     this.random = random;
     this.deploySmartRadius = 0.375 * (TILE_SIZE / 4);
     this.addTag('flower');
@@ -125,7 +122,7 @@ export class FlowerInstance extends PrefabInstance {
         fxLevel: 2,
         onIgnite: () => DefaultBurnFn(this),
         onExtinguish: () => DefaultExtinguishFn(this),
-        onBurnt: () => DefaultBurntFn(this, world),
+        onBurnt: () => DefaultBurntFn(this),
       },
       world,
     );

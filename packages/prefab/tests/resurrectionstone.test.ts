@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -28,7 +29,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
   });
   const spawnGroundItem = vi.fn(() => undefined);
-  prefabs.register(resurrectionStonePrefabs({ spawnGroundItem }));
+  mockItemSpawner(spawnGroundItem);
+  prefabs.register(resurrectionStonePrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.resurrectionStones);
   const spawn = (record: import('../src/saveRecord').EntitySaveRecord) =>

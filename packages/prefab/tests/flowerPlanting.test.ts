@@ -82,7 +82,6 @@ function setup(random = () => 0.5) {
     flowerPrefabs({
       fire,
       random,
-      spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
     }),
   );
   const flowers = {
@@ -328,6 +327,7 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
     restored.world.player,
   );
   ground.entities.bindPerishWorld(world);
+  ground.bind();
   try {
     const flower = await s.flowers.spawnFromSave('flower:petals', 'f1', new THREE.Vector3());
     expect(prefabInstance(flower)!.components.pickable!.Pick(testPicker(s.inventory))).toBe(true);
@@ -463,7 +463,7 @@ it('uses the live instance in source callbacks and declares type changes without
   const killed = vi.fn();
   TheWorld.ListenForEvent('plantkilled', killed);
   const fire = FireFxHost.create('/dst/data/anim');
-  const flower = new FlowerInstance({ fire, spawnGroundItem: vi.fn() }, random);
+  const flower = new FlowerInstance({ fire }, random);
   flower.setPosition(3, 0, 6);
   try {
     expect(flower.sprite.loaded).toBe(false);

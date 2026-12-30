@@ -19,7 +19,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Timer } from '../../componets/src/timer';
@@ -52,10 +52,7 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
  */
 
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
-export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics'> &
-  FootstepWorld & {
-    spawnLoot: LootSpawn;
-  };
+export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 
 const { tuning } = CONFIG;
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -644,7 +641,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   addComponent(inst, 'entitytracker', EntityTracker<FruitDragonHomeInst>);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('fruit_dragon');
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('fruit_dragon');
 
   // Not ported (Lua 444): no drownable component.
   // inst:AddComponent("drownable")

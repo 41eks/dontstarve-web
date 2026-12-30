@@ -3,7 +3,6 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
-import { spawnStructureLoot } from './structureLoot';
 import { SpriteState } from '@dontstarve-web/display';
 import definitions from './definitions.json' with { type: 'json' };
 import { Battery } from '../../componets/src/battery';
@@ -198,7 +197,7 @@ export class LightningRodInstance extends PrefabInstance {
     workable.SetWorkLeft(4);
     workable.SetOnWorkCallback(onhit);
     workable.SetOnFinishCallback(onhammered);
-    addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
+    addComponent(this, 'lootdropper', LootDropper);
 
     const rod = (this.lightningRod = new LightningRod(this));
     this.addTag('structure');

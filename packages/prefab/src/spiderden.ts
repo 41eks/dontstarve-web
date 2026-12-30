@@ -26,8 +26,6 @@ import { addComponent, removeComponent } from './components';
 import { AddDebuff } from './debuffs';
 import { SPIDERDEN_CONFIG as CONFIG } from './generated/spiderden.schema';
 import type * as Lua from './generated/spiderden.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { groundLootSpawner, type SpawnGroundItem } from './groundPrefab';
 import { addHiveHealth } from './hive';
 import { POPULATING, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -76,7 +74,6 @@ type SpiderdenStage = 1 | 2 | 3;
 export interface SpiderdenWorld {
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
-  spawnGroundItem?: SpawnGroundItem;
   fire?: FireFxHost;
   isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
   /**
@@ -838,7 +835,6 @@ const MakeSpiderDenFn =
     inst.den = world;
     inst.BindWorld({
       fire: world.fire,
-      spawnGroundItem: world.spawnGroundItem,
       isOcean: world.isOcean,
     });
     // Lua 693-696
@@ -896,12 +892,7 @@ const MakeSpiderDenFn =
     inst.SummonChildren = SummonChildren;
 
     // Lua 760
-    addComponent(
-      inst,
-      'lootdropper',
-      LootDropper,
-      world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
-    );
+    addComponent(inst, 'lootdropper', LootDropper);
 
     // Lua 764-766
     MakeMediumBurnable(inst);
@@ -960,9 +951,7 @@ const MakeSpiderDenFn =
     hauntable.SetOnHauntFn(() => OnHaunt(inst));
 
     // Lua 813-816
-    const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>, (prefab, position, fling) =>
-      world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, position, { fling }),
-    );
+    const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>);
     shaveable.SetPrize('silk', 1);
     shaveable.can_shave_test = CanShave;
     shaveable.on_shaved = OnShaved;

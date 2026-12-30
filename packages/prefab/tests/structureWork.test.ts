@@ -1,5 +1,5 @@
 import { SpawnPrefab } from '../src/SpawnPrefab';
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { RuinsRelicInstance } from '../src/ruinsrelic';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -22,6 +22,7 @@ it('runs a prefab’s work callbacks without loaded art and leaves component sta
   const dropLoot = vi.fn(),
     collapse = vi.fn();
   mockWorldFx({ spawn: vi.fn(), collapse });
+  mockDropLoot(dropLoot);
   const inst = new IceBoxInstance({ dropLoot } as unknown as PrefabWorldContext);
   inst.setPosition(3, 0, -7);
   inst.entityId = 'saved-icebox';
@@ -141,6 +142,7 @@ it('hammers a replica chair through its real instance, declaring material FX bef
   const dropLoot = vi.fn(() => {
     calls.push('loot');
   });
+  mockDropLoot(dropLoot);
   mockWorldFx({ spawn: vi.fn(), collapse });
   const inst = new RuinsRelicInstance('ruinsrelic_chair', { dropLoot }, new Vector3(4, 0, -3));
   inst.onRemove(() => {

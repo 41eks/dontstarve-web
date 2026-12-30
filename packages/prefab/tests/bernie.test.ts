@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
@@ -13,7 +14,6 @@ import {
   berniePrefabs,
   BernieInstance,
   type BerniePlayer,
-  type BernieWorld,
 } from '../src/bernie';
 import { itemAt, ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
@@ -64,15 +64,13 @@ function setup() {
   };
   const inactive: ItemEntity[] = [];
   setAllPlayers(player);
-  const world: BernieWorld = {
-    spawnInactive: (position, skinId) => {
-      const item = testItem({ itemId: BERNIE_ITEM_ID, count: 1, skinId });
-      item.setPosition(position.x, 0, position.z);
-      inactive.push(item);
-      return item;
-    },
-  };
-  prefabs.register(berniePrefabs(world));
+  mockItemSpawner((itemId, position, skinId) => {
+    const item = testItem({ itemId, count: 1, skinId });
+    item.setPosition(position.x, 0, position.z);
+    inactive.push(item);
+    return item;
+  });
+  prefabs.register(berniePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.bernies);
   const records = () => prefabs.exportRecords();
@@ -83,7 +81,6 @@ function setup() {
     scheduler,
     prefabs,
     registry,
-    world,
     player,
     position,
     tags,
@@ -113,7 +110,7 @@ it('reanimates the item on the ground near a crazy, visible player, carrying its
     new THREE.Group(),
     undefined,
     undefined,
-    s.world,
+    undefined,
     undefined,
   );
   const item = itemAt(

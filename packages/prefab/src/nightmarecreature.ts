@@ -15,7 +15,7 @@ import { HomeSeeker } from '../../componets/src/homeseeker';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -91,12 +91,6 @@ export const NIGHTMARECREATURE_ART = {
   nightmarebeak: art('nightmarebeak'),
   ruinsnightmare: { ...art('ruinsnightmare'), pointFiltering: true },
 };
-
-/** TheWorld and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
-export interface NightmareCreatureWorld {
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
-}
 
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
 type NightmareHome = PrefabInstance;
@@ -324,7 +318,7 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
-function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
+function fn(id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
   inst.AddSoundEmitter();
@@ -376,7 +370,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   addComponent(inst, 'shadowsubmissive', ShadowSubmissive);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));
@@ -391,11 +385,12 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 }
 
 /** The Prefabs nightmarecreature.lua returns. */
-export function nightmareCreaturePrefabs(
-  world: NightmareCreatureWorld,
-): Record<NightmareCreatureId, PrefabEntityDefinition<NightmareCreatureInstance>> {
+export function nightmareCreaturePrefabs(): Record<
+  NightmareCreatureId,
+  PrefabEntityDefinition<NightmareCreatureInstance>
+> {
   const define = (id: NightmareCreatureId): PrefabEntityDefinition<NightmareCreatureInstance> => ({
-    fn: () => fn(world, id),
+    fn: () => fn(id),
     assets: NIGHTMARECREATURE_ART[id],
     // fn SetMultColour(1, 1, 1, .5): each creature draws with its own colour and opacity.
     assetOptions: { colour: [1, 1, 1], opacity: 1 },

@@ -105,7 +105,7 @@ function fn(): SeastackInstance {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable('seastack');
   lootdropper.max_speed = 2;
   lootdropper.min_speed = 0.3;

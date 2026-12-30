@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockWorldFx, mockSpawnPrefab } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -418,12 +418,13 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   let random = [input.random];
   vi.spyOn(Math, 'random').mockImplementation(() => (random.length > 1 ? random.shift()! : random[0]));
   mockWorldFx({ spawn: vi.fn(), collapse: () => line('collapse') });
+  mockSpawnPrefab((prefab, at) => {
+    line('spawn', prefab);
+    const spawned = item({ prefab });
+    spawned.copyPosition(at);
+    return spawned;
+  });
   const context = setup({
-    spawnItem: ({ itemId }: { itemId: string }) => {
-      line('spawn', itemId);
-      return item({ prefab: itemId });
-    },
-    spawnLoot: (itemId: string) => line('spawn', itemId),
     dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
   } as never);
   TheWorld.AddComponent('schoolspawner', {

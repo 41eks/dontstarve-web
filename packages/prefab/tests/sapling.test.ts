@@ -47,9 +47,7 @@ function setup(inventory = createPickupInventory()) {
     renderer = { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer;
   const ground = new ItemWorldFixture(scene, camera, renderer, inventory, '/dst/data/anim', player);
   const { season, unbind } = bindTestWorld();
-  const saplings = plantManager(saplingPrefabs, scene, {
-    spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
-  });
+  const saplings = plantManager(saplingPrefabs, scene, {});
   const registry = new EntityRegistry([], undefined, () => player.position);
   registry.register(PREFAB_DEFINITIONS.saplings, {
     restore: (id, record) => drawn(saplings.restore(id, record).transform.model),

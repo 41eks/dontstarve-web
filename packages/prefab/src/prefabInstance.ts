@@ -2297,7 +2297,8 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       alwaysActive,
       materialOptions,
     } = this.prefabs[prefabId];
-    if (skinId !== undefined && !skins?.[skinId]) {
+    // An item whose skin has no art on the ground declares none, and its inst only records the skin.
+    if (skinId !== undefined && skins && !skins[skinId]) {
       throw new Error(`Unsupported ${prefabId} skin: ${skinId}`);
     }
     const instance = fn(position, this.resources);

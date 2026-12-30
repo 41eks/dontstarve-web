@@ -22,7 +22,6 @@ import {
   onloadBurnt,
   onsaveBurnt,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -297,7 +296,7 @@ function fn(id: MushroomLightId, world: PrefabWorldContext): MushroomLightInstan
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
   // Lua 301: inst:AddComponent("lootdropper")
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 315: inst.OnLoad = onload. MakeBuildingContainer registers the loaded slots before it calls this.
   inst.OnLoad = (_inst, data) => onload(inst, data);

@@ -10,7 +10,7 @@ import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { PlanarDamage } from '../../componets/src/planardamage';
 import { PlanarEntity } from '../../componets/src/planarentity';
@@ -44,7 +44,6 @@ export const SHADOWTHRALL_HORNS_ID = CONFIG.prefab;
 export type ShadowThrallHornsWorld = {
   /** ShakeAllCameras, for the faceplant; without it nothing shakes. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  spawnLoot: LootSpawn;
 };
 
 /** A member of the thrall team (hands, horns or wings), as the others read it. The wings is not ported. */
@@ -337,7 +336,7 @@ function fn(
   addComponent(inst, 'planardamage', PlanarDamage).SetBaseDamage(CONFIG.planarDamage);
 
   // Lua 281-286. Not ported (Lua 283): GetWintersFeastOrnaments.
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(SHADOWTHRALL_HORNS_ID);
   lootdropper.y_speed = CONFIG.lootdropper.ySpeed;
   lootdropper.y_speed_variance = CONFIG.lootdropper.ySpeedVariance;

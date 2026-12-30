@@ -1,3 +1,4 @@
+import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
 import { MakeSmallBurnable } from '../src/standardcomponents';
@@ -11,7 +12,7 @@ import { prefabInstance } from '../src/prefabInstance';
 import type { WorldContext } from '../src/worldContext';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 
 afterEach(() => {
@@ -30,6 +31,7 @@ it('restores container contents, drops their live entities at the building foot 
   const scene = new THREE.Scene(),
     dropLoot = vi.fn(),
     dropped: unknown[] = [];
+  mockDropLoot(dropLoot);
   const dropItem = inventory.DropItem;
   // The store's drops, each the inst inventoryitem:OnDropped sets down.
   vi.spyOn(inventory, 'DropItem').mockImplementation(function (this: typeof inventory, ...args) {
@@ -48,7 +50,6 @@ it('restores container contents, drops their live entities at the building foot 
     dropLoot,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
@@ -124,7 +125,6 @@ it('burns a chest through shared components, drops its live contents and restore
     renderer: { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });

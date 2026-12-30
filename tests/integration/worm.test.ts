@@ -77,9 +77,7 @@ function setup() {
   prefabs.track(player);
   const world = {
     dropItem: vi.fn(),
-    spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
-    spawnLoot: vi.fn(),
   } as unknown as WormWorld;
   registerPrefabFamily({ prefabs, registry }, wormRegistration, world);
   return {
@@ -456,6 +454,7 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
     const SetOnPlayerFar = vi.spyOn(PlayerProx.prototype, 'SetOnPlayerFar');
 
     const inst = context.prefabs.spawn(WORM_ID, position) as WormInstance;
+    const loot = vi.spyOn(inst.components.lootdropper, 'SpawnLootPrefab');
     stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
     if (input.locations !== 'source' && input.locations?.home) {
       inst.components.knownlocations.RememberLocation('home', at(input.locations.home));
@@ -660,7 +659,7 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
       ),
     ).toEqual(changes(luaCalls));
     if (name === 'replay-death') {
-      expect(context.world.spawnLoot).toHaveBeenCalled();
+      expect(loot).toHaveBeenCalled();
     }
     if (name === 'replay-pick') {
       const [fruit] = inst.components.inventory.GetItems();

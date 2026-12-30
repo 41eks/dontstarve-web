@@ -1,4 +1,4 @@
-import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { STRINGS } from '../../componets/src/stringutil';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -24,7 +24,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { FACING } from '../../animation/src/facing';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import type { SpawnGroundItem } from '../src/groundPrefab';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', () => ({
@@ -53,13 +52,13 @@ function setup() {
     physics,
     tickingarea: () => createMemo(() => true),
   });
-  const spawnGroundItem = vi.fn<SpawnGroundItem>(() => undefined),
+  const spawnGroundItem = vi.fn<(prefab: string) => undefined>(() => undefined),
     collapse = vi.fn();
+  mockItemSpawner(spawnGroundItem);
   mockWorldFx({ collapse });
   prefabs.register(
     archivePropsPrefabs({
       cameraFacing,
-      spawnGroundItem,
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(0, 0, 0));
@@ -114,8 +113,8 @@ function setup() {
 
 it('mines an archive_moon_statue down for its loot and keeps its pose through save/load', async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
-  const s = setup(),
-    restored = setup();
+  const restored = setup(),
+    s = setup();
   mockWorldFx({ collapse: s.collapse });
   try {
     expect(
@@ -159,7 +158,7 @@ it('mines an archive_moon_statue down for its loot and keeps its pose through sa
     expect(s.prefabs.exportRecords()).toEqual([]);
     expect(statue.isRemoved).toBe(true);
     expect(s.physics.bodies).toHaveLength(0);
-    expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId).sort()).toEqual(['moonrocknugget', 'thulecite']);
+    expect(s.spawnGroundItem.mock.calls.map(([prefab]) => prefab).sort()).toEqual(['moonrocknugget', 'thulecite']);
     expect(s.collapse).toHaveBeenCalledWith('small', expect.anything(), 'rock');
   } finally {
     s.dispose();
@@ -169,8 +168,8 @@ it('mines an archive_moon_statue down for its loot and keeps its pose through sa
 
 it('hands out rune story lines once, saves static props and ignores the pad, the shadow and rubble worldgen items', async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  const s = setup(),
-    restored = setup();
+  const restored = setup(),
+    s = setup();
   // The world whose entities the test plays; `restored` only loads its save.
   TheSim.BindEnts(s.prefabs);
   try {

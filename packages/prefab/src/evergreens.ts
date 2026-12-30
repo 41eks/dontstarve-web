@@ -156,10 +156,7 @@ export class EvergreenInstance extends PrefabInstance {
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(chop_tree);
     workable.SetOnFinishCallback(chop_down_tree);
-    addComponent(this, 'lootdropper', LootDropper, prefab => {
-      world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
-      return undefined;
-    });
+    addComponent(this, 'lootdropper', LootDropper);
     const growable = addComponent(this, 'growable', Growable);
     growable.stages = EVERGREEN_GROW_TIME.map(time => ({
       time: () => time.base + (random() * 2 - 1) * time.random,

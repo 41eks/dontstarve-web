@@ -11,7 +11,7 @@ import { ChildSpawner, type ChildSpawnerTimerName } from '../../componets/src/ch
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper } from '../../componets/src/lootdropper';
 import { STRINGS } from '../../componets/src/stringutil';
 import { Workable } from '../../componets/src/workable';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
@@ -72,10 +72,7 @@ export interface ShadowThrallManager {
   OnFissureMinedFinished(fissure: FissureInstance): void;
 }
 
-export interface FissureWorld extends NightmareChildWorld<FissureChild> {
-  /** lootdropper:SpawnLootPrefab. */
-  readonly spawnLoot?: LootSpawn;
-}
+export interface FissureWorld extends NightmareChildWorld<FissureChild> {}
 
 export class FissureInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
@@ -639,7 +636,7 @@ function fn(
 
   // Lua 537-549
   if (dreadstone) {
-    addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot ?? (() => undefined));
+    addComponent(inst, 'lootdropper', LootDropper);
     const workable = addComponent(inst, 'workable', Workable<FissureInstance>);
     workable.SetWorkAction(CONFIG.workable.action);
     workable.SetOnFinishCallback(OnFissureMinedFinished);

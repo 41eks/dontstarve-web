@@ -1,3 +1,4 @@
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { InventorySlot } from './slots';
 import type { ItemEntity } from './entity';
 import type { EquipmentKind, InventoryStack } from './types';
@@ -42,23 +43,15 @@ export class CreatureInventory {
   private readonly slots: InventorySlot[];
   private readonly inst: CreatureInventoryInst;
   private readonly drop: (item: ItemEntity, position: Vector3) => void;
-  /** SpawnPrefab for onperishreplacement; without it a perished item stays in its slot. */
-  private readonly spawn?: (state: InventoryStack) => ItemEntity;
   /** inventory.lua opencontainers: every inventory has it, so a creature that opens a container is tracked as the player is. */
   readonly opencontainers = new Set<ContainerInst>();
   /** inventory.lua equipslots: what Equip put on the creature, by equipslot. */
   private readonly equipslots = new Map<EquipmentKind, ItemEntity>();
   /** inventory.lua isloading: true while OnLoad equips the saved items. */
   isloading = false;
-  constructor(
-    inst: CreatureInventoryInst,
-    maxslots: number,
-    drop: (item: ItemEntity, position: Vector3) => void,
-    spawn?: (state: InventoryStack) => ItemEntity,
-  ) {
+  constructor(inst: CreatureInventoryInst, maxslots: number, drop: (item: ItemEntity, position: Vector3) => void) {
     this.inst = inst;
     this.drop = drop;
-    this.spawn = spawn;
     this.slots = Array.from({ length: maxslots }, () => new InventorySlot());
   }
   /** Lua 589 */
@@ -362,10 +355,14 @@ export class CreatureInventory {
         return true;
       },
       replace: prefab => {
-        if (!this.spawn || slot.getEntity() !== item) {
+        if (slot.getEntity() !== item) {
           return false;
         }
-        const replacement = this.spawn({ itemId: prefab, count: item.components.stackable.stacksize });
+        const replacement = SpawnPrefab(prefab) as ItemEntity | undefined;
+        if (replacement === undefined) {
+          return false;
+        }
+        replacement.components.stackable.SetStackSize(item.components.stackable.stacksize);
         this.RemoveItem(item);
         item.destroy();
         this.PutInSlot(index, replacement);

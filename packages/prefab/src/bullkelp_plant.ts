@@ -1,3 +1,4 @@
+import { SpawnPrefab } from './SpawnPrefab';
 import { plantWorldServices } from './worldContext';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
@@ -15,7 +16,6 @@ import {
   type onregenfn as OnRegenFn,
   type underwaterleafsfn as UnderwaterLeavesFn,
 } from './generated/bullkelp_plant.schema';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { createArchiveEntity, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeInventoryPhysics } from './standardcomponents';
@@ -88,16 +88,10 @@ const CheckBeached: CheckBeachedSignature = inst => {
   if (!inst.world.map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
     return;
   }
-  const { spawnGroundItem } = inst.world;
   // Lua 48: inst.components.pickable:Pick(TheWorld)
   inst.components.pickable?.Pick(TheWorld);
   inst.remove();
-  // bullkelp_root has no item implementation yet.
-  const rootPrefab = CONFIG.beach.rootPrefab;
-  const root = GROUND_ITEM_DEFINITIONS[rootPrefab];
-  if (root) {
-    spawnGroundItem({ ...root, itemId: rootPrefab, count: 1 }, position);
-  }
+  SpawnPrefab(CONFIG.beach.rootPrefab, position);
 };
 
 const OnCollide: OnCollideSignature = inst => {
@@ -188,11 +182,7 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
       propagator: CONFIG.propagator,
       onIgnite: () => DefaultBurnFn(inst),
       onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () =>
-        DefaultBurntFn(inst, {
-          spawnGroundItem: world.spawnGroundItem,
-          isOcean: position => world.map.IsOceanAtPoint(position.x, position.y, position.z),
-        }),
+      onBurnt: () => DefaultBurntFn(inst),
     },
     world,
   );

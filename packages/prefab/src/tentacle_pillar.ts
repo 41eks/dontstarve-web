@@ -138,7 +138,7 @@ function fn(position: ReadonlyVector3): ReturnType<Constructor> {
   // playerprox:SetOnPlayerFar(OnFar) is not ported: it retracts the unported tentacle_pillar_arm children.
   playerprox.SetPlayerAliveMode('AliveOnly');
 
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetChanceLootTable(CONFIG.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(CONFIG.loot.table);
 
   addComponent(inst, 'combat', Combat).onhitfn = onhit;
 

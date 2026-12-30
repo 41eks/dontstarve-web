@@ -80,7 +80,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
       'spawner',
       Spawner<Mole>,
       () => {
-        const mole = world.spawnItem({ itemId: 'mole', count: 1 });
+        const mole = SpawnPrefab('mole') as ItemEntity;
         if (!(mole instanceof Mole)) {
           throw new Error('SpawnPrefab("mole") made no mole');
         }

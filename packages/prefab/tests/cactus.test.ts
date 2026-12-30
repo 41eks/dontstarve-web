@@ -38,14 +38,7 @@ async function setup() {
   vi.stubGlobal('window', new EventTarget());
   const world = bindTestWorld();
   const inventory = createPickupInventory();
-  const cacti = plantManager(cactusPrefabs, new THREE.Scene(), {
-    spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
-    spawnItem: state => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
-  });
+  const cacti = plantManager(cactusPrefabs, new THREE.Scene(), {});
   // The picker: player combat whose GetAttacked runs through the inventory's worn armor.
   const picker = testPlayer({ inventory });
   const health = addComponent(picker, 'health', Health, 150);

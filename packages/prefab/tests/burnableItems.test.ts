@@ -1,3 +1,5 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
@@ -29,7 +31,6 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { prefabInstance } from '../src/prefabInstance';
-import type { ReadonlyVector3 } from '../src/transform';
 import { scheduler } from '@dontstarve-web/signals';
 
 vi.mock('../src/sound', () => ({
@@ -63,6 +64,7 @@ function setup() {
 it('burns dropped live grass/log stacks to prepared ash, notifies signals and immediately saves/reloads ash quantities and positions', async () => {
   const { inventory, manager } = setup();
   const restored = setup();
+  manager.bind();
   try {
     expect((await executeDebugCommand('c_give("torch");c_give("cutgrass",3);c_give("log",7)', inventory)).ok).toBe(
       true,
@@ -169,12 +171,14 @@ it('burns dropped live grass/log stacks to prepared ash, notifies signals and im
 });
 
 it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
-  const spawnGroundItem = vi.fn();
-  const map = {
-    isOceanAtPoint: (point: ReadonlyVector3) => point.x > 0,
-    isPassableAtPoint: () => true,
-    isVisualGroundAtPoint: (point: ReadonlyVector3) => point.x <= 0,
-  };
+  const ashes: ItemEntity[] = [];
+  mockItemSpawner((itemId, position) => {
+    const ash = testItem({ itemId, count: 1 });
+    ash.copyPosition(position);
+    ashes.push(ash);
+    return ash;
+  });
+  worldMap({ IsOceanAtPoint: x => x > 0 });
   const land = testItem({ itemId: 'log', count: 45 });
   const ocean = testItem({ itemId: 'log', count: 1 });
   ocean.setPosition(1, 0, 0);
@@ -182,16 +186,13 @@ it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
     for (const item of [land, ocean]) {
       configureBurnableItemEntity(item);
       const controller = item.getComponent<BurnableItemController>('burnable_item')!;
-      controller.bind({ spawnGroundItem, map });
       controller.burnable.Ignite();
       scheduler.advance(15);
       expect(item.isRemoved).toBe(true);
       expect(controller.burnt.value).toBe(true);
     }
-    expect(spawnGroundItem).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ itemId: 'ash', count: 40 }),
-      land.position,
-    );
+    expect(ashes.map(ash => [ash.prefab, ash.components.stackable.stacksize])).toEqual([['ash', 40]]);
+    expect(ashes[0].position.toArray()).toEqual(land.position.toArray());
   } finally {
     land.destroy();
     ocean.destroy();
@@ -201,6 +202,7 @@ it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
 it('supports c_spawn, blocks noncombustible targets and preserves identity/state through extinguishing, pickup and another drop', async () => {
   const { inventory, manager, player } = setup();
   const restored = setup();
+  manager.bind();
   // The mouse moves before each c_spawn: ConsoleWorldPosition is where each item lands.
   let mouse = new THREE.Vector3();
   const registry = new EntityRegistry([], undefined, () => mouse);

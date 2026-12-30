@@ -69,7 +69,6 @@ function setup(random: () => number = () => 0) {
     random,
     secondsUntilNextDay: now => DAY - (now % DAY),
     constrainPosition: vi.fn(),
-    spawnLoot: vi.fn(),
   };
   const physics = new PhysicsWorld(),
     displays = new PrefabDisplayGroup(new THREE.Scene());

@@ -322,8 +322,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   } as unknown as FarmingManager);
   prefabs.register(
     farmPlantPrefabs({
-      spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
-      spawnLoot: () => undefined,
       GetEntitiesOnTileAtPoint: () => {
         trace.push(['GetEntitiesOnTileAtPoint']);
         return Array.from({ length: scenario.tilePlants ?? 0 }, () => {

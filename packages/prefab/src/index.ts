@@ -203,7 +203,7 @@ export {
 export { listenInventoryEvents, type PrefabInventoryEventMap } from './inventoryEvents';
 export { TORCH_ID, TORCH_FUEL, TORCH_SOUNDS, IgniteTossed, SetFuelRateMult, torchPrefabs, TorchEntity } from './torch';
 export type { GroundItemDefinition, ItemPrefabWorld } from './groundPrefab';
-export { itemPrefabs, spawnGroundStack, flingLoot } from './itemPrefabs';
+export { itemPrefabs, flingLoot } from './itemPrefabs';
 export {
   YELLOWSTAFF_ID,
   YELLOWSTAFF_COLOUR,

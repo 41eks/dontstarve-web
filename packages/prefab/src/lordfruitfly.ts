@@ -262,7 +262,7 @@ function fn(
   inst.DoTaskInTime(0, RememberKnownLocation);
 
   // Lua 246-249
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetChanceLootTable(lord.lootTable.name);
   lootdropper.SetLootSetupFn(LordLootSetupFunction);
   LordLootSetupFunction(lootdropper);
@@ -380,7 +380,7 @@ function minifn(
   inst.components.sleeper.SetWakeTest(() => ShouldWake());
 
   // Lua 345-347
-  const lootdropper = addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
+  const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   lootdropper.SetLootSetupFn(LootSetupFunction);
   LootSetupFunction(lootdropper);
 

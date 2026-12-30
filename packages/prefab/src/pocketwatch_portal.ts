@@ -105,9 +105,7 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
     // Lua 61, 64-65. A held watch is replaced in its slot, and the one left over from the ground lies where it was.
     const { slot } = inst.components.inventoryitem;
     const at = inst.getPosition().clone();
-    const new_watch = (
-      slot ? services?.spawnItem?.({ itemId: 'pocketwatch_recall', count: 1 }) : SpawnPrefab('pocketwatch_recall', at)
-    ) as ItemEntity | undefined;
+    const new_watch = SpawnPrefab('pocketwatch_recall', at) as ItemEntity | undefined;
     // Lua 62
     new_watch?.components.recallmark!.Copy(inst);
     // Lua 66

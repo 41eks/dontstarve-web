@@ -25,7 +25,6 @@ import { addComponent } from './components';
 import type { Pickable } from './components/pickable';
 import { LUNARTHRALL_PLANT_CONFIG as CONFIG } from './generated/lunarthrall_plant.schema';
 import type * as Lua from './generated/lunarthrall_plant.schema';
-import { instLootSpawner } from './groundPrefab';
 import type { LunarThrallVineEndInstance } from './lunarthrall_plant_vine';
 import { createArchiveDisplay, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -50,8 +49,7 @@ export const LUNARTHRALL_PLANT_ID = CONFIG.prefab;
 export const LUNARTHRALL_PLANT_BACK_ID = CONFIG.back.prefab;
 
 /** TheWorld as lunarthrall_plant.lua and SGlunarthrall_plant.lua reach it. */
-export type LunarThrallPlantWorld = Partial<PrefabWorldContext> &
-  Required<Pick<PrefabWorldContext, 'spawnGroundItem' | 'fire'>>;
+export type LunarThrallPlantWorld = Partial<PrefabWorldContext> & Required<Pick<PrefabWorldContext, 'fire'>>;
 
 /** Lua 1-26, and frozen.zip for the swap_frozen symbol SGlunarthrall_plant.lua overrides on both parts. */
 export const LUNARTHRALL_PLANT_ART = {
@@ -652,7 +650,7 @@ export const fn = luaFunction(
     inst.components.planardamage.SetBaseDamage(CONFIG.planarDamage);
 
     // Lua 485-486
-    addComponent(inst, 'lootdropper', LootDropper, instLootSpawner(inst));
+    addComponent(inst, 'lootdropper', LootDropper);
     inst.components.lootdropper.SetLoot([...CONFIG.loot]);
 
     // Lua 488-492

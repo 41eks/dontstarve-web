@@ -72,11 +72,6 @@ async function setup() {
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
   const items = {
-    spawnItem: (state: { itemId: string; count: number }) => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
     dropItem: (entity: ItemEntity, point: ReadonlyVector3) => {
       inventory.DropItem(entity, true, undefined, point);
     },

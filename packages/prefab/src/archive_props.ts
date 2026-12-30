@@ -2,7 +2,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { STRINGS } from '../../componets/src/stringutil';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Workable } from '../../componets/src/workable';
-import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlySignal } from '@dontstarve-web/signals';
 import { SetEightFaced } from './eightFaced';
@@ -12,8 +11,6 @@ import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { addComponent } from './components';
-import type { SpawnGroundItem } from './groundPrefab';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const ARCHIVE_MOON_STATUE_ID = 'archive_moon_statue' as const;
@@ -59,8 +56,6 @@ export interface ArchivePropSaveState {
 export interface ArchivePropsWorld {
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
-  /** lootdropper:SpawnLootPrefab when a statue is mined out; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
 }
 
 const archive = (name: string, bank: string, hiddenSymbols?: string[]) => ({
@@ -95,7 +90,7 @@ export class ArchiveMoonStatueInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { lootdropper: LootDropper };
   anim: number;
 
-  constructor(world: ArchivePropsWorld) {
+  constructor() {
     super(ARCHIVE_MOON_STATUE_ID, new SpriteState({ name: 'idle_full_1', billboard: true }));
     for (const tag of ['structure', 'statue', 'dustable']) {
       this.addTag(tag);
@@ -113,12 +108,7 @@ export class ArchiveMoonStatueInstance extends PrefabInstance {
       SpawnPrefab('collapse_small', this.position)?.SetMaterial('rock');
       this.remove();
     });
-    const lootdropper = addComponent(this, 'lootdropper', LootDropper, (prefab, position) =>
-      world.spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
-        new THREE.Vector3(position.x, position.y, position.z),
-      ),
-    );
+    const lootdropper = addComponent(this, 'lootdropper', LootDropper);
     lootdropper.SetChanceLootTable('archive_statues');
     setminimapiconstatue(this);
 
@@ -265,7 +255,7 @@ export function archivePropsPrefabs(
   const obstacle = { make: MakeObstaclePhysics, radius: PHYSICS_RADIUS };
   return {
     [ARCHIVE_MOON_STATUE_ID]: {
-      fn: () => new ArchiveMoonStatueInstance(world),
+      fn: () => new ArchiveMoonStatueInstance(),
       assets: archive('archive_moon_statue', 'archive_moon_statue'),
       assetOptions: {
         instancedAnimations: Array.from({ length: MOON_STATUE_VARIANTS }, (_, index) =>

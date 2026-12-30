@@ -24,7 +24,6 @@ import {
   MakeLargeBurnable,
   MakeLargePropagator,
 } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -477,7 +476,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): BookstationIns
   // Lua 251: inst.components.container.skipopensnd = true
   container.skipopensnd = true;
   // Lua 253: inst:AddComponent("lootdropper")
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   // Lua 254: inst:AddComponent("workable")
   addComponent(inst, 'workable', Workable);
   // Lua 255: inst.components.workable:SetWorkAction(ACTIONS.HAMMER)

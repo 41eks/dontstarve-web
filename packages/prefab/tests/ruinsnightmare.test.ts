@@ -1,6 +1,6 @@
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
-import { spawnedFx, mockSpawnPrefab, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { spawnedFx, mockSpawnPrefab, mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
@@ -26,11 +26,7 @@ import { BindTileMapSize } from '../../componets/src/tileManager';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { RUINSNIGHTMARE_CONFIG as CONFIG } from '../src/generated/ruinsnightmare.schema';
-import {
-  NightmareCreatureInstance,
-  nightmareCreaturePrefabs,
-  type NightmareCreatureWorld,
-} from '../src/nightmarecreature';
+import { NightmareCreatureInstance, nightmareCreaturePrefabs } from '../src/nightmarecreature';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import {
   RUINSNIGHTMARE_HORN_ATTACK_ID,
@@ -43,7 +39,7 @@ import { TheWorld } from '../src/TheWorld';
 const ID = 'ruinsnightmare';
 const position = new Vector3(3, 0, -6);
 
-async function setup(services: Partial<NightmareCreatureWorld> = {}) {
+async function setup() {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -57,6 +53,7 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   const world = bindTestWorld(area.query);
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
+  mockItemSpawner(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -65,12 +62,7 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   /** TheWorld.components.riftspawner:IsShadowPortalActive(). */
   const rift = { open: false };
   TheWorld.AddComponent('riftspawner', { IsShadowPortalActive: () => rift.open });
-  prefabs.register(
-    nightmareCreaturePrefabs({
-      spawnLoot: () => undefined,
-      ...services,
-    }),
-  );
+  prefabs.register(nightmareCreaturePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareCreatures);
   return {

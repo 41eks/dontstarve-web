@@ -45,7 +45,6 @@ export type PlantNormalHarvester = CropHarvester<ItemEntity>;
  */
 export interface PlantNormalWorld {
   readonly fire: FireFxHost;
-  spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
   dropItem: NonNullable<PrefabWorldContext['dropItem']>;
   getLocalTemperature?(position: ReadonlyVector3): number;
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
@@ -82,11 +81,6 @@ export class PlantNormalInstance extends PrefabInstance {
 
 /** MakeFX(size)'s fn inst. */
 export class PlantDugFxInstance extends PrefabInstance {}
-
-/** SpawnPrefab of an item made at the plant, in its world. */
-function spawnItem(world: PlantNormalWorld, prefab: string): ItemEntity {
-  return world.spawnItem({ itemId: prefab, count: 1 });
-}
 
 const SpawnDugFX: SpawnDugFXFn = (inst, size) => {
   const fx = SpawnPrefab(`plant_dug_${size}_fx`, inst.position);
@@ -126,23 +120,22 @@ const onwithered: OnWitheredFn = inst => {
 
 const onburnt: OnBurntFn = inst => {
   const crop = inst.components.crop;
-  const world = inst.world;
   if (crop.product_prefab !== undefined) {
+    const at = inst.getPosition();
     let product: ItemEntity;
     if (inst.components.witherable.IsWithered()) {
-      product = spawnItem(world, 'ash');
+      product = SpawnPrefab('ash', at) as ItemEntity;
     } else if (!crop.IsReadyForHarvest()) {
-      product = spawnItem(world, 'seeds_cooked');
+      product = SpawnPrefab('seeds_cooked', at) as ItemEntity;
     } else {
-      const temp = spawnItem(world, crop.product_prefab);
+      const temp = SpawnPrefab(crop.product_prefab) as ItemEntity;
       const cooked = temp.components.cookable?.product;
-      product = spawnItem(world, typeof cooked === 'string' ? cooked : 'seeds_cooked');
+      product = SpawnPrefab(typeof cooked === 'string' ? cooked : 'seeds_cooked', at) as ItemEntity;
       // Lua 80-82: CalcPerish is 1 without plant_normal_ground's rotting timer, so (1 + 1) * .5 leaves it fresh.
       product.components.perishable?.SetPercent(1);
       temp.remove();
     }
     // Lua 86-88: plant_normal has no stackable.
-    world.dropItem(product, inst.position);
   }
 
   const grower = crop.grower;
@@ -184,7 +177,7 @@ const GetStatus: GetStatusFn = inst =>
 const OnHaunt: OnHauntFn = (inst, haunter) => {
   const crop = inst.components.crop;
   if (!(crop.IsReadyForHarvest() || inst.hasTag('withered'))) {
-    const fert = spawnItem(inst.world, 'spoiled_food');
+    const fert = SpawnPrefab('spoiled_food') as ItemEntity;
     const fertilizer = fert.components.fertilizer;
     // fert.components.fertilizer.fertilize_sound = nil: a haunt fertilizes silently.
     crop.Fertilize(
@@ -215,10 +208,7 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
     inst.addTag(tag);
   }
 
-  const crop = addComponent(inst, 'crop', Crop<PlantNormalInstance, ItemEntity, PlantNormalHarvester>, {
-    spawn: prefab => spawnItem(world, prefab),
-    place: (product, position) => world.dropItem(product, position),
-  });
+  const crop = addComponent(inst, 'crop', Crop<PlantNormalInstance, ItemEntity, PlantNormalHarvester>);
   crop.SetOnMatureFn(onmatured);
   crop.SetOnWitheredFn(onwithered);
 

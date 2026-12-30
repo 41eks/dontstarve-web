@@ -1,11 +1,14 @@
 import type { ItemEntity } from '../../inventory/src/entity';
 import type { Vector3 } from 'three';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { LaunchAt } from '../../prefab/src/physics';
 import type { LuaFn } from './luaFn';
 
 interface ShaveableInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   getPosition(): Vector3;
+  readonly components?: { readonly rainimmunity?: unknown };
 }
 
 export interface ShaverInst {
@@ -24,10 +27,8 @@ export class Shaveable<Inst extends ShaveableInst = ShaveableInst> {
   on_shaved?: LuaFn<[inst: Inst, shaver: ShaverInst, implement: ItemEntity]>;
 
   private readonly inst: Inst;
-  private readonly spawnPrize: (prefab: string, position: Vector3, fling: boolean) => ItemEntity | undefined;
-  constructor(inst: Inst, spawnPrize: (prefab: string, position: Vector3, fling: boolean) => ItemEntity | undefined) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.spawnPrize = spawnPrize;
   }
 
   SetPrize(prefab: string, count: number): void {
@@ -57,9 +58,14 @@ export class Shaveable<Inst extends ShaveableInst = ShaveableInst> {
       const position = this.inst.getPosition();
       const inventory = shaver.components.inventory;
       for (let index = 0; index < this.prizeCount; index++) {
-        const prize = this.spawnPrize(this.prizePrefab, position, !inventory);
+        const prize = SpawnPrefab(this.prizePrefab, position) as ItemEntity | undefined;
         if (prize) {
-          inventory?.GiveItem(prize, position);
+          prize.components.inventoryitem.InheritWorldWetnessAtTarget(this.inst);
+          if (inventory) {
+            inventory.GiveItem(prize, position);
+          } else {
+            LaunchAt(prize, this.inst, undefined, 1, 1);
+          }
         }
       }
     }

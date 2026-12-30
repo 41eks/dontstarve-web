@@ -75,7 +75,6 @@ async function setup() {
   const registry = new EntityRegistry([], prefabs, () => position);
   registerPrefabFamily({ prefabs, registry }, caveBananaTreeRegistration, {
     fire,
-    spawnGroundItem: (definition, point, options) => itemWorld.spawnGroundItem(definition, point, options),
   });
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;

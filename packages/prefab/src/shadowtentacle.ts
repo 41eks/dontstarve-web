@@ -102,7 +102,7 @@ function fn(): ShadowtentacleInstance {
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityaura;
 
   // SetLoot({}): it drops nothing.
-  addComponent(inst, 'lootdropper', LootDropper, () => undefined).SetLoot([]);
+  addComponent(inst, 'lootdropper', LootDropper).SetLoot([]);
 
   inst.SetStateGraph(entity => ShadowtentacleStateGraph(entity));
 

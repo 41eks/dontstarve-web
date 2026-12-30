@@ -9,7 +9,7 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
 import { LocoMotor } from '../../componets/src/locomotor';
-import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { COLLISION } from '../../componets/src/physicsState';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -68,8 +68,6 @@ export interface ShadowCreatureWorld {
    * so the scene has none, and a terrorbeak without one stays on land.
    */
   spawnOceanHorror?(): OceanHorror;
-  /** lootdropper:SpawnLootPrefab. */
-  spawnLoot: LootSpawn;
 }
 
 /** The oceanhorror as ExchangeWithOceanTerror hands over to it. */
@@ -439,7 +437,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
 
   addComponent(inst, 'shadowsubmissive', ShadowSubmissive);
 
-  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(data.loot.table);
+  addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(data.loot.table);
 
   inst.ListenForEvent('attacked', (_inst, eventData) => OnAttacked(inst, eventData));
   inst.ListenForEvent('newcombattarget', (_inst, eventData) => OnNewCombatTarget(inst, eventData));

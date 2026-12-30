@@ -43,7 +43,7 @@ function setup(position: Vector3) {
   });
   const walkableplatformmanager = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   worldMap({ IsVisualGroundAtPoint: x => x < 0 });
-  const definitions = boatPrefabs({ spawnGroundItem: () => undefined });
+  const definitions = boatPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.boats);

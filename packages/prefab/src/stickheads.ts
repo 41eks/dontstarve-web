@@ -22,7 +22,6 @@ import {
 import { PrefabInstance, type PrefabComponents } from './prefabInstance';
 import { PlaySound } from './sound';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt } from './standardcomponents';
-import { spawnStructureLoot } from './structureLoot';
 import type { ReadonlyVector3 } from './transform';
 import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
@@ -185,7 +184,7 @@ function create_common(
   }
   inst.scrapbook_anim = config.idleAnimation;
 
-  addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
+  addComponent(inst, 'lootdropper', LootDropper);
   addComponent(inst, 'inspectable', Inspectable);
   inst.flies = spawnFlies(inst, sprites);
 

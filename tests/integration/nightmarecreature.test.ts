@@ -1,3 +1,4 @@
+import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -75,12 +76,8 @@ async function setup() {
   addComponent(player, 'combat', Combat);
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
-  registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    spawnLoot: prefab => {
-      loot.push(prefab);
-      return undefined;
-    },
-  });
+  mockItemSpawner(prefab => void loot.push(prefab));
+  registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration);
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
     resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   });

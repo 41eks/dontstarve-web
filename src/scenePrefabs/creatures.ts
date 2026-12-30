@@ -1,3 +1,4 @@
+import { flingLoot } from '@dontstarve-web/prefab/itemPrefabs';
 import { spiderdenRegistration } from '@dontstarve-web/prefab/spiderden';
 import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
@@ -39,7 +40,7 @@ import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration } from '@dontstarve-web/prefab/friendlyfruitfly';
 import { lordFruitFlyRegistration, type LordFruitFlyWorld } from '@dontstarve-web/prefab/lordfruitfly';
-import { glommerRegistration, type GlommerWorld } from '@dontstarve-web/prefab/glommer';
+import { glommerRegistration } from '@dontstarve-web/prefab/glommer';
 import { lavaeRegistration } from '@dontstarve-web/prefab/lavae';
 import { lunarThrallPlantRegistration, type LunarThrallPlantWorld } from '@dontstarve-web/prefab/lunarthrall_plant';
 import { lunarThrallVineRegistration, type LunarThrallVineWorld } from '@dontstarve-web/prefab/lunarthrall_plant_vine';
@@ -48,7 +49,7 @@ import { tornadoRegistration } from '@dontstarve-web/prefab/tornado';
 import { knightRegistration } from '@dontstarve-web/prefab/knight';
 import { shadowThrallHandsRegistration } from '@dontstarve-web/prefab/shadowthrall_hands';
 import { shadowThrallHornsRegistration } from '@dontstarve-web/prefab/shadowthrall_horns';
-import { shadowLeechRegistration, type ShadowLeechWorld } from '@dontstarve-web/prefab/shadow_leech';
+import { shadowLeechRegistration } from '@dontstarve-web/prefab/shadow_leech';
 import { leifRegistration } from '@dontstarve-web/prefab/leif';
 import { shadowCreatureRegistration } from '@dontstarve-web/prefab/shadowcreature';
 import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
@@ -60,24 +61,17 @@ import {
   lightningGoatRegistration,
   type LightningGoatWorld,
 } from '@dontstarve-web/prefab/lightninggoat';
-import { SAVE_CATALOG } from '../save/catalog';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
-import { catalogLootSpawner, prefabLootSpawner } from './services';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export function registerMolehills(
   target: ScenePrefabTarget,
-  { inventory, groundItems, view }: ScenePrefabInputs<'inventory' | 'groundItems' | 'view'>,
+  { inventory, view }: ScenePrefabInputs<'inventory' | 'view'>,
 ) {
   const habitat = createMoleHabitat({
     cameraHeading: view.cameraHeading,
-    spawnItem: state => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
     restoreItem: record => {
       const entity = inventory.entities.restore(record);
       inventory.configureItem(entity);
@@ -89,7 +83,7 @@ export function registerMolehills(
       entity.setPosition(position.x, 0, position.z);
     },
     dropLoot: (itemId, position) => {
-      groundItems.flingLoot([{ ...SAVE_CATALOG.items[itemId], itemId, count: 1 }], position);
+      flingLoot([{ itemId, count: 1 }], position);
     },
   });
   registerPrefabFamily(target, molehillRegistration, habitat);
@@ -106,26 +100,16 @@ export function createRabbitWorld({ view }: ScenePrefabInputs<'view'>): RabbitWo
 /** lightflier_flower on the shared manager, and the lightfliers' world: their formations and SpawnPrefab("lightflier"). */
 export function registerLightFlierFlowers(
   target: ScenePrefabTarget,
-  {
-    inventory,
-    groundItems,
-    view,
-    dstLighting,
-  }: ScenePrefabInputs<'inventory' | 'groundItems' | 'view' | 'dstLighting'>,
+  { view, dstLighting }: ScenePrefabInputs<'view' | 'dstLighting'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
   const dropLoot = (itemId: string, count: number, position: THREE.Vector3) => {
-    groundItems.flingLoot([{ ...SAVE_CATALOG.items[itemId], itemId, count }], position);
+    flingLoot([{ itemId, count }], position);
   };
   const habitat = new LightFlierHabitat({
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
     cameraHeading: view.cameraHeading,
-    spawnItem: state => {
-      const entity = inventory.entities.create(state);
-      inventory.configureItem(entity);
-      return entity;
-    },
     dropLoot,
     getHomes: () =>
       prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<
@@ -141,28 +125,19 @@ export function registerLightFlierFlowers(
   return habitat;
 }
 
-export function registerBeeQueenHives(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, beeQueenHiveRegistration, {
-    spawnGroundItem: groundItems.spawnGroundItem,
-  });
+export function registerBeeQueenHives(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, beeQueenHiveRegistration);
 }
 
 /** beequeen.lua, beeguard.lua and honey_trail.lua: the queen, whom a hive or c_spawn calls, and what she spawns. */
 export function registerBeeQueens(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    turfMap,
-    followCamera,
-    prefabFire,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'turfMap' | 'followCamera' | 'prefabFire'>,
+  { world, turfMap, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, beeQueenRegistration, {
     fire: prefabFire,
     physics: world,
     isOceanAtPoint: position => turfMap.IsOceanAtPoint(position.x, position.y, position.z),
-    spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -172,24 +147,17 @@ export function registerDragonflies(
   target: ScenePrefabTarget,
   {
     world,
-    groundItems,
     turfMap,
     followCamera,
     prefabFire,
     inventory,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'turfMap' | 'followCamera' | 'prefabFire' | 'inventory'>,
+  }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire' | 'inventory'>,
 ) {
   registerPrefabFamily(target, dragonflyRegistration, {
     fire: prefabFire,
     physics: world,
     isSurroundedByWater: (position, radius) => IsSurroundedByWater(turfMap, position.x, position.z, radius),
-    spawnLoot: catalogLootSpawner(groundItems),
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -204,10 +172,9 @@ export function registerBeefalos(
   {
     worldState,
     inventory,
-    groundItems,
     mapHalfSize,
     groundCreep,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'groundItems' | 'mapHalfSize' | 'groundCreep'>,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'mapHalfSize' | 'groundCreep'>,
 ) {
   const { prefabs, registry } = target;
   const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
@@ -222,7 +189,7 @@ export function registerBeefalos(
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
     spawnPrize(prefab, count, position) {
-      groundItems.flingLoot([{ ...SAVE_CATALOG.items[prefab], itemId: prefab, count }], position);
+      flingLoot([{ itemId: prefab, count }], position);
     },
     // SpawnPrefab("poop") and Transform:SetPosition.
     spawnPoop(position) {
@@ -240,7 +207,7 @@ export function registerBeefalos(
 
 export function registerLightningGoats(
   target: ScenePrefabTarget,
-  { worldState, groundItems, mapHalfSize }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize'>,
+  { worldState, mapHalfSize }: ScenePrefabInputs<'worldState' | 'mapHalfSize'>,
 ) {
   const { prefabs, registry } = target;
   const edge = mapHalfSize - LIGHTNING_GOAT_RADIUS;
@@ -252,7 +219,6 @@ export function registerLightningGoats(
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
-    spawnLoot: catalogLootSpawner(groundItems),
   };
   prefabs.register(lightningGoatRegistration.create(goatWorld));
   registry.register(PREFAB_DEFINITIONS.lightningGoats, {
@@ -265,18 +231,12 @@ export function registerLightningGoats(
 
 export function registerStagehand(
   target: ScenePrefabTarget,
-  {
-    world,
-    prefabFire,
-    groundItems,
-    dstLighting,
-  }: ScenePrefabInputs<'world' | 'prefabFire' | 'groundItems' | 'dstLighting'>,
+  { world, prefabFire, dstLighting }: ScenePrefabInputs<'world' | 'prefabFire' | 'dstLighting'>,
 ) {
   registerPrefabFamily(target, stagehandRegistration, {
     fire: prefabFire,
     physics: world,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -286,10 +246,9 @@ export function registerPigmen(
     worldState,
     dstLighting,
     world,
-    groundItems,
     groundCreep,
     inventory,
-  }: ScenePrefabInputs<'worldState' | 'dstLighting' | 'world' | 'groundItems' | 'groundCreep' | 'inventory'>,
+  }: ScenePrefabInputs<'worldState' | 'dstLighting' | 'world' | 'groundCreep' | 'inventory'>,
 ) {
   registerPrefabFamily(target, pigmanRegistration, {
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
@@ -303,13 +262,6 @@ export function registerPigmen(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -321,7 +273,7 @@ export function registerHerds(target: ScenePrefabTarget) {
 /** rocky.lua: SpawnPrefab, c_spawn, its herd and the save share its fn. */
 export function registerRockies(
   target: ScenePrefabTarget,
-  { world, groundItems, inventory }: ScenePrefabInputs<'world' | 'groundItems' | 'inventory'>,
+  { world, inventory }: ScenePrefabInputs<'world' | 'inventory'>,
 ) {
   registerPrefabFamily(target, rockyRegistration, {
     physics: world,
@@ -331,24 +283,13 @@ export function registerRockies(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** slurtle.lua's slurtle and snurtle: SpawnPrefab, c_spawn, their mound and the save share their fn. */
 export function registerSlurtles(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    inventory,
-    prefabFire,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'inventory' | 'prefabFire'>,
+  { world, inventory, prefabFire }: ScenePrefabInputs<'world' | 'inventory' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, slurtleRegistration, {
     physics: world,
@@ -359,19 +300,13 @@ export function registerSlurtles(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** worm.lua's worm: SpawnPrefab, c_spawn, a warglet's howl in the caves and the save share its fn. */
 export function registerWorms(
   target: ScenePrefabTarget,
-  { world, groundItems, inventory }: ScenePrefabInputs<'world' | 'groundItems' | 'inventory'>,
+  { world, inventory }: ScenePrefabInputs<'world' | 'inventory'>,
 ) {
   registerPrefabFamily(target, wormRegistration, {
     physics: world,
@@ -381,24 +316,17 @@ export function registerWorms(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** spiderden.lua: the den's childspawner spawns the registered spiders. */
 export function registerSpiderDens(
   target: ScenePrefabTarget,
-  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire' | 'groundItems' | 'turfMap'>,
+  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, spiderdenRegistration, {
     groundCreep: services.groundCreep,
     fire: services.prefabFire,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
     isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
@@ -412,12 +340,7 @@ export function registerSlurtleholes(target: ScenePrefabTarget, { prefabFire }: 
 
 export function registerBunnymen(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    groundCreep,
-    inventory,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep' | 'inventory'>,
+  { world, groundCreep, inventory }: ScenePrefabInputs<'world' | 'groundCreep' | 'inventory'>,
 ) {
   registerPrefabFamily(target, bunnymanRegistration, {
     groundCreep,
@@ -429,13 +352,6 @@ export function registerBunnymen(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -444,11 +360,10 @@ export function registerMonkeys(
   {
     world,
     topology,
-    groundItems,
     turfMap,
     groundCreep,
     inventory,
-  }: ScenePrefabInputs<'world' | 'topology' | 'groundItems' | 'turfMap' | 'groundCreep' | 'inventory'>,
+  }: ScenePrefabInputs<'world' | 'topology' | 'turfMap' | 'groundCreep' | 'inventory'>,
 ) {
   const nodes = new WorldTopology(topology);
   registerPrefabFamily(target, monkeyRegistration, {
@@ -462,25 +377,17 @@ export function registerMonkeys(
       return item;
     },
     dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
-
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** grassgekko on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerGrassGekkos(
   target: ScenePrefabTarget,
-  { world, groundItems, groundCreep }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep'>,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
     groundCreep,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -492,12 +399,11 @@ export function registerMandrakes(target: ScenePrefabTarget) {
 /** fruitdragon on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerFruitDragons(
   target: ScenePrefabTarget,
-  { world, groundItems, groundCreep }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep'>,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, fruitDragonRegistration, {
     groundCreep,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -549,35 +455,23 @@ export function createDeerHerd(
 /** deer and the fx of its growing antler on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerDeer(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    groundCreep,
-    prefabFire,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'groundCreep' | 'prefabFire'>,
+  { world, groundCreep, prefabFire }: ScenePrefabInputs<'world' | 'groundCreep' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, deerRegistration, {
     fire: prefabFire,
     physics: world,
     groundCreep,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** rook on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerRooks(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundItems,
-    followCamera,
-    prefabFire,
-  }: ScenePrefabInputs<'world' | 'groundItems' | 'followCamera' | 'prefabFire'>,
+  { world, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'followCamera' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, rookRegistration, {
     fire: prefabFire,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -586,24 +480,22 @@ export function registerRooks(
 /** bishop on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerBishops(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, bishopRegistration, {
     fire: prefabFire,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** lavae and its trail on the shared manager: SpawnPrefab, c_spawn and the save share the lavae's fn. */
 export function registerLavaes(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, lavaeRegistration, {
     fire: prefabFire,
     physics: world,
-    spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
   });
 }
 
@@ -613,37 +505,29 @@ export function registerLavaes(
  */
 export function registerFruitFlies(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   const fruitFlyWorld = {
     fire: prefabFire,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   } satisfies LordFruitFlyWorld;
   registerPrefabFamily(target, friendlyFruitFlyRegistration, fruitFlyWorld);
   registerPrefabFamily(target, lordFruitFlyRegistration, fruitFlyWorld);
 }
 
 /** glommer.lua on the shared manager: the glommerflower's statue, c_spawn and the save share its fn. */
-export function registerGlommers(
-  target: ScenePrefabTarget,
-  { world, groundItems }: ScenePrefabInputs<'world' | 'groundItems'>,
-) {
-  registerPrefabFamily(target, glommerRegistration, {
-    physics: world,
-    spawnGroundItem: groundItems.spawnGroundItem,
-  } satisfies GlommerWorld);
+export function registerGlommers(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, glommerRegistration);
 }
 
 /** lunarthrall_plant.lua on the shared manager: c_spawn and the save share its fn. */
 export function registerLunarThrallPlants(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   const context = {
     fire: prefabFire,
     physics: world,
-    spawnGroundItem: groundItems.spawnGroundItem,
   } satisfies LunarThrallPlantWorld & LunarThrallVineWorld;
   registerPrefabFamily(target, lunarThrallPlantRegistration, context);
   registerPrefabFamily(target, lunarThrallVineRegistration, context);
@@ -662,57 +546,47 @@ export function registerTornadoes(target: ScenePrefabTarget) {
 /** leif.lua's leif and leif_sparse: a tree woken by a chop, SpawnPrefab, c_spawn and the save share their fn. */
 export function registerLeifs(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, leifRegistration, {
     fire: prefabFire,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** knight on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerKnights(
   target: ScenePrefabTarget,
-  { world, groundItems, prefabFire }: ScenePrefabInputs<'world' | 'groundItems' | 'prefabFire'>,
+  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, knightRegistration, {
     fire: prefabFire,
     physics: world,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
 /** shadowthrall_horns on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerShadowThrallHorns(
   target: ScenePrefabTarget,
-  { groundItems, followCamera }: ScenePrefabInputs<'groundItems' | 'followCamera'>,
+  { followCamera }: ScenePrefabInputs<'followCamera'>,
 ) {
   registerPrefabFamily(target, shadowThrallHornsRegistration, {
-    spawnLoot: catalogLootSpawner(groundItems),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
 }
 
 /** shadowthrall_hands on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
-export function registerShadowThrallHands(
-  target: ScenePrefabTarget,
-  { groundItems }: ScenePrefabInputs<'groundItems'>,
-) {
-  registerPrefabFamily(target, shadowThrallHandsRegistration, {
-    spawnLoot: catalogLootSpawner(groundItems),
-  });
+export function registerShadowThrallHands(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, shadowThrallHandsRegistration);
 }
 
 /**
  * shadow_leech.lua on the shared manager: c_spawn and the save share its fn. daywalker.lua, which spawns and flings the
  * leeches, is not ported.
  */
-export function registerShadowLeeches(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, shadowLeechRegistration, {
-    spawnLoot: catalogLootSpawner(groundItems),
-  } satisfies ShadowLeechWorld);
+export function registerShadowLeeches(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, shadowLeechRegistration);
 }
 
 /**
@@ -721,14 +595,8 @@ export function registerShadowLeeches(target: ScenePrefabTarget, { groundItems }
  */
 export function registerHounds(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    world,
-    groundItems,
-    prefabFire,
-  }: ScenePrefabInputs<'worldState' | 'world' | 'groundItems' | 'prefabFire'>,
+  { worldState, world, prefabFire }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire'>,
 ) {
-  const { prefabs } = target;
   const hounded = TheWorld.AddComponent(
     'hounded',
     new Hounded({
@@ -744,19 +612,15 @@ export function registerHounds(
   const houndWorld: HoundWorld = {
     fire: prefabFire,
     physics: world,
-    spawnLoot: prefabLootSpawner(groundItems, prefabs),
-    spawnGroundItem: groundItems.spawnGroundItem,
   };
   registerPrefabFamily(target, houndRegistration, houndWorld);
   registerPrefabFamily(target, wargletRegistration, houndWorld);
 }
 
 /** crawlinghorror and terrorbeak on the shared manager: SpawnPrefab and c_spawn; they never persist. */
-export function registerShadowCreatures(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
+export function registerShadowCreatures(target: ScenePrefabTarget) {
   registerPrefabFamily(target, shadowCreatureRegistration, {
     has_ocean: !TheWorld.HasTag('cave'),
-    // No spawnOceanHorror: prefabs/oceanshadowcreature.lua is not ported, so a terrorbeak stays on land.
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -765,17 +629,14 @@ export function registerShadowCreatures(target: ScenePrefabTarget, { groundItems
  * phases, and the ruinsnightmare, which a fissure also releases, with its horns. The creatures persist; the childspawner
  * that released them owns them, across saves.
  */
-export function registerNightmareLights(target: ScenePrefabTarget, { groundItems }: ScenePrefabInputs<'groundItems'>) {
-  registerPrefabFamily(target, nightmareCreatureRegistration, {
-    spawnLoot: catalogLootSpawner(groundItems),
-  });
+export function registerNightmareLights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, nightmareCreatureRegistration);
   const spawnerWorld = {
     resolveChild: (entity: unknown) => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   };
   registerPrefabFamily(target, nightmareLightRegistration, spawnerWorld);
   registerPrefabFamily(target, fissureRegistration, {
     ...spawnerWorld,
-    spawnLoot: catalogLootSpawner(groundItems),
   });
 }
 
@@ -792,11 +653,6 @@ export function registerChestCompanions(
     groundCreep,
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     inventory,
-    spawnItem(state) {
-      const item = inventory.entities.create(state);
-      inventory.configureItem(item);
-      return item;
-    },
     restoreItem(record) {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);

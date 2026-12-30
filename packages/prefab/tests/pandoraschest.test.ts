@@ -8,7 +8,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import type { WorldContext } from '../src/worldContext';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { prefabDisplay } from '@dontstarve-web/display';
-import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { testRestoreItem } from '../../../tests/fixtures/testInventory';
 
 // An imported Caves record: the ruins chest with the chest_labyrinth loot it was saved with.
 const RECORD: EntitySaveRecord = {
@@ -48,7 +48,6 @@ function createPlacement(awake = createSignal(true)) {
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
-    spawnItem: testItem,
     restoreItem: testRestoreItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world);

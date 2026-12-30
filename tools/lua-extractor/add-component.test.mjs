@@ -41,13 +41,12 @@ test('a component that follows the world state reads the global TheWorld, and ge
   );
   // The class leaves the unit at 1, which is not the project's scale.
   assert.match(output, /"sleeper", Sleeper, undefined, WORLD_SCALE\);/);
-  assert.match(output, /"lootdropper", LootDropper, instLootSpawner\(inst\)\);/);
+  assert.match(output, /"lootdropper", LootDropper\);/);
   assert.match(output, /"embarker", Embarker, WORLD_SCALE\);/);
   assert.match(output, /"playerprox", PlayerProx\);/);
   assert.match(output, /import \{ WORLD_SCALE \} from '@dontstarve-web\/animation\/units';/);
-  assert.match(output, /import \{ instLootSpawner \} from '\.\/groundPrefab';/);
-  // Only the loot is spawned in the world.
-  assert.match(output, /Pick<PrefabWorldContext, 'spawnGroundItem'>/);
+  // The loot is spawned with the global SpawnPrefab.
+  assert.doesNotMatch(output, /Pick<PrefabWorldContext/);
   const callback = scaffold(
     'inst:AddComponent("combat") inst:ListenForEvent("attacked", OnAttacked)',
     'local function OnAttacked(inst) inst:AddComponent("sleeper") inst:AddComponent("playerprox") end',

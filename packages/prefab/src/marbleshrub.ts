@@ -1,13 +1,11 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
-import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Growable } from '../../componets/src/growable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
-import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import {
@@ -18,7 +16,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 
 export const MARBLESHRUB_ID = 'marbleshrub' as const;
 /** The Lua prefab names marbleshrub_short/normal/tall only choose the starting growth stage. */
@@ -90,11 +87,6 @@ export interface MarbleShrubSaveState {
   color: number;
 }
 
-export interface MarbleShrubWorld {
-  /** lootdropper:SpawnLootPrefab when the shrub is mined; the loot's display loads its art. */
-  spawnGroundItem: SpawnGroundItem;
-}
-
 /**
  * marbleshrub.lua MakeShrub's fn(): growable loop, MINE workable, stage-dependent loot and shape/colour persistence.
  * SetPrefabName("marbleshrub"): every spawn ID saves as marbleshrub; the ID only chooses the starting stage.
@@ -105,10 +97,9 @@ export class MarbleShrubInstance extends PrefabInstance {
   private statedata: StageData;
   private readonly sounds = new Set<SoundHandle>();
 
-  constructor(position: ReadonlyVector3, world: MarbleShrubWorld, growthstage: number) {
+  constructor(position: ReadonlyVector3, growthstage: number) {
     super(MARBLESHRUB_ID, new SpriteState({ name: 'idle_short', billboard: true }));
     this.setPosition(position.x, 0, position.z);
-    const { spawnGroundItem } = world;
     this.statedata = STAGES[growthstage - 1];
 
     this.deploySmartRadius = dstUnitsToWorld(1);
@@ -126,12 +117,7 @@ export class MarbleShrubInstance extends PrefabInstance {
     }));
     growable.loopstages = true;
 
-    addComponent(this, 'lootdropper', LootDropper, (prefab, point) =>
-      spawnGroundItem(
-        { ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 },
-        new THREE.Vector3(point.x, point.y, point.z),
-      ),
-    );
+    addComponent(this, 'lootdropper', LootDropper);
 
     const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('MINE');
@@ -223,11 +209,11 @@ export class MarbleShrubInstance extends PrefabInstance {
 }
 
 /** The Prefabs marbleshrub.lua returns: MakeShrub("marbleshrub") and its short / normal / tall stages. */
-export function marbleShrubPrefabs(
-  world: MarbleShrubWorld,
-): Readonly<Record<MarbleShrubSpawnId, PrefabEntityDefinition<MarbleShrubInstance>>> {
+export function marbleShrubPrefabs(): Readonly<
+  Record<MarbleShrubSpawnId, PrefabEntityDefinition<MarbleShrubInstance>>
+> {
   const define = (prefab: MarbleShrubSpawnId): PrefabEntityDefinition<MarbleShrubInstance> => ({
-    fn: position => new MarbleShrubInstance(position, world, Math.max(1, MARBLESHRUB_SPAWN_IDS.indexOf(prefab))),
+    fn: position => new MarbleShrubInstance(position, Math.max(1, MARBLESHRUB_SPAWN_IDS.indexOf(prefab))),
     // Each shrub owns its colour (SetMultColour), so its sprites are created with one.
     assets: {
       animationArchive: 'marbleshrub.zip',

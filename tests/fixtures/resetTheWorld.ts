@@ -5,6 +5,7 @@ import { createTestWorldSources } from './worldSources';
 import { AllPlayers } from '../../packages/prefab/src/AllPlayers';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import { resetItemSpawners } from './testItemSpawner';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
 
 /** A tile without a TileInfo: footsteps on it are silent. */
@@ -38,6 +39,7 @@ beforeEach(() => {
   if (vi.isMockFunction(TheSim.SpawnPrefab)) {
     vi.mocked(TheSim.SpawnPrefab).mockRestore();
   }
+  resetItemSpawners();
   AllPlayers.length = 0;
   TheSim.BindEnts(NO_ENTS);
   TheWorld.Reset();
