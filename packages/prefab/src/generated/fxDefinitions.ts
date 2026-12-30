@@ -303,6 +303,12 @@ export const FX_LUA_PREFABS = {
   itemmimic_puff: { archive: 'sand_puff.zip', bank: 'sand_puff', anim: 'forage_out', sound: 'rifts4/mimic/item_become_poof', facings: 4, tint: [0, 0, 0], opacity: 0.5, finalOffset: 2 },
   pumpkincarving_shatter_fx: { archive: 'farm_plant_pumpkin.zip', bank: 'farm_plant_pumpkin', anim: 'fx_cut', facings: 4, scale: 0.5, finalOffset: 2 },
   snowball_shatter_fx: { archive: 'snowball.zip', bank: 'snowball', anim: 'fx_place', facings: 4, finalOffset: 2 },
+  leafpile_spawn_fx: { archive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_fall', sound: 'dontstarve_DLC001/fall/leaf_rustle_spawn_grow', facings: 4, finalOffset: 2 },
+  leafpile_shatter_fx: { archive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_shatter', sound: 'dontstarve_DLC001/fall/leaf_rustle_sfx_os', facings: 4, finalOffset: 2 },
+  leafpile_red_spawn_fx: { archive: 'leafpile_red_build.zip', animArchive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_fall', sound: 'dontstarve_DLC001/fall/leaf_rustle_spawn_grow', facings: 4, finalOffset: 2 },
+  leafpile_red_shatter_fx: { archive: 'leafpile_red_build.zip', animArchive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_shatter', sound: 'dontstarve_DLC001/fall/leaf_rustle_sfx_os', facings: 4, finalOffset: 2 },
+  leafpile_yellow_spawn_fx: { archive: 'leafpile_yellow_build.zip', animArchive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_fall', sound: 'dontstarve_DLC001/fall/leaf_rustle_spawn_grow', facings: 4, finalOffset: 2 },
+  leafpile_yellow_shatter_fx: { archive: 'leafpile_yellow_build.zip', animArchive: 'leafpile.zip', bank: 'leafpile', anim: 'leaves_shatter', sound: 'dontstarve_DLC001/fall/leaf_rustle_sfx_os', facings: 4, finalOffset: 2 },
   wendy_sanityaura_buff_on_fx: { archive: 'wendy_sanityaura_buff_fx.zip', bank: 'wendy_sanityaura_buff_fx', anim: 'on', facings: 4 },
   wendy_sanityaura_buff_off_fx: { archive: 'wendy_sanityaura_buff_fx.zip', bank: 'wendy_sanityaura_buff_fx', anim: 'off', facings: 4 },
   abigail_rising_twinkles_fx: { archive: 'abigail_rising_twinkles.zip', bank: 'abigail_rising_twinkles', anim: 'abigail_rising_twinkles', facings: 4 },
@@ -324,10 +330,10 @@ export const FX_LUA_PREFABS = {
 //   sand_puff_large_front sand_puff_large_back shadow_puff_large_front shadow_puff_large_back weregoose_feathers1 weregoose_feathers2 weregoose_feathers3 weregoose_splash weregoose_splash_med1 weregoose_splash_med2 weregoose_splash_less1 weregoose_splash_less2 weregoose_ripple1 weregoose_ripple2 weregoose_transform_fx bee_poof_big sinkhole_warn_fx_1 sinkhole_warn_fx_2 sinkhole_warn_fx_3 cavein_debris mining_charged_moonglass_fx splash_sink ocean_splash_med1 ocean_splash_med2 ocean_splash_small1 ocean_splash_small2 ocean_splash_ripple1 ocean_splash_ripple2 ocean_splash_swim1 ocean_splash_swim2 washashore_puddle_fx oceanwhirlportal_splash flotsam_puddle winters_feast_food_depleted oldager_become_younger_back_fx oldager_become_younger_back_fx_mount oceantree_leaf_fx_fall boss_ripple_fx wolfgang_mighty_fx boat_grass_erode boat_grass_erode_water fx_dock_crackle fx_book_fish pillowfight_confetti_fx planar_resist_fx planar_hit_fx fire_fail_fx chestupgrade_stacksize_fx boat_otterden_erode boat_otterden_erode_water fx_kelp_boat_fluff shadow_merm_smacked_poof_fx fx_ice_crackle fallingswish_lines wortox_resist_fx voidcloth_boomerang_launch_fx beefalo_reviving_lightning_fx shadowthrall_parasite_attach_poof_fx purebrilliance_mark_hit_fx wagdrone_rolling_collide_small_fx wagdrone_rolling_collide_med_fx
 // Not generated (11), bank, build or anim is not a string:
 //   winters_feast_depletefood moon_altar_link_fx wanda_attack_pocketwatch_old_fx wanda_attack_pocketwatch_normal_fx wanda_attack_shadowweapon_old_fx wanda_attack_shadowweapon_normal_fx wx78_musicbox_fx junk_break_fx wurt_terraformer_fx_shadow wurt_terraformer_fx_lunar fumarole_cook_fx
-// Not generated (11), its archive is not mirrored under public/dst/data/anim:
-//   leafpile_spawn_fx leafpile_shatter_fx leafpile_red_spawn_fx leafpile_red_shatter_fx leafpile_yellow_spawn_fx leafpile_yellow_shatter_fx charlie_circle_spawn_fx charlie_circle_spawn_ground_fx atrium_portal_fx goo_vines_break_fx armor_wintersfeastbug_hit
 // Not generated (6), sets animqueue:
 //   ember_short_fx alterguardian_spintrail_fx degrade_fx_grass degrade_fx_ice abigail_attack_shadow_fx fumarole_ember
+// Not generated (5), its archive is not mirrored under public/dst/data/anim:
+//   charlie_circle_spawn_fx charlie_circle_spawn_ground_fx atrium_portal_fx goo_vines_break_fx armor_wintersfeastbug_hit
 // Not generated (4), sets twofaced:
 //   vomitfire_fx minotaur_blood1 minotaur_blood2 minotaur_blood3
 // Not generated (4), neither slingshotammo.zip nor a mirrored slingshotammo.zip has the clip:
