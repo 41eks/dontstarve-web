@@ -397,7 +397,7 @@ import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.sch
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
 import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/furniture_tables';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
-import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
+import { PUNCHINGBAG_IDS } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
 import { COOKPOT_CONFIG } from '../packages/prefab/src/generated/cookpot.schema';
 import { SALTBOX_CONFIG } from '../packages/prefab/src/generated/saltbox.schema';
@@ -2859,7 +2859,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [WOOD_CHAIR_ID]: woodChair,
       ...mapPrefabs(FURNITURE_TABLE_IDS, id => furnitureTable(BURNABLE_TABLE_IDS.includes(id))),
       [SEWING_MANNEQUIN_ID]: sewingMannequin,
-      [PUNCHINGBAG_ID]: punchingBag,
+      ...mapPrefabs(PUNCHINGBAG_IDS, () => punchingBag),
       // rabbithouse.lua OnSave writes only burnt (as building.burnt). spawner.lua's child (bunnyman) is not ported, so a
       // project record never carries spawner state.
       [RABBITHOUSE_ID]: burntBuilding,

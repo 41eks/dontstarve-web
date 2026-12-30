@@ -20,6 +20,7 @@ import {
   GetObjectImpactSound,
   GetWallImpactSound,
 } from './componentutil';
+import { CommonHandlers } from '../../stategraphs/src/commonstates';
 import { TheSim } from '../../prefab/src/TheSim';
 import { DiffAngle } from '../../prefab/src/simutil';
 
@@ -62,6 +63,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   readonly rotation?: number;
   hasTag(tag: string): boolean;
   PushEvent?(name: string, data?: unknown): void;
+  /** inst:ListenForEvent, for the knockback that ends the hit recovery; the returned function drops the listener. */
+  ListenForEvent?(event: string, fn: (inst: object) => void): () => void;
   /** inst.SoundEmitter, which GetAttacked plays the hurt sound on. */
   readonly SoundEmitter?: { PlaySound(sound: string): void };
   readonly inlimbo?: boolean;
@@ -321,6 +324,8 @@ export class Combat {
   forcefacing: boolean;
   /** combat.blanktask: BlankOutAttacks' task that lets the inst attack again. */
   blanktask?: { Cancel(): void };
+  /** Drops the knockback listener of Lua 102. */
+  private readonly stopKnockback?: () => void;
   /** combat.targetfn and retargetperiod: the periodic task that runs TryRetarget. */
   targetfn?: CombatRetargetFn;
   retargetperiod?: number;
@@ -413,8 +418,8 @@ export class Combat {
     // Lua 82
     this.bonusdamagefn = undefined;
     // Lua 85-100: losetargetcallback, transfertargetcallback and allycheckcallback; see StartTrackingTarget.
-    // Not ported (Lua 102): the knockback hit-recovery reset; CommonHandlers.ResetHitRecoveryDelay is not ported.
-    //   inst:ListenForEvent("knockback", CommonHandlers.ResetHitRecoveryDelay)
+    // Lua 102
+    this.stopKnockback = inst.ListenForEvent?.('knockback', CommonHandlers.ResetHitRecoveryDelay);
   }
 
   /** Lua 115-118. */
@@ -2030,8 +2035,8 @@ export class Combat {
       // Lua 1344
       this.retargettask = undefined;
     }
-    // Not ported (Lua 1346): the knockback listener (Lua 102).
-    //   self.inst:RemoveEventCallback("knockback", CommonHandlers.ResetHitRecoveryDelay)
+    // Lua 1346
+    this.stopKnockback?.();
   }
 
   // /** Lua 85. Not ported with StartTrackingTarget. */

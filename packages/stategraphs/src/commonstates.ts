@@ -225,6 +225,14 @@ export const update_hit_recovery_delay = luaFunction('update_hit_recovery_delay'
   inst._last_hitreact_time = inst.getTime();
 });
 
+/** CommonHandlers.ResetHitRecoveryDelay, Lua 184-187: the next hit reacts at once. */
+export const ResetHitRecoveryDelay = (inst: object): void => {
+  // Lua 185
+  (inst as CommonStatesInst)._last_hitreact_time = undefined;
+  // Not ported (Lua 186): nothing in the Lua reads _last_hitreact_count.
+  //   inst._last_hitreact_count = nil
+};
+
 export const update_electrocute_recovery_delay = luaFunction(
   'update_electrocute_recovery_delay',
   (inst: CommonStatesInst): void => {
@@ -666,6 +674,7 @@ export const CommonHandlers = {
   /** CommonHandlers.HitRecoveryDelay(inst, delay, max_hitreacts, skip_cooldown_fn). */
   HitRecoveryDelay: hit_recovery_delay,
   UpdateHitRecoveryDelay: update_hit_recovery_delay,
+  ResetHitRecoveryDelay,
   /** CommonHandlers.OnNoSleepTimeEvent(t, fn), Lua 1688-1696. */
   OnNoSleepTimeEvent,
   OnNoSleepAnimOver,

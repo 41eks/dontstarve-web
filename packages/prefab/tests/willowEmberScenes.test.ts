@@ -7,7 +7,6 @@ import { Combat } from '../../componets/src/combat';
 import { DamageTypeBonus } from '../../componets/src/damagetypebonus';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
-import { PlanarEntity } from '../../componets/src/planarentity';
 import { SpellBookCooldowns } from '../../componets/src/spellbookcooldowns';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
@@ -214,15 +213,8 @@ it('hits a planar and a shadow aligned bag with the recorded damage', () => {
   const scene = setup();
   try {
     scene.place('punchingbag', 'bag', 3);
-    // punchingbag_lunar and punchingbag_shadow have no port: the bag with their component and tag.
-    for (const [entity, x, tag] of [
-      ['lunar', 5, 'lunar_aligned'],
-      ['shadow', 7, 'shadow_aligned'],
-    ] as const) {
-      const bag = scene.place('punchingbag', entity, x);
-      addComponent(bag, 'planarentity', PlanarEntity);
-      bag.addTag(tag);
-    }
+    scene.place('punchingbag_lunar', 'lunar', 5);
+    scene.place('punchingbag_shadow', 'shadow', 7);
     expect(scene.cast()).toEqual([true]);
     scene.advance(45);
     // How big a flame is drawn decides which burst first reaches the far bags: there the ticks between hits compare.
