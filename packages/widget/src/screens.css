@@ -103,6 +103,13 @@
 .widget-screen .widget-accountitemframe {
   pointer-events: none;
 }
+/*
+ * A UIAnim's view is larger than the art it draws and than the button that holds it; the button takes the input, so the
+ * empty view does not cover its neighbours.
+ */
+.widget-uianim {
+  pointer-events: none;
+}
 /* A UIAnim's canvas covers its view; widgets added to it are drawn over the canvas. */
 .widget-uianim > .widget-uianim-canvas {
   position: absolute;
