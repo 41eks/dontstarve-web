@@ -1,13 +1,7 @@
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import {
-  GetTickTime,
-  GetTime,
-  WorldContentKey,
-  type ReadonlySignal,
-  type WorldMoonPhase,
-} from '@dontstarve-web/signals';
+import { WorldContentKey, type ReadonlySignal, type WorldMoonPhase } from '@dontstarve-web/signals';
 import type { InventoryItemSpec, ItemEntity } from '@dontstarve-web/inventory';
 import type { BookDef } from '@dontstarve-web/stategraphs';
 import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
@@ -226,14 +220,13 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
         SpawnPrefab('splash_ocean', pos);
         // Lua 255
         ShakeAllCameras('FULL', 0.2, 0.02, 0.25, reader, 40);
-        // Lua 257: Sleep(0.33), which wakes on a whole tick (scheduler.lua 358).
+        // Lua 257: Sleep(0.33)
         if (i + 1 < positions.length) {
-          const desttick = Math.ceil((GetTime() + 0.33) / GetTickTime());
-          reader.DoTaskInTime(desttick * GetTickTime() - GetTime(), () => raise(i + 1));
+          reader.DoTaskInTime(0.33, () => raise(i + 1));
         }
       };
       // A new thread first runs on the next tick.
-      reader.DoTaskInTime(GetTickTime(), () => raise(0));
+      reader.DoTaskInTime(0, () => raise(0));
       // Lua 261
       return [true];
     },

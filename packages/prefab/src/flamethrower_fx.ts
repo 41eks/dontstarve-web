@@ -145,12 +145,11 @@ function fn(): FlamethrowerFxInstance {
   inst.ember_pool = [];
   inst.angle = 0;
 
-  // Lua 101-109. The Lua's scheduler runs a task of 0 * FRAMES on the next tick and counts its period from there, where
-  // this one would run it at once: the first of them waits that tick.
+  // Lua 101-109
   const targets: HitTargets = new Map();
   const period = 10 * FRAMES;
   inst.tasks = [
-    inst.DoPeriodicTask(period, inst => SpawnBreathFX(inst, 3, targets, true), 1 * FRAMES),
+    inst.DoPeriodicTask(period, inst => SpawnBreathFX(inst, 3, targets, true), 0 * FRAMES),
     inst.DoPeriodicTask(period, inst => SpawnBreathFX(inst, 5, targets), 3 * FRAMES),
     inst.DoPeriodicTask(period, inst => SpawnBreathFX(inst, 7, targets), 6 * FRAMES),
     inst.DoPeriodicTask(period, inst => SpawnBreathFX(inst, 9, targets), 9 * FRAMES),
