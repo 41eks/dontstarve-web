@@ -18,6 +18,7 @@ import {
   exportedReturnType,
   interfaceMethod,
   ownerMember,
+  worldFieldClass,
 } from '../lua-extractor/ts-components.mjs';
 
 import { callbackParameters, slotParameters } from './callback-contracts.mjs';
@@ -122,17 +123,12 @@ function registration(call, bindings) {
 }
 
 /**
- * A component method's declared result as one Lua value: a predicate is a boolean and `void` is nil. Undefined for an
- * unannotated method, a call its arity does not fit, and a result that depends on the call: a tuple (several Lua
- * values), `this`, or a type parameter of the method or its class with no default or constraint.
+ * A declared type with each type parameter in it read as its default, or else its constraint: what any use can rely on.
+ * Undefined where one has neither.
  */
-function declaredResult(member, arity) {
-  let type = member.returnType;
-  if (!type || arity < member.required || arity > member.accepted || /^\[|\bthis\b/.test(type)) {
-    return undefined;
-  }
-  // A type parameter reads as its default, or else its constraint: what any call can rely on.
-  for (const { name, bound } of member.typeParameters ?? []) {
+export function withBounds(type, typeParameters = []) {
+  // The constraint of one can name those before it.
+  for (const { name, bound } of typeParameters.toReversed()) {
     const named = new RegExp(`\\b${name}\\b`);
     if (named.test(type)) {
       if (!bound || named.test(bound)) {
@@ -141,16 +137,55 @@ function declaredResult(member, arity) {
       type = type.replace(new RegExp(named.source, 'g'), /[|&]/.test(bound) ? `(${bound})` : bound);
     }
   }
+  return type;
+}
+
+/**
+ * A component method's declared result as one Lua value: a predicate is a boolean and `void` is nil. Undefined for an
+ * unannotated method, a call its arity does not fit, and a result that depends on the call: a tuple (several Lua
+ * values), `this`, or a type parameter of the method or its class with no default or constraint.
+ */
+function declaredResult(member, arity) {
+  if (!member.returnType || arity < member.required || arity > member.accepted) {
+    return undefined;
+  }
+  const type = withBounds(member.returnType, member.typeParameters);
+  if (!type || /^\[|\bthis\b/.test(type)) {
+    return undefined;
+  }
   if (/^asserts\b|\bis\b/.test(type)) {
     return /^asserts\b/.test(type) ? undefined : 'boolean';
   }
   return type === 'void' ? 'undefined' : type;
 }
 
+const isWorld = value => value?.type === 'Identifier' && !value.isLocal && value.name === 'TheWorld';
+
+/** The class of `TheWorld.Map` and what else TheWorld.ts declares, also through a local that holds the world. */
+export function worldFieldResult(node, bindings) {
+  return node?.type === 'MemberExpression' && node.indexer === '.' && isWorld(initializer(node.base, bindings))
+    ? worldFieldClass(node.identifier.name)
+    : undefined;
+}
+
+/** The results of a method that the class of a field of TheWorld has under its Lua name: a tuple is several. */
+function worldFieldMethod(className, method) {
+  const member = /^[A-Z]/.test(method) ? ownerMember(`${className}.${method}`) : undefined;
+  const type = member?.private ? undefined : member?.returnType;
+  // `[col: number, row: number]`.
+  const parts = /^\[(.*)\]$/.exec(type ?? '')?.[1].split(',');
+  if (parts) {
+    const types = parts.map(part => /^(?:\w+: )?(\w+)$/.exec(part.trim())?.[1]);
+    return types.includes(undefined) ? undefined : types;
+  }
+  // Lua may pass a position as `v:Get()`, so the count of arguments says nothing.
+  const result = member && !member.private && declaredResult(member, member.required);
+  return result ? [result] : undefined;
+}
+
 /** The type of `TheWorld.state.<name>` (worldstate.lua), also through a local that holds the world or its state. */
 export function worldStateResult(node, bindings) {
   const state = node.indexer === '.' ? initializer(node.base, bindings) : undefined;
-  const isWorld = value => value?.type === 'Identifier' && !value.isLocal && value.name === 'TheWorld';
   if (isWorld(state) && ['ismastersim', 'ismastershard'].includes(node.identifier.name)) {
     return 'boolean';
   }
@@ -197,6 +232,10 @@ function declaredResults(call, bindings) {
   }
   const target = initializer(base.base, bindings);
   const method = base.identifier.name;
+  const ofWorld = worldFieldResult(target, bindings);
+  if (ofWorld) {
+    return worldFieldMethod(ofWorld, method);
+  }
   let receiver;
   // The receiver as written, which its uses can make an entity (`tool:HasTag(x)`), or the value it holds.
   if (entity(base.base, bindings) || entity(target, bindings)) {
