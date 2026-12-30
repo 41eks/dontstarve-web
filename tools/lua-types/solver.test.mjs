@@ -7,7 +7,7 @@ import { indexDeclarations } from './declarations.mjs';
 import { fileTypes } from './file-types.mjs';
 import { typeText } from './types.mjs';
 import { solverStats } from './solver.mjs';
-import { mergeTables } from './table.mjs';
+import { mergeTables, slotType } from './table.mjs';
 
 /** The static table of a source, by function name. */
 function solve(source, file = 'components/example.lua') {
@@ -133,6 +133,36 @@ function Fish:Set(rod) self.rod = rod if rod ~= nil then rod:AddTag("x") end end
 function Fish:Clear() self:Set(nil) end
 function Fish:Get() return self.rod end`);
   assert.deepEqual(fns['Fish:Get'].returns, ['EntityScript | undefined']);
+});
+
+test('one slot is solved alone, with only what it reads, as the solve of the file types it', () => {
+  const source = `local Timer = Class(function(self, inst) self.inst = inst self.left = nil end)
+function Timer:Start(time, target) self.left = time self.target = target target:AddTag("timed") end
+function Timer:GetLeft(unit) return self.left, unit * 2 end
+function Timer:IsDone(label) return true end
+function Timer:Loop(n) local left = self.left self.left = left and left - n return left end
+local function call(fn, value) return fn(value) end
+local function double(x) return x * 2 end
+local function run(timer) timer.components.timer:Start(3, timer) return call(double, 4) end`;
+  const { functions } = indexDeclarations('components/timer.lua', source);
+  const walksOf = slot => {
+    const before = solverStats.walks;
+    slotType(functions, slot);
+    return solverStats.walks - before;
+  };
+  for (const fn of mergeTables(functions, [])) {
+    fn.params.forEach(({ type }, key) => assert.equal(slotType(functions, { kind: 'param', id: fn.id, key }), type));
+    (fn.returns ?? []).forEach((type, key) =>
+      assert.equal(slotType(functions, { kind: 'result', id: fn.id, key }), type),
+    );
+    Object.entries(fn.locals).forEach(([key, type]) =>
+      assert.equal(slotType(functions, { kind: 'local', id: fn.id, key }), type),
+    );
+  }
+  const { id } = functions.find(({ name }) => name === 'Timer:IsDone');
+  // The literal it returns; its parameter is not solved.
+  assert.equal(walksOf({ kind: 'result', id, key: 0 }), 1);
+  assert.equal(slotType(functions, { kind: 'result', id, key: 1 }), undefined);
 });
 
 test('a solve that does not settle names the function and the slot it changed', () => {

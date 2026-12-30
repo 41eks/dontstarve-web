@@ -12,29 +12,29 @@ import { indexDeclarations } from './declarations.mjs';
  */
 export const COMPONENT_DEPTH = 2;
 
+const files = new Map();
 const results = new Map();
 
-/** The return types of each method of a component, solved with the results of others down to `depth` files. */
-function methodResults(sourceRoot, component, depth, merge) {
-  const key = `${sourceRoot}\0${component}\0${depth}`;
-  if (!results.has(key)) {
-    const file = `components/${component}.lua`;
-    const path = join(sourceRoot, file);
+/** The methods of a component by name, and the declarations of its file. */
+function componentMethods(sourceRoot, component) {
+  const path = join(sourceRoot, `components/${component}.lua`);
+  if (!files.has(path)) {
     const methods = new Map();
+    let functions = [];
     if (/^\w+$/.test(component) && existsSync(path)) {
-      const { functions } = indexDeclarations(file, readFileSync(path, 'utf8'), { sourceRoot });
-      for (const fn of merge(functions, [], { sourceRoot, componentDepth: depth })) {
+      ({ functions } = indexDeclarations(`components/${component}.lua`, readFileSync(path, 'utf8'), { sourceRoot }));
+      for (const fn of functions) {
         // `function Rider:IsRiding()`, or `function self:IsRiding()` and `self.IsRiding = function` in a constructor.
         const name = /^\w+[:.](\w+)$/.exec(fn.name ?? '')?.[1];
         if (name) {
           // Of two definitions of a name, one of which a condition picks, neither is the method's.
-          methods.set(name, methods.has(name) ? null : fn.returns);
+          methods.set(name, methods.has(name) ? null : fn.id);
         }
       }
     }
-    results.set(key, methods);
+    files.set(path, { methods, functions });
   }
-  return results.get(key);
+  return files.get(path);
 }
 
 /**
@@ -42,11 +42,20 @@ function methodResults(sourceRoot, component, depth, merge) {
  * a value its code leaves unknown, or gives only as nil, as a field that other files set (`return self.target`). A
  * function or a table with fields is left out too: another file cannot call the one, and OnSave fills the other later.
  */
-export function componentResult(sourceRoot, component, method, position, { depth, merge }) {
+export function componentResult(sourceRoot, component, method, position, { depth, slotType }) {
   if (depth < 1) {
     return undefined;
   }
-  const returns = methodResults(sourceRoot, component, depth - 1, merge).get(method);
-  const type = returns?.[position];
+  const { methods, functions } = componentMethods(sourceRoot, component);
+  const id = methods.get(method);
+  if (!id) {
+    return undefined;
+  }
+  const key = `${sourceRoot}\0${id}\0${position}\0${depth}`;
+  if (!results.has(key)) {
+    const slot = { kind: 'result', id, key: position };
+    results.set(key, slotType(functions, slot, { sourceRoot, componentDepth: depth - 1 }));
+  }
+  const type = results.get(key);
   return type && !['unknown', 'undefined'].includes(type) && !/function|netvar:|\{/.test(type) ? type : undefined;
 }

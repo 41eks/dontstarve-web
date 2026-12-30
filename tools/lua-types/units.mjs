@@ -55,7 +55,9 @@ function components(count, edges) {
 }
 
 /**
- * The units of a function, each after those of its own it reads: { id, fnId, rules, own }. `own` has the slotKeys that
+ * The units of a function, each after those of its own it reads: { id, fnId, rules, writes, isDynamic, own }.
+ * `writes` has the slotKeys it can write, but for the parameters that a call whose callee only a value tells (`isDynamic`)
+ * gives. `own` has the slotKeys that
  * the rules of a unit both read and write, empty for one that does not read what it says.
  */
 export function unitsOf(fn, context) {
@@ -76,6 +78,8 @@ export function unitsOf(fn, context) {
       id: `${fn.id}\u0001${parts[0].key.replace('\u0000', ' ')}`,
       fnId: fn.id,
       rules: parts.flatMap(({ rules }) => rules),
+      writes: new Set(parts.flatMap(part => [...part.writes])),
+      isDynamic: parts.some(({ key }) => key.startsWith('call:')),
       own: new Set(parts.flatMap(part => [...part.writes]).filter(key => reads.has(key))),
     };
   });

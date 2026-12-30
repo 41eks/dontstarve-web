@@ -98,6 +98,12 @@ from its own read) and outlive the evidence that came later, and the result does
 `--order <seed>` of `baseline.mjs` checks that. Tables nest at most three deep in a fact, so a recursive structure
 settles. A unit walked more than 500 times is an error naming its function and the slot it last changed.
 
+One slot can be asked for alone: `slotType(declarations, { kind, id, key })` of table.mjs gives the type of a parameter,
+local or result as the table of the whole file has it, without solving the others. The solve starts from the units that
+write the slot and adds those that write what a walk read; when a later stage finds another, it starts again with it, so
+that no unit misses a stage. What a method of another component (component-results.mjs) or a global of another module
+(globals.mjs) returns is asked for this way. A scaffold reads slots all over its own file, which is solved whole, once.
+
 Each assignment of a local, or of a parameter the function assigns, is a version of it (versions.mjs), and a read takes
 the versions that can reach it in execution order: `local a = 1 local b = a a = "x" return b` returns a number. The
 branches of an `if` merge where they meet, a branch that returns does not reach what follows, and a loop is entered
