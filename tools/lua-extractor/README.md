@@ -1426,7 +1426,11 @@ share. A scene declares:
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
-  `face: [id, degrees]`, `read: [book, reader]` and `stopChannel: id`. A step may name a spawned entity.
+  `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
+- `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
+  `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
+  `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way.
+- `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
@@ -1463,6 +1467,8 @@ have none; in their scenes a plain player with the tags and components asked for
 | | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
 | `firesuppressor` | `suppressor-smolder` | the Ice Flingomatic shooting a pot that only smolders, again each time a dwarf star has heated it anew |
 | | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
+| `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
+| | `moon-day` | read by day: Wickerbottom's line and the filled moon dial, but `isfullmoon` and the werepig only once night falls |
 
 `cookpot` has a port and scenarios of its own; its scenes add what several buildings do to each other:
 

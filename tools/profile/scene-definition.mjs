@@ -35,12 +35,24 @@ const modules = [
  * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
  * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it
  * records besides the hits; `quiet`, the events it leaves out besides the usual; `positions`, to keep where each entity
- * stands after a step.
+ * stands after a step; `clock`, for a world whose days pass, from its `phase` and a new moon on; `engineCalls`, the
+ * setters to record by engine component.
  */
 export const defineScene = (
   name,
   seed,
-  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [], quiet = [], positions = false },
+  {
+    entities,
+    steps,
+    prefabFiles = [],
+    animations = {},
+    calls = {},
+    extraModules = [],
+    quiet = [],
+    positions = false,
+    clock,
+    engineCalls,
+  },
 ) => ({
   name,
   seed,
@@ -51,6 +63,8 @@ export const defineScene = (
   calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'], ...calls },
   quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover', ...quiet],
   positions,
+  clock,
+  engineCalls,
   entities,
   steps,
 });

@@ -154,14 +154,19 @@ return function(scene, read_source, clips)
     -- Engine objects -----------------------------------------------------------------------------------------------
 
     -- An engine component: `methods` as given, a setter does nothing beyond a record when `recorded` lists it, and a
-    -- question the scene has no answer for is an error.
+    -- question the scene has no answer for is an error. `scene.engineCalls` lists more setters to record, by component.
+    local engine_calls = {}
+    for kind, names in next, scene.engineCalls or {} do
+        engine_calls[kind] = {}
+        for _, name in ipairs(names) do engine_calls[kind][name] = true end
+    end
     local function engine_object(owner, kind, methods, recorded)
         return setmetatable({}, { __index = function(object, name)
             local method = methods[name]
             if method == nil and (name:match("^Get") or name:match("^Is") or name:match("^Has")) then
                 error(kind .. ":" .. name .. " has no answer in scene.lua", 2)
             end
-            local listed = recorded and recorded[name]
+            local listed = recorded and recorded[name] or engine_calls[kind] and engine_calls[kind][name]
             local function call(self, ...)
                 if listed then record(owner(), "call", kind .. ":" .. name, { args = arguments(...) }) end
                 if method then return method(self, ...) end
@@ -343,14 +348,21 @@ return function(scene, read_source, clips)
     -- Globals the engine binds -------------------------------------------------------------------------------------
 
     local net_defaults = { bool = false, string = "" }
-    local function net_variable(name)
+    local function net_variable(name, id, dirty)
         local value = net_defaults[name]
         if value == nil and name ~= "entity" and not name:match("array$") then value = 0 end
-        return { set = function(_, new) value = new end, set_local = function(_, new) value = new end, value = function() return value end, push = function() end }
+        -- Only the clock of the world hears that its variables changed; no other entity has a client to tell.
+        local function set(_, new)
+            local changed = value ~= new
+            value = new
+            local net = changed and dirty and rawget(env, "TheWorld") and env.TheWorld.net
+            if net and net.GUID == id then net:PushEvent(dirty) end
+        end
+        return { set = set, set_local = function(_, new) value = new end, value = function() return value end, push = function() end }
     end
     for _, name in ipairs({ "bool", "tinybyte", "smallbyte", "byte", "shortint", "ushortint", "int", "uint", "float", "hash", "string",
         "entity", "bytearray", "smallbytearray", "event", "tinybytearray" }) do
-        env["net_" .. name] = function() return net_variable(name) end
+        env["net_" .. name] = function(id, _, dirty) return net_variable(name, id, dirty) end
     end
     env.BRANCH, env.APP_VERSION, env.PLATFORM = "release", "0", "LINUX_STEAM"
     for _, name in ipairs({ "IsConsole", "IsPS4", "IsPS5", "IsXB1", "IsNotConsole", "IsRail", "IsSteam", "IsLinux", "IsWin32", "IsSteamDeck", "IsSwitch",
@@ -478,8 +490,18 @@ return function(scene, read_source, clips)
     env.TheWorld.entity:AddTransform()
     env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25 }
     env.TheWorld.net = { components = {} }
-    -- The scene's world state never changes, so its watchers are never called.
-    env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
+    if scene.clock then
+        -- The original worldstate and clock, as prefabs/world.lua and world_network.lua add them: { phase }, from a new moon on.
+        env.TheWorld.ismastershard = true
+        env.TheWorld:AddComponent("worldstate")
+        env.TheWorld.state = env.TheWorld.components.worldstate.data
+        env.TheWorld.net = env.CreateEntity("world_network")
+        env.TheWorld.net:AddComponent("clock")
+        env.TheWorld:PushEvent("ms_setphase", scene.clock.phase)
+    else
+        -- The scene's world state never changes, so its watchers are never called.
+        env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
+    end
     env.TheWorld.Map = engine_object(function() end, "Map", {
         IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end,
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
@@ -694,8 +716,13 @@ return function(scene, read_source, clips)
         assert(book.components.aoespell:CanCast(caster, position), args[2] .. " cannot cast " .. args[1])
         assert(book.components.aoespell:CastSpell(caster, position))
     end
-    -- What ACTIONS.READ does: { book, reader }.
-    function handlers.read(names) assert(entities[names[2]].components.reader:Read(entities[names[1]])) end
+    -- What ACTIONS.READ does: { book, reader }, and the reason it fails for, if it must.
+    function handlers.read(names)
+        local success, reason = entities[names[2]].components.reader:Read(entities[names[1]])
+        assert(names[3] and not success and reason == names[3] or not names[3] and success, "read: " .. tostring(reason))
+    end
+    -- To the next of day, dusk and night, as the clock gets there itself.
+    function handlers.nextPhase() env.TheWorld:PushEvent("ms_nextphase") end
     function handlers.stopChannel(name) assert(entities[name].components.channelcaster:StopChanneling()) end
     function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
     -- What the action TOSS does with an item of one: { item, thrower, x, z }.
@@ -718,7 +745,9 @@ return function(scene, read_source, clips)
         assert(handlers[kind], kind)(value)
         local rows = {}
         for _, config in ipairs(scene.entities) do rows[#rows + 1] = state_of(config.id) end
-        states[#states + 1] = { step = index, tick = tick, entities = rows }
+        local world = env.TheWorld.state
+        states[#states + 1] = { step = index, tick = tick, entities = rows,
+            world = scene.clock and { phase = world.phase, moonphase = world.moonphase, isfullmoon = world.isfullmoon } or nil }
     end
     debug.sethook()
     -- Joined into text: a table of every line is slow to hand over.
