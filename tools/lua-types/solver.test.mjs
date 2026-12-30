@@ -84,13 +84,55 @@ local function run() loop(1) return grow(2) end`);
   assert.ok((fns.grow.returns[0].match(/\{/g) ?? []).length <= 3, fns.grow.returns[0]);
 });
 
-test('a function is walked again only when what it read changed', () => {
-  // Its own locals settle within one walk.
+test('a slot is solved apart, and again only when what it read changed', () => {
+  // Each of three locals and the return once, each after the one it reads.
   const local = solveWith('local function f() local a = 123 local b = a local c = b return c end');
   assert.deepEqual(local.fns.f.returns, ['number']);
-  assert.equal(local.walks, 1);
+  assert.equal(local.walks, 4);
   // Two functions that do not read each other: one walk each.
   assert.equal(solveWith('local function f() return 1 end\nlocal function g() return "a" end').walks, 2);
+});
+
+test('slots that read each other settle from nothing, through locals, fields and calls, in any order', () => {
+  // `inst.pct` holds only nil at first: `nil + ease()` has no type yet, which must not stay in the cycle.
+  const throughField = `local function update(inst)
+  local shown
+  if inst.on then shown = inst.pct + ease(inst.pct) else inst.pct = nil shown = inst.pct end
+  inst.pct = shown
+  return shown
+end
+local function make(inst) inst.pct = 0 update(inst) end`;
+  // `run` passes nil until its own caller gives a list.
+  const recursive = `local function pick(targets, n) if n > 0 then pick(targets, n - 1) end return #targets end
+local function run(targets) return pick(targets, 2) end
+local function none() run(nil) end
+local function find(list) local found = {} table.insert(found, list) return pick(found, 1) end`;
+  // A value written, read back through another function and written again.
+  const ring = `local Stack = Class(function(self) self.items = {} end)
+function Stack:Top() local top = self.items[#self.items] return top and top.fx end
+function Stack:Push(fx, priority)
+  local old = self:Top()
+  local item = { fx = fx, priority = priority or 0 }
+  table.insert(self.items, item)
+  if old ~= fx then self:Changed(self:Top(), item.priority) end
+end
+function Stack:Changed(fx, priority) self:Push(fx, priority) end`;
+  for (const source of [throughField, recursive, ring]) {
+    const { fns } = solveWith(source);
+    for (const order of [1, 2, 3, 4, 5]) {
+      assert.deepEqual(solveWith(source, { order }).fns, fns);
+    }
+  }
+  assert.deepEqual(solveWith(throughField).fns.update.returns, ['number | undefined']);
+});
+
+test('what reads a slot given only nil reads its usage type later', () => {
+  // The write of the field reads nothing else that would have it solved again.
+  const { fns } = solveWith(`local Fish = Class(function(self, inst) self.rod = nil end)
+function Fish:Set(rod) self.rod = rod if rod ~= nil then rod:AddTag("x") end end
+function Fish:Clear() self:Set(nil) end
+function Fish:Get() return self.rod end`);
+  assert.deepEqual(fns['Fish:Get'].returns, ['EntityScript | undefined']);
 });
 
 test('a solve that does not settle names the function and the slot it changed', () => {
