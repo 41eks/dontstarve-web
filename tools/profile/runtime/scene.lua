@@ -3,6 +3,17 @@
 -- `scene` is the profile's declaration, `clips` the frames and rate of each clip by bank.
 return function(scene, read_source, clips)
     local env, operations, ids, entities = {}, {}, {}, {}
+    -- The lines that ran and the functions entered (by linedefined) of every Lua source, from the first module on.
+    local coverage = {}
+    local function cover(event, line)
+        local info = debug.getinfo(2, "S")
+        local covered = coverage[info.source]
+        if covered == nil then
+            covered = { lines = {}, entered = {} }
+            coverage[info.source] = covered
+        end
+        if event == "line" then covered.lines[line] = true else covered.entered[info.linedefined] = true end
+    end
     local tick, guid, spawn_counts = 0, 0, {}
 
     -- Names that the game leaves unset or that only other platforms and builds set.
@@ -15,10 +26,16 @@ return function(scene, read_source, clips)
         if not unset[name] then error("scene.lua provides no global " .. tostring(name), 2) end
     end })
     for _, name in ipairs({ "assert", "error", "ipairs", "next", "pcall", "xpcall", "select", "tonumber", "tostring", "type",
-        "getmetatable", "setmetatable", "rawget", "rawset", "rawequal", "rawlen", "string", "coroutine", "print" }) do
+        "getmetatable", "setmetatable", "rawget", "rawset", "rawequal", "rawlen", "string", "print" }) do
         env[name] = _G[name]
     end
     env._G, env.unpack, env.print = env, table.unpack, function() end
+    -- A coroutine starts without the hook of the one that made it.
+    env.coroutine = setmetatable({ create = function(fn)
+        local thread = coroutine.create(fn)
+        debug.sethook(thread, cover, "cl")
+        return thread
+    end }, { __index = coroutine })
     env.debug = { getinfo = debug.getinfo, traceback = debug.traceback }
     env.table = setmetatable({ getn = function(list) return #list end }, { __index = table })
     env.os = { time = function() return 0 end, clock = function() return 0 end, date = function() return "" end }
@@ -394,6 +411,7 @@ return function(scene, read_source, clips)
         "NewStaticUpdatingEnts", "StopUpdatingComponents", "WallUpdatingEnts", "NewWallUpdatingEnts", "AllPlayers", "STRINGS",
         "RequiredFilesForReload", "GameplayOptions" }) do env[name] = {} end
     env.NumEnts, env.num_updating_ents = 0, 0
+    debug.sethook(cover, "cl")
     for _, name in ipairs(scene.modules) do env.require(name) end
 
     env.require("equipslotutil").Initialize() -- As gamelogic.lua 930 does before the world exists.
@@ -561,5 +579,18 @@ return function(scene, read_source, clips)
         for _, config in ipairs(scene.entities) do rows[#rows + 1] = state_of(config.id) end
         states[#states + 1] = { step = index, tick = tick, entities = rows }
     end
-    return { name = scene.name, operations = operations, states = states }
+    debug.sethook()
+    -- Joined into text: a table of every line is slow to hand over.
+    local function joined(set)
+        local list = {}
+        for line in next, set do list[#list + 1] = line end
+        table.sort(list)
+        return table.concat(list, ",")
+    end
+    local covered = {}
+    for source, sets in next, coverage do
+        local file = source:match("^@(.+)$")
+        if file and file ~= "scene.lua" then covered[file] = { lines = joined(sets.lines), entered = joined(sets.entered) } end
+    end
+    return { name = scene.name, operations = operations, states = states, coverage = covered }
 end

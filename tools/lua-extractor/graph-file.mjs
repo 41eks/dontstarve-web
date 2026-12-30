@@ -355,6 +355,7 @@ function graphModule(file, luaRoot) {
       luaRoot,
       types: '<Inst, StateName>',
       instType: 'Inst',
+      regions: shared.unexecuted,
       shared,
       handlers(entry, name) {
         const full = `CommonHandlers.${name}`;

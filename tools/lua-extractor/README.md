@@ -1427,6 +1427,19 @@ The game walks a table keyed by strings or entities in the order of their hashes
 by GUID), so that a recording repeats. Nothing collides, and a hit given by a step runs before its tick's update, not
 within it. The scenes do not count towards `--unexecuted`.
 
+`--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
+
+```sh
+pnpm extract:lua --scene punchingbag --scaffold prefabs/bramblefx.lua --state-drafts
+pnpm extract:lua --scene punchingbag --scaffold 'components/combat.lua#Combat:GetAttacked_Internal' --state-drafts
+```
+
+An unmarked branch or function is what the scenes needed: port it first, and write the marked ones the task does not
+need as `// Not ported`. A mark says that the scenes did not get there, not that the game does not. A scaffold of a whole
+file has each mark where the code stands; one of a single function lists them in its header as well. The snapshot's
+`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. The Lua must be the file
+recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
+
 ## Lua no scenario ran
 
 ```sh

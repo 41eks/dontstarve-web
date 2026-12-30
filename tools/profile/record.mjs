@@ -7,6 +7,7 @@ import { LuaFactory } from 'wasmoon';
 import { readBrainDeclarations } from './brain-declarations.mjs';
 import { readBankClips } from './anim-bin.mjs';
 import { findClipMethods, scanClipPlays } from './clip-scan.mjs';
+import { mergeCoverage } from './scene-coverage.mjs';
 import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
 import { parseLua, stringValue } from '../lua-extractor/lua-eval.mjs';
 import { indexDeclarations } from '../lua-types/declarations.mjs';
@@ -209,7 +210,7 @@ async function recordScene(factory, sourceRoot, scene, readSource) {
     }
     const { name, seed, entities, steps } = scene;
     const { operations, states } = sortKeys(recorded);
-    return { name, seed, entities, steps, operations, states };
+    return { recording: { name, seed, entities, steps, operations, states }, coverage: recorded.coverage };
   } catch (error) {
     throw new Error(`Scene ${scene.name}: ${error.message}`, { cause: error });
   } finally {
@@ -555,6 +556,12 @@ export async function recordPrefab(
   for (const scene of scenes) {
     recordedScenes.push(await recordScene(factory, sourceRoot, scene, readSource));
   }
+  const sceneRecords = recordedScenes.length
+    ? {
+        scenes: recordedScenes.map(({ recording }) => recording),
+        sceneCoverage: mergeCoverage(recordedScenes.map(({ coverage }) => coverage)),
+      }
+    : {};
   // After every scan, so each file a scan read is an input.
   const inputs = [...sources.keys()].sort().map(path => ({
     path,
@@ -572,7 +579,7 @@ export async function recordPrefab(
     clipPlays,
     ...(declarations ? { declarations } : {}),
     recordings,
-    ...(recordedScenes.length ? { scenes: recordedScenes } : {}),
+    ...sceneRecords,
     ...(types
       ? {
           typeTables,
