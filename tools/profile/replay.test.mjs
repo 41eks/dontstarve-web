@@ -875,3 +875,40 @@ test(
     assert.doesNotMatch(JSON.stringify(recordings), /table: 0x/);
   },
 );
+
+test(
+  'werebeast attaches the other graph and brain, and the moonpig keeps the name of what transformed',
+  { skip: !sourceRoot },
+  async () => {
+    const record = async (prefab, name) => {
+      const {
+        default: { profile },
+      } = await import(`./${prefab}-config.mjs`);
+      const { recordings } = await recordPrefab(sourceRoot, profile.file, prefab, {
+        ...profile,
+        scenarios: profile.scenarios.filter(scenario => scenario.name === name),
+        replayAnimationSeconds: profile.replayAnimationSeconds(),
+      });
+      return recordings[0].replay.operations;
+    };
+    const [cycle, aggressive, transformed] = await Promise.all([
+      record('pigman', 'replay-cycle'),
+      record('pigman', 'replay-aggressive'),
+      record('moonpig', 'replay-moontransformed'),
+    ]);
+    const calls = (operations, name) => operations.filter(op => op.name === name).map(op => op.args[0]);
+    // switchGraph: SetWerePig, then SetNormalPig, each with its own graph traced.
+    assert.deepEqual(calls(cycle, 'SetStateGraph'), ['SGwerepig', 'SGpig']);
+    assert.deepEqual(calls(cycle, 'SetBrain'), ['brains/werepigbrain.lua', 'brains/pigbrain.lua']);
+    assert.deepEqual(
+      cycle.filter(op => op.kind === 'transition' && /transform|howl/.test(op.name)).map(op => op.name),
+      ['transformWere', 'howl', 'transformNormal'],
+    );
+    // combat.target 'self': the food search gives up while the player is after the werepig.
+    assert.ok(calls(aggressive, 'TargetIsAggressive').length > 0);
+    assert.ok(!aggressive.some(op => op.kind === 'actionIntent'));
+    // named: OnMoonTransformed reads the name and takes the inventory over.
+    assert.equal(calls(transformed, 'SetName')[0], 'Porkchop');
+    assert.ok(transformed.some(op => op.target === 'target.old.inventory' && op.name === 'TransferInventory'));
+  },
+);

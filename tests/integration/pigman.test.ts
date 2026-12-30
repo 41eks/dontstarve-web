@@ -162,161 +162,160 @@ type Recording = {
 const { recordings } = JSON.parse(
   await readFile(new URL('../../tools/profile/snapshots/pigman.json', import.meta.url), 'utf8'),
 ) as { recordings: Recording[] };
-it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
-  'replays Lua pigman %s',
-  async (name, recording) => {
-    const world = setup();
-    const input = recording.scenario.replay!;
-    const { operations, secondsPerTick: dt } = recording.replay!;
-    const calls: LuaCall[] = [];
-    const order: string[] = [];
-    const stop = traceLuaCalls(call => {
-      calls.push(call);
-      order.push(call.name);
+/** The normal pig's replays; the werepig's are named replay-*. */
+const normalReplays = recordings.filter(r => r.replay && !r.scenario.name.startsWith('replay-'));
+it.each(normalReplays.map(r => [r.scenario.name, r] as const))('replays Lua pigman %s', async (name, recording) => {
+  const world = setup();
+  const input = recording.scenario.replay!;
+  const { operations, secondsPerTick: dt } = recording.replay!;
+  const calls: LuaCall[] = [];
+  const order: string[] = [];
+  const stop = traceLuaCalls(call => {
+    calls.push(call);
+    order.push(call.name);
+  });
+  const fruit = testItem({ itemId: 'carrot', count: 1 });
+  try {
+    scheduler.advance(input.startTick * dt);
+    const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
+    const { PlayAnimation } = AnimPlayback.prototype;
+    const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
+      this: AnimPlayback,
+      ...args
+    ) {
+      order.push(args[0]);
+      PlayAnimation.apply(this, args);
+      this.pause();
     });
-    const fruit = testItem({ itemId: 'carrot', count: 1 });
-    try {
-      scheduler.advance(input.startTick * dt);
-      const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
-      const { PlayAnimation } = AnimPlayback.prototype;
-      const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
-        this: AnimPlayback,
-        ...args
-      ) {
-        order.push(args[0]);
-        PlayAnimation.apply(this, args);
-        this.pause();
-      });
-      const push = vi.spyOn(AnimPlayback.prototype, 'PushAnimation');
-      await world.registry.spawn(ID);
-      const inst = getPigman([...world.prefabs.instances(ID)][0]);
-      const offset = new Vector3(...input.entities[0].position)
-        .multiplyScalar(dstUnitsToWorld(1))
-        .add(inst.getPosition());
-      fruit.setPosition(offset.x, offset.y, offset.z);
-      if (name.startsWith('were')) {
-        transition.mockClear();
-        SetWerePig(inst);
-      }
-      vi.spyOn(inst, 'random').mockReturnValue(0.5);
-      // A stategraph-only recording runs without a brain; BrainManager would otherwise update it on each tick.
-      if (input.stategraphOnly) {
-        inst.StopBrain('replay');
-      }
-      const hits: number[] = [];
-      const doAttack = inst.components.combat.DoAttack.bind(inst.components.combat);
-      vi.spyOn(inst.components.combat, 'DoAttack').mockImplementation((...args) => {
-        hits.push(tick);
-        return doAttack(...args);
-      });
-      const perform = inst.PerformBufferedAction.bind(inst);
-      const commits: number[] = [];
-      const commit = vi.spyOn(inst, 'PerformBufferedAction').mockImplementation(() => {
-        commits.push(tick);
-        return perform();
-      });
-      const visits: string[] = [];
-      let tick = 0;
-      for (const step of input.steps) {
-        if (step.advance) {
-          for (let i = 0; i < step.advance; i++) {
-            tick++;
-            scheduler.advanceTo((input.startTick + tick) * dt);
-            if (!input.stategraphOnly) {
-              if (operations.some(op => op.tick === tick && op.kind === 'visit' && op.name === 'Wander')) {
-                const nodes = [inst.brain!.bt!.root];
-                for (const current of nodes) {
-                  nodes.push(...(current.children ?? []));
-                }
-                const node = nodes.find(child => child.name === 'Wander');
-                visits.push(node?.lastresult ?? '');
+    const push = vi.spyOn(AnimPlayback.prototype, 'PushAnimation');
+    await world.registry.spawn(ID);
+    const inst = getPigman([...world.prefabs.instances(ID)][0]);
+    const offset = new Vector3(...input.entities[0].position)
+      .multiplyScalar(dstUnitsToWorld(1))
+      .add(inst.getPosition());
+    fruit.setPosition(offset.x, offset.y, offset.z);
+    if (name.startsWith('were')) {
+      transition.mockClear();
+      SetWerePig(inst);
+    }
+    vi.spyOn(inst, 'random').mockReturnValue(0.5);
+    // A stategraph-only recording runs without a brain; BrainManager would otherwise update it on each tick.
+    if (input.stategraphOnly) {
+      inst.StopBrain('replay');
+    }
+    const hits: number[] = [];
+    const doAttack = inst.components.combat.DoAttack.bind(inst.components.combat);
+    vi.spyOn(inst.components.combat, 'DoAttack').mockImplementation((...args) => {
+      hits.push(tick);
+      return doAttack(...args);
+    });
+    const perform = inst.PerformBufferedAction.bind(inst);
+    const commits: number[] = [];
+    const commit = vi.spyOn(inst, 'PerformBufferedAction').mockImplementation(() => {
+      commits.push(tick);
+      return perform();
+    });
+    const visits: string[] = [];
+    let tick = 0;
+    for (const step of input.steps) {
+      if (step.advance) {
+        for (let i = 0; i < step.advance; i++) {
+          tick++;
+          scheduler.advanceTo((input.startTick + tick) * dt);
+          if (!input.stategraphOnly) {
+            if (operations.some(op => op.tick === tick && op.kind === 'visit' && op.name === 'Wander')) {
+              const nodes = [inst.brain!.bt!.root];
+              for (const current of nodes) {
+                nodes.push(...(current.children ?? []));
               }
+              const node = nodes.find(child => child.name === 'Wander');
+              visits.push(node?.lastresult ?? '');
             }
           }
-        } else if (step.event) {
-          inst.PushEvent(step.event);
-        } else if (step.locomotor) {
-          inst.components.locomotor.WalkInDirection(step.locomotor[1]);
-        } else if (step.goToState) {
-          inst.sg.goToState(step.goToState);
-        } else if (step.animationDone) {
-          if (step.animationDone === 'animqueueover') {
-            vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
-            inst.PushEvent('animqueueover');
-            continue;
-          }
-          if (inst.animstate.animation.value.loop) {
-            // The recording calls the looping idle done; a clip that loops is already playing again by the tick.
-            vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
-          }
-          inst.animstate.resume();
-          inst.animstate.SetTime(inst.animstate.length - dt / 2);
-        } else if (step.bufferedAction) {
-          inst.PushBufferedAction(
-            new BufferedAction(
-              step.bufferedAction.name,
-              () => performPickupAction(fruit, inst),
-              () => fruit.isValid(),
-              { target: fruit, doer: inst },
-            ),
-          );
-        } else if (step.removeTarget) {
-          fruit.remove();
         }
-      }
-      const expected = operations.filter(o => o.kind === 'transition').map(o => o.name);
-      // startAction enters its destination directly in the TS stategraph.
-      const actual = transition.mock.calls.map(([state]) => state);
-      if (input.steps.some(s => s.bufferedAction)) {
-        expect(inst.sg.getActionState(new BufferedAction('PICKUP', () => true))).toBe('pickup');
-        expect(commits).toEqual(operations.filter(op => op.kind === 'actionCommit').map(op => op.tick));
-        expect(commit.mock.results[0]?.value === true).toBe(operations.find(o => o.kind === 'actionResult')?.args[0]);
-      }
-      if (name === 'jobs') {
-        expect(commits).toEqual([15, 29]);
-      }
-      if (name === 'were-action') {
-        expect(commits).toEqual([22]);
-      }
-      expect(actual).toEqual(expected.filter(state => state !== 'pickup'));
-      expect(play.mock.calls.slice(1).map(([clip, loop]) => [clip, !!loop])).toEqual(
-        operations.filter(o => o.name === 'PlayAnimation').map(o => [o.args[0], !!o.args[1]]),
-      );
-      expect(push.mock.calls.map(([clip, loop]) => [clip, !!loop])).toEqual(
-        operations.filter(o => o.name === 'PushAnimation').map(o => [o.args[0], !!o.args[1]]),
-      );
-      expect(hits).toEqual(operations.filter(o => o.name === 'DoAttack').map(o => o.tick));
-      expect(visits).toEqual(
-        operations
-          .filter(o => o.kind === 'visit' && o.name === 'Wander')
-          .map(o => (o.args[0] as { after: string }).after),
-      );
-      const names = ['GetTraderFn', 'FindFoodAction', 'HasValidHome', 'get_loco_anim'];
-      const fn = calls.filter(o => names.includes(o.name));
-      const lua = operations.filter(o => o.kind === 'functionCall' && names.includes(o.function?.name ?? ''));
-      expect(fn.map(o => [o.name, o.args.length, o.returns])).toEqual(
-        lua.map(o => [o.function?.name, o.args.length, o.returns[0]]),
-      );
-      expect(
-        fn.map(call =>
-          call.args.map(arg =>
-            arg === inst ? { entity: 1, kind: 'reference', target: 'inst' } : arg === undefined ? { kind: 'nil' } : arg,
+      } else if (step.event) {
+        inst.PushEvent(step.event);
+      } else if (step.locomotor) {
+        inst.components.locomotor.WalkInDirection(step.locomotor[1]);
+      } else if (step.goToState) {
+        inst.sg.goToState(step.goToState);
+      } else if (step.animationDone) {
+        if (step.animationDone === 'animqueueover') {
+          vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
+          inst.PushEvent('animqueueover');
+          continue;
+        }
+        if (inst.animstate.animation.value.loop) {
+          // The recording calls the looping idle done; a clip that loops is already playing again by the tick.
+          vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
+        }
+        inst.animstate.resume();
+        inst.animstate.SetTime(inst.animstate.length - dt / 2);
+      } else if (step.bufferedAction) {
+        inst.PushBufferedAction(
+          new BufferedAction(
+            step.bufferedAction.name,
+            () => performPickupAction(fruit, inst),
+            () => fruit.isValid(),
+            { target: fruit, doer: inst },
           ),
-        ),
-      ).toEqual(lua.map(op => op.args));
-      if (name === 'walk') {
-        expect(order.indexOf('get_loco_anim')).toBeLessThan(order.indexOf('walk_pre'));
-      }
-    } finally {
-      stop();
-      vi.restoreAllMocks();
-      world.dispose();
-      if (!fruit.isRemoved) {
+        );
+      } else if (step.removeTarget) {
         fruit.remove();
       }
     }
-  },
-);
+    const expected = operations.filter(o => o.kind === 'transition').map(o => o.name);
+    // startAction enters its destination directly in the TS stategraph.
+    const actual = transition.mock.calls.map(([state]) => state);
+    if (input.steps.some(s => s.bufferedAction)) {
+      expect(inst.sg.getActionState(new BufferedAction('PICKUP', () => true))).toBe('pickup');
+      expect(commits).toEqual(operations.filter(op => op.kind === 'actionCommit').map(op => op.tick));
+      expect(commit.mock.results[0]?.value === true).toBe(operations.find(o => o.kind === 'actionResult')?.args[0]);
+    }
+    if (name === 'jobs') {
+      expect(commits).toEqual([15, 29]);
+    }
+    if (name === 'were-action') {
+      expect(commits).toEqual([22]);
+    }
+    expect(actual).toEqual(expected.filter(state => state !== 'pickup'));
+    expect(play.mock.calls.slice(1).map(([clip, loop]) => [clip, !!loop])).toEqual(
+      operations.filter(o => o.name === 'PlayAnimation').map(o => [o.args[0], !!o.args[1]]),
+    );
+    expect(push.mock.calls.map(([clip, loop]) => [clip, !!loop])).toEqual(
+      operations.filter(o => o.name === 'PushAnimation').map(o => [o.args[0], !!o.args[1]]),
+    );
+    expect(hits).toEqual(operations.filter(o => o.name === 'DoAttack').map(o => o.tick));
+    expect(visits).toEqual(
+      operations
+        .filter(o => o.kind === 'visit' && o.name === 'Wander')
+        .map(o => (o.args[0] as { after: string }).after),
+    );
+    const names = ['GetTraderFn', 'FindFoodAction', 'HasValidHome', 'get_loco_anim'];
+    const fn = calls.filter(o => names.includes(o.name));
+    const lua = operations.filter(o => o.kind === 'functionCall' && names.includes(o.function?.name ?? ''));
+    expect(fn.map(o => [o.name, o.args.length, o.returns])).toEqual(
+      lua.map(o => [o.function?.name, o.args.length, o.returns[0]]),
+    );
+    expect(
+      fn.map(call =>
+        call.args.map(arg =>
+          arg === inst ? { entity: 1, kind: 'reference', target: 'inst' } : arg === undefined ? { kind: 'nil' } : arg,
+        ),
+      ),
+    ).toEqual(lua.map(op => op.args));
+    if (name === 'walk') {
+      expect(order.indexOf('get_loco_anim')).toBeLessThan(order.indexOf('walk_pre'));
+    }
+  } finally {
+    stop();
+    vi.restoreAllMocks();
+    world.dispose();
+    if (!fruit.isRemoved) {
+      fruit.remove();
+    }
+  }
+});
 it('runs c_spawn, name a pig and c_save through the real command and restores the exported pigman', async () => {
   const world = setup();
   const reload = setup();

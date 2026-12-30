@@ -5316,6 +5316,91 @@ while dodging (`hit_recovery` set, the brain and the hit together), and ChaseAnd
 give-up branches. The hop, sink and void fall states need a boat platform or `drownable` over water and are not
 replayed. `--unexecuted` covers the construction phase only, so it still lists `Retarget`, which the replays run.
 
+## Werepig and moonpig
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab pigman --check
+for prefab in pigman moonpig; do
+  pnpm extract:lua --prefab "$prefab"
+  pnpm extract:lua --prefab "$prefab" --unexecuted
+  pnpm extract:lua --prefab "$prefab" --declarations
+  pnpm extract:lua --prefab "$prefab" --replay
+  pnpm extract:lua --prefab "$prefab" --check
+done
+for fn in SetWerePig WerepigRetargetFn WerepigKeepTargetFn OnAttacked OnNewTarget; do
+  pnpm extract:lua --prefab pigman --scaffold "$fn" --state-drafts
+done
+for fn in moon IsNearMoonBase MoonpigRetargetFn MoonpigKeepTargetFn OnMoonPetrify OnMoonTransformed; do
+  pnpm extract:lua --prefab moonpig --scaffold "$fn" --state-drafts
+done
+for state in death howl transformWere idle attack run_start run run_stop walk_start walk walk_stop hit; do
+  pnpm extract:lua --scaffold "stategraphs/SGwerepig.lua#State:$state" --state-drafts
+done
+for state in death howl idle attack run_start run run_stop hit workmoonbase reanimate; do
+  pnpm extract:lua --scaffold "stategraphs/SGmoonpig.lua#State:$state" --state-drafts
+done
+pnpm extract:lua --scaffold brains/werepigbrain.lua --state-drafts
+pnpm extract:lua --scaffold brains/moonbeastbrain.lua --state-drafts
+```
+
+`prefabs/pigman.lua` registers `pigman` as `normal` and `moonpig` as `moon`, over `common(false)` and `common(true)`.
+A pigman becomes a werepig in place: `werebeast` calls `SetWerePig`, which attaches `SGwerepig` and `werepigbrain`. The
+moonpig is a werepig from the start, with `SGmoonpig` and `moonbeastbrain`, and has no `werebeast`, `trader`, `talker`
+or `OnSave`. `werepig-profile.mjs` holds what both profiles share. Neither has a skin or a child entity. The normal pig's
+scenarios, every declared function and the regions no scenario ran are in [pigman-port.md](pigman-port.md). `pigguard` and
+the Halloween branches (`franken`) are not applicable.
+
+Replay options added for these profiles:
+
+- `switchGraph: true` lets the prefab attach another graph and brain during the replay, and traces the new graph;
+- `named` on an entity gives it that name and an inventory whose `TransferInventory` is recorded;
+- `combat: { target: 'self', defaultdamage }` on an entity points its combat at the replayed one;
+- `uiStrings` works beside `stringTable`, and a source component's `WatchWorldState` runs its watcher on the component.
+
+Both graphs share these scenarios. Numbers are seeds for either prefab, and ticks count from the start of the replay.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `replay-run` (80) | Run, then stop | `run_start` 2 → `run` 5, again at its 17-tick timeout → `run_stop` 37 → `idle` 45. |
+| `replay-attack` (81) / `-attack-howl` (82) | `doattack` / with random .8 | `attack` 2 plays `were_atk_pre`, pushes `were_atk` and `were_atk_pst`; the swhoosh at 13, the bite at 19; `idle` / `howl` at 32. |
+| `replay-attack-interrupted` (90) | Death 10 ticks into `attack` | `onexit` clears the lunge while the state is `jumping`. |
+| `replay-target-howl` (83) | `newcombattarget`, `giveuptarget` | The idle grunt, or `howl` below .3; giving up always howls. |
+| `replay-hit` (84) | `attacked` | Two `ShareTarget(30, 5)`; `hit` 2 → `idle` 15. |
+| `replay-sleep` (85), `-freeze` (86), `-electrocute` (87) | `gotosleep` … `onwakeup`, `freeze` … `unfreeze`, `electrocute` | The commonstates paths; the snore 36 ticks into `sleeping`. |
+| `replay-knockback` (89) | `knockback` from a player at 2, radius 3 | `knockback` 2 plays `smacked`, which the bank lacks; `idle` 22. |
+| `replay-death` (88) | `death` | The grunt, `death`, `DropDeathLoot`. |
+
+| Werepig scenario | Input | Expected result |
+| --- | --- | --- |
+| `replay-transform` (60) | `transformwere` | `transformWere` 2 with the pig build and `hostile` → `howl` 62 → `idle` 90; `onexit` sets `werepig_build`. |
+| `replay-transform-attacked` (61) / `-electrocuted` (69) | A hit 5 ticks into it / from an `electricattacks` attacker | `hit` 7 → `idle` 20 / `electrocute` 7. |
+| `replay-cycle` (62) | `werebeast:TriggerDelta(3)`, `(1)`, `SetNormal()` | `SetWerePig` and `transformWere`, `howl`, `idle`; then `SetNormalPig`, `transformNormal` 94, `sleeping` 134. |
+| `replay-wander` (63) | A home at 30 | `walk_start` toward it. |
+| `replay-eat` (64) / `-eat-gone` (65) | Meat at 3 / removed before the bite | `EAT` commits at frame 20 and succeeds / fails; `idle` either way. |
+| `replay-chase` (66) | A player at 8, then at 2 | The retarget after 1.5 s, `run_start`, `attack` 62, the bite at 79. |
+| `replay-aggressive` (67) | Attacked by a player whose target is the werepig, beside meat | `TargetIsAggressive`: `hit`, then `attack` and no `EAT`. |
+| `replay-walk` (68) | Walk, then stop | `walk_start` 2 → `walk` 6, 26 → `walk_stop` 28 → `idle` 32. |
+
+`SGwerepig` declares `eat` twice. `AddSimpleActionState` comes second and wins, so eating ends in `idle` and never howls.
+
+| Moonpig scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42) | Construction | Bank `pigman`, build `werepig_build`, `werepig`, `moonbeast` and `hostile`; health 525, damage 40, period 2, run 7, freeze wear-off 3. |
+| `replay-charge` (60) / `-charge-howl` (61) | A charging moonbase at 10, then 2 / at 2 with random .2 | `run_start` 3 → `workmoonbase` 9; `WorkedBy(1)`, `mining_fx` and the impact at 26; `idle` / `howl`. |
+| `replay-chase` (62) / `-attacked` (63) | Recently attacked near a player / `attacked` | The base is left for `AGGRO_TIME`; the bite at 69 / `hit`, two `ShareTarget`, `attack`. |
+| `replay-aggro-dist` (64) | The base at 16, a player at 5 | No target: further than `MOONPIG_AGGRO_DIST` from the base. |
+| `replay-lost` (65) | No moonbase | `health:Kill` at 153, once `LOST_TIME` has passed. |
+| `replay-petrify` (66) / `-petrify-busy` (67) | The charge ended / while howling | `moonpetrify` drops the inventory, removes the pig and spawns a named, petrified gargoyle / ignored until `idle`. |
+| `replay-wall` (68) | A wall at 1, player bones at 1 | `WorkedBy(1)` on the bones, then an `attack` on the wall. |
+| `replay-reanimate` (69) / `-howl` (70) / `-dead` (71) | `GoToState("reanimate", …)` | Paused until `GARGOYLE_REANIMATE_DELAY`, then `howl` / `idle` / `death`. |
+| `replay-moontransformed` (72) | `moontransformed` from a named werepig | `SetName`, `TransferInventory`, `howl` 1. |
+
+`clipsNotInBank` holds `smacked` and Halloween clips. The dynamic clips are `pushanim`, which nothing in either graph
+passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl`), which `prefabs/gargoyles.lua` passes.
+
+Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
+`WerepigKeepTargetFn` (combat's own update), and `prefabs/gargoyles.lua`, which has no profile.
+
 ## Hound and moonhound
 
 ```sh
