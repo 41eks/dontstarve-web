@@ -24,7 +24,6 @@ import { Equippable } from '../../componets/src/equippable';
 import { Perishable, type PerishWorld } from '../../componets/src/perishable';
 import { Stackable } from '../../componets/src/stackable';
 import { POPULATING, PrefabInstance, RunPopulating } from '../../prefab/src/prefabInstance';
-import { Vector3 } from 'three';
 import type { Fuel } from '../../componets/src/fuel';
 import { Fueled } from '../../componets/src/fueled';
 import { Temperature, type TemperatureSaveData } from '../../componets/src/temperature';
@@ -62,8 +61,6 @@ export interface HeldSlot {
   replace(prefab: string): boolean;
   /** holder:GiveItem(item, slot): any slot of the holder takes the item, `slot` first when it is given and empty. */
   GiveItem?(item: ItemEntity, slot?: SlotAddress): boolean;
-  /** holder:DropItem(item). */
-  DropItem?(item: ItemEntity, position?: Vector3): void;
 }
 
 /** The sleeper an item's `onuse` dresses: its AnimState symbol overrides. */

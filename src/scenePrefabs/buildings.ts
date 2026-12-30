@@ -1,4 +1,3 @@
-import { flingLoot } from '@dontstarve-web/prefab/itemPrefabs';
 import { getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { ruinsRelicRegistration } from '@dontstarve-web/prefab/ruinsrelic';
 import { TUNING } from '../tuning';
@@ -58,14 +57,8 @@ export function registerBuildings(
         inventory.configureItem(entity);
         return entity;
       },
-      dropItem: (entity, position) => {
-        inventory.DropItem(entity, true, undefined, position);
-      },
       registerContainer: (id, container) => inventory.registerContainer(id, container),
       unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
-      dropLoot: (items, position, launch) => {
-        flingLoot(items, position, launch);
-      },
     },
     (recipe, point, skin) => playerInstance.components.builder?.CanBuildAtPoint(recipe, point, skin) ?? false,
     onBuildingInteraction,
@@ -99,9 +92,6 @@ export function registerSkeletons(target: ScenePrefabTarget) {
 export function registerPigKings(target: ScenePrefabTarget, { followCamera }: ScenePrefabInputs<'followCamera'>) {
   registerPrefabFamily(target, pigKingRegistration, {
     TheCamera: followCamera,
-    dropLoot: (items, position, launch) => {
-      flingLoot(items, position, launch);
-    },
   });
 }
 
@@ -114,15 +104,11 @@ export function registerAtriumGate(target: ScenePrefabTarget) {
 }
 
 export function registerRuinsRelics(target: ScenePrefabTarget) {
-  registerPrefabFamily(target, ruinsRelicRegistration, {
-    dropLoot: (items, position) => flingLoot(items, position),
-  });
+  registerPrefabFamily(target, ruinsRelicRegistration);
 }
 
 export function registerChessJunk(target: ScenePrefabTarget) {
-  registerPrefabFamily(target, chessJunkRegistration, {
-    dropLoot: (items, position) => flingLoot(items, position),
-  });
+  registerPrefabFamily(target, chessJunkRegistration);
 }
 
 export function registerChesspieces(target: ScenePrefabTarget) {

@@ -576,7 +576,7 @@ function SwitchToShadowContainerProxy(inst: ChesterInstance): void {
           item.snapshot(),
         )
       ) {
-        container.dropItem?.(item, index + 1, inst.getPosition());
+        container.DropItemBySlot(index + 1);
       }
     }
     container.Close();

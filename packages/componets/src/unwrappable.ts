@@ -16,6 +16,8 @@ export interface UnwrappableItem {
   PushEvent(name: string, data?: unknown): void;
   isValid(): boolean;
   remove(): unknown;
+  setPosition(x: number, y: number, z: number): void;
+  readonly components: { readonly inventoryitem?: { OnDropped(randomdir?: boolean, speedmult?: number): void } };
 }
 
 export interface UnwrappableInst {
@@ -36,14 +38,12 @@ export interface UnwrapDoer {
 }
 
 /**
- * What Unwrap reaches through TheWorld: SpawnPrefab of a saved record with SetPersistData, the released item's
- * Physics:Teleport and inventoryitem:OnDropped(true, .5), and FindWalkableOffset.
+ * What Unwrap reaches through TheWorld: SpawnPrefab of a saved record with SetPersistData, and
+ * FindWalkableOffset.
  */
 export interface UnwrappableWorld<Item extends UnwrappableItem> {
   /** SpawnPrefab(v.prefab, v.skinname, v.skin_id, creator) and item:SetPersistData(v.data). */
   restoreItem(record: HeldEntityRecord): Item | undefined;
-  /** item.Physics:Teleport(pos:Get()) (or Transform:SetPosition), then inventoryitem:OnDropped(true, .5). */
-  dropAt(item: Item, position: Vector3): void;
   /**
    * FindWalkableOffset(pos, angle, radius, attempts, false, true), `radius` in DST units and the offset in scene units;
    * undefined when none is found.
@@ -200,7 +200,9 @@ export class Unwrappable<
       for (const v of this.itemdata) {
         const item = this.world.restoreItem(v);
         if (item !== undefined && item.isValid()) {
-          this.world.dropAt(item, pos);
+          // Lua 116-124
+          item.setPosition(pos.x, 0, pos.z);
+          item.components.inventoryitem?.OnDropped(true, 0.5);
           item.PushEvent('unwrappeditem', { bundle: this.inst, doer });
         }
       }

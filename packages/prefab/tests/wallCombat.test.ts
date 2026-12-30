@@ -44,7 +44,7 @@ afterEach(() => {
 
 const UNIT = TILE_SIZE / 4;
 
-function setup(dropLoot?: WorldContext['dropLoot']) {
+function setup() {
   const camera = new THREE.PerspectiveCamera();
   camera.position.set(0, 12, 40);
   camera.lookAt(0, 0, 0);
@@ -58,7 +58,6 @@ function setup(dropLoot?: WorldContext['dropLoot']) {
     player: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    dropLoot,
   } as unknown as WorldContext;
   return { world, placement: wallsFixture(world) };
 }
@@ -92,7 +91,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 it('hammers out a middle wall once, invalidates stale targets and preserves the other walls and their export order', async () => {
   const dropLoot = vi.fn();
-  const { placement } = setup(dropLoot);
+  const { placement } = setup();
   mockDropLoot(dropLoot);
   try {
     for (const [id, x] of [

@@ -5,7 +5,6 @@ export function prefabWorldMap(overrides: Partial<PrefabWorldMap> = {}): PrefabW
   return {
     isAboveGroundAtPoint: () => true,
     isLandTileAtPoint: () => true,
-    isOceanAtPoint: () => false,
     isPassableAtPoint: () => true,
     isGroundTargetBlocked: () => false,
     canTerraform: () => false,

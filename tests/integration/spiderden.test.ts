@@ -171,7 +171,7 @@ async function setup() {
     undefined,
     area.query,
     undefined,
-    { isPassableAtPoint: () => true, isOceanAtPoint: () => false, isVisualGroundAtPoint: () => true },
+    undefined,
     { cameraHeading: createSignal(0) },
     () => 0,
   );

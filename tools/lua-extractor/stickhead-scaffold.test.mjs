@@ -701,3 +701,21 @@ end`;
   assert.match(output, /Lua 11: local damage = 2\nlet _damage: number = 2;/);
   assert.match(output, /\nreturn total;/);
 });
+
+test('a local of a type with a method or a named field in it is declared with that type', () => {
+  const output = emitSourceScaffold(
+    `local function OnRelease(inst)
+  local child = inst.components.childspawner:SpawnChild()
+  local map = TheWorld.Map
+  return child, map
+end`,
+    'prefabs/x.lua',
+    'OnRelease',
+    [],
+    { stateDrafts: true },
+  );
+  assert.match(output, /let child = TODO<ChildSpawnerChild<\{ getPosition\(\): Vector3 \}>/);
+  assert.match(output, /import type \{ ChildSpawnerChild \} from /);
+  assert.match(output, /let map = TODO<TurfMap>\(3\);/);
+  assert.match(output, /import type \{ TurfMap \} from '\.\/turfMap';/);
+});

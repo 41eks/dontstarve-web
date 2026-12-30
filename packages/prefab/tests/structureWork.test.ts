@@ -145,7 +145,7 @@ it('hammers a replica chair through its real instance, declaring material FX bef
   });
   mockDropLoot(dropLoot);
   mockWorldFx({ spawn: vi.fn(), collapse });
-  const inst = new RuinsRelicInstance('ruinsrelic_chair', { dropLoot }, new Vector3(4, 0, -3));
+  const inst = new RuinsRelicInstance('ruinsrelic_chair', new Vector3(4, 0, -3));
   inst.onRemove(() => {
     calls.push('remove');
   });

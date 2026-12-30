@@ -1,4 +1,3 @@
-import { flingLoot } from '@dontstarve-web/prefab/itemPrefabs';
 import { TUNING } from '../tuning';
 import { GetTemperatureAtXZ } from '../../packages/componets/src/temperatureoverrider';
 import * as THREE from 'three';
@@ -46,7 +45,6 @@ import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { flowerRegistration } from '@dontstarve-web/prefab/flower';
 import { flowerEvilRegistration } from '@dontstarve-web/prefab/flower_evil';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
-import { SAVE_CATALOG } from '../save/catalog';
 import { deciduousRegistration } from '@dontstarve-web/prefab/deciduoustrees';
 import { livingTreeRegistration } from '@dontstarve-web/prefab/livingtree';
 import { evergreenRegistration } from '@dontstarve-web/prefab/evergreens';
@@ -85,9 +83,6 @@ export function registerMushtrees(
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     sprites: itemSprites,
-    dropLoot: (items, position) => {
-      flingLoot(items, position);
-    },
   });
 }
 
@@ -225,15 +220,12 @@ export function registerLichens(
 
 export function registerCacti(
   target: ScenePrefabTarget,
-  { worldState, world, inventory, prefabFire }: ScenePrefabInputs<'worldState' | 'world' | 'inventory' | 'prefabFire'>,
+  { worldState, world, prefabFire }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, cactusRegistration, {
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     physics: world,
-    dropItem: (entity, position) => {
-      inventory.DropItem(entity, true, undefined, position);
-    },
   });
 }
 
@@ -249,22 +241,6 @@ export function registerTumbleweeds(
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
       position.z = THREE.MathUtils.clamp(position.z, -edge, edge);
     },
-    dropLoot: (items, position) => {
-      // Prefabs this project cannot spawn yet (trinkets, creatures, blueprints) are not dropped.
-      const counts = new Map<string, number>();
-      for (const itemId of items) {
-        if (Object.hasOwn(SAVE_CATALOG.items, itemId)) {
-          counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
-        }
-      }
-      if (counts.size === 0) {
-        return;
-      }
-      flingLoot(
-        [...counts].map(([itemId, count]) => ({ itemId, count })),
-        position,
-      );
-    },
   });
 }
 
@@ -275,22 +251,12 @@ export function registerEvergreens(
   registerPrefabFamily(target, evergreenRegistration, {
     camera,
     fire: prefabFire,
-    dropLoot: (items, position) => {
-      flingLoot(items, position);
-    },
   });
 }
 
-export function registerPineconeSaplings(
-  target: ScenePrefabTarget,
-  { prefabFire, turfMap }: ScenePrefabInputs<'prefabFire' | 'turfMap'>,
-) {
+export function registerPineconeSaplings(target: ScenePrefabTarget, { prefabFire }: ScenePrefabInputs<'prefabFire'>) {
   registerPrefabFamily(target, pineconeSaplingRegistration, {
     fire: prefabFire,
-    dropLoot: (items, position) => {
-      flingLoot(items, position);
-    },
-    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -301,9 +267,6 @@ export function registerDeciduousTrees(
   registerPrefabFamily(target, deciduousRegistration, {
     camera,
     fire: prefabFire,
-    dropLoot: (items, position) => {
-      flingLoot(items, position);
-    },
     season: worldState.season,
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
   });
@@ -311,7 +274,7 @@ export function registerDeciduousTrees(
 
 export function registerLivingTrees(
   target: ScenePrefabTarget,
-  { world, prefabFire, turfMap, followCamera }: ScenePrefabInputs<'world' | 'prefabFire' | 'turfMap' | 'followCamera'>,
+  { world, prefabFire, followCamera }: ScenePrefabInputs<'world' | 'prefabFire' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, livingTreeRegistration, {
     fire: prefabFire,
@@ -319,7 +282,6 @@ export function registerLivingTrees(
     TheCamera: followCamera,
     // The browser world supports the offline skin catalog.
     supportsOfflineSkins: true,
-    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -400,14 +362,13 @@ export function registerFarmPlants(target: ScenePrefabTarget, { prefabFire }: Sc
 /** weed_plants.lua's weeds and forgetmelots.lua's respawner, on the farm's soil. */
 export function registerWeeds(
   target: ScenePrefabTarget,
-  { worldState, prefabFire, turfMap }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'turfMap'>,
+  { worldState, prefabFire }: ScenePrefabInputs<'worldState' | 'prefabFire'>,
   farmMap: FarmMap,
 ) {
   const world: WeedWorld = {
     map: farmMap,
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
-    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   };
   registerPrefabFamily(target, weedPlantRegistration, world);
   registerPrefabFamily(target, forgetmelotsRegistration, world);
@@ -420,9 +381,6 @@ export function registerMoonTrees(
   registerPrefabFamily(target, moonTreeRegistration, {
     camera,
     fire: prefabFire,
-    dropLoot: (items, position) => {
-      flingLoot(items, position);
-    },
   });
 }
 
@@ -440,38 +398,21 @@ export function registerMarshPlants(
   });
 }
 
-/** The item SpawnPrefab and inventoryitem:OnDropped the farm plot and its crops reach. */
-function farmItems(inventory: ScenePrefabInputs<'inventory'>['inventory']) {
-  return {
-    dropItem: (
-      entity: import('@dontstarve-web/inventory').ItemEntity,
-      position: import('@dontstarve-web/animation/transformRoot').ReadonlyVector3,
-    ) => {
-      inventory.DropItem(entity, true, undefined, position);
-    },
-  };
-}
-
 export function registerPlantNormal(
   target: ScenePrefabTarget,
-  { worldState, inventory, prefabFire }: ScenePrefabInputs<'worldState' | 'inventory' | 'prefabFire'>,
+  { worldState, prefabFire }: ScenePrefabInputs<'worldState' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, plantNormalRegistration, {
     fire: prefabFire,
     rain: worldState.weather.preciptype,
     getLocalTemperature: position => GetTemperatureAtXZ(() => worldState.temperature.value, position.x, position.z),
-    ...farmItems(inventory),
   });
 }
 
-export function registerFarmPlots(
-  target: ScenePrefabTarget,
-  { inventory, prefabFire }: ScenePrefabInputs<'inventory' | 'prefabFire'>,
-) {
+export function registerFarmPlots(target: ScenePrefabTarget, { prefabFire }: ScenePrefabInputs<'prefabFire'>) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlotRegistration, {
     fire: prefabFire,
     restorePrefab: (id, record) => prefabs.restore(id, record),
-    ...farmItems(inventory),
   });
 }

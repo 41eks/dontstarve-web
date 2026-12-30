@@ -207,14 +207,7 @@ export function configurePhonographEntity(entity: ItemEntity): void {
   }
   if (!entity.components.inventory) {
     const saved = entity.snapshot();
-    const inventory = addComponent(entity, 'inventory', Inventory, 15, (item, position) => {
-      const drop = entity.worldServices?.dropItem;
-      if (drop) {
-        drop(item, position);
-      } else {
-        entity.components.inventoryitem.slot?.DropItem?.(item, position);
-      }
-    });
+    const inventory = addComponent(entity, 'inventory', Inventory, 15);
     // Old saves only named the song. New saves retain each stored inst's identity and state.
     const items =
       saved.inventory ??

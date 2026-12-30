@@ -591,7 +591,6 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   container.SetAutoClose(WORLD_SCALE * 3);
   container.onopenfn = OnOpen;
   container.onclosefn = OnClose;
-  container.dropItem = (item, _slot, position) => void world.inventory.DropItem(item, true, undefined, position);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);

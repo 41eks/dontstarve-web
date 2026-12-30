@@ -78,7 +78,6 @@ function setup() {
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
   const world = {
-    dropItem: vi.fn(),
     restoreItem: bag.entities.restore.bind(bag.entities),
   } as unknown as RockyWorld;
   registerPrefabFamily({ prefabs, registry }, rockyRegistration, world);

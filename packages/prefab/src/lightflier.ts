@@ -93,7 +93,6 @@ export interface LightFlierServices {
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
-  dropLoot(prefab: string, count: number, position: Vector3): void;
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
   getHomes(): Iterable<LightFlierFlowerInstance>;
 }
@@ -622,7 +621,7 @@ export function DropDeathLoot(inst: LightFlier): void {
   inst.addTag('NOCLICK');
   inst.StopBrain();
   StopLookingForTarget(inst);
-  inst.habitat?.services.dropLoot('lightbulb', 1, inst.getPosition().clone());
+  inst.components.lootdropper!.DropLoot(inst.getPosition());
   inst.erosion?.start(2);
 }
 

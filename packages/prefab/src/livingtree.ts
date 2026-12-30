@@ -53,7 +53,6 @@ interface LivingTreeWorld {
   readonly physics?: World;
   readonly TheCamera: TheCamera;
   readonly supportsOfflineSkins: boolean;
-  isOcean?(position: ReadonlyVector3): boolean;
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, radius: number): void;
 }
 

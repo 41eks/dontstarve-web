@@ -68,8 +68,6 @@ const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
 export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
-  /** Map:IsOceanAtPoint. */
-  isOceanAtPoint(position: ReadonlyVector3): boolean;
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
 };

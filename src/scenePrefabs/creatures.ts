@@ -77,13 +77,9 @@ export function registerMolehills(
       inventory.configureItem(entity);
       return entity;
     },
-    dropItem: (entity, position) => void inventory.DropItem(entity, true, undefined, position),
     // The spawned mole is set down where it comes out, as SpawnPrefab and Transform:SetPosition do.
     showMole: (entity, position) => {
       entity.setPosition(position.x, 0, position.z);
-    },
-    dropLoot: (itemId, position) => {
-      flingLoot([{ itemId, count: 1 }], position);
     },
   });
   registerPrefabFamily(target, molehillRegistration, habitat);
@@ -104,13 +100,9 @@ export function registerLightFlierFlowers(
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
-  const dropLoot = (itemId: string, count: number, position: THREE.Vector3) => {
-    flingLoot([{ itemId, count }], position);
-  };
   const habitat = new LightFlierHabitat({
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
     cameraHeading: view.cameraHeading,
-    dropLoot,
     getHomes: () =>
       prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<
         import('@dontstarve-web/prefab/lightflier_flower').LightFlierFlowerInstance
@@ -119,7 +111,6 @@ export function registerLightFlierFlowers(
   retain(() => habitat.dispose());
   registerPrefabFamily(target, lightflierFlowerRegistration, {
     habitat,
-    dropLoot,
     getLightLevel: model => dstLighting.sampleLightLevel(model.position, model),
   });
   return habitat;
@@ -132,12 +123,11 @@ export function registerBeeQueenHives(target: ScenePrefabTarget) {
 /** beequeen.lua, beeguard.lua and honey_trail.lua: the queen, whom a hive or c_spawn calls, and what she spawns. */
 export function registerBeeQueens(
   target: ScenePrefabTarget,
-  { world, turfMap, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire'>,
+  { world, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'followCamera' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, beeQueenRegistration, {
     fire: prefabFire,
     physics: world,
-    isOceanAtPoint: position => turfMap.IsOceanAtPoint(position.x, position.y, position.z),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -145,19 +135,12 @@ export function registerBeeQueens(
 
 export function registerDragonflies(
   target: ScenePrefabTarget,
-  {
-    world,
-    turfMap,
-    followCamera,
-    prefabFire,
-    inventory,
-  }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire' | 'inventory'>,
+  { world, turfMap, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, dragonflyRegistration, {
     fire: prefabFire,
     physics: world,
     isSurroundedByWater: (position, radius) => IsSurroundedByWater(turfMap, position.x, position.z, radius),
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -261,7 +244,6 @@ export function registerPigmen(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 
@@ -282,7 +264,6 @@ export function registerRockies(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 
@@ -299,7 +280,6 @@ export function registerSlurtles(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 
@@ -315,19 +295,17 @@ export function registerWorms(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 
 /** spiderden.lua: the den's childspawner spawns the registered spiders. */
 export function registerSpiderDens(
   target: ScenePrefabTarget,
-  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire' | 'turfMap'>,
+  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, spiderdenRegistration, {
     groundCreep: services.groundCreep,
     fire: services.prefabFire,
-    isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -351,7 +329,6 @@ export function registerBunnymen(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 
@@ -376,7 +353,6 @@ export function registerMonkeys(
       inventory.configureItem(item);
       return item;
     },
-    dropItem: (item, position) => void inventory.DropItem(item, true, undefined, position),
   });
 }
 

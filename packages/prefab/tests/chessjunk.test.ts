@@ -41,7 +41,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     },
   });
   mockItemSpawner(prefab => void dropped.push(prefab));
-  prefabs.register(chessJunkPrefabs({}));
+  prefabs.register(chessJunkPrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.chessJunk);
   const spawn = (id: ChessJunkId, record?: EntitySaveRecord) =>

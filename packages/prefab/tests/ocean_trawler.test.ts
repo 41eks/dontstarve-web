@@ -401,6 +401,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   const trace: Trace = [];
   let tick = 0;
   const line = (...parts: unknown[]) => trace.push([parts.join(' '), tick]);
+  // The recording has the container's DropEverything as one call, without how each item lands.
+  let dropping = false;
   const item = ({ prefab, tags = input.spawnTags[prefab] ?? [], edible, loot }: StoredItem): ItemEntity => {
     const made = new ItemEntity({ itemId: prefab, count: 1 }, undefined, id => item({ prefab: id }));
     for (const tag of tags) {
@@ -410,7 +412,8 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
       edible: edible && {},
       lootdropper: loot && { GenerateLoot: () => loot },
       inventoryphysics: {
-        Launch: ({ height, speed, ySpeed }: LootLaunch) => line('launch', height, Math.round(speed.min), ySpeed.min),
+        Launch: ({ height, speed, ySpeed }: LootLaunch) =>
+          dropping || line('launch', height, Math.round(speed.min), ySpeed.min),
       },
     }).forEach(([name, component]) => component && Reflect.set(made.components, name, component));
     return made;
@@ -424,9 +427,7 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
     spawned.copyPosition(at);
     return spawned;
   });
-  const context = setup({
-    dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
-  } as never);
+  const context = setup();
   TheWorld.AddComponent('schoolspawner', {
     GetFishPrefabAtPoint: () => 'oceanfish_small_1',
     CalcPercentOceanTilesAtPoint: () => 1,
@@ -483,7 +484,13 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
   spy(inst, 'removeTag', trawlerTag('RemoveTag'));
   // The recording's DropLoot drops nothing.
   vi.spyOn(inst.components.lootdropper!, 'DropLoot').mockImplementation(() => line('DropLoot') as never);
-  spy(container, 'DropEverything', () => ['DropEverything']);
+  const DropEverything = container.DropEverything.bind(container);
+  vi.spyOn(container, 'DropEverything').mockImplementation(pt => {
+    line('DropEverything');
+    dropping = true;
+    DropEverything(pt);
+    dropping = false;
+  });
   spy(inst, 'remove', () => ['Remove']);
   const sg = inst.sg as unknown as { enterState(name: string, params: unknown): void };
   spy(sg, 'enterState', name => ['state', name]);

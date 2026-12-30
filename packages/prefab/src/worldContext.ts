@@ -137,22 +137,12 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
   fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
-  /** TheWorld.Map:IsOceanAtPoint. */
-  isOcean?(position: ReadonlyVector3): boolean;
   /** TheWorld.GroundCreep. */
   groundCreep?: Pick<import('../../componets/src/groundcreep').GroundCreep, 'OnCreep'>;
   /** SpawnSaveRecord of an item a container or inventory held: a configured inst that nothing owns yet. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => import('@dontstarve-web/inventory').ItemEntity;
   /** SpawnPrefab for a planted crop; the farm prefab owner creates its logical instance and display. */
   spawnFarmPlant?: import('../../componets/src/farmplantable').FarmPlantWorld['spawnFarmPlant'];
-  /** inventoryitem:OnDropped for an existing inst, placed on the ground at the position. */
-  dropItem?: (entity: import('@dontstarve-web/inventory').ItemEntity, position: ReadonlyVector3) => void;
-  /** Place destruction loot in the application's authoritative ground-item store. */
-  dropLoot?: (
-    items: readonly { itemId: string; count: number; skinId?: string }[],
-    position: ReadonlyVector3,
-    launch?: () => import('../../componets/src/inventoryphysics').LootLaunch,
-  ) => void;
 }
 
 /** TheWorld and SpawnPrefab as the pickable plant prefabs' fns reach them. */
@@ -160,7 +150,7 @@ const PLANT_WORLD_SERVICES = new WeakMap<PlantPrefabWorld, Readonly<Partial<Pref
 
 /**
  * TheWorld as the plant prefabs' callbacks and Make* helpers reach it: one frozen object per plant world, shared by all
- * its plants, with fire art, seasons, ash and loot spawning.
+ * its plants, with fire art and seasons.
  */
 export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<PrefabWorldContext>> {
   let services = PLANT_WORLD_SERVICES.get(world);
@@ -169,8 +159,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
       fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      isOcean: world.isOcean && ((position: ReadonlyVector3) => world.isOcean!(position)),
-      dropItem: world.dropItem && ((entity, position) => world.dropItem!(entity, position)),
     } satisfies Partial<PrefabWorldContext>);
     PLANT_WORLD_SERVICES.set(world, services);
   }
@@ -187,9 +175,6 @@ export interface PlantPrefabWorld {
   tickingarea?: import('@dontstarve-web/signals').TileStateQuery;
   physics?: CANNON.World;
   getLocalTemperature?(position: ReadonlyVector3): number;
-  isOcean?(position: ReadonlyVector3): boolean;
-  /** inventoryitem:DoDropPhysics at the plant, for pickers without an inventory. */
-  dropItem?(entity: import('@dontstarve-web/inventory').ItemEntity, position: ReadonlyVector3): void;
 }
 
 /** The subset a prefab needs to turn raw pointer events into raycasts. */

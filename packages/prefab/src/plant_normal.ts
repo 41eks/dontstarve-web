@@ -24,7 +24,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { POPULATING, PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
 import { BurnableBinding, type FireFxHost } from './treeFire';
-import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const PLANT_NORMAL_ID = 'plant_normal' as const;
@@ -45,7 +44,6 @@ export type PlantNormalHarvester = CropHarvester<ItemEntity>;
  */
 export interface PlantNormalWorld {
   readonly fire: FireFxHost;
-  dropItem: NonNullable<PrefabWorldContext['dropItem']>;
   getLocalTemperature?(position: ReadonlyVector3): number;
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
 }

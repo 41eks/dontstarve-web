@@ -84,7 +84,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const heading = createSignal(45),
     fire = FireFxHost.create();
   const dropLoot = vi.fn(),
-    dropItem = vi.fn(),
     addWall = vi.spyOn(TheWorld.Pathfinder, 'AddWall'),
     removeWall = vi.spyOn(TheWorld.Pathfinder, 'RemoveWall');
   const spawnItem = vi.fn((itemId: string) => testItem({ itemId, count: 1 }));
@@ -105,8 +104,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     actionEvents: new EventEmitter<PlayerActionEvents>(),
-    dropLoot,
-    dropItem,
   } as unknown as WorldContext;
   const displays = new PrefabDisplayGroup(world.scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -145,7 +142,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     update,
     dispose,
     dropLoot,
-    dropItem,
     spawnItem,
     addWall,
     removeWall,

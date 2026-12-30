@@ -1,3 +1,4 @@
+import { mockDropLoot, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { playerDoer } from '../../../tests/fixtures/playerDoer';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
@@ -98,14 +99,10 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
   const spawned = ponds.spawn(POND_ID, new THREE.Vector3());
   const pond = world.scene.children.find(child => prefabInstance(child) === spawned)!;
   const landed: { prefab: string; position: THREE.Vector3 }[] = [];
+  mockItemSpawner((prefab, position) => void landed.push({ prefab, position: position.clone() }));
   const equipped = createEquipmentExistenceState('HANDS');
   const rodEntity = () => {
     const entity = testItem({ itemId: 'fishingrod', count: 1 });
-    entity.BindWorld({
-      ...entity.worldServices,
-      dropLoot: (items, position) =>
-        landed.push({ prefab: items[0].itemId, position: new THREE.Vector3().copy(position) }),
-    });
     configureFishingRodEntity(entity);
     // Held in the player's hand: the player owns it.
     entity.components.inventoryitem.BindHolder(animation, {
@@ -251,7 +248,7 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
 it('lands the fish and notifies the fisherman when the rod spends its last use', () => {
   const entity = testItem({ itemId: 'fishingrod', count: 1, remainingUses: 1 });
   const dropLoot = vi.fn();
-  entity.BindWorld({ ...entity.worldServices, dropLoot });
+  mockDropLoot(dropLoot);
   configureFishingRodEntity(entity);
   const rod = entity.components.fishingrod!;
   const fishable = new Fishable({ addTag() {}, removeTag() {} });

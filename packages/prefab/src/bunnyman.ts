@@ -62,7 +62,6 @@ import { SpawnPrefab } from './SpawnPrefab';
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld & {
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 const normalArchive = `${CONFIG.build}.zip`;
@@ -461,7 +460,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     inst.erosion.start(2);
   });
   inst.onRemove(() => inst.erosion.dispose());
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'lootdropper', LootDropper).SetLootSetupFn(LootSetupFunction);
   addComponent(inst, 'knownlocations', KnownLocations);

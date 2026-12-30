@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { Update } from '../../prefab/src/update';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +8,6 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { createMemo, createSignal, type TileStateQuery } from '../../signals/src';
 import { prefabDisplay } from '../src';
 
@@ -23,10 +23,10 @@ afterEach(() => {
 });
 
 /** Land at x < 10, ocean from 10 on. */
-const map = {
-  isPassableAtPoint: (point: ReadonlyVector3, allowWater: boolean) => point.x < 10 || allowWater,
-  isOceanAtPoint: (point: ReadonlyVector3) => point.x >= 10,
-  isVisualGroundAtPoint: (point: ReadonlyVector3) => point.x < 10,
+const rules = {
+  IsPassableAtPoint: (x: number, _y: number, _z: number, allow_water?: boolean) => x < 10 || allow_water === true,
+  IsOceanAtPoint: (x: number) => x >= 10,
+  IsVisualGroundAtPoint: (x: number) => x < 10,
 };
 
 function setup(tickingarea?: TileStateQuery) {
@@ -35,6 +35,7 @@ function setup(tickingarea?: TileStateQuery) {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const inventory = createPickupInventory();
+  worldMap(rules);
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const world = new ItemWorldFixture(
@@ -55,8 +56,6 @@ function setup(tickingarea?: TileStateQuery) {
     undefined,
     undefined,
     tickingarea,
-    undefined,
-    map,
   );
   const spawn = (itemId: 'log' | 'axe', x: number) =>
     world.spawnGroundItem({ ...SAVE_CATALOG.items[itemId], itemId, count: 1 }, new THREE.Vector3(x, 0, 0));

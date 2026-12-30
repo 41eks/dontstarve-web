@@ -63,7 +63,6 @@ function setup() {
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    dropItem: vi.fn(),
     restoreItem: bag.entities.restore.bind(bag.entities),
     FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }),
   };
