@@ -533,7 +533,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['MakeCraftingMaterialRecycler', MISSING],
       ['IsWithinHermitCrabArea', MISSING],
       ['MakeHermitCrabAreaListener', MISSING],
-      ['MakeFumaroleToolPristine', MISSING],
+      ['MakeFumaroleToolPristine', SAME],
       ['MakeFumaroleTool', MISSING],
     ],
   ],
