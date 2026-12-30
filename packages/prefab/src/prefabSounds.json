@@ -4850,6 +4850,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",
@@ -5365,48 +5366,56 @@
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite2": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite3": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite4": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter1": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter2": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter3": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter4": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigguard": [
@@ -5414,6 +5423,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",
@@ -5436,6 +5446,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",

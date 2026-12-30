@@ -3837,9 +3837,9 @@ pnpm extract:lua --prefab punchingbag --check
 `prefabs/punchingbag.lua` registers `punchingbag` (`defaultfn` → `basefn()`) and `punchingbag_placer` (`MakePlacer`
 on the `punchingbag` bank and build, `placer` looped). `punchingbag_lunar` / `punchingbag_shadow` and their placers
 are other prefabs: they share `basefn` with another build and tag (`lunar_aligned` / `shadow_aligned`) and add
-`planarentity` and an `inspectable` name override; they are not applicable here. The bag has no stategraph, no
+`planarentity` and an `inspectable` name override; no scenario here runs them, the `planar-bags` scene does. The bag has no stategraph, no
 brain, no skins and no children, so there are no declarations or replays. `import-rocks.py --prefab punchingbag` mirrors
-`anim/punchingbag.zip` (the bank and build). The profile loads `prefabutil` (`MakePlacer`) and declares
+`anim/punchingbag.zip` (the bank and build) and the builds of the two variants. The profile loads `prefabutil` (`MakePlacer`) and declares
 `debuffable` and `health:SetMinHealth` through `componentMethods`, and `burnable:IsBurning()` through `queries`. The
 recorder additions are `scenario.gameMode` (`TheNet:GetServerGameMode()`, otherwise `survival`), the
 `equip:<prefab>:<slot>` argument (an item whose `equippable.equipslot` is the slot) and the inventory stand-in's

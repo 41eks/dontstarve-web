@@ -4,11 +4,15 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
+import { Combat } from '../../componets/src/combat';
+import { DamageTypeBonus } from '../../componets/src/damagetypebonus';
+import { PlanarDamage } from '../../componets/src/planardamage';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { inventorySlotAddress } from '../../inventory/src';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 import { collectUseItemActions } from '../../stategraphs/src/componentactions';
 import { FRAMES } from '../../stategraphs/src/stategraph';
+import { addComponent } from '../src/components';
 import { fixedCamera } from '../src/followcamera';
 import { PUNCHINGBAG_CONFIG as CONFIG } from '../src/generated/punchingbag.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -22,9 +26,25 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
+import { mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
+import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
 
 const ID = 'punchingbag';
+
+interface Operation {
+  tick: number;
+  entity: string;
+  name: string;
+  data?: { damage: number; attacker: { entity: string } };
+}
+/** The hits the original bags were recorded with (tools/profile/punchingbag-scenes.mjs). */
+const recorded = (
+  JSON.parse(await readFile(new URL('../../../tools/profile/snapshots/punchingbag.json', import.meta.url), 'utf8')) as {
+    scenes: { name: string; operations: Operation[] }[];
+  }
+).scenes.find(scene => scene.name === 'planar-bags')!.operations;
 
 /** The scene's buildings registration: the shared manager, PlaceableBuildingPlacement and the building definitions. */
 function setup() {
@@ -71,8 +91,8 @@ function setup() {
     exportRecords: () => placement.exportRecords(),
     dispose: () => placement.dispose(),
   });
-  const bags = () => {
-    const insts = [...prefabs.instances(ID)];
+  const bags = (id: string = ID) => {
+    const insts = [...prefabs.instances(id)];
     for (const inst of insts) {
       expect(inst).toBeInstanceOf(PunchingBagInstance);
     }
@@ -218,6 +238,92 @@ it(`shows the damage of each hit on a c_spawn ${ID}, wears what it is given, and
     expect(restored.sprite.sprite.value.clip).toMatchObject({ name: 'hit' });
     restored.components.workable.WorkedBy(second.player as never, CONFIG.workable.workLeft);
     expect(second.bags()).toHaveLength(0);
+  } finally {
+    first.dispose();
+    second.dispose();
+  }
+});
+
+it('spawns the aligned bags as planar entities, which take the recorded damage and survive c_save', async () => {
+  const first = setup(),
+    second = setup();
+  try {
+    const { inventory, registry } = first;
+    const fx: string[] = [];
+    mockWorldFx({ spawn: prefab => fx.push(prefab) });
+    const ids = { bag: ID, lunar: 'punchingbag_lunar', shadow: 'punchingbag_shadow' } as const;
+    for (const id of Object.values(ids)) {
+      expect((await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => registry.spawn(prefab))).ok).toBe(
+        true,
+      );
+      expect((await executeDebugCommand(`c_give("${id}")`, inventory)).ok).toBe(false);
+    }
+    const insts = Object.entries(ids).map(([entity, id]) => [entity, first.bags(id)[0]] as const);
+    for (const attacker of ['attacker', 'planar', 'vsShadow'] as const) {
+      const from = testPlayer({ inventory: createPickupInventory() }) as ReturnType<typeof testPlayer> & {
+        readonly components: { damagetypebonus?: DamageTypeBonus };
+      };
+      const combat = addComponent(from, 'combat', Combat);
+      combat.SetDefaultDamage(34);
+      if (attacker !== 'attacker') {
+        addComponent(from, 'planardamage', PlanarDamage).SetBaseDamage(10);
+      }
+      if (attacker === 'vsShadow') {
+        addComponent(from, 'damagetypebonus', DamageTypeBonus);
+        from.components.damagetypebonus!.AddBonus('shadow_aligned', from, 1.1);
+      }
+      for (const [entity, bag] of insts) {
+        const hits: number[] = [];
+        const stop = bag.ListenForEvent('attacked', (_inst, data) => hits.push((data as { damage: number }).damage));
+        from.setPosition(bag.position.x + 0.1, 0, bag.position.z);
+        combat.DoAttack(bag);
+        stop();
+        const hit = recorded.find(
+          o => o.name === 'attacked' && o.entity === entity && o.data!.attacker.entity === attacker,
+        )!;
+        expect(hits, `${attacker} ${entity}`).toEqual([expect.closeTo(hit.data!.damage, 9)]);
+        expect(shown(bag)).toBe(String(Math.floor(hit.data!.damage)).padStart(4, '0'));
+      }
+    }
+    expect(fx.filter(prefab => prefab === 'planar_resist_fx')).toHaveLength(
+      recorded.filter(o => o.name === 'SpawnPrefab' && o.entity.startsWith('planar_resist_fx')).length,
+    );
+
+    const template = deserializeSave(
+      await readFile(new URL('../../../public/saves/initial-world.json', import.meta.url), 'utf8'),
+      SAVE_CATALOG,
+    );
+    let exported = '';
+    const saved = await executeDebugCommand('c_save()', inventory, undefined, () => {
+      exported = serializeSave(
+        template,
+        {
+          entities: { ...template.world.entities, ...registry.exportRecords() },
+          inventory: inventory.exportSaved(),
+          playerTransform: { position: [3, 0, -6], rotationY: 0 },
+          elapsedSeconds: 0,
+        },
+        SAVE_CATALOG,
+      );
+    });
+    expect(saved.ok).toBe(true);
+    const { entities } = deserializeSave(exported, SAVE_CATALOG).world;
+    for (const [id, tag] of [
+      [ids.lunar, 'lunar_aligned'],
+      [ids.shadow, 'shadow_aligned'],
+    ] as const) {
+      await second.registry.restoreAll({ [id]: entities[id]! });
+      const [restored] = second.bags(id);
+      const [bag] = first.bags(id);
+      expect(restored.hasTag(tag)).toBe(true);
+      expect(restored.components.planarentity).toBeDefined();
+      expect(restored.components.inspectable.nameoverride).toBe(ID);
+      expect(restored.position).toEqual(bag.position);
+      await prefabDisplay(restored.transform.model)!.artLoaded();
+      expect(prefabDisplay(restored.transform.model)!.resolveFrame().length).toBeGreaterThan(0);
+      expect(fetch).toHaveBeenCalledWith(expect.stringContaining(`/dst/data/anim/${id}.zip`));
+      expect(shown(restored)).toBe('0000');
+    }
   } finally {
     first.dispose();
     second.dispose();

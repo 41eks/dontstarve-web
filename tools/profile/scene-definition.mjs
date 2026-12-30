@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 /** main.lua's modules that entities, components, stategraphs and brains need, in its order. */
 const modules = [
   'class',
@@ -56,3 +59,9 @@ export const defineScene = (
 
 /** The archives of the original pigman, whose stategraph waits for its clips. */
 export const pigmanAnimations = { pigman: ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip'] };
+
+/**
+ * Whether scenes can be recorded from `sourceRoot`: they read the clips of its prefabs from data/anim of the DST install,
+ * which the CI runners' package of Lua scripts does not have.
+ */
+export const hasSceneSource = sourceRoot => Boolean(sourceRoot) && existsSync(resolve(sourceRoot, '../../../anim'));

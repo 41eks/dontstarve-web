@@ -126,9 +126,8 @@ ASSETS = {
     # bee.lua: the bee bank's archive and the two builds commonfn and worker_OnIsSpring set (bee_build for the worker,
     # bee_angry_build for the killerbee and the worker in spring).
     'bee': ['bee.zip', 'bee_build.zip', 'bee_angry_build.zip'],
-    # punchingbag.lua defaultfn: the punchingbag bank and build in one archive (the lunar and shadow builds are other
-    # prefabs).
-    'punchingbag': ['punchingbag.zip'],
+    # punchingbag.lua: the punchingbag bank and build in one archive, and the builds of the lunar and shadow bags.
+    'punchingbag': ['punchingbag.zip', 'punchingbag_lunar.zip', 'punchingbag_shadow.zip'],
     # frog.lua normalfn: commonfn("frog") sets the frog bank and the frog build, both in frog.zip (lunarfrog's froglunar
     # archives are another prefab).
     'frog': ['frog.zip'],
