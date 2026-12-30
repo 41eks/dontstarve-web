@@ -112,4 +112,7 @@ export const UI_IMAGE_ATLAS_PATHS = [
   'images/lobbyscreen.xml',
   // woodie.lua's beaver_vision_OL.
   'images/woodie.xml',
+  // iceover.lua and heatover.lua.
+  'images/fx.xml',
+  'images/fx2.xml',
 ] as const;
