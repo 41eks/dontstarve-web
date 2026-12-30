@@ -43,7 +43,30 @@ const TYPE_DEPTH = 3;
 const LOCAL_PASSES = 50;
 
 /** What a walk reads that takes the facts about a slot one by one (`otherWrites`), not their union. */
-const factsKey = key => `${key}\u0000facts`;
+const FACTS = '\u0000facts';
+const factsKey = key => `${key}${FACTS}`;
+
+/** The units of the declarations of a file, which each solve of one of its slots shares. */
+const unitsOfAll = new WeakMap();
+const writersOfAll = new WeakMap();
+
+/** The units by the slotKeys they write, and those of calls whose callee only a value tells: they give any parameter. */
+function writersOf(units) {
+  if (!writersOfAll.has(units)) {
+    const byKey = new Map();
+    const dynamic = [];
+    for (const unit of units) {
+      for (const key of unit.writes) {
+        byKey.set(key, [...(byKey.get(key) ?? []), unit]);
+      }
+      if (unit.isDynamic) {
+        dynamic.push(unit);
+      }
+    }
+    writersOfAll.set(units, { byKey, dynamic });
+  }
+  return writersOfAll.get(units);
+}
 
 /** Walks and time of the solves in this process. */
 export const solverStats = { solves: 0, walks: 0, maxWalks: 0, ms: 0 };
@@ -112,11 +135,15 @@ function createQueue(size) {
  * first; `maxWalks` bounds how often one unit is walked. Each entry also has `conflicts`: uses of a slot that
  * disagree, and values a use of it cannot take, with the facts behind them; with `explain`, `evidence` gives the
  * facts behind each parameter, local and return value ({ kind, type, from, via, line, version? }).
+ *
+ * `only`, a slot { kind: 'param' | 'local' | 'result', id, key }, solves that slot and what it depends on alone, and the
+ * result has its function with that slot. It is what a solve of everything gives the slot: the units it leaves out write
+ * nothing that those it walks read.
  */
 export function solveFlow(
   declarations,
   merged,
-  { globalResult, componentResult, constantType, order, maxWalks = MAX_WALKS, explain = false, onSolved } = {},
+  { globalResult, componentResult, constantType, order, maxWalks = MAX_WALKS, explain = false, onSolved, only } = {},
 ) {
   const byId = new Map(declarations.map(fn => [fn.id, fn]));
   const methods = new Map();
@@ -346,7 +373,7 @@ export function solveFlow(
   };
 
   const start = performance.now();
-  const store = createFacts();
+  let store = createFacts();
   // slotKey → the units whose last walk read it; unit → what it read
   const readers = new Map();
   const readsOf = new Map();
@@ -355,18 +382,42 @@ export function solveFlow(
   const walks = new Map();
   let stage = 0;
 
-  const units = declarations.flatMap(fn =>
-    unitsOf(
-      fn,
-      contextOf(() => undefined, 0),
-    ),
-  );
+  if (!unitsOfAll.has(declarations)) {
+    const context = contextOf(() => undefined, 0);
+    unitsOfAll.set(
+      declarations,
+      declarations.flatMap(fn => unitsOf(fn, context)),
+    );
+  }
+  const units = unitsOfAll.get(declarations);
   // Always the first queued unit in one fixed order: around a cycle of slots, a queue in order of arrival would let an old
   // and a new value follow each other for ever.
   const inOrder = order === undefined ? units : shuffled(units, order);
   const rank = new Map(inOrder.map((unit, i) => [unit.id, i]));
   const queue = createQueue(inOrder.length);
   const enqueue = id => queue.add(rank.get(id));
+  // With `only`, the units walked: those that write what the slot, or a unit walked before, reads.
+  const active = new Set();
+  let grew = false;
+  const activate = unit => {
+    if (!active.has(unit)) {
+      active.add(unit);
+      grew = true;
+      enqueue(unit.id);
+    }
+  };
+  const writers = only && writersOf(units);
+  const demanded = new Set();
+  const demand = key => {
+    if (demanded.has(key)) {
+      return;
+    }
+    demanded.add(key);
+    writers.byKey.get(key)?.forEach(activate);
+    if (key.startsWith('p|')) {
+      writers.dynamic.forEach(activate);
+    }
+  };
 
   function walk(unit) {
     const reads = new Set();
@@ -442,6 +493,9 @@ export function solveFlow(
       readers.get(key).add(unit.id);
     }
     readsOf.set(unit.id, reads);
+    if (only) {
+      reads.forEach(key => demand(key.replace(FACTS, '')));
+    }
     if (readPending) {
       pendingReaders.add(unit.id);
     } else {
@@ -475,12 +529,30 @@ export function solveFlow(
       walk(inOrder[next]);
     }
   };
-  inOrder.forEach(unit => enqueue(unit.id));
+  if (only) {
+    const { kind, id, key } = only;
+    const targets =
+      kind === 'local'
+        ? allVersions(id, key).map(version => versionSlot(id, key, version))
+        : [`${kind === 'param' ? 'p' : 'r'}|${id}|${key}`];
+    targets.forEach(target => ['candidate', 'constraint'].forEach(about => demand(slotKey(target, about))));
+  } else {
+    inOrder.forEach(unit => enqueue(unit.id));
+  }
   run();
   // What still reads a slot without evidence reads its usage type there, then unknown; what reads that is walked again.
   for (stage = 1; stage <= 2; stage++) {
+    grew = false;
     [...pendingReaders].forEach(enqueue);
     run();
+    if (grew) {
+      // A unit found only now missed the stages before: the solve starts again with it.
+      store = createFacts();
+      [readers, readsOf, pendingReaders, walks].forEach(state => state.clear());
+      active.forEach(unit => enqueue(unit.id));
+      stage = 0;
+      run();
+    }
   }
   // What any expression gives once the types settled (file-types.mjs `typeOf`).
   const settled = contextOf(
@@ -526,7 +598,8 @@ export function solveFlow(
     }
   }
   const types = target => store.typesOf(target, 'constraint');
-  for (const fn of declarations) {
+  const asked = only ? [byId.get(only.id)] : declarations;
+  for (const fn of asked) {
     // What the uses of each parameter require, for a slot no other evidence types.
     fn.params.forEach((_, i) => {
       entryOf(fn.id).usage.params[i] = constraintOf(types(`p|${fn.id}|${i}`));
@@ -594,7 +667,7 @@ export function solveFlow(
     }
     return found;
   }
-  for (const fn of declarations) {
+  for (const fn of asked) {
     const entry = entryOf(fn.id);
     const versioned = key => allVersions(fn.id, key).map(version => [versionSlot(fn.id, key, version), version]);
     const slots = [

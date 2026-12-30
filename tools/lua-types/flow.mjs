@@ -524,10 +524,19 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
    * after a name, call or index are an argument list (`g(f())`), not a wrap.
    */
   const parenthesized = node => {
-    const before = /(\S*)\s*\(\s*$/.exec(source.slice(0, node.range[0]));
-    const word = before?.[1].match(/[\w\])'"]+$/)?.[0];
+    // Backwards from the node: a regular expression would search the file from its start for each call.
+    const before = source.slice(0, node.range[0]).trimEnd();
+    if (!before.endsWith('(')) {
+      return false;
+    }
+    const callee = before.slice(0, -1).trimEnd();
+    let start = callee.length;
+    while (start > 0 && /[\w\])'"]/.test(callee[start - 1])) {
+      start--;
+    }
+    const word = callee.slice(start);
     const keyword = /^(return|and|or|not|in|then|do|else|elseif|until)$/;
-    return Boolean(before) && (!word || keyword.test(word)) && /^\s*\)/.test(source.slice(node.range[1]));
+    return (!word || keyword.test(word)) && /^\s*\)/.test(source.slice(node.range[1]));
   };
   const multi = node =>
     ['CallExpression', 'StringCallExpression', 'VarargLiteral'].includes(node?.type) && !parenthesized(node);
