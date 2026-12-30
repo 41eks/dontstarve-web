@@ -7,7 +7,8 @@ export interface UpdatingComponent {
 
 /** EntityScript:StartWallUpdatingComponent registers a component for the wall-time pass. */
 export interface WallUpdatingComponent {
-  OnWallUpdate?(dt: number): void;
+  /** `paused`: TheNet:IsServerPaused(). */
+  OnWallUpdate?(dt: number, paused?: boolean): void;
 }
 
 export interface WallUpdatingEntity {
@@ -18,11 +19,11 @@ export const WallUpdatingEnts = new Set<WallUpdatingEntity>();
 export const NewWallUpdatingEnts = new Set<WallUpdatingEntity>();
 
 /** update.lua WallUpdate, Lua 53-69: wall updates also run while paused. */
-export function WallUpdate(dt: number): void {
+export function WallUpdate(dt: number, paused = false): void {
   // Lua 54-62: each entity's wall components.
   for (const entity of WallUpdatingEnts) {
     for (const cmp of entity.wallupdatecomponents?.keys() ?? []) {
-      cmp.OnWallUpdate?.(dt);
+      cmp.OnWallUpdate?.(dt, paused);
     }
   }
   // Lua 63-68: newly registered entities join after this pass.

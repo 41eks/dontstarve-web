@@ -42,7 +42,7 @@
 
 2026-12-13 补充 `mandrake`（曼德拉草）和 `mandrake_active`（活曼德拉草）。`prefabs/mandrake_inactive.lua` 以 `Prefab("mandrake", rawfn, assets, prefabs)` 注册，`commonfn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_SMALLITEM`）、`edible`、`tradable` 和 `cookable`，原版可 `c_spawn("mandrake")`、`c_give("mandrake", count)`；项目两者都支持，`c_save()` 保留位置、ID 和堆叠数（`cookable` 的产物 `cookedmandrake` 未移植，所以没有 `cookable` 组件）。`prefabs/mandrake_active.lua` 以 `Prefab("mandrake_active", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("mandrake_active")`、不能放入物品栏；项目接入 `c_spawn`（鼠标位置，无额外参数）、`c_save()` 与读档，`c_give("mandrake_active")` 拒绝，存档字段只有 `health`。同文件的 `cookedmandrake` 与 `mandrake_planted` 未移植。
 
-2026-12-13 补充 `punchingbag`（拳击袋）。`prefabs/punchingbag.lua` 以 `Prefab("punchingbag", defaultfn, assets, prefabs)` 与 `MakePlacer("punchingbag_placer", …)` 注册，`defaultfn` 只调用 `basefn()`，没有 `inventoryitem`，原版可 `c_spawn("punchingbag")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("punchingbag")` 拒绝。存档字段：`on_save` 的 `burnt`（烧毁或燃烧中，存为 `building.burnt`）、`health` 的 `health`（项目存为 `health`／`maxhealth`），以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，只会有 `head`／`body`；`maxslots` 为 0）；无皮肤。`Cluster_1` 地表和洞穴都没有该实体。同文件的 `punchingbag_lunar`、`punchingbag_shadow`（另用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build，加 `planarentity`）及其放置器未移植。
+2026-12-13 补充 `punchingbag`（拳击袋）。`prefabs/punchingbag.lua` 以 `Prefab("punchingbag", defaultfn, assets, prefabs)` 与 `MakePlacer("punchingbag_placer", …)` 注册，`defaultfn` 只调用 `basefn()`，没有 `inventoryitem`，原版可 `c_spawn("punchingbag")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("punchingbag")` 拒绝。存档字段：`on_save` 的 `burnt`（烧毁或燃烧中，存为 `building.burnt`）、`health` 的 `health`（项目存为 `health`／`maxhealth`），以及 `inventory:OnSave` 的已装备物品（`inventory.equip`，只会有 `head`／`body`；`maxslots` 为 0）；无皮肤。`Cluster_1` 地表和洞穴都没有该实体。同文件的 `punchingbag_lunar`、`punchingbag_shadow`（另用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build，加 `planarentity`）及其放置器于 2026-12-30 接入，`c_spawn`、`c_give` 拒绝、`c_save()` 与读档都和 `punchingbag` 相同。
 
 2026-12-13 补充 `catcoonden`（猫窝）。`prefabs/catcoonden.lua` 以 `Prefab("catcoonden", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("catcoonden")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("catcoonden")` 拒绝。`fn` 使用 `anim/catcoon_den.zip` 的同名 bank／build，`idle` 播一次，`MakeSmallObstaclePhysics(inst, .5)`，小地图 `catcoonden.png`。存档字段：`onsave` 的 `lives_left`（有命时）或 `delay_remaining`（空窝未修复时）与 `_inv_age`，以及 `childspawner`、`worldsettingstimer`、缓存的 `inventory`；`lunarhailbuildup` 未移植，校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 8 条，全部导入；洞穴没有。`catcoon` 子代本身未移植。
 
@@ -180,7 +180,7 @@
 
 源码根目录：`/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts/`。下文 `prefabs/*.lua`、`components/*.lua` 等路径均相对于该目录，行号对应本次读取的源码版本。
 
-清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 235 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
+清单覆盖项目 [groundItems.json](../packages/prefab/src/groundItems.json) 的 237 个 ID、[hats.json](../packages/prefab/src/hats.json) 的 86 个玩家帽子 ID，以及本次查看的 57 个世界实体和部分生物、特殊实体。2026-10-08 补充核对三色生／熟蘑菇的六个物品 ID，2026-10-11 补充核对 `book_silviculture`、`book_rain`、`book_moon`、`dug_sapling`、`dug_sapling_moon`、`marble`、`moon_tree_blossom`、`moonbutterfly`、`moonbutterflywings` 和 `sculptingtable`，2026-10-12 补充核对 `bird_egg`、`rottenegg`，并确认 `birdcage` 与四种鸟的入栏形态，2026-12-30 补充核对 `book_tentacles` 和 `willow_ember`。它是已核对范围的快照，不是 DST 全量 prefab 注册表，也不是项目当前命令支持列表。
 
 ## 分类汇总
 
@@ -199,7 +199,7 @@
 
 `c_spawn("moonrockidol")` 和 `c_give("moonrockidol", 1)` 创建同一个物品 prefab。可对 `c_spawn("multiplayer_portal_moonrock")` 生成的地表传送门供奉。见 `tests/integration/moonPortal.test.ts` 的地面与手持物品存档往返、洞穴拒绝、引导中断和角色替换测试。
 
-换为沃拓克斯时的初始物品 `wortox_soul` 支持 `c_give("wortox_soul", 2)` 和 `c_spawn("wortox_soul")`，前者存档，后者在地面触发治疗并消失。
+换为沃拓克斯时的初始物品 `wortox_soul` 支持 `c_give("wortox_soul", 2)` 和 `c_spawn("wortox_soul")`，前者存档，后者在地面触发治疗并消失。`willow_ember` 同样可 `c_give` 和 `c_spawn`：随身的存档，地面的一天后消散、不存档。
 
 ## 命令实现与判断依据
 
@@ -405,6 +405,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `book_horticulture_spell` | 不开放 | 不能入栏 | `prefabs/books.lua:156`；只由阅读生成。原版直接 `c_spawn` 出来的法术没有 `_targets`，存档时 `OnSave` 会报错 |
 | `book_rain` | 可生成 | 可入栏 | `prefabs/books.lua:809`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:3052` 的 `fx_book_rain` |
 | `book_moon` | 可生成 | 可入栏 | `prefabs/books.lua:845`（`MakeBook` 共享构造）；`componentactions.lua:2525` 仅向带 `reader` 标签的玩家提供 READ；成功阅读由 `components/book.lua:OnRead` 生成 `fx.lua:2926` 的 `fx_book_moon` |
+| `book_tentacles` | 可生成 | 可入栏 | `prefabs/books.lua:206`（`MakeBook` 共享构造）；仅带 `reader` 标签的玩家可 READ；成功阅读在读者周围生成三根 `tentacle` |
+| `willow_ember` | 可生成 | 可入栏 | `prefabs/willow_ember.lua:920`；`persists` 随入袋和落地切换，地面余烬不能拾取，480 秒后消散；目前只移植了技能 `willow_allegiance_lunar_fire` 的月焰 |
 | `hammer` | 可生成 | 可入栏 | `prefabs/hammer.lua:86` |
 | `bugnet` | 可生成 | 可入栏 | `prefabs/bugnet.lua:74` |
 | `razor` | 可生成 | 可入栏 | `prefabs/razor.lua:30`、`:32` 的 `inventoryitem` 与 `shaver`；无 `stackable`、`equippable` 或 `finiteuses`，由鼠标举着对睡着的牛使用 |
@@ -699,6 +701,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `wood_chair` | 可生成 | 不能入栏 | `prefabs/furniture_chairs.lua` |
 | `sewing_mannequin` | 可生成 | 不能入栏 | `prefabs/sewing_mannequin.lua` |
 | `punchingbag` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
+| `punchingbag_lunar` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
+| `punchingbag_shadow` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
 | `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |

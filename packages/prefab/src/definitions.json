@@ -976,6 +976,20 @@
       "idleAnimation": "idle",
       "name": "PunchingBag"
     },
+    "punchingbag_lunar": {
+      "archive": "punchingbag.zip",
+      "buildArchive": "punchingbag_lunar.zip",
+      "buildLabel": "明亮拳击袋",
+      "idleAnimation": "idle",
+      "name": "PunchingBagLunar"
+    },
+    "punchingbag_shadow": {
+      "archive": "punchingbag.zip",
+      "buildArchive": "punchingbag_shadow.zip",
+      "buildLabel": "暗影拳击袋",
+      "idleAnimation": "idle",
+      "name": "PunchingBagShadow"
+    },
     "wood_chair": {
       "archive": "wood_chair.zip",
       "buildArchive": "wood_chair_chair.zip",

@@ -9,6 +9,7 @@ import { loadLuaConstants } from './lua-signatures.mjs';
 import { analyzeState } from './state-analysis.mjs';
 import { loadProfiles, profileSnapshotFile } from '../profile/profiles.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
+import { readSceneCoverage } from '../profile/scene-coverage.mjs';
 import { commentOutFunctions } from './comment-out.mjs';
 import {
   emitFileScaffold,
@@ -27,6 +28,7 @@ const { values } = parseArgs({
     'callback-source': { type: 'boolean' },
     declarations: { type: 'boolean' },
     replay: { type: 'boolean' },
+    scene: { type: 'string' },
     scaffold: { type: 'string' },
     'state-analysis': { type: 'string' },
     'state-hints': { type: 'boolean' },
@@ -104,6 +106,11 @@ async function main() {
   if (values.typecheck && !scaffold) {
     throw new Error('--typecheck requires --scaffold');
   }
+  if (values.scene !== undefined && (!scaffold || values.prefab)) {
+    throw new Error(
+      '--scene <profile> marks what its scenes did not run in a --scaffold <file>.lua; it takes no --prefab',
+    );
+  }
   if (values.unported && !scaffold) {
     throw new Error('--unported names functions of a --scaffold');
   }
@@ -155,6 +162,10 @@ async function main() {
     stateDrafts: values['state-drafts'],
     luaRoot: values['source-root'],
   };
+  const scene = values.scene === undefined ? undefined : await readSceneCoverage(values.scene);
+  /** The regions of `file` no scene of --scene ran. */
+  const sceneRegions = async file =>
+    scene ? scene.regions(file, await readFile(resolve(values['source-root'], file), 'utf8')) : [];
   const profiles = values.prefab || !scaffold ? await loadProfiles() : {};
   if (values.prefab !== undefined && values.prefab !== 'pighead' && !Object.hasOwn(profiles, values.prefab)) {
     throw new Error(`Unsupported prefab: ${values.prefab}`);
@@ -164,7 +175,10 @@ async function main() {
   }
   if (scaffold && fileScaffold(values.scaffold)) {
     // A whole prefab, component, SG or brain file (scaffolds.mjs), from the Lua source alone.
-    await printScaffold(await emitFileScaffold(values.scaffold, stateOptions), values.scaffold);
+    await printScaffold(
+      await emitFileScaffold(values.scaffold, { ...stateOptions, unexecuted: await sceneRegions(values.scaffold) }),
+      values.scaffold,
+    );
     return;
   }
   if (scaffold && unsupportedFileScaffold(values.scaffold)) {
@@ -175,13 +189,18 @@ async function main() {
         profiles[values.prefab].profile.file,
         ...profiles[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? []),
       ]
-    : [];
+    : (scene?.files ?? []);
   const sourceScaffold = scaffold ? selectorScaffold(values.scaffold, replaySources) : undefined;
+  if (scene && !sourceScaffold) {
+    throw new Error(
+      '--scene marks a scaffold of a Lua file: --scaffold <file>.lua or <file>.lua#<name or @line:column>',
+    );
+  }
   if (sourceScaffold) {
     const { file, selector, emit } = sourceScaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
     // With --prefab, mark the regions of the function that prefab's replays did not run.
-    let replayRegions = [];
+    let replayRegions = await sceneRegions(file);
     if (values.prefab && Object.hasOwn(profiles, values.prefab)) {
       const prefabFile = profiles[values.prefab].profile.file;
       const prefabSource = await readFile(resolve(values['source-root'], prefabFile), 'utf8');
@@ -236,6 +255,11 @@ async function extract(prefab, scaffold, generated) {
         console.log(`${region.file ?? file}:${lines} ${what}${indeterminate ? ' (indeterminate)' : ''}: ${text}`);
       }
       return;
+    }
+    if (generated && !generated.config) {
+      throw new Error(
+        `${prefab} has no schema to type a scaffold with; use --scene ${prefab} --scaffold '${file}#${values.scaffold}'`,
+      );
     }
     const output = emitStickHeadScaffold(source, file, values.scaffold, {
       stateHints: values['state-hints'],

@@ -20,6 +20,7 @@ import {
 } from './groundTiles';
 import { groundTileLayerQuads, isLandTile, isOceanTile } from './groundTileQuads';
 import {
+  CAST_DEPLOY_IGNORE_TAGS,
   FARM_TILL_SPACING,
   IsDeployPointClear,
   IsGroundTargetBlocked,
@@ -572,6 +573,18 @@ export class TurfMap implements GroundTerrain {
   /** map.lua 227-238; `range` in world units. */
   IsGroundTargetBlocked(pt: ReadonlyVector3, range?: number): boolean {
     return IsGroundTargetBlocked(pt, range);
+  }
+
+  /** map.lua 1101-1106. `deployradius` is in world units. */
+  CanCastAtPoint(pt: ReadonlyVector3, alwayspassable?: boolean, allowwater?: boolean, deployradius?: number): boolean {
+    if (alwayspassable || (this.IsPassableAtPoint(pt.x, 0, pt.z, allowwater) && !this.IsGroundTargetBlocked(pt))) {
+      return (
+        deployradius === undefined ||
+        deployradius <= 0 ||
+        IsDeployPointClear(pt, undefined, deployradius, IsNearOther, CAST_DEPLOY_IGNORE_TAGS)
+      );
+    }
+    return false;
   }
 
   /** map.lua 178-183. */

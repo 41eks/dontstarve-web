@@ -103,7 +103,12 @@ function topLevelFunctions(chunk) {
  *
  * `graph` makes it the scaffold of an SG file instead (graph-file.mjs), whose functions take the graph's entity.
  */
-export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}, graph = undefined) {
+export function emitPrefabScaffold(
+  source,
+  file,
+  { stateHints, stateDrafts, luaRoot, unexecuted } = {},
+  graph = undefined,
+) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
   typeChunk(chunk, file, source, luaRoot);
@@ -267,6 +272,8 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     });
     const shared = {
       stateHints: hints,
+      unexecuted,
+      regionsInPlace: true,
       todo,
       returnOf,
       moved,

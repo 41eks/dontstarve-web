@@ -513,7 +513,8 @@ export function todoHelper(todo, file) {
 /**
  * The TS statements of a Lua function body with its Lua source and TODOs for unresolved code. Source function
  * scaffolds can include JS syntax drafts and preserve the boolean structure of conditions around the TODOs.
- * `header` notes the `unexecuted` regions. `moved` maps statements ported elsewhere to the note that replaces them.
+ * `header` notes the `unexecuted` regions; with `regionsInPlace` it does not, and the statements of a function that never
+ * ran start with the note, as a scaffold of a whole file has one header for all. `moved` maps statements ported elsewhere to the note that replaces them.
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
  * is how the drafts write the Lua `self` (see scaffold-js-syntax.mjs createJsDrafter): 'this' in a class body, null where it has none.
  * `scope` maps the Lua names the body starts with to their bindings (`{ name }` and what scaffold-types.mjs infers),
@@ -541,6 +542,7 @@ export function scaffoldFunctionBody(
     todo,
     returnType,
     unexecuted = [],
+    regionsInPlace = false,
     moved = new Map(),
     prepared,
     jsDraft = false,
@@ -979,10 +981,9 @@ export function scaffoldFunctionBody(
     region => region.startLine >= loc.start.line && region.endLine <= loc.end.line && region.kind !== 'function',
   );
   const unreached = unexecuted.find(region => region.kind === 'function' && region.startLine === loc.start.line);
-  const header = [
-    ...(unreached ? [`${UNREACHED}: every line below comes from the Lua source alone.`] : []),
-    ...inside.map(regionNote),
-  ];
+  const unreachedNote = `${UNREACHED}: every line below comes from the Lua source alone.`;
+  const regionNotes = [...(unreached ? [unreachedNote] : []), ...inside.map(regionNote)];
+  const header = regionsInPlace ? [] : regionNotes;
   const marked = (node, regionKind = 'branch') => {
     const region = inside.find(({ kind, startLine }) => kind === regionKind && startLine === node.loc.start.line);
     return region ? `${regionNote(region)}\n` : '';
@@ -1930,7 +1931,7 @@ export function scaffoldFunctionBody(
   }
   return {
     header,
-    statements: statements + fallthrough,
+    statements: `${regionsInPlace && unreached ? `${unreachedNote}\n` : ''}${statements}${fallthrough}`,
     hasTodo,
     componentTypes,
     returned,

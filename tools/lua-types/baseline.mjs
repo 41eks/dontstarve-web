@@ -162,6 +162,9 @@ async function writeScaffolds(root, out) {
   }
   for (const [prefab, generated] of Object.entries(profiles).sort()) {
     const { profile } = generated;
+    if (!generated.config) {
+      continue; // No schema to type its functions with.
+    }
     const source = readFileSync(resolve(root, profile.file), 'utf8');
     const snapshot = JSON.parse(readFileSync(profileSnapshotFile(prefab), 'utf8'));
     for (const { exportName } of prefabFunctionNames(snapshot.localFunctions, profile.typeImports)) {

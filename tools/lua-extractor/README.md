@@ -1397,6 +1397,83 @@ the same steps through the TypeScript prefab and compare state transitions, node
 clip playback and sound order. The extractor tests also exercise the original `DoAction` and `BufferedAction`
 against a small fixture graph. Set `DST_LUA_ROOT` when running the extractor tests.
 
+## Scenes of several entities
+
+A scenario and its replay follow one entity; what it meets is a stand-in. `profile.scenes` records several entities
+acting on each other instead (`tools/profile/runtime/scene.lua`). Each prefab file runs over the original
+`EntityScript`, components, replicas, scheduler, stategraphs and brains, and `update.lua`'s own `Update` advances them.
+Only the engine stands in: entities and tags, `Transform`, `AnimState` clips and queues, `Physics` motors, net variables,
+`TheSim:FindEntities` and an open field of grass in daylight. A question the engine stand-in has no answer for
+(`Get…`, `Is…`, `Has…`), or a global that is not there, stops the recording with its name.
+
+`tools/profile/punchingbag-scenes.mjs` is the example. `defineScene` (`scene-definition.mjs`) fills in what the scenes
+share. A scene declares:
+
+- `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
+  the `*_classified` ones the replicas need.
+- `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
+  length of its clips.
+- `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
+  (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
+  `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
+  What a skill's `onactivate` adds is given by hand: `damageBonus` (`damagetypebonus` by tag) and `planarDamage`.
+- `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
+  `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
+  (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
+  `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
+  (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
+  `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
+  `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
+  `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
+  `face: [id, degrees]`, `read: [book, reader]` and `stopChannel: id`. A step may name a spawned entity.
+- `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
+  state after each step has the place and rotation of the entities.
+
+The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
+condition, target and state of every declared entity after each step. A spawned entity is named `<prefab>#<n>`.
+
+The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
+by GUID, tasks and other instances in the order they were made), so that a recording repeats; keys it cannot order stop
+it. Nothing collides, and a hit given by a step runs before its tick's update, not
+within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
+
+A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
+`*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. These profiles
+have none; in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
+
+| Profile | Scene | Records |
+| --- | --- | --- |
+| `armor_lunarplant_husk` | `husk-reflect` | 10 planar damage back for every hit; thorns (22.67 + 5 planar) 2 ticks later, at most every 0.3 s |
+| | `husk-third-attack` | with `wormwood_armor_bramble`, thorns on the third attack; an attack within the cooldown sets the count to 0 |
+| `wx78module_taser` | `taser-shock` | `electrocute`, then 30 electric damage, at most every 0.1 s |
+| | `taser-insulated`, `taser-wet` | nothing for an attacker in a raincoat; 50 damage for a wet one |
+| | `taser-pigman` | `SGpig` electrocuted in its attack, and the fork to a second pigman 11 ticks later, without damage |
+| `waxwelljournal` | `trap-pigmen` | the shadow trap: set by the third spell, woken by a pigman within 6, set off by one within 3; panic and 2/3 speed for 12 s for each within 6 that can panic |
+| | `trap-rabbit` | a rabbit forced into its nightmare state, without panic |
+| | `trap-expires` | the trap dispelled at the end of its lifetime |
+| `pumpkin_bomb` | `bomb-thrown` | the throw and its blast: 50 damage, 4 work and a knockback within 3.5; another player is only knocked back |
+| | `bomb-self` | the thrower within its own blast, hurt |
+| | `bomb-stack` | a stack of three, set off by `ExplodeOnChew`: 150 damage |
+| | `bomb-knockback` | the speed of `SGpig`'s knockback, tick by tick, facing the bomb and turned away from it |
+| `book_tentacles` | `tentacles-pigmen` | On Tentacles read among six pigmen: where and when the three tentacles rise, and the fight |
+| | `tentacles-alone` | the tentacles without a target |
+| `willow_ember` | `flame-pigmen` | the lunar flame of `willow_allegiance_lunar_fire`: 20 and 30 planar damage every 11 ticks for 5 s, over pigmen |
+| | `flame-bags` | the flame over `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` |
+| | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
+
+`--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
+
+```sh
+pnpm extract:lua --scene punchingbag --scaffold prefabs/bramblefx.lua --state-drafts
+pnpm extract:lua --scene punchingbag --scaffold 'components/combat.lua#Combat:GetAttacked_Internal' --state-drafts
+```
+
+An unmarked branch or function is what the scenes needed: port it first, and write the marked ones the task does not
+need as `// Not ported`. A mark says that the scenes did not get there, not that the game does not. A scaffold of a whole
+file has each mark where the code stands; one of a single function lists them in its header as well. The snapshot's
+`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. The Lua must be the file
+recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
+
 ## Lua no scenario ran
 
 ```sh
@@ -3759,9 +3836,9 @@ pnpm extract:lua --prefab punchingbag --check
 `prefabs/punchingbag.lua` registers `punchingbag` (`defaultfn` → `basefn()`) and `punchingbag_placer` (`MakePlacer`
 on the `punchingbag` bank and build, `placer` looped). `punchingbag_lunar` / `punchingbag_shadow` and their placers
 are other prefabs: they share `basefn` with another build and tag (`lunar_aligned` / `shadow_aligned`) and add
-`planarentity` and an `inspectable` name override; they are not applicable here. The bag has no stategraph, no
+`planarentity` and an `inspectable` name override; no scenario here runs them, the `planar-bags` scene does. The bag has no stategraph, no
 brain, no skins and no children, so there are no declarations or replays. `import-rocks.py --prefab punchingbag` mirrors
-`anim/punchingbag.zip` (the bank and build). The profile loads `prefabutil` (`MakePlacer`) and declares
+`anim/punchingbag.zip` (the bank and build) and the builds of the two variants. The profile loads `prefabutil` (`MakePlacer`) and declares
 `debuffable` and `health:SetMinHealth` through `componentMethods`, and `burnable:IsBurning()` through `queries`. The
 recorder additions are `scenario.gameMode` (`TheNet:GetServerGameMode()`, otherwise `survival`), the
 `equip:<prefab>:<slot>` argument (an item whose `equippable.equipslot` is the slot) and the inventory stand-in's
@@ -3785,10 +3862,25 @@ shadow, minimap icon, the digit symbols (four columns, `number<digit>_black` fro
 listened events. `clipsNotInBank` and `dynamicClips` are empty. `do_digits` takes the digit symbols from the literal
 `punchingbag` build even on the lunar and shadow builds.
 
+The scenes put the bag under real attacks, over the original combat, health, inventory, armor, equippable and trader.
+`armor_bramble` and `bramblefx` have no TS port yet: the scenes are what one can be checked against.
+
+| Scene | Input | Recorded |
+| --- | --- | --- |
+| `bare-bag` | A 34 hit at ticks 0, 2 and 32 | 34 health each, back within 3 ticks; `hit` plays at 0 and 32, at 2 only the sound. |
+| `bramble-thorns` | The bag accepts the armor; a 34 hit at 0, 5 and 20; bystanders at 3 and 5 | The armor loses 27.2 and the bag 6.8 a hit. Thorns at 0 and 20 (5 is within 0.3 s) deal 22.67 to the attacker at 1.5 two ticks later and to the bystander at 3 four ticks later, once each. |
+| `bramble-blocked` | A hit of 0, then 10 from the bag itself | `blocked` releases thorns too; the bag's own damage does not. |
+| `bramble-breaks` | A 34 hit on an armor of condition 20 | It absorbs the full 27.2 and is unequipped before `attacked`, so no thorns; the next hit deals 34. |
+| `bramble-pigman` | The original pigman engages the bag | `attack` strikes at tick 14 of the state and drops `busy`; the thorns, 4 ticks later, put it into `hit`, then `idle`. |
+| `planar-bags` | A hit of 34, plain, with 10 planar damage, and with a bonus of 1.1 against `shadow_aligned`, on `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` | The aligned bags are planar entities: 34 becomes 24.57 and spawns `planar_resist_fx`; planar damage goes through whole and the bonus multiplies both. |
+
+`bramble-pigman` uses `engage` because no NPC picks a bag by itself: `Combat:ShouldAggro` refuses a target whose
+`minhealth` is above 0 unless it is `hostile`, a player, a companion or follows one.
+
 `--unexecuted`: `on_burnt`'s `activatable` removal (125–126) is unreachable for every bag (none adds `activatable`);
 `basefn`'s tag loop (189–192), `lunarfn` and `shadowfn` are the other prefabs' and not applicable. The health
 component's regen and the attacks that push `healthdelta`, `blocked` and `attacked` are `health.lua` / `combat.lua`
-behaviour outside the recording: the scenarios push the events with the data the callbacks read.
+behaviour outside the scenarios, which push the events with the data the callbacks read; the scenes run them.
 
 ## Mandrake
 

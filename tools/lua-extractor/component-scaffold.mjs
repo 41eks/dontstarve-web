@@ -128,7 +128,7 @@ export function emitComponentScaffold(source, file, options = {}) {
 export function emitClassFileScaffold(
   source,
   file,
-  { stateHints, stateDrafts, luaRoot } = {},
+  { stateHints, stateDrafts, luaRoot, unexecuted } = {},
   { bases = {}, noteOf = () => undefined, imports = [], eventModule, exportFunctions = false } = {},
 ) {
   const chunk = parseLua(source, { scope: Boolean(stateDrafts) });
@@ -336,6 +336,8 @@ export function emitClassFileScaffold(
     const own = returnTypes.get(fn);
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
+      unexecuted,
+      regionsInPlace: true,
       todo,
       returnType: returnType ?? own.type,
       takesReturns: !returnType,
