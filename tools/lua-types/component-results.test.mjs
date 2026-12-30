@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 
 import { componentResult } from './component-results.mjs';
 import { indexDeclarations } from './declarations.mjs';
-import { mergeTables } from './table.mjs';
+import { mergeTables, slotType } from './table.mjs';
 
 const roots = [];
 after(() => roots.forEach(root => rmSync(root, { recursive: true })));
@@ -87,7 +87,7 @@ return Second`,
     const root = scripts(components);
     const found = order.map(name => [
       name,
-      ['IsOn', 'Loop'].map(method => componentResult(root, name, method, 0, { depth: 2, merge: mergeTables })),
+      ['IsOn', 'Loop'].map(method => componentResult(root, name, method, 0, { depth: 2, slotType })),
     ]);
     return Object.fromEntries(found);
   };

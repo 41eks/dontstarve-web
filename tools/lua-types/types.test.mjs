@@ -107,7 +107,7 @@ test('facts: a walk replaces its own facts, and only a net change of a slot is r
       'f',
       types.map((type, index) => ({ node: 4, target: 'g:param:0', kind: 'candidate', index, type })),
     );
-  assert.deepEqual([...walk(typeOf('number'))], ['g:param:0\u0000candidate']);
+  assert.deepEqual([...walk(typeOf('number'))], [['g:param:0\u0000candidate', true]]);
   // The same facts again change nothing, however often.
   for (let i = 0; i < 100; i++) {
     assert.equal(walk(typeOf('number')).size, 0);
@@ -116,6 +116,8 @@ test('facts: a walk replaces its own facts, and only a net change of a slot is r
   // Another producer's facts join the union; the first producer's later walk replaces only its own.
   facts.replace('h', [{ node: 9, target: 'g:param:0', kind: 'candidate', type: typeOf('string') }]);
   assert.equal(typeText(facts.slot('g:param:0')), 'number | string');
+  // A changed fact that leaves the union as it was is told apart: who reads the facts of others alone needs it.
+  assert.deepEqual([...walk(typeOf('number', 'string'))], [['g:param:0\u0000candidate', false]]);
   assert.equal(walk(typeOf('string')).size, 1);
   assert.equal(typeText(facts.slot('g:param:0')), 'string');
   // A guess a later walk no longer makes is gone; a slot without facts is pending again.
@@ -133,10 +135,10 @@ test('facts: adding and removing a narrower constraint both notify readers of an
   const constraint = (...atoms) => ({ node: 1, target: 'depth', kind: 'constraint', type: typeOf(...atoms) });
   facts.replace('describe', [constraint('number', 'string')]);
   const key = 'depth\u0000constraint';
-  assert.deepEqual([...facts.replace('compare', [constraint('number')])], [key]);
+  assert.deepEqual([...facts.replace('compare', [constraint('number')])], [[key, true]]);
   assert.equal(typeText(facts.slot('depth', 'constraint')), 'number | string');
   assert.equal(facts.replace('compare', [constraint('number')]).size, 0);
-  assert.deepEqual([...facts.replace('compare', [])], [key]);
+  assert.deepEqual([...facts.replace('compare', [])], [[key, true]]);
   assert.equal(typeText(facts.slot('depth', 'constraint')), 'number | string');
 });
 

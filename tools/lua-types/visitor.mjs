@@ -1,7 +1,7 @@
-// One walk of a function: its calls, assignments, field writes and returns (`fn.flow`, which collectFlow in flow.mjs
-// compiled from its AST once) evaluated against what the solver knows now, as facts (facts.mjs) about the slots they
-// give a value to. The walk reads the solver only through `context`, which records what it read, so the solver knows
-// which walks a change of a slot affects; it writes nothing itself.
+// The rules of a function: what its calls, assignments, field writes, returns and uses (`fn.flow`, which collectFlow in
+// flow.mjs compiled from its AST once) say of each slot. A rule is evaluated against what the solver knows now and gives
+// facts (facts.mjs) about its slot. It reads the solver only through `context`, which records what it read, so the
+// solver knows which rules a change of a slot affects; it writes nothing itself.
 //
 // A slot is named by a target string:
 //   p|<function id>|<index>  a parameter's value on entry   r|<function id>|<index>  a return value
@@ -17,6 +17,7 @@
 //   field(key)            the type of a field, undefined without evidence yet; isList(key) whether its uses make a list
 //   otherWrites(key, node) what a field holds by its writes other than the walking function's at `node`
 //   settled               whether a slot without evidence is unknown (true) or pending (false)
+//   defer()               evaluate this rule again when settled
 //   paramCount(id)        how many parameters a function declares, 0 for one the solver does not know
 //   method(file, name)    the function of a component method; functionAt(`<file>:<line>`) of a function value
 //   globalResult(name)    what calling a global of another file returns; constantType(path) the type of a constant
@@ -351,121 +352,218 @@ function targets(callee, context) {
     .filter(Boolean);
 }
 
+/** The key of what is said of a slot: its values (`candidate`) or what its uses require (`constraint`). */
+export const slotKey = (target, kind) => `${target}\u0000${kind}`;
+
+/** Whether a value comes from a slot that only nil is known of. */
+function readsOnlyNil(desc, context) {
+  let found = false;
+  const watch =
+    read =>
+    (...args) => {
+      const type = read(...args);
+      found ||= Boolean(type) && type.atoms.every(atom => atom === 'nil');
+      return type;
+    };
+  evaluate(desc, {
+    ...context,
+    read: watch(context.read),
+    readHeld: watch(context.readHeld),
+    field: watch(context.field),
+  });
+  return found;
+}
+
+/** The slots a descriptor reads, as targets: the versions of its parameters and locals, its fields and its results. */
+function slotsIn(desc, narrowable, into = new Set()) {
+  if (desc && typeof desc === 'object') {
+    if (desc.param || desc.local) {
+      narrowable(desc).forEach(target => into.add(target));
+    }
+    if (desc.field) {
+      into.add(`f|${desc.field.join('.')}`);
+    }
+    if (desc.result) {
+      into.add(`r|${desc.result.join('|')}`);
+    }
+    if (desc.content) {
+      into.add(`f|${desc.content}.[]`).add(`f|${desc.content}.[key]`);
+    }
+    Object.values(desc).forEach(part => slotsIn(part, narrowable, into));
+  }
+  return into;
+}
+
 /**
- * The facts one walk of `fn` gives: [{ node, target, kind, index, type }]. A value that reads a slot without evidence
- * gives none while the solution is not settled; one without a type is unknown.
+ * The values a requirement on `desc` reaches, as [{ index, base, names }]: `base` read directly, or its field `names`.
+ * What a sum or difference must be, both operands must be; what a product or quotient must be, the value it scales
+ * (vector3.lua takes the vector first). Either side of `a or b` and the last of `a and b` give the value.
  */
-export function walkFunction(fn, context) {
-  const facts = [];
-  const emit = (node, target, index, value) => {
-    if (value !== PENDING) {
-      facts.push({ node, target, kind: 'candidate', index, type: value ?? unknown() });
-    }
-  };
+function required(desc, index) {
+  if (desc?.arithmetic) {
+    const [left, right] = desc.arithmetic;
+    const both = right && ['+', '-'].includes(desc.operator);
+    return [...required(left, `${index}<`), ...(both ? required(right, `${index}>`) : [])];
+  }
+  // `target or inst`: either side; `x or 0` a default, which the uses of the two sides relate (uses.mjs).
+  if (desc?.or) {
+    const literal = side => !side || side.table || ['nil', 'boolean', 'number', 'string'].includes(side.atom);
+    return desc.or.some(literal) ? [] : desc.or.flatMap((side, i) => required(side, `${index}|${i}`));
+  }
+  if (desc?.and) {
+    return required(desc.and[1], `${index}&`);
+  }
+  const names = [];
+  while (desc?.member) {
+    names.unshift(desc.member[1]);
+    desc = desc.member[0];
+  }
+  return desc ? [{ index, base: desc, names }] : [];
+}
+
+/** What a requirement `type` on the field `names` of a table requires of the table; undefined for nothing. */
+function ofHolder(type, names) {
+  if (!type || type.atoms.includes('conflict')) {
+    return undefined;
+  }
+  // The field of a table takes what its uses type it as: `#data.names` a list, `-data.x` nothing.
+  return names.length ? names.reduceRight((held, name) => held && tableOf({ [name]: held }), typing(type)) : type;
+}
+
+/**
+ * The rules of a function: each says one thing of one slot, from one place of the code, and is evaluated apart from the
+ * others. A rule is { key, writes, reads, run }: `run(context)` gives its facts [{ node, target, kind, index, type }],
+ * where a value that reads a slot without evidence gives none while the solution is not settled, and one without a
+ * type is unknown. `key` is the slotKey it writes, or the call for a callee that only its value tells. `reads` and `writes`
+ * are the slotKeys it can read and write, but for what a value tells only when it is evaluated (the result of a function value). `context` needs `narrowable`, `method` and
+ * `paramCount` only.
+ */
+export function rulesOf(fn, { narrowable, method, paramCount }) {
+  const rules = [];
   const flow = fn.flow ?? { calls: [], assigns: [], returns: [], fields: [], uses: [] };
-  // What a use requires of a value, sent back to the versions of the parameter or local it reads; what the field of a
-  // table must be, `data.position`, to the table as a table with that field. `need()` gives the requirement.
-  const send = (node, index, desc, need) => {
-    // What a sum or difference must be, both operands must be; what a product or quotient must be, the value it scales
-    // (vector3.lua takes the vector first). Either side of `a or b` and the last of `a and b` give the value.
-    if (desc?.arithmetic) {
-      const [left, right] = desc.arithmetic;
-      send(node, `${index}<`, left, need);
-      if (right && ['+', '-'].includes(desc.operator)) {
-        send(node, `${index}>`, right, need);
-      }
-      return;
-    }
-    // `target or inst`: either side; `x or 0` a default, which the uses of the two sides relate (uses.mjs).
-    if (desc?.or) {
-      const literal = side => !side || side.table || ['nil', 'boolean', 'number', 'string'].includes(side.atom);
-      if (!desc.or.some(literal)) {
-        desc.or.forEach((side, i) => send(node, `${index}|${i}`, side, need));
-      }
-      return;
-    }
-    if (desc?.and) {
-      send(node, `${index}&`, desc.and[1], need);
-      return;
-    }
-    const names = [];
-    while (desc?.member) {
-      names.unshift(desc.member[1]);
-      desc = desc.member[0];
-    }
-    const found = desc ? context.narrowable(desc) : [];
-    let type = found.length ? need() : undefined;
-    if (!type || type.atoms.includes('conflict')) {
-      return;
-    }
-    // The field of a table takes what its uses type it as: `#data.names` a list, `-data.x` nothing.
-    if (names.length) {
-      type = typing(type);
-    }
-    for (const name of names.reverse()) {
-      type = type && tableOf({ [name]: type });
-    }
-    if (type) {
-      found.forEach(target => facts.push({ node, target, kind: 'constraint', index: `${index}:${target}`, type }));
-    }
+  const constraint = target => slotKey(target, 'constraint');
+  // Reading a parameter or local can read what its uses require too (slotOf in solver.mjs).
+  const readsOf = (...descs) =>
+    descs.flatMap(desc =>
+      [...slotsIn(desc, narrowable)].flatMap(target => [slotKey(target, 'candidate'), constraint(target)]),
+    );
+  const add = (target, kind, reads, run) => {
+    const key = slotKey(target, kind);
+    rules.push({ key, writes: [key], reads, run });
   };
+  const valueFact = (node, target, index, desc, context) => {
+    let value = evaluate(desc, context);
+    // `bloom.fx` of a `bloom` that only nil is known of yet has no type now, and can have one later: that it has none
+    // waits until the solution settles, as other slots would keep the guess.
+    if (value === undefined && !context.settled && readsOnlyNil(desc, context)) {
+      context.defer();
+      value = PENDING;
+    }
+    return value === PENDING ? [] : [{ node, target, kind: 'candidate', index, type: value ?? unknown() }];
+  };
+  /** The values a slot is given. */
+  const give = (node, target, index, desc, contextFor = context => context) =>
+    add(target, 'candidate', readsOf(desc), context => valueFact(node, target, index, desc, contextFor(context)));
+  /** The targets a requirement on `desc` narrows, each with its index and the fields that lead to it. */
+  const narrowed = (index, desc) =>
+    required(desc, index).flatMap(({ index: at, base, names }) =>
+      narrowable(base).map(target => ({ target, index: `${at}:${target}`, names })),
+    );
+  const constraintFact = (node, { target, index, names }, type) => {
+    const held = ofHolder(type, names);
+    return held ? [{ node, target, kind: 'constraint', index, type: held }] : [];
+  };
+  // What a use requires of a value, sent back to the versions of the parameter or local it reads; what the field of a
+  // table must be, `data.position`, to the table as a table with that field. `need(context)` gives the requirement.
+  const send = (node, index, desc, reads, need) =>
+    narrowed(index, desc).forEach(to =>
+      add(to.target, 'constraint', reads, context => constraintFact(node, to, need(context))),
+    );
   // What a slot's uses require, sent back to the value it holds.
-  const require = (node, index, desc, from) => send(node, index, desc, () => context.constraint(from));
+  const require = (node, index, desc, from) =>
+    send(node, index, desc, [constraint(from)], context => context.constraint(from));
+
   flow.fields.forEach(({ field, value, isContent }, n) => {
     const key = field.join('.');
     const target = `f|${key}`;
+    const node = `field:${n}`;
     // A write that reads its own field, `self.x = self.x or y`, reads what the field's other writes give, nil for none:
     // what it gave itself before would hold up a value its later walks no longer give.
-    const own = {
+    give(node, target, 0, value, context => ({
       ...context,
-      field: read => (read === key ? (context.otherWrites(key, `field:${n}`) ?? typeOf('nil')) : context.field(read)),
-    };
-    emit(`field:${n}`, target, 0, evaluate(value, isContent ? { ...own, read: context.readHeld } : own));
+      field: read => (read === key ? (context.otherWrites(key, node) ?? typeOf('nil')) : context.field(read)),
+      ...(isContent ? { read: context.readHeld } : {}),
+    }));
     // A field of a class (`self.damage`) is one value: what is written to it is what the uses of the field require,
     // and of the kind its other writes give it (`self.damage = 0`), not its own, which would hold up whatever it was
     // first. The fields of the entities of a file (`inst.variation`) are those of all its prefabs, which differ.
     // What a table has under its computed keys may differ too.
     if (!field[0].endsWith(':entity') && !isContent) {
-      require(`field:${n}`, 0, value, target);
-      send(`field:${n}`, 1, value, () => known(context.otherWrites(key, `field:${n}`), HELD));
+      require(node, 0, value, target);
+      send(node, 1, value, [], context => known(context.otherWrites(key, node), HELD));
     }
   });
+
   flow.calls.forEach((call, n) => {
-    for (const id of targets(call.callee, context) ?? []) {
-      for (let i = 0; i < context.paramCount(id); i++) {
-        // A final call to a known function gives the later arguments its next results.
-        const desc =
-          i < call.args.length
-            ? call.args[i]
-            : call.tail
-              ? { result: [call.tail, i - call.args.length + 1] }
-              : call.multi
-                ? null
-                : { atom: 'nil' };
-        emit(`call:${n}`, `p|${id}|${i}`, i, evaluate(desc, context));
-        // An argument is what the parameter's uses require.
-        if (i < call.args.length) {
-          require(`call:${n}`, `${id}:${i}`, desc, `p|${id}|${i}`);
-        }
-      }
+    const node = `call:${n}`;
+    // A final call to a known function gives the later arguments its next results.
+    const argument = i =>
+      i < call.args.length
+        ? call.args[i]
+        : call.tail
+          ? { result: [call.tail, i - call.args.length + 1] }
+          : call.multi
+            ? null
+            : { atom: 'nil' };
+    const parameters = id => Array.from({ length: paramCount(id) }, (_, i) => `p|${id}|${i}`);
+    if (call.callee.method || call.callee.fn) {
+      targets(call.callee, { method }).forEach(id =>
+        parameters(id).forEach((target, i) => {
+          give(node, target, i, argument(i));
+          // An argument is what the parameter's uses require.
+          if (i < call.args.length) {
+            require(node, `${id}:${i}`, call.args[i], target);
+          }
+        }),
+      );
+      return;
     }
+    // The value of the callee tells which parameters the call gives: one rule for all, which can be the function's own.
+    const own = parameters(fn.id);
+    rules.push({
+      key: `${node}`,
+      writes: [
+        ...own.map(target => slotKey(target, 'candidate')),
+        ...call.args.flatMap(desc => narrowed('', desc).map(({ target }) => constraint(target))),
+      ],
+      reads: [...readsOf(call.callee, ...call.args), ...own.map(constraint)],
+      run: context =>
+        (targets(call.callee, context) ?? []).flatMap(id =>
+          parameters(id).flatMap((target, i) => [
+            ...valueFact(node, target, i, argument(i), context),
+            ...(i < call.args.length ? narrowed(`${id}:${i}`, call.args[i]) : []).flatMap(to =>
+              constraintFact(node, to, context.constraint(target)),
+            ),
+          ]),
+        ),
+    });
   });
+
   flow.assigns.forEach(({ key, value, version }, n) => {
     const target = `v|${fn.id}|${key}|${version}`;
-    emit(`assign:${n}`, target, 0, evaluate(value, context));
+    const node = `assign:${n}`;
+    give(node, target, 0, value);
     // An assignment's value is what the uses of its version require, a call's result too.
-    require(`assign:${n}`, 0, value, target);
-    const type = value?.result && context.constraint(target);
-    if (type) {
-      facts.push({
-        node: `assign:${n}`,
-        target: `r|${value.result[0]}|${value.result[1]}`,
-        kind: 'constraint',
-        index: 1,
-        type,
+    require(node, 0, value, target);
+    if (value?.result) {
+      const result = `r|${value.result[0]}|${value.result[1]}`;
+      add(result, 'constraint', [constraint(target)], context => {
+        const type = context.constraint(target);
+        return type ? [{ node, target: result, kind: 'constraint', index: 1, type }] : [];
       });
     }
   });
+
   const width = Math.max(0, ...flow.returns.map(({ values }) => values.length));
   flow.returns.forEach(({ values, tail, multi }, n) => {
     for (let i = 0; i < width; i++) {
@@ -479,32 +577,33 @@ export function walkFunction(fn, context) {
             : multi
               ? null
               : { atom: 'nil' };
-      emit(`return:${n}`, `r|${fn.id}|${i}`, i, evaluate(desc, context));
+      give(`return:${n}`, `r|${fn.id}|${i}`, i, desc);
       // A returned value is what the uses of the result require.
       require(`return:${n}`, i, desc, `r|${fn.id}|${i}`);
     }
   });
+
   // What the code's own uses require (uses.mjs): `v:LengthSq()` a vector. The sides of `a - b` or `x > 0` are of one
   // kind: each is what the other's known values are, where those are numbers, vectors or strings, else what its uses
   // require.
   (flow.uses ?? []).forEach(({ desc, type, same }, n) => {
     if (desc) {
-      send(`use:${n}`, 0, desc, () => useType(type));
+      send(`use:${n}`, 0, desc, [], () => useType(type));
       return;
     }
     same.forEach((side, i) => {
       const other = same[1 - i];
-      send(`use:${n}`, i, side, () => {
+      send(`use:${n}`, i, side, readsOf(other), context => {
         const value = evaluate(other, context);
         // What is known of it: `total` of `0` and a value of no known type is a number to compare with.
         const kind = known(value, PLAIN);
         if (kind) {
           return kind;
         }
-        const required = context.narrowable(other).map(target => context.constraint(target));
-        return required.length && required.every(type => type && sameType(type, required[0])) ? required[0] : undefined;
+        const needs = context.narrowable(other).map(target => context.constraint(target));
+        return needs.length && needs.every(need => need && sameType(need, needs[0])) ? needs[0] : undefined;
       });
     });
   });
-  return facts;
+  return rules;
 }

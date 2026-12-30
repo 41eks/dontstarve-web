@@ -1,15 +1,16 @@
-// The static solver: it walks the functions of the declaration index (visitor.mjs) and keeps their facts (facts.mjs)
-// until the types stop changing.
+// The static solver: it walks the units of the functions of the declaration index and keeps their facts (facts.mjs)
+// until the types stop changing. A unit (units.mjs) is what one function says of one slot, so a parameter, a local and a
+// return value are solved apart.
 //
-// A function is walked again only when a slot it read changed. A walk records what it read; when its facts change a
-// slot, every function that read the slot is queued. Within one walk, the function's own parameters and locals are
-// evaluated until they settle, so `local a = 1 local b = a` needs no second walk. The solve runs in three stages, each
+// A unit is walked again only when a slot it read changed. A walk records what it read; when its facts change a slot,
+// every unit that read the slot is queued. Slots of a function that read each other are one unit, whose walk evaluates
+// them from nothing until they settle. The solve runs in three stages, each
 // until the queue is empty: first a slot without evidence is pending and gives no fact; then a parameter or local
 // without evidence reads what its uses require (uses.mjs, sent as constraints); then a slot still without
-// evidence reads unknown. Each stage queues again the functions that read a slot without evidence. A guess read
+// evidence reads unknown. Each stage queues again the units that read a slot without evidence. A guess read
 // earlier would flow around a cycle (a function passing its parameter to itself, a field written from its own read)
 // and outlive the evidence that came later; read in this order, the result does not depend on the order of the walks.
-// A function walked more than MAX_WALKS times is an error that names it and the slot it last changed.
+// A unit walked more than MAX_WALKS times is an error that names its function and the slot it last changed.
 //
 // A local is a slot per assignment (versions.mjs), and so is a parameter the function assigns: a read takes the
 // versions that reach it. Uses flow back as constraints: what the uses of a parameter or local require (its usage
@@ -32,13 +33,40 @@ import {
   union,
   without,
 } from './types.mjs';
-import { evaluate, parseTarget, walkFunction } from './visitor.mjs';
+import { unitsOf } from './units.mjs';
+import { evaluate, parseTarget, slotKey } from './visitor.mjs';
 
 const MAX_WALKS = 500;
 /** How deep a table nests in a fact: a recursive structure stops there. */
 const TYPE_DEPTH = 3;
-/** How often a walk evaluates the function's own slots before it keeps what it has. */
+/** How often a walk evaluates slots that read each other before it keeps what it has. */
 const LOCAL_PASSES = 50;
+
+/** What a walk reads that takes the facts about a slot one by one (`otherWrites`), not their union. */
+const FACTS = '\u0000facts';
+const factsKey = key => `${key}${FACTS}`;
+
+/** The units of the declarations of a file, which each solve of one of its slots shares. */
+const unitsOfAll = new WeakMap();
+const writersOfAll = new WeakMap();
+
+/** The units by the slotKeys they write, and those of calls whose callee only a value tells: they give any parameter. */
+function writersOf(units) {
+  if (!writersOfAll.has(units)) {
+    const byKey = new Map();
+    const dynamic = [];
+    for (const unit of units) {
+      for (const key of unit.writes) {
+        byKey.set(key, [...(byKey.get(key) ?? []), unit]);
+      }
+      if (unit.isDynamic) {
+        dynamic.push(unit);
+      }
+    }
+    writersOfAll.set(units, { byKey, dynamic });
+  }
+  return writersOfAll.get(units);
+}
 
 /** Walks and time of the solves in this process. */
 export const solverStats = { solves: 0, walks: 0, maxWalks: 0, ms: 0 };
@@ -58,19 +86,64 @@ function shuffled(items, seed) {
   return result;
 }
 
+/** A set of the numbers below `size` that gives its least first. */
+function createQueue(size) {
+  const queued = new Uint8Array(size);
+  // A binary heap.
+  const heap = [];
+  const swap = (i, j) => ([heap[i], heap[j]] = [heap[j], heap[i]]);
+  return {
+    add(value) {
+      if (queued[value]) {
+        return;
+      }
+      queued[value] = 1;
+      let i = heap.push(value) - 1;
+      for (let parent = (i - 1) >> 1; i > 0 && heap[parent] > heap[i]; parent = (i - 1) >> 1) {
+        swap(i, parent);
+        i = parent;
+      }
+    },
+    /** The least number, taken out; undefined when there is none. */
+    take() {
+      const [least] = heap;
+      const last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        for (let i = 0; ; ) {
+          const child = 2 * i + 2 < heap.length && heap[2 * i + 2] < heap[2 * i + 1] ? 2 * i + 2 : 2 * i + 1;
+          if (child >= heap.length || heap[i] <= heap[child]) {
+            break;
+          }
+          swap(i, child);
+          i = child;
+        }
+      }
+      if (least !== undefined) {
+        queued[least] = 0;
+      }
+      return least;
+    },
+  };
+}
+
 /**
  * Solve the static flow of `declarations` (indexDeclarations, each with its compiled `flow`). `merged` maps a
  * declaration id to its runtime samples (`params`, `locals`, `returns`, keyed by source). Returns id →
  * { params: [slot], locals: Map(key → slot), returns: [slot], usage: { params: [type], locals: Map(key → type) } }
- * of static samples (slots.mjs) and what the uses require. `order`, a seed, walks the functions in another order
- * first; `maxWalks` bounds how often one function is walked. Each entry also has `conflicts`: uses of a slot that
+ * of static samples (slots.mjs) and what the uses require. `order`, a seed, walks the units in another order
+ * first; `maxWalks` bounds how often one unit is walked. Each entry also has `conflicts`: uses of a slot that
  * disagree, and values a use of it cannot take, with the facts behind them; with `explain`, `evidence` gives the
  * facts behind each parameter, local and return value ({ kind, type, from, via, line, version? }).
+ *
+ * `only`, a slot { kind: 'param' | 'local' | 'result', id, key }, solves that slot and what it depends on alone, and the
+ * result has its function with that slot. It is what a solve of everything gives the slot: the units it leaves out write
+ * nothing that those it walks read.
  */
 export function solveFlow(
   declarations,
   merged,
-  { globalResult, componentResult, constantType, order, maxWalks = MAX_WALKS, explain = false, onSolved } = {},
+  { globalResult, componentResult, constantType, order, maxWalks = MAX_WALKS, explain = false, onSolved, only } = {},
 ) {
   const byId = new Map(declarations.map(fn => [fn.id, fn]));
   const methods = new Map();
@@ -108,14 +181,16 @@ export function solveFlow(
   /**
    * What a slot holds at a stage by its evidence and what its uses require (typeByUses). A slot given only values of
    * no known type waits for the usage stage, as one without evidence does: what its uses require replaces them there,
-   * and a value other slots took from them before would outlast them. Before that stage nil stays nil.
+   * and a value other slots took from them before would outlast them. Before that stage nil stays nil, and `onNil`
+   * says that what reads it is to read it again there.
    */
-  function orUsage(evidence, required, stage) {
+  function orUsage(evidence, required, stage, onNil) {
     if (stage < 1) {
       if (!evidence || evidence.atoms.every(atom => atom === 'unknown')) {
         return undefined;
       }
       if (evidence.atoms.every(atom => atom === 'nil')) {
+        onNil?.();
         return evidence;
       }
     }
@@ -201,9 +276,9 @@ export function solveFlow(
   /**
    * What a slot holds at the given versions (all without): a declaration, else the runtime samples and the facts
    * `lookup(target, kind)` gives, or what its uses require where those give no type; `isHeld` leaves out a table its
-   * uses describe (readHeld in visitor.mjs).
+   * uses describe (readHeld in visitor.mjs), and `onNil` is called for a slot that only nil is known of yet (orUsage).
    */
-  function slotOf(lookup, kind, id, key, versions, stage, isHeld = false) {
+  function slotOf(lookup, kind, id, key, versions, stage, isHeld = false, onNil = undefined) {
     const fn = byId.get(id);
     if (!fn) {
       return undefined;
@@ -218,7 +293,7 @@ export function solveFlow(
       // Each assignment holds what its values give, else what the uses of that version require.
       const later = assigned.map(version => {
         const target = versionSlot(id, `#${key}`, version);
-        return orUsage(lookup(target, 'candidate'), require(target), stage);
+        return orUsage(lookup(target, 'candidate'), require(target), stage, onNil);
       });
       if (versions && !versions.includes(0)) {
         return later.reduce(union, undefined);
@@ -230,6 +305,7 @@ export function solveFlow(
             union(recorded(merged.get(id)?.params[key]), lookup(`p|${id}|${key}`, 'candidate')),
             require(`p|${id}|${key}`),
             stage,
+            onNil,
           );
       return later.reduce(union, evidence);
     }
@@ -242,7 +318,7 @@ export function solveFlow(
       const evidence = targets
         .map(target => lookup(target, 'candidate'))
         .reduce(union, recorded(merged.get(id)?.locals.get(key)));
-      return orUsage(evidence, narrowed(targets.flatMap(target => lookup(target, 'constraint'))), stage);
+      return orUsage(evidence, narrowed(targets.flatMap(target => lookup(target, 'constraint'))), stage, onNil);
     }
     const declared = fn.declaredReturns?.[key];
     if (declared) {
@@ -261,10 +337,10 @@ export function solveFlow(
    * its constraint facts. `stage`: 0 a slot without evidence is pending, 1 a parameter or local reads its usage type,
    * 2 unknown.
    */
-  const contextOf = (lookup, stage, producer, onPending) => {
+  const contextOf = (lookup, stage, fnId, onPending, factsAbout = store.factsAbout) => {
     // A slot still pending (slotOf) makes the walk wait for the next stage, as a slot without evidence does.
     const reader = isHeld => (kind, id, key, versions) => {
-      const type = slotOf(lookup, kind, id, key, versions, stage, isHeld);
+      const type = slotOf(lookup, kind, id, key, versions, stage, isHeld, onPending);
       if (type === undefined) {
         onPending?.();
       }
@@ -272,6 +348,7 @@ export function solveFlow(
     };
     return {
       settled: stage === 2,
+      defer: () => onPending?.(),
       narrowable,
       constraint: target => constraintOf(lookup(target, 'constraint'), target),
       read: reader(false),
@@ -280,9 +357,8 @@ export function solveFlow(
       // What a field holds by its writes other than the one at `node` of the walking function.
       otherWrites: (key, node) => {
         lookup(`f|${key}`, 'candidate');
-        return store
-          .factsAbout(`f|${key}`)
-          .filter(fact => fact.producer !== producer || fact.node !== node)
+        return factsAbout(`f|${key}`)
+          .filter(fact => fact.fnId !== fnId || fact.node !== node)
           .map(fact => fact.type)
           .reduce(union, undefined);
       },
@@ -297,101 +373,151 @@ export function solveFlow(
   };
 
   const start = performance.now();
-  const store = createFacts();
-  // `target\0kind` → the functions whose last walk read it; function → what it read
+  let store = createFacts();
+  // slotKey → the units whose last walk read it; unit → what it read
   const readers = new Map();
   const readsOf = new Map();
-  // The functions whose last walk read a slot without evidence.
+  // The units whose last walk read a slot without evidence.
   const pendingReaders = new Set();
   const walks = new Map();
-  const queue = [];
-  let head = 0;
-  const queued = new Set();
-  const enqueue = id => {
-    if (!queued.has(id)) {
-      queued.add(id);
-      queue.push(id);
-    }
-  };
   let stage = 0;
 
-  function walk(fn) {
+  if (!unitsOfAll.has(declarations)) {
+    const context = contextOf(() => undefined, 0);
+    unitsOfAll.set(
+      declarations,
+      declarations.flatMap(fn => unitsOf(fn, context)),
+    );
+  }
+  const units = unitsOfAll.get(declarations);
+  // Always the first queued unit in one fixed order: around a cycle of slots, a queue in order of arrival would let an old
+  // and a new value follow each other for ever.
+  const inOrder = order === undefined ? units : shuffled(units, order);
+  const rank = new Map(inOrder.map((unit, i) => [unit.id, i]));
+  const queue = createQueue(inOrder.length);
+  const enqueue = id => queue.add(rank.get(id));
+  // With `only`, the units walked: those that write what the slot, or a unit walked before, reads.
+  const active = new Set();
+  let grew = false;
+  const activate = unit => {
+    if (!active.has(unit)) {
+      active.add(unit);
+      grew = true;
+      enqueue(unit.id);
+    }
+  };
+  const writers = only && writersOf(units);
+  const demanded = new Set();
+  const demand = key => {
+    if (demanded.has(key)) {
+      return;
+    }
+    demanded.add(key);
+    writers.byKey.get(key)?.forEach(activate);
+    if (key.startsWith('p|')) {
+      writers.dynamic.forEach(activate);
+    }
+  };
+
+  function walk(unit) {
     const reads = new Set();
     let readPending = false;
-    // The function's own parameters and locals: the walk settles what it says of them itself.
-    const prefixes = ['p', 'v'].map(kind => `${kind}|${fn.id}|`);
-    const isOwn = target => prefixes.some(prefix => target.startsWith(prefix));
-    // This walk's facts about them from its previous pass, by `target\0kind`.
+    // This walk's facts about the slots the unit reads of itself from its previous pass, by slotKey.
     let own = new Map();
     const lookup = (target, kind) => {
-      const key = `${target}\u0000${kind}`;
+      const key = slotKey(target, kind);
       reads.add(key);
+      const isOwn = unit.own.has(key);
       if (kind === 'constraint') {
-        return isOwn(target)
-          ? [...store.typesOf(target, kind, fn.id), ...(own.get(key) ?? [])]
-          : store.typesOf(target, kind);
+        return isOwn ? [...store.typesOf(target, kind, unit.id), ...(own.get(key) ?? [])] : store.typesOf(target, kind);
       }
-      const type = isOwn(target)
-        ? (own.get(key) ?? []).reduce(union, store.slotExcept(target, fn.id))
-        : store.slot(target);
+      const type = isOwn ? (own.get(key) ?? []).reduce(union, store.slotExcept(target, unit.id)) : store.slot(target);
       readPending ||= !type;
       return type;
     };
-    // As the solve does: first the slots settle with reads without evidence pending, then with later stages.
-    const phases = Array.from({ length: stage + 1 }, (_, phase) =>
-      contextOf(lookup, phase, fn.id, () => {
-        readPending = true;
-      }),
-    );
-    const sameTypes = (a = [], b = []) => a.length === b.length && a.every((type, i) => sameType(type, b[i]));
-    let facts;
-    for (let pass = 0, phase = 0; pass < LOCAL_PASSES * phases.length; pass++) {
-      // Whether the walk read a slot without evidence is what its last pass read.
-      readPending = false;
-      facts = walkFunction(fn, phases[phase]).map(fact => ({ ...fact, type: limitDepth(fact.type, TYPE_DEPTH) }));
-      const next = new Map();
-      for (const { target, kind, type } of facts) {
-        if (isOwn(target)) {
-          const key = `${target}\u0000${kind}`;
-          next.set(key, [...(next.get(key) ?? []), type]);
+    let facts = [];
+    // The facts about a slot, of which the unit's own are those of its previous pass.
+    const factsAbout = target => {
+      reads.add(factsKey(slotKey(target, 'candidate')));
+      return unit.own.has(slotKey(target, 'candidate'))
+        ? [
+            ...store.factsAbout(target).filter(({ producer }) => producer !== unit.id),
+            ...facts.filter(fact => fact.target === target && fact.kind === 'candidate'),
+          ]
+        : store.factsAbout(target);
+    };
+    const onPending = () => {
+      readPending = true;
+    };
+    const contextAt = phase => contextOf(lookup, phase, unit.fnId, onPending, factsAbout);
+    const evaluateAt = context =>
+      unit.rules
+        .flatMap(rule => rule.run(context))
+        .map(fact => ({ ...fact, fnId: unit.fnId, type: limitDepth(fact.type, TYPE_DEPTH) }));
+    if (!unit.own.size) {
+      facts = evaluateAt(contextAt(stage));
+    } else {
+      // As the solve does: first the slots settle with reads without evidence pending, then with later stages.
+      const phases = Array.from({ length: stage + 1 }, (_, phase) => contextAt(phase));
+      const sameTypes = (a = [], b = []) => a.length === b.length && a.every((type, i) => sameType(type, b[i]));
+      for (let pass = 0, phase = 0; pass < LOCAL_PASSES * phases.length; pass++) {
+        // Whether the walk read a slot without evidence is what its last pass read.
+        readPending = false;
+        facts = evaluateAt(phases[phase]);
+        const next = new Map();
+        for (const { target, kind, type } of facts) {
+          const key = slotKey(target, kind);
+          if (unit.own.has(key)) {
+            next.set(key, [...(next.get(key) ?? []), type]);
+          }
+        }
+        const same = next.size === own.size && [...next].every(([key, types]) => sameTypes(own.get(key), types));
+        own = next;
+        if (same && phase === phases.length - 1) {
+          break;
+        }
+        if (same) {
+          phase++;
         }
       }
-      const same = next.size === own.size && [...next].every(([key, types]) => sameTypes(own.get(key), types));
-      own = next;
-      if (same && phase === phases.length - 1) {
-        break;
-      }
-      if (same) {
-        phase++;
-      }
     }
-    const count = (walks.get(fn.id) ?? 0) + 1;
-    walks.set(fn.id, count);
-    for (const key of readsOf.get(fn.id) ?? []) {
-      readers.get(key)?.delete(fn.id);
+    const count = (walks.get(unit.id) ?? 0) + 1;
+    walks.set(unit.id, count);
+    for (const key of readsOf.get(unit.id) ?? []) {
+      readers.get(key)?.delete(unit.id);
     }
     for (const key of reads) {
       if (!readers.has(key)) {
         readers.set(key, new Set());
       }
-      readers.get(key).add(fn.id);
+      readers.get(key).add(unit.id);
     }
-    readsOf.set(fn.id, reads);
+    readsOf.set(unit.id, reads);
+    if (only) {
+      reads.forEach(key => demand(key.replace(FACTS, '')));
+    }
     if (readPending) {
-      pendingReaders.add(fn.id);
+      pendingReaders.add(unit.id);
     } else {
-      pendingReaders.delete(fn.id);
+      pendingReaders.delete(unit.id);
     }
-    const changed = [...store.replace(fn.id, facts)];
+    const touched = store.replace(unit.id, facts);
     if (count > maxWalks) {
+      const changed = [...touched].filter(([, isChanged]) => isChanged).map(([key]) => key);
       throw new Error(
-        `The types of ${fn.id} did not settle after ${maxWalks} walks; it last changed ${changed.join(', ') || 'nothing'}.`,
+        `The types of ${unit.fnId} did not settle after ${maxWalks} walks; it last changed ${changed.join(', ') || 'nothing'}.`,
       );
     }
-    for (const key of changed) {
+    for (const [key, isChanged] of touched) {
       for (const reader of readers.get(key) ?? []) {
-        // A walk settles its own parameters and locals itself.
-        if (!(reader === fn.id && isOwn(key.split('\u0000')[0]))) {
+        // A unit that also says something of the slot reads what the others say of it. What it says itself it settled.
+        const own = inOrder[rank.get(reader)].own.has(key);
+        if (own ? reader !== unit.id : isChanged) {
+          enqueue(reader);
+        }
+      }
+      for (const reader of readers.get(factsKey(key)) ?? []) {
+        if (reader !== unit.id) {
           enqueue(reader);
         }
       }
@@ -399,19 +525,34 @@ export function solveFlow(
   }
 
   const run = () => {
-    while (head < queue.length) {
-      const id = queue[head++];
-      queued.delete(id);
-      walk(byId.get(id));
+    for (let next = queue.take(); next !== undefined; next = queue.take()) {
+      walk(inOrder[next]);
     }
   };
-  const first = order === undefined ? declarations : shuffled(declarations, order);
-  first.forEach(fn => enqueue(fn.id));
+  if (only) {
+    const { kind, id, key } = only;
+    const targets =
+      kind === 'local'
+        ? allVersions(id, key).map(version => versionSlot(id, key, version))
+        : [`${kind === 'param' ? 'p' : 'r'}|${id}|${key}`];
+    targets.forEach(target => ['candidate', 'constraint'].forEach(about => demand(slotKey(target, about))));
+  } else {
+    inOrder.forEach(unit => enqueue(unit.id));
+  }
   run();
   // What still reads a slot without evidence reads its usage type there, then unknown; what reads that is walked again.
   for (stage = 1; stage <= 2; stage++) {
+    grew = false;
     [...pendingReaders].forEach(enqueue);
     run();
+    if (grew) {
+      // A unit found only now missed the stages before: the solve starts again with it.
+      store = createFacts();
+      [readers, readsOf, pendingReaders, walks].forEach(state => state.clear());
+      active.forEach(unit => enqueue(unit.id));
+      stage = 0;
+      run();
+    }
   }
   // What any expression gives once the types settled (file-types.mjs `typeOf`).
   const settled = contextOf(
@@ -457,7 +598,8 @@ export function solveFlow(
     }
   }
   const types = target => store.typesOf(target, 'constraint');
-  for (const fn of declarations) {
+  const asked = only ? [byId.get(only.id)] : declarations;
+  for (const fn of asked) {
     // What the uses of each parameter require, for a slot no other evidence types.
     fn.params.forEach((_, i) => {
       entryOf(fn.id).usage.params[i] = constraintOf(types(`p|${fn.id}|${i}`));
@@ -486,12 +628,12 @@ export function solveFlow(
   const PRIMITIVES = new Set(['number', 'string', 'boolean', 'Vector3', 'EntityScript']);
   const describeFact = fact => {
     const [via, n] = String(fact.node).split(':');
-    const producer = byId.get(fact.producer);
+    const producer = byId.get(fact.fnId);
     const line = producer?.flow?.[`${via}s`]?.[Number(n)]?.line;
     return {
       kind: fact.kind,
       type: typeText(fact.type),
-      from: producer?.name ?? fact.producer,
+      from: producer?.name ?? fact.fnId,
       via,
       ...(line ? { line } : {}),
     };
@@ -525,7 +667,7 @@ export function solveFlow(
     }
     return found;
   }
-  for (const fn of declarations) {
+  for (const fn of asked) {
     const entry = entryOf(fn.id);
     const versioned = key => allVersions(fn.id, key).map(version => [versionSlot(fn.id, key, version), version]);
     const slots = [
