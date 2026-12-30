@@ -1,5 +1,5 @@
 /** Which fields of an entity the Lua scripts read outside the prefab, and no TS code does yet. */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { tsSources } from './event-ports.mjs';
@@ -29,6 +29,32 @@ function luaReaders(root) {
     readers.set(root, found);
   }
   return readers.get(root);
+}
+
+const uses = new Map();
+/**
+ * How all Lua scripts below `root` read each field name: `method` when one calls it, `x:Name(...)`, which passes the
+ * entity that holds it, and `other` when one reads it in another way than to test it, as `x.Name(...)` does.
+ */
+export function fieldUses(root) {
+  if (!uses.has(root)) {
+    const found = new Map();
+    for (const folder of root ? [...FOLDERS, 'prefabs'] : []) {
+      const directory = join(root, folder);
+      for (const file of existsSync(directory) ? readdirSync(directory) : []) {
+        if (file.endsWith('.lua')) {
+          const text = readFileSync(join(directory, file), 'utf8').replace(/--.*/g, '');
+          for (const [, separator, name] of text.matchAll(/([.:])([A-Za-z_]\w*)\b(?!\s*(?:=[^=]|[~=]=\s*nil\b))/g)) {
+            const use = found.get(name) ?? {};
+            use[separator === ':' ? 'method' : 'other'] = true;
+            found.set(name, use);
+          }
+        }
+      }
+    }
+    uses.set(root, found);
+  }
+  return uses.get(root);
 }
 
 let read;
