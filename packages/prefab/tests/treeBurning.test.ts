@@ -26,6 +26,7 @@ import {
   type ComponentActionTarget,
 } from '../../stategraphs/src/componentactions';
 import { createSignal, type SeasonState } from '@dontstarve-web/signals';
+import { TheWorld } from '../src/TheWorld';
 
 useTestTileMap();
 let area: ReturnType<typeof createTestArea>;
@@ -107,7 +108,7 @@ const lightsAt = (model: THREE.Object3D) =>
 async function evergreens(random = () => 0.5) {
   const world = treeWorld(area.query, world => evergreenPrefabs(world, random), {});
   const ashSpawned = vi.fn();
-  cleanups.push(world.worldEvents.on('spawnAsh', ashSpawned));
+  cleanups.push(TheWorld.ListenForEvent('spawnAsh', ashSpawned));
   await area.visit(new THREE.Vector3());
   return { ...world, ashSpawned };
 }

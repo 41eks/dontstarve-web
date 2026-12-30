@@ -1,5 +1,5 @@
 import type { PlayerWithInventory } from '../../prefab/src/player_common';
-import type { WorldEventEmitter } from '../../prefab/src/worldContext';
+import { TheWorld } from '../../prefab/src/TheWorld';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 
 // playerspawner.lua 81-107. The local session ends with the scene when a replacement is selected.
@@ -22,9 +22,9 @@ function OnPlayerDespawn(player: PlayerWithInventory, cb: () => void) {
 export class PlayerSpawner {
   private readonly unlisten: () => void;
   private disposed = false;
-  constructor(events: WorldEventEmitter, DeleteUserSession: () => void) {
+  constructor(DeleteUserSession: () => void) {
     // Lua 151-153 OnPlayerDespawnAndDelete
-    this.unlisten = events.on('ms_playerdespawnanddelete', player => {
+    this.unlisten = TheWorld.ListenForEvent('ms_playerdespawnanddelete', player => {
       if (player._despawning) {
         return;
       }
@@ -42,7 +42,7 @@ export class PlayerSpawner {
   }
   // playerspawner.lua 238-300. The local world uses the fixed portal spawn mode.
   SpawnAtLocation(
-    inst: WorldEventEmitter,
+    inst: Pick<typeof TheWorld, 'PushEvent'>,
     player: PlayerWithInventory,
     x: number,
     y: number,
@@ -66,7 +66,7 @@ export class PlayerSpawner {
         });
       });
     } else {
-      inst.emit('ms_newplayercharacterspawned', { player });
+      inst.PushEvent('ms_newplayercharacterspawned', { player });
     }
   }
   dispose() {

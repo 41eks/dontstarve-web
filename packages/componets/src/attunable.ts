@@ -3,6 +3,7 @@ import type { EntityEventListener, PrefabInstance } from '../../prefab/src/prefa
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import type { EventData } from './entityEvents';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** constants.lua EQUIVALENT_ATTUNABLE_TAGS: tags that replace each other. */
 const EQUIVALENT_ATTUNABLE_TAGS: Readonly<Record<string, string>> = {
@@ -57,7 +58,7 @@ export class Attunable<Inst extends PrefabInstance = PrefabInstance, Player exte
     // Not ported (Lua 4): only clients find what they are attuned to by its GUID tag.
     //   inst:AddTag("ATTUNABLE_ID_"..tostring(inst.GUID))
     // Lua 45: inst:ListenForEvent("ms_playerjoined", self.onplayerjoined, TheWorld)
-    this.stopPlayerJoined = inst.worldServices?.worldEvents?.on('ms_playerjoined', this.onplayerjoined);
+    this.stopPlayerJoined = TheWorld.ListenForEvent('ms_playerjoined', this.onplayerjoined);
   }
 
   /** Lua 20-31. */

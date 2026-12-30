@@ -39,7 +39,7 @@ export const LAVAE_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
 export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> & {
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
@@ -194,7 +194,6 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.snowlevel = world.getWatchWorldContent(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));

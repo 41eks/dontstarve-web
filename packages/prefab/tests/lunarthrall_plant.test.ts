@@ -39,6 +39,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
 import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
 
 type Graph = { enterState(name: string, params: unknown): void };
 
@@ -61,6 +62,7 @@ async function setup() {
   worldMap({ IsVisualGroundAtPoint: isVisualGroundAtPoint });
   const spawnPrefab = vi.fn<(prefab: string, at: Vector3) => PrefabInstance | undefined>(() => undefined);
   const infested = vi.fn();
+  TheWorld.ListenForEvent('lunarthrallplant_infested', target => infested('lunarthrallplant_infested', target));
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -70,7 +72,6 @@ async function setup() {
       getWatchWorldContent: world.getWatchWorldContent,
       fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
       fire: { spawn: vi.fn() } as never,
-      worldEvents: { emit: infested } as never,
       spawnGroundItem: vi.fn(),
       spawnPrefab,
     }),

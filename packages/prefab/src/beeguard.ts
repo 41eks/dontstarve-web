@@ -397,7 +397,6 @@ function fn(
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.beeWorld = world;
   inst.world = CreateBrainWorld(world);

@@ -66,7 +66,6 @@ async function setup() {
     getWatchWorldContent: world.getWatchWorldContent,
     fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
     fire: { spawn: vi.fn() } as never,
-    worldEvents: { emit: vi.fn() } as never,
     spawnGroundItem: vi.fn(),
     spawnPrefab: spawnPrefab as never,
   };

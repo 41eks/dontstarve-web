@@ -53,7 +53,7 @@ export const WEED_FORGETMELOTS_ART = {
 export interface WeedWorld
   extends Pick<FarmWorld, 'map' | 'spawnPrefab'>,
     Required<Pick<PrefabWorldContext, 'fire' | 'fx' | 'spawnGroundItem' | 'farming_manager'>>,
-    Pick<PrefabWorldContext, 'worldEvents' | 'getWatchWorldContent' | 'tickingarea' | 'physics' | 'isOcean'> {}
+    Pick<PrefabWorldContext, 'getWatchWorldContent' | 'tickingarea' | 'physics' | 'isOcean'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
 export interface WeedGrowthStage extends GrowthStage {
@@ -669,7 +669,6 @@ const MakeWeed =
     inst.BindWorld({
       fire: world.fire,
       fx: world.fx,
-      worldEvents: world.worldEvents,
       farming_manager: world.farming_manager,
       getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: world.tickingarea,

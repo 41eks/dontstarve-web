@@ -27,13 +27,13 @@ import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID, type SlurtleId } from './slurt
 import { spawnStructureLoot } from './structureLoot';
 import { WORLD_SCALE } from './tile';
 import type { FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
 import type { WorldFx } from './world_fx';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheWorld } from './TheWorld';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -52,8 +52,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  /** TheWorld.net's endquake event, which starts the spawner after a quake. */
-  worldEvents?: WorldEventEmitter;
   /** SpawnPrefab of the explosion. */
   fx?: WorldFx;
   /** SpawnPrefab of a child that left the mound. */
@@ -226,7 +224,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
     OnHit(inst, attacker instanceof PrefabInstance ? attacker : undefined, damage),
   );
   inst.ListenForEvent('death', OnKilled);
-  world.worldEvents?.on('endquake', () => {
+  TheWorld.ListenForEvent('endquake', () => {
     if (inst.components.childspawner !== undefined) {
       inst.components.childspawner.StartSpawning();
       inst.DoTaskInTime(15, OnPostEndQuake);

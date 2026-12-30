@@ -56,7 +56,6 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { WorldEventEmitter } from './worldContext';
 import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
@@ -120,7 +119,6 @@ export interface FarmPlantSaveState {
 export interface FarmPlantWorld {
   getWatchWorldContent: GetWatchWorldContent;
   farming_manager?: FarmingManager;
-  worldEvents: WorldEventEmitter;
   fx?: WorldFx;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
@@ -753,7 +751,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
       MakeRotten(inst, false);
       MakePickable(inst, true, undefined);
       inst.components.farmplanttendable.SetTendable((stage_data as FarmPlantGrowthStage).tendable);
-      inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: true });
+      TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: true });
       inst.UpdateResearchStage(stage);
       PlayStageAnim(inst, inst.is_oversized ? 'oversized' : 'full', undefined);
     },
@@ -768,7 +766,7 @@ const GROWTH_STAGES = (inst: FarmPlantInstance): readonly FarmPlantGrowthStage[]
     pregrowfn: () => {
       MakeStressCheckpoint(inst, undefined);
       inst.components.farmplantstress.Reset();
-      inst.world.worldEvents.emit('ms_oncroprotted', inst);
+      TheWorld.PushEvent('ms_oncroprotted', inst);
     },
     fn: (_inst, stage, stage_data) => {
       MakeRotten(inst, true);
@@ -887,7 +885,7 @@ const plantresearchfn: Lua.plantresearchfn = inst => [inst.GetPlantRegistryKey()
 // Lua 680-684. Only components/lordfruitflytrigger.lua calls it, which no prefab of the source adds.
 const PushFruitFlySpawnerEvent: Lua.PushFruitFlySpawnerEvent = inst => {
   if (inst.hasTag('fruitflyspawner')) {
-    inst.world.worldEvents.emit('ms_fruitflyspawneractive', { plant: inst, check_others: false });
+    TheWorld.PushEvent('ms_fruitflyspawneractive', { plant: inst, check_others: false });
   }
 };
 
@@ -1011,7 +1009,6 @@ const MakePlant =
     inst.BindWorld({
       getWatchWorldContent: world.getWatchWorldContent,
       farming_manager: world.farming_manager,
-      worldEvents: world.worldEvents,
       fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,

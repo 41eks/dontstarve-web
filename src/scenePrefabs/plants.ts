@@ -53,14 +53,14 @@ import { EvergreenInstance, evergreenRegistration } from '@dontstarve-web/prefab
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { catalogLootSpawner, prefabLootSpawner } from './services';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export function registerFlowers(
   target: ScenePrefabTarget,
-  { worldEvents, prefabFire, groundItems }: ScenePrefabInputs<'worldEvents' | 'prefabFire' | 'groundItems'>,
+  { prefabFire, groundItems }: ScenePrefabInputs<'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, flowerRegistration, {
     fire: prefabFire,
-    worldEvents,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -92,18 +92,16 @@ export function registerMushtrees(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     prefabFire,
     itemSprites,
     groundItems,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'prefabFire' | 'itemSprites' | 'groundItems'>,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'itemSprites' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, mushtreeRegistration, {
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
-    worldEvents,
     sprites: itemSprites,
     dropLoot: (items, position) => {
       groundItems.flingLoot(
@@ -281,12 +279,7 @@ export function registerEvilFlowers(
 
 export function registerMonkeyBarrels(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    prefabFire,
-    groundItems,
-    worldEvents,
-  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'worldEvents'>,
+  { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   const { registry } = target;
   registerPrefabFamily(target, monkeybarrelRegistration, {
@@ -294,7 +287,6 @@ export function registerMonkeyBarrels(
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (prefab, position) => registry.SpawnPrefab(prefab, position),
-    worldEvents,
   });
 }
 
@@ -381,16 +373,14 @@ export function registerEvergreens(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     prefabFire,
     groundItems,
     camera,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'prefabFire' | 'groundItems' | 'camera'>,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'camera'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, evergreenRegistration, {
     camera,
-    worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -425,16 +415,14 @@ export function registerDeciduousTrees(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     prefabFire,
     groundItems,
     camera,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'prefabFire' | 'groundItems' | 'camera'>,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'camera'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, deciduousRegistration, {
     camera,
-    worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -481,7 +469,7 @@ export function registerLivingTrees(
  */
 export function createFarmingManager(
   { prefabs }: ScenePrefabTarget,
-  { turfMap, worldState, worldEvents, player }: ScenePrefabInputs<'turfMap' | 'worldState' | 'worldEvents' | 'player'>,
+  { turfMap, worldState, player }: ScenePrefabInputs<'turfMap' | 'worldState' | 'player'>,
   systems: Pick<SaveDocument['world']['systems'], 'farming_manager' | 'worldsettingstimer'>,
 ): {
   farming_manager: FarmingManager;
@@ -489,13 +477,12 @@ export function createFarmingManager(
   dispose(): void;
 } {
   prefabs.register(NUTRIENTS_OVERLAY_PREFABS);
-  const stopTerraform = turfMap.onTerraform(data => worldEvents.emit('onterraform', data));
+  const stopTerraform = turfMap.onTerraform(data => TheWorld.PushEvent('onterraform', data));
   const worldsettingstimer = new WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>({});
   const farming_manager = new FarmingManager({
     map: turfMap,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
     tileSize: TILE_SIZE,
-    worldEvents,
     state: worldState,
     GetTemperatureAtXZ: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
     spawnOverlay: position => prefabs.spawnAs(NutrientsOverlayInstance, NUTRIENTS_OVERLAY_ID, position),
@@ -534,14 +521,13 @@ export function prepareFarmMap(
 /** farm_plow, farm_soil, farm_soil_debris and the sown seeds, with TheWorld.Map's soil functions they share. */
 export function registerFarm(
   target: ScenePrefabTarget,
-  { inventory, worldFx, groundItems, view }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems' | 'view'>,
+  { inventory, worldFx, groundItems }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems'>,
   farmMap: FarmMap,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmRegistration, {
     map: farmMap,
     fx: worldFx,
-    worldEvents: view.worldEvents,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     spawnSaveRecord: (position, item) => {
       inventory.entities.restore(item).setPosition(position.x, 0, position.z);
@@ -556,18 +542,16 @@ export function registerFarmPlants(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     worldFx,
     farming_manager,
     prefabFire,
     groundItems,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'worldFx' | 'farming_manager' | 'prefabFire' | 'groundItems'>,
+  }: ScenePrefabInputs<'worldState' | 'worldFx' | 'farming_manager' | 'prefabFire' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlantRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
     farming_manager,
-    worldEvents,
     fx: worldFx,
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -583,22 +567,18 @@ export function registerWeeds(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     worldFx,
     prefabFire,
     groundItems,
     turfMap,
     farming_manager,
-  }: ScenePrefabInputs<
-    'worldState' | 'worldEvents' | 'worldFx' | 'prefabFire' | 'groundItems' | 'turfMap' | 'farming_manager'
-  >,
+  }: ScenePrefabInputs<'worldState' | 'worldFx' | 'prefabFire' | 'groundItems' | 'turfMap' | 'farming_manager'>,
   farmMap: FarmMap,
 ) {
   const { prefabs } = target;
   const world: WeedWorld = {
     map: farmMap,
     farming_manager,
-    worldEvents,
     fx: worldFx,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -615,16 +595,14 @@ export function registerMoonTrees(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     prefabFire,
     groundItems,
     camera,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'prefabFire' | 'groundItems' | 'camera'>,
+  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems' | 'camera'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, moonTreeRegistration, {
     camera,
-    worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -691,17 +669,11 @@ export function registerPlantNormal(
 
 export function registerFarmPlots(
   target: ScenePrefabTarget,
-  {
-    inventory,
-    prefabFire,
-    worldEvents,
-    worldFx,
-  }: ScenePrefabInputs<'inventory' | 'prefabFire' | 'worldEvents' | 'worldFx'>,
+  { inventory, prefabFire, worldFx }: ScenePrefabInputs<'inventory' | 'prefabFire' | 'worldFx'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlotRegistration, {
     fire: prefabFire,
-    worldEvents,
     fx: worldFx,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     restorePrefab: (id, record) => prefabs.restore(id, record),

@@ -35,6 +35,7 @@ import { addComponent } from '../src/components';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { Update } from '../src/update';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 
@@ -62,6 +63,7 @@ async function setup() {
   });
   const loot: string[] = [];
   const emit = vi.fn();
+  TheWorld.ListenForEvent('ms_lordfruitflykilled', data => emit('ms_lordfruitflykilled', data));
   /** SpawnPrefab of what is not registered: the weed. */
   const spawnPrefab = vi.fn((prefab: string, at: { x: number; y: number; z: number }): PrefabInstance | undefined => {
     if (prefabs.has(prefab)) {
@@ -77,7 +79,6 @@ async function setup() {
       getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {}, emit } as never,
       spawnPrefab: spawnPrefab as never,
       isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),

@@ -1,15 +1,15 @@
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, EventEmitter } from '@dontstarve-web/signals';
+import { createMemo } from '@dontstarve-web/signals';
 import { cursorSlotAddress, inventorySlotAddress } from '@dontstarve-web/inventory';
 import { PlayerSpawner } from '../../packages/componets/src/playerspawner';
 import { CHARACTERS, type CharacterId } from '../../packages/prefab/src/characters';
 import { hasPlayerInventory, OnPlayerJoined } from '../../packages/prefab/src/player_common';
 import { portalPrefabs, PortalInstance, PORTAL_ID } from '../../packages/prefab/src/portal';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { FRAMES } from '../../packages/stategraphs/src/stategraph';
@@ -67,11 +67,9 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
     { tickingarea: () => createMemo(() => true) },
   );
   const { prefabs } = world;
-  const events = new EventEmitter<WorldEvents>();
   prefabs.register(
     portalPrefabs({
       isCave,
-      worldEvents: events,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
@@ -82,14 +80,13 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
   prefabs.track(playerPrefab.instance);
   playerPrefab.instance.setPosition(0, 0, 0);
   const player = playerPrefab.instance;
-  player.BindWorld({ worldEvents: events });
   player.components.inventory = inventory;
   inventory.bindActor(player);
   if (!hasPlayerInventory(player)) {
     throw new Error('Missing inventory');
   }
   const select = vi.fn();
-  const spawner = new PlayerSpawner(events, select);
+  const spawner = new PlayerSpawner(select);
   cleanups.push(() => {
     spawner.dispose();
     player.remove();
@@ -114,7 +111,6 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
     template,
     registry,
     state,
-    events,
     select,
     spawner,
     command,
@@ -178,7 +174,7 @@ it('channels an active idol, drops possessions, and restores only age and paid b
   fresh.player.OnNewSpawn?.(fresh.player);
   expect(fresh.player.OnNewSpawn).toBeUndefined();
   expect(fresh.player.starting_inventory).toBeUndefined();
-  fresh.spawner.SpawnAtLocation(fresh.events, fresh.player, ...save.players.local.transform.position, false);
+  fresh.spawner.SpawnAtLocation(TheWorld, fresh.player, ...save.players.local.transform.position, false);
   OnPlayerJoined(fresh.player);
   expect(fresh.inventory.get(inventorySlotAddress(0))).toMatchObject({ itemId: 'wortox_soul', count: 6 });
   // Alive 2 seconds before the offering and 3 channelling it: aging pauses when the portal takes the player.

@@ -17,13 +17,13 @@ import type { GroundItemDefinition, GroundSpawnOptions, ItemPrefabWorld } from '
 import { flingLoot, itemPrefabs, spawnGroundStack, type GroundStack } from '../../packages/prefab/src/itemPrefabs';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
-import type { WorldEventEmitter } from '../../packages/prefab/src/worldContext';
 import { ITEM_PREFAB_IDS } from '../../src/prefabDefinitions';
 import { RENAMED_ITEM_IDS } from '../../packages/prefab/src/renamedItems';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 
 import type { EntityRegistration } from '../../src/entityRegistry';
 import { bindTestItemWorld } from './testInventory';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 const ORIGIN = new THREE.Vector3();
 
@@ -53,7 +53,7 @@ export class ItemWorldFixture {
     _entities?: ItemEntityRegistry,
     fx?: ItemPrefabWorld['fx'],
     moleWorld?: ItemPrefabWorld['moleWorld'],
-    worldEvents?: WorldEventEmitter,
+    _worldEvents?: unknown,
     _mouseActions?: unknown,
     lightflierWorld?: ItemPrefabWorld['lightflierWorld'],
     tickingarea?: import('../../packages/signals/src').TileStateQuery,
@@ -116,7 +116,7 @@ export class ItemWorldFixture {
       SpawnPrefab: (prefab, saved) => this.prefabs.spawnAs(ItemEntity, prefab, ORIGIN, saved),
     });
     // DefaultBurntFn's ash.
-    this.stopAsh = worldEvents?.on('spawnAsh', position => {
+    this.stopAsh = TheWorld.ListenForEvent('spawnAsh', position => {
       this.spawnGroundItem({ ...SAVE_CATALOG.items.ash, itemId: 'ash', count: 1 }, position);
     });
   }

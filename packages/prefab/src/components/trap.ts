@@ -6,6 +6,7 @@ import { Timer } from '../../../componets/src/timer';
 import { addComponent } from '../components';
 import type { EntityTask, NewEnts, PrefabInstance } from '../prefabInstance';
 import { TheSim } from '../TheSim';
+import { TheWorld } from '../TheWorld';
 
 const TRAP_NO_TAGS = ['INLIMBO', 'untrappable'];
 const INLIMBO_TAGS = ['INLIMBO'];
@@ -257,7 +258,7 @@ export class Trap {
       }
       const numsouls = this.starvednumsouls ?? this.numsouls;
       if (numsouls !== undefined) {
-        this.inst.worldServices?.worldEvents?.emit('starvedtrapsouls', { numsouls, trap: this.inst });
+        TheWorld.PushEvent('starvedtrapsouls', { numsouls, trap: this.inst });
       }
       this.Reset(true);
       this.inst.sg?.goToState('empty');
@@ -397,7 +398,7 @@ export class Trap {
         // Not ported (Lua 383–385): the Wortox player does not handle harvesttrapsouls yet.
         // doer:PushEvent("harvesttrapsouls", { numsouls = self.numsouls, pos = pos })
         if (!doer) {
-          this.inst.worldServices?.worldEvents?.emit('starvedtrapsouls', { numsouls: this.numsouls, trap: this.inst });
+          TheWorld.PushEvent('starvedtrapsouls', { numsouls: this.numsouls, trap: this.inst });
         }
       }
 

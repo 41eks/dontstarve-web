@@ -1,5 +1,3 @@
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import * as THREE from 'three';
 import type { ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
 import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
@@ -61,7 +59,6 @@ export function farmFixture(
   prefabs.register(
     farmPlantPrefabs({
       getWatchWorldContent,
-      worldEvents: new EventEmitter<WorldEvents>(),
       fx: options.fx as FarmPlantWorld['fx'],
       spawnLoot: () => undefined,
       spawnPrefab,

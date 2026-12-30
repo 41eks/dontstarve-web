@@ -35,6 +35,7 @@ import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
 import { spawnStructureLoot } from './structureLoot';
 import { BurnableBinding, type FireFxHost } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const FARMPLOT_IDS = ['slow_farmplot', 'fast_farmplot'] as const;
 export type FarmPlotId = (typeof FARMPLOT_IDS)[number];
@@ -262,7 +263,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
     },
     spawnItem: prefab => world.spawnItem({ itemId: prefab, count: 1 }),
     placeItem: (item, position) => world.dropItem(item, position),
-    itemPlanted: (doer, pos) => world.worldEvents?.emit('itemplanted', { doer, pos }),
+    itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   });
   grower.level = CONFIG.plots[prefab].grower.level;
   grower.onplantfn = () => inst.SoundEmitter.PlaySound('dontstarve/wilson/plant_seeds');

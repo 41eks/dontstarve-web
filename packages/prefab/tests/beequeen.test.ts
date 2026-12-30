@@ -75,7 +75,6 @@ async function setup() {
       getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isPassableAtPoint: () => true,
       isOceanAtPoint: () => false,
       spawnLoot: (() => undefined) as never,

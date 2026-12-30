@@ -31,10 +31,10 @@ import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponent
 import { BurnableBinding, type FireFxHost, type BurnSpec } from './treeFire';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import type { WorldEventEmitter } from './worldContext';
 import catalog from './groundItems.json' with { type: 'json' };
 import { animationTiming } from './animationTimings';
 import type { EntityPersistData } from './saveRecord';
+import { TheWorld } from './TheWorld';
 
 export const MUSHTREE_MOON_ID = 'mushtree_moon' as const;
 export const MUSHTREE_MEDIUM_ID = 'mushtree_medium' as const;
@@ -151,7 +151,6 @@ export interface MushtreeWorld {
   /** Season is watched per tree through its transform's activity, so trees outside the tickingarea stop following it. */
   getWatchWorldContent?: GetWatchWorldContent;
   tickingarea?: TileStateQuery;
-  worldEvents: WorldEventEmitter;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
   sprites?: SpriteResources;
@@ -332,7 +331,7 @@ export class MushtreeInstance extends PrefabInstance {
       return;
     }
     const position = this.position.clone();
-    this.world.worldEvents.emit('spawnAsh', position);
+    TheWorld.PushEvent('spawnAsh', position);
     if (Math.random() < 0.5) {
       this.world.dropLoot([{ itemId: 'charcoal', count: 1 }], position);
     }
@@ -346,7 +345,7 @@ export class MushtreeInstance extends PrefabInstance {
     if (this.isRemoved) {
       return;
     }
-    this.world.worldEvents.emit('spawnAsh', this.position.clone());
+    TheWorld.PushEvent('spawnAsh', this.position.clone());
     this.remove();
   }
 

@@ -1,6 +1,7 @@
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { GetTime } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 export interface FarmSoilDrinkerSaveData {
   readonly time: { readonly dry?: number; readonly wet?: number };
@@ -27,7 +28,7 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
     // Lua 6
     this.Reset();
     // Lua 8
-    inst.DoTaskInTime(0, i => i.worldServices?.worldEvents?.emit('ms_registersoildrinker', i));
+    inst.DoTaskInTime(0, i => TheWorld.PushEvent('ms_registersoildrinker', i));
   }
 
   /** The entity's removal does not run OnRemoveFromEntity: the farming_manager listens to its `onremove`. */
@@ -36,7 +37,7 @@ export class FarmSoilDrinker<Inst extends PrefabInstance = PrefabInstance> {
   /** Lua 11-13. */
   OnRemoveFromEntity(): void {
     // Lua 12
-    this.inst.worldServices?.worldEvents?.emit('ms_unregistersoildrinker', this.inst);
+    TheWorld.PushEvent('ms_unregistersoildrinker', this.inst);
   }
 
   /** Lua 15-17. */

@@ -18,7 +18,7 @@ import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
-import type { WorldEventEmitter } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const DECIDUOUS_ID = 'deciduoustree' as const;
 export const DECIDUOUS_SPAWN_IDS = [
@@ -62,8 +62,6 @@ SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 export interface DeciduousWorld extends LeafWorld {
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
-  /** DefaultBurntFn: one ash at the burnt inst's position. */
-  readonly worldEvents: WorldEventEmitter;
   /** SpawnPrefab for the leaves the tree throws off. */
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
   getWatchWorldContent?: GetWatchWorldContent;
@@ -255,7 +253,7 @@ function bindFire(inst: DeciduousInstance): void {
 
 /** DefaultBurntFn on a stump: one ash, then the inst is removed. */
 function burnStump(inst: DeciduousInstance): void {
-  inst.world.worldEvents.emit('spawnAsh', inst.getPosition().clone());
+  TheWorld.PushEvent('spawnAsh', inst.getPosition().clone());
   inst.remove();
 }
 

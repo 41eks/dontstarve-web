@@ -51,7 +51,7 @@ export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
 export type RookWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsAboveGroundAtPoint, for the brain's RunAway. */
@@ -260,7 +260,6 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.fx = world.fx;
   inst.spawnPrefab = world.spawnPrefab;

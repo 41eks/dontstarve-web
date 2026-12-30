@@ -72,7 +72,7 @@ const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> & {
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
     isWalkable(position: Vector3): boolean;
@@ -589,7 +589,6 @@ function fn(
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.fx = world.fx;

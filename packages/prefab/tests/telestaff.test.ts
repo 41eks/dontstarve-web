@@ -1,7 +1,5 @@
 import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import { Locomotor } from '../src/locomotor';
-import type { WorldEvents } from '../src/worldContext';
-import { EventEmitter } from '../../signals/src/EventEmitter';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
@@ -30,6 +28,7 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { wilsonPlayer, played } from '../../../tests/fixtures/wilsonPlayer';
 import { createPlayerPrefab } from '../../../tests/fixtures/playerVisual';
 import * as CANNON from 'cannon-es';
+import { TheWorld } from '../src/TheWorld';
 
 /** A creature with a motor, as the prefabs that add locomotor are. */
 class Creature extends PrefabInstance {
@@ -72,14 +71,12 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
   };
   store.add('telestaff', 1, undefined, undefined, remainingUses);
   const staff = store.getEntity(bag)!;
-  const worldEvents = new EventEmitter<WorldEvents>();
-  worldEvents.on('ms_sendlightningstrike', world.sendLightningStrike);
-  worldEvents.on('ms_deltamoisture', world.deltaMoisture);
+  TheWorld.ListenForEvent('ms_sendlightningstrike', world.sendLightningStrike);
+  TheWorld.ListenForEvent('ms_deltamoisture', world.deltaMoisture);
   staff.BindWorld({
     map: prefabWorldMap({ isPassableAtPoint: point => point.x < 80 }),
     topology: { nodes: world.topologyNodes },
     isCave,
-    worldEvents,
   });
   const lengths = (name: string) => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30;
   const player = wilsonPlayer(lengths, inst => {

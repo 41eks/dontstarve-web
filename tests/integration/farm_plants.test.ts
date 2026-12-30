@@ -1,5 +1,3 @@
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -314,7 +312,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
           trace.push(['AddSoilMoistureAtPoint', moisture]);
         },
       } as unknown as FarmingManager,
-      worldEvents: new EventEmitter<WorldEvents>(),
       fx: { spawn: spawned } as unknown as WorldFx,
       spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
       spawnLoot: () => undefined,

@@ -174,7 +174,6 @@ export function bindPlayerInteraction(
   const deployMap = createDeployMap({
     turf: turfMap,
     ents: prefabs,
-    worldEvents: view.worldEvents,
     farm: farmMap,
     getCameraHeading: () => view.cameraHeading.value,
     spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),

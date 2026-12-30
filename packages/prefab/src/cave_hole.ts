@@ -9,10 +9,10 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import type { SpawnGroundItem } from './groundPrefab';
-import type { WorldEventEmitter } from './worldContext';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { setMouseTargetEnabled } from './mouseTargets';
 import { TILE_SIZE } from './tile';
+import { TheWorld } from './TheWorld';
 
 export const CAVE_HOLE_ID = 'cave_hole' as const;
 const CAVE_HOLE_SURFACE_ID = 'cave_hole_surface' as const;
@@ -29,7 +29,6 @@ export interface CaveHoleWorld {
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
   spawnGroundItem?: SpawnGroundItem;
-  worldEvents?: WorldEventEmitter;
   /** SpawnPrefab for the surface child, whose display loads its art. */
   spawnPrefab(prefab: typeof CAVE_HOLE_SURFACE_ID, position: ReadonlyVector3): PrefabInstance;
 }
@@ -198,14 +197,12 @@ export function caveHolePrefabs(
         setMouseTargetEnabled(inst.transform.model, false);
         if (world.spawnGroundItem) {
           inst.DoTaskInTime(0, tryspawn);
-          if (world.worldEvents) {
-            inst.onRemove(
-              world.worldEvents.on('resetruins', () => {
-                inst.allowspawn = true;
-                inst.DoTaskInTime(Math.random() * 0.75, tryspawn);
-              }),
-            );
-          }
+          inst.onRemove(
+            TheWorld.ListenForEvent('resetruins', () => {
+              inst.allowspawn = true;
+              inst.DoTaskInTime(Math.random() * 0.75, tryspawn);
+            }),
+          );
         }
       },
     },

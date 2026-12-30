@@ -65,7 +65,6 @@ function setup(initialAwake: boolean) {
       getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
       fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isWalkable: () => true,
       isSurroundedByWater: () => false,
       spawnLoot: () => undefined,

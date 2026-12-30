@@ -32,5 +32,6 @@ const LAND = {
 const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefined };
 beforeEach(() => {
   TheSim.BindEnts(NO_ENTS);
+  TheWorld.Reset();
   TheWorld.BindMap(LAND);
 });

@@ -87,7 +87,6 @@ function setup() {
   const world = {
     getWatchWorldContent: sources.getWatchWorldContent,
     player: playerDisplay.model,
-    worldEvents: { emit: vi.fn() },
     fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() },
     isWalkable: () => true,
     spawnLoot: vi.fn(),
@@ -176,7 +175,6 @@ function forest(context: ReturnType<typeof setup>, days: number) {
     id === 'pine_needles_chop' ? createEmptyEntity(id).instance : context.prefabs.spawn(id, at);
   const world = {
     camera: new PerspectiveCamera(),
-    worldEvents: { emit: vi.fn() },
     spawnPrefab,
     spawnGroundItem: vi.fn(),
     isOcean: () => false,

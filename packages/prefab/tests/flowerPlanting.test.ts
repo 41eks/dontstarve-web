@@ -23,13 +23,12 @@ import { createDeployMap } from '../src/deployMap';
 import { deployActor, landTurf } from './deployActor';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
-import { createSignal, EventEmitter, scheduler } from '../../signals/src';
+import { createSignal, scheduler } from '../../signals/src';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
 import { createEquipmentExistenceState } from '../../signals/src';
 import { canDoSceneAction } from '../../../tests/fixtures/sceneActions';
-import type { WorldEvents } from '../src/worldContext';
 import { Combat } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
@@ -45,6 +44,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { prefabInstance } from '../src/prefabInstance';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { TheWorld } from '../src/TheWorld';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -69,7 +69,6 @@ function setup(random = () => 0.5) {
     player,
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
-    worldEvents: new EventEmitter<WorldEvents>(),
     cameraFacing: createSignal(1),
     cameraHeading: createSignal(0),
     TheCamera: fixedCamera(0),
@@ -82,7 +81,6 @@ function setup(random = () => 0.5) {
     flowerPrefabs({
       fire,
       random,
-      worldEvents: world.worldEvents,
       spawnGroundItem: ({ itemId, count }) => inventory.entities.create({ itemId, count }),
     }),
   );
@@ -224,7 +222,7 @@ it('quick-picks petals at frame six, preserves a cancelled flower and reloads th
     const component = prefabInstance(flower)!.components.pickable;
     const entity = findActionEntity(flower)!;
     expect(canDoSceneAction('PICK', flower, picker)).toBe(true);
-    s.world.worldEvents.on('plantkilled', killed);
+    TheWorld.ListenForEvent('plantkilled', killed);
     const picked = vi.fn(() => expect(flower.parent).toBe(s.world.scene));
     prefabInstance(flower)!.ListenForEvent('picked', picked);
     const pick = () => controller.DoAction(controller.createAction({ action: 'PICK', target: entity })!);
@@ -461,11 +459,10 @@ it('restores natural flowers without changing their planted flag and preserves b
 
 it('uses the live instance in source callbacks and declares type changes without waiting for art', () => {
   const random = vi.fn(() => 0.5);
-  const worldEvents = new EventEmitter<WorldEvents>(),
-    killed = vi.fn();
-  worldEvents.on('plantkilled', killed);
+  const killed = vi.fn();
+  TheWorld.ListenForEvent('plantkilled', killed);
   const fire = FireFxHost.create('/dst/data/anim');
-  const flower = new FlowerInstance({ fire, worldEvents, spawnGroundItem: vi.fn() }, random);
+  const flower = new FlowerInstance({ fire, spawnGroundItem: vi.fn() }, random);
   flower.setPosition(3, 0, 6);
   try {
     expect(flower.sprite.loaded).toBe(false);
@@ -503,7 +500,7 @@ it('uses the live instance in source callbacks and declares type changes without
     const thorns = vi.fn();
     picker.ListenForEvent('thorns', () => thorns('thorns'));
     const events: string[] = [];
-    worldEvents.on('plantkilled', () => events.push('plantkilled'));
+    TheWorld.ListenForEvent('plantkilled', () => events.push('plantkilled'));
     flower.ListenForEvent('picked', () => events.push('picked'));
     flower.onRemove(() => events.push('removed'));
     expect(pickable.Pick(picker)).toBe(true);

@@ -18,6 +18,7 @@ import type { HomeSeeker } from './homeseeker';
 import { OCEAN_FISH } from './oceanfishdef';
 import { Timer } from './timer';
 import { TheSim } from '../../prefab/src/TheSim';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 /** What the component reads of ocean_trawler.lua's inst. */
 export type OceanTrawlerInst = PrefabInstance & {
@@ -421,7 +422,7 @@ export class OceanTrawler {
           }
           // Lua 345-349: pushed without a shoal too, as FindEntities answers a table.
           const [shoal] = TheSim.FindEntities(pt.x, pt.y, pt.z, this.nearbyshoalrange, SHOAL_MUST_TAGS);
-          world.worldEvents?.emit('ms_shoalfishhooked', shoal);
+          TheWorld.PushEvent('ms_shoalfishhooked', shoal);
         }
       }
       // Lua 352-357
@@ -478,7 +479,7 @@ export class OceanTrawler {
           const home = (fish.components as { homeseeker?: HomeSeeker<PrefabInstance> }).homeseeker?.home;
           // conventions-allow prefab-id-branch: oceantrawler.lua 411 compares the home's prefab itself.
           if (home !== undefined && home.isValid() && home.prefab === 'oceanfish_shoalspawner') {
-            this.inst.worldServices?.worldEvents?.emit('ms_shoalfishhooked', home);
+            TheWorld.PushEvent('ms_shoalfishhooked', home);
           }
           // Lua 416-419
           fish.remove();

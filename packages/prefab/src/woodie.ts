@@ -170,10 +170,10 @@ function SetWereVision(inst: PlayerInstance, mode: WereMode): void {
  * the client's own copy of what the forms set.
  */
 function SetWereMode(inst: PlayerInstance, mode: WereMode): void {
-  const { worldEvents, TheFocalPoint } = inst.worldServices ?? {};
+  const { TheFocalPoint } = inst.worldServices ?? {};
   if (IsWereMode(mode)) {
     // Lua 425-433
-    worldEvents?.emit('enabledynamicmusic', false);
+    TheWorld.PushEvent('enabledynamicmusic', false);
     if (TheFocalPoint && !TheFocalPoint.SoundEmitter.PlayingSound('beavermusic')) {
       TheFocalPoint.SoundEmitter.PlaySound(
         mode === WEREMODES.BEAVER
@@ -186,7 +186,7 @@ function SetWereMode(inst: PlayerInstance, mode: WereMode): void {
     }
   } else {
     // Lua 452-453
-    worldEvents?.emit('enabledynamicmusic', true);
+    TheWorld.PushEvent('enabledynamicmusic', true);
     TheFocalPoint?.SoundEmitter.KillSound('beavermusic');
   }
 }

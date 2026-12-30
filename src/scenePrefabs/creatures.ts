@@ -229,7 +229,6 @@ export function registerBeeQueens(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     turfMap,
     pathfinder,
@@ -240,7 +239,6 @@ export function registerBeeQueens(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'turfMap'
     | 'pathfinder'
@@ -256,7 +254,6 @@ export function registerBeeQueens(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isPassableAtPoint: (position, allowWater) =>
       turfMap.IsPassableAtPoint(position.x, position.y, position.z, allowWater),
     isOceanAtPoint: position => turfMap.IsOceanAtPoint(position.x, position.y, position.z),
@@ -273,7 +270,6 @@ export function registerDragonflies(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -286,7 +282,6 @@ export function registerDragonflies(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -304,7 +299,6 @@ export function registerDragonflies(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     isSurroundedByWater: (position, radius) => IsSurroundedByWater(turfMap, position.x, position.z, radius),
     spawnLoot: catalogLootSpawner(groundItems),
@@ -647,15 +641,13 @@ export function registerSpiderDens(
 export function registerSlurtleholes(
   target: ScenePrefabTarget,
   {
-    worldEvents,
     prefabFire,
     worldFx,
     mapHalfSize,
     turfMap,
-  }: ScenePrefabInputs<'worldEvents' | 'prefabFire' | 'worldFx' | 'mapHalfSize' | 'turfMap'>,
+  }: ScenePrefabInputs<'prefabFire' | 'worldFx' | 'mapHalfSize' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, slurtleholeRegistration, {
-    worldEvents,
     fire: prefabFire,
     fx: worldFx,
     spawnChild: (prefab, position) => target.prefabs.spawnAs(SlurtleInstance, prefab, position),
@@ -941,7 +933,6 @@ export function registerRooks(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -953,7 +944,6 @@ export function registerRooks(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -970,7 +960,6 @@ export function registerRooks(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
@@ -986,7 +975,6 @@ export function registerBishops(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -997,7 +985,6 @@ export function registerBishops(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1013,7 +1000,6 @@ export function registerBishops(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
@@ -1027,7 +1013,6 @@ export function registerLavaes(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1038,7 +1023,6 @@ export function registerLavaes(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1054,7 +1038,6 @@ export function registerLavaes(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
@@ -1071,7 +1054,6 @@ export function registerFruitFlies(
     worldState,
     world,
     worldFx,
-    worldEvents,
     isCave,
     groundItems,
     mapHalfSize,
@@ -1083,7 +1065,6 @@ export function registerFruitFlies(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'isCave'
     | 'groundItems'
     | 'mapHalfSize'
@@ -1102,7 +1083,6 @@ export function registerFruitFlies(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isCave,
     isPassableAtPoint: (position, allowWater) =>
       isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
@@ -1149,11 +1129,10 @@ export function registerLunarThrallPlants(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     prefabFire,
     isCave,
-  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'worldEvents' | 'groundItems' | 'prefabFire' | 'isCave'>,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'groundItems' | 'prefabFire' | 'isCave'>,
 ) {
   const { prefabs } = target;
   const context = {
@@ -1161,7 +1140,6 @@ export function registerLunarThrallPlants(
     fx: worldFx,
     fire: prefabFire,
     physics: world,
-    worldEvents,
     isCave,
     spawnGroundItem: groundItems.spawnGroundItem,
     // Its vine and the vine's nubs; planarentity.lua also spawns planar_resist_fx, which is not ported, through it.
@@ -1200,7 +1178,6 @@ export function registerLeifs(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1211,7 +1188,6 @@ export function registerLeifs(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1227,7 +1203,6 @@ export function registerLeifs(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
   });
@@ -1240,7 +1215,6 @@ export function registerKnights(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1251,7 +1225,6 @@ export function registerKnights(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1267,7 +1240,6 @@ export function registerKnights(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
   });
@@ -1352,7 +1324,6 @@ export function registerHounds(
     worldState,
     world,
     worldFx,
-    worldEvents,
     groundItems,
     mapHalfSize,
     turfMap,
@@ -1365,7 +1336,6 @@ export function registerHounds(
     | 'worldState'
     | 'world'
     | 'worldFx'
-    | 'worldEvents'
     | 'groundItems'
     | 'mapHalfSize'
     | 'turfMap'
@@ -1398,7 +1368,6 @@ export function registerHounds(
     physics: world,
     pathfinder,
     player,
-    worldEvents,
     isWalkable,
     hounded,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
@@ -1445,7 +1414,6 @@ export function registerNightmareLights(
   target: ScenePrefabTarget,
   {
     worldState,
-    worldEvents,
     worldFx,
     groundItems,
     mapHalfSize,
@@ -1453,21 +1421,12 @@ export function registerNightmareLights(
     pathfinder,
     playerInstance,
   }: ScenePrefabInputs<
-    | 'worldState'
-    | 'worldEvents'
-    | 'worldFx'
-    | 'groundItems'
-    | 'mapHalfSize'
-    | 'turfMap'
-    | 'pathfinder'
-    | 'playerInstance'
+    'worldState' | 'worldFx' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'
   >,
 ) {
   const { prefabs } = target;
   const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, nightmareCreatureRegistration, {
-    // No riftspawner: components/riftspawner.lua is not ported, so no shadow rift ever opens.
-    worldEvents,
     fx: worldFx,
     spawnHornAttack: position =>
       prefabs.spawnAs(RuinsNightmareHornAttackInstance, RUINSNIGHTMARE_HORN_ATTACK_ID, position),

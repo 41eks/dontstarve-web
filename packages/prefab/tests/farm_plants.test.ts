@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, EventEmitter } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -27,7 +27,6 @@ import { TILE_SIZE } from '../src/tile';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { weighted_seed_table } from '../src/weed_defs';
 import { weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
-import type { WorldEvents } from '../src/worldContext';
 import { TheWorld } from '../src/TheWorld';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -49,13 +48,11 @@ function setup(playerPosition = new THREE.Vector3()) {
   // A plowed tile under the plants, with the farming_manager's nutrients and moisture.
   const turf = new TurfMap(20 * TILE_SIZE);
   TheWorld.BindMap(turf);
-  const worldEvents = new EventEmitter<WorldEvents>();
-  turf.onTerraform(data => worldEvents.emit('onterraform', data));
+  turf.onTerraform(data => TheWorld.PushEvent('onterraform', data));
   const farming_manager = new FarmingManager({
     map: turf,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
     tileSize: TILE_SIZE,
-    worldEvents,
     state: { wetness: createSignal(0), preciptype: createSignal('none'), precipitationRate: createSignal(0) },
     GetTemperatureAtXZ: () => 20,
     spawnOverlay: position => NUTRIENTS_OVERLAY_PREFABS[NUTRIENTS_OVERLAY_ID].fn(position, undefined as never),
@@ -73,7 +70,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     farmPlantPrefabs({
       getWatchWorldContent: content.getWatchWorldContent,
       farming_manager,
-      worldEvents,
       spawnLoot: () => undefined,
       spawnPrefab,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
@@ -84,7 +80,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     weedPlantPrefabs({
       getWatchWorldContent: content.getWatchWorldContent,
       farming_manager,
-      worldEvents,
       spawnPrefab,
     } as unknown as WeedWorld),
   );

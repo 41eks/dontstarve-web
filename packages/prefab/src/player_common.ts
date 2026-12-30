@@ -633,7 +633,7 @@ function OnAttunementLost(inst: PlayerInstance, data: { readonly proxy: Attunabl
 
 // Lua 843-868
 export function OnPlayerJoined(inst: PlayerInstance) {
-  inst.worldServices?.worldEvents?.emit('ms_playerjoined', inst);
+  TheWorld.PushEvent('ms_playerjoined', inst);
   // Lua 863-866: loading an attunement above has no fx.
   inst.ListenForEvent('gotnewattunement', OnGotNewAttunement);
   inst.ListenForEvent('attunementlost', OnAttunementLost);
@@ -801,7 +801,7 @@ function OnNewSpawn(inst: PlayerWithInventory, starting_item_skins?: Readonly<Re
   // Lua 1498-1500
   delete inst.OnNewSpawn;
   delete inst.starting_inventory;
-  inst.worldServices?.worldEvents?.emit('ms_newplayerspawned', inst);
+  TheWorld.PushEvent('ms_newplayerspawned', inst);
 }
 
 export interface RerollData {

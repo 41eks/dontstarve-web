@@ -52,7 +52,6 @@ function setup() {
       getWatchWorldContent: bindTestWorld().getWatchWorldContent,
       fx: { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() } as never,
       player,
-      worldEvents: { on: () => () => {} } as never,
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
     }),

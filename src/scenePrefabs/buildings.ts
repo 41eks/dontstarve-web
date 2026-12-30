@@ -159,10 +159,9 @@ export function registerPigKings(
 
 export function registerAtriumFence(
   target: ScenePrefabTarget,
-  { worldEvents, world, playerInstance }: ScenePrefabInputs<'worldEvents' | 'world' | 'playerInstance'>,
+  { world, playerInstance }: ScenePrefabInputs<'world' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, atriumFenceRegistration, {
-    worldEvents,
     physics: world,
     getPlayers: () => [playerInstance],
   });
@@ -170,15 +169,10 @@ export function registerAtriumFence(
 
 export function registerAtriumGate(
   target: ScenePrefabTarget,
-  {
-    worldEvents,
-    pathfinder,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder' | 'groundItems'>,
+  { pathfinder, groundItems }: ScenePrefabInputs<'worldState' | 'pathfinder' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
-    worldEvents,
     pathfinder,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,

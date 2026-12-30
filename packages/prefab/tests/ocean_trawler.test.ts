@@ -34,6 +34,7 @@ import { PrefabInstance, prefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import type { WorldContext } from '../src/worldContext';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new THREE.Vector3(3, 0, -6);
 const SKIN = 'ocean_trawler_pirate';
@@ -425,9 +426,9 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
     },
     spawnLoot: (itemId: string) => line('spawn', itemId),
     dropItem: (dropped: ItemEntity, at: THREE.Vector3) => dropped.setPosition(at.x, at.y, at.z),
-    worldEvents: { emit: (name: string, data?: PrefabInstance) => line(name, data?.prefab ?? 'none') },
     schoolspawner: { GetFishPrefabAtPoint: () => 'oceanfish_small_1', CalcPercentOceanTilesAtPoint: () => 1 },
   } as never);
+  TheWorld.ListenForEvent('ms_shoalfishhooked', shoal => line('ms_shoalfishhooked', shoal?.prefab ?? 'none'));
   scheduler.advance(input.startTick * dt - scheduler.now);
   const { load, play, buildings } = context;
   // The Lua engine delivers clip completion explicitly: pause only the clip clock.

@@ -61,7 +61,7 @@ export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
 
 /** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
 export type BishopWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain. */
@@ -406,7 +406,6 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

@@ -44,12 +44,13 @@ import {
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
 
 /** What the world gives the ice. */
 export type SharkboiIceHazardWorld = Pick<PrefabWorldContext, 'spawnGroundItem' | 'spawnPrefab' | 'fx'> &
-  Required<Pick<PrefabWorldContext, 'worldEvents' | 'isOcean'>>;
+  Required<Pick<PrefabWorldContext, 'isOcean'>>;
 
 declare module './worldContext' {
   interface WorldEvents {
@@ -368,10 +369,10 @@ function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType
   MakeHauntableWork(inst);
 
   inst.ListenForEvent('timerdone', OnTimerDone);
-  const stopTick = world.worldEvents.on('ms_cleanupticksharkboiarena', () => CleanupTick(inst));
+  const stopTick = TheWorld.ListenForEvent('ms_cleanupticksharkboiarena', () => CleanupTick(inst));
   inst._cleanupevent = stopTick;
   inst.onRemove(stopTick);
-  inst.onRemove(world.worldEvents.on('ms_cleanedupsharkboiarena', () => CleanupForced(inst)));
+  inst.onRemove(TheWorld.ListenForEvent('ms_cleanedupsharkboiarena', () => CleanupForced(inst)));
   inst.ListenForEvent('on_collide', (inst, data) => OnCollide(inst, data as Parameters<Lua.OnCollide>[1]));
 
   // Make sure we start at a good height for starting in a season when it shouldn't start as full.

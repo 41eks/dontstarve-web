@@ -1,5 +1,3 @@
-import { EventEmitter } from '@dontstarve-web/signals';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { lordFruitFlyPrefabs } from '../../packages/prefab/src/lordfruitfly';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -92,7 +90,6 @@ async function setup() {
       getWatchWorldContent: worldContent.getWatchWorldContent,
       player: new Group(),
       fx: { spawn: () => {}, shatter: () => {}, collapse: () => {} } as never,
-      worldEvents: new EventEmitter<WorldEvents>(),
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       spawnPrefab: (prefab, at) => world.prefabs.spawn(prefab, at),

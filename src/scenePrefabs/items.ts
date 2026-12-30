@@ -32,7 +32,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'isCave'
   | 'shardLink'
   | 'topology'
-  | 'worldEvents'
   | 'farming_manager'
   | 'dstLighting'
 >;
@@ -111,7 +110,6 @@ function createItemWorld(
     isCave,
     shardLink,
     topology,
-    worldEvents,
     farming_manager,
     dstLighting,
   }: ItemWorldInputs,
@@ -161,7 +159,6 @@ function createItemWorld(
     topology,
     isCave,
     shard: shardLink,
-    worldEvents,
     farming_manager,
     spawnPrefab: (prefab, position, skinId) => registry.SpawnPrefab(prefab, position, skinId),
     reskinEffects,

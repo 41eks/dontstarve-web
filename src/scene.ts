@@ -29,7 +29,6 @@ import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
-import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
@@ -59,6 +58,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefab/groundItems';
 import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
 import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
 export { world, worldState };
 export type DisposalEvents = { dispose: void };
@@ -181,8 +181,6 @@ export async function startScene(
       throw new AggregateError(errors, 'Unable to dispose the scene');
     }
   };
-
-  const worldEvents = new EventEmitter<WorldEvents>();
   let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
   // world.lua:570: TheWorld:AddComponent("klaussackloot").
   const klaussackloot = new KlausSackLoot();
@@ -201,7 +199,7 @@ export async function startScene(
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);
     sharedPrefabDisposers.push(
-      worldEvents.on('enabledynamicmusic', enable => dynamicMusic.OnEnableDynamicMusic(enable)),
+      TheWorld.ListenForEvent('enabledynamicmusic', enable => dynamicMusic.OnEnableDynamicMusic(enable)),
       () => dynamicMusic.dispose(),
     );
 
@@ -216,25 +214,21 @@ export async function startScene(
       groundCreep.dispose();
     });
     prefabDisposers.push(
-      worldEvents.on('ms_sendlightningstrike', position => {
+      TheWorld.ListenForEvent('ms_sendlightningstrike', position => {
         SendLightningStrike({ root: scene, fx: worldFx }, position);
       }),
-      worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
+      TheWorld.ListenForEvent('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
       // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
-      worldEvents.on('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
-      worldEvents.on('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
-      worldEvents.on('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
+      TheWorld.ListenForEvent('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
+      TheWorld.ListenForEvent('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
+      TheWorld.ListenForEvent('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
       worldState.weather.BindWorld({
-        PushEvent: (event, pos) => worldEvents.emit(event, pos),
+        PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
         // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
         SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
       }),
     );
-    const farming = createFarmingManager(
-      target,
-      { turfMap, worldState, worldEvents, player },
-      initialSave.world.systems,
-    );
+    const farming = createFarmingManager(target, { turfMap, worldState, player }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
     farming_manager = farming.farming_manager;
     worldsettingstimer = farming.worldsettingstimer;
@@ -268,7 +262,6 @@ export async function startScene(
       world,
       worldState,
       inventory,
-      worldEvents,
       worldFx,
       prefabFire,
       itemSprites,
@@ -310,7 +303,6 @@ export async function startScene(
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
     playerInstance.BindWorld({
       ...playerInstance.worldServices,
-      worldEvents,
       // TheCamera, which player_common.lua ShakeCamera shakes.
       TheCamera: followCamera,
       TheFocalPoint,
@@ -530,7 +522,6 @@ export async function startScene(
   return {
     ...scenePrefabs,
     farming_manager,
-    worldEvents,
     registry,
     prefabs,
     groundItems,

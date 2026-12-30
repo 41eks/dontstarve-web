@@ -424,7 +424,7 @@ export class Placer<Inst extends PlacerInst = PlacerInst> {
   //   // Lua 145-147: self.axisalignedhelpers.parent:ListenForEvent("refreshaxisalignedplacementintervals", function()
   //   //   self:InitializeAxisAlignedHelpers()
   //   //   end, ThePlayer)
-  //   // API map: ListenForEvent("refreshaxisalignedplacementintervals", fn, source) calls fn(source, data: EventData<'refreshaxisalignedplacementintervals'>) when source pushes it; a TheWorld source uses the injected worldEvents.on.
+  //   // API map: ListenForEvent("refreshaxisalignedplacementintervals", fn, source) calls fn(source, data: EventData<'refreshaxisalignedplacementintervals'>) when source pushes it; a TheWorld source uses TheWorld.ListenForEvent.
   //   TODO<void>(145);
   // }
 

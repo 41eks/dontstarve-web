@@ -1,7 +1,6 @@
 import { MoonTrader, type OfferingResult } from '../../componets/src/moontrader';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { PlayerWithInventory, RerollData } from './player_common';
-import type { WorldEventEmitter } from './worldContext';
 import type { EntityTask } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -26,6 +25,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { MULTIPLAYER_PORTAL_MOONROCK_CONFIG as CONFIG } from './generated/multiplayer_portal_moonrock.schema';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 export const PORTAL_ID = 'multiplayer_portal_moonrock' as const;
 export const PORTAL_FX_ID = 'multiplayer_portal_moonrock_fx' as const;
@@ -44,7 +44,6 @@ const PORTAL_ANIMATION_LENGTHS = animationLengths('portal_moonrock.zip');
 const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> = CONFIG.sounds;
 
 export interface PortalWorld {
-  worldEvents?: WorldEventEmitter;
   /** GetPortalRez, which ms_onportalrez announces as it changes. */
   portalRez?: ReadonlySignal<boolean>;
   /** SpawnPrefab for the moonrock fx child. */
@@ -71,7 +70,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
 
   constructor(world: PortalWorld, position: ReadonlyVector3) {
     super(PORTAL_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
-    this.BindWorld({ isCave: world.isCave, worldEvents: world.worldEvents });
+    this.BindWorld({ isCave: world.isCave });
     this.setPosition(position.x, 0, position.z);
     this.AddSoundEmitter();
     for (const tag of CONFIG.tags) {
@@ -122,26 +121,24 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     cleanups.push(this.ListenForEvent('rez_player', () => OnRezPlayer(this)));
 
     // Lua 107-124
-    if (world.worldEvents) {
-      cleanups.push(
-        world.worldEvents.on('ms_newplayercharacterspawned', ({ player }) => {
-          player.AnimState.SetMultColour(0, 0, 0, 1);
-          player.Hide();
-          player.controllerEnabled = false;
-          player.DoTaskInTime(12 * FRAMES, inst => {
-            inst.Show();
-            inst.DoTaskInTime(60 * FRAMES, () => {
-              inst.components.colourtweener?.StartTween([1, 1, 1, 1], 14 * FRAMES, () => {
-                inst.controllerEnabled = true;
-              });
+    cleanups.push(
+      TheWorld.ListenForEvent('ms_newplayercharacterspawned', ({ player }) => {
+        player.AnimState.SetMultColour(0, 0, 0, 1);
+        player.Hide();
+        player.controllerEnabled = false;
+        player.DoTaskInTime(12 * FRAMES, inst => {
+          inst.Show();
+          inst.DoTaskInTime(60 * FRAMES, () => {
+            inst.components.colourtweener?.StartTween([1, 1, 1, 1], 14 * FRAMES, () => {
+              inst.controllerEnabled = true;
             });
           });
-          if (!this.sg.hasStateTag('construction')) {
-            this.sg.goToState('spawn_pre', true);
-          }
-        }),
-      );
-    }
+        });
+        if (!this.sg.hasStateTag('construction')) {
+          this.sg.goToState('spawn_pre', true);
+        }
+      }),
+    );
     moonrock_master_postinit(this);
     // The stategraph and the clip it waits for sleep with the entity.
     const status = watchSignal(this.status, stop => cleanups.push(stop));
@@ -234,7 +231,7 @@ function moonrock_onaccept(inst: PortalInstance, giver: PlayerWithInventory): vo
   // Not ported (Lua 370-385): the player has no leader with follower inventories or socketholders.
   // for k, v in pairs(giver.components.leader.followers) do ... end
   inst._savedata[giver.userid] = giver.SaveForReroll();
-  inst.worldServices?.worldEvents?.emit('ms_playerdespawnanddelete', giver);
+  TheWorld.PushEvent('ms_playerdespawnanddelete', giver);
 }
 // Lua 391-397
 function moonrock_onsave(inst: PortalInstance, data: EntityPersistData): void {
@@ -259,24 +256,21 @@ function moonrock_master_postinit(inst: PortalInstance): void {
     inst.OnEntityWake = moonrock_onwake;
     inst.OnSave = moonrock_onsave;
     inst.OnLoad = moonrock_onload;
-    const events = inst.worldServices?.worldEvents;
-    if (events) {
-      // Lua 413-425
-      inst.onRemove(
-        events.on('ms_newplayerspawned', player => {
-          const data = inst._savedata[player.userid];
-          if (data) {
-            player.LoadForReroll(data);
-            delete inst._savedata[player.userid];
-          }
-        }),
-      );
-      inst.onRemove(
-        events.on('ms_playerjoined', player => {
+    // Lua 413-425
+    inst.onRemove(
+      TheWorld.ListenForEvent('ms_newplayerspawned', player => {
+        const data = inst._savedata[player.userid];
+        if (data) {
+          player.LoadForReroll(data);
           delete inst._savedata[player.userid];
-        }),
-      );
-    }
+        }
+      }),
+    );
+    inst.onRemove(
+      TheWorld.ListenForEvent('ms_playerjoined', player => {
+        delete inst._savedata[player.userid];
+      }),
+    );
   }
 }
 

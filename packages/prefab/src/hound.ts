@@ -130,9 +130,7 @@ export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
 export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'hounded'> &
-  Required<
-    Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents' | 'spawnPrefab' | 'spawnGroundItem'>
-  > & {
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'spawnPrefab' | 'spawnGroundItem'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
     isWalkable(position: Vector3): boolean;
@@ -560,7 +558,6 @@ export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
     spawnPrefab: world.spawnPrefab,
     hounded: world.hounded,
   });

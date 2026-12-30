@@ -49,7 +49,7 @@ export const KNIGHT_ID = CONFIG.prefab;
 
 /** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
 export type KnightWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> &
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> &
   Pick<PrefabWorldContext, 'fire'> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint, for the brain's RunAway. */
@@ -152,7 +152,6 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
   });
   inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 

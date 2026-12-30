@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inventorySlotAddress, type ItemEntity } from '@dontstarve-web/inventory';
-import { EventEmitter } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { FarmPlotInstance, farmPlotRegistration } from '../../packages/prefab/src/farmplot';
@@ -11,7 +10,6 @@ import { PlantNormalInstance, plantNormalRegistration } from '../../packages/pre
 import { SEEDS_GROW_TIME } from '../../packages/prefab/src/seeds';
 import { PlaySound } from '../../packages/prefab/src/sound';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
-import type { WorldEvents } from '../../packages/prefab/src/worldContext';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { collectSceneActions, collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { executeDebugCommand } from '../../src/debugCommands';
@@ -88,10 +86,8 @@ async function setup() {
     spawnPrefab: (id, point) => prefabs.spawn(id, point),
     ...items,
   });
-  const worldEvents = new EventEmitter<WorldEvents>();
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
     fire,
-    worldEvents,
     spawnPrefab: (id, point) => prefabs.spawn(id, point),
     restorePrefab: (id, record) => prefabs.restore(id, record),
     ...items,
@@ -106,7 +102,6 @@ async function setup() {
     prefabs,
     registry,
     doer,
-    worldEvents,
     command: (text: string) => executeDebugCommand(text, inventory, id => registry.spawn(id)),
     plot(): FarmPlotInstance {
       const [plot] = prefabs.instances(PLOT);

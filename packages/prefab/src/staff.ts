@@ -25,6 +25,7 @@ import { PrefabInstance } from './prefabInstance';
 import { Weapon } from '../../componets/src/weapon';
 import { BlinkStaff, type BlinkCaster } from '../../componets/src/blinkstaff';
 import { WILSON_ATTACK } from './handTool';
+import { TheWorld } from './TheWorld';
 
 /** staff.lua: the staffs share swap_staffs and the spellcaster or weapon each colour configures. */
 
@@ -440,7 +441,7 @@ export const TELESTAFF_SOUND = 'dontstarve/common/staffteleport';
 /** constants.lua NODE_TYPE.SeparatedRoom: a room walled off by impassable ground. */
 const NODE_TYPE_SEPARATED_ROOM = 7;
 
-type TeleportWorld = Pick<PrefabWorldContext, 'map' | 'topology' | 'isCave' | 'worldEvents'>;
+type TeleportWorld = Pick<PrefabWorldContext, 'map' | 'topology' | 'isCave'>;
 
 /** What the staff's teleport reads and writes on the inst it moves. */
 interface Teleportee {
@@ -500,10 +501,10 @@ function getrandomposition(
 }
 
 /** teleport_end: the arrival strike, then the player wakes up (or the creature reappears) at `locpos`. */
-function teleport_end(teleportee: Teleportee, locpos: THREE.Vector3, world: TeleportWorld): void {
+function teleport_end(teleportee: Teleportee, locpos: THREE.Vector3): void {
   // The loctarget's onteleto (a telebase) and the heavy-lifting drop are not ported. The preventburning guard is not
   // needed: the lightning strike here does not ignite anything.
-  world.worldEvents?.emit('ms_sendlightningstrike', locpos);
+  TheWorld.PushEvent('ms_sendlightningstrike', locpos);
   if (isTeleporteePlayer(teleportee)) {
     teleportee.sg.statemem.teleport_task = undefined;
     teleportee.sg.GoToState(teleportee.hasTag('playerghost') ? 'appear' : 'wakeup');
@@ -517,16 +518,16 @@ function teleport_end(teleportee: Teleportee, locpos: THREE.Vector3, world: Tele
 }
 
 /** teleport_continue: Physics:Teleport to `locpos`; the player fades back in and wakes up a second later. */
-function teleport_continue(teleportee: Teleportee, locpos: THREE.Vector3, world: TeleportWorld): void {
+function teleport_continue(teleportee: Teleportee, locpos: THREE.Vector3): void {
   teleportee.setPosition(locpos.x, 0, locpos.z);
   teleportee.physics.Teleport();
   teleportee.PushEvent('teleport_move');
   if (isTeleporteePlayer(teleportee)) {
     teleportee.SnapCamera?.();
     teleportee.ScreenFade?.(true, 1);
-    teleportee.sg.statemem.teleport_task = teleportee.DoTaskInTime(1, () => teleport_end(teleportee, locpos, world));
+    teleportee.sg.statemem.teleport_task = teleportee.DoTaskInTime(1, () => teleport_end(teleportee, locpos));
   } else {
-    teleport_end(teleportee, locpos, world);
+    teleport_end(teleportee, locpos);
   }
 }
 
@@ -565,7 +566,7 @@ function teleport_start(
     }
   }
   const { x, y, z } = teleportee.position;
-  world.worldEvents?.emit('ms_sendlightningstrike', new THREE.Vector3(x, y, z));
+  TheWorld.PushEvent('ms_sendlightningstrike', new THREE.Vector3(x, y, z));
   if (caster) {
     if (caster.components.staffsanity) {
       caster.components.staffsanity.DoCastingDelta(-SANITY_HUGE);
@@ -573,17 +574,15 @@ function teleport_start(
       caster.components.sanity?.DoDelta(-SANITY_HUGE);
     }
   }
-  world.worldEvents?.emit('ms_deltamoisture', TELESTAFF_MOISTURE);
+  TheWorld.PushEvent('ms_deltamoisture', TELESTAFF_MOISTURE);
   if (!locpos) {
     return;
   }
   const destination = locpos;
   if (is_teleporting_player && isTeleporteePlayer(teleportee)) {
-    teleportee.sg.statemem.teleport_task = teleportee.DoTaskInTime(3, () =>
-      teleport_continue(teleportee, destination, world),
-    );
+    teleportee.sg.statemem.teleport_task = teleportee.DoTaskInTime(3, () => teleport_continue(teleportee, destination));
   } else {
-    teleport_continue(teleportee, destination, world);
+    teleport_continue(teleportee, destination);
   }
 }
 
@@ -601,7 +600,7 @@ function teleport_func(
   const world = inst.worldServices;
   const casterInst = caster instanceof PrefabInstance ? (caster as Teleportee) : undefined;
   const teleportee = target instanceof PrefabInstance ? (target as Teleportee) : casterInst;
-  if (!world?.map || !world.worldEvents || !teleportee || inst.isRemoved) {
+  if (!world?.map || !teleportee || inst.isRemoved) {
     return false;
   }
   teleport_start(teleportee, inst, casterInst, teleportee.hasTag('noteleport'), world);

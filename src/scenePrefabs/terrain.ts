@@ -130,10 +130,9 @@ export function registerRockIces(
   {
     worldState,
     groundItems,
-    worldEvents,
     worldFx,
     turfMap,
-  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'worldEvents' | 'worldFx' | 'turfMap'>,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'worldFx' | 'turfMap'>,
 ) {
   const { prefabs } = target;
   const world = {
@@ -150,7 +149,6 @@ export function registerRockIces(
   });
   registerPrefabFamily(target, sharkboiIceHazardRegistration, {
     ...world,
-    worldEvents,
     fx: worldFx,
     isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
@@ -167,19 +165,13 @@ export function registerMoonglassRocks(
 
 export function registerCaveHoles(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    view,
-    groundItems,
-    worldEvents,
-  }: ScenePrefabInputs<'worldState' | 'view' | 'groundItems' | 'worldEvents'>,
+  { worldState, view, groundItems }: ScenePrefabInputs<'worldState' | 'view' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, caveHoleRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraFacing: view.cameraFacing,
     spawnGroundItem: groundItems.spawnGroundItem,
-    worldEvents,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }
@@ -230,11 +222,10 @@ export function registerWormholes(target: ScenePrefabTarget, { worldState }: Sce
 
 export function registerPortals(
   target: ScenePrefabTarget,
-  { worldState, isCave, worldEvents }: ScenePrefabInputs<'worldState' | 'isCave' | 'worldEvents'>,
+  { worldState, isCave }: ScenePrefabInputs<'worldState' | 'isCave'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, portalRegistration, {
-    worldEvents,
     portalRez: worldState.portalRez,
     isCave,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
@@ -282,11 +273,10 @@ export function registerKlausSacks(
 
 export function registerResurrectionStones(
   target: ScenePrefabTarget,
-  { worldState, worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
+  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, resurrectionStoneRegistration, {
     tickingarea: worldState.tickingarea,
-    worldEvents,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -312,10 +302,9 @@ export function registerMoonFissures(target: ScenePrefabTarget, { worldState }: 
 
 export function registerMoonAltars(
   target: ScenePrefabTarget,
-  { worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, moonAltarRegistration, {
-    worldEvents,
     spawnPrefab: (id, position) => target.prefabs.spawn(id, position),
     spawnLoot: groundLootSpawner(groundItems),
   });

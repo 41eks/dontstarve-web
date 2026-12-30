@@ -36,6 +36,7 @@ import {
 } from '../packages/componets/src/tileManager';
 import type { SaveDocument } from './save/types';
 import { getDstCycle, getDstClock, MOON_PHASE_CYCLES, TUNING } from './tuning';
+import { TheWorld } from '../packages/prefab/src/TheWorld';
 
 export interface WorldState extends WorldContentContext {
   readonly clock: Signal<ClockState>;
@@ -70,6 +71,8 @@ export function createWorldState(
   const unbindTileMapSize = BindTileMapSize(world.map.generator.options.size);
   // The session's clock restarts at the save's game time; the previous session's tasks and graphs are gone.
   scheduler.Reset(world.elapsedSeconds);
+  // forest.lua and cave.lua: MakeWorld's tags.
+  TheWorld.Reset(world.prefab === 'cave' ? ['cave'] : []);
   ResetUpdatingEnts();
   const worldtemperature = new WorldTemperature();
   // Until seasons.lua is ported, retain the loaded seasonal term. Legacy saves start

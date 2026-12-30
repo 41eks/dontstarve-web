@@ -38,6 +38,7 @@ import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const NIGHTMARECREATURE_IDS = ['crawlingnightmare', 'nightmarebeak', 'ruinsnightmare'] as const;
 export type NightmareCreatureId = (typeof NIGHTMARECREATURE_IDS)[number];
@@ -105,8 +106,6 @@ export interface NightmareCreatureWorld {
   spawnHornAttack?(position: Vector3): RuinsNightmareHornAttackInstance;
   /** TheWorld.components.riftspawner, read at Lua 142. */
   riftspawner?: PrefabWorldContext['riftspawner'];
-  /** TheWorld, whose rift events ruinsnightmare listens for. */
-  worldEvents?: PrefabWorldContext['worldEvents'];
   /** SpawnPrefab of planarentity.lua's effects. */
   fx?: PrefabWorldContext['fx'];
 }
@@ -339,18 +338,15 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
   _onriftchanged();
 
   inst.ListenForEvent('newstate', (_inst, eventData) => RuinsNightmare_OnNewState(inst, eventData));
-  const worldEvents = inst.worldServices?.worldEvents;
-  if (worldEvents) {
-    inst.onRemove(worldEvents.on('ms_riftaddedtopool', _onriftchanged));
-    inst.onRemove(worldEvents.on('ms_riftremovedfrompool', _onriftchanged));
-  }
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftaddedtopool', _onriftchanged));
+  inst.onRemove(TheWorld.ListenForEvent('ms_riftremovedfrompool', _onriftchanged));
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ fx: world.fx, worldEvents: world.worldEvents, riftspawner: world.riftspawner });
+  inst.BindWorld({ fx: world.fx, riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.

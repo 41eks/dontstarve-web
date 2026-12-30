@@ -59,7 +59,6 @@ async function setup() {
       getWatchWorldContent: world.getWatchWorldContent,
       fx: fx as never,
       player: playerDisplay.model,
-      worldEvents: { on: () => () => {} } as never,
       isWalkable: () => true,
       spawnLoot,
       spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),

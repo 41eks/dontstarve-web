@@ -34,7 +34,7 @@ import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
 export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire' | 'isCave' | 'spawnPrefab'> &
-  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents'>> & {
+  Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
     /** Map:IsPassableAtPoint(x, 0, z, allow_water): the fly crosses the ocean. */
     isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
@@ -126,7 +126,6 @@ export function common<Inst extends FruitFlyEntity>(
     fx: world.fx,
     fire: world.fire,
     player: world.player,
-    worldEvents: world.worldEvents,
     isCave: world.isCave,
     spawnPrefab: world.spawnPrefab,
   });

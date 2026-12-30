@@ -12,9 +12,9 @@ import {
 } from './mapEntities';
 import type { ReadonlyVector3 } from './transform';
 import { isLandTile, isOceanTile, type TurfMap } from './turfMap';
-import type { WorldContext } from './worldContext';
 import { snapWallPoint, WALL_SLOT_SIZE, WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
 
 /** TUNING.MAX_WALKABLE_PLATFORM_RADIUS, in DST units. */
 const MAX_WALKABLE_PLATFORM_RADIUS = 4;
@@ -85,7 +85,6 @@ export function createDeployMap({
   ents,
   spawnPrefab,
   farm,
-  worldEvents,
   getCameraHeading,
 }: {
   turf: TurfMap;
@@ -96,7 +95,6 @@ export function createDeployMap({
     canDeploy(point: THREE.Vector3, inst?: object): boolean;
     deploy(point: THREE.Vector3, item: ItemEntity): boolean;
   };
-  worldEvents?: WorldContext['worldEvents'];
   getCameraHeading?: () => number;
 }): DeployPlacerMap {
   const docks = createDockWorld(turf, ents);
@@ -173,6 +171,6 @@ export function createDeployMap({
     snapWallPoint,
     GetCameraHeading: getCameraHeading,
     SpawnPrefab: (prefab, position, skinId) => spawnPrefab?.(prefab, position, skinId),
-    itemPlanted: (doer, pos) => worldEvents?.emit('itemplanted', { doer, pos }),
+    itemPlanted: (doer, pos) => TheWorld.PushEvent('itemplanted', { doer, pos }),
   };
 }

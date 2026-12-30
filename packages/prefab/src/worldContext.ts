@@ -66,7 +66,6 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
  * construction; retained prefab services and behavior callbacks use PrefabWorldContext without it.
  */
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
-  worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
   /** TheWorld.components.farming_manager. */
   farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
