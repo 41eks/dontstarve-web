@@ -25,6 +25,7 @@ import {
 import { LORDFRUITFLY_TIMERNAME } from '../../packages/componets/src/farming_manager';
 import { componentParser, type EntitySaveContext } from './prefabComponents';
 import { TILLWEEDSALVE_BUFF_DURATION, TILLWEEDSALVE_BUFF_ID } from '../../packages/prefab/src/tillweedsalve_buff';
+import { FOOD_BUFF_PREFABS, FOOD_DEBUFF_NAMES } from '../../packages/prefab/src/foodbuffs';
 import { HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_FUMAROLEBUFF_ID } from '../../packages/prefab/src/healingsalve_buffs';
 
 /** tillweedsalve_buff's timer.lua OnSave: its regenover timer, started for BUFF_DURATION. */
@@ -502,7 +503,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
   const inContainer = (prefab: string) =>
     catalog.items[prefab].canGoInContainer === false ? 'item cannot go in a container' : undefined;
   /**
-   * debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (each ported buff names its prefab), with
+   * debuffable.lua OnSave: each held buff GetSaveRecord, by its debuff name (its prefab, but for FOOD_DEBUFF_NAMES), with
    * the buffs the entity can hold.
    */
   const debuffableRecord = (
@@ -516,14 +517,15 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         Object.entries(debuffs).map(([name, record]) => {
           const p = `${path}.debuffs.${name}`,
             r = object(record, p, ['id', 'prefab', 'components']);
-          if (r.prefab !== name) {
-            fail(`${p}.prefab`, `expected ${name}`);
+          const prefab = (FOOD_DEBUFF_NAMES as Readonly<Record<string, string>>)[name] ?? name;
+          if (r.prefab !== prefab) {
+            fail(`${p}.prefab`, `expected ${prefab}`);
           }
           return [
             name,
             {
               id: entityId(r.id, `${p}.id`),
-              prefab: name,
+              prefab,
               components: buffs[name]!(r.components ?? {}, `${p}.components`),
             },
           ];
@@ -958,12 +960,36 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     const o = object(value, path, ['remaining']);
     return o.remaining === undefined ? {} : { remaining: number(o.remaining, `${path}.remaining`) };
   };
-  /** Each ported buff prefab and its save record's persist data. */
+  /** foodbuffs.lua's timer, by its record: the seconds left. */
+  const foodBuffComponents = (value: unknown, path: string) => {
+    const o = object(value, path, ['timer']);
+    const timers = object(object(o.timer, `${path}.timer`, ['timers']).timers, `${path}.timer.timers`, ['buffover']);
+    const p = `${path}.timer.timers.buffover`,
+      buffover = object(timers.buffover, p, ['timeleft', 'paused', 'initial_time']);
+    if (typeof buffover.paused !== 'boolean') {
+      fail(`${p}.paused`, 'expected boolean');
+    }
+    return {
+      timer: {
+        timers: {
+          buffover: {
+            timeleft: number(buffover.timeleft, `${p}.timeleft`),
+            paused: buffover.paused,
+            initial_time: number(buffover.initial_time, `${p}.initial_time`),
+          },
+        },
+      },
+    };
+  };
+  /** Each ported buff the player can hold, by its debuff name, and its save record's persist data. */
   const buffComponents: Readonly<Record<string, (value: unknown, path: string) => EntityPersistData>> = {
     [TILLWEEDSALVE_BUFF_ID]: (value, path) =>
       TILLWEEDSALVE_BUFF_COMPONENTS(value, path, context(TILLWEEDSALVE_BUFF_ID)),
     [HEALINGSALVE_ACIDBUFF_ID]: salveBuffComponents,
     [HEALINGSALVE_FUMAROLEBUFF_ID]: salveBuffComponents,
+    ...Object.fromEntries(
+      [...Object.keys(FOOD_BUFF_PREFABS), ...Object.keys(FOOD_DEBUFF_NAMES)].map(name => [name, foodBuffComponents]),
+    ),
   };
   let stats: SaveDocument['players']['local']['stats'];
   if (player.stats !== undefined) {

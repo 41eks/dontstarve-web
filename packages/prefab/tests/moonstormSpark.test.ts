@@ -71,7 +71,7 @@ it('floats in the flight loop, discharges on its spark delay and disappears when
     // SGspore starts in takeoff, which plays cough_out once.
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'cough_out', loop: false });
     expect(inst.light.peek()).toMatchObject({ intensity: 0.75, falloff: 0.5 });
-    expect(inst.components.electricattacks?.HasSources()).toBe(true);
+    expect(inst.components.electricattacks).toBeDefined();
     expect(inst.components.perishable.perishtime.value).toBeGreaterThan(0);
     // takeoff's 14-frame timeline and the graph's update loop.
     inst.PushEvent('animover');

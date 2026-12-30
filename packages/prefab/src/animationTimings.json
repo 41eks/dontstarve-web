@@ -7195,6 +7195,54 @@
       "frames": 11
     }
   ],
+  "elec_charged_fx.zip": [
+    {
+      "name": "discharged",
+      "bank": 2528133115,
+      "frameRate": 30.0,
+      "frames": 18
+    }
+  ],
+  "elec_hit_fx.zip": [
+    {
+      "name": "sparks_1",
+      "bank": 1074800024,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_2",
+      "bank": 1074800024,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_3",
+      "bank": 1074800024,
+      "frameRate": 30.0,
+      "frames": 13
+    }
+  ],
+  "elec_immune_fx.zip": [
+    {
+      "name": "sparks_1",
+      "bank": 784022420,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_2",
+      "bank": 784022420,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_3",
+      "bank": 784022420,
+      "frameRate": 30.0,
+      "frames": 13
+    }
+  ],
   "acidsmoke.zip": [
     {
       "name": "idle_1",

@@ -100,6 +100,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   readonly components: {
     combat?: Combat;
     damagereflect?: DamageReflect;
+    /** Makes every attack electric. */
+    electricattacks?: object;
     /** damagetypebonus:GetBonus(target), CalcDamage's damage type multiplier. */
     damagetypebonus?: DamageTypeBonus;
     /** Its multiplier of what an attack wears off the weapon. */
@@ -1695,12 +1697,22 @@ export class Combat {
       // Lua 1106
       weapon = this.GetWeapon();
     }
-    // Not ported (Lua 1108-1120): electric stimuli from the weapon or electricattacks; no ported weapon has a stimuli.
-    //   if stimuli == nil then
-    //     if weapon and weapon.components.weapon then
-    //       ...
-    //     if stimuli == nil and self.inst.components.electricattacks ~= nil then
-    //       stimuli = "electric"
+    // Lua 1108
+    if (stimuli === undefined) {
+      // Not ported (Lua 1109-1116): the weapon's own stimuli; no ported weapon has one.
+      //   if weapon and weapon.components.weapon then
+      //     if weapon.components.weapon.overridestimulifn then
+      //       stimuli = weapon.components.weapon.overridestimulifn(weapon, self.inst, targ)
+      //     end
+      //     if stimuli == nil and weapon.components.weapon.stimuli == "electric" then
+      //       stimuli = "electric"
+      //     end
+      //   end
+      // Lua 1117-1119
+      if (this.inst.components.electricattacks !== undefined) {
+        stimuli = 'electric';
+      }
+    }
     // Lua 1122. Not ported: AOEarc, for area damage.
     if (!this.CanHitTarget(targ, weapon)) {
       // Lua 1123

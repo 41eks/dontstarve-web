@@ -1014,7 +1014,7 @@ it.each(replays.flat())('replays %s %s against the Lua recording', async (prefab
         addComponent(entity as ReplayFish, 'oceanfishable', OceanFishableStandIn);
       }
       if (e.electricattacks) {
-        addComponent(entity as ElectricAttacker, 'electricattacks', ElectricAttacks, () => undefined).AddSource(entity);
+        addComponent(entity as ElectricAttacker, 'electricattacks', ElectricAttacks).AddSource(entity);
       }
       targets.set(e.id, entity);
     }

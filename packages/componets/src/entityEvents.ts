@@ -190,6 +190,9 @@ export interface EntityEventData {
   };
   /** moisture.lua DoDelta and SetMoistureLevel. */
   moisturedelta: { readonly old: number; readonly new: number };
+  /** foodbuffs.lua, at the eater: the line it says of the buff, and which line wins. */
+  foodbuffattached: { readonly buff?: string; readonly priority?: number };
+  foodbuffdetached: { readonly buff?: string; readonly priority?: number };
   /** wereness.lua DoDelta. */
   werenessdelta: { readonly oldpercent: number; readonly newpercent: number; readonly overtime?: boolean };
   /** stackable.lua SetStackSize and Put. */
