@@ -2,12 +2,13 @@ import { STARTING_TEMP } from '../../componets/src/temperatureoverrider';
 import { WilsonStateGraph } from '../../stategraphs/src/SGwilson';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EntityEventData } from '../../componets/src/entityEvents';
-import { removeComponent } from './components';
+import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrefabInstance } from './prefabInstance';
 import type { AttunableTarget } from '../../componets/src/attunable';
 import { RESURRECTIONSTATUE_CONFIG } from './generated/resurrectionstatue.schema';
+import { DefaultKnockoutTest, Grogginess, type GrogginessInst } from '../../componets/src/grogginess';
 import { SkeletonInstance } from './skeleton';
 import { MakeCharacterPhysics, MakeTinyGhostPhysics, WORLD_SCALE } from './standardcomponents';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -16,6 +17,11 @@ import { AddSlipperyFeet, cancelEmote, type PlayerInstance, type PlayerWithInven
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { GetShardId } from './shard';
 import { SpawnPrefab } from './SpawnPrefab';
+
+/** Lua 12-14: `local function ShouldKnockout`. */
+export function ShouldKnockout(inst: GrogginessInst): boolean {
+  return DefaultKnockoutTest(inst) && !inst.sg!.hasStateTag('yawn');
+}
 
 /** Lua 22-38: `local function ConfigurePlayerLocomotor`. */
 export function ConfigurePlayerLocomotor(inst: PlayerInstance): void {
@@ -216,7 +222,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
  * switch to the ghost bank, light and stategraph, run CommonPlayerDeath and enter ghost mode. `loading` resumes a saved
  * ghost: no skeleton or die_fx, no appear animation, and the saved stats are kept.
  * Not ported: death announcement, morgue record, user session, the playercorpse branch, and components the player lacks
- * here (burnable, freezable, propagator, grogginess, sheltered, frostybreather).
+ * here (burnable, freezable, propagator, sheltered, frostybreather).
  */
 export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: boolean; loading?: boolean }): void {
   if (inst.hasTag('playerghost')) {
@@ -237,7 +243,8 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
   // Lua 717
   inst.DynamicShadow?.Enable(false);
 
-  // CommonPlayerDeath, Lua 642-651
+  // CommonPlayerDeath, Lua 641-651
+  removeComponent(inst, 'grogginess');
   removeComponent(inst, 'slipperyfeet');
   // Lua 644
   inst.components.moisture?.ForceDry(true, inst);
@@ -452,7 +459,7 @@ function EquipRezSource(inst: PlayerInstance, item: ItemEntity | undefined): boo
 /**
  * DoActualRez, then CommonActualRez: die_fx at the source, the living bank and skin, `activateresurrection` on the
  * source, then the amulet (equipped, amulet_rebirth), the effigy (rebirth) or the portal (PORTAL_HEALTH_PENALTY, `rez_player`, portal_rez).
- * Not ported: the player_classified map explorer, burnable/freezable/grogginess/sheltered/debuffable and the rez announcement.
+ * Not ported: the player_classified map explorer, burnable/freezable/sheltered/debuffable and the rez announcement.
  */
 function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?: RezSource): void {
   const { x, z } = (source ?? inst).position;
@@ -495,6 +502,10 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
   inst.stats.hunger.Resume();
   // Lua 281-283: nil param will resume temp
   inst.components.temperature?.SetTemp();
+  // Lua 294-296
+  const grogginess = addComponent(inst, 'grogginess', Grogginess);
+  grogginess.SetResistance(3);
+  grogginess.SetKnockOutTest(ShouldKnockout);
   // Lua 298-309
   AddSlipperyFeet(inst);
   // Lua 300

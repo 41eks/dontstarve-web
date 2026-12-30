@@ -42,6 +42,7 @@ import {
   OnRespawnFromGhost,
   setGhostLight,
   PlayerBuild,
+  ShouldKnockout,
 } from './player_common_extensions';
 import { HeavyLiftingActionFilter } from '../../stategraphs/src/actions';
 import type { ShovelTool } from './shovel';
@@ -60,6 +61,7 @@ import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
 import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
+import { Grogginess } from '../../componets/src/grogginess';
 import { SlipperyFeet, WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
 import { Combat } from '../../componets/src/combat';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -295,6 +297,10 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   // SGwilson's funnyidle.
   'player_idles_lunacy.zip',
   'player_idles_shiver.zip',
+  'player_idles_groggy.zip',
+  // player_common.lua: SGwilson's groggy walk and yawn, and knockout.
+  'player_groggy.zip',
+  'player_knockedout.zip',
   'player_basic.zip',
   'player_actions.zip',
   'player_actions_axe.zip',
@@ -374,6 +380,7 @@ export class PlayerInstance extends PrefabInstance {
   talker_path_override?: string;
   talksoundoverride?: SoundEventPath;
   hurtsoundoverride?: SoundEventPath;
+  yawnsoundoverride?: SoundEventPath;
   /** SGwilson funnyidle's and death's clips of the character's own. */
   customidleanim?: string | (() => string | undefined);
   deathanimoverride?: string;
@@ -858,11 +865,12 @@ export interface PlayerPrefabOptions {
 
 /**
  * locomotor.lua GetSpeedMultiplier for the player: the product of its equipped items' walkspeedmult, times the
- * temporary ground multiplier (a honey trail) or else the locomotor's groundspeedmultiplier (creep). External speed
- * multipliers, the rider's saddle, mightiness and throttle are not ported.
+ * temporary ground multiplier (a honey trail) or else the locomotor's groundspeedmultiplier (creep), and the external speed
+ * multipliers (grogginess). The rider's saddle, mightiness and throttle are not ported.
  */
 export function GetSpeedMultiplier(inst: PlayerInstance): number {
   let mult = inst.components.locomotor?.TempGroundSpeedMultiplier() ?? inst.locomotor?.groundspeedmultiplier ?? 1;
+  mult *= inst.components.locomotor?.ExternalSpeedMultiplier() ?? 1;
   const inventory = inst.components.inventory;
   for (const kind of ['hand', 'body', 'head'] as const) {
     mult *= inventory?.GetEquippedItem(kind)?.components.equippable?.GetWalkSpeedMult() ?? 1;
@@ -1754,10 +1762,10 @@ function fn(
   //   inst.components.debuffable.ondebuffremoved = fns.OnDebuffRemoved
   // Lua 2833
   addComponent(inst, 'workmultiplier', WorkMultiplier<PlayerInstance>);
-  // Not ported (Lua 2835-2837): grogginess.
-  //   inst:AddComponent("grogginess")
-  //   inst.components.grogginess:SetResistance(3)
-  //   inst.components.grogginess:SetKnockOutTest(ex_fns.ShouldKnockout)
+  // Lua 2835-2837
+  const grogginess = addComponent(inst, 'grogginess', Grogginess);
+  grogginess.SetResistance(3);
+  grogginess.SetKnockOutTest(ShouldKnockout);
   // Lua 2839
   AddSlipperyFeet(inst);
   // Lua 2841
