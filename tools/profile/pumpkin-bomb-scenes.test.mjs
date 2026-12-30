@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { profileSnapshotFile } from './profiles.mjs';
 import pumpkinBomb from './pumpkin-bomb-config.mjs';
 import { recordPrefab } from './record.mjs';
+import { hasSceneSource } from './scene-definition.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('pumpkin_bomb'), 'utf8'));
@@ -75,7 +76,7 @@ test('a knockback moves away from the bomb whichever way its target faces, faste
   }
 });
 
-test('the checked-in scenes are what the Lua source records', { skip: !sourceRoot }, async () => {
+test('the checked-in scenes are what the Lua source records', { skip: !hasSceneSource(sourceRoot) }, async () => {
   const { profile, prefab } = pumpkinBomb;
   const snapshot = await recordPrefab(sourceRoot, profile.file, prefab, profile);
   assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
