@@ -29,6 +29,7 @@ import '../fixtures/resetAnimationAssets';
 import { testPlayer } from '../fixtures/testPlayer';
 import { createTestArea } from '../fixtures/tileMapFixture';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 /** The cycles and winter length the recording's world state has. */
@@ -80,7 +81,7 @@ async function setup() {
     undefined,
   );
   const state = { cycles };
-  const loot = new KlausSackLoot();
+  const loot = TheWorld.AddComponent('klaussackloot', new KlausSackLoot());
   const spawned: string[] = [];
   mockSpawnPrefab((prefab, at, skinId) => {
     spawned.push(prefab);
@@ -91,7 +92,6 @@ async function setup() {
     klausSackRegistration.create({
       cycles: () => state.cycles,
       winterlength: () => winterlength,
-      klaussackloot: loot,
     }),
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
@@ -313,7 +313,7 @@ it('offers Unlock only for a key on a locked sack, and fails a wrong key with it
 });
 
 it('rolls four bundles and keeps the roll in the save until a sack takes it', () => {
-  const loot = new KlausSackLoot();
+  const loot = TheWorld.AddComponent('klaussackloot', new KlausSackLoot());
   const saved = structuredClone(loot.OnSave());
   const restored = new KlausSackLoot();
   restored.OnLoad(saved);

@@ -136,7 +136,6 @@ it('plants a marblebean, digs it back up, and grows it into a mineable shrub tha
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,

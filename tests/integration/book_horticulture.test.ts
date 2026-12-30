@@ -32,6 +32,7 @@ import { serializeSave } from '../../src/save/serialize';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { testItem } from '../fixtures/testInventory';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 interface Operation {
   readonly entity: number;
@@ -69,10 +70,10 @@ function world() {
   });
   prefabs.register(bookHorticultureSpellPrefabs());
   prefabs.register(herdPrefabs({} as never));
+  // Dry, barren soil.
+  TheWorld.AddComponent('farming_manager', new Proxy({}, { get: () => () => false }) as never);
   prefabs.register(
     farmPlantPrefabs({
-      // Dry, barren soil.
-      farming_manager: new Proxy({}, { get: () => () => false }),
       GetEntitiesOnTileAtPoint: () => [],
       weighted_seed_table,
     } as never),

@@ -38,7 +38,6 @@ import type { RuinsNightmareHornAttackInstance } from './ruinsnightmare_horn_att
 import { CreateBrainWorld } from './shadowcreature';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { AllPlayers } from './AllPlayers';
 
@@ -92,12 +91,6 @@ export const NIGHTMARECREATURE_ART = {
   nightmarebeak: art('nightmarebeak'),
   ruinsnightmare: { ...art('ruinsnightmare'), pointFiltering: true },
 };
-
-/** TheWorld and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
-export interface NightmareCreatureWorld {
-  /** TheWorld.components.riftspawner, read at Lua 142. */
-  riftspawner?: PrefabWorldContext['riftspawner'];
-}
 
 /** The childspawner home: a nightmarelight, as homeseeker follows it. */
 type NightmareHome = PrefabInstance;
@@ -277,7 +270,7 @@ const RuinsNightmare_OnNewState: Lua.RuinsNightmare_OnNewState = luaFunction(
 const RuinsNightmare_CheckRift: Lua.RuinsNightmare_CheckRift = luaFunction(
   'RuinsNightmare_CheckRift',
   (inst: NightmareCreatureInstance): void => {
-    const riftspawner = inst.worldServices?.riftspawner;
+    const { riftspawner } = TheWorld.components;
     const { rift, loot, walkspeed, multColour } = RUINSNIGHTMARE_CONFIG;
     if (riftspawner !== undefined && riftspawner.IsShadowPortalActive()) {
       if (inst.components.planarentity === undefined) {
@@ -325,10 +318,9 @@ function RuinsNightmare_MasterPostInit(inst: NightmareCreatureInstance): void {
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
-function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
+function fn(id: NightmareCreatureId): NightmareCreatureInstance {
   const creature = data[id];
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: creature.initialClip, billboard: true }));
-  inst.BindWorld({ riftspawner: world.riftspawner });
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
@@ -393,11 +385,12 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 }
 
 /** The Prefabs nightmarecreature.lua returns. */
-export function nightmareCreaturePrefabs(
-  world: NightmareCreatureWorld,
-): Record<NightmareCreatureId, PrefabEntityDefinition<NightmareCreatureInstance>> {
+export function nightmareCreaturePrefabs(): Record<
+  NightmareCreatureId,
+  PrefabEntityDefinition<NightmareCreatureInstance>
+> {
   const define = (id: NightmareCreatureId): PrefabEntityDefinition<NightmareCreatureInstance> => ({
-    fn: () => fn(world, id),
+    fn: () => fn(id),
     assets: NIGHTMARECREATURE_ART[id],
     // fn SetMultColour(1, 1, 1, .5): each creature draws with its own colour and opacity.
     assetOptions: { colour: [1, 1, 1], opacity: 1 },

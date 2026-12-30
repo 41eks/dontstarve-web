@@ -417,28 +417,31 @@ export function createDeerHerd(
   systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
 ) {
   const theWorld: UpdatingEntity = { updatecomponents: new Map(), StopUpdatingComponent_Deferred() {} };
-  const deerherding = new DeerHerding({
-    StartUpdatingComponent: cmp => {
-      theWorld.updatecomponents!.set(cmp, 'deerherding');
-      UpdatingEnts.add(theWorld);
-    },
-  });
-  const deerherdspawner = new DeerHerdSpawner({
-    deerherding,
-    season: worldState.season,
-    cycles: () => worldState.clock.value.cycles ?? 0,
-  });
+  const deerherding = TheWorld.AddComponent(
+    'deerherding',
+    new DeerHerding({
+      StartUpdatingComponent: cmp => {
+        theWorld.updatecomponents!.set(cmp, 'deerherding');
+        UpdatingEnts.add(theWorld);
+      },
+    }),
+  );
+  const deerherdspawner = TheWorld.AddComponent(
+    'deerherdspawner',
+    new DeerHerdSpawner({
+      season: worldState.season,
+      cycles: () => worldState.clock.value.cycles ?? 0,
+    }),
+  );
   deerherdspawner.OnLoad(systems.deerherdspawner);
   deerherding.OnLoad(systems.deerherding);
   return {
-    deerherding,
-    deerherdspawner,
     postInit() {
       if (systems.deerherdspawner !== undefined) {
         deerherdspawner.LoadPostPass(id => prefabs.get(id), systems.deerherdspawner);
       }
       if (systems.deerherding !== undefined) {
-        deerherding.LoadPostPass(deerherdspawner);
+        deerherding.LoadPostPass();
       }
       deerherdspawner.OnPostInit();
     },
@@ -452,18 +455,12 @@ export function createDeerHerd(
 /** deer and the fx of its growing antler on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerDeer(
   target: ScenePrefabTarget,
-  {
-    world,
-    groundCreep,
-    prefabFire,
-    deerherding,
-  }: ScenePrefabInputs<'world' | 'groundCreep' | 'prefabFire' | 'deerherding'>,
+  { world, groundCreep, prefabFire }: ScenePrefabInputs<'world' | 'groundCreep' | 'prefabFire'>,
 ) {
   registerPrefabFamily(target, deerRegistration, {
     fire: prefabFire,
     physics: world,
     groundCreep,
-    deerherding,
   });
 }
 
@@ -600,11 +597,14 @@ export function registerHounds(
   target: ScenePrefabTarget,
   { worldState, world, prefabFire }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire'>,
 ) {
-  const hounded = new Hounded({
-    has_ocean: !TheWorld.HasTag('cave'),
-    getSeason: () => worldState.season.value.season,
-    isPointNearHole: point => IsPointNearHole(point),
-  });
+  const hounded = TheWorld.AddComponent(
+    'hounded',
+    new Hounded({
+      has_ocean: !TheWorld.HasTag('cave'),
+      getSeason: () => worldState.season.value.season,
+      isPointNearHole: point => IsPointNearHole(point),
+    }),
+  );
   if (TheWorld.HasTag('cave')) {
     // prefabs/cave.lua 509-511: a howl in the caves summons worms.
     hounded.SetSpawnData(WORM_SPAWN);
@@ -612,7 +612,6 @@ export function registerHounds(
   const houndWorld: HoundWorld = {
     fire: prefabFire,
     physics: world,
-    hounded,
   };
   registerPrefabFamily(target, houndRegistration, houndWorld);
   registerPrefabFamily(target, wargletRegistration, houndWorld);
@@ -631,7 +630,7 @@ export function registerShadowCreatures(target: ScenePrefabTarget) {
  * that released them owns them, across saves.
  */
 export function registerNightmareLights(target: ScenePrefabTarget) {
-  registerPrefabFamily(target, nightmareCreatureRegistration, {});
+  registerPrefabFamily(target, nightmareCreatureRegistration);
   const spawnerWorld = {
     resolveChild: (entity: unknown) => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   };

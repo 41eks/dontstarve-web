@@ -30,6 +30,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { WORLD_TILES } from '../../packages/prefab/src/turfMap';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { worldMap } from '../fixtures/worldMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 interface Operation {
   readonly kind: 'call' | 'return' | 'write';
@@ -305,22 +306,22 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
     return inst;
   });
   mockWorldFx({ spawn: spawned });
+  TheWorld.AddComponent('farming_manager', {
+    CycleNutrientsAtPoint: (_position: unknown, consume: unknown, restore: boolean[], test_only: boolean) => {
+      trace.push([
+        'CycleNutrientsAtPoint',
+        consume,
+        restore.flatMap((restores, i) => (restores ? [i + 1] : [])),
+        test_only,
+      ]);
+      return scenario.worldReturns?.CycleNutrientsAtPoint === true;
+    },
+    AddSoilMoistureAtPoint: (_position: unknown, moisture: number) => {
+      trace.push(['AddSoilMoistureAtPoint', moisture]);
+    },
+  } as unknown as FarmingManager);
   prefabs.register(
     farmPlantPrefabs({
-      farming_manager: {
-        CycleNutrientsAtPoint: (_position: unknown, consume: unknown, restore: boolean[], test_only: boolean) => {
-          trace.push([
-            'CycleNutrientsAtPoint',
-            consume,
-            restore.flatMap((restores, i) => (restores ? [i + 1] : [])),
-            test_only,
-          ]);
-          return scenario.worldReturns?.CycleNutrientsAtPoint === true;
-        },
-        AddSoilMoistureAtPoint: (_position: unknown, moisture: number) => {
-          trace.push(['AddSoilMoistureAtPoint', moisture]);
-        },
-      } as unknown as FarmingManager,
       GetEntitiesOnTileAtPoint: () => {
         trace.push(['GetEntitiesOnTileAtPoint']);
         return Array.from({ length: scenario.tilePlants ?? 0 }, () => {

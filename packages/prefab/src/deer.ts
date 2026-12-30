@@ -6,7 +6,6 @@ import { DeerBrain } from '../../brains/src/deerbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatInst } from '../../componets/src/combat';
-import type { DeerHerding } from '../../componets/src/deerherding';
 import type { EventData } from '../../componets/src/entityEvents';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
@@ -66,8 +65,6 @@ declare module '../../componets/src/entityEvents' {
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
 export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   groundCreep?: PrefabWorldContext['groundCreep'];
-  /** TheWorld.components.deerherding, which only a forest has. */
-  deerherding?: DeerHerding;
 };
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
@@ -111,7 +108,6 @@ export class DeerInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
-  deerherding?: DeerHerding;
   erosion!: ErodeAway;
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
@@ -390,7 +386,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
     fire: world.fire,
     groundCreep: world.groundCreep,
   });
-  inst.deerherding = world.deerherding;
   inst.world = CreateBrainWorld();
 
   // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets.

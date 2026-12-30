@@ -107,6 +107,10 @@ export function createWorldState(
   const temperature = readonlySignal(worldtemperature.temperature);
   const perishClock = new WorldPerishClock(temperature, world.elapsedSeconds);
   const worldwind = new WorldWind();
+  // forest.lua 667
+  if (!TheWorld.HasTag('cave')) {
+    TheWorld.AddComponent('worldwind', worldwind);
+  }
   const nightmareclock =
     world.prefab === 'cave'
       ? new NightmareClock({

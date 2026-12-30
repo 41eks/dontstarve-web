@@ -135,14 +135,10 @@ export function registerDaywalkerPillars(target: ScenePrefabTarget, { worldState
 /** seasons.lua is not ported: TheWorld.state.winterlength is TUNING.WINTER_LENGTH, the default world's. */
 const WINTER_LENGTH = 15;
 
-export function registerKlausSacks(
-  target: ScenePrefabTarget,
-  { worldState, klaussackloot }: ScenePrefabInputs<'worldState' | 'klaussackloot'>,
-) {
+export function registerKlausSacks(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, klausSackRegistration, {
     cycles: () => worldState.clock.value.cycles ?? 0,
     winterlength: () => WINTER_LENGTH,
-    klaussackloot,
   });
 }
 

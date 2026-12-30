@@ -77,7 +77,7 @@ async function setup() {
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   mockItemSpawner(prefab => void loot.push(prefab));
-  registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {});
+  registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration);
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
     resolveChild: entity => (entity instanceof NightmareCreatureInstance ? entity : undefined),
   });

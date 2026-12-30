@@ -186,7 +186,6 @@ it('digs three separate fruits and a root, transplants, fertilizes and stops aft
           setTile: vi.fn(),
           itemPlanted: vi.fn(),
           canDeployDock: () => false,
-          createDock: vi.fn(),
           canDeployPlow: () => false,
           deployPlow: () => false,
           isPassableAtPoint: () => true,

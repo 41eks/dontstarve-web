@@ -24,6 +24,8 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { WORLD_SCALE } from '../src/tile';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -39,8 +41,9 @@ function setup(position: Vector3) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  const walkableplatformmanager = new WalkablePlatformManager({ IsVisualGroundAtPoint: x => x < 0 });
-  const definitions = boatPrefabs({ walkableplatformmanager });
+  const walkableplatformmanager = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+  worldMap({ IsVisualGroundAtPoint: x => x < 0 });
+  const definitions = boatPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.boats);

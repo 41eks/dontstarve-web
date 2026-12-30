@@ -14,7 +14,7 @@ import {
   NUTRIENTS_OVERLAY_PREFABS,
   NutrientsOverlayInstance,
 } from '@dontstarve-web/prefab/nutrients_overlay';
-import { FarmingManager, LORDFRUITFLY_TIMERNAME } from '../../packages/componets/src/farming_manager';
+import { FarmingManager } from '../../packages/componets/src/farming_manager';
 import { WorldSettingsTimer } from '../../packages/componets/src/worldsettingstimer';
 import { LORDFRUITFLY_ID, LordFruitFlyInstance } from '@dontstarve-web/prefab/lordfruitfly';
 import type { SaveDocument } from '../save/types';
@@ -239,10 +239,9 @@ export function registerCacti(
 
 export function registerTumbleweeds(
   target: ScenePrefabTarget,
-  { worldState, mapHalfSize, turfMap }: ScenePrefabInputs<'worldState' | 'mapHalfSize' | 'turfMap'>,
+  { mapHalfSize, turfMap }: ScenePrefabInputs<'mapHalfSize' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, tumbleweedRegistration, {
-    wind: worldState.worldwind,
     // EntityScript:IsOnValidGround.
     isOnValidGround: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
     constrainPosition: position => {
@@ -335,14 +334,10 @@ export function createFarmingManager(
   { prefabs }: ScenePrefabTarget,
   { turfMap, worldState }: ScenePrefabInputs<'turfMap' | 'worldState'>,
   systems: Pick<SaveDocument['world']['systems'], 'farming_manager' | 'worldsettingstimer'>,
-): {
-  farming_manager: FarmingManager;
-  worldsettingstimer: WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>;
-  dispose(): void;
-} {
+): { dispose(): void } {
   prefabs.register(NUTRIENTS_OVERLAY_PREFABS);
   const stopTerraform = turfMap.onTerraform(data => TheWorld.PushEvent('onterraform', data));
-  const worldsettingstimer = new WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>({});
+  const worldsettingstimer = TheWorld.AddComponent('worldsettingstimer', new WorldSettingsTimer({}));
   const farming_manager = new FarmingManager({
     map: turfMap,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
@@ -350,9 +345,9 @@ export function createFarmingManager(
     state: worldState,
     GetTemperatureAtXZ: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
     spawnOverlay: position => prefabs.spawnAs(NutrientsOverlayInstance, NUTRIENTS_OVERLAY_ID, position),
-    worldsettingstimer,
     spawnLordFruitFly: position => prefabs.spawnAs(LordFruitFlyInstance, LORDFRUITFLY_ID, position),
   });
+  TheWorld.AddComponent('farming_manager', farming_manager);
   farming_manager.OnLoad(
     systems.farming_manager ?? { nutrientgrid: [], moisturegrid: [], lordfruitfly_queued_spawn: false },
   );
@@ -360,8 +355,6 @@ export function createFarmingManager(
     worldsettingstimer.OnLoad(systems.worldsettingstimer);
   }
   return {
-    farming_manager,
-    worldsettingstimer,
     dispose() {
       stopTerraform();
       worldsettingstimer.dispose();
@@ -395,13 +388,9 @@ export function registerFarm(
 }
 
 /** farm_plants.lua: the sown seeds, the crops and the weeds an unknown seed may turn out to be. */
-export function registerFarmPlants(
-  target: ScenePrefabTarget,
-  { farming_manager, prefabFire }: ScenePrefabInputs<'farming_manager' | 'prefabFire'>,
-) {
+export function registerFarmPlants(target: ScenePrefabTarget, { prefabFire }: ScenePrefabInputs<'prefabFire'>) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlantRegistration, {
-    farming_manager,
     fire: prefabFire,
     GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
     weighted_seed_table,
@@ -411,17 +400,11 @@ export function registerFarmPlants(
 /** weed_plants.lua's weeds and forgetmelots.lua's respawner, on the farm's soil. */
 export function registerWeeds(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    prefabFire,
-    turfMap,
-    farming_manager,
-  }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'turfMap' | 'farming_manager'>,
+  { worldState, prefabFire, turfMap }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'turfMap'>,
   farmMap: FarmMap,
 ) {
   const world: WeedWorld = {
     map: farmMap,
-    farming_manager,
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),

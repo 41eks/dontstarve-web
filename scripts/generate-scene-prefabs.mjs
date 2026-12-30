@@ -89,11 +89,7 @@ const steps = [
   step('terrain', 'registerWormholes', { args: 'target' }),
   family('telebase', 'telebaseRegistration'),
   family('trap_starfish', 'trapStarfishRegistration'),
-  family(
-    'boat',
-    'boatRegistration',
-    '{ walkableplatformmanager: services.walkableplatformmanager, followCamera: services.followCamera }',
-  ),
+  family('boat', 'boatRegistration', '{ followCamera: services.followCamera }'),
   step('terrain', 'registerPortals'),
   step('terrain', 'registerResurrectionStones'),
   step('terrain', 'registerDaywalkerPillars'),

@@ -26,11 +26,7 @@ import { BindTileMapSize } from '../../componets/src/tileManager';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { RUINSNIGHTMARE_CONFIG as CONFIG } from '../src/generated/ruinsnightmare.schema';
-import {
-  NightmareCreatureInstance,
-  nightmareCreaturePrefabs,
-  type NightmareCreatureWorld,
-} from '../src/nightmarecreature';
+import { NightmareCreatureInstance, nightmareCreaturePrefabs } from '../src/nightmarecreature';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import {
   RUINSNIGHTMARE_HORN_ATTACK_ID,
@@ -43,7 +39,7 @@ import { TheWorld } from '../src/TheWorld';
 const ID = 'ruinsnightmare';
 const position = new Vector3(3, 0, -6);
 
-async function setup(services: Partial<NightmareCreatureWorld> = {}) {
+async function setup() {
   vi.stubGlobal('window', new EventTarget());
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
@@ -65,12 +61,8 @@ async function setup(services: Partial<NightmareCreatureWorld> = {}) {
   prefabs.register(ruinsNightmareHornAttackPrefabs());
   /** TheWorld.components.riftspawner:IsShadowPortalActive(). */
   const rift = { open: false };
-  prefabs.register(
-    nightmareCreaturePrefabs({
-      riftspawner: { IsShadowPortalActive: () => rift.open },
-      ...services,
-    }),
-  );
+  TheWorld.AddComponent('riftspawner', { IsShadowPortalActive: () => rift.open });
+  prefabs.register(nightmareCreaturePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareCreatures);
   return {

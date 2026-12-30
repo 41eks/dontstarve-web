@@ -15,11 +15,13 @@ import { createWorldClockUpdater, createWorldState } from '../../../src/worldSta
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { testEnts } from '../../../tests/fixtures/entsFixture';
 import { testItem } from '../../../tests/fixtures/testInventory';
+import { TheWorld } from '../src/TheWorld';
 
 const cleanups: (() => void)[] = [];
 let ents: ReturnType<typeof testEnts>;
 beforeEach(() => {
   ents = testEnts();
+  TheWorld.AddComponent('farming_manager', { AddSoilMoistureAtPoint: vi.fn() } as never);
 });
 afterEach(() => {
   cleanups.splice(0).forEach(stop => stop());
@@ -32,7 +34,6 @@ function bookWorld(root: THREE.Scene, weather: Weather): BookWorld {
   return {
     root,
     weather,
-    farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: phase => moon.set({ ...moon.value, phase }) },
   };
 }
@@ -183,7 +184,6 @@ it('reads book_moon: forces a full moon through the world clock, refuses when al
   const world = {
     root: new THREE.Scene(),
     weather: newWeather(),
-    farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     moon: { SetMoonPhase: state.SetMoonPhase },
   } as BookWorld;
   const { reader, doDelta } = readerFor(new THREE.Vector3(), world);

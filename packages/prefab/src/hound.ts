@@ -130,7 +130,7 @@ const HOME_TELEPORT_DIST = dstUnitsToWorld(30);
 export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
-export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire' | 'hounded'>;
+export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire'>;
 
 /** A bank's clip lengths and anim.bin frame rates (frames over seconds), for its AnimPlayback. */
 const bankTimings = (
@@ -549,7 +549,6 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   inst.BindWorld({
     fire: world.fire,
-    hounded: world.hounded,
   });
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
   inst.world = CreateBrainWorld();

@@ -29,6 +29,7 @@ import { entityOf } from '../fixtures/entityFixture';
 import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { createTestArea } from '../fixtures/tileMapFixture';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 vi.mock('../../packages/prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -156,7 +157,7 @@ it('starts empty, fills from a water source, puts out a fire around its target a
 
     // The poured tile takes the can's 25 of moisture, and a burnt can a tenth of what its water would give.
     const AddSoilMoistureAtPoint = vi.fn();
-    can.BindWorld({ ...can.worldServices, farming_manager: { AddSoilMoistureAtPoint } as never });
+    TheWorld.AddComponent('farming_manager', { AddSoilMoistureAtPoint } as never);
 
     // Pouring the last water leaves an empty can that is kept and burns again.
     uses.setUses(1);

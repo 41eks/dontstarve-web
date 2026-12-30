@@ -39,8 +39,7 @@ export interface GroundItemDefinition {
  * TheWorld as the item prefabs reach it: the item registry that constructs an inst, the inventory metadata it is
  * configured with, the game-time services, and the spawns, fx and habitats its callbacks use.
  */
-export interface ItemPrefabWorld
-  extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'reskinEffects' | 'farming_manager'> {
+export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | 'shard' | 'reskinEffects'> {
   /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
   actionMap?: PrefabWorldContext['map'];
   /**

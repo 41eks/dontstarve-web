@@ -57,6 +57,7 @@ import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { WARGLET_ID, WargletInstance, wargletPrefabs } from '../src/warglet';
 import { worldMap } from '../../../tests/fixtures/worldMap';
+import { TheWorld } from '../src/TheWorld';
 
 const position = new Vector3(3, 0, -6);
 const CONFIGS = {
@@ -109,8 +110,8 @@ async function setup() {
   });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
     physics,
-    hounded: { SummonSpawn } as never,
   };
+  TheWorld.AddComponent('hounded', { SummonSpawn } as never);
   prefabs.register(houndPrefabs(houndWorld));
   prefabs.register(wargletPrefabs(houndWorld));
   const registry = new EntityRegistry([], prefabs, () => position);

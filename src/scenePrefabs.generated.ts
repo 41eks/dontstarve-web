@@ -250,10 +250,7 @@ export function registerScenePrefabs(
   registerWormholes(target);
   registerPrefabFamily(target, telebaseRegistration);
   registerPrefabFamily(target, trapStarfishRegistration);
-  registerPrefabFamily(target, boatRegistration, {
-    walkableplatformmanager: services.walkableplatformmanager,
-    followCamera: services.followCamera,
-  });
+  registerPrefabFamily(target, boatRegistration, { followCamera: services.followCamera });
   registerPortals(target, services);
   registerResurrectionStones(target, services);
   registerDaywalkerPillars(target, services);

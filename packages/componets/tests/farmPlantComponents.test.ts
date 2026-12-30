@@ -21,7 +21,7 @@ type Plant = PrefabInstance & {
 
 function plant(moist = { value: false }) {
   const inst = new PrefabInstance('farm_plant', new SpriteState({ name: '', none: true })) as Plant;
-  inst.BindWorld({ farming_manager: { IsSoilMoistAtPoint: () => moist.value } as never });
+  TheWorld.AddComponent('farming_manager', { IsSoilMoistAtPoint: () => moist.value } as never);
   return { inst };
 }
 

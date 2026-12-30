@@ -45,6 +45,7 @@ import { createSignal } from '../../signals/src';
 import type { PlayerInstance } from '../../prefab/src/player_common';
 import type { BookWorld } from '../../prefab/src/books';
 import { testItem } from '../../../tests/fixtures/testInventory';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 vi.mock('../../prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -647,11 +648,11 @@ describe('PlayerController with the Wilson stategraph', () => {
     const locomotor = new Locomotor({ position: player.position, velocity: new THREE.Vector3() });
     const controller = new PlayerController(world, animation.sg, locomotor, inventory.handEquipment, doer);
     const ForcePrecipitation = vi.fn();
+    TheWorld.AddComponent('farming_manager', { AddSoilMoistureAtPoint: vi.fn() } as never);
     const bookWorld = {
       root: world.scene,
       weather: { preciptype: createSignal('none'), ForcePrecipitation },
       moon: { SetMoonPhase: vi.fn() },
-      farming_manager: { AddSoilMoistureAtPoint: vi.fn() },
     } as unknown as BookWorld;
     const finish = () => {
       for (let i = 0; i < 300 && animation.sg.stateName !== 'idle'; i++) {

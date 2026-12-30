@@ -21,7 +21,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Repairable } from '../../componets/src/repairable';
 import { SavedRotation } from '../../componets/src/savedrotation';
-import { WalkablePlatform, type WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { WalkablePlatform } from '../../componets/src/walkableplatform';
 import { WaterPhysics } from '../../componets/src/waterphysics';
 import { BoatStateGraph, type BoatStateInst } from '../../stategraphs/src/SGboat';
 import { WalkingPlankStateGraph, type WalkingPlankStateInst } from '../../stategraphs/src/SGwalkingplank';
@@ -67,8 +67,6 @@ export const WORLD_BACKGROUND_MESH_ORDER = -0.4;
 const SHOWN = readonlySignal(createSignal(true));
 
 export interface BoatWorld {
-  /** TheWorld.components.walkableplatformmanager. */
-  readonly walkableplatformmanager: WalkablePlatformManager;
   /** TheCamera, which a collision shakes for the players aboard. */
   readonly followCamera?: {
     shakeFullAt(position: THREE.Vector3, duration: number, speed: number, scale: number, maxDistance: number): void;
@@ -300,7 +298,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources): ReturnType<WoodFn>
   SetGroundLayering(inst, CONFIG);
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
 
-  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, world.walkableplatformmanager, () =>
+  const walkableplatform = addComponent(inst, 'walkableplatform', WalkablePlatform, () =>
     DestroyObjectsOnPlatform(inst),
   );
   walkableplatform.platform_radius = CONFIG.radius;
