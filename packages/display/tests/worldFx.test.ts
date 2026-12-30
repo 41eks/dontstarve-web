@@ -216,6 +216,51 @@ it('draws the source tint, alpha and final offset in the batches, and is release
   }
 });
 
+it('fades the chest upgrade dust once the chest has changed, and stretches only the taller one', async () => {
+  const fx = createTestWorldFx(new THREE.Scene());
+  try {
+    const { instance } = await spawned(fx, 'chestupgrade_stacksize_fx');
+    const colour = () => (instance.sprite as SpriteState).getMultColour();
+    const expectColour = (expected: number[]) =>
+      colour().forEach((channel, index) => expect(channel).toBeCloseTo(expected[index]));
+    const advance = (frames: number) => {
+      for (let frame = 0; frame < frames; frame++) {
+        scheduler.advance(1 / 30);
+      }
+    };
+    expectColour([0.5, 0.75, 1, 1]);
+    advance(6);
+    expectColour([0.5, 0.75 + 0.25 / 8, 1 - 0.4 / 8, 1]);
+    advance(24);
+    expectColour([0.5, 0.75 + (0.25 * 30) / 48, 1 - (0.4 * 30) / 48, 0.5]);
+    advance(24);
+    expectColour([0.5, 1, 0.6, 0]);
+    advance(2);
+    expectColour([0.5, 1, 0.6, 0]);
+    const taller = await spawned(fx, 'chestupgrade_stacksize_taller_fx');
+    expect(taller.instance.sprite.sprite.get().animScale).toEqual([1, 1.3]);
+    expect(instance.sprite.sprite.get().animScale).toBeUndefined();
+  } finally {
+    fx.dispose();
+  }
+});
+
+it('plays the leaf pile clips of leafpile.zip in the red build', async () => {
+  const scene = new THREE.Scene(),
+    fx = createTestWorldFx(scene);
+  try {
+    const { instance } = await spawned(fx, 'leafpile_red_shatter_fx');
+    expect(instance.sprite.currentAnimation).toBe('leaves_shatter');
+    expect(instance.sprite.numFrames).toBeGreaterThan(1);
+    fx.update(1 / 30, new THREE.Quaternion());
+    const batches = await renderBatches(scene);
+    // One instance for each leaf of the frame.
+    expect(batches.reduce((count, mesh) => count + mesh.count, 0)).toBeGreaterThan(1);
+  } finally {
+    fx.dispose();
+  }
+});
+
 it('leaves an fx out of mouse targets, entity queries and saves', async () => {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
