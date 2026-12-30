@@ -135,14 +135,8 @@ export function registerPigKings(
   });
 }
 
-export function registerAtriumFence(
-  target: ScenePrefabTarget,
-  { world, playerInstance }: ScenePrefabInputs<'world' | 'playerInstance'>,
-) {
-  registerPrefabFamily(target, atriumFenceRegistration, {
-    physics: world,
-    getPlayers: () => [playerInstance],
-  });
+export function registerAtriumFence(target: ScenePrefabTarget, { world }: ScenePrefabInputs<'world'>) {
+  registerPrefabFamily(target, atriumFenceRegistration, { physics: world });
 }
 
 export function registerAtriumGate(

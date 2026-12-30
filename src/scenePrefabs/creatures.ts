@@ -34,7 +34,6 @@ import { rookRegistration } from '@dontstarve-web/prefab/rook';
 import { deerRegistration } from '@dontstarve-web/prefab/deer';
 import { DeerHerding } from '../../packages/componets/src/deerherding';
 import { DeerHerdSpawner } from '../../packages/componets/src/deerherdspawner';
-import { FindPlayersInRange } from '../../packages/prefab/src/simutil';
 import { UpdatingEnts, type UpdatingEntity } from '../../packages/prefab/src/update';
 import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
@@ -633,16 +632,12 @@ export function registerGrassGekkos(
     turfMap,
     groundCreep,
     pathfinder,
-    playerInstance,
-  }: ScenePrefabInputs<
-    'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder' | 'playerInstance'
-  >,
+  }: ScenePrefabInputs<'world' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'groundCreep' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
     groundCreep,
     physics: world,
     pathfinder,
-    getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
   });
@@ -651,18 +646,11 @@ export function registerGrassGekkos(
 /** mandrake_active on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerMandrakes(
   target: ScenePrefabTarget,
-  {
-    world,
-    mapHalfSize,
-    turfMap,
-    pathfinder,
-    playerInstance,
-  }: ScenePrefabInputs<'world' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+  { world, mapHalfSize, turfMap, pathfinder }: ScenePrefabInputs<'world' | 'mapHalfSize' | 'turfMap' | 'pathfinder'>,
 ) {
   registerPrefabFamily(target, mandrakeActiveRegistration, {
     physics: world,
     pathfinder,
-    getPlayers: () => [playerInstance],
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
   });
 }
@@ -694,7 +682,7 @@ export function registerFruitDragons(
  */
 export function createDeerHerd(
   { prefabs }: ScenePrefabTarget,
-  { worldState, turfMap, mapHalfSize, player }: ScenePrefabInputs<'worldState' | 'turfMap' | 'mapHalfSize' | 'player'>,
+  { worldState, turfMap, mapHalfSize }: ScenePrefabInputs<'worldState' | 'turfMap' | 'mapHalfSize'>,
   systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
 ) {
   const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
@@ -706,14 +694,12 @@ export function createDeerHerd(
       theWorld.updatecomponents!.set(cmp, 'deerherding');
       UpdatingEnts.add(theWorld);
     },
-    FindPlayersInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }),
   });
   const deerherdspawner = new DeerHerdSpawner({
     isAboveGroundAtPoint,
     deerherding,
     season: worldState.season,
     cycles: () => worldState.clock.value.cycles ?? 0,
-    IsAnyPlayerInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }).length > 0,
   });
   deerherdspawner.OnLoad(systems.deerherdspawner);
   deerherding.OnLoad(systems.deerherding);

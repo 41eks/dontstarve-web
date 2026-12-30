@@ -224,7 +224,7 @@ export async function startScene(
         PushEvent: (event, pos) => TheWorld.PushEvent(event, pos),
       }),
     );
-    const farming = createFarmingManager(target, { turfMap, worldState, player }, initialSave.world.systems);
+    const farming = createFarmingManager(target, { turfMap, worldState }, initialSave.world.systems);
     prefabDisposers.push(farming.dispose);
     farming_manager = farming.farming_manager;
     worldsettingstimer = farming.worldsettingstimer;
@@ -249,7 +249,7 @@ export async function startScene(
     if (!isCave) {
       deerHerd = createDeerHerd(
         target,
-        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2, player },
+        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2 },
         initialSave.world.systems,
       );
       prefabDisposers.push(deerHerd.dispose);

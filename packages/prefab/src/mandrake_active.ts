@@ -45,14 +45,13 @@ import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableChar
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { FindClosestPlayerToInst } from './simutil';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
-/** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
+/** TheWorld as mandrake_active.lua and its brain reach them. */
 export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
-  /** AllPlayers. */
-  getPlayers(): readonly PrefabInstance[];
   /** Map:IsAboveGroundAtPoint, for the brain's Wander. */
   isWalkable(position: Vector3): boolean;
 };
@@ -90,7 +89,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   world!: BrainWorld;
   /** TheWorld.state.isday. */
   cycle?: ReadonlySignal<WorldPhase>;
-  getPlayers!: MandrakeActiveWorld['getPlayers'];
   _findleadertask?: EntityTask;
   onpicked!: OnPickedFn;
   ondeath!: OnDeathFn;
@@ -194,27 +192,6 @@ export const FindNewLeader: FindNewLeaderFn = luaFunction('FindNewLeader', (inst
   }
 });
 
-/** simutil.lua FindClosestPlayerToInst(inst, range, isalive) over AllPlayers. */
-function FindClosestPlayerToInst(
-  inst: MandrakeActiveInstance,
-  range: number,
-  isalive?: boolean,
-): PrefabInstance | undefined {
-  let closest: PrefabInstance | undefined,
-    rangesq = range * range;
-  for (const v of inst.getPlayers()) {
-    const dead = v.hasTag('playerghost') || v.components.health?.IsDead() === true;
-    if ((isalive === undefined || isalive !== dead) && v.IsVisible()) {
-      const distsq = v.position.distanceToSquared(inst.position);
-      if (distsq < rangesq) {
-        rangesq = distsq;
-        closest = v;
-      }
-    }
-  }
-  return closest;
-}
-
 /** Lua 113-117: `local function StartFindLeaderTask`. */
 export const StartFindLeaderTask: StartFindLeaderTaskFn = luaFunction(
   'StartFindLeaderTask',
@@ -304,7 +281,6 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
     inst.addTag(tag);
   }
 
-  inst.getPlayers = world.getPlayers;
   inst.cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst, world);
 

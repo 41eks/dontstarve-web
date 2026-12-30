@@ -221,13 +221,11 @@ it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was
 });
 
 /** TheWorld for the two herd components. */
-function herdWorld(players: PrefabInstance[] = []) {
+function herdWorld() {
   const season = createSignal<{ season: WorldSeason }>({ season: 'autumn' });
-  const near = (at: Vector3, range: number) => players.filter(p => p.position.distanceTo(at) < range);
   const deerherding = new DeerHerding({
     isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
-    FindPlayersInRange: near,
   });
   const spawner = () =>
     new DeerHerdSpawner({
@@ -235,7 +233,6 @@ function herdWorld(players: PrefabInstance[] = []) {
       deerherding,
       season,
       cycles: () => 5,
-      IsAnyPlayerInRange: (at, range) => near(at, range).length > 0,
     });
   return { deerherding, season, spawner };
 }

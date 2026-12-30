@@ -1,3 +1,4 @@
+import { mockAllPlayers } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -450,7 +451,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       }
       if (!scenario.players?.length) {
         // AllPlayers is empty: FindClosestPlayerToInst finds no one.
-        Object.assign(context.world, { player: undefined });
+        mockAllPlayers([]);
       }
       vi.spyOn(RockyInstance.prototype, 'random').mockReturnValue(input.random);
       vi.spyOn(Math, 'random').mockReturnValue(input.random);

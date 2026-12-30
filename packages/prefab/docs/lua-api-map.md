@@ -347,7 +347,7 @@
 | `SoundEmitter:OverrideVolumeMultiplier(m)` | `inst.SoundEmitter.OverrideVolumeMultiplier(m)` | `transparentonsanity.ts` | 同时改变正在播放的声音 |
 | `inst:AddComponent("spawnfader")`、`FadeIn()` | `addComponent(inst, 'spawnfader', SpawnFader)` | `hound.ts`、`moonbeastspawner.ts` | 只有主机端的淡入淡出，没有网络变量 |
 | `health:AddRegenSource(source, amount, period, key)`、`RemoveRegenSource` | `Health` 的同名方法 | `clockwork_common.ts` | — |
-| `FindPlayersInRangeSortedByDistance`、`FindClosestPlayerToInst`、`DiffAngle` | `simutil.ts` 的同名函数 | `clockwork_common.ts`、`rookbrain.ts`、`SGrook.ts` | 世界只有一名玩家；距离为世界单位 |
+| `FindPlayersInRangeSortedByDistance`、`FindClosestPlayerToInst`、`DiffAngle` | `simutil.ts` 的同名函数 | `clockwork_common.ts`、`rookbrain.ts`、`SGrook.ts` | 玩家由 `TheSim.FindEntities(…, ['player'])` 查得，不传世界；距离为世界单位 |
 | `inst.sg.lasttags` | `inst.sg.lasttags`（`ReadonlySet`） | `SGrook.ts` | 只在进入新状态期间有值 |
 | `MakeInventoryPhysics(inst, mass, rad)` | `standardcomponents.ts` 的同名函数声明球形碰撞体，默认质量为 1、半径为 0.5 DST 单位。`PrefabEntityDefinition.physics.make` 接收半径，可用 `(inst, radius) => MakeInventoryPhysics(inst, undefined, radius)` | `trap.ts`、`oar.ts`、`bullkelp_plant.ts` | manager 将碰撞体绑定到物理世界。海带用 `followBody: true` 同步碰撞体的地面位置。 |
 | 普通掉落物的抛飞、着地和下沉 | `bindItemWorld` 装配 `InventoryPhysics` 和落地轮询 | `groundItems.ts` | 该路径由物品自身的飞行组件推进，普通物品无需注册 Cannon 碰撞体。 |
@@ -365,7 +365,7 @@
 | `Physics:CollidesWith(group)` | `inst.physics.CollidesWith(group)` | `stagehand.ts` | 把组的位加入现有 mask；`SetCollisionMask` 替换整个 mask |
 | `ToggleOffCharacterCollisions`、`ToggleOnCharacterCollisions`、`ToggleOffAllObjectCollisions`、`ToggleOnAllObjectCollisionsAt(inst, x, z)` | `standardcomponents.ts` 的同名函数，`ToggleOnAllObjectCollisionsAt(inst)` 不带坐标 | `SGshadowthrall_horns.ts`、`SGshadowthrall_hands.ts` | 状态记在 `inst.sg.mem`；实体的 transform 已在 (x, z)，`Teleport` 只同步刚体。恢复角色碰撞后每 0.5 秒按周围角色缩放碰撞半径，到 `physicsRadiusOverride` 为止 |
 | `Physics:GetCollisionMask()` | `inst.physics.GetCollisionMask()` | `standardcomponents.ts` | 没有碰撞体时为 0 |
-| `FindClosestPlayerInRange(x, y, z, range, isalive)` | `simutil.ts` 的同名函数，参数为 `Vector3` 和 `worldServices` | `shadowthrall_horns.ts`、`shadowthrall_hands.ts` | 只返回玩家，不返回第二个返回值（距离平方） |
+| `FindClosestPlayerInRange(x, y, z, range, isalive)` | `simutil.ts` 的同名函数，位置为 `Vector3`。同文件还有 `FindClosestPlayer`、`IsAnyPlayerInRange` 和 `IsAnyPlayerInRangeSq` | `shadowthrall_horns.ts`、`shadowthrall_hands.ts` | 只返回玩家，不返回第二个返回值（距离平方） |
 | `combat:GetCooldown()`、`combat:OverrideCooldown(cd)` | `Combat` 的同名方法 | `SGshadowthrall_horns.ts`、`SGshadowthrall_hands.ts` | — |
 | `inst:IsInLight()`（无 LightWatcher） | 使用世界注入的点光照查询，按 `EntityScript` 的 0.1、0.05 双阈值更新 `inst.inLight` | `stagehand.ts` | 光照值来自项目的场景光照 |
 | `MiniMapEntity:SetIcon` | 定义的 `minimapIcon` | `archive_pillar.ts` | |
@@ -379,7 +379,7 @@
 | `IsEntityDead(inst, require_health)`、`IsEntityDeadOrGhost(inst, require_health)` | 同名函数（`packages/componets/src/componentutil.ts`），单机直接查实体的 health 组件 | `debuffs.ts`、`simutil.ts` |
 | `inst:AddComponent("attunable")`、`attuner:HasAttunement(tag)`／`GetAttunedTarget(tag)`／`IsAttunedTo(target)` | `addComponent(inst, 'attunable', Attunable, attunable_classified)`（`componets/src/attunable.ts`）；玩家的 `components.attuner`（`componets/src/attuner.ts`）同名方法 | `resurrectionstatue.ts` | 第三个参数是 `SpawnPrefab("attunable_classified")`。`attuner` 以实体而不是 GUID 为键；只供客户端查询的 `ATTUNABLE_ID_` 标签未移植 |
 | `Ingredient(CHARACTER_INGREDIENT.HEALTH, n)`、`builder:HasCharacterIngredient(ingredient)` | 配方的 `characterIngredients`；`Builder` 的 `HasCharacterIngredients`／`RemoveCharacterIngredients` | `src/main.ts` | 只支持 HEALTH，带 `builder_skill` 的配方除外 |
-| `FindPlayersInRange(x, y, z, range, isalive)` | `FindPlayersInRange(position, dstUnitsToWorld(range), isalive, inst.worldServices)`，按可见性、存活条件及严格小于半径筛选当前世界的玩家 | `bookstation.ts` |
+| `FindPlayersInRange(x, y, z, range, isalive)` | `FindPlayersInRange(position, dstUnitsToWorld(range), isalive)`，按可见性、存活条件及严格小于半径筛选 `TheSim` 中的玩家，由近到远 | `bookstation.ts` |
 | `container:HasItemWithTag(tag, amount)` | `container.HasItemWithTag(tag, amount)` 返回 `[是否足够, 总件数]`，总件数计入堆叠数量 | `bookstation.ts` |
 | `MakeRoseTarget_CreateFuel(inst)`、`MakeRoseTarget_CreateFuel_IncreasedHorror(inst)`（componentutil.lua） | 同名函数（`packages/componets/src/componentutil.ts`） | `nightmarerock.ts`、`atrium_rubble.ts` | 只添加 `roseinspectable`；它仍是只有构造函数的签名类，`SetOnResidueActivated` 和 `SetForcedInduceCooldownOnActivate` 等 Winona 的玫瑰眼镜移植后再补。 |
 | `WorldSettings_ChildSpawner_SpawnPeriod`、`WorldSettings_ChildSpawner_RegenPeriod`、`WorldSettings_ChildSpawner_PreLoad`（worldsettingsutil.lua） | 同名函数（`worldsettingsutil.ts`）；`ChildSpawner` 的 `useexternaltimer`、`spawntimerstart`／`spawntimerstop`／`spawntimerset`、`regentimerstart`／`regentimerstop` 与 Lua 同名，由 `StartUpdate`／`TryStopUpdate` 调用 | `beehive.ts`、`pond.ts`、`catcoonden.ts`、`nightmarefissure.ts` | 缺少 `worldsettingstimer` 时添加，计时用全局 scheduler。dropperweb、nightmarelight、watertree_pillar 的存档解析还不保存这些计时器，暂未调用。worldsettingsutil.lua 的其他 helper（spawner、pickable 等）未移植。 |

@@ -141,12 +141,7 @@ export const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: Shado
 
   //V2C: WARNING: FindClosestPlayerInRange returns 2 values, which
   //              we don't want to return as our 2nd return value.
-  const player /*, rangesq*/ = FindClosestPlayerInRange(
-    position,
-    dstUnitsToWorld(CONFIG.aggroRange),
-    true,
-    inst.worldServices,
-  );
+  const player /*, rangesq*/ = FindClosestPlayerInRange(position, dstUnitsToWorld(CONFIG.aggroRange), true);
   return player as CombatInst | undefined;
 });
 
