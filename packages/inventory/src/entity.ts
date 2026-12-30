@@ -294,6 +294,8 @@ export interface ItemComponents {
   erasablepaper?: import('../../componets/src/erasablepaper').ErasablePaper;
   soul?: import('../../componets/src/soul').Soul;
   moonrelic?: import('../../componets/src/moonrelic').MoonRelic;
+  murderable?: import('../../componets/src/murderable').Murderable;
+  weighable?: import('../../componets/src/weighable').Weighable;
   tradable?: import('../../componets/src/tradable').Tradable;
   temperature?: Temperature;
   heater?: Heater;
@@ -914,6 +916,7 @@ const ITEM_COMPONENT_RECORDS = new Set([
   'rechargeable',
   'recallmark',
   'possessedaxe',
+  'weighable',
 ]);
 function isComponentRecord(name: string): boolean {
   return ITEM_COMPONENT_RECORDS.has(name);

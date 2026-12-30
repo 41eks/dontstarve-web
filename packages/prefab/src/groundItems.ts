@@ -21,6 +21,8 @@ export interface GroundItemAssetDefinition extends ArchiveSpriteDefinition {
   readonly name: string;
   readonly icon: string;
   readonly atlas: string;
+  /** inst.inv_image_bg: the image the icon is drawn over. */
+  readonly imageBackground?: { readonly icon: string; readonly atlas: string };
   /** The prefab constructor's pickupsound, or tiledefs.lua's value for turf items. */
   readonly pickupSound?: string;
   /** tiledefs.lua's terrain key, independent of the inventory and ground art. */
@@ -105,7 +107,7 @@ interface RecordedEquipmentRow {
   };
 }
 const RECORDED_EQUIPMENT: Readonly<Record<string, RecordedEquipmentRow | undefined>> = definitions.equipment;
-export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = Object.fromEntries(
+const CATALOG_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = Object.fromEntries(
   Object.entries(CATALOG_ITEMS).map(([id, { groundTile, multColour, floater: catalogFloater, ...item }]) => {
     const { ground, skinArchives } = RECORDED_EQUIPMENT[id] ?? {};
     const { floater, ...art } = ground ?? { floater: catalogFloater };
@@ -121,6 +123,40 @@ export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDef
     ];
   }),
 );
+const PREPARED_FOOD_SOURCE = 'databundles/scripts_unpacked/scripts/prefabs/preparedfoods.lua';
+/**
+ * preparedfoods.lua fn for spicedfoods.lua's foods: each prepared food on plate_food's plate under the spice's garnish
+ * (Lua 49-66), named after both (35-37), with the spice's image over the food's (56-57, 134) and the floater of
+ * spicedfoods.lua 42.
+ */
+const SPICED_FOOD_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = Object.fromEntries(
+  Object.entries(CATALOG_ITEM_DEFINITIONS)
+    .filter(([, { source }]) => source === PREPARED_FOOD_SOURCE)
+    .flatMap(([basename, food]) =>
+      Object.entries(catalog.spices).map(([spicename, spice]): [string, GroundItemAssetDefinition] => {
+        const swap_food = food.symbolOverrides.swap_food!;
+        return [
+          `${basename}_${spicename}`,
+          {
+            ...food,
+            name: spice.foodName.replace('{food}', food.name),
+            icon: spice.icon,
+            atlas: spice.atlas,
+            imageBackground: { icon: food.icon, atlas: food.atlas },
+            animationArchive: 'plate_food.zip',
+            buildArchives: ['plate_food.zip', 'spices.zip', swap_food.archive],
+            bank: 'plate_food',
+            symbolOverrides: { swap_garnish: { archive: 'spices.zip', symbol: spicename }, swap_food },
+            floater: { size: 'med', scale: [0.85, 0.7, 0.85] },
+          },
+        ];
+      }),
+    ),
+);
+export const GROUND_ITEM_DEFINITIONS: Readonly<Record<string, GroundItemAssetDefinition>> = {
+  ...CATALOG_ITEM_DEFINITIONS,
+  ...SPICED_FOOD_DEFINITIONS,
+};
 /** Additional art shares the ground factory without registering inventory/gameplay support. */
 export type GroundArtDefinition = Omit<GroundItemAssetDefinition, 'icon' | 'atlas'> & {
   readonly icon?: string;
@@ -152,7 +188,10 @@ export const GROUND_ART_SPAWN_IDS = Object.keys(catalog.staticItems);
 export const GROUND_ART_VARIANTS: Readonly<Record<string, Readonly<Record<string, Partial<ArchiveSpriteDefinition>>>>> =
   catalog.staticVariants;
 export const GROUND_ITEM_DISPLAY_SPECS = Object.fromEntries(
-  Object.entries(GROUND_ITEM_DEFINITIONS).map(([id, { name, icon, atlas }]) => [id, { name, icon, atlas }]),
+  Object.entries(GROUND_ITEM_DEFINITIONS).map(([id, { name, icon, atlas, imageBackground }]) => [
+    id,
+    { name, icon, atlas, ...(imageBackground && { imageBackground }) },
+  ]),
 );
 export const GROUND_ITEM_SKIN_SPECS: Readonly<Record<string, InventorySkinSpec>> = catalog.skinSpecs;
 export const TURF_ITEM_IDS = Object.keys(GROUND_ITEM_DEFINITIONS).filter(

@@ -16,7 +16,7 @@ import { assertChecks } from './hound-profile.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
-const instance = 'ItemEntity';
+const instance = 'PondfishInstance';
 /** What the fish turns into when it has perished (perishable.lua Perish). */
 const SPOILED = 'fishmeat_small';
 /** What the constructor names of the shared commonfn pass for a pondfish. */
@@ -115,7 +115,7 @@ const profile = {
       { sourceComponents: ['weighable'] },
     ),
   ],
-  typeImports: [[instance, '@dontstarve-web/inventory']],
+  typeImports: [[instance, '../pondfish']],
 };
 
 /** The clips the callbacks play and queue, in order. */

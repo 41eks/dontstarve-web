@@ -4,7 +4,7 @@ import { Edible } from '../../componets/src/edible';
 import { Cookable } from '../../componets/src/cookable';
 import { COOKABLE_PRODUCTS } from './cookableItems';
 import { PERISH_FAST, PERISH_SUPERFAST } from '../../componets/src/perishable';
-import { foods, type PreparedFoodId } from '../../componets/src/preparedfoods';
+import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { SEEDS_PERISH, configureSeedEntity } from './seeds';
 import { TRUNK_COOKED_PERISH, TRUNK_PERISH } from './trunk';
 import { BOATPATCH_KELP_PERISH } from './boatpatch';
@@ -20,6 +20,7 @@ import { HONEY_PERISH } from './honey';
 import { MILKYWHITES_PERISH } from './milkywhites';
 import { MOON_CAP_PERISH } from './moon_mushroom';
 import { MOONGLASS_CHARGED_PERISH } from './moonglass';
+import { PONDFISH_PERISH } from './pondfish';
 import { PETALS_PERISH } from './petals';
 import { PETALS_EVIL_PERISH } from './petals_evil';
 import { ROYAL_JELLY_PERISH } from './royal_jelly';
@@ -56,26 +57,12 @@ export const FOOD_EFFECTS: Readonly<
   lightbulb: { health: 1, hunger: 0, sanity: 0 },
   // prefabs/veggies.lua: raw, cooked, dried and seed items.
   ...VEGGIE_FOOD_EFFECTS,
-  ...Object.fromEntries(
-    Object.values(foods).map(({ name, health, hunger, sanity, foodtype, tags }) => [
-      name,
-      {
-        health,
-        hunger,
-        sanity,
-        foodtype: foodtype ?? 'GENERIC',
-        ...(tags?.includes('fooddrink') && { foodDrink: true }),
-      },
-    ]),
-  ),
   // prefabs/moontree_blossom.lua: HEALING_TINY, no hunger, VEGGIE.
   moon_tree_blossom: { health: 1, hunger: 0, sanity: 0 },
   // prefabs/cactus.lua cactusflowerfn: HEALING_MEDSMALL, CALORIES_SMALL, SANITY_TINY, VEGGIE.
   cactus_flower: { health: 8, hunger: 12.5, sanity: 5 },
   // prefabs/moonbutterflywings.lua: HEALING_MEDSMALL, CALORIES_TINY, SANITY_MED.
   moonbutterflywings: { health: 8, hunger: 9.375, sanity: 15 },
-  // prefabs/pondfish.lua pondfish_data: HEALING_TINY, CALORIES_SMALL, no sanity, MEAT.
-  pondfish: { health: 1, hunger: 12.5, sanity: 0, foodtype: 'MEAT' },
 };
 
 /** SetPerishTime, StartPerishing and spoiled_food replacement from the owning prefab file. */
@@ -100,6 +87,7 @@ export const PERISHABLE_FOODS: Readonly<
   moon_cap_cooked: MOON_CAP_PERISH,
   moonglass_charged: MOONGLASS_CHARGED_PERISH,
   petals: PETALS_PERISH,
+  pondfish: PONDFISH_PERISH,
   petals_evil: PETALS_EVIL_PERISH,
   royal_jelly: ROYAL_JELLY_PERISH,
   succulent_picked: SUCCULENT_PICKED_PERISH,
@@ -125,8 +113,6 @@ export const PERISHABLE_FOODS: Readonly<
   cactus_flower: { perishTime: PERISH_SUPERFAST, replacement: 'spoiled_food' },
   // prefabs/moonbutterflywings.lua: PERISH_FAST, spoiled_food.
   moonbutterflywings: { perishTime: PERISH_FAST, replacement: 'spoiled_food' },
-  // prefabs/pondfish.lua pondfish_data: PERISH_SUPERFAST into fishmeat_small.
-  pondfish: { perishTime: PERISH_SUPERFAST, replacement: 'fishmeat_small' },
   // prefabs/birds.lua MakeFeedableSmallLivestock(BIRD_PERISH_TIME): a starved bird is replaced by its loot, not a goop prefab.
   ...Object.fromEntries(BIRD_IDS.map(id => [id, { perishTime: BIRD_PERISH_TIME }])),
   // prefabs/moonbutterfly.lua: MOONBUTTERFLY_PERISH_TIME; no replacement (removed in an inventory, dies on the ground).
@@ -135,7 +121,7 @@ export const PERISHABLE_FOODS: Readonly<
   ice: { perishTime: PERISH_SUPERFAST },
   // MakePreparedFood starts perishing only when the recipe declares a positive perishtime.
   ...Object.fromEntries(
-    Object.values(foods).flatMap(({ name, perishtime = 0 }) =>
+    Object.values(PREPARED_FOODS).flatMap(({ name, perishtime = 0 }) =>
       perishtime > 0 ? [[name, { perishTime: perishtime, replacement: 'spoiled_food' }]] : [],
     ),
   ),
@@ -154,13 +140,6 @@ export function configureFoodEntity(entity: ItemEntity): void {
     // The product is SpawnPrefab'd in the item's world; ACTIONS.COOK gives it to the cook.
     addComponent(entity, 'cookable', Cookable<ItemEntity>).product = product;
   }
-  const recipe = Object.hasOwn(foods, entity.prefab) ? foods[entity.prefab as PreparedFoodId] : undefined;
-  if (recipe) {
-    entity.addTag('preparedfood');
-    for (const tag of recipe.tags ?? []) {
-      entity.addTag(tag);
-    }
-  }
   const values = FOOD_EFFECTS[entity.prefab];
   if (!values) {
     return;
@@ -171,11 +150,7 @@ export function configureFoodEntity(entity: ItemEntity): void {
     edible.hungervalue = values.hunger;
     edible.sanityvalue = values.sanity;
     edible.foodtype = values.foodtype ?? 'VEGGIE';
-    edible.secondaryfoodtype = values.secondaryfoodtype ?? recipe?.secondaryfoodtype;
-    if (recipe?.oneatenfn) {
-      // preparedfoods.lua 122-124
-      edible.SetOnEatenFn(recipe.oneatenfn);
-    }
+    edible.secondaryfoodtype = values.secondaryfoodtype;
   }
 }
 

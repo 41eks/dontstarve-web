@@ -21,6 +21,8 @@ export interface SlotItem {
   maxStack: number;
   icon: string;
   atlas?: string;
+  /** inst.inv_image_bg: the image drawn under the item's own. */
+  imageBackground?: { readonly icon: string; readonly atlas: string };
   equippable?: string;
   /** Remaining fuel/uses as a fraction of the maximum. */
   durabilityPercent?: number;

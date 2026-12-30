@@ -15,6 +15,7 @@ import { ComponentTimer, type TimerSnapshot } from './timer';
 export const TOTAL_DAY_TIME = 30 * 16;
 export const PERISH_SUPERFAST = 3 * TOTAL_DAY_TIME;
 export const PERISH_FAST = 6 * TOTAL_DAY_TIME;
+export const PERISH_FASTISH = 8 * TOTAL_DAY_TIME;
 export const PERISH_MED = 10 * TOTAL_DAY_TIME;
 export const PERISH_SLOW = 15 * TOTAL_DAY_TIME;
 export const PERISH_PRESERVED = 20 * TOTAL_DAY_TIME;
@@ -131,6 +132,8 @@ export class Perishable {
   readonly stage: ReadonlySignal<PerishStage | undefined>;
   onperishreplacement?: string;
   perishfn?: (inst: PerishableInst) => void;
+  /** Lua 134: being wet does not speed up the perishing. */
+  ignorewentness = false;
   /** perishable.lua SetLocalMultiplier, evaluated at each settlement so holder changes take effect. */
   localMultiplier?: () => number;
   /** perishable.lua Update: with no owner, a caged occupant uses occupier:GetOwner() (a "cage", PERISH_CAGE_MULT). */
@@ -503,7 +506,7 @@ export class Perishable {
           : this.occupierCage?.()
             ? PERISH_CAGE_MULT
             : PERISH_GROUND_MULT;
-    if (this.settledWet) {
+    if (this.settledWet && !this.ignorewentness) {
       modifier *= PERISH_WET_MULT;
     }
     return modifier * PERISH_GLOBAL_MULT * (this.localMultiplier?.() ?? 1);

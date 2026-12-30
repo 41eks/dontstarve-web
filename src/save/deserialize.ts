@@ -563,7 +563,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(spec.savesCharge ? ['rechargeable'] : []),
       ...(spec.savesRecallMark ? ['recallmark'] : []),
       ...(spec.savesPossessedAxe ? ['possessedaxe'] : []),
-      ...(spec.savesHarvest ? ['weighable', 'from_plant', 'harvested_on_day'] : []),
+      ...(spec.savesWeight ? ['weighable'] : []),
+      ...(spec.savesHarvest ? ['from_plant', 'harvested_on_day'] : []),
     ]);
     const has = (key: string, available: unknown): boolean => {
       if (o[key] === undefined) {
@@ -960,6 +961,11 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     const o = object(value, path, ['remaining']);
     return o.remaining === undefined ? {} : { remaining: number(o.remaining, `${path}.remaining`) };
   };
+  /** temperature.lua's food in the belly: 40 degrees a second either way, for the seconds left. */
+  const bellyRecord = (value: unknown, path: string) => {
+    const o = object(value, path, ['delta', 'time']);
+    return { delta: number(o.delta, `${path}.delta`, -40, 40), time: number(o.time, `${path}.time`) };
+  };
   /** foodbuffs.lua's timer, by its record: the seconds left. */
   const foodBuffComponents = (value: unknown, path: string) => {
     const o = object(value, path, ['timer']);
@@ -999,6 +1005,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'sanity',
       'moisture',
       'temperature',
+      'belly',
       'penalty',
       'sanitySane',
       'sanityMode',
@@ -1015,6 +1022,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(o.temperature === undefined
         ? {}
         : { temperature: number(o.temperature, 'players.local.stats.temperature', -20, 90) }),
+      ...(o.belly === undefined ? {} : { belly: bellyRecord(o.belly, 'players.local.stats.belly') }),
       ...(o.penalty === undefined ? {} : { penalty: number(o.penalty, 'players.local.stats.penalty') }),
       ...(o.sanitySane === undefined ? {} : { sanitySane: o.sanitySane }),
       ...(o.sanityMode === undefined

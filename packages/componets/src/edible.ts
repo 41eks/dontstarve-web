@@ -1,5 +1,6 @@
 import type { FoodAffinity, FoodAffinityFood } from './foodaffinity';
 import type { LuaFn } from './luaFn';
+import type { Temperature } from './temperature';
 
 // tuning.lua
 const STALE_FOOD_HUNGER = 0.667;
@@ -7,6 +8,10 @@ const SPOILED_FOOD_HUNGER = 0.5;
 const STALE_FOOD_HEALTH = 0.333;
 const SPOILED_FOOD_HEALTH = 0;
 const SANITY_SMALL = 10;
+/** The shares a spice adds. Lua also reads SANITY, TEMPERATUREDELTA and TEMPERATUREDURATION, which no spice has. */
+const SPICE_MULTIPLIERS: Readonly<Record<string, { readonly HEALTH?: number } | undefined>> = {
+  SPICE_SALT: { HEALTH: 0.25 },
+};
 
 export interface EdibleInstance extends FoodAffinityFood {
   /** Lua `not inst:IsValid()`. */
@@ -87,6 +92,10 @@ export class Edible {
   private gethealthfn?: EdibleGetValueFn;
   private getsanityfn?: EdibleGetValueFn;
   degrades_with_spoilage: boolean;
+  temperaturedelta: number;
+  temperatureduration: number;
+  /** The spice on the food: a key of SPICE_MULTIPLIERS or another of spicedfoods.lua's. */
+  spice?: string;
   stale_hunger: number;
   stale_health: number;
   spoiled_hunger: number;
@@ -110,9 +119,10 @@ export class Edible {
     this.degrades_with_spoilage = true;
     // Lua 28: self.gethealthfn = nil
     // Lua 29: self.getsanityfn = nil
-    // Not ported (Lua 32-37): the food's temperature and chill, and with them Temperature:SetTemperatureInBelly.
-    //   self.temperaturedelta = 0
-    //   self.temperatureduration = 0
+    // Lua 32-33
+    this.temperaturedelta = 0;
+    this.temperatureduration = 0;
+    // Not ported (Lua 37-38): chill and nochill; perishable.lua does not chill the food an ice box holds yet.
     //   self.chill = 0
     // Lua 40: self.stale_hunger = TUNING.STALE_FOOD_HUNGER
     this.stale_hunger = STALE_FOOD_HUNGER;
@@ -122,7 +132,7 @@ export class Edible {
     this.spoiled_hunger = SPOILED_FOOD_HUNGER;
     // Lua 44: self.spoiled_health = TUNING.SPOILED_FOOD_HEALTH
     this.spoiled_health = SPOILED_FOOD_HEALTH;
-    // Not ported (Lua 46): self.spice = nil; spiced foods are not ported.
+    // Lua 46: self.spice = nil
   }
 
   /** FOODTYPE; the property setter `onfoodtype` keeps the inst's `edible_<type>` tag, which eaters and actions read. */
@@ -210,7 +220,7 @@ export class Edible {
     }
     // Lua 88: local multiplier = 1
     const multiplier = 1;
-    // Not ported (Lua 89-91): the spice's sanity multiplier; spiced foods are not ported.
+    // Not ported (Lua 89-91): the spice's sanity multiplier, which no spice has.
     //   if self.spice and TUNING.SPICE_MULTIPLIERS[self.spice] and TUNING.SPICE_MULTIPLIERS[self.spice].SANITY then
     //       multiplier = multiplier + TUNING.SPICE_MULTIPLIERS[self.spice].SANITY
     //   end
@@ -271,7 +281,8 @@ export class Edible {
     let multiplier = 1;
     // Lua 123: local healthvalue = self.gethealthfn ~= nil and self.gethealthfn(self.inst, eater) or self.healthvalue
     const healthvalue = this.gethealthfn?.(this.inst, eater) ?? this.healthvalue;
-    // Not ported (Lua 124): local spice_source = self.spice; spiced foods are not ported.
+    // Lua 124: local spice_source = self.spice
+    let spice_source = this.spice;
     // Lua 125: local ignore_spoilage = not self.degrades_with_spoilage or healthvalue < 0 or (eater ~= nil and eater.components.eater ~= nil and eater.components.eater.ignoresspoilage)
     // Not ported (Lua 125): the eater's ignoresspoilage; the eater component does not port it.
     const ignore_spoilage = !this.degrades_with_spoilage || healthvalue < 0;
@@ -297,13 +308,14 @@ export class Edible {
         // Lua 133: multiplier = eater ~= nil and eater.components.eater ~= nil and eater.components.eater.spoiled_health or self.spoiled_health
         // Not ported (Lua 133): the eater's spoiled_health; the eater component does not port it.
         multiplier = this.spoiled_health;
-        // Not ported (Lua 134): spice_source = nil; spiced foods are not ported.
+        // Lua 134: spice_source = nil
+        spice_source = undefined;
       }
     }
-    // Not ported (Lua 138-140): the spice's health multiplier; spiced foods are not ported.
-    //   if spice_source and TUNING.SPICE_MULTIPLIERS[spice_source] and TUNING.SPICE_MULTIPLIERS[spice_source].HEALTH then
-    //       multiplier = multiplier + TUNING.SPICE_MULTIPLIERS[spice_source].HEALTH
-    //   end
+    // Lua 138-140
+    if (spice_source !== undefined) {
+      multiplier += SPICE_MULTIPLIERS[spice_source]?.HEALTH ?? 0;
+    }
     // Lua 142: return multiplier * healthvalue
     return multiplier * healthvalue;
   }
@@ -378,11 +390,16 @@ export class Edible {
       // Lua 185: self.oneaten(self.inst, eater)
       this.oneaten(this.inst, eater);
     }
-    // Not ported (Lua 188-208): the spiced temperature the food puts in the eater's belly.
+    // Not ported (Lua 188-199): the spice's temperature multipliers, which no spice has.
     //   local delta_multiplier = 1
     //   local duration_multiplier = 1
     //   ...
-    //   eater.components.temperature:SetTemperatureInBelly(...)
+    // Lua 201-208: food is an implicit heater or cooler if it has temperature.
+    const { temperature } =
+      (eater as { readonly components?: { readonly temperature?: Temperature } }).components ?? {};
+    if (this.temperaturedelta !== 0 && this.temperatureduration !== 0 && temperature !== undefined) {
+      temperature.SetTemperatureInBelly(this.temperaturedelta, this.temperatureduration);
+    }
     // Lua 210: self.inst:PushEvent("oneaten", { eater = eater })
     this.inst.PushEvent('oneaten', { eater });
     // Not ported (Lua 211-213): the food's eatensound.

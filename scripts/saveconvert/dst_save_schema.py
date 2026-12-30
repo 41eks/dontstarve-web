@@ -374,6 +374,7 @@ class ItemSpec(TypedDict):
     containerSlots: NotRequired[int]
     savesSubmersible: NotRequired[bool]
     savesHarvest: NotRequired[bool]
+    savesWeight: NotRequired[bool]
 
 
 class SaveCatalog(TypedDict):

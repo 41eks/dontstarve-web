@@ -17,7 +17,7 @@ import { Trader, type TradeAcceptance, type TradeItem } from '../../componets/sr
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { Inspectable } from '../../componets/src/inspectable';
-import { foods } from '../../componets/src/preparedfoods';
+import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
 import { restoreWorldItem, type PrefabWorldContext } from './worldContext';
@@ -82,7 +82,7 @@ const ITEM_SOURCES: Readonly<Record<string, { readonly source: string }>> = cata
 export function isMeatFood(prefab: string): boolean {
   return (
     ITEM_SOURCES[prefab]?.source.endsWith('/meats.lua') === true ||
-    (Object.hasOwn(foods, prefab) && (foods as Record<string, { foodtype?: string }>)[prefab].foodtype === 'MEAT')
+    (Object.hasOwn(PREPARED_FOODS, prefab) && PREPARED_FOODS[prefab]!.foodtype === 'MEAT')
   );
 }
 
