@@ -23,6 +23,7 @@ import { milkywhitesPrefabs } from './milkywhites';
 import { moonMushroomPrefabs } from './moon_mushroom';
 import { moonglassPrefabs } from './moonglass';
 import { MUSHROOM_PERISH, mushroomPrefabs } from './mushrooms';
+import { pondfishPrefabs, PONDFISH_ID } from './pondfish';
 import { petalsPrefabs } from './petals';
 import { petalsEvilPrefabs } from './petals_evil';
 import { royalJellyPrefabs } from './royal_jelly';
@@ -251,6 +252,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     mushroomPrefabs(world),
     petalsPrefabs(world),
     petalsEvilPrefabs(world),
+    pondfishPrefabs(world),
     preparedFoodPrefabs(world),
     royalJellyPrefabs(world),
     seedPrefabs(world),
@@ -295,7 +297,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'trunk_cooked',
       'rottenegg',
       'smallmeat',
-      'pondfish',
+      PONDFISH_ID,
       HEATROCK_ID,
       CHESTER_EYEBONE_ID,
       BEEF_BELL_ID,

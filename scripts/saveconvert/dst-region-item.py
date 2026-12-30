@@ -124,7 +124,7 @@ def item_components(
                     or type(value['force_no_repositioning']) is not bool:
                 raise ValueError(f'{path}: invalid {prefab} submersible state {value}')
             components['submersible'] = value
-        elif component == 'weighable' and spec.get('savesHarvest'):
+        elif component == 'weighable' and spec.get('savesWeight'):
             fields = {'weight', 'owner_userid', 'owner_name', 'prefab_override_owner'}
             if not isinstance(value, dict) or set(value) - fields or not isinstance(value.get('weight', 0), (int, float)):
                 raise ValueError(f'{path}: invalid {prefab} weighable state {value}')

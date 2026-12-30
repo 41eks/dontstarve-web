@@ -680,6 +680,12 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、体型、`houndfriend` 标签和睡眠；灰度按原版不存档，读档后重新随机。默认 `Cluster_1` 最新的地表快照有 3 只 `leif` 和 2 只 `leif_sparse`，洞穴没有。未接入：冬季盛宴树变身（`spawn_from_wintertree`）、`leif_idol`、常青树被作祟时变身、落水与坠入虚空、动态阴影。
 
+### 调试淡水鱼
+
+`c_spawn("pondfish")` 在鼠标位置生成一条淡水鱼（`pondfish.ts`，按 `generated/pondfish.schema.ts` 组装），`c_give("pondfish", count)` 向物品栏放入指定数量，每条占一格，数量默认 1。放在地上的鱼每隔几秒跳动一次，被拿起或装进容器后停止。重量在 40.89～55.28 之间随机，偏向中间值；掉落它的生物记为归属。重量、归属和腐坏时间写入存档。3 天腐坏成 `fishmeat_small`，潮湿不会加快；它带 `smallcreature` 标签，不能放进冰箱。
+
+未接入：`MURDER` 动作、名称前的“Thirsty”／“Parched”形容词（`EntityScript:GetAdjective`）和奖杯秤。同文件的 `pondeel` 未移植。
+
 ### 调试鱼人
 
 `c_spawn("merm")` 在鼠标位置生成一只鱼人（`merm.lua`），第二个参数指定数量；没有物品形态，`c_give("merm")` 被拒绝。生命 500、伤害 30 等数值取自生成的 `MERM_CONFIG.tuning`。它攻击靠近的非鱼人玩家和其他目标，附近的鱼人会来帮忙；白天有同伴在外时回 `mermhouse`，着火或受惊时恐慌。带 `merm` 标签的玩家可以把它的食物交给它来雇佣，附近没有领队的鱼人会一起跟随；雇佣后跟着玩家战斗、砍树、挖矿，忠诚耗尽后回家。它会戴上交给它的帽子。`c_save()` 导出后重载可恢复 ID、位置、名字、生命、携带物和装备、家的位置、计时器、`mermcandidate` 的卡路里，以及 `wantstoteleport`、`mummy`；跟随关系的剩余时间不存档。默认 `Cluster_1` 最新 Master 快照含 21 只鱼人，Caves 不含。

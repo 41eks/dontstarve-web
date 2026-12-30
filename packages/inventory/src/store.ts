@@ -645,7 +645,8 @@ export class InventoryStore {
     this.registerSlots(registrations);
   }
 
-  registerSlots(registrations: readonly RegisteredItemSlot[]): void {
+  /** `holder` is the entity whose slots these are, which its container's OnLoad already gave the items to. */
+  registerSlots(registrations: readonly RegisteredItemSlot[], holder?: object): void {
     const pendingKeys = new Set<string>();
     const entityIds = new Set(
       this.registrations.flatMap(({ slot }) => (slot.getEntity() ? [slot.getEntity()!.id] : [])),
@@ -668,7 +669,7 @@ export class InventoryStore {
       const entity = slot.getEntity()!;
       if (
         entity.isRemoved ||
-        entity.components.inventoryitem.owner ||
+        (entity.components.inventoryitem.owner && entity.components.inventoryitem.owner !== holder) ||
         entityIds.has(entity.id) ||
         (this.entities.get(entity.id) && this.entities.get(entity.id) !== entity)
       ) {
@@ -708,6 +709,7 @@ export class InventoryStore {
   registerContainer(containerId: string, container: Container<InventoryStack, ItemEntity, ItemSlot>): void {
     this.registerSlots(
       container.slots.map((slot, index) => ({ address: { containerId, slotKey: String(index) }, slot })),
+      container.inst,
     );
     this.worldContainers.set(containerId, container);
     this.bindOwners();

@@ -78,6 +78,7 @@ export interface ContainerItem<TRecord> {
       readonly cangoincontainer?: boolean;
       RemoveFromOwner(wholestack?: boolean): unknown;
       OnDropped(randomdir?: boolean): void;
+      OnPutInInventory?(owner: ContainerInst): void;
     };
   };
   setPosition?(x: number, y: number, z: number): void;
@@ -600,6 +601,10 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
         slot.setEntity(item);
       }
     });
+    // GiveItem's OnPutInInventory(self.inst), once every slot holds its item.
+    for (const { item } of pending) {
+      item.components.inventoryitem?.OnPutInInventory?.(this.inst);
+    }
   }
 
   flush(): void {

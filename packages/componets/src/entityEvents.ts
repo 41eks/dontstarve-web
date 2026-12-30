@@ -20,6 +20,8 @@ export interface EntityEventData {
   ms_playerreroll: undefined;
   /** farmplantable.lua Plant, at the new plant. */
   on_planted: { readonly in_soil?: boolean; readonly doer?: unknown; readonly seed?: unknown };
+  /** lootdropper.lua SpawnLootPrefab and staff_common.lua's destroyed loot, at the loot: what dropped it. */
+  on_loot_dropped: { readonly dropper?: { readonly prefab?: string } };
   /** lootdropper.lua SpawnLootPrefab. */
   loot_prefab_spawned: { readonly loot: unknown };
   /** stewer.lua Harvest, at the chef who takes what they cooked. */

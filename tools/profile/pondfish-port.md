@@ -18,6 +18,8 @@ pnpm extract:lua --prefab pondfish --scaffold flop --state-drafts
 
 ## Scenarios
 
+`tests/integration/pondfish.test.ts` compares `packages/prefab/src/pondfish.ts` with these recordings.
+
 Every clip is `idle`, once. `Play` is `PlayAnimation`, `Push` is `PushAnimation`; a delay is the `DoTaskInTime` of `flop`.
 
 | Scenario (seed) | Input | Expected |
