@@ -172,6 +172,10 @@ export function configureFoodEntity(entity: ItemEntity): void {
     edible.sanityvalue = values.sanity;
     edible.foodtype = values.foodtype ?? 'VEGGIE';
     edible.secondaryfoodtype = values.secondaryfoodtype ?? recipe?.secondaryfoodtype;
+    if (recipe?.oneatenfn) {
+      // preparedfoods.lua 122-124
+      edible.SetOnEatenFn(recipe.oneatenfn);
+    }
   }
 }
 

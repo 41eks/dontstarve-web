@@ -34,9 +34,8 @@ export const onputininventory: OnPutInInventoryFn = luaFunction('onputininventor
 
 /**
  * Lua 21-45: `local function doareasleep`; mandrake_active.lua 36-60 is the same function. TheNet:GetPVPEnabled() is
- * false, as on a server without PVP. Not ported: pinnable, fossilizable, rider and grogginess have no TS component, so
- * no ported entity is stuck, fossilized, mounted or groggy; the player stategraph has no `yawn` state, and no ported
- * stategraph listens for `knockedout` or `ridersleep`.
+ * false, as on a server without PVP. Not ported: pinnable, fossilizable and rider have no TS component, so no
+ * ported entity is stuck, fossilized or mounted, and none hears `ridersleep`.
  */
 export const doareasleep: DoAreaSleepFn = luaFunction(
   'doareasleep',
@@ -63,6 +62,8 @@ export const doareasleep: DoAreaSleepFn = luaFunction(
           v.PushEvent('yawn', { grogginess: 4, knockoutduration: time + Math.random() });
         } else if (v.components.sleeper !== undefined) {
           v.components.sleeper.AddSleepiness(7, time + Math.random());
+        } else if (v.components.grogginess !== undefined) {
+          v.components.grogginess.AddGrogginess(4, time + Math.random());
         } else {
           v.PushEvent('knockedout');
         }
