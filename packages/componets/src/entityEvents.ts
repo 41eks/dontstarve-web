@@ -22,6 +22,8 @@ export interface EntityEventData {
   on_planted: { readonly in_soil?: boolean; readonly doer?: unknown; readonly seed?: unknown };
   /** lootdropper.lua SpawnLootPrefab. */
   loot_prefab_spawned: { readonly loot: unknown };
+  /** stewer.lua Harvest, at the chef who takes what they cooked. */
+  learncookbookrecipe: { readonly product: string; readonly ingredients?: readonly string[] };
   /** timer.lua OnTimerDone. */
   timerdone: { readonly name: string };
   /** eater.lua Eat. */
@@ -190,6 +192,9 @@ export interface EntityEventData {
   };
   /** moisture.lua DoDelta and SetMoistureLevel. */
   moisturedelta: { readonly old: number; readonly new: number };
+  /** foodbuffs.lua, at the eater: the line it says of the buff, and which line wins. */
+  foodbuffattached: { readonly buff?: string; readonly priority?: number };
+  foodbuffdetached: { readonly buff?: string; readonly priority?: number };
   /** wereness.lua DoDelta. */
   werenessdelta: { readonly oldpercent: number; readonly newpercent: number; readonly overtime?: boolean };
   /** stackable.lua SetStackSize and Put. */

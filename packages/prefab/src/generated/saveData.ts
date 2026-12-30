@@ -745,6 +745,12 @@ export interface CookingrecipecardSaveData {
   r: string;
 }
 
+/** cookpot. */
+export interface CookpotSaveData {
+  /** runtime. */
+  burnt?: boolean;
+}
+
 /** cotl_tabernacle_level1. */
 export interface CotlTabernacleLevel1SaveData {
   /** static. prefabs/cotl_tabernacle.lua:181. */
@@ -1837,8 +1843,10 @@ export interface MastYotdSaveData {
 
 /** merm. */
 export interface MermSaveData {
-  /** save. */
-  mummy: boolean;
+  /** runtime, save. */
+  mummy?: boolean;
+  /** runtime. */
+  wantstoteleport?: boolean;
 }
 
 /** mermhead. */
@@ -4323,6 +4331,7 @@ export interface PrefabSaveData {
   clayhound: ClayhoundSaveData;
   compostingbin: CompostingbinSaveData;
   cookingrecipecard: CookingrecipecardSaveData;
+  cookpot: CookpotSaveData;
   cotl_tabernacle_level1: CotlTabernacleLevel1SaveData;
   cotl_tabernacle_level2: CotlTabernacleLevel2SaveData;
   cotl_tabernacle_level3: CotlTabernacleLevel3SaveData;

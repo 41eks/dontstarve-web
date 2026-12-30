@@ -102,6 +102,8 @@ export class Health {
   /** SetAbsorptionAmountFromPlayer; added to absorb only for player afflicters. */
   playerabsorb = 0;
   absorb = 0;
+  /** Lua 91: the share of damage each source takes off, added up. */
+  readonly externalabsorbmodifiers = new SourceModifierList(0, (a, b) => a + b);
   /** Healing action capability; Lua still allows repair and other direct DoDelta calls when false. */
   canheal = true;
   /** health.disable_penalty: SetPenalty does nothing. */
@@ -413,7 +415,7 @@ export class Health {
     if (amount < 0 && !ignoreAbsorb) {
       const absorb =
         this.playerabsorb !== 0 && afflicter?.hasTag('player') ? this.playerabsorb + this.absorb : this.absorb;
-      amount *= Math.max(0, Math.min(1, 1 - absorb));
+      amount *= Math.max(0, Math.min(1, 1 - absorb)) * Math.max(1 - this.externalabsorbmodifiers.Get(), 0);
     }
     this.SetVal(this.currentState.value + amount, cause, afflicter);
     this.inst.PushEvent?.('healthdelta', {

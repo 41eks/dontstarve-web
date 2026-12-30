@@ -447,7 +447,6 @@ it.each(replays)('replays %s %s as the Lua recording does', async (id, name, { s
           entity as PrefabInstance & { components: { electricattacks?: ElectricAttacks } },
           'electricattacks',
           ElectricAttacks,
-          () => {},
         );
       }
       targets.set(e.id, entity);

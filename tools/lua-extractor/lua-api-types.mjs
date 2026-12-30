@@ -112,43 +112,39 @@ export const SG_METHODS = new Map([
   ['GetTimeInState', { name: 'GetTimeInState' }],
 ]);
 
-const CYCLE_PORT =
-  'a createMemo on the world Cycle signal (WorldContentKey.Cycle) and a createEffect that calls fn only when the value changes, stopped in inst.onRemove (fireflies.ts WatchIsNight)';
 const NIGHTMARE_PORT =
   'watchNightmarePhase(inst, fn) when only the look follows it (atrium_statue.ts), followNightmarePhase when it changes saved state (nightmarelight.ts)';
-const content = key =>
-  `TheWorld.state.watch(WorldContentKey.${key}, stop => inst.onRemove(stop)) and an effect that calls fn when the value changes`;
+const NO_SIGNAL = 'no world signal publishes it yet; add it to TheWorld.state (worldStates.ts in packages/signals)';
+const signal = name =>
+  `watchSignal(TheWorld.state.${name}, stop => inst.onRemove(stop)) and an effect that calls fn when the value changes`;
 
 /**
  * worldstate.lua: the value WatchWorldState passes as fn's second argument, and the map's TS form. `| undefined`
  * where the world may publish no such state.
  */
 const WORLD_STATES = {
-  ...Object.fromEntries(['isday', 'isdusk', 'isnight'].map(state => [state, { type: 'boolean', port: CYCLE_PORT }])),
   ...Object.fromEntries(
-    ['iscaveday', 'iscavedusk', 'iscavenight'].map(state => [state, { type: 'boolean', port: CYCLE_PORT }]),
-  ),
-  phase: { type: 'WorldPhase', port: CYCLE_PORT },
-  cavephase: { type: 'WorldPhase', port: CYCLE_PORT },
-  ...Object.fromEntries(
-    ['isfullmoon', 'isnewmoon', 'iswaxingmoon', 'isalterawake'].map(state => [
+    ['isday', 'isdusk', 'isnight', 'iscaveday', 'iscavedusk', 'iscavenight'].map(state => [
       state,
-      { type: 'boolean', port: content('Moon') },
+      { type: 'boolean', port: signal(state) },
     ]),
   ),
+  phase: { type: 'WorldPhase', port: signal('phase') },
+  cavephase: { type: 'WorldPhase', port: signal('cavephase') },
+  ...Object.fromEntries(
+    ['isfullmoon', 'isnewmoon', 'iswaxingmoon'].map(state => [state, { type: 'boolean', port: signal(state) }]),
+  ),
+  isalterawake: { type: 'boolean', port: NO_SIGNAL },
   moonphase: {
     type: 'WorldMoonPhase | undefined',
-    port: `${content('Moon')} on moon.value.phase; a callback that StopWatchingWorldState-s itself stops that effect first (hotspring.ts watchMoonPhase)`,
+    port: `${signal('moonphase')}; a callback that StopWatchingWorldState-s itself stops that effect first (hotspring.ts watchMoonPhase)`,
   },
-  season: { type: 'WorldSeason | undefined', port: `${content('Season')} (beehive.ts SeasonalSpawnChanges)` },
+  season: { type: 'WorldSeason | undefined', port: `${signal('season')} (beehive.ts SeasonalSpawnChanges)` },
   ...Object.fromEntries(
-    ['isautumn', 'iswinter', 'isspring', 'issummer'].map(state => [
-      state,
-      { type: 'boolean', port: content('Season') },
-    ]),
+    ['isautumn', 'iswinter', 'isspring', 'issummer'].map(state => [state, { type: 'boolean', port: signal(state) }]),
   ),
-  remainingdaysinseason: { type: 'number', port: content('Season') },
-  elapseddaysinseason: { type: 'number', port: content('Season') },
+  remainingdaysinseason: { type: 'number', port: NO_SIGNAL },
+  elapseddaysinseason: { type: 'number', port: NO_SIGNAL },
   nightmarephase: { type: 'WorldNightmarePhase', port: NIGHTMARE_PORT },
   ...Object.fromEntries(
     ['isnightmarecalm', 'isnightmarewarn', 'isnightmarewild', 'isnightmaredawn'].map(state => [
@@ -156,18 +152,18 @@ const WORLD_STATES = {
       { type: 'boolean', port: NIGHTMARE_PORT },
     ]),
   ),
-  iscavefullmoon: { type: 'boolean', port: content('Moon') },
-  israining: { type: 'boolean', port: content('PrecipType') },
-  issnowing: { type: 'boolean', port: content('PrecipType') },
-  cycles: { type: 'number', port: 'no world signal publishes the day count yet; add it in packages/signals' },
-  snowlevel: { type: 'number', port: `${content('SnowLevel')} with createRenderEffect (pond.ts)` },
-  issnowcovered: { type: 'boolean', port: content('SnowCovered') },
-  isacidraining: { type: 'boolean', port: content('IsAcidRaining') },
-  iswet: { type: 'boolean', port: content('IsWet') },
-  wetness: { type: 'number', port: content('Wetness') },
-  temperature: { type: 'number', port: content('Temperature') },
-  precipitationrate: { type: 'number', port: content('PrecipitationRate') },
-  moisture: { type: 'number', port: content('Moisture') },
+  iscavefullmoon: { type: 'boolean', port: signal('iscavefullmoon') },
+  israining: { type: 'boolean', port: signal('israining') },
+  issnowing: { type: 'boolean', port: signal('issnowing') },
+  cycles: { type: 'number', port: NO_SIGNAL },
+  snowlevel: { type: 'number', port: `${signal('snowlevel')} with createRenderEffect (pond.ts)` },
+  issnowcovered: { type: 'boolean', port: signal('issnowcovered') },
+  isacidraining: { type: 'boolean', port: signal('isacidraining') },
+  iswet: { type: 'boolean', port: signal('iswet') },
+  wetness: { type: 'number', port: signal('wetness') },
+  temperature: { type: 'number', port: signal('temperature') },
+  precipitationrate: { type: 'number', port: signal('precipitationrate') },
+  moisture: { type: 'number', port: signal('moisture') },
 };
 
 /** The states of worldstate.lua that are a number or a string; every other one, `is<name>`, is a boolean. */
@@ -586,7 +582,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['GetElectrocuteFxAnim', MISSING],
       ['CanEntityBeElectrocuted', SAME],
       ['CalcEntityElectrocuteDuration', SAME],
-      ['SpawnElectricHitSparks', MISSING],
+      ['SpawnElectricHitSparks', SAME],
       ['LightningStrikeAttack', MISSING],
       ['StrikeLightningAtPoint', MISSING],
       ['GetMigrationPortalFromMigrationData', sameIn('src/migration.ts')],

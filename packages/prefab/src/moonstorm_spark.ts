@@ -2,7 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
-import { addComponent, removeComponent } from './components';
+import { addComponent } from './components';
 import { IsEntityElectricImmune } from '../../componets/src/componentutil';
 import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -197,9 +197,7 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   // The component types its on-perish callback for any perishable inst; this closes over the spark's own.
   perishable.perishfn = () => depleted(inst);
 
-  const electricattacks = addComponent(inst, 'electricattacks', ElectricAttacks, () =>
-    removeComponent(inst, 'electricattacks'),
-  );
+  const electricattacks = addComponent(inst, 'electricattacks', ElectricAttacks);
   electricattacks.AddSource(inst);
 
   inst.SetStateGraph(entity => SporeStateGraph(entity));

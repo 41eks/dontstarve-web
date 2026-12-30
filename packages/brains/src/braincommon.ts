@@ -99,11 +99,19 @@ export const PanicWhenScared = luaFunction(
   },
 );
 
+const IsUnderIpecacsyrupEffect = luaFunction('IsUnderIpecacsyrupEffect', (inst: PrefabInstance): boolean =>
+  HasDebuff(inst, 'ipecacsyrup_buff'),
+);
+
 /** Lua 185-192: panic while an ipecacsyrup_buff lasts. */
 export const IpecacsyrupPanicTrigger = luaFunction(
   'BrainCommon.IpecacsyrupPanicTrigger',
   (inst: PrefabInstance & Pick<BrainInst, 'components'>): BehaviourNode =>
-    WhileNode(() => HasDebuff(inst, 'ipecacsyrup_buff'), 'IpecacsyrupPanicTrigger', new Panic(inst)),
+    WhileNode(
+      luaFunction('function@192', () => IsUnderIpecacsyrupEffect(inst)),
+      'IpecacsyrupPanicTrigger',
+      new Panic(inst),
+    ),
 );
 
 export const ShouldAvoidElectricFence = luaFunction(

@@ -305,6 +305,8 @@ describe('DST building skins', () => {
         if (object instanceof THREE.Mesh) {
           for (const material of [object.material].flat()) {
             names.add(material.name.split(':')[1]);
+            // MakeSnowCoveredPristine's override, hidden without snow, has its material in the mesh.
+            names.delete('snow');
           }
         }
       });

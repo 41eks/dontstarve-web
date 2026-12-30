@@ -1,4 +1,5 @@
 /** Recipe and food declarations from scripts/preparedfoods.lua. */
+import { AddDebuff } from '../../prefab/src/debuffs';
 import type { GrogginessInst } from './grogginess';
 import { PERISH_FAST, PERISH_MED, PERISH_PRESERVED, PERISH_SLOW, PERISH_SUPERFAST } from './perishable';
 
@@ -15,6 +16,8 @@ export interface PreparedFoodRecipe {
   readonly stacksize?: number;
   /** Seconds; prefabs/preparedfoods.lua adds perishable with spoiled_food when positive. */
   readonly perishtime?: number;
+  /** In a pot, instead of `perishtime`; 0 never spoils there. Of the sources only preparednonfoods.lua's batnosehat has it. */
+  readonly cookpot_perishtime?: number;
   readonly cookbook_category: 'cookpot';
   readonly foodtype?: string;
   readonly secondaryfoodtype?: string;
@@ -987,9 +990,9 @@ const definitions = {
       ) {
         inst.components.grogginess.ResetGrogginess();
       }
-      // Not ported (Lua 875-876): the foodbuffs.lua buffs.
-      //   eater:AddDebuff("shroomsleepresist", "buff_sleepresistance")
-      //   eater:AddDebuff("shroomsleepimmunity", "buff_sleepimmunity")
+      // Lua 875-876
+      AddDebuff(inst, 'shroomsleepresist', 'buff_sleepresistance');
+      AddDebuff(inst, 'shroomsleepimmunity', 'buff_sleepimmunity');
     },
   },
   sweettea: {

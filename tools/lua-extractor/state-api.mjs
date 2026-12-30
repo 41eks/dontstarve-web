@@ -548,8 +548,8 @@ for (const [method, tsOwner, template] of [
 for (const [method, tsOwner, note] of [
   ['SetStateGraph', 'PrefabInstance.SetStateGraph', 'supply a graph factory'],
   ['SetBrain', 'PrefabInstance.SetBrain', 'supply a brain factory'],
-  ['WatchWorldState', 'TheWorld.state.watch', 'bind the world signal and register cleanup'],
-  ['StopWatchingWorldState', 'TheWorld.state.watch', 'stop the matching subscription'],
+  ['WatchWorldState', 'watchSignal(TheWorld.state.<name>)', 'bind the world signal and register cleanup'],
+  ['StopWatchingWorldState', 'watchSignal(TheWorld.state.<name>)', 'stop the matching subscription'],
 ]) {
   register('EntityScript', method, 'lifecycle', 'EntityScript.' + method, 'call', tsOwner, undefined, undefined, note);
 }

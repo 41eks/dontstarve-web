@@ -16,6 +16,7 @@ export {
   getWatchWorldContent,
   getBoundWatchWorldContent,
   peekWorldContent,
+  getWorldStates,
   GetTileStateAtPoint,
   createIdleWeatherSources,
 } from './worldContent';
@@ -35,6 +36,7 @@ export type {
   TileStateQuery,
   WatchWorldContentOptions,
 } from './worldContent';
+export type { WorldStates } from './worldStates';
 export { GetTick, GetTickTime, GetTime, scheduler, type GameTimeScheduler } from './gameTimeScheduler';
 export { EventEmitter } from './EventEmitter';
 export type { Signal, ReadonlySignal, Memo } from './signal';

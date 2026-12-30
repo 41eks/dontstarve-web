@@ -399,6 +399,9 @@ FEV 引用分别为 `sfx/wilson/attack_whoosh_weapon_1.wav` 至 `_4.wav`、
 | `cookingpot_rattle` | 246 | `common` | 48–54 | 49–55 |
 | `cookingpot_close` | 353 | `common` | 339 | 340 |
 | `cookingpot_finish` | 203 | `common` | 300 | 301 |
+| `cookingpot_open`（`onopen`） | 352 | `common` | 344 | 345 |
+| `cookingpot`（`onopen`，两层循环，淡出 0.5 s） | 1772、1773 | `common` | 302、303 | 303、304 |
+| `cook_pot_craft`（`onbuilt`） | 1316 | `sfx` | 369 | 370 |
 
 按 `-i -s <index>` 导出为 `public/dst/data/sound/common.fsb-<index>.wav`，九个 WAV 与源目录已有解码 WAV 的字节一致。七个 rattle 样本选一个，由浏览器循环；关闭和完成声播放一次。锅创建前预加载；每口锅持有独立循环句柄，完成或移除时停止，读档恢复循环，换肤继续使用同一音源。
 

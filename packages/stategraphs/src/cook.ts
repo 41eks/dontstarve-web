@@ -1,4 +1,4 @@
-import type { Stewer } from '../../componets/src/stewer';
+import type { Stewer, StewerDoer } from '../../componets/src/stewer';
 
 export interface CookActionTarget {
   components: {
@@ -8,7 +8,7 @@ export interface CookActionTarget {
 }
 
 /** actions.lua:ACTIONS.COOK.fn, stewer branch (widget buttons execute directly). */
-export function performCookAction(target: CookActionTarget, doer: object): boolean {
+export function performCookAction(target: CookActionTarget, doer: StewerDoer): boolean {
   const { stewer, container } = target.components;
   if (!stewer) {
     return false;
@@ -19,5 +19,6 @@ export function performCookAction(target: CookActionTarget, doer: object): boole
   if (container?.IsOpenedByOthers(doer) || !stewer.CanCook()) {
     return false;
   }
-  return stewer.StartCooking(doer);
+  stewer.StartCooking(doer);
+  return true;
 }

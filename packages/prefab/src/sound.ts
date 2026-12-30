@@ -325,12 +325,33 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
   },
+  'dontstarve/creatures/werepig/grunt': {
+    bank: 'pig',
+    streams: [25, 26, 27, 28, 29],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/creatures/werepig/howl': {
     bank: 'pig',
     streams: [30, 31, 32, 33],
     playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/werepig/hurt': {
+    bank: 'pig',
+    streams: [35, 36, 37],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/werepig/idle': {
+    bank: 'pig',
+    streams: [38, 39, 40],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3162277638912201,
   },
   'dontstarve/creatures/werepig/sleep': {
     bank: 'pig',
@@ -3148,6 +3169,17 @@ const sounds = {
     volume: 0.25118863582611084,
     spawn: { minSeconds: 0.4, maxSeconds: 0.5, maxSpawned: 2 },
   },
+  'dontstarve/common/cookingpot_open': { bank: 'common', streams: [344], loop: false, volume: 0.25118863582611084 },
+  // Cookingpot_boil_lyr1_LP and Cookingpot_boil_lyr2_LP.
+  'dontstarve/common/cookingpot': {
+    bank: 'common',
+    streams: [302],
+    loop: true,
+    volume: 0.25118863582611084,
+    fadeOut: 0.5,
+    layers: [{ bank: 'common', streams: [303] }],
+  },
+  'dontstarve/common/cook_pot_craft': { bank: 'sfx', streams: [369], loop: false, volume: 0.5623413324356079 },
   'dontstarve/common/cookingpot_close': { bank: 'common', streams: [343], loop: false, volume: 0.25118863582611084 },
   'dontstarve/common/cookingpot_finish': { bank: 'common', streams: [304], loop: false, volume: 0.3548133969306946 },
   // torch.lua → dontstarve.fev sound definitions 42/44 → file_index + 1.
@@ -3746,6 +3778,21 @@ const sounds = {
     volume: 0.2818382978439331,
     fadeOut: 0.2,
     layers: [{ bank: 'together', streams: [421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434] }],
+  },
+  // electric_charged_fx.lua and sparks.lua → dontstarve.fev sounddefs 903 and 3164.
+  'dontstarve/characters/wx78/spark': {
+    bank: 'wx78',
+    streams: [2, 3, 4, 5, 6],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/electricity/electrocute_immune': {
+    bank: 'sfx',
+    streams: [1148, 1150, 1149],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
   },
   'dontstarve/characters/woodie/yawn': {
     bank: 'woodie',
@@ -7350,6 +7397,13 @@ const sounds = {
     playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.223872110247612,
+  },
+  'dontstarve_DLC001/creatures/bearger/swhoosh': {
+    bank: 'bearger',
+    streams: [33, 34, 35, 36],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
   },
   'meta2/woodie/ground_fx': {
     bank: 'meta2',

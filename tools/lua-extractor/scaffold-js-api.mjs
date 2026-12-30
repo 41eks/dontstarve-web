@@ -5,7 +5,7 @@
  * which names of a function hold entities or vectors. scaffold-js-syntax.mjs drafts the rest of the syntax and calls
  * these through DST_API; each hook gets that drafter for the sub-expressions it maps.
  */
-import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
+import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS, worldStateType } from './lua-api-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { EQUALITY_OPERATORS, isGlobal, markScopedNames } from './scaffold-js-syntax.mjs';
@@ -99,6 +99,24 @@ export function mapQuery(node, argument, vector) {
   return args && !args.includes(undefined)
     ? { code: `TheWorld.Map.${method}(${args.join(', ')})`, type: query.type }
     : undefined;
+}
+
+/** worldstate.lua's variables that `TheWorld.state` of TheWorld.ts has as a signal. The others have no source yet. */
+export const WORLD_STATE_SIGNALS = new Set(
+  `phase isday isdusk isnight moonphase iswaxingmoon isfullmoon isnewmoon cavephase iscaveday iscavedusk iscavenight
+  cavemoonphase iscavewaxingmoon iscavefullmoon iscavenewmoon nightmarephase season isautumn iswinter isspring issummer
+  precipitation israining issnowing isacidraining issnowcovered iswet temperature moisture moistureceil
+  precipitationrate snowlevel wetness`.split(/\s+/),
+);
+/** `TheWorld.state.isnight` as `{ name, type, code }`, without `code` for a state TS has no signal of; else undefined. */
+export function worldStateRead(node) {
+  const state = node.type === 'MemberExpression' && node.indexer === '.' ? node.base : undefined;
+  if (state?.type !== 'MemberExpression' || state.identifier.name !== 'state' || !isGlobal(state.base, 'TheWorld')) {
+    return undefined;
+  }
+  const { name } = node.identifier;
+  const code = WORLD_STATE_SIGNALS.has(name) ? `TheWorld.state.${name}.value` : undefined;
+  return { name, type: worldStateType(name), ...(code ? { code } : {}) };
 }
 
 const GLOBAL_EXPORTS = new Map([
@@ -234,6 +252,10 @@ function draftLastIndex(node, self, drafter) {
  * `math.pi` and `math.huge` as JS values, and a random element, `t[math.random(#t)]`, whose index counts from 0 in TS.
  */
 function draftReference(node, self, drafter) {
+  const state = worldStateRead(node);
+  if (state) {
+    return state.code ?? null;
+  }
   const parent = draftGetParent(node, self, drafter);
   if (parent !== undefined) {
     // What follows a reference needs it to be there.
