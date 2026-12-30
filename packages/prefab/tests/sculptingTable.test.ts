@@ -36,7 +36,6 @@ async function createPlacement() {
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    dropLoot,
     spawnGroundItem,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });

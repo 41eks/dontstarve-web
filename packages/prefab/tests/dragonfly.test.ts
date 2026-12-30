@@ -64,7 +64,6 @@ async function setup() {
   prefabs.register(
     dragonflyPrefabs({
       isSurroundedByWater,
-      dropItem: vi.fn(),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => position);

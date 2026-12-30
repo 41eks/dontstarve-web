@@ -24,6 +24,7 @@ export function treeWorld<Extra extends object>(
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
   const world = { ...services(prefabs), ...extra };
+  // The loot as SpawnPrefab is asked for it, one piece a call.
   mockDropLoot(world.dropLoot);
   prefabs.register(define(world));
   prefabs.register(worldFxPrefabs());

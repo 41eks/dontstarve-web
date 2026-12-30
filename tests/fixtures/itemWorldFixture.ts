@@ -82,7 +82,7 @@ export class ItemWorldFixture {
     lightflierWorld?: ItemPrefabWorld['lightflierWorld'],
     tickingarea?: import('../../packages/signals/src').TileStateQuery,
     physics?: import('cannon-es').World,
-    map?: ItemPrefabWorld['map'],
+    _map?: undefined,
     rabbitWorld?: ItemPrefabWorld['rabbitWorld'],
     getLightLevel?: ItemPrefabWorld['getLightLevel'],
   ) {
@@ -107,11 +107,8 @@ export class ItemWorldFixture {
         inventory.entities.adopt(entity);
         inventory.configureItem(entity);
       },
-      dropItem: (entity, position, randomdir, speedmult) =>
-        void inventory.DropItem(entity, true, randomdir, position, speedmult),
       sprites: this.sprites,
       animationBaseUrl,
-      map,
       physics,
       getLightLevel,
       moleWorld,
@@ -120,7 +117,6 @@ export class ItemWorldFixture {
       birdWorld: rabbitWorld,
       butterflyWorld,
       firefliesWorld,
-      dropLoot: flingLoot,
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));
     const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
@@ -199,9 +195,9 @@ export class ItemWorldFixture {
   }
 
   /** lootdropper DropLoot of pieces in this world, which may not be the last one built. */
-  flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3, launch?: () => LootLaunch): void {
+  flingLoot(loots: readonly FlungLoot[], position: ReadonlyVector3): void {
     this.bind();
-    flingLoot(loots, position, launch);
+    flingLoot(loots, position);
   }
 
   /** DROP: the inst the holder lets go of is set down at `position`, or a stack the definition describes is spawned there. */

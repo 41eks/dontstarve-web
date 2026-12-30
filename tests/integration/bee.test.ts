@@ -55,11 +55,6 @@ async function setup() {
   const worldContent = bindTestWorld(area.query);
   worldContent.cycle.set('day');
   const light = { level: 1 };
-  const map = {
-    isPassableAtPoint: () => true,
-    isVisualGroundAtPoint: () => true,
-    isOceanAtPoint: () => false,
-  };
   const fx = { spawn: vi.fn() };
   mockWorldFx(fx);
   const world = new ItemWorldFixture(
@@ -80,7 +75,7 @@ async function setup() {
     undefined,
     area.query,
     undefined,
-    map,
+    undefined,
     { cameraHeading: createSignal(0) },
     () => light.level,
   );

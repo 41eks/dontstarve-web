@@ -63,7 +63,6 @@ type MonkeyWorld = Pick<PrefabWorldContext, 'physics'> &
   FootstepWorld &
   AreaAwareWorld & {
     restoreItem: PrefabWorldContext['restoreItem'];
-    dropItem: ConstructorParameters<typeof Inventory>[2];
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 SetSharedLootTable(
@@ -397,7 +396,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.world = CreateBrainWorld(TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop)));
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'thief', Thief);

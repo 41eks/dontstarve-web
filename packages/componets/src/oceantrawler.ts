@@ -83,13 +83,6 @@ function UpdateFishNetAnim(inst: OceanTrawlerInst): void {
   }
 }
 
-/** SpawnPrefab(fish) then Transform:SetPosition(pt). */
-function SpawnAt(inst: OceanTrawlerInst, prefab: string, pt: ReadonlyVector3): ItemEntity {
-  const item = SpawnPrefab(prefab) as ItemEntity;
-  inst.worldServices?.dropItem?.(item, pt);
-  return item;
-}
-
 /** Lua 165-174. */
 function launch_away(inst: ItemEntity, launch_height: number, speed_xz: number, speed_y: number): void {
   const physics = Physics(inst);
@@ -126,7 +119,7 @@ function ProcessFishOverflow(self: OceanTrawler, container: BuildingContainer, w
       for (let i = 1; i <= container.GetNumSlots(); i++) {
         const item = container.GetItemInSlot(i);
         if (item !== null) {
-          const escapedfish = SpawnAt(self.inst, item.prefab, pt);
+          const escapedfish = SpawnPrefab(item.prefab, pt) as ItemEntity;
           launch_away(escapedfish, ESCAPE_LAUNCH_HEIGHT, ESCAPE_SPEED_XZ, ESCAPE_SPEED_Y);
         }
       }
@@ -322,7 +315,7 @@ export class OceanTrawler {
   ReleaseOverflowFish(): void {
     // Lua 178-185
     for (const fish of this.overflowfish) {
-      const fishprefab = SpawnAt(this.inst, fish, this.inst.getPosition());
+      const fishprefab = SpawnPrefab(fish, this.inst.getPosition()) as ItemEntity;
       launch_away(fishprefab, INITIAL_LAUNCH_HEIGHT, SPEED_XZ, SPEED_Y);
     }
     // Lua 187

@@ -216,9 +216,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance
   container.onopenfn = onopen;
   container.onclosefn = onclose;
 
-  const stewer = addComponent(inst, 'stewer', Stewer, (prefab, count = 1) =>
-    world.dropLoot?.([{ itemId: prefab, count }], inst.position),
-  );
+  const stewer = addComponent(inst, 'stewer', Stewer);
   stewer.onstartcooking = startcookfn;
   stewer.oncontinuecooking = continuecookfn;
   stewer.oncontinuedone = continuedonefn;

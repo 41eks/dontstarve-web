@@ -117,9 +117,7 @@ describe('caged birds', () => {
   });
 
   it('keeps the starved bird meat in its inventory slot, replaces it when it rots and drops it from a failed take', () => {
-    const dropItem = vi.fn();
     const world = {
-      dropItem,
       restoreItem: (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
     } as unknown as WorldContext;
     const instance = new BirdcageInstance(world);
@@ -161,8 +159,10 @@ describe('caged birds', () => {
     expect(components.shelf.itemonshelf.value).toBe(spoiled);
     expect(instance.CAGE_STATE).toBe('_skeleton');
 
+    const dropped = vi.fn();
+    spoiled.ListenForEvent('ondropped', dropped);
     expect(components.shelf.TakeItem({ GiveItem: () => false })).toBe(true);
-    expect(dropItem).toHaveBeenCalledWith(spoiled, expect.anything());
+    expect(dropped).toHaveBeenCalledOnce();
     expect(components.inventory.GetItemInSlot(1)).toBeUndefined();
     expect(spoiled.components.inventoryitem.owner).toBeNull();
     expect(instance.CAGE_STATE).toBe('_empty');

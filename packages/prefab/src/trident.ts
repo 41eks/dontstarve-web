@@ -1,3 +1,4 @@
+import { TheWorld } from './TheWorld';
 import { addComponent } from './components';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { spellCastMap } from './worldContext';
@@ -34,8 +35,7 @@ function create_water_explosion(
   _target: object | undefined,
   position: THREE.Vector3 | undefined,
 ): boolean {
-  const map = inst.worldServices?.map;
-  if (!map || !position || inst.isRemoved || !inst.components.inventoryitem.owner) {
+  if (!position || inst.isRemoved || !inst.components.inventoryitem.owner) {
     return false;
   }
   // GetRandomWithVariance(-45, 20)
@@ -45,7 +45,7 @@ function create_water_explosion(
     const point = position.clone();
     point.x += FX_RADIUS * Math.cos((angle * Math.PI) / 180);
     point.z -= FX_RADIUS * Math.sin((angle * Math.PI) / 180);
-    if (map.isOceanAtPoint(point)) {
+    if (TheWorld.Map.IsOceanAtPoint(point.x, point.y, point.z)) {
       SpawnPrefab('crab_king_waterspout', point);
     }
   }

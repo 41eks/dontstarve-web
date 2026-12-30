@@ -1,3 +1,4 @@
+import { droppedContents } from '../../../tests/fixtures/droppedContents';
 import { mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
@@ -29,15 +30,9 @@ it('restores container contents, drops their live entities at the building foot 
   );
   const inventory = createPickupInventory();
   const scene = new THREE.Scene(),
-    dropLoot = vi.fn(),
-    dropped: unknown[] = [];
+    dropLoot = vi.fn();
   mockDropLoot(dropLoot);
-  const dropItem = inventory.DropItem;
-  // The store's drops, each the inst inventoryitem:OnDropped sets down.
-  vi.spyOn(inventory, 'DropItem').mockImplementation(function (this: typeof inventory, ...args) {
-    dropped.push(args[0]);
-    return dropItem.apply(this, args);
-  });
+  const dropped = droppedContents();
   const world = {
     scene,
     player: new THREE.Group(),
@@ -47,7 +42,6 @@ it('restores container contents, drops their live entities at the building foot 
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() } as unknown as THREE.WebGLRenderer,
-    dropLoot,
     registerContainer: (id, container) => inventory.registerContainer(id, container),
     unregisterContainer: (id, container) => inventory.unregisterContainer(id, container),
     restoreItem: testRestoreItem,
@@ -78,7 +72,7 @@ it('restores container contents, drops their live entities at the building foot 
     expect(target.entity.hasTag('HAMMER_workable')).toBe(true);
     expect(target.entity.components.workable!.GetWorkLeft()).toBe(1);
     expect(inventory.getEntity(address)).toBeNull();
-    expect(dropped).toEqual([item]);
+    expect(dropped()).toEqual([item]);
     expect(item.snapshot()).toEqual(before);
     expect(item.transform.position.toArray()).toEqual([3, 0, -6]);
     expect(dropLoot).not.toHaveBeenCalled();
@@ -106,14 +100,8 @@ it('burns a chest through shared components, drops its live contents and restore
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
-  const inventory = createPickupInventory(),
-    dropped: unknown[] = [];
-  const dropItem = inventory.DropItem;
-  // The store's drops, each the inst inventoryitem:OnDropped sets down.
-  vi.spyOn(inventory, 'DropItem').mockImplementation(function (this: typeof inventory, ...args) {
-    dropped.push(args[0]);
-    return dropItem.apply(this, args);
-  });
+  const inventory = createPickupInventory();
+  const dropped = droppedContents();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
@@ -161,7 +149,7 @@ it('burns a chest through shared components, drops its live contents and restore
     expect(inst.components.burnable).toBeUndefined();
     expect(inst.components.propagator).toBeUndefined();
     expect(inst.sprite.fx.value.size).toBe(0);
-    expect(dropped).toEqual([item]);
+    expect(dropped()).toEqual([item]);
     expect(item.snapshot()).toEqual(before);
     expect(item.transform.position.toArray()).toEqual([3, 0, -6]);
     const record = placement.exportRecords()[0].record;

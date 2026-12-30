@@ -170,9 +170,7 @@ export class BirdcageInstance extends PrefabInstance {
 
     addComponent(this, 'sanityaura', SanityAura).aurafn = (_inst, observer) => GetBirdSanityAura(this, observer);
 
-    const inventory = addComponent(this, 'inventory', Inventory, CONFIG.inventorySlots, (item, position) =>
-      world.dropItem?.(item, position),
-    );
+    const inventory = addComponent(this, 'inventory', Inventory, CONFIG.inventorySlots);
 
     const shelf = addComponent(this, 'shelf', Shelf<ItemEntity, BirdcageInstance>, inventory);
     shelf.SetOnShelfItem(OnGetShelfItem);
@@ -241,7 +239,7 @@ function BindPerishWorld(inst: BirdcageInstance, item: ItemEntity): void {
 function DigestFood(inst: BirdcageInstance, prefab: string): void {
   const product = digestedFoodProduct(prefab);
   if (product) {
-    inst.worldServices?.dropLoot?.([{ itemId: product, count: 1 }], inst.position.clone());
+    inst.components.lootdropper.SpawnLootPrefab(product);
   }
   // Refill bird stomach.
   const bird = GetBird(inst);
@@ -387,7 +385,8 @@ const OnWorkFinished: OnWorkFinishedFn = inst => {
   if (inst.components.occupiable?.IsOccupied()) {
     const item = inst.components.occupiable.Harvest();
     if (item) {
-      inst.worldServices?.dropItem?.(item, inst.position.clone());
+      item.setPosition(inst.position.x, 0, inst.position.z);
+      item.components.inventoryitem.OnDropped();
     }
   }
   inst.components.lootdropper.DropLoot();

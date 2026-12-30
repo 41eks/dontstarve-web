@@ -9,7 +9,6 @@ import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
-import type { WorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const CHESSJUNK_IDS = ['chessjunk1', 'chessjunk2', 'chessjunk3'] as const;
@@ -24,9 +23,6 @@ export interface ChessJunkSaveState {
   repaired: true;
   repairerid?: string;
   repairerchar?: string;
-}
-export interface ChessJunkWorld {
-  dropLoot?: WorldContext['dropLoot'];
 }
 interface Repairer {
   readonly prefab?: string;
@@ -133,10 +129,9 @@ function OnLoad(pile: ChessJunkInstance, data: EntityPersistData): void {
 }
 
 /** BasePile(style). The YOTH special-event loot is not ported. */
-function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance {
+function BasePile(prefab: ChessJunkId): ChessJunkInstance {
   const inst = new ChessJunkInstance(prefab);
   inst.AddSoundEmitter();
-  inst.BindWorld({ dropLoot: world.dropLoot });
   inst.addTag('chess');
   inst.addTag('mech');
   // PlayAnimation("idle"..style) has no loop argument.
@@ -165,11 +160,9 @@ function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance
 }
 
 /** chessjunk1–3. The random `chessjunk` and the ruins respawners are not ported. */
-export function chessJunkPrefabs(
-  world: ChessJunkWorld,
-): Readonly<Record<ChessJunkId, PrefabEntityDefinition<ChessJunkInstance>>> {
+export function chessJunkPrefabs(): Readonly<Record<ChessJunkId, PrefabEntityDefinition<ChessJunkInstance>>> {
   const pile = (prefab: ChessJunkId): PrefabEntityDefinition<ChessJunkInstance> => ({
-    fn: () => BasePile(world, prefab),
+    fn: () => BasePile(prefab),
     assets: {
       animationArchive: 'chessmonster_ruins.zip',
       buildArchives: ['chessmonster_ruins.zip'],

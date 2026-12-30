@@ -130,9 +130,7 @@ it('flings each piece of hammered loot apart, as FlingItem does, through the sce
     '/dst/data/anim',
     withEntity(new THREE.Group(), 'wilson'),
   );
-  const s = await setup(PIG_HEAD_ID, undefined, {
-    dropItem: items.world.dropItem,
-  });
+  const s = await setup(PIG_HEAD_ID);
   mockItemSpawner();
   try {
     const head = workTargets('HAMMER')[0].entity,

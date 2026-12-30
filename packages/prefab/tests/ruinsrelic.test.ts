@@ -36,7 +36,7 @@ function setup() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(ruinsRelicPrefabs({}));
+  prefabs.register(ruinsRelicPrefabs());
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6), displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.ruinsRelics);
   const restore = (id: RuinsRelicId, record: EntitySaveRecord) => prefabs.restore(id, record).transform.model;

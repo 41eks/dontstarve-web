@@ -41,15 +41,10 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
-import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
-import { SpawnPrefab } from './SpawnPrefab';
 
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
-
-/** What the world gives the ice. */
-export type SharkboiIceHazardWorld = Required<Pick<PrefabWorldContext, 'isOcean'>>;
 
 declare module './worldContext' {
   interface WorldEvents {
@@ -327,13 +322,12 @@ const OnCollide: Lua.OnCollide = (inst, data) => {
 };
 
 /** Lua 302-409: `local function fn`. */
-function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType<Lua.fn> {
+function fn(sprites: SpriteResources): ReturnType<Lua.fn> {
   // The bank and build are the definition's assets; no clip plays until the first stage.
   const inst = new SharkboiIceHazardInstance(
     SHARKBOI_ICE_HAZARD_ID,
     new SpriteState({ name: '', none: true, billboard: true }),
   );
-  inst.BindWorld(world);
   inst.AddSoundEmitter();
   MakeWaterObstaclePhysics(inst, CONFIG.physics.radius, CONFIG.physics.height, CONFIG.restitution);
   for (const tag of CONFIG.tags) {
@@ -342,10 +336,6 @@ function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType
   MakeSnowCoveredPristine(inst);
   const floater = MakeInventoryFloatable(inst, 'large', undefined, 0.85);
   floater.bob_percent = 0;
-  floater.BindWorld({
-    isOceanAtPoint: point => world.isOcean(point),
-    SpawnSplash: point => SpawnPrefab('splash', point),
-  });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE);
   OnStageDirty(inst);
 
@@ -389,12 +379,12 @@ function fn(world: SharkboiIceHazardWorld, sprites: SpriteResources): ReturnType
 }
 
 /** Prefab("sharkboi_ice_hazard", fn, assets, prefabs); rock_ice.ts registers the ice_splash it spawns. */
-export function sharkboiIceHazardPrefabs(
-  world: SharkboiIceHazardWorld,
-): Readonly<Record<typeof SHARKBOI_ICE_HAZARD_ID, PrefabEntityDefinition<SharkboiIceHazardInstance>>> {
+export function sharkboiIceHazardPrefabs(): Readonly<
+  Record<typeof SHARKBOI_ICE_HAZARD_ID, PrefabEntityDefinition<SharkboiIceHazardInstance>>
+> {
   return {
     [SHARKBOI_ICE_HAZARD_ID]: {
-      fn: (_position, sprites) => fn(world, sprites),
+      fn: (_position, sprites) => fn(sprites),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: [CONFIG.archive, `${CONFIG.snow.build}.zip`],

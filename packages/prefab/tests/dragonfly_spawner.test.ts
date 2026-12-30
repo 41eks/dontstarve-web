@@ -67,7 +67,6 @@ function setup(initialAwake: boolean) {
   prefabs.register(
     dragonflyPrefabs({
       isSurroundedByWater: () => false,
-      dropItem: vi.fn(),
     }),
   );
   prefabs.register(dragonflySpawnerPrefabs());

@@ -76,7 +76,6 @@ function setup() {
   player.setPosition(900, 0, 900);
   prefabs.track(player);
   const world = {
-    dropItem: vi.fn(),
     restoreItem: bag.entities.restore.bind(bag.entities),
   } as unknown as WormWorld;
   registerPrefabFamily({ prefabs, registry }, wormRegistration, world);

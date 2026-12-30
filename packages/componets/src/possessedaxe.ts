@@ -179,10 +179,8 @@ export class PossessedAxe {
     if (!slot) {
       // Lua 189-199
       const position = new Vector3().copy(inst.getPosition());
-      const drop = inst.worldServices?.dropItem;
       inst.remove();
       axe.transform.setPosition(position.x, position.y, position.z);
-      drop?.(axe, position);
       if (this.revert_fx !== undefined) {
         SpawnPrefab(this.revert_fx, position);
       }

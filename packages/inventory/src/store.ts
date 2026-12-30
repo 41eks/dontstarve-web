@@ -709,20 +709,7 @@ export class InventoryStore {
       container.slots.map((slot, index) => ({ address: { containerId, slotKey: String(index) }, slot })),
     );
     this.worldContainers.set(containerId, container);
-    this.bindContainerDrop(containerId, container);
     this.bindOwners();
-  }
-
-  /** container.lua DropItemAt and DropItemBySlot: the holder drops its own items, whoever may reach into it. */
-  private bindContainerDrop(containerId: string, container: Container<InventoryStack, ItemEntity, ItemSlot>): void {
-    container.dropItem = (entity, slot, position, count = entity.components.stackable.stacksize) => {
-      const item = this.take({ containerId, slotKey: String(slot - 1) }, count, entity);
-      if (!item) {
-        return;
-      }
-      item.transform.setPosition(position.x, position.y, position.z);
-      this.DropItem(item, true, undefined, position);
-    };
   }
 
   getContainer(containerId: string): Container<InventoryStack, ItemEntity, ItemSlot> | undefined {
@@ -734,7 +721,6 @@ export class InventoryStore {
       return;
     }
     container.DestroyContents();
-    container.dropItem = undefined;
     const removed = this.registrations.filter(registration => registration.address.containerId === containerId);
     for (const registration of removed) {
       this.registrationByAddress.delete(addressKey(registration.address));
@@ -1908,7 +1894,6 @@ export class InventoryStore {
     for (const backpack of backpacks) {
       this.entities.adopt(backpack);
       const container = backpack.components.container!;
-      this.bindContainerDrop(backpackContainerId(backpack.id), container);
       container.slots.forEach((slot, index) => {
         const address = backpackSlotAddress(backpack.id, index, container.numslots);
         if (this.registrationByAddress.has(addressKey(address))) {
@@ -1959,7 +1944,6 @@ export class InventoryStore {
       }
       entity.components.inventoryitem.BindHolder(this.holderOf(address.containerId), {
         address: cloneAddress(address),
-        DropItem: (item, position) => void this.DropItem(item, true, undefined, position),
         changed: () => {
           if (slot.getEntity() === entity) {
             this.notify([cloneAddress(address)]);

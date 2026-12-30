@@ -45,9 +45,7 @@ import { FindEntity } from '../../behaviours/src/simutil';
 export const WORM_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
 
-export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem'> & {
-  dropItem: ConstructorParameters<typeof Inventory>[2];
-};
+export type WormWorld = Pick<PrefabWorldContext, 'physics' | 'restoreItem'> & {};
 
 // Lua 55-62
 SetSharedLootTable(CONFIG.chanceLootTable, [
@@ -453,7 +451,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
 
   // Lua 352-354
   addComponent(inst, 'knownlocations', KnownLocations);
-  const inventory = addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  const inventory = addComponent(inst, 'inventory', Inventory, 15);
   inst.ListenForEvent('death', () => inventory.DropEverything(true));
 
   // Lua 356-357

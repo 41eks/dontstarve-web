@@ -1,4 +1,3 @@
-import { flingLoot } from '../../packages/prefab/src/itemPrefabs';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -79,8 +78,6 @@ async function setup() {
   const register = vi.spyOn(prefabs, 'register');
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
     fire,
-    dropLoot: flingLoot,
-    isOcean: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
   });
   const assets = register.mock.calls[0][0][CONFIG.prefab].assets;
   register.mockRestore();
@@ -88,7 +85,6 @@ async function setup() {
     evergreenPrefabs({
       fire,
       camera,
-      dropLoot: flingLoot,
     }),
   );
   registry.registerPrefabs(PREFAB_DEFINITIONS.evergreens);

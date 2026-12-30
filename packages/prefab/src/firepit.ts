@@ -165,7 +165,7 @@ export class FirePitInstance extends PrefabInstance {
     if (newsection <= 0) {
       burnable.Extinguish();
       if (this.queued_charcoal) {
-        this.worldServices?.dropLoot?.([{ itemId: 'charcoal', count: 1 }], this.position);
+        this.components.lootdropper!.SpawnLootPrefab('charcoal');
         this.queued_charcoal = false;
       }
       return;

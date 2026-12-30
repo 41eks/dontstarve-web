@@ -53,7 +53,7 @@ export const WEED_FORGETMELOTS_ART = {
 export interface WeedWorld
   extends Pick<FarmWorld, 'map'>,
     Required<Pick<PrefabWorldContext, 'fire'>>,
-    Pick<PrefabWorldContext, 'tickingarea' | 'physics' | 'isOcean'> {}
+    Pick<PrefabWorldContext, 'tickingarea' | 'physics'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
 export interface WeedGrowthStage extends GrowthStage {
@@ -670,7 +670,6 @@ const MakeWeed =
       fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
-      isOcean: world.isOcean,
     });
 
     // Lua 500: match visuals, seeds use CUSTOM spacing

@@ -75,7 +75,6 @@ export interface SpiderdenWorld {
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
   fire?: FireFxHost;
-  isOcean?(position: { readonly x: number; readonly y: number; readonly z: number }): boolean;
   /**
    * SpawnPrefab("spiderqueen") (Lua 247). Only a world that has the prefab gives it; a den without it runs with
    * TUNING.SPAWN_SPIDERQUEEN false, the source's own branch for worlds without queens (Lua 269-272).
@@ -835,7 +834,6 @@ const MakeSpiderDenFn =
     inst.den = world;
     inst.BindWorld({
       fire: world.fire,
-      isOcean: world.isOcean,
     });
     // Lua 693-696
     if (world.groundCreep) {

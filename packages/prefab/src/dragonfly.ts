@@ -2,7 +2,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
-import type { ItemEntity } from '../../inventory/src/entity';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DragonflyBrain } from '../../brains/src/dragonflybrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -74,7 +73,6 @@ const { tuning: TUNING } = CONFIG;
 export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
   /** Map:IsSurroundedByWater, with the radius in DST units. */
   isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
-  dropItem(item: ItemEntity, position: Vector3): void;
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
 };
@@ -621,7 +619,7 @@ function fn(
   const health = addComponent(inst, 'health', Health, undefined);
   const healthtrigger = addComponent(inst, 'healthtrigger', HealthTrigger<DragonflyInstance>);
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   addComponent(inst, 'knownlocations', KnownLocations);
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {

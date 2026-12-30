@@ -58,7 +58,6 @@ const BOULDER_RADIUS = 1.2;
 
 export type RockyWorld = Pick<PrefabWorldContext, 'physics'> & {
   restoreItem: PrefabWorldContext['restoreItem'];
-  dropItem: ConstructorParameters<typeof Inventory>[2];
 };
 
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -585,7 +584,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
   // Lua 258
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem);
+  addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 
   // Lua 261

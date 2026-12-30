@@ -168,13 +168,16 @@ it('loads a small lumpy leif, the same after its tile sleeps and wakes', async (
 
 /** The evergreens and pinecone saplings on the leifs' manager, and a player `days` old who chops them. */
 function forest(context: ReturnType<typeof setup>, days: number) {
+  // The felled tree's loot is not registered here.
   const spawnPrefab = (id: string, at: Vector3) =>
-    id === 'pine_needles_chop' ? createEmptyEntity(id).instance : context.prefabs.spawn(id, at);
+    id === 'pine_needles_chop'
+      ? createEmptyEntity(id).instance
+      : context.prefabs.has(id)
+        ? context.prefabs.spawn(id, at)
+        : undefined;
   mockSpawnPrefab(spawnPrefab);
   const world = {
     camera: new PerspectiveCamera(),
-    isOcean: () => false,
-    dropLoot: vi.fn(),
   };
   const target = { prefabs: context.prefabs, registry: context.registry };
   registerPrefabFamily(target, evergreenRegistration, world as unknown as EvergreenWorld);

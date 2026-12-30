@@ -40,8 +40,7 @@ function setup() {
     awake = createSignal(true),
     fire = FireFxHost.create(),
     inventory = createPickupInventory();
-  const collapse = vi.fn(),
-    dropLoot = vi.fn();
+  const collapse = vi.fn();
   const items = new ItemWorldFixture(scene, null!, null, inventory, '/dst/data/anim', new THREE.Object3D(), {}, {
     tickingarea: () => createMemo(() => awake.get()),
   } as never);
@@ -55,7 +54,6 @@ function setup() {
     cameraHeading: createSignal(45),
     renderer: { domElement: new EventTarget() },
     fire,
-    dropLoot,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {

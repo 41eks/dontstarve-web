@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inventorySlotAddress, type ItemEntity } from '@dontstarve-web/inventory';
-import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { FarmPlotInstance, farmPlotRegistration } from '../../packages/prefab/src/farmplot';
 import { SLOW_FARMPLOT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/slow_farmplot.schema';
@@ -71,19 +70,12 @@ async function setup() {
   );
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
-  const items = {
-    dropItem: (entity: ItemEntity, point: ReadonlyVector3) => {
-      inventory.DropItem(entity, true, undefined, point);
-    },
-  };
   registerPrefabFamily({ prefabs, registry }, plantNormalRegistration, {
     fire,
-    ...items,
   });
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
     fire,
     restorePrefab: (id, record) => prefabs.restore(id, record),
-    ...items,
   });
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;

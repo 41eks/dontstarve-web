@@ -224,7 +224,6 @@ it('is learned by the sculpting table, which gives it back when hammered', async
       camera: new THREE.PerspectiveCamera(),
       ground: new THREE.Group(),
       renderer: { domElement: new EventTarget() },
-      dropLoot,
     } as unknown as WorldContext,
     { consume: () => false },
   );

@@ -60,7 +60,6 @@ async function setup(id: (typeof RESEARCH_LAB_IDS)[number], skinId?: string) {
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    dropLoot,
   } as unknown as WorldContext;
   world.player.position.set(100, 0, 100);
   const placement = managedBuildings(world);

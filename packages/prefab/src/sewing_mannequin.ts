@@ -257,9 +257,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     addComponent(inst, 'lootdropper', LootDropper);
     // AddComponent("stageactor"): the stage play's actor is not ported; its tag is the pristine one above.
 
-    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots, (item, position) => {
-      world.dropItem?.(item, position);
-    });
+    addComponent(inst, 'inventory', Inventory, CONFIG.inventory.maxslots);
     // The equipped items' art goes on the mannequin's AnimState, as on a player's.
     inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 

@@ -37,18 +37,16 @@ it('walks to a finished pot, gives its product to the doer at the hit frame, and
     TrackContents() {},
     openCount: { get: () => 0, value: 0 },
   };
-  const stewer = new Stewer(
-    {
-      prefab: 'cookpot',
-      components: { container },
-      get position() {
-        return instance.position;
-      },
-      addTag: tag => instance.addTag(tag),
-      removeTag: tag => instance.removeTag(tag),
+  const stewer = new Stewer({
+    prefab: 'cookpot',
+    components: { container },
+    get position() {
+      return instance.position;
     },
-    () => {},
-  );
+    getPosition: () => instance.getPosition(),
+    addTag: tag => instance.addTag(tag),
+    removeTag: tag => instance.removeTag(tag),
+  });
   instance.components.stewer = stewer;
   registerActionEntity(prefabInstance(model)!);
   stewer.OnLoad({ product: 'kabobs', done: true });

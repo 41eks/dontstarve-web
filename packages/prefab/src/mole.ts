@@ -50,8 +50,6 @@ export interface MoleWorld {
   getMoles(): readonly Mole[];
   /** SpawnSaveRecord of an item a holder saved: a mole or its stolen items, the occupant of a hill. */
   restoreItem(record: HeldEntityRecord): ItemEntity;
-  dropItem(item: ItemEntity, position: Vector3): void;
-  dropLoot(prefab: string, position: Vector3): void;
   makeHome(mole: Mole): MolehillInstance;
   registerMole(mole: Mole): () => void;
   spawnMoveFx(position: Vector3): void;
@@ -260,7 +258,7 @@ export function BindMoleWorld(
     },
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
-  addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(inst.saved?.items ?? [], state =>
+  addComponent(inst, 'inventory', Inventory, 3).LoadSnapshot(inst.saved?.items ?? [], state =>
     services.restoreItem({ prefab: state.itemId, ...stackRecord(state) }),
   );
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, {

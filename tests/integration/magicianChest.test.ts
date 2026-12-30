@@ -63,7 +63,6 @@ function setup() {
       ground: new Group(),
       renderer: { domElement: new EventTarget() },
       tickingarea: (key: ReadonlySignal<number>) => createMemo(() => key.get() === tile && awake.get()),
-      dropLoot,
       getShadowContainer: shadow,
     } as unknown as WorldContext,
     { onInteraction },

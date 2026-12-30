@@ -235,12 +235,7 @@ const ValidRepairFn: Lua.ValidRepairFn = inst => {
 
 /** DefaultBurntFn: one ash at the wall, then Remove. */
 function onburnt(inst: WallInstance): void {
-  const world = inst.worldServices,
-    position = inst.position.clone();
-  const ash = SpawnPrefab('ash') as ItemEntity;
-  if (ash) {
-    world?.dropItem?.(ash, position);
-  }
+  SpawnPrefab('ash', inst.position);
   inst.remove();
 }
 

@@ -1,4 +1,3 @@
-import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ItemEntity, ItemEntityFactory, InventoryStack } from '@dontstarve-web/inventory';
 import type { SpriteResources } from '@dontstarve-web/display';
 import type { ButterflyWorld } from './butterfly';
@@ -50,8 +49,6 @@ export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | '
   newItem<Entity extends ItemEntity>(prefab: string, factory: ItemEntityFactory<Entity>): Entity;
   /** SpawnSaveRecord of an item a holder saved, as a container's or inventory's OnLoad makes its contents. */
   restoreItem(record: import('./saveRecord').HeldEntityRecord): ItemEntity;
-  /** inventoryitem:OnDropped of an inst a holder lets go of, at `position`, with its randomdir and speedmult. */
-  dropItem?(entity: ItemEntity, position: ReadonlyVector3, randomdir?: boolean, speedmult?: number): void;
   /** Whether `prefab` is an inventory item; ground art alone is never picked up. */
   isInventoryItem(prefab: string): boolean;
   /** The inventory item metadata's components (stack size, perish time, uses, equip slot). */
@@ -59,8 +56,6 @@ export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | '
   /** Sprite sources of the effects an item spawns as its children (fire, flies); the application disposes them. */
   sprites: SpriteResources;
   animationBaseUrl: string;
-  /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */
-  map?: import('./ocean_util').OceanMap;
   fire?: import('./treeFire').FireFxHost;
   /** TheSim:GetLightAtPoint: the light at a ground point, which EntityScript:IsLightGreaterThan compares. */
   getLightLevel?: (point: import('three').Vector3) => number;
@@ -73,6 +68,4 @@ export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | '
   birdWorld?: import('./birds').BirdWorld;
   butterflyWorld: ButterflyWorld;
   firefliesWorld: FirefliesWorld;
-  /** lootdropper.lua DropLoot: each piece is spawned now and flung; the displays load the art. */
-  dropLoot?: PrefabWorldContext['dropLoot'];
 }

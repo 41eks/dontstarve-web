@@ -41,8 +41,7 @@ const states: StateDefinition<ButterflyEntity, ButterflyStateName>[] = [
       PlayAnimation(inst, 'death');
       inst.physics.Stop();
       // Not ported (Lua 57): no collider on a flying creature. RemovePhysicsColliders(inst)
-      const items = inst.definition.generateLoot(() => inst.random());
-      inst.dropLootItems?.(items, inst.getPosition().clone());
+      inst.components.lootdropper!.DropLoot(inst.getPosition());
     },
     timeline: [TimeEvent(10 * FRAMES, LandFlyingCreature)],
   }),

@@ -1,3 +1,4 @@
+import { DefaultBurntFn } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityEventData } from '../../componets/src/entityEvents';
@@ -53,8 +54,6 @@ export interface LightFlierFlowerWorld {
   habitat: LightFlierHabitat;
   /** LightWatcher level at the plant; the host samples ambient and other lights. */
   getLightLevel(model: THREE.Group): number;
-  /** The burnt plant's ash. */
-  dropLoot(prefab: string, count: number, position: THREE.Vector3): void;
   random?: () => number;
 }
 
@@ -422,8 +421,7 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     inst.persists = true;
   });
   burnable.SetOnBurntFn(() => {
-    world.dropLoot('ash', 1, inst.position.clone());
-    inst.remove();
+    DefaultBurntFn(inst);
   });
   addComponent(inst, 'propagator', Propagator, 'small');
   // MakeHauntableIgnite's ignite is disabled in the source.

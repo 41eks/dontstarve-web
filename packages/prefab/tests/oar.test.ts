@@ -1,3 +1,4 @@
+import { worldMap } from '../../../tests/fixtures/worldMap';
 import { readFile } from 'node:fs/promises';
 import { AnimState } from '@dontstarve-web/animation/animState';
 import { ItemEntity, type ItemEntityFactory } from '@dontstarve-web/inventory';
@@ -26,6 +27,7 @@ const idle = { name: 'idle', loop: false };
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function setup(position: Vector3, ocean = false) {
+  worldMap({ IsOceanAtPoint: () => ocean, IsPassableAtPoint: () => true, IsVisualGroundAtPoint: () => !ocean });
   const fetch = vi.fn(
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
@@ -59,7 +61,6 @@ function setup(position: Vector3, ocean = false) {
       butterflyWorld: {},
       firefliesWorld: {},
       fire,
-      map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true, isVisualGroundAtPoint: () => !ocean },
     },
     [],
   )[OAR_ID];
