@@ -7,6 +7,7 @@
  * without it is complete. Variables are lexical (`variableOf`): two names of the same kind are not the same entity.
  */
 import { componentCallbackEntity } from './component-callbacks.mjs';
+import { fieldUses } from './field-ports.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { variableOf } from './lua-bindings.mjs';
@@ -88,6 +89,25 @@ export function entityFlow(chunk, { slots, luaRoot, prefabs = new Map() }) {
     const fn = built.get(variable);
     return fn !== undefined && !reassigned.has(variable) && variableOf(returned(fn)) === variable;
   };
+  /** How this file reads each field: called as a method, which passes the entity that holds it, or otherwise. */
+  const methods = new Set();
+  const otherReads = new Set();
+  walkLua(chunk, (node, _within, parent) => {
+    if (node.type === 'MemberExpression') {
+      const isWritten = parent.type === 'AssignmentStatement' && parent.variables.includes(node);
+      const isTested =
+        parent.type === 'BinaryExpression' && [parent.left, parent.right].some(({ type }) => type === 'NilLiteral');
+      if (node.indexer === ':') {
+        methods.add(node.identifier.name);
+      } else if (!isWritten && !isTested) {
+        otherReads.add(node.identifier.name);
+      }
+    }
+  });
+  const isMethod = name => {
+    const elsewhere = fieldUses(luaRoot).get(name);
+    return (methods.has(name) || !!elsewhere?.method) && !otherReads.has(name) && !elsewhere?.other;
+  };
   const parameters = new Map();
   const declareParameter = fn => {
     const variable = variableOf(fn.parameters[0]);
@@ -157,7 +177,9 @@ export function entityFlow(chunk, { slots, luaRoot, prefabs = new Map() }) {
       const target = parent?.type === 'AssignmentStatement' ? parent.variables[parent.init.indexOf(node)] : undefined;
       pass(
         fn,
-        target?.type === 'MemberExpression' && slots.has(target.identifier.name)
+        target?.type === 'MemberExpression' &&
+          target.indexer === '.' &&
+          (slots.has(target.identifier.name) || isMethod(target.identifier.name))
           ? target.base
           : parent && componentCallbackEntity(node, parent, luaRoot),
       );

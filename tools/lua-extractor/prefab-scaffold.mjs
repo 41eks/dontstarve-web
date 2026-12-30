@@ -1,6 +1,6 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { createEntityFunctions } from './create-entity.mjs';
-import { declareFunctionFields, declareListFields, declareValueFields } from './function-fields.mjs';
+import { declareFunctionFields, declareListFields, declareValueFields, plainReturn } from './function-fields.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
@@ -110,24 +110,29 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const listeners = bindLua(chunk);
   const callbacks = prefabCallbacks(chunk, file, listeners, luaRoot);
   nameUnions(file, callbacks);
-  declareFunctionFields(chunk, callbacks, fn => {
-    const { parameterNames } = prefabFunctionNames([
-      {
-        name: 'field',
-        parameters: luaParameterNames(fn),
-        startLine: fn.loc.start.line,
-        startColumn: fn.loc.start.column,
-      },
-    ])[0];
-    const { scope } = parameterList(fn.parameters, parameterNames, fn.body, {
-      entityType: ENTITY_TYPE,
-      prefabCallback: callbacks.get(fn),
-    });
-    return fn.parameters.map((parameter, index) => {
-      const { kind, type } = scope.get(parameter.name) ?? {};
-      return { name: parameterNames[index], type: kind && type };
-    });
-  });
+  declareFunctionFields(
+    chunk,
+    callbacks,
+    fn => {
+      const { parameterNames } = prefabFunctionNames([
+        {
+          name: 'field',
+          parameters: luaParameterNames(fn),
+          startLine: fn.loc.start.line,
+          startColumn: fn.loc.start.column,
+        },
+      ])[0];
+      const { scope } = parameterList(fn.parameters, parameterNames, fn.body, {
+        entityType: ENTITY_TYPE,
+        prefabCallback: callbacks.get(fn),
+      });
+      return fn.parameters.map((parameter, index) => {
+        const { kind, type } = scope.get(parameter.name) ?? {};
+        return { name: parameterNames[index], type: kind && type };
+      });
+    },
+    fn => plainReturn(tableReturn(fileTypes(file, source, luaRoot).returns(fn), 'Open')),
+  );
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks });
   declareListFields(chunk, callbacks);
   declareValueFields(chunk, callbacks);
