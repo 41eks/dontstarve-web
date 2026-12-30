@@ -236,8 +236,8 @@ worldgen 写好的地皮；手写的初始存档由 `scripts/import-static-layou
 `exclusionRadiusSquared` 和 `random`；Prefab 会复制坐标，避免修改调用方的数据。
 
 帽子由 `@dontstarve-web/prefab/hats` 提供：`HAT_DEFINITIONS` 包含 `hats.lua`
-返回的 82 种可用帽子，`HAT_ITEM_SPECS` 指定头部装备、单件上限、中文名称和真实
-inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮肤 ID；
+返回的 86 种可用帽子，`HAT_ITEM_SPECS` 指定头部装备、单件上限、中文名称和真实
+inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 156 个皮肤 ID；
 皮肤别名沿用 DST 的 `build_name_override`，露顶皮肤保留原始头发显示规则。
 资源仍位于 `public/dst/data/anim/hat_*.zip` 和 `anim/dynamic/`，物品图标读取
 `databundles/images.zip` 内对应的 `images/inventoryimages*.xml`。
@@ -259,10 +259,11 @@ inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮�
 `WilsonAnimationController.setHat(itemId, skinId?)` 同步声明装备贴图，由 display 按需加载；传入 `null`
 卸下帽子。普通帽、露顶帽、全头盔分别切换头发与脸部；Walter 帽使用 Wilson 的
 `swap_hat_large`，矿工帽使用不发光的 `swap_hat_off`。月亮头盔、虚空兜帽、
-W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合入玩家
+W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat`、霜鳍帽 `iceskaterhat` 和小精灵帽 `iceskater_wfhat` 的主体跟随部件直接合入玩家
 同一帧的 `BufferGeometry`，保持原始层序及连续材质组。亮茄头盔保留 `glow01` 和 `float_top` 的光照覆盖与光晕，
 其中 `float_top` 按 Lua 的 `SetSymbolMultColour` 声明 0.6 的不透明度。检查镜的 `led_on` 也保留光照覆盖与光晕，
-其余尚未移植的发光和粒子特效仍待补齐。
+其余尚未移植的发光和粒子特效仍待补齐。后三顶和女王面容 `mask_charlie_bosshat` 只有外观：晃动动画（`autojiggle`）、
+吸血、滑冰和镜头聚焦等专属逻辑尚未移植。
 
 启迪之冠激活时按 `hats.lua` 的 `alterguardian_activate` 生成两个
 `alterguardian_hat_equipped` FX 实体（`alterguardian_hat_equipped.ts`，`FX`、`DECOR`、
