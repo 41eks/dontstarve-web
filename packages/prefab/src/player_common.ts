@@ -3,6 +3,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { CameraShakeMode } from './followcamera';
 import type { ReadonlyVector3 } from './transform';
 import { Age, type AgeSave } from '../../componets/src/age';
+import { Wisecracker } from '../../componets/src/wisecracker';
 import { WorkMultiplier } from '../../componets/src/workmultiplier';
 import { Attuner, type AttunableProxy } from '../../componets/src/attuner';
 import { WalkablePlatformPlayer } from '../../componets/src/walkableplatformplayer';
@@ -135,8 +136,9 @@ function addPlayerStats(inst: PrefabInstance) {
   const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY);
   // Not ported (Lua 2787-2787): the world supplies builder queries in bindPlayerBuilder.
   //   inst:AddComponent("builder")
-  // Not ported (Lua 2791-2802): player speech, catch, lightning and trading.
-  //   inst:AddComponent("wisecracker")
+  // Lua 2791
+  addComponent(inst, 'wisecracker', Wisecracker);
+  // Not ported (Lua 2792-2802): catch, lightning and trading.
   //   inst:AddComponent("distancetracker")
   //   inst:AddComponent("catcher")
   //   inst:AddComponent("playerlightningtarget")
