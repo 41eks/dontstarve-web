@@ -146,7 +146,7 @@ it('loads a saved lord with his swarm, his home and his art, and is the same aft
     expect([lord.scale.x, follower.scale.x]).toEqual([CONFIG.lord.scale, CONFIG.minion.scale]);
     expect(lord.sg.stateName).toBe('taunt');
     expect(clip()).toMatchObject({ name: CONFIG.clips.plant_dance_pre.name, loop: false });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(lord.components.knownlocations.GetLocation('home')).toMatchObject({ x: 9, y: 4, z: -6 });
     await vi.waitFor(() => expect(lord.sprite.loaded && follower.sprite.loaded).toBe(true));
     expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
@@ -189,7 +189,7 @@ it('spawns both with c_spawn, refuses c_give, and comes back through c_save as t
       expect(spawned.ok).toBe(true);
       expect((await executeDebugCommand(`c_give("${prefab}")`, inventory)).ok).toBe(false);
     }
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const lord = context.lord();
     const mini = context.prefabs.instances(FRUITFLY_ID).next().value as FruitFlyInstance;
     ids = [lord.entityId!, mini.entityId!];

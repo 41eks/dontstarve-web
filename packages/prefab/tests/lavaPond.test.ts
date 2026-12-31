@@ -115,10 +115,10 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
       },
     ] = s.ponds.exportRecords();
     const pond = s.ponds.get(id) as LavaPondInstance;
-    expect(pond.task?.NextTime()).toBe(0);
+    expect(pond.task?.NextTime()).toBe(1 / 30);
     expect(pond.light.peek()).toMatchObject({ radius: 1.5 * 3, falloff: 0.66, intensity: 0.66 });
     expect(pond.minimap.icon).toBe('lava_pond.png');
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(pond.task).toBeUndefined();
     expect(pond.rocks.value!.map(rock => rock.rocktype)).toEqual(['', '7']);
     const rocks = TheSim.FindEntities(pond.position.x, pond.position.y, pond.position.z, 30).filter(inst =>
@@ -176,7 +176,7 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
         inst => inst.prefab.startsWith('lava_pond_rock') && inst !== rocks[0] && inst !== rocks[1],
       ),
     ).toHaveLength(2);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(restored.ponds.exportRecords()).toEqual(s.ponds.exportRecords());
 
     pond.remove();

@@ -338,7 +338,7 @@ it('is hammered in three hits for a twig, can be reskinned, and burns into ash w
       model = fence.transform.model;
     // DoTaskInTime(0, InitializePathFinding).
     expect(addWall).not.toHaveBeenCalled();
-    update(0.01);
+    update(1 / 30);
     expect(addWall).toHaveBeenCalledWith(expect.objectContaining({ x: 6, z: 6 }));
     const reskin = reskinTargetOf(lookupPrefabInstance(model))!;
     expect(reskin.sprite.skinNames).toEqual(Object.keys(FENCE_SKIN_ARCHIVES));

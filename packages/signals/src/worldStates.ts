@@ -11,6 +11,7 @@ export interface WorldStates {
   readonly isday: ReadonlySignal<boolean>;
   readonly isdusk: ReadonlySignal<boolean>;
   readonly isnight: ReadonlySignal<boolean>;
+  readonly cycles: ReadonlySignal<number>;
   readonly moonphase: ReadonlySignal<WorldMoonPhase>;
   readonly iswaxingmoon: ReadonlySignal<boolean>;
   readonly isfullmoon: ReadonlySignal<boolean>;
@@ -52,6 +53,7 @@ export function createWorldStates(sources: WorldContentSources): { states: World
   const { cycle, moon, preciptype } = sources;
   const states: WorldStates = {
     phase: cycle,
+    cycles: sources.cycles,
     get isday() {
       return derive('isday', () => cycle.get() === 'day');
     },

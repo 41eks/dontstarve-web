@@ -262,7 +262,8 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
     expect(restored.registry.exportRecords()).toEqual(saved.world.entities);
     const planted = restored.sapling(afterPlant[1].id);
     expect(planted.sprite.sprite.value.clip).toMatchObject(idle);
-    scheduler.advance(planted.components.timer.GetTimeLeft(CONFIG.growth.timer)!);
+    // The timer's task runs on the first whole tick after it.
+    scheduler.advance(planted.components.timer.GetTimeLeft(CONFIG.growth.timer)! + 1 / 30);
     expect(planted.isRemoved).toBe(true);
     const grown = [...restored.prefabs.instances(CONFIG.growPrefab)].find(tree => tree.position.equals(plantPoint));
     expect(grown).toBeInstanceOf(EvergreenInstance);

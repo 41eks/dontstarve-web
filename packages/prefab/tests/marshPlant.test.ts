@@ -68,7 +68,7 @@ it('spawns two to four plants around a new pond, parented so that only the pond 
   const { ponds, plants, spawned } = setup();
   const pond = ponds.spawn(POND_ID, new THREE.Vector3(30, 0, 60));
   // pond.lua's inst:DoTaskInTime(0, OnInit) runs on the next scheduler pass.
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(spawned.length).toBeGreaterThanOrEqual(2);
   expect(spawned.length).toBeLessThanOrEqual(4);
   expect(offsets(pond)).toHaveLength(spawned.length);
@@ -87,7 +87,7 @@ it('restores saved offsets, loses them to a freeze and thaws with new ones, as t
   const { ponds, spawned, snow } = setup();
   const saved = [{ offset: [1, 0, -2] as [number, number, number] }];
   const pond = ponds.spawn(POND_ID, new THREE.Vector3(), { id: 'pond', components: { plants: saved } });
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(spawned.map(plant => plant.position.toArray())).toEqual([[WORLD_SCALE, 0, -2 * WORLD_SCALE]]);
   expect(offsets(pond)).toEqual(saved);
   snow.set(0.5);
@@ -101,7 +101,7 @@ it('restores saved offsets, loses them to a freeze and thaws with new ones, as t
   const count = spawned.length;
   snow.set(0.5);
   const frozen = ponds.spawn(POND_ID, new THREE.Vector3(90, 0, 0), { id: 'frozen', components: { plants: saved } });
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   expect(spawned).toHaveLength(count);
   expect(offsets(frozen)).toBeUndefined();
 });
@@ -139,7 +139,7 @@ it('burns to ash where it stands; a burnt plant stays gone from the world but no
     id: 'pond',
     components: { plants: [{ offset: [1, 0, 0] }, { offset: [-1, 0, 0] }] },
   });
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const [burnt, extinguished] = spawned;
   // The source's instanced art path: the display loads the mirrored archive.
   await prefabDisplay(scene.children.find(child => child === burnt.transform.model)!)!.artLoaded();

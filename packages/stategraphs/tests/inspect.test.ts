@@ -89,11 +89,11 @@ describe('talker.lua', () => {
     expect(talker.line.value).toBe('first');
     // talker.lua's thread says the line on the next tick.
     expect(PushEvent).not.toHaveBeenCalled();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(PushEvent).toHaveBeenLastCalledWith('ontalk', { noanim: undefined, duration: 2.5 });
     scheduler.advance(1);
     talker.Say('second', 20, true);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(PushEvent.mock.calls.map(([name]) => name)).toEqual(['ontalk', 'donetalking', 'ontalk']);
     expect(PushEvent).toHaveBeenLastCalledWith('ontalk', { noanim: true, duration: 8 });
     scheduler.advance(7.9);

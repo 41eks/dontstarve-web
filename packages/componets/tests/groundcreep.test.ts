@@ -41,7 +41,7 @@ describe('GroundCreep', () => {
     const s = (current = setup());
     s.source(0, 0, 9);
     s.creep.FastForward();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     // spiderden stage 2: 9 units is 2.25 tiles, so the tiles at (±2, ±1) are in and (±2, ±2) are out.
     expect(s.covered()).toHaveLength(21);
     expect(s.creep.IsCreepAtCell(2, 1)).toBe(true);
@@ -79,7 +79,7 @@ describe('GroundCreep', () => {
     // 200 units from the player: only SetRadius's own seed is placed.
     s.source(50, 50, 9);
     s.creep.FastForward();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(s.creep.IsCreepAtCell(1, 0)).toBe(false);
     // The near den's 21 tiles less the blocked one, plus the far den's seed alone.
     expect(s.covered()).toHaveLength(21);

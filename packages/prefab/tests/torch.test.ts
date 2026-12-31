@@ -144,7 +144,7 @@ describe('torch prefab burning lifecycle', () => {
     expect(fuel()).toBeCloseTo(60 - FIRST_PERIOD - 10, 9);
     expect(spare.fuel()).toBe(60);
     torch.onunequip();
-    world.advance(0);
+    world.advance(1 / 30);
     expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/common/fireOut', undefined);
     world.advance(20);
     expect(burning(entity)).toBe(false);
@@ -162,7 +162,7 @@ describe('torch prefab burning lifecycle', () => {
     torch.onequip();
     expect(burning(entity)).toBe(true);
     // The first period exceeds what is left, so the torch burns out on the next update.
-    world.advance(0.01);
+    world.advance(1 / 30);
     expect(burning(entity)).toBe(false);
     expect(fuel()).toBeNull();
     expect(remove).toHaveBeenCalledOnce();
@@ -385,7 +385,7 @@ describe('torch prefab burning lifecycle', () => {
       );
       IgniteTossed(entity);
       entity.components.inventoryitem.OnPutInInventory(doer);
-      world.advance(0); // PlayExtinguishSound's DoTaskInTime(0).
+      world.advance(1 / 30); // PlayExtinguishSound's DoTaskInTime(0).
       expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/common/fireOut', owner);
       expect(burning(entity)).toBe(false);
       // Pocketed before the next update, the relit torch's first period is cancelled uncharged.
@@ -394,7 +394,7 @@ describe('torch prefab burning lifecycle', () => {
       const calls = vi.mocked(PlaySound).mock.calls.length;
       entity.components.inventoryitem.OnPutInInventory(doer);
       entity.components.burnable!.Extinguish();
-      world.advance(0);
+      world.advance(1 / 30);
       expect(PlaySound).toHaveBeenCalledTimes(calls);
     } finally {
       items.dispose();
@@ -414,10 +414,10 @@ describe('torch prefab burning lifecycle', () => {
     torch.onunequip();
     expect(entity.components.burnable!.IsBurning()).toBe(false);
     torch.onequip();
-    world.advance(0);
+    world.advance(1 / 30);
     expect(PlaySound).not.toHaveBeenCalled();
     torch.onunequip();
-    world.advance(0);
+    world.advance(1 / 30);
     expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/common/fireOut', undefined);
   });
 
@@ -427,7 +427,7 @@ describe('torch prefab burning lifecycle', () => {
     vi.mocked(PlaySound).mockClear();
     torch.onunequip();
     entity.remove();
-    world.advance(0);
+    world.advance(1 / 30);
     expect(PlaySound).not.toHaveBeenCalled();
   });
 

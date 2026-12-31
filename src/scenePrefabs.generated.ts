@@ -63,6 +63,9 @@ import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projec
 import { spiderWebSpitRegistration } from '@dontstarve-web/prefab/spider_web_spit';
 import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_spike';
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
+import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
+import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
+import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
 import {
   registerMolehills,
   registerLightFlierFlowers,
@@ -185,6 +188,9 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, spiderWebSpitRegistration);
   registerPrefabFamily(target, moonspiderSpikeRegistration);
   registerPrefabFamily(target, ruinsNightmareHornAttackRegistration);
+  registerPrefabFamily(target, spellbookcooldownRegistration);
+  registerPrefabFamily(target, flamethrowerFxRegistration);
+  registerPrefabFamily(target, wargMutatedFxRegistration);
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);

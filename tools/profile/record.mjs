@@ -1,11 +1,14 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { LuaFactory } from 'wasmoon';
 
 import { readBrainDeclarations } from './brain-declarations.mjs';
+import { readBankClips } from './anim-bin.mjs';
 import { findClipMethods, scanClipPlays } from './clip-scan.mjs';
+import { profileSnapshotFile } from './profiles.mjs';
+import { fromRanges, mergeCoverage } from './scene-coverage.mjs';
 import { declareGraphFunctions, replayUnexecuted } from './graph-functions.mjs';
 import { parseLua, stringValue } from '../lua-extractor/lua-eval.mjs';
 import { indexDeclarations } from '../lua-types/declarations.mjs';
@@ -27,6 +30,7 @@ const runtimeFiles = [
   'replay.lua',
   'replay-world.lua',
 ];
+const sceneSource = readFileSync(new URL('runtime/scene.lua', import.meta.url), 'utf8');
 const typesSource = readFileSync(new URL('runtime/types.lua', import.meta.url), 'utf8');
 const runtime = runtimeFiles.map(file => readFileSync(new URL(`runtime/${file}`, import.meta.url), 'utf8'));
 export const defaultScenarios = [
@@ -157,6 +161,73 @@ function replayAction(name, readSource, sourceNodes, index) {
   );
 }
 
+/**
+ * The frames and rate of each clip by bank, from the archives of the DST installation `sourceRoot` was unpacked in. Where
+ * there are only its scripts, as in CI, they are the ones the checked-in snapshot of `prefab` keeps.
+ */
+function sceneClips(sourceRoot, prefab, scenes) {
+  const directory = resolve(sourceRoot, '../../../anim');
+  if (!existsSync(directory)) {
+    const { sceneClips: saved } = JSON.parse(readFileSync(profileSnapshotFile(prefab), 'utf8'));
+    if (!saved) {
+      throw new Error(`${directory} does not exist, and the snapshot of ${prefab} keeps no clips`);
+    }
+    return saved;
+  }
+  const clips = {};
+  for (const { animations } of scenes) {
+    for (const [bank, archives] of Object.entries(animations)) {
+      for (const archive of archives) {
+        for (const [name, { entries }] of readBankClips(resolve(directory, archive), bank)) {
+          (clips[bank] ??= {})[name] = { frames: entries[0].frames, rate: entries[0].frameRate };
+        }
+      }
+    }
+  }
+  return sortKeys(clips);
+}
+
+/** An object's keys in order, at every depth: Lua hands its tables over in the order of their hashes. */
+function sortKeys(value) {
+  if (Array.isArray(value)) {
+    return value.map(sortKeys);
+  }
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map(key => [key, sortKeys(value[key])]),
+  );
+}
+
+/** Runs one scene of a profile (runtime/scene.lua): its entities, what happened to them, and their state after each step. */
+async function recordScene(factory, clips, scene, readSource) {
+  const lua = await factory.createEngine({ enableProxy: false, injectObjects: false, functionTimeout: 20000 });
+  try {
+    lua.global.set('readSource', readSource);
+    lua.global.set('scene', scene);
+    lua.global.set('sceneSource', sceneSource);
+    lua.global.set('clips', clips);
+    const recorded = lua.doStringSync(`
+      local run = assert(load(sceneSource, "@scene.lua"))()
+      local ok, result = xpcall(run, debug.traceback, scene, readSource, clips)
+      return ok and result or { error = result }
+    `);
+    if (recorded.error) {
+      throw new Error(recorded.error);
+    }
+    const { name, seed, entities, steps } = scene;
+    const { operations, states } = sortKeys(recorded);
+    return { recording: { name, seed, entities, steps, operations, states }, coverage: recorded.coverage };
+  } catch (error) {
+    throw new Error(`Scene ${scene.name}: ${error.message}`, { cause: error });
+  } finally {
+    lua.global.close();
+  }
+}
+
 export async function recordPrefab(
   sourceRoot,
   file,
@@ -175,6 +246,7 @@ export async function recordPrefab(
     prefabConstants = [],
     stringTables = [],
     types = false,
+    scenes = [],
   } = {},
 ) {
   const sources = new Map();
@@ -434,7 +506,23 @@ export async function recordPrefab(
       lua.global.close();
     }
   }
-  const unexecuted = unexecutedRegions(readSource(file), executedLines, enteredFunctions);
+  const recordedScenes = [];
+  const clips = scenes.length ? sceneClips(sourceRoot, prefab, scenes) : undefined;
+  for (const scene of scenes) {
+    recordedScenes.push(await recordScene(factory, clips, scene, readSource));
+  }
+  const sceneRecords = recordedScenes.length
+    ? {
+        scenes: recordedScenes.map(({ recording }) => recording),
+        sceneClips: clips,
+        sceneCoverage: mergeCoverage(recordedScenes.map(({ coverage }) => coverage)),
+      }
+    : {};
+  // Without scenarios, what the scenes ran of the prefab file is its coverage.
+  const own = !scenarios.length && sceneRecords.sceneCoverage?.[file];
+  const unexecuted = own
+    ? unexecutedRegions(readSource(file), fromRanges(own.lines), fromRanges(own.entered))
+    : unexecutedRegions(readSource(file), executedLines, enteredFunctions);
   const clipPlays = recordedClipPlays(
     file,
     readSource,
@@ -507,6 +595,7 @@ export async function recordPrefab(
     clipPlays,
     ...(declarations ? { declarations } : {}),
     recordings,
+    ...sceneRecords,
     ...(types
       ? {
           typeTables,

@@ -6,6 +6,7 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
+import { PlanarEntity } from '../../componets/src/planarentity';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Trader } from '../../componets/src/trader';
 import { Workable } from '../../componets/src/workable';
@@ -21,6 +22,8 @@ import {
   type basefn as BaseFn,
   type defaultfn as DefaultFn,
   type do_digits as DoDigitsFn,
+  type lunarfn as LunarFn,
+  type shadowfn as ShadowFn,
   type do_hit_presentation as DoHitPresentationFn,
   type on_blocked as OnBlockedFn,
   type on_burnt as OnBurntFn,
@@ -44,19 +47,27 @@ import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const PUNCHINGBAG_ID = 'punchingbag' as const;
+export const PUNCHINGBAG_LUNAR_ID = 'punchingbag_lunar' as const;
+export const PUNCHINGBAG_SHADOW_ID = 'punchingbag_shadow' as const;
+export type PunchingBagId = typeof PUNCHINGBAG_ID | typeof PUNCHINGBAG_LUNAR_ID | typeof PUNCHINGBAG_SHADOW_ID;
+export const PUNCHINGBAG_IDS = [PUNCHINGBAG_ID, PUNCHINGBAG_LUNAR_ID, PUNCHINGBAG_SHADOW_ID] as const;
 const CONFIG = PUNCHINGBAG_CONFIG;
 /** The clips of the punchingbag bank, from its anim.bin. */
 const CLIPS = CONFIG.clips;
 /** The logical AnimState clock: each clip's length and frame rate from anim/punchingbag.zip's anim.bin. */
 const CLIP_LENGTHS = animationLengths('punchingbag.zip');
 const CLIP_FRAME_RATES = animationFrameRates('punchingbag.zip');
-const declaration: BuildingDeclaration = {
-  ...definitions.animatedBuildings.punchingbag,
-  archive: CONFIG.archive,
+/** Each prefab's art: the bank of anim/punchingbag.zip with its own build. */
+const declarationOf = (prefab: PunchingBagId): BuildingDeclaration => ({
+  ...definitions.animatedBuildings[prefab],
   idleAnimation: CONFIG.idleAnimation,
+});
+/** MakePlacer(prefab .. "_placer", "punchingbag", prefab, "placer"), Lua 307-313. */
+export const PUNCHINGBAG_PLACERS = {
+  [PUNCHINGBAG_ID]: buildingPlacer(declarationOf(PUNCHINGBAG_ID), CONFIG.bank),
+  [PUNCHINGBAG_LUNAR_ID]: buildingPlacer(declarationOf(PUNCHINGBAG_LUNAR_ID), CONFIG.bank),
+  [PUNCHINGBAG_SHADOW_ID]: buildingPlacer(declarationOf(PUNCHINGBAG_SHADOW_ID), CONFIG.bank),
 };
-/** MakePlacer("punchingbag_placer", "punchingbag", "punchingbag", "placer"). */
-export const PUNCHINGBAG_PLACER = buildingPlacer(declaration, CONFIG.bank);
 
 /** Lua 32: local NUM_DIGITS, MAX_NUM = 4, 9999 */
 const NUM_DIGITS = CONFIG.digits.count;
@@ -73,6 +84,7 @@ export class PunchingBagInstance extends PrefabInstance {
     trader?: Trader<ItemEntity, PrefabInstance, PunchingBagInstance>;
     workable: Workable<PunchingBagInstance>;
     hauntable: Hauntable;
+    planarentity?: PlanarEntity;
   };
   declare SoundEmitter: SoundEmitter;
   scrapbook_hidehealth?: boolean;
@@ -267,21 +279,16 @@ export const on_load: OnLoadFn = (inst, data) => {
 };
 
 /** `sprites` is the manager's shared resource cache: the worn items' builds load into its archives. */
-function MakePunchingBag(
-  world: PrefabWorldContext,
-  sprites: SpriteResources,
-): { basefn: BaseFn; defaultfn: DefaultFn } {
-  /** Lua 160-266. lunarfn and shadowfn, which pass a build and tags, are other prefabs and not ported. */
+function MakePunchingBag(world: PrefabWorldContext, sprites: SpriteResources): Record<PunchingBagId, DefaultFn> {
+  /** Lua 160-266. */
   const basefn: BaseFn = (build, tags) => {
     // Lua 161
     build = build ?? CONFIG.build;
-    if (build !== CONFIG.build) {
-      throw new Error(`Unsupported punchingbag build ${build}`);
-    }
     // Lua 163-170, 183-185: the transform, AnimState (SetBank / SetBuild come from the definition's assets) and
     // PlayAnimation("idle"), not looping.
     const inst = new PunchingBagInstance(
-      PUNCHINGBAG_ID,
+      // Each prefab is named after its build.
+      build,
       new SpriteState({ name: CONFIG.idleAnimation, held: true, billboard: true }),
     );
     inst.BindWorld(world);
@@ -304,7 +311,7 @@ function MakePunchingBag(
     // Lua 181: MiniMapEntity:SetIcon is the definition's minimapIcon.
     // Lua 187
     do_digits(inst, 0, true);
-    // Lua 189-193: tags is nil for punchingbag.
+    // Lua 189-193
     if (tags) {
       for (const tag of tags) {
         inst.addTag(tag);
@@ -384,23 +391,52 @@ function MakePunchingBag(
   };
   /** Lua 269-271. */
   const defaultfn: DefaultFn = () => basefn(undefined, undefined);
-  return { basefn, defaultfn };
+  /** Lua 275 */
+  const LUNAR_BAG_TAGS = ['lunar_aligned'];
+  /** Lua 276-288. */
+  const lunarfn: LunarFn = () => {
+    // Lua 277
+    const inst = basefn(PUNCHINGBAG_LUNAR_ID, LUNAR_BAG_TAGS);
+    // Lua 283
+    addComponent(inst, 'planarentity', PlanarEntity);
+    // Lua 285
+    inst.components.inspectable.SetNameOverride(PUNCHINGBAG_ID);
+    // Lua 287
+    return inst;
+  };
+  /** Lua 291 */
+  const SHADOW_BAG_TAGS = ['shadow_aligned'];
+  /** Lua 292-304. */
+  const shadowfn: ShadowFn = () => {
+    // Lua 293
+    const inst = basefn(PUNCHINGBAG_SHADOW_ID, SHADOW_BAG_TAGS);
+    // Lua 299
+    addComponent(inst, 'planarentity', PlanarEntity);
+    // Lua 301
+    inst.components.inspectable.SetNameOverride(PUNCHINGBAG_ID);
+    // Lua 303
+    return inst;
+  };
+  return { [PUNCHINGBAG_ID]: defaultfn, [PUNCHINGBAG_LUNAR_ID]: lunarfn, [PUNCHINGBAG_SHADOW_ID]: shadowfn };
 }
 
-/** The Prefab punchingbag.lua returns for punchingbag; the placer is the building placer above. */
-export function punchingBagPrefabs(world: PrefabWorldContext): {
-  readonly [PUNCHINGBAG_ID]: PrefabEntityDefinition<PunchingBagInstance>;
-} {
-  let bag: ReturnType<typeof MakePunchingBag> | undefined;
+/** The Prefabs punchingbag.lua returns; their placers are the building placers above. */
+export function punchingBagPrefabs(
+  world: PrefabWorldContext,
+): Record<PunchingBagId, PrefabEntityDefinition<PunchingBagInstance>> {
+  let bags: ReturnType<typeof MakePunchingBag> | undefined;
+  const definition = (prefab: PunchingBagId): PrefabEntityDefinition<PunchingBagInstance> => ({
+    ...buildingPrefab(declarationOf(prefab), CONFIG.bank, undefined, (_position, sprites) =>
+      (bags ??= MakePunchingBag(world, sprites))[prefab](),
+    ),
+    // MakeSmallObstaclePhysics(inst, .25).
+    physics: { make: MakeSmallObstaclePhysics, radius: CONFIG.physics.radius },
+    // Lua 181: MiniMapEntity:SetIcon(build .. ".png").
+    minimapIcon: `${prefab}.png`,
+  });
   return {
-    [PUNCHINGBAG_ID]: {
-      ...buildingPrefab(declaration, CONFIG.bank, undefined, (_position, sprites) =>
-        (bag ??= MakePunchingBag(world, sprites)).defaultfn(),
-      ),
-      // MakeSmallObstaclePhysics(inst, .25).
-      physics: { make: MakeSmallObstaclePhysics, radius: CONFIG.physics.radius },
-      // MiniMapEntity:SetIcon("punchingbag.png").
-      minimapIcon: CONFIG.minimapIcon,
-    },
+    [PUNCHINGBAG_ID]: definition(PUNCHINGBAG_ID),
+    [PUNCHINGBAG_LUNAR_ID]: definition(PUNCHINGBAG_LUNAR_ID),
+    [PUNCHINGBAG_SHADOW_ID]: definition(PUNCHINGBAG_SHADOW_ID),
   };
 }

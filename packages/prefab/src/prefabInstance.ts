@@ -10,7 +10,6 @@ import {
   createSignal,
   readonlySignal,
   untrack,
-  GetTickTime,
   GetTime,
   peekWorldContent,
   WorldContentKey,
@@ -394,15 +393,14 @@ export class EntityTask {
   }
 
   private arm(delay: number): void {
-    this.nextTime = GetTime() + delay;
+    this.nextTime = scheduler.GetTimeFromNow(delay);
     // conventions-allow prefab-timer: EntityTask is the scheduler.lua Periodic that DoTaskInTime / DoPeriodicTask hand out.
     this.cancelScheduled = scheduler.schedule(delay, () => {
       if (this.period === undefined) {
         this.cancelScheduled = this.nextTime = undefined;
         this.finish(this);
       } else {
-        // scheduler.lua GetListForTimeFromNow: a period shorter than a tick waits for the next one.
-        this.arm(Math.max(this.period, GetTickTime()));
+        this.arm(this.period);
       }
       this.fn();
     });

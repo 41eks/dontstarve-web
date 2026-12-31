@@ -424,7 +424,8 @@ it('grows by magic to a full weed, watering the soil by the time each stage had 
   feedRandom(Math, [delay! - 3]);
   expect(inst.components.growable.DoMagicGrowth()).toBe(true);
   expect(inst.hasTag('magicgrowth')).toBe(true);
-  expect(inst.GetPersistData()!.magicgrowthtime).toBeCloseTo(delay!, 6);
+  // The time left to the task's own tick.
+  expect(inst.GetPersistData()!.magicgrowthtime).toBeCloseTo(Math.ceil(delay! * 30) / 30, 6);
   // The recording ran the task at once: put its deadline back to the full time before it runs.
   inst.components.growable.ExtendGrowTime(delay!);
   scheduler.advance(delay! + 0.05);

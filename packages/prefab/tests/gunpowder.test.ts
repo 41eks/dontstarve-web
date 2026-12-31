@@ -166,6 +166,8 @@ it('works at most 20 inventory items, pushes explosion to survivors and throws a
       get isRemoved() {
         return removed;
       },
+      isValid: () => !removed,
+      rotation: 0,
       hasTag: () => false,
       addTag() {},
       removeTag() {},

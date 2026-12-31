@@ -98,7 +98,7 @@ it('imports the cave ponds and rebuilds the acidic state from the saved acid lev
     expect(nitre.sprite.sprite.value.animScale).toEqual([0.75, 0.75]);
     expect(nitre.scale.toArray()).toEqual([1, 1, 1]);
     // The time-0 task spawns the algae plants.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(inst.plant_ents!.length).toBeGreaterThanOrEqual(2);
   } finally {
     dispose();
@@ -109,7 +109,7 @@ it('grows and dissolves the nitre with the acid level, and bubbles in between', 
   const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'cave-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(clip(inst)).toMatchObject({ name: 'idle_cave', loop: true });
     expect(inst.components.inspectable?.nameoverride).toBe('pond');
     inst.components.acidlevel!.SetPercent(1);
@@ -132,7 +132,7 @@ it('drops nitre and resets the work and acid when a miner finishes', async () =>
   const { spawn, spawnGroundItem, dispose } = setup();
   try {
     const inst = spawn({ id: 'mined-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     inst.components.acidlevel!.SetPercent(1);
     expect(inst.components.workable!.WorkedBy({}, 3)).toBe(true);
     // The acid reset to 0 returns the pond to normal, which disables the workable again.
@@ -155,7 +155,7 @@ it('keeps a c_spawn cave pond through c_save and a reload, and rejects c_give', 
       (await executeDebugCommand('c_spawn("pond_cave")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("pond_cave")', inventory)).ok).toBe(false);
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const before = first.registry.exportRecords();
     expect(before.pond_cave).toHaveLength(1);
     expect(before.pond_cave![0]!.components).toMatchObject({
