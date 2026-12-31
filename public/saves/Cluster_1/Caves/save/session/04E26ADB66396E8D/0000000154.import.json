@@ -551,6 +551,8 @@
     "campfire",
     "nightlight",
     "firesuppressor",
+    "winona_battery_low",
+    "winona_spotlight",
     "magician_chest",
     "tent",
     "siestahut",
@@ -1140,6 +1142,14 @@
       "imported": 1
     },
     "firesuppressor": {
+      "source": 0,
+      "imported": 0
+    },
+    "winona_battery_low": {
+      "source": 0,
+      "imported": 0
+    },
+    "winona_spotlight": {
       "source": 0,
       "imported": 0
     },
