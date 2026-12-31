@@ -1416,6 +1416,7 @@ share. A scene declares:
   the game is installed.
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
   (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
+  `userid`, for a player in `AllPlayers` whom a follower can remember and whose body stays when it dies, and
   `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
   What a skill's `onactivate` adds is given by hand: `damageBonus` (`damagetypebonus` by tag) and `planarDamage`.
 - `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
@@ -1427,6 +1428,7 @@ share. A scene declares:
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
+  `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
@@ -1440,6 +1442,7 @@ share. A scene declares:
 - `gravity`: the pull on what has a mass, in units per second squared. What falls stops where it lands, without a
   bounce or a roll. The engine's own value is in no source: the cave scenes take 40, by which a fall from 35 lasts the less
   than 1.5 s that `quaker.lua` counts as the first bounce. Compare what is hit, not the tick of the landing.
+- `worldEvents`: the events pushed on `TheWorld` to record, as `ms_sendlightningstrike`, whose weather is not there.
 - `nightmare: { phase }`: a cave under the original `nightmareclock` and `worldstate`, from the start of a phase (the calm
   by default). Each change is an operation of kind `world`, and each state keeps the `world`'s `nightmarephase`. A room
   tagged `Nightmare` reaches to x = 50, and one without the tag lies beyond. Players are in `AllPlayers`, the loops under a
@@ -1521,6 +1524,15 @@ to the client.
 | --- | --- |
 | `bomb-buildings` | a pumpkin bomb as the hammer: the full chain of `workable:WorkedBy` over a filled pot and an icebox, and an icebox out of its 3.5. All 4 work come at once, so no hit leaves a building standing, and the worker is the bomb |
 | `star-burns` | a dwarf star heats one pot until it smolders and burns, its fire lights the next, a third stays out of reach; both burnt pots are then blown up |
+
+`chessjunk1` has scenarios too; its scenes meet the original nightmare clockworks:
+
+| Scene | Records |
+| --- | --- |
+| `hammer-scion-1`, `-2`, `-3` | the last blow with the 10% roll won (seeds 33, 35, 33): lightning, `maxwell_smoke`, and a nightmare knight, rook or bishop that targets the hammerer |
+| `repair-doer` | the third gears, and 0.7 s later a bishop that follows its repairer, 6 away, and not the player 3 away |
+| `repair-doer-dead` | the repairer dead by then: the rook follows the nearest player alive within 20 |
+| `repair-remembered` | nobody within 20: `RememberLeaderDetails`, and the rook follows its repairer once they live again |
 
 Buildings need `tiledefs` and `recipes` (`defineBuildingScene` in `cookpot-scenes.mjs` adds them): `cooking.lua` reads the
 tiles fish live in, and a building drops half of its recipe.
@@ -7158,3 +7170,39 @@ opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` run
 - `packages/prefab/tests/cookPotReplay.test.ts` runs every scenario with steps on the TS pot and compares the calls, but `master-hat`: the
   hat of `preparednonfoods.lua` is not ported. The TS stewer's tasks run at the first tick at or after their time, up to a tick late.
 - `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).
+
+## Broken clockworks (`chessjunk1`, `chessjunk2`, `chessjunk3`)
+
+All three are `Junk(style)` of `prefabs/chessjunk.lua` (225-229) and share every callback. They have no stategraph, brain,
+child entity or skin, so `--declarations` and `--replay` do not apply. Repeat the `--prefab` commands for each ID.
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab chessjunk --check
+pnpm extract:lua --prefab chessjunk1
+pnpm extract:lua --prefab chessjunk1 --unexecuted
+# SpawnScionAtXZ, OnPlayerRepaired, OnRepaired, OnHammered, OnHit, OnSave, OnLoad, YOTH_OnLootPrefabSpawned, BasePile, Junk
+pnpm extract:lua --prefab chessjunk1 --scaffold OnHammered --state-drafts
+pnpm extract:lua --scene chessjunk1 --scaffold 'prefabs/chessjunk.lua#SpawnScionAtXZ' --state-drafts
+pnpm extract:lua --scaffold 'components/followermemory.lua#FollowerMemory:RememberLeaderDetails' --state-drafts
+pnpm extract:lua --prefab chessjunk1 --check
+node --test tools/profile/chessjunk-scenes.test.mjs
+```
+
+| Scenario | Expected |
+| --- | --- |
+| `client`, `master`, `master-seed-43` | `idle<style>` once, tags `blocker`, `chess` and `mech`, `HAMMER` 3 of 6, repaired by `gears`; nothing drawn at random |
+| `master-hammer` | `hit<style>`, then `idle<style>`; the last blow with the roll lost: `DropLoot`, `Remove`, `collapse_small` in metal |
+| `master-hammer-scion` | the roll won: `ms_sendlightningstrike`, `maxwell_smoke`, the scion, `combat:SetTarget` |
+| `master-hammer-untargetable` | the same at a roll of the chance itself, for a hammerer `CanTarget` refuses |
+| `master-repair` | at 4 of 6 the repair sound, `hit`, `idle`; at 6 `hit` in a loop, the sound, and 0.7 s later 10% `gears`, `DropLoot`, `Remove`, a scion that asks the repairer, then the players within 20, then remembers; `OnSave` before and after |
+| `master-load` | nothing without data; `OnLoad` repeats the repair without a doer and restores `repairerid` and `repairerchar` |
+| `master-yoth` | in `year_of_the_knight`, styles 1 and 2 add `redpouch_yoth` (0.66 and 1), wrapped around a `lucky_goldnugget` |
+
+The standard chain `blast` is recorded for `chessjunk1`; the other two refer to it. `fire` does not apply (no `burnable`
+or `propagator`), nor `sinking` (no `inventoryitem` or tag `structure`). The scenes of their own are listed under
+[Scenes of several entities](#scenes-of-several-entities).
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists 64-65, 191-194 (scrapbook data), and
+`RandomJunkFn` and `onruinsrespawn`, which only `chessjunk`, `chessjunk_ruinsrespawner_inst` and `chessjunk_spawner` run; for style 3 also the pouch (145-159, 201-203). 64-65 is the
+`break` once a player is befriended: Lua folds it into the jump of its `if`, so no line of it is ever counted, but
+`repair-doer-dead` takes it.
