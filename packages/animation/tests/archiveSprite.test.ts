@@ -1,3 +1,4 @@
+import { bloomedSprites } from '../src/bloomedSprites';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -246,6 +247,19 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     expect(mesh(second.model).geometry.getAttribute('color')).toBeUndefined();
     first.setAnimState(state(['crow_beak']));
     expect(first.getResolvedFrame().some(part => part.element.imageHash === smallHash('crow_beak'))).toBe(false);
+    // A bloomed one draws a mesh of its own, which the bloom pass finds while it is in the scene.
+    const scene = new THREE.Scene();
+    scene.add(first.model);
+    first.setAnimState({ ...state([]), bloom: true });
+    expect(mesh(first.model).visible).toBe(true);
+    const [visual, ...others] = bloomedSprites(scene);
+    expect(others).toEqual([]);
+    expect(mesh(visual)).toBe(mesh(first.model));
+    first.model.visible = false;
+    expect(bloomedSprites(scene)).toEqual([]);
+    first.model.visible = true;
+    first.setAnimState(state(['crow_beak']));
+    expect(bloomedSprites(scene)).toEqual([]);
     // A paused sprite still shows the frame it is set to.
     first.setPaused(true);
     first.setFrame(9);

@@ -23,6 +23,7 @@ import { InstancedArchiveSprites, type InstancedSprite } from './instancedArchiv
 import { installMatrixGate } from './matrixGate';
 import { SPRITE_SCALE } from './units';
 import type { ResolvedAnimState } from './animState';
+import { setSpriteBloomed } from './bloomedSprites';
 import type { SpriteArtSource } from './sprite';
 import {
   resolveDressedFrame,
@@ -128,6 +129,7 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
     state.symbolLightOverrides.size === 0 &&
     state.symbolMultColours.size === 0 &&
     state.blooms.size === 0 &&
+    !state.bloom &&
     state.attachments.length === 0
   );
 }
@@ -815,6 +817,8 @@ function constructArchiveSprite(
         return;
       }
       animState = next;
+      // A bloomed sprite is dressed, so its visual has the mesh the bloom pass draws.
+      setSpriteBloomed(visual, next?.bloom === true);
       redraw();
     },
     loadBaseBuild() {
@@ -1055,6 +1059,7 @@ function constructArchiveSprite(
         return;
       }
       disposed = true;
+      setSpriteBloomed(visual, false);
       instances?.dispose();
       matrixGate?.dispose();
       renderer.dispose();

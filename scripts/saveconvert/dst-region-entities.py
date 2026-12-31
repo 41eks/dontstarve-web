@@ -1033,6 +1033,7 @@ ENTITIES = {
        for prefab in ('fissure', 'fissure_lower', 'fissure_grottowar')},
     # atrium_statue.lua MakeStatue("atrium_statue", false) has no OnSave; only the _facing variant saves savedrotation.
     'atrium_statue': stateless(),
+    'atrium_statue_facing': entity({'savedrotation': saved_rotation}),
     # atrium_overgrowth.lua rune_onsave: storyprogress is written once an inspection assigned it.
     'atrium_overgrowth': entity({'storyprogress': integer(1, 5, ('atriumOvergrowth', 'storyprogress'))}),
     # fossil_piece.lua always saves its type. The mound's legacy wrong flag maps to form 2 in OnLoad.

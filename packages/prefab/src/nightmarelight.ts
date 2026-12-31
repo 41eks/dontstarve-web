@@ -5,6 +5,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { SanityAura } from '../../componets/src/sanityaura';
+import { StalkerInspectable } from '../../componets/src/stalkerinspectable';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { addComponent } from './components';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
@@ -56,6 +57,7 @@ export class NightmareLightInstance extends PrefabInstance implements FadingLigh
     worldsettingstimer: WorldSettingsTimer<ChildSpawnerTimerName>;
     inspectable: Inspectable;
     roseinspectable: RoseInspectable;
+    stalkerinspectable: StalkerInspectable;
   };
   readonly lightSettings = LIGHT;
   _lightframe = LIGHT.offFrames;
@@ -218,7 +220,7 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
     resolve: child => world.resolveChild?.(child),
   });
   addComponent(inst, 'inspectable', Inspectable);
-  // Not ported (Lua 286): inst:AddComponent("stalkerinspectable"); the component is not ported.
+  addComponent(inst, 'stalkerinspectable', StalkerInspectable);
   inst._nightmarephase = followNightmarePhase(inst, OnNightmarePhaseChanged).phase;
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   inst.OnEntityWake = OnEntityWake;

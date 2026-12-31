@@ -6482,40 +6482,52 @@
    "dontstarve/common/repair_stonefurniture"
   ],
   "ruins_statue_head": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_table": [
    "dontstarve/common/repair_stonefurniture"

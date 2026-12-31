@@ -2768,8 +2768,13 @@ const WORLD_PREFAB_DEFINITIONS = {
     NIGHTMARELIGHT_ARCHIVES,
   ),
   fissures: describePrefabs(fissureRegistration.families.fissures, fissure, FISSURE_ARCHIVES),
-  // atrium_statue.lua has no OnSave data.
+  // atrium_statue.lua has no OnSave of its own; savedrotation saves the facing one's record.
   atriumStatues: describePrefabs(atriumStatueRegistration.families.atriumStatues, empty, ['atrium_statue.zip']),
+  atriumStatuesFacing: describePrefabs(
+    atriumStatueRegistration.families.atriumStatuesFacing,
+    componentParser({ keys: ['savedrotation'] }),
+    ['atrium_statue.zip'],
+  ),
   atriumOvergrowths: describePrefabs(
     atriumOvergrowthRegistration.families.atriumOvergrowths,
     atriumOvergrowth,

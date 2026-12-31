@@ -14,6 +14,7 @@
     "./hatAssets": "./src/hatAssets.ts",
     "./renderOrder": "./src/renderOrder.ts",
     "./sceneRenderPass": "./src/sceneRenderPass.ts",
+    "./bloomedSprites": "./src/bloomedSprites.ts",
     "./rgbaSpriteAtlas": "./src/rgbaSpriteAtlas.ts",
     "./sprite": "./src/sprite.ts",
     "./archiveSprite": "./src/archiveSprite.ts",
