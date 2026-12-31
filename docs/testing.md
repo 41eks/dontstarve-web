@@ -13,9 +13,9 @@ pnpm typecheck:tests
 
 On a development machine, run only the files that a change affects. The [Tests workflow](../.github/workflows/test.yml) runs the full checks on GitHub runners for every pushed branch, or on demand with `workflow_dispatch`:
 
-- Vitest, in four shards.
+- Vitest, in six jobs: `packages/prefab/tests` in three shards, `tests/integration` in two, and all other packages.
 - `tsc`, `typecheck:tests`, `lint`, `format:check`, `check:conventions` and `check:scene-prefabs`.
-- The `node --test` suites under `tools/`, in four shards, with the DST Lua scripts from the private GHCR package. The first shard also runs `pnpm save:schema --check`: after a change of what a component or prefab saves, regenerate with `pnpm save:schema`.
+- The `node --test` suites under `tools/`, in four shards and, for `tools/profile/replay.test.mjs`, two jobs that share its tests by name, with the DST Lua scripts from the private GHCR package. The first shard also runs `pnpm save:schema --check`: after a change of what a component or prefab saves, regenerate with `pnpm save:schema`.
 - `tests/test_dst_region.py` and `tests/test_dst_tools.py`, the Python tests of the save import and the save diff. Locally: `uv run --with pydantic==2.14.4 --with typing-extensions python -m unittest tests.test_dst_region tests.test_dst_tools`.
 - `tests/browser/default-save-load.spec.ts`, with one job for Master and one for Caves, on software WebGL.
 
