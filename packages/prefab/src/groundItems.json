@@ -6924,6 +6924,26 @@
         "scale": 0.7
       }
     },
+    "armor_bramble": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/armor_bramble.lua",
+      "name": "荆棘外壳",
+      "icon": "armor_bramble.tex",
+      "atlas": "images/inventoryimages1.xml",
+      "animationArchive": "armor_bramble.zip",
+      "buildArchives": [
+        "armor_bramble.zip"
+      ],
+      "bank": "armor_bramble",
+      "animation": "anim",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "armor_bramble_ancient": "dynamic/armor_bramble_ancient.zip"
+      },
+      "floater": {
+        "size": "small"
+      }
+    },
     "amulet": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/amulet.lua",
       "name": "重生护符",
@@ -13364,6 +13384,12 @@
       "itemId": "amulet",
       "name": "血色护符",
       "icon": "amulet_red_shadow.tex",
+      "atlas": "images/inventoryimages1.xml"
+    },
+    "armor_bramble_ancient": {
+      "itemId": "armor_bramble",
+      "name": "过度生长的外壳",
+      "icon": "armor_bramble_ancient.tex",
       "atlas": "images/inventoryimages1.xml"
     },
     "axe_feathered": {

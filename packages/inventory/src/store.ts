@@ -1,3 +1,4 @@
+import { ApplyArmorDamage, type ArmorTagged } from './applyDamage';
 import { ItemEntity, ItemEntityRegistry, type ItemOwner } from './entity';
 import { planCraft } from './craft';
 import { Vector3 } from 'three';
@@ -262,32 +263,10 @@ export class InventoryStore {
   IsHeavyLifting(): boolean {
     return this.equipped.get('body')?.hasTag('heavy') === true;
   }
-  /**
-   * inventory.lua ApplyDamage: the best equipped absorption protects the wearer; every armor shares the absorbed damage by
-   * its absorption and loses that much condition. resistance, damagetyperesist and special damage are not ported.
-   */
-  ApplyDamage(damage: number): number {
-    const absorbers = new Map<import('../../componets/src/armor').Armor, number>();
-    for (const kind of EQUIPMENT_KINDS) {
-      const armor = this.GetEquippedItem(kind)?.components.armor;
-      const absorption = armor?.GetAbsorption();
-      if (armor && absorption !== undefined) {
-        absorbers.set(armor, absorption);
-      }
-    }
-    let absorbedPercent = 0,
-      totalAbsorption = 0;
-    for (const amount of absorbers.values()) {
-      absorbedPercent = Math.max(amount, absorbedPercent);
-      totalAbsorption += amount;
-    }
-    const absorbed = damage * absorbedPercent;
-    if (totalAbsorption > 0) {
-      for (const [armor, amount] of absorbers) {
-        armor.TakeDamage((absorbed * amount) / totalAbsorption);
-      }
-    }
-    return damage - absorbed;
+  /** inventory.lua ApplyDamage. */
+  ApplyDamage(damage: number, attacker?: ArmorTagged, weapon?: ArmorTagged): number {
+    const equipped = EQUIPMENT_KINDS.map(kind => this.GetEquippedItem(kind)).filter(item => item !== null);
+    return ApplyArmorDamage(equipped, damage, attacker, weapon);
   }
 
   /** GetGrandOwner is the actor: a main slot, the active item, an equipped slot or the equipped overflow container. */

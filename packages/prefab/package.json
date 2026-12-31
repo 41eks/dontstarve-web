@@ -86,6 +86,8 @@
     "./dreadstonehat": "./src/dreadstonehat.ts",
     "./cactus": "./src/cactus.ts",
     "./cave_banana_tree": "./src/cave_banana_tree.ts",
+    "./armor_bramble": "./src/armor_bramble.ts",
+    "./bramblefx": "./src/bramblefx.ts",
     "./armorsnurtleshell": "./src/armorsnurtleshell.ts",
     "./amulet": "./src/amulet.ts",
     "./equipmentVisual": "./src/equipmentVisual.ts",
