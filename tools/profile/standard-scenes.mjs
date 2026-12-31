@@ -273,9 +273,10 @@ const BUILDERS = {
     }),
   /**
    * A player with a spear's damage strikes it, and 3 s later kills it. `near` stands where it can come to its aid, `far`
-   * beyond any call for help. The blow that kills is given wherever the fight has taken `subject`.
+   * beyond any call for help. The blow that kills is given wherever the fight has taken `subject`. `attackerComponents` are
+   * more components of the player, for what a death does to those around it.
    */
-  combat: ({ prefab, contents, settle, calls, ...options }) =>
+  combat: ({ prefab, contents, settle, calls, attackerComponents, ...options }) =>
     base('standard-combat', {
       ...options,
       noEvent: true,
@@ -293,6 +294,7 @@ const BUILDERS = {
           radius: 0.5,
           position: [1.5, 0, 0],
           inventory: true,
+          ...(attackerComponents ? { components: attackerComponents } : {}),
         },
       ],
       steps: [

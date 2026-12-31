@@ -685,6 +685,36 @@ export interface CharliearenaSpikeSaveData {
   variation: number | string;
 }
 
+/** chessjunk1. */
+export interface Chessjunk1SaveData {
+  /** runtime, static. prefabs/chessjunk.lua:130. */
+  repaired?: boolean;
+  /** runtime, static. prefabs/chessjunk.lua:132. */
+  repairerchar?: string;
+  /** runtime, static. prefabs/chessjunk.lua:131. */
+  repairerid?: string;
+}
+
+/** chessjunk2. */
+export interface Chessjunk2SaveData {
+  /** runtime, static. prefabs/chessjunk.lua:130. */
+  repaired?: boolean;
+  /** runtime, static. prefabs/chessjunk.lua:132. */
+  repairerchar?: string;
+  /** runtime, static. prefabs/chessjunk.lua:131. */
+  repairerid?: string;
+}
+
+/** chessjunk3. */
+export interface Chessjunk3SaveData {
+  /** runtime, static. prefabs/chessjunk.lua:130. */
+  repaired?: boolean;
+  /** runtime, static. prefabs/chessjunk.lua:132. */
+  repairerchar?: string;
+  /** runtime, static. prefabs/chessjunk.lua:131. */
+  repairerid?: string;
+}
+
 /** chesspiece_malbatross. */
 export interface ChesspieceMalbatrossSaveData {
   /** save. */
@@ -4323,6 +4353,9 @@ export interface PrefabSaveData {
   charlie_boss_trial: CharlieBossTrialSaveData;
   charlie_stage_post: CharlieStagePostSaveData;
   charliearena_spike: CharliearenaSpikeSaveData;
+  chessjunk1: Chessjunk1SaveData;
+  chessjunk2: Chessjunk2SaveData;
+  chessjunk3: Chessjunk3SaveData;
   chesspiece_malbatross: ChesspieceMalbatrossSaveData;
   chest_mimic_ruinsspawn_tracker: ChestMimicRuinsspawnTrackerSaveData;
   chester: ChesterSaveData;

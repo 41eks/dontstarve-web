@@ -4,16 +4,22 @@ import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 import bunnyman from './bunnyman-config.mjs';
+import firehound from './firehound-config.mjs';
 import hound from './hound-config.mjs';
 import icebox from './icebox-config.mjs';
+import icehound from './icehound-config.mjs';
+import merm from './merm-config.mjs';
 import pighouse from './pighouse-config.mjs';
 import pigman from './pigman-config.mjs';
 import { loadProfiles, profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
 import { hasSceneSource } from './scene-definition.mjs';
 import spider from './spider-config.mjs';
+import spiderWarrior from './spider-warrior-config.mjs';
 import { missingStandardScenes, prefabTraits, readExempt, standardScenesProblem } from './standard-scenes.mjs';
 
+/** The profiles with a standard-combat scene. */
+const fighters = [pigman, bunnyman, spider, spiderWarrior, hound, firehound, icehound, merm];
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const read = prefab => JSON.parse(readFileSync(profileSnapshotFile(prefab), 'utf8'));
 
@@ -85,8 +91,24 @@ test('combat counts once another entity struck the prefab and killed it, or coul
   assert.ok(missingStandardScenes(without(bag, 'attacked')).includes('combat'));
 });
 
+test('the death of a firehound leaves three fires, that of an icehound freezes who stands by', () => {
+  const happened = prefab => read(prefab).scenes.find(({ name }) => name === 'standard-combat').operations;
+  const died = operations => operations.find(op => op.entity === 'subject' && op.name === 'death').tick;
+  const fire = happened('firehound');
+  const fires = fire.filter(op => op.name === 'loot_prefab_spawned' && op.data.loot.entity.startsWith('houndfire#'));
+  assert.deepEqual(
+    fires.map(({ tick }) => tick),
+    Array(3).fill(died(fire)),
+  );
+  const ice = happened('icehound');
+  assert.deepEqual(
+    ice.filter(op => op.name === 'freeze').map(({ tick, entity }) => [tick, entity]),
+    [[died(ice), 'attacker']],
+  );
+});
+
 test('the one next to the struck prefab comes to its aid, the one out of reach does not', () => {
-  for (const { prefab } of [pigman, bunnyman, spider, hound]) {
+  for (const { prefab } of fighters) {
     const { operations, states } = read(prefab).scenes.find(({ name }) => name === 'standard-combat');
     const targets = entity => operations.filter(op => op.entity === entity && op.name === 'newcombattarget');
     assert.equal(targets('near')[0]?.data.target.entity, 'attacker', prefab);
@@ -161,7 +183,7 @@ test('a spider follows Webber for a gift and the wearer of a spider hat for the 
   assert.equal(of(scene('standard-hired-by-hat'), 'subject', 'trade').length, 0);
 });
 
-for (const { prefab, profile } of [icebox, pighouse, pigman, bunnyman, spider, hound]) {
+for (const { prefab, profile } of [icebox, pighouse, ...fighters]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,
     { skip: !hasSceneSource(sourceRoot) },

@@ -613,6 +613,8 @@ return function(scene, read_source, clips)
     end
 
     -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.
+    -- More original components of prefabs/forest.lua that the scene's prefabs ask.
+    for _, name in ipairs(scene.worldComponents or {}) do env.TheWorld:AddComponent(name) end
     for _, event in ipairs(scene.worldEvents or {}) do
         env.TheWorld:ListenForEvent(event, function(_, data)
             operations[#operations + 1] = { tick = tick, kind = "world", name = event, args = { describe(data) } }
