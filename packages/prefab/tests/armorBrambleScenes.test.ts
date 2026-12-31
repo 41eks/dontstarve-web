@@ -17,7 +17,6 @@ import { addComponent } from '../src/components';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { PunchingBagInstance, punchingBagPrefabs } from '../src/punchingbag';
 import { TheSim } from '../src/TheSim';
-import { FireFxHost } from '../src/treeFire';
 import { Update, WallUpdate } from '../src/update';
 import type { PrefabWorldContext } from '../src/worldContext';
 
@@ -81,9 +80,7 @@ beforeEach(() => {
     new THREE.Group(),
   );
   items.prefabs.register(brambleFxPrefabs());
-  items.prefabs.register(
-    punchingBagPrefabs({ fire: FireFxHost.create(), sprites: items.world.sprites } as unknown as PrefabWorldContext),
-  );
+  items.prefabs.register(punchingBagPrefabs({ sprites: items.world.sprites } as unknown as PrefabWorldContext));
 });
 afterEach(() => {
   items.dispose();
