@@ -1311,7 +1311,7 @@ node --test tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-ty
 - An entity with `grouptargeter: ['player']` has the original `grouptargeter.lua` tracking those entities (listed before
   it) and answers `IsNear`. `{ targetEvent: ['player', 'death'] }` pushes an event on a replay entity, which reaches the
   listeners the recorded entity put on it. `{ instanceCall: 'LockTargetFn', args: ['player'] }` passes arguments, replay
-  entities by ID. An entity with `burning` records `burnable:Ignite`. `replicaHealth: true` records
+  entities by ID and `{ vector: [x, y, z] }` as a `Vector3`. An entity with `burning` records `burnable:Ignite`. `replicaHealth: true` records
   `replica.health:SetIsDead` (lavae.lua and SGlavae.lua). `oldTarget: true` with `combat` makes `SetTarget` pass
   `oldtarget` in `newcombattarget` and ignore the target it already has, as combat.lua does; without it the event names
   only the new target.
@@ -1427,7 +1427,8 @@ share. A scene declares:
   `store: [item, container]` (`container:GiveItem`),
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
-  `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
+  `call: [id, method, entity]` (a method the prefab puts on its inst), `enlist: [commander, soldier]`
+  (`commander:AddSoldier`), `push: [id, event]` (an event without data), `remove: id` (`Remove`), `stackSize: [item, size]` and
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
   ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
@@ -6832,7 +6833,7 @@ pnpm extract:lua --state-drafts --scaffold components/deerherdspawner.lua
 
 `--declarations` lists the `scaffold` selector of every other callback and function. The scope is `deer`, `common_fn()` without
 a gem, and the `deer_growantler_fx` its `growantler` state spawns (the `growantler-fx` scenarios). `deer_red`, `deer_blue`
-and `deer_unshackle_fx` are not applicable. The deer has no child entity or skin.
+and `deer_unshackle_fx` have [profiles of their own](#gemmed-deer-deer_red-deer_blue). The deer has no child entity or skin.
 
 The herd replays run the original `components/deerherding.lua`, installed by a `fixture` step with the recorded deer as the
 only member. The component does not update, so the herd stays where the scenario puts it.
@@ -6863,6 +6864,68 @@ Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `dee
 
 The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
 `clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
+
+## Gemmed Deer (`deer_red`, `deer_blue`)
+
+```bash
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab deer_red
+pnpm extract:lua --prefab deer_red --unexecuted
+pnpm extract:lua --prefab deer_red --declarations
+pnpm extract:lua --prefab deer_red --replay
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold SpawnSpells
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold 'stategraphs/SGdeer.lua#magic_pst.onenter'
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold 'brains/deergemmedbrain.lua#ShouldChase'
+pnpm extract:lua --scene deer_red --state-drafts --scaffold 'prefabs/deer.lua#SpawnSpells'
+node --test tools/profile/gem-deer-scenes.test.mjs
+```
+
+`--declarations` lists the `scaffold` selector of every other callback and function. Both take their scenarios from
+`gem-deer-profile.mjs` and their scenes from `gem-deer-scenes.mjs`, so the commands of `deer_blue` are the same. The scope is
+`common_fn(gem)`, `deergemmedbrain.lua`, what a gem adds to `SGdeer.lua`, and the `deer_unshackle_fx` its `unshackle` state
+leaves. What `SGdeer.lua` does without a gem is in the `deer` profile, and the circles and charges are in `deer_ice_circle`.
+Neither has a skin or a child entity.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master`, `-winters-feast` | construction; loaded without a keeper and with one | tags, symbols of either season, components; `keeper:AddSoldier` |
+| `unshackle-fx*` | construction | `unshackle_pst`, the chain again after .5 s, `ErodeAway` after 2 s; the bell at the Winter's Feast |
+| `replay-unshackle`, `-busy`, `-engaged` | no keeper; `unshackle` during `hit`; a fight | `unshackle`, then the gem, a `deer` in `unshackle_pst`, the fx and `Remove`; from the next `idle`; not at all |
+| `replay-cast`, `-overlap` | `doattack` while `deercast_cd` runs and after it; a circle near by | `attack`, then `magic_*`; only `attack` |
+| `replay-cast-miss`, `-blocked` | the target leaves; a circle comes too close | no circle but the `blast` and `castcd`; `pst` of the charge and the short cooldown |
+| `replay-cast-interrupted`, `-late` | `hit` during `magic_pre` and after it | the charge is killed |
+| `replay-deercast`, `-many`, `-busy`, `-nobody` | the keeper's command | a circle for each who fights it, at most 6; from the next `idle`; forgotten |
+| `replay-keeper`, `-calm`, `-walks`, `-runs`, `-lost` | the keeper's target near and far; none for 10 s; the keeper moves; it lets go | attacks only within reach; `SetEngaged(false)`; `walk_*` or `run_*` to its place; `unshackle` |
+| `replay-attacked`, `-keeper-dead` | struck | chases for 6 s, `ShareTarget`; nothing |
+| `replay-death` | `death` | frame 23 drops the gem at a height of 1 |
+| `replay-avoid-magic` | `shouldavoidmagic` | `Panic` for one look of the brain |
+| `replay-sleep-winters-feast` | the common states | the chain and bell sounds |
+
+`deer_red` charges for one `magic_loop` and spawns its circles, already triggered, at frame 25 of `magic_pst`. `deer_blue`
+spawns them at 19.5 frames of `magic_pre`, loops three times and triggers them at that frame of `magic_pst`.
+
+| Scene | Entities | Result |
+| --- | --- | --- |
+| `standard-combat` | the standard chain | attacks, dies and drops 2 `meat` and its gem; the one left alone unshackles |
+| `standard-set-on-fire` (blue) | a torch's `Ignite`, as its propagator takes no heat | burns for 10 s and is not hurt (`fire_damage_scale` 0) |
+| `lone-cast` | a player, a pigman beside them, one far off | attacks, one cast at the player, unshackles once they have gone |
+| `commanded` | a commander, three players in reach, one out of it | two circles, as two of the players stand together; unshackles without the commander |
+| `avoids-magic` | two deer, the circle of either gem | runs out of the other gem's circle, stays in its own |
+| `klaus-dead` (red) | the original Klaus and both deer | they keep their places through his first death, and chase from the second on until his body is gone |
+
+Standard chains that do not apply: `freeze` and `ignite` (`deergemresistance`), `fire` for `deer_red` (no `burnable`), `blast`
+(no `workable`) and `sinking` (no `inventoryitem`, no tag `structure`). Klaus commanding both deer is the scene `deer-circles`
+of the `deer` profile. What is thrown and how it lands is an approximation of the engine.
+
+Not run (`--unexecuted`), besides the branches without a gem and of the other gem:
+
+- `ShareTargetFn` (59-61): a replay does not search for helpers. The scenes do.
+- `prefabs/deer.lua` 220-221, 226-227: more than `SPELL_MAX_TARGETS` (20) targets at once.
+- `KeepFaceTargetFn` of the brain (56-58): `ShouldChase` has dropped any target beyond its reach by then, so nothing is faced.
+- `ShouldChase` 73-77 runs in the scene `klaus-dead`, `SpawnSpells` 253-254 and 261-274 in `commanded`.
+- `sink`, `washed_ashore`, `electrocute` and `corpse*`, as for `deer`.
+
+`clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit_2` with a gem, and the corpse clips.
 
 ## Campfire (`campfire`)
 

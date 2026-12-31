@@ -1152,35 +1152,6 @@
       "text": "local function OnKillFireCircle(inst)"
     },
     {
-      "kind": "function",
-      "name": "deer_charge_common_postinit",
-      "startLine": 350,
-      "endLine": 352,
-      "text": "local function deer_charge_common_postinit(inst)"
-    },
-    {
-      "kind": "function",
-      "name": "deer_charge_master_postinit",
-      "startLine": 354,
-      "endLine": 361,
-      "text": "local function deer_charge_master_postinit(inst, init)"
-    },
-    {
-      "kind": "function",
-      "name": "deer_charge_onkillfx",
-      "startLine": 363,
-      "endLine": 368,
-      "text": "local function deer_charge_onkillfx(inst, anim)"
-    },
-    {
-      "kind": "branch",
-      "clause": "else",
-      "within": "fn",
-      "startLine": 426,
-      "endLine": 432,
-      "text": "else"
-    },
-    {
       "kind": "branch",
       "clause": "if",
       "within": "fn",
@@ -4707,6 +4678,2700 @@
           "source": {
             "file": "prefabs/deer_fx.lua",
             "line": 75
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "deer_ice_charge",
+        "prefab": "deer_ice_charge",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "propagator": [
+            "StartSpreading",
+            "StopSpreading"
+          ]
+        },
+        "animationLength": 0.5,
+        "steps": [
+          {
+            "call": [
+              "KillFX"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/deer_ice_charge.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 391
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 392
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 394
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 396
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "deer_ice_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 398
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deer_ice_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 399
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pre"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 400
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 401
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 402
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 405
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/deer/fx/charge_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 415
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeframes",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 427
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeintensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 428
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_faderadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 429
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadefalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 430
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeinspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 431
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeoutspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 432
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 435
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.23529411764705882,
+            0.47058823529411764,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 436
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 437
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 438
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 439
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 440
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "EnableClientModulation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 441
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fade",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 443
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 448
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop",
+            "intensity",
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetParameter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 351
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 454
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 464
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "burstprefab",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 474
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 482
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 89,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "KillFX",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "KillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 486
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 368,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_onkillfx",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 363
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnKillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 487
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 361,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_master_postinit",
+              "parameters": [
+                "inst",
+                "init"
+              ],
+              "startColumn": 0,
+              "startLine": 354
+            },
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 356
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 364
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "killed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "pst"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 74
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.75,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "deer_fire_charge",
+        "prefab": "deer_fire_charge",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "propagator": [
+            "StartSpreading",
+            "StopSpreading"
+          ]
+        },
+        "animationLength": 0.5,
+        "steps": [
+          {
+            "call": [
+              "KillFX"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/deer_fire_charge.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 391
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 392
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 394
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 396
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "deer_fire_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 398
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deer_fire_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 399
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pre"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 400
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 401
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 402
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 405
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/deer/fx/charge_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 415
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeframes",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 427
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeintensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 428
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_faderadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 429
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadefalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 430
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeinspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 431
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeoutspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 432
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 435
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.8627450980392157,
+            0.39215686274509803,
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 436
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 437
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 438
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 439
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 440
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "EnableClientModulation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 441
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fade",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 443
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 448
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop",
+            "intensity",
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetParameter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 351
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 454
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 464
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "burstprefab",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 474
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 482
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 89,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "KillFX",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "KillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 486
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 368,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_onkillfx",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 363
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnKillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 487
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 361,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_master_postinit",
+              "parameters": [
+                "inst",
+                "init"
+              ],
+              "startColumn": 0,
+              "startLine": 354
+            },
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 356
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 364
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "killed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "pst"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 74
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.75,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "deer_ice_charge-blast",
+        "prefab": "deer_ice_charge",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "propagator": [
+            "StartSpreading",
+            "StopSpreading"
+          ]
+        },
+        "animationLength": 0.5,
+        "steps": [
+          {
+            "call": [
+              "KillFX",
+              "blast"
+            ]
+          }
+        ],
+        "runTasks": [
+          0
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/deer_ice_charge.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 391
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 392
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 394
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 396
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "deer_ice_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 398
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deer_ice_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 399
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pre"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 400
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 401
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 402
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 405
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/deer/fx/charge_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 415
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeframes",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 427
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeintensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 428
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_faderadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 429
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadefalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 430
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeinspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 431
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeoutspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 432
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 435
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.23529411764705882,
+            0.47058823529411764,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 436
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 437
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 438
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 439
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 440
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "EnableClientModulation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 441
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fade",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 443
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 448
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop",
+            "intensity",
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetParameter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 351
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 454
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 464
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "burstprefab",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 474
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 482
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 89,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "KillFX",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "KillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 486
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 368,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_onkillfx",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 363
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnKillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 487
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 361,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_master_postinit",
+              "parameters": [
+                "inst",
+                "init"
+              ],
+              "startColumn": 0,
+              "startLine": 354
+            },
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 356
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dontstarve/wilson/use_gemstaff"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 358
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "dontstarve/common/together/moonbase/beam_stop_fail"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 359
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 364
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "dontstarve/common/together/moonbase/beam_stop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 366
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "killed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 74
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.75,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "deer_fire_charge-blast",
+        "prefab": "deer_fire_charge",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "propagator": [
+            "StartSpreading",
+            "StopSpreading"
+          ]
+        },
+        "animationLength": 0.5,
+        "steps": [
+          {
+            "call": [
+              "KillFX",
+              "blast"
+            ]
+          }
+        ],
+        "runTasks": [
+          0
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/deer_fire_charge.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 391
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 392
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 394
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 396
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "deer_fire_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 398
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deer_fire_charge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 399
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pre"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 400
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 401
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 402
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 405
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/creatures/together/deer/fx/charge_LP",
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 415
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeframes",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 427
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeintensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 428
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_faderadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 429
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadefalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 430
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeinspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 431
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadeoutspeed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 432
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 435
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.8627450980392157,
+            0.39215686274509803,
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 436
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 437
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 438
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.8
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 439
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 440
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "EnableClientModulation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 441
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fade",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 443
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 445
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 448
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop",
+            "intensity",
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetParameter",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 351
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 454
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 464
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "burstprefab",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 474
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 482
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 89,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "KillFX",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "KillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 486
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 368,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_onkillfx",
+              "parameters": [
+                "inst",
+                "anim"
+              ],
+              "startColumn": 0,
+              "startLine": 363
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnKillFX",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 487
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 361,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "deer_charge_master_postinit",
+              "parameters": [
+                "inst",
+                "init"
+              ],
+              "startColumn": 0,
+              "startLine": 354
+            },
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 356
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dontstarve/wilson/use_gemstaff"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 358
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "dontstarve/common/together/moonbase/beam_stop_fail"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 359
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 364
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "dontstarve/common/together/moonbase/beam_stop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 366
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "killed",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 74
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.75,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.03333333333333333,
+            {
+              "endColumn": 3,
+              "endLine": 26,
+              "file": "prefabs/deer_fx.lua",
+              "kind": "callback",
+              "name": "OnUpdateFade",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 4
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoPeriodicTask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_fadetask",
+          "source": {
+            "file": "prefabs/deer_fx.lua",
+            "line": 38
           },
           "target": "inst"
         }
