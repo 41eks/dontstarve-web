@@ -3,11 +3,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 
+import bunnyman from './bunnyman-config.mjs';
+import hound from './hound-config.mjs';
 import icebox from './icebox-config.mjs';
 import pighouse from './pighouse-config.mjs';
+import pigman from './pigman-config.mjs';
 import { loadProfiles, profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
 import { hasSceneSource } from './scene-definition.mjs';
+import spider from './spider-config.mjs';
 import { missingStandardScenes, prefabTraits, readExempt, standardScenesProblem } from './standard-scenes.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
@@ -65,7 +69,33 @@ test('the pig of a house is let out before the house is gone, whatever takes it'
   }
 });
 
-for (const { prefab, profile } of [icebox, pighouse]) {
+test('combat counts once another entity struck the prefab and killed it, or could not', () => {
+  const pig = read('pigman');
+  const without = (snapshot, name) => ({
+    ...snapshot,
+    scenes: snapshot.scenes.map(scene => ({ ...scene, operations: scene.operations.filter(op => op.name !== name) })),
+  });
+  assert.ok(!missingStandardScenes(pig).includes('combat'));
+  assert.ok(missingStandardScenes(without(pig, 'death')).includes('combat'));
+  assert.ok(missingStandardScenes(without(pig, 'attacked')).includes('combat'));
+  // The punching bag has a minimum of health, and never dies.
+  const bag = read('punchingbag');
+  assert.ok(prefabTraits(bag).immortal);
+  assert.ok(!missingStandardScenes(bag).includes('combat'));
+  assert.ok(missingStandardScenes(without(bag, 'attacked')).includes('combat'));
+});
+
+test('the one next to the struck prefab comes to its aid, the one out of reach does not', () => {
+  for (const { prefab } of [pigman, bunnyman, spider, hound]) {
+    const { operations, states } = read(prefab).scenes.find(({ name }) => name === 'standard-combat');
+    const targets = entity => operations.filter(op => op.entity === entity && op.name === 'newcombattarget');
+    assert.equal(targets('near')[0]?.data.target.entity, 'attacker', prefab);
+    assert.deepEqual(targets('far'), [], prefab);
+    assert.equal(states.at(-1).entities.find(({ entity }) => entity === 'subject').valid, false, prefab);
+  }
+});
+
+for (const { prefab, profile } of [icebox, pighouse, pigman, bunnyman, spider, hound]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,
     { skip: !hasSceneSource(sourceRoot) },

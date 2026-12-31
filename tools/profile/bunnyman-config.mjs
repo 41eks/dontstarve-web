@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const componentMethods = {
   acidinfusible: ['SetFXLevel', 'SetMultipliers'],
@@ -94,6 +95,16 @@ const master = (name, seed, options = {}) => ({
 });
 const profile = {
   file: 'prefabs/bunnyman.lua',
+  scenes: standardScenes('bunnyman', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/bunnyman.lua', 'prefabs/meats.lua', 'prefabs/veggies.lua', 'prefabs/manrabbit_tail.lua'],
+    animations: {
+      manrabbit: ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip'],
+      meat: ['meat.zip'],
+      carrot: ['carrot.zip'],
+      manrabbit_tail: ['manrabbit_tail.zip'],
+    },
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'worldtiledefs', 'behaviours/follow', 'behaviours/faceentity'],
   brainConstants: {
     'brains/bunnymanbrain.lua': [

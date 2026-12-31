@@ -61,6 +61,9 @@ import { SpawnPrefab } from './SpawnPrefab';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
+const FRAME_RATES = new Map(
+  Object.values(CONFIG.clips).map(clip => [clip.name, clip.frames / CONFIG.clipSeconds[clip.name]] as const),
+);
 const normalArchive = `${CONFIG.build}.zip`;
 const beardArchive = `${CONFIG.override[2]}.zip`;
 export class BunnymanInstance extends PrefabInstance {
@@ -401,7 +404,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   }
   inst.AnimState.SetBank(CONFIG.bank);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
