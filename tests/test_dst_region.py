@@ -831,7 +831,8 @@ end
             'weather': {'moisture': 2198.4311523438, 'moisturefloor': 279.15209960938,
                         'moistureceil': 11392.370117188, 'preciptype': 'none',
                         'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62,
-                        'wetness': 0, 'lightningmode': 'rain', 'precipmode': 'dynamic', 'temperature': 52.8},
+                        'wetness': 0, 'lightningmode': 'rain', 'minlightningdelay': 5, 'maxlightningdelay': 30.5,
+                        'nextlightningtime': 12.25, 'precipmode': 'dynamic', 'temperature': 52.8},
         }
         systems, elapsed, report = SYSTEMS['convert_systems'](persistdata, 'forest')
         # clock.lua's completed cycles are the project's elapsed cycle count; day 283 is the displayed day.
@@ -842,10 +843,11 @@ end
         self.assertEqual(systems['worldtemperature'], {
             'season': 'autumn', 'seasontemperature': 50, 'phasetemperature': 3.7199605273993,
             'noisetime': 133451.859375, 'daylight': True})
-        # Only the weather fields the project stores survive; unported wetness, lightning and snow thresholds drop.
+        # Only the weather fields the project stores survive; unported wetness, precipmode and snow thresholds drop.
         self.assertEqual(systems['weather'], {
             'moisture': 2198.4311523438, 'moisturefloor': 279.15209960938, 'moistureceil': 11392.370117188,
-            'preciptype': 'none', 'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62})
+            'preciptype': 'none', 'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62,
+            'lightningmode': 'rain', 'minlightningdelay': 5, 'maxlightningdelay': 30.5, 'nextlightningtime': 12.25})
         # seasons.lua's own 9/4/3 day is mapped onto the project's 10/4/2 day so the same phase progresses.
         self.assertAlmostEqual(elapsed, 282 * 480 + progress * 300)
         self.assertEqual(report['season'], {'name': 'autumn', 'remainingDays': 18})
@@ -860,6 +862,7 @@ end
                                                                     'israndom': {**persistdata['seasons']['israndom'],
                                                                                  'winter': True}}}),
                              ('forest', {**persistdata, 'weather': {**persistdata['weather'], 'peakprecipitationrate': 2}}),
+                             ('forest', {**persistdata, 'weather': {**persistdata['weather'], 'lightningmode': 'storm'}}),
                              ('forest', {**persistdata, 'weather': persistdata['weather'],
                                          'caveweather': persistdata['weather']})]:
             with self.assertRaises(ValueError):
