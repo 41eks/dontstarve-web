@@ -784,7 +784,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `wormhole` | 可生成 | 不能入栏 | `prefabs/wormhole.lua`：`teleporter` 配对与 `JUMPIN` 传送；`c_spawn` 生成的虫洞没有配对目标，配对来自存档并由 `c_save()` 保存 |
 | `trap_starfish` | 可生成 | 不能入栏 | `prefabs/trap_starfish.lua:trap_starfish`：`mine` 触发、咬合伤害、复位与存档；挖起掉落 `dug_trap_starfish` |
 | `dug_trap_starfish` | 可生成 | 可入栏 | `prefabs/trap_starfish.lua:dug_trap_starfish`：叠 10，`InheritMoisture(100, true)`，`deployable` DEFAULT 放下已咬合的 `trap_starfish` |
-| `boat` | 可生成 | 不能入栏 | `prefabs/boat.lua:wood_fn`：船体、船沿 `boatlip` 与木板 `walkingplank` 子实体，`SGboat` 放置、待机与沉没（掉 3 块 `boards`），皮肤与存档；装备 `oar` 后右键水面划船，甲板上的东西随船移动；拉帆、方向盘、锚和撞击伤害未移植 |
+| `boat` | 可生成 | 不能入栏 | `prefabs/boat.lua:wood_fn`：船体、船沿 `boatlip` 与木板 `walkingplank` 子实体，`SGboat` 放置、待机与沉没（`fx_boat_crackle`、`fx_boat_pop`，掉 3 块 `boards`），皮肤与存档；装备 `oar` 后右键水面划船，甲板上的东西随船移动；拉帆、方向盘、锚和撞击伤害未移植 |
 | `boat_item` | 可生成 | 可入栏（不可堆叠） | `prefabs/boat.lua:item_fn`：`deployable` 为 `DEPLOYMODE.CUSTOM`（`CanDeployBoatAtPointInWater`），放下后生成 `boat` 并进入 `place`；燃料 `LARGE_FUEL`、`MakeLargeBurnable`；带皮肤的船套件放出对应皮肤的船，木板换成对应的 `walkingplank_*` 皮肤 |
 | `oar` | 可生成 | 可入栏 | `prefabs/oar.lua:oar`：非循环 `idle`，海面水波随实体休眠与唤醒，耐久、湿度和皮肤可往返存档 |
 | `bedroll_straw` | 可生成 | 可入栏（叠 10） | `prefabs/bedroll.lua:bedroll_straw`：单帧 `idle`、燃料 180、小型燃烧与蔓延、作祟抛飞；从物品栏 `SLEEPIN` 进入 `SGwilson` 的 `bedroll` 状态，`onuse` 换上 `swap_bedroll_straw`，醒来按 `onwake` 用掉一卷；数量与湿度可往返存档 |

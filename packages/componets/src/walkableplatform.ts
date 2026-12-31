@@ -150,7 +150,6 @@ export class WalkablePlatform {
     this.inst = inst;
     this.destroyObjects = destroyObjects;
     inst.addTag('walkableplatform');
-    inst.onRemove(() => this.OnRemoveEntity());
     this.StartUpdating();
   }
 

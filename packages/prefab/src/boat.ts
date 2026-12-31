@@ -118,11 +118,6 @@ export class BoatInstance extends PrefabInstance implements BoatStateInst {
   scrapbook_anim?: string;
   postsinkfn?: () => void;
 
-  // conventions-allow instance-method: SGboat's SpawnPrefab(inst.boat_crackle).
-  SpawnCrackle(): void {
-    // fx_boat_crackle is not ported, so nothing spawns.
-  }
-
   /** inst.StartBoatPhysics / inst.StopBoatPhysics, which boatdrifter calls; the prefab's fn sets them. */
   declare StartBoatPhysics: () => void;
   declare StopBoatPhysics: () => void;
@@ -376,7 +371,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources): ReturnType<WoodFn>
     }
   };
   inst.postsinkfn = () => {
-    // fx_boat_pop is not ported.
+    SpawnPrefab(CONFIG.sink.popFx, inst.getPosition());
     inst.SoundEmitter.PlaySoundWithParams(inst.sounds.damage, { intensity: 1 });
     inst.SoundEmitter.PlaySoundWithParams(inst.sounds.sink);
   };
