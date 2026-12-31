@@ -38,7 +38,7 @@ return Shield
 });
 
 test('the coverage of a profile without scenes is an error', async () => {
-  await assert.rejects(readSceneCoverage('stagehand'), /No scene recorded for stagehand/);
+  await assert.rejects(readSceneCoverage('honey_trail'), /No scene recorded for honey_trail/);
   const { files, regions } = await readSceneCoverage('punchingbag');
   assert.ok(files.includes('prefabs/bramblefx.lua'));
   assert.throws(() => regions('components/rider.lua', ''), /No scene of punchingbag runs a function of/);
