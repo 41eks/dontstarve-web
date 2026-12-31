@@ -1,9 +1,15 @@
 import { rockIceProfile } from './rock-ice-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 export default rockIceProfile({
   // fn sets no stage: deerclopseyeball_sentryward.lua OnRockIceSpawned calls SetStage on the boulder it spawns.
   init: { call: ['SetStage', 'tall'] },
   prefab: 'rock_ice_temperature',
+  scenes: standardScenes('rock_ice_temperature', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/rock_ice_temperature.lua'],
+    animations: {},
+  }),
   instance: 'RockIceTemperatureInstance',
   timer: 'updatestage',
   puddle: true,

@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'HotspringInstance';
 const tuning = [
@@ -50,6 +51,13 @@ const load = (name, data, options) =>
 
 const profile = {
   file: 'prefabs/hotspring.lua',
+  scenes: standardScenes('hotspring', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/hotspring.lua', 'prefabs/fx.lua'],
+    animations: { crater_pool: ['crater_pool.zip'], slow_steam: ['slow_steam.zip'] },
+    // Turned to glass, which is what can be mined.
+    prepare: [{ load: ['subject', { glassed: true }] }, { advance: 5 }],
+  }),
   // componentutil.lua defines TryLuckRoll and LuckFormulas; it reads STRINGS while it loads.
   requires: ['strings', 'componentutil'],
   scenarios: [

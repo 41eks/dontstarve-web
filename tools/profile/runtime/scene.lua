@@ -195,11 +195,19 @@ return function(scene, read_source, clips)
         })
     end
 
+    -- The engine finds a clip by the hash of its lower-cased name: pond.lua plays "idle_nitre", which its bank has as "Idle_Nitre".
+    local function clip_of(state)
+        local bank, wanted = clips[state.bank] or {}, tostring(state.clip)
+        if bank[wanted] then return bank[wanted] end
+        for name, clip in pairs(bank) do if name:lower() == wanted:lower() then return clip end end
+        error("no clip " .. wanted .. " in bank " .. tostring(state.bank))
+    end
+
     -- A clip runs from the tick it was played; the queue moves on, and pushes animover, when its last frame is over.
     local function anim_state(owner)
         local state = { queue = {}, paused = false }
         local function seconds()
-            local clip = assert((clips[state.bank] or {})[state.clip], "no clip " .. tostring(state.clip) .. " in bank " .. tostring(state.bank))
+            local clip = clip_of(state)
             return clip.frames / clip.rate
         end
         local function play(clip, loop) state.clip, state.loop, state.start, state.over = clip, loop == true, tick, false end
@@ -215,7 +223,7 @@ return function(scene, read_source, clips)
             GetCurrentAnimationFrame = function() return math.floor(elapsed() * 30 + 1e-6) end,
             GetCurrentAnimationLength = seconds,
             GetCurrentAnimationTime = elapsed,
-            GetCurrentAnimationNumFrames = function() return clips[state.bank][state.clip].frames end,
+            GetCurrentAnimationNumFrames = function() return clip_of(state).frames end,
             AnimDone = function() return state.over end,
             GetBuild = function() return state.build end,
             SetBuild = function(_, build) state.build = build end,
@@ -918,6 +926,8 @@ return function(scene, read_source, clips)
         local inst = entities[args[1]]
         inst[args[2]](inst, args[3] and entities[args[3]] or nil)
     end
+    -- { id, data }: as a save restores what the prefab and its components kept.
+    function handlers.load(args) entities[args[1]]:SetPersistData(args[2]) end
     function handlers.stackSize(args) entities[args[1]].components.stackable:SetStackSize(args[2]) end
     function handlers.face(args) entities[args[1]].Transform:SetRotation(args[2]) end
     function handlers.moveTo(args) entities[args[1]].Transform:SetPosition(args[2], args[3], args[4]) end

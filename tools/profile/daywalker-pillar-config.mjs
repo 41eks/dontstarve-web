@@ -10,6 +10,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'DaywalkerPillarInstance';
 
@@ -20,6 +21,16 @@ const instance = 'DaywalkerPillarInstance';
  */
 const profile = {
   file: 'prefabs/daywalker_pillar.lua',
+  scenes: standardScenes('daywalker_pillar', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/daywalker_pillar.lua', 'prefabs/inv_marble.lua'],
+    animations: {
+      daywalker_hole: ['daywalker_hole.zip'],
+      daywalker_pillar: ['daywalker_pillar.zip'],
+      marble: ['marble.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   requires: ['util', 'componentutil'],
   // componentutil.lua reads the axis-alignment option labels at load.
   stubs: { strings: 'STRINGS = { UI = { OPTIONS = setmetatable({}, { __index = function() return "" end }) } }' },

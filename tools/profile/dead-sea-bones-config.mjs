@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /** dead_sea_bones.lua's only field on inst: nil until set_bones_type picks a preset. */
 const instance = '(PrefabInstance & { animnum?: number })';
@@ -29,6 +30,12 @@ const save = { save: true };
 
 const profile = {
   file: 'prefabs/dead_sea_bones.lua',
+  scenes: standardScenes('dead_sea_bones', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/dead_sea_bones.lua', 'prefabs/boneshard.lua'],
+    animations: { fishbones: ['fishbones.zip'], bone_shards: ['bone_shards.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     // Built during play: set_bones_type(inst, nil) draws, on_hammer plays that preset's clips, on_save writes it.

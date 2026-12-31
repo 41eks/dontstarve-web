@@ -16,6 +16,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BeeQueenHiveInstance';
 /** What SetHoneyLevel shows the honey of: the hive, or the base while it grows. */
@@ -54,6 +55,11 @@ const real = (name, steps, options = {}) =>
 
 const profile = {
   file: 'prefabs/beequeenhive.lua',
+  scenes: standardScenes('beequeenhivegrown', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/beequeenhive.lua', 'prefabs/fx.lua'],
+    animations: { bee_queen_hive: ['bee_queen_hive.zip'], honey_splash: ['honey_splash.zip'] },
+  }),
   // componentutil.lua defines TryLuckRoll and reads STRINGS while it loads; physics.lua defines LaunchAt.
   requires: ['strings', 'componentutil', 'physics'],
   stubs: {

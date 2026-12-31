@@ -70,10 +70,25 @@ const spawnerScenes = (prefab, prefabFile, animations) => {
   ];
 };
 
-export const fissureScenes = spawnerScenes('fissure', 'prefabs/nightmarefissure.lua', {
-  nightmare_crack_upper: ['nightmare_crack_upper.zip'],
-  nightmare_crack_upper_fx: ['nightmare_crack_upper_fx.zip'],
-});
+export const fissureScenes = [
+  ...standardScenes('fissure', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/nightmarefissure.lua', 'prefabs/nightmarelightfx.lua', 'prefabs/fx.lua'],
+    animations: {
+      nightmare_crack_upper: ['nightmare_crack_upper.zip'],
+      nightmare_crack_upper_fx: ['nightmare_crack_upper_fx.zip'],
+      mutate_fx: ['mutate_fx.zip'],
+    },
+    nightmare: { phase: 'calm' },
+    at: 20,
+    // The dreadstone has grown, which is what can be mined.
+    prepare: [{ call: ['subject', 'OnDreadstoneMineCooldown'] }, { advance: 30 }],
+  }),
+  ...spawnerScenes('fissure', 'prefabs/nightmarefissure.lua', {
+    nightmare_crack_upper: ['nightmare_crack_upper.zip'],
+    nightmare_crack_upper_fx: ['nightmare_crack_upper_fx.zip'],
+  }),
+];
 
 export const nightmareLightScenes = spawnerScenes('nightmarelight', 'prefabs/nightmarelight.lua', {
   rock_light: ['rock_light.zip'],

@@ -1,4 +1,5 @@
 import { rockIceProfile } from './rock-ice-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /** A boat at full speed; the collision carries the dot product of its normal and the velocity. */
 const boat = {
@@ -11,6 +12,11 @@ export default rockIceProfile({
   // The first time-0 task is MakeSnowCovered's.
   init: { taskAt: [0, 2] },
   prefab: 'sharkboi_ice_hazard',
+  scenes: standardScenes('sharkboi_ice_hazard', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/sharkboi_ice_hazard.lua', 'prefabs/inv_rocks_ice.lua'],
+    animations: { ice_boulder: ['ice_boulder.zip'], ice: ['ice.zip'] },
+  }),
   instance: 'SharkboiIceHazardInstance',
   timer: 'updatestage',
   puddle: false,

@@ -126,9 +126,9 @@ const push_special_idle: PushSpecialIdle = inst => {
     inst._glass_sparkle_tick = (inst._glass_sparkle_tick ?? 0) - 1;
     if (inst._glass_sparkle_tick < 0) {
       const level = glassLevel(inst.components.workable.workleft.value);
-      inst.sprite.pushAnimation(clip(pick(inst, level.sparkles)), false);
+      inst.AnimState.PushAnimation(clip(pick(inst, level.sparkles)), false);
       // PushAnimation(idle_anim) without a loop argument: the still glass holds until the next sparkle.
-      inst.sprite.pushAnimation(clip(level.idle), true);
+      inst.AnimState.PushAnimation(clip(level.idle), true);
       const { min, max } = CONFIG.fx.sparkleTicks;
       inst._glass_sparkle_tick = min + Math.floor(inst.random() * (max - min + 1));
     }
@@ -176,12 +176,12 @@ const Refill: RefillFn = (inst, snap) => {
   EnableBathingPool(inst, false);
   SetGlassedLayering(inst, false);
   if (!snap) {
-    inst.sprite.playOnce(clip(CONFIG.plays.refill.pre));
-    inst.sprite.pushAnimation(clip(CONFIG.plays.refill.idle), true);
+    inst.AnimState.PlayAnimation(clip(CONFIG.plays.refill.pre));
+    inst.AnimState.PushAnimation(clip(CONFIG.plays.refill.idle), true);
     StartFx(inst, CONFIG.fx.refillDelay);
     inst.SoundEmitter.PlaySound(CONFIG.sounds.refill);
   } else {
-    inst.sprite.start(clip(CONFIG.plays.refill.idle));
+    inst.AnimState.PlayAnimation(clip(CONFIG.plays.refill.idle), true);
     StartFx(inst, undefined);
   }
 };
@@ -213,7 +213,7 @@ const RemoveGlass: RemoveGlassFn = inst => {
   inst.components.bathbombable.DisableBathBombing();
   EnableBathingPool(inst, false);
   SetGlassedLayering(inst, false);
-  inst.sprite.playOnce(clip(CONFIG.plays.empty));
+  inst.AnimState.PlayAnimation(clip(CONFIG.plays.empty));
   StopFx(inst);
   watchMoonPhase(inst);
 };
@@ -229,7 +229,7 @@ const OnGlassedSpringMineFinished: OnGlassedSpringMineFinishedFn = inst => {
 };
 
 const OnGlassSpringMined: OnGlassSpringMinedFn = (inst, _miner, mines_remaining) => {
-  inst.sprite.playOnce(clip(glassLevel(mines_remaining).idle));
+  inst.AnimState.PlayAnimation(clip(glassLevel(mines_remaining).idle));
 };
 
 /** EjectOccupant is not ported with the pool's occupants. */
@@ -243,10 +243,10 @@ const TurnToGlassed: TurnToGlassedFn = (inst, is_loading) => {
   SetGlassedLayering(inst, true);
   inst.light.set(null);
   if (is_loading) {
-    inst.sprite.playOnce(clip(glassLevel(workable.workleft.value).idle));
+    inst.AnimState.PlayAnimation(clip(glassLevel(workable.workleft.value).idle));
   } else {
-    inst.sprite.playOnce(clip(CONFIG.plays.glassed.pre));
-    inst.sprite.pushAnimation(clip(CONFIG.plays.glassed.idle), false);
+    inst.AnimState.PlayAnimation(clip(CONFIG.plays.glassed.pre));
+    inst.AnimState.PushAnimation(clip(CONFIG.plays.glassed.idle), false);
     inst.SoundEmitter.PlaySound(CONFIG.sounds.glassify);
     workable.SetWorkLeft(CONFIG.work.workLeft);
   }
@@ -283,13 +283,13 @@ const OnBathBombed: OnBathBombedFn = inst => {
   SetGlassedLayering(inst, false);
   const { pre, glow, loop } = CONFIG.plays.bathed;
   if (!POPULATING) {
-    inst.sprite.playOnce(clip(pre));
-    inst.sprite.pushAnimation(clip(glow), false);
-    inst.sprite.pushAnimation(clip(loop), true);
+    inst.AnimState.PlayAnimation(clip(pre));
+    inst.AnimState.PushAnimation(clip(glow), false);
+    inst.AnimState.PushAnimation(clip(loop), true);
     inst.SoundEmitter.PlaySound(CONFIG.sounds.splash);
     inst.SoundEmitter.PlaySound(CONFIG.sounds.bathbomb);
   } else {
-    inst.sprite.start(clip(loop));
+    inst.AnimState.PlayAnimation(clip(loop), true);
   }
 };
 
