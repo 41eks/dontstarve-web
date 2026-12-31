@@ -543,7 +543,7 @@ const states: StateDefinition<Inst, Name, DeerSpec>[] = [
           if (inst.AnimState.AnimDone()) {
             if (inst.gem !== undefined) {
               const player = FindClosestPlayerToInst(inst, Infinity);
-              LaunchAt(SpawnPrefab(`${inst.gem}gem`) as never, inst, player as never, 1, 4, 0.5);
+              LaunchAt(SpawnPrefab(`${inst.gem}gem`, inst.getPosition()) as never, inst, player as never, 1, 4, 0.5);
             }
             const at = inst.getPosition().clone();
             const rot = inst.rotation;

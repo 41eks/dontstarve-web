@@ -35,7 +35,7 @@ import {
   type DeerId,
   type DeerWorld,
 } from '../src/deer';
-import type { DeerFxInstance } from '../src/deer_fx';
+import { deerFxPrefabs, type DeerFxInstance } from '../src/deer_fx';
 import { DEER_CONFIG as CONFIG } from '../src/generated/deer.schema';
 import { DEER_BLUE_CONFIG } from '../src/generated/deer_blue.schema';
 import { DEER_RED_CONFIG } from '../src/generated/deer_red.schema';
@@ -342,6 +342,38 @@ it.each(GEMS)('spawns %s with c_spawn, refuses c_give, and comes back through c_
     expect(deer.sprite.sprite.value.clip).toMatchObject({ name: config.initialClip });
   } finally {
     restored.dispose();
+  }
+});
+
+it.each(GEMS)('draws the charge and the gem of %s wherever it stands', async prefab => {
+  const context = await setup();
+  context.prefabs.register(deerFxPrefabs());
+  const far = new Vector3(250, 0, 250);
+  try {
+    await context.area.visit(far);
+    const deer = context.prefabs.spawn(prefab, far) as DeerInstance;
+    deer.StopBrain('test');
+    await vi.waitFor(() => expect(deer.sprite.loaded).toBe(true));
+    deer.sg.goToState('magic_pre' as never, [deer] as never);
+    const charge = prefab === DEER_RED_ID ? 'deer_fire_charge' : 'deer_ice_charge';
+    const fx = [...context.prefabs.instances(charge)][0];
+    // Its Follower writes where the antler is from the deer, which is no place in the world.
+    fx.setPosition(0.5, 1, 0);
+    fx.tileTracker.sync();
+    await Promise.resolve();
+    expect(fx.status.value).toBe('active');
+
+    deer.sg.goToState('unshackle' as never);
+    for (let i = 0; i < 300 && !deer.isRemoved; i++) {
+      scheduler.advance(1 / 30);
+      Update(1 / 30);
+    }
+    expect(deer.isRemoved).toBe(true);
+    const [gem, at] = context.spawnLoot.mock.calls.at(-1)!;
+    expect(gem).toBe(prefab === DEER_RED_ID ? 'redgem' : 'bluegem');
+    expect(at).toMatchObject({ x: far.x, z: far.z });
+  } finally {
+    context.dispose();
   }
 });
 

@@ -590,6 +590,8 @@ export function deerFxPrefabs(): Record<DeerFxId, PrefabEntityDefinition<DeerFxI
       targetable: false,
       // A circle's flakes and bursts are drawn from the frame it spawns them.
       loadsWithDependents: true,
+      // A charge follows the antler of its parent, the deer: its own position is no place in the world to sleep by.
+      alwaysActive: name === 'deer_ice_charge' || name === 'deer_fire_charge',
     };
   };
   return Object.fromEntries(DEER_FX_IDS.map(name => [name, MakeFX(name)])) as ReturnType<typeof deerFxPrefabs>;
