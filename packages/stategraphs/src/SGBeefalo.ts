@@ -1,6 +1,8 @@
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { BeefaloInstance } from '../../prefab/src/beefalo';
 import { BEEFALO_CONFIG as CONFIG } from '../../prefab/src/generated/beefalo.schema';
+import type { CombatInst } from '../../componets/src/combat';
+import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import { CommonHandlers, CommonStates } from './commonstates';
 import {
   EventHandler,
@@ -33,11 +35,33 @@ export type BeefaloStateName =
   | 'walk_stop'
   | 'sleep'
   | 'sleeping'
-  | 'wake';
+  | 'wake'
+  | 'matingcall'
+  | 'tailswish'
+  | 'attack'
+  | 'hit'
+  | 'death'
+  | 'electrocute'
+  | 'electrocute_pst'
+  | 'frozen'
+  | 'thaw';
 
 interface BeefaloSpec {
-  mem: { sleeping: boolean; continuesleeping: boolean; exitingSleep: boolean };
-  data: { idle: boolean | undefined };
+  mem: {
+    // sg.statemem
+    target: CombatInst;
+    // sg.statemem and sg.mem of commonstates.lua
+    sleeping: boolean;
+    continuesleeping: boolean;
+    exitingSleep: boolean;
+    thawing: boolean;
+    data: unknown;
+    fx: unknown;
+    not_interrupted: boolean;
+    burn_on_electrocute: boolean;
+    noelectrocute: boolean;
+  };
+  data: { idle: boolean | undefined; attack: CombatInst | undefined };
   action: import('./bufferedaction').BufferedAction;
 }
 
@@ -71,7 +95,16 @@ const idle_timeline_5 = luaFunction('function@147', (inst: BeefaloInstance) => {
 });
 
 const idle_ontimeout = luaFunction('idle.ontimeout', (inst: BeefaloInstance) => {
-  // SGBeefalo.lua:151–172 needs saddle, Carrat, mood and hitch/contest state.
+  // Not ported (Lua 152-155, 164-171): the saddle, the YOTC carrat and hitched.
+  // Lua 156-161. babybeefalo, whose "baby" tag this leaves out, is not ported.
+  if (!inst.hasTag('baby') && inst.GetIsInMood()) {
+    if (inst.random() < 0.5) {
+      inst.sg.goToState('matingcall');
+    } else {
+      inst.sg.goToState('tailswish');
+    }
+    return;
+  }
   const rand = inst.random();
   if ((inst.components.hunger?.GetPercent() ?? 0) > 0) {
     if (rand < 0.75) {
@@ -210,6 +243,68 @@ const sleeping_timeline_46 = luaFunction('function@1012', (inst: BeefaloInstance
   inst.SoundEmitter.PlaySound(inst.sounds.sleep);
 });
 
+// Lua 53-57
+const ondoattack = luaFunction('SGBeefalo.doattack', (inst: BeefaloInstance, data: { target?: CombatInst }): void => {
+  if (!(inst.components.health.IsDead() || inst.sg.hasStateTag('electrocute'))) {
+    inst.sg.goToState('attack', data.target);
+  }
+});
+
+// Lua 58-62. Not ported: a ridden beefalo stays up, and the "file_load" death of a shadowbell's corpse.
+const ondeath = luaFunction('SGBeefalo.death', (inst: BeefaloInstance): void => {
+  inst.sg.goToState('death');
+});
+
+// Lua 63-75
+const onattacked = luaFunction('SGBeefalo.attacked', (inst: BeefaloInstance, data: unknown): void => {
+  if (inst.components.health && !inst.components.health.IsDead()) {
+    if (CommonHandlers.TryElectrocuteOnAttacked(inst, data as never)) {
+      return;
+    } else if (
+      !(inst.sg.hasAnyStateTag('attack', 'electrocute') || CommonHandlers.HitRecoveryDelay(inst, undefined, Infinity)) //hit delay only for projectiles
+    ) {
+      inst.sg.goToState('hit');
+    }
+  }
+});
+
+const matingcall_onenter = luaFunction('matingcall.onenter', (inst: BeefaloInstance) => {
+  inst.components.locomotor.StopMoving();
+  inst.AnimState.PlayAnimation(CLIPS.mating_taunt1.name);
+  inst.SoundEmitter.PlaySound(inst.sounds.yell);
+});
+
+const tailswish_onenter = luaFunction('tailswish.onenter', (inst: BeefaloInstance) => {
+  inst.components.locomotor.StopMoving();
+  inst.AnimState.PlayAnimation(CLIPS.mating_taunt2.name);
+});
+const tailswish_timeline = luaFunction('tailswish.timeline', (inst: BeefaloInstance) => {
+  inst.SoundEmitter.PlaySound(inst.sounds.swish);
+});
+
+const attack_onenter = luaFunction('attack.onenter', (inst: BeefaloInstance, target?: CombatInst) => {
+  inst.sg.statemem.target = target;
+  inst.SoundEmitter.PlaySound(inst.sounds.angry);
+  inst.components.combat.StartAttack();
+  inst.components.locomotor.StopMoving();
+  inst.AnimState.PlayAnimation(CLIPS.atk_pre.name);
+  inst.AnimState.PushAnimation(CLIPS.atk.name, false);
+});
+const attack_timeline_15 = luaFunction('function@619', (inst: BeefaloInstance) => {
+  inst.components.combat.DoAttack(inst.sg.statemem.target);
+});
+
+// Lua 632-656. Not ported: the corpse a shadowbell keeps (Lua 636-637, 642-649).
+const death_onenter = luaFunction('death.onenter', (inst: BeefaloInstance) => {
+  inst.AnimState.PlayAnimation(CLIPS.death.name);
+  inst.physics.Stop();
+  inst.SoundEmitter.PlaySound(inst.sounds.yell);
+  RemovePhysicsColliders(inst);
+  inst.DropDeathLoot();
+  // We handle our own erode, rather than the health component ~gjans
+  inst.erosion.start(2);
+});
+
 const states: State[] = [
   DefineState<BeefaloInstance, BeefaloStateName, BeefaloSpec, 'idle'>({
     name: 'idle',
@@ -290,6 +385,35 @@ const states: State[] = [
     onenter: run_stop_onenter,
     events: [Event('animover', go_to_idle)],
   },
+  // Lua 386-398
+  {
+    name: 'matingcall',
+    tags: [],
+    onenter: matingcall_onenter,
+    events: [Event('animover', go_to_idle)],
+  },
+  // Lua 400-418
+  {
+    name: 'tailswish',
+    tags: [],
+    onenter: tailswish_onenter,
+    timeline: [Time(22, tailswish_timeline), Time(32, tailswish_timeline)],
+    events: [Event('animover', go_to_idle)],
+  },
+  // Lua 604-626
+  DefineState<BeefaloInstance, BeefaloStateName, BeefaloSpec, 'attack'>({
+    name: 'attack',
+    tags: ['attack', 'busy'],
+    onenter: (inst, target) => attack_onenter(inst, target),
+    timeline: [Time(15, attack_timeline_15)],
+    events: [Event('animqueueover', go_to_idle)],
+  }),
+  // Lua 628-657
+  {
+    name: 'death',
+    tags: ['busy', 'nointerrupt'],
+    onenter: death_onenter,
+  },
 ];
 
 CommonStates.AddWalkStates(
@@ -297,6 +421,12 @@ CommonStates.AddWalkStates(
   { walktimeline: [Time(1, walk_timeline_1), Time(15, walk_timeline_15), Time(40, walk_timeline_40)] },
   { startwalk: CLIPS.walk_pre.name, walk: CLIPS.walk_loop.name, stopwalk: CLIPS.walk_pst.name },
 );
+// Lua 1015-1017. Not ported (Lua 1018-1021): AddSinkAndWashAshoreStates, AddVoidFallStates and AddIpecacPoopState.
+CommonStates.AddSimpleState(states as never, 'hit', CLIPS.hit.name, undefined, undefined, undefined, {
+  onenter: inst => CommonHandlers.UpdateHitRecoveryDelay(inst as never),
+});
+CommonStates.AddElectrocuteStates<BeefaloInstance, BeefaloStateName, BeefaloSpec>(states);
+CommonStates.AddFrozenStates<BeefaloInstance, BeefaloStateName, BeefaloSpec>(states);
 CommonStates.AddSleepExStates(states, { sleeptimeline: [Time(46, sleeping_timeline_46)] });
 CommonStates.AddInitState(states, 'idle');
 
@@ -306,6 +436,11 @@ export function CreateBeefaloStateGraph(inst: BeefaloInstance): BeefaloStateGrap
     CommonHandlers.OnLocomote<BeefaloInstance, BeefaloStateName, BeefaloSpec>(true, true),
     CommonHandlers.OnSleepEx<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),
     CommonHandlers.OnWakeEx<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),
+    CommonHandlers.OnFreeze<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),
+    CommonHandlers.OnElectrocute<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),
+    EventHandler<BeefaloInstance, BeefaloStateName, 'doattack', BeefaloSpec>('doattack', ondoattack as never),
+    EventHandler<BeefaloInstance, BeefaloStateName, 'death', BeefaloSpec>('death', ondeath),
+    EventHandler<BeefaloInstance, BeefaloStateName, 'attacked', BeefaloSpec>('attacked', onattacked),
   ];
   for (const { name, fn } of events) {
     sg.listenForEvent(name, fn);

@@ -61,7 +61,7 @@ function setup(position: Vector3) {
   });
   prefabs.register(burnFxPrefabs());
   prefabs.register(grassGekkoPrefabs({}));
-  prefabs.register(herdPrefabs({}));
+  prefabs.register(herdPrefabs({ secondsUntilNextDay: () => 480 }));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
   registry.registerPrefabs(PREFAB_DEFINITIONS.herds);

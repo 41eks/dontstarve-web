@@ -1,12 +1,15 @@
 import { bindWorldContent } from '@dontstarve-web/signals';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
-import { herdPrefabs } from '../src/herds';
+import { herdPrefabs, type HerdInstance } from '../src/herds';
 import { findActionEntity } from '../src/actionEntity';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
+import { Combat } from '../../componets/src/combat';
+import { Health } from '../../componets/src/health';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import * as THREE from 'three';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BEEFALO_ART,
@@ -25,6 +28,7 @@ import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/ar
 import { smallHash } from '../../animation/src/animationAssets';
 import { COLLISION } from '../../componets/src/physicsState';
 import { BEEFALO_CONFIG } from '../src/generated/beefalo.schema';
+import { addComponent } from '../src/components';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { updateSceneMatrices } from '../../animation/src/matrixUpdates';
@@ -583,6 +587,164 @@ describe('wild beefalo behavior', () => {
   });
 });
 
+/** A recorded call, event or state of the Lua graph; the target is what it was made on. */
+interface Operation {
+  tick: number;
+  kind: string;
+  target: string;
+  name: string;
+  args: unknown[];
+}
+interface Replay {
+  scenario: {
+    name: string;
+    queries: { freezable: { IsFrozen: boolean } };
+    replay: { random: number; startTick: number; stategraphOnly?: boolean; steps: Record<string, unknown>[] };
+  };
+  replay: { operations: Operation[] };
+}
+type Call = readonly [tick: number, target: string, name: string, ...args: unknown[]];
+
+/** The calls the replays compare, by what they are made on. */
+const CALLS: Readonly<Record<string, readonly string[]>> = {
+  AnimState: ['PlayAnimation', 'PushAnimation', 'OverrideSymbol', 'ClearOverrideSymbol'],
+  SoundEmitter: ['PlaySound', 'KillSound'],
+  'components.combat': ['SetTarget', 'ShareTarget', 'StartAttack', 'DoAttack'],
+  inst: ['DropDeathLoot'],
+};
+
+describe('replays of the Lua graph in combat', () => {
+  it.each(['replay-attacked', 'replay-attack', 'replay-mood', 'replay-death', 'replay-electrocute', 'replay-frozen'])(
+    '%s makes the recorded calls and transitions',
+    async name => {
+      const { recordings } = JSON.parse(
+        await readFile(new URL('../../../tools/profile/snapshots/beefalo.json', import.meta.url), 'utf8'),
+      ) as { recordings: Replay[] };
+      const { scenario, replay } = recordings.find(({ scenario }) => scenario.name === name)!;
+      scheduler.Reset(scenario.replay.startTick * FRAMES);
+      // Before the spawn, whose combat draws where its looks for a target fall.
+      vi.spyOn(Math, 'random').mockReturnValue(scenario.replay.random);
+      const s = setup(() => scenario.replay.random);
+      const { inst } = s;
+      const { combat, freezable, herdmember } = inst.components;
+      const far = name === 'replay-mood' ? 40 : 3;
+      const player = s.addPlayer(new THREE.Vector3(dstUnitsToWorld(far), 0, 0));
+      // The recorded world has no player (`players: []`) for the brain to face; this only strikes.
+      player.removeTag('player');
+      addComponent(player, 'health', Health, 100);
+      addComponent(player, 'combat', Combat);
+      vi.spyOn(freezable, 'IsFrozen').mockReturnValue(scenario.queries.freezable.IsFrozen);
+      const calls: Call[] = [];
+      let tick = 0;
+      let nested = 0;
+      const { AnimState, SoundEmitter } = inst;
+      const owners: Record<string, object> = { AnimState, SoundEmitter, 'components.combat': combat, inst };
+      // The recorded ShareTarget lacks its callback, and its range is in DST units; PlayAnimation leaves `loop` out.
+      const recordedArgs = (method: string, args: unknown[]): unknown[] =>
+        method === 'ShareTarget'
+          ? [args[0], args[1] === dstUnitsToWorld(30) ? 30 : args[1], args[3]]
+          : method === 'PlayAnimation'
+            ? [args[0], args[1] ?? false]
+            : args;
+      for (const [target, owner] of Object.entries(owners)) {
+        for (const method of CALLS[target]) {
+          const original = (Reflect.get(owner, method) as (...args: unknown[]) => unknown).bind(owner);
+          vi.spyOn(owner as Record<string, (...args: unknown[]) => unknown>, method).mockImplementation((...args) => {
+            // PlaySound stops what its slot played by itself; the engine does that unseen.
+            if (nested === 0) {
+              const given = recordedArgs(method, args).map(arg => (arg === player ? 'player' : arg));
+              calls.push([tick, target, method, ...given]);
+            }
+            nested += 1;
+            const result = original(...args);
+            nested -= 1;
+            return result;
+          });
+        }
+      }
+      // The recorder ends a clip only when a step says so, and AnimDone() is asked only then.
+      vi.spyOn(AnimState, 'AnimDone').mockReturnValue(true);
+      const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
+      vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
+        if (event !== 'animover' && event !== 'animqueueover') {
+          PushEvent(event, data);
+        }
+      }) as never);
+      const goToState = inst.sg.goToState.bind(inst.sg) as (state: string, data?: unknown) => void;
+      vi.spyOn(inst.sg, 'goToState').mockImplementation(((state: string, data?: unknown) => {
+        calls.push([tick, 'sg', state]);
+        goToState(state, data);
+      }) as never);
+      try {
+        if (scenario.replay.stategraphOnly) {
+          inst.StopBrain();
+        }
+        for (const { advance, event, animationDone, moveTarget, fixture, componentField } of scenario.replay.steps) {
+          const pushed = event ?? animationDone;
+          if (typeof advance === 'number') {
+            for (let i = 0; i < advance; i++) {
+              tick += 1;
+              scheduler.advance(FRAMES);
+              Update(FRAMES);
+            }
+          } else if (typeof pushed === 'string') {
+            PushEvent(pushed, { attacker: player, target: player, damage: 34 });
+          } else if (Array.isArray(moveTarget)) {
+            const [, x, y, z] = moveTarget as [string, number, number, number];
+            player.setPosition(dstUnitsToWorld(x), dstUnitsToWorld(y), dstUnitsToWorld(z));
+          } else if (typeof fixture === 'string') {
+            // A herd in its mood. The last step leaves it behind, which the replay's combat stand-in never asks KeepTarget
+            // about; beefaloScenes.test.ts has the target it drops.
+            vi.spyOn(herdmember, 'GetHerd').mockReturnValue({
+              components: { mood: { IsInMood: () => true } },
+            } as never);
+            vi.spyOn(inst, 'IsNear').mockReturnValue(true);
+          } else {
+            expect(componentField).toEqual(['combat', 'lastwasattackedtime', 'now']);
+            combat.lastwasattackedtime = scheduler.now;
+          }
+        }
+        const lua = replay.operations
+          .filter(
+            ({ tick, kind, target, name }) =>
+              tick > 0 && (kind === 'transition' || (kind === 'call' && CALLS[target]?.includes(name))),
+          )
+          .map(({ tick, kind, target, name, args }): Call => {
+            const given =
+              kind !== 'call'
+                ? []
+                : name === 'ShareTarget'
+                  ? args.slice(0, 3)
+                  : name === 'PlayAnimation'
+                    ? [args[0], args[1] ?? false]
+                    : args;
+            return [tick, target, name, ...given];
+          });
+        if (name === 'replay-attacked') {
+          // The replay's combat stand-in strikes again within combat.lua's min_attack_period of 4 s, which holds here;
+          // beefaloScenes.test.ts compares the pace of the blows with the original combat's.
+          lua.splice(lua.findLastIndex(([, target, state]) => target === 'sg' && state === 'attack'));
+        }
+
+        const untimed = (list: Call[]) => list.map(([, ...call]) => call);
+        expect(untimed(calls)).toEqual(untimed(lua));
+        // Each state may run up to a tick shorter here, as tentacleReplay.test.ts has it, and never longer.
+        let states = 0;
+        calls.forEach(([tick, target, method], index) => {
+          states += target === 'sg' ? 1 : 0;
+          const early = lua[index][0] - tick;
+          expect(early, `${method} at ${tick}`).toBeGreaterThanOrEqual(0);
+          expect(early, `${method} at ${tick}`).toBeLessThanOrEqual(states);
+        });
+        expect(inst.persists).toBe(name !== 'replay-death');
+        expect(inst.hasTag('NOCLICK')).toBe(name === 'replay-death');
+      } finally {
+        s.dispose();
+      }
+    },
+  );
+});
+
 describe('beefalo health', () => {
   it('declares its Lua clip, bank, tags and inspectable status, without an aura while wild', () => {
     const s = setup();
@@ -677,6 +839,41 @@ describe('beefalo saves', () => {
     expect(resaved.transform.rotationY).toBeCloseTo(Math.PI / 2);
     s.dispose();
   });
+
+  it('keeps the mating herd’s mood, the HEAT layer and the scary tag through a save and a reload', () => {
+    const s = setup();
+    const heat = (inst: BeefaloInstance) => {
+      const layer = inst.sprite.sprite.value.appearance.get('layer:HEAT');
+      return layer?.kind === 'layer' && !layer.hidden;
+    };
+    expect([heat(s.inst), s.inst.hasTag('scarytoprey')]).toEqual([false, false]);
+    // herdmember makes its herd, whose OnInit finds the spring on.
+    s.tick(9);
+    expect(s.inst.GetIsInMood()).toBe(true);
+    expect([heat(s.inst), s.inst.hasTag('scarytoprey')]).toEqual([true, true]);
+    const saved = s.prefabs.exportRecords().find(({ record }) => record.components.mood)!.record;
+    expect(saved.components.mood).toEqual({ inmood: true, daysleft: 20 / 3, moodseasons: ['spring'], version: 2 });
+    const json = serializeSave(
+      deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+      {
+        entities: { beefalo: [s.record()], beefaloherd: [saved] } as never,
+        inventory: createInventoryStore([]).exportSaved(),
+        elapsedSeconds: 0,
+        playerTransform: { position: [0, 0, 0], rotationY: 0 },
+      },
+      SAVE_CATALOG,
+    );
+    const { entities } = deserializeSave(json, SAVE_CATALOG).world;
+    expect(entities.beefaloherd[0].components).toEqual(saved.components);
+    s.dispose();
+    const loaded = beefaloWorld();
+    const inst = loaded.restore(entities.beefalo[0]);
+    const herd = loaded.prefabs.restore('beefaloherd', entities.beefaloherd[0]) as HerdInstance;
+    herd.LoadPostPass(id => (id === inst.entityId ? inst : undefined), entities.beefaloherd[0].components);
+    expect(herd.components.mood!.daystomoodchange).toBe(20);
+    expect([inst.GetIsInMood(), heat(inst), inst.hasTag('scarytoprey')]).toEqual([true, true, true]);
+    loaded.dispose();
+  });
 });
 
 describe('original beefalo assets', () => {
@@ -726,6 +923,15 @@ describe('original beefalo assets', () => {
         'sleep_pst',
         'shake',
         'bellow',
+        'run_loop',
+        'atk_pre',
+        'atk',
+        'hit',
+        'death',
+        'mating_taunt1',
+        'mating_taunt2',
+        'shock_loop',
+        'frozen',
       ]) {
         sprite.start(clip);
         for (const facing of [1, 4, 16, 32, 64, 128]) {
@@ -737,7 +943,7 @@ describe('original beefalo assets', () => {
       }
       // AnimState:SetBuild swaps the whole build and keeps the clip.
       sprite.setBuildArchive(BEEFALO_SHAVED_BUILD);
-      expect(sprite.currentAnimation).toBe('bellow');
+      expect(sprite.currentAnimation).toBe('frozen');
       expect(drawn().length).toBeGreaterThan(0);
       sprite.setBuildArchive(BEEFALO_BUILD);
       expect(drawn().length).toBeGreaterThan(0);

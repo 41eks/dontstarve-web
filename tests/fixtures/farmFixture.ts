@@ -34,7 +34,7 @@ export function farmFixture(
       random: options.random,
     }),
   );
-  prefabs.register(herdPrefabs({}));
+  prefabs.register(herdPrefabs({ secondsUntilNextDay: () => 480 }));
   prefabs.register(
     farmPlantPrefabs({
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),

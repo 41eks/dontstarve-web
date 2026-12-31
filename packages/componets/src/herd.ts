@@ -6,6 +6,7 @@ import { TheSim } from '../../prefab/src/TheSim';
 export interface HerdMemberEntity {
   readonly entityId?: string;
   isValid(): boolean;
+  PushEvent(event: string, data?: unknown): void;
   hasTag(tag: string): boolean;
   getPosition(): Vector3;
   readonly components: {

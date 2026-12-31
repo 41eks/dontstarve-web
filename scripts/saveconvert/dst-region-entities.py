@@ -21,7 +21,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
  stackable, inventory_item_moisture, perishable, submersible, scenario_runner, entity_tracker, world_migrator,
  object_spawner, teleporter, empty_table, fishable, construction_site, saved_rotation, true_flags, petrifiable, shaveable,
  periodic_spawner, beard, domesticatable, unnamed, leader, leader_followers, creature_moisture, ramping_spawner, exclusive,
- together, burnt_structure, linked_teleporter, empty_inventory, herd, spell_targets, furniture_decor_taker) = (C[name] for name in (
+ together, burnt_structure, linked_teleporter, empty_inventory, herd, mood, spell_targets, furniture_decor_taker) = (C[name] for name in (
     'flag', 'boolean', 'fixed', 'integer', 'number', 'choice', 'text', 'ignored', 'keep', 'table', 'is_count',
     'in_range', 'needs_items', 'pickable', 'witherable', 'growable', 'workable', 'work_left', 'lunar_hail_buildup',
     'timers', 'ordered', 'remaining', 'running', 'defaulted', 'fraction', 'partial', 'anything', 'health', 'childspawner',
@@ -30,7 +30,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'empty_table', 'fishable', 'construction_site', 'saved_rotation', 'true_flags', 'petrifiable', 'shaveable',
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'leader_followers', 'creature_moisture',
     'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory',
-    'herd', 'spell_targets', 'furniture_decor_taker'))
+    'herd', 'mood', 'spell_targets', 'furniture_decor_taker'))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
@@ -1710,8 +1710,8 @@ ENTITIES = {
     'book_horticulture_spell': entity({'targets': spell_targets, 'count': integer(0, 15, 'count'),
                                        'maximize': ignored}, required=('targets', 'count')),
     # The herd prefabs save only their component OnSaves: herd (the members, linked to the imported ones), beefaloherd's
-    # mood and lightninggoatherd's periodicspawner, which are not ported (no mating season or baby spawns) and dropped.
-    'beefaloherd': entity({'herd': herd(12), 'mood': ignored}),
+    # mood, and lightninggoatherd's periodicspawner, which is not ported (no baby spawns) and dropped.
+    'beefaloherd': entity({'herd': herd(12), 'mood': mood}),
     'domesticplantherd': entity({'herd': herd(36)}),
     'lightninggoatherd': entity({'herd': herd(6), 'periodicspawner': ignored}),
     'grassgekkoherd': entity({'herd': herd(12)}),

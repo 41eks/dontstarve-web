@@ -887,6 +887,15 @@ const sounds = {
   // SGBeefalo.lua → dontstarve.fev → beefalo.fsb (one-based stream IDs).
   'dontstarve/beefalo/walk': { bank: 'beefalo', streams: [60, 61, 62], loop: false, volume: 0.11220184713602066 },
   'dontstarve/beefalo/grunt': { bank: 'beefalo', streams: [56, 57, 58], loop: false, volume: 0.17782793939113617 },
+  'dontstarve/beefalo/yell': { bank: 'beefalo', streams: [63], loop: false, volume: 0.3162277638912201 },
+  'dontstarve/beefalo/angry': { bank: 'beefalo', streams: [48], loop: false, volume: 0.3162277638912201 },
+  'dontstarve/beefalo/tail_swish': {
+    bank: 'beefalo',
+    streams: [88, 89, 90, 91],
+    loop: false,
+    volume: 0.19952623546123505,
+    pitchOctaves: 0.05000000074505806,
+  },
   'dontstarve/beefalo/curious': { bank: 'beefalo', streams: [55], loop: false, volume: 0.3162277638912201 },
   'dontstarve/beefalo/sleep': {
     bank: 'beefalo',

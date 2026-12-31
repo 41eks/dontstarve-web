@@ -78,7 +78,7 @@ function setup() {
   addComponent(player, 'leader', Leader);
   prefabs.track(player);
   registerPrefabFamily({ prefabs, registry }, rockyRegistration);
-  registerPrefabFamily({ prefabs, registry }, herdRegistration, {});
+  registerPrefabFamily({ prefabs, registry }, herdRegistration, { secondsUntilNextDay: () => 480 });
   return {
     active,
     bag,
