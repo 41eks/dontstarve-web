@@ -186,6 +186,11 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     items.prefabs.register(definitions as never);
   }
 
+  let burst = false;
+  // From before the first of them is there: what it draws as it is made counts too.
+  // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
+  vi.spyOn(Math, 'random').mockImplementation(() => DRAWS[profile]?.[burst ? 1 : 0] ?? 0.5);
+
   const insts = new Map<string, PrefabInstance>();
   const traces: Record<string, string[]> = {};
   for (const { id, prefab, position: [x, , z] = [0, 0, 0] } of entities) {
@@ -226,9 +231,6 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     });
   }
 
-  let burst = false;
-  // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
-  vi.spyOn(Math, 'random').mockImplementation(() => DRAWS[profile]?.[burst ? 1 : 0] ?? 0.5);
   const { GenerateLoot } = LootDropper.prototype;
   vi.spyOn(LootDropper.prototype, 'GenerateLoot').mockImplementation(function (this: LootDropper) {
     const id = [...insts].find(([, inst]) => inst.components.lootdropper === (this as unknown))?.[0];
