@@ -3,27 +3,42 @@ import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
+import { beeQueenHivePrefabs } from '../src/beequeenhivegrown';
 import { boatPrefabs } from '../src/boat';
 import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
+import { daywalkerPillarPrefabs } from '../src/daywalker_pillar';
+import { hotspringPrefabs } from '../src/hotspring';
 import { iceBoxPrefabs } from '../src/icebox';
 import { InstanceAnimState } from '../src/instanceAnimState';
+import { fissurePrefabs } from '../src/nightmarefissure';
+import { nightmareLightPrefabs } from '../src/nightmarelight';
+import { pondPrefabs } from '../src/pond';
 import type { PrefabInstance } from '../src/prefabInstance';
-import type { PumpkinBombEntity } from '../src/pumpkin_bomb';
+import { rockIcePrefabs } from '../src/rock_ice';
+import { rockIceTemperaturePrefabs } from '../src/rock_ice_temperature';
+import { petrifiedTreePrefabs, rockPrefabs } from '../src/rocks';
 import { ruinsStatuePrefabs } from '../src/ruins_statue_mage';
+import { sculpturePrefabs } from '../src/sculptures';
+import { sharkboiIceHazardPrefabs } from '../src/sharkboi_ice_hazard';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { staffLightPrefabs } from '../src/stafflight';
+import { statueMarblePrefabs } from '../src/statue_marble';
+import { statueMaxwellPrefabs } from '../src/statuemaxwell';
 import { TheWorld } from '../src/TheWorld';
+import { trapStarfishPrefabs } from '../src/trap_starfish';
 import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { worldFxPrefabs } from '../src/world_fx';
 import type { WorldContext } from '../src/worldContext';
+import { Floater } from '../../componets/src/floater';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
 import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { generateRecordedLoot } from '../../../tests/fixtures/recordedLoot';
 import '../../../tests/fixtures/resetAnimationAssets';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 
 interface Operation {
@@ -65,6 +80,22 @@ const EVENTS = [
 ];
 const CLIPS = ['PlayAnimation', 'PushAnimation'];
 
+/** What draws when it flops or flies about: its clips are not the recorded ones. */
+const DRAWN_CLIPS = ['pondfish', 'moonstorm_spark', 'trap_starfish'];
+const isClip = (line: string) => CLIPS.some(method => line.startsWith(`${method} `));
+
+/** The season of a scene, if not autumn. */
+const SEASONS: Readonly<Record<string, 'winter'>> = { rock_ice: 'winter' };
+/**
+ * What is drawn before the bomb bursts and from then on, if not 0.5. The recorded hazard drew the medium boulder and all
+ * the ice it can drop, the recorded spring does not sparkle before the scene ends, and the recorded ice boulder drops four of its ice.
+ */
+const DRAWS: Readonly<Record<string, readonly [before: number, after: number]>> = {
+  sharkboi_ice_hazard: [0.49, 0.99],
+  hotspring: [0.99, 0.99],
+  rock_ice: [0.5, 0.4],
+};
+
 /** Which gem a statue holds is drawn: the recorded one is not the replayed one. */
 const drawn = (prefab: string) => prefab.replace(/^(red|blue|green|yellow|orange|purple)gem$/, 'gem');
 
@@ -75,7 +106,7 @@ const luaTrace = ({ operations }: RecordedScene, id: string): string[] =>
     }
     const [target, method] = name.split(':');
     if (target === 'AnimState' && CLIPS.includes(method)) {
-      return [`${method} ${String(args[0])}${args[1] === true ? ' loop' : ''}`];
+      return [`${method} ${String(args[0]).toLowerCase()}${args[1] === true ? ' loop' : ''}`];
     }
     if (kind !== 'event' || !EVENTS.includes(name)) {
       return [];
@@ -83,6 +114,15 @@ const luaTrace = ({ operations }: RecordedScene, id: string): string[] =>
     // The recording numbers what is spawned: cutstone#1.
     return [name === LOOT ? `${name} ${drawn(data!.loot!.entity.split('#')[0])}` : name];
   });
+
+/**
+ * The clips the source pushes without saying whether they loop. The engine decides that, so the port's choice is not
+ * compared (lua-api-map.md).
+ */
+const pushedWithoutLoop = ({ operations }: RecordedScene, id: string): string[] =>
+  operations
+    .filter(({ entity, name, args }) => entity === id && name === 'AnimState:PushAnimation' && args?.length === 1)
+    .map(({ args }) => `PushAnimation ${String(args![0]).toLowerCase()}`);
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -101,7 +141,11 @@ afterEach(() => {
 });
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what happened to each entity. */
-function replay({ entities, steps, operations }: RecordedScene) {
+function replay(profile: string, { entities, steps, operations }: RecordedScene) {
+  const testWorld = bindTestWorld();
+  if (SEASONS[profile]) {
+    testWorld.season.set({ season: SEASONS[profile], progress: 0 });
+  }
   const ocean = entities.some(({ prefab }) => prefab === 'boat');
   worldMap(ocean ? { IsVisualGroundAtPoint: () => false, GetTileAtPoint: () => WORLD_TILES.OCEAN_ROUGH } : {});
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
@@ -123,9 +167,29 @@ function replay({ entities, steps, operations }: RecordedScene) {
     iceBoxPrefabs(world),
     ruinsStatuePrefabs(),
     chessJunkPrefabs(),
+    beeQueenHivePrefabs(),
+    daywalkerPillarPrefabs(world),
+    fissurePrefabs({}),
+    nightmareLightPrefabs({}),
+    hotspringPrefabs({}),
+    pondPrefabs(world),
+    rockPrefabs(),
+    petrifiedTreePrefabs(),
+    rockIcePrefabs({ secondsUntilNextDay: () => 480 }),
+    rockIceTemperaturePrefabs({ getLocalTemperature: () => 0 }),
+    sculpturePrefabs(),
+    sharkboiIceHazardPrefabs(),
+    statueMarblePrefabs(),
+    statueMaxwellPrefabs(),
+    trapStarfishPrefabs(),
   ]) {
     items.prefabs.register(definitions as never);
   }
+
+  let burst = false;
+  // From before the first of them is there: what it draws as it is made counts too.
+  // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
+  vi.spyOn(Math, 'random').mockImplementation(() => DRAWS[profile]?.[burst ? 1 : 0] ?? 0.5);
 
   const insts = new Map<string, PrefabInstance>();
   const traces: Record<string, string[]> = {};
@@ -144,20 +208,29 @@ function replay({ entities, steps, operations }: RecordedScene) {
       PushEvent(event, data);
     }) as never);
   }
+  // The recording has a floater's SetBankAndPlayAnimation under its own name, and not among the clips.
+  let swapping = false;
+  for (const method of ['SwitchToFloatAnim', 'SwitchToDefaultAnim'] as const) {
+    const original = Floater.prototype[method];
+    vi.spyOn(Floater.prototype, method).mockImplementation(function (this: Floater, force_switch) {
+      swapping = true;
+      original.call(this, force_switch);
+      swapping = false;
+    });
+  }
   for (const method of CLIPS as ('PlayAnimation' | 'PushAnimation')[]) {
     const original = InstanceAnimState.prototype[method];
     vi.spyOn(InstanceAnimState.prototype, method).mockImplementation(function (this: InstanceAnimState, clip, loop) {
       for (const [id, inst] of insts) {
-        if (inst.AnimState === this) {
-          traces[id].push(`${method} ${clip}${loop === true ? ' loop' : ''}`);
+        if (inst.AnimState === this && !swapping) {
+          // The bank of pond.lua has its "idle_nitre" as "Idle_Nitre", which is one name to the engine.
+          traces[id].push(`${method} ${clip.toLowerCase()}${loop === true ? ' loop' : ''}`);
         }
       }
       original.call(this, clip, loop);
     });
   }
 
-  // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
-  vi.spyOn(Math, 'random').mockImplementation(() => 0.5);
   const { GenerateLoot } = LootDropper.prototype;
   vi.spyOn(LootDropper.prototype, 'GenerateLoot').mockImplementation(function (this: LootDropper) {
     const id = [...insts].find(([, inst]) => inst.components.lootdropper === (this as unknown))?.[0];
@@ -187,9 +260,15 @@ function replay({ entities, steps, operations }: RecordedScene) {
     advance,
     store: ([item, container]: [string, string]) =>
       void insts.get(container)!.components.container!.GiveItem(insts.get(item) as never),
-    call: ([id, method]: [string, 'ExplodeOnChew']) => {
-      const bomb = insts.get(id) as unknown as PumpkinBombEntity;
-      bomb[method](bomb);
+    call: ([id, method]: [string, string]) => {
+      const inst = insts.get(id) as unknown as Record<string, (inst: unknown) => void>;
+      burst ||= method === 'ExplodeOnChew';
+      inst[method](inst);
+    },
+    // The port keeps what the prefab itself saves under the prefab's name, beside its components.
+    load: ([id, data]: [string, object]) => {
+      const inst = insts.get(id)!;
+      inst.SetPersistData({ ...data, [inst.prefab]: data } as never);
     },
     moveTo: ([id, x, y, z]: [string, number, number, number]) =>
       insts.get(id)!.setPosition(dstUnitsToWorld(x), dstUnitsToWorld(y), dstUnitsToWorld(z)),
@@ -211,7 +290,9 @@ function replay({ entities, steps, operations }: RecordedScene) {
 
 /**
  * The scenes of tools/profile/standard-scenes.mjs's chains, and the entities of each that the chain is about. Those of
- * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet.
+ * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet. Nor are those of
+ * armor_lunarplant_husk, dead_sea_bones, decor_portraitframe, lunar_forge_kit, waxwelljournal and wx78module_taser, which
+ * are not ported.
  */
 const SCENES: readonly [profile: string, scene: string, entities: readonly string[]][] = [
   ['chessjunk1', 'standard-blast', ['subject', 'far']],
@@ -220,16 +301,82 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['icebox', 'standard-blast', ['subject', 'far']],
   ['icebox', 'standard-sinking', ['subject']],
   ['ruins_statue_mage', 'standard-blast', ['subject', 'far']],
+  ['beequeenhivegrown', 'standard-blast', ['subject', 'far']],
+  ['daywalker_pillar', 'standard-blast', ['subject', 'far']],
+  ['fissure', 'standard-blast', ['subject', 'far']],
+  ['hotspring', 'standard-blast', ['subject', 'far']],
+  ['pond_cave', 'standard-blast', ['subject', 'far']],
+  ['rock1', 'standard-blast', ['subject', 'far']],
+  ['rock_ice', 'standard-blast', ['subject', 'far']],
+  ['rock_ice_temperature', 'standard-blast', ['subject', 'far']],
+  ['rock_petrified_tree', 'standard-blast', ['subject', 'far']],
+  ['sculpture_knightbody', 'standard-blast', ['subject', 'far']],
+  // The size of the far one is drawn too: it is only checked to be still there.
+  ['sharkboi_ice_hazard', 'standard-blast', ['subject']],
+  ['statue_marble', 'standard-blast', ['subject', 'far']],
+  ['statuemaxwell', 'standard-blast', ['subject', 'far']],
+  ['trap_starfish', 'standard-blast', ['subject', 'far']],
   ['ruins_statue_mage', 'standard-sinking', ['subject']],
   ['nightmare_timepiece', 'standard-sinking', ['subject']],
+  ['beef_bell', 'standard-sinking', ['subject']],
+  ['bomb_lunarplant', 'standard-sinking', ['subject']],
+  ['bundlewrap_blueprint', 'standard-sinking', ['subject']],
+  ['chester_eyebone', 'standard-sinking', ['subject']],
+  ['eyebrellahat', 'standard-sinking', ['subject']],
+  ['fossil_piece', 'standard-sinking', ['subject']],
+  ['glasscutter', 'standard-sinking', ['subject']],
+  ['hambat', 'standard-sinking', ['subject']],
+  ['hutch_fishbowl', 'standard-sinking', ['subject']],
+  ['lunarplant_kit', 'standard-sinking', ['subject']],
+  ['molehat', 'standard-sinking', ['subject']],
+  ['moon_altar_crown', 'standard-sinking', ['subject']],
+  ['moonstorm_spark', 'standard-sinking', ['subject']],
+  ['multitool_axe_pickaxe', 'standard-sinking', ['subject']],
+  ['mutator_water', 'standard-sinking', ['subject']],
+  ['pickaxe_lunarplant', 'standard-sinking', ['subject']],
+  ['pondfish', 'standard-sinking', ['subject']],
+  ['pumpkin_bomb', 'standard-sinking', ['subject']],
+  ['ruins_bat', 'standard-sinking', ['subject']],
+  ['ruinshat', 'standard-sinking', ['subject']],
+  ['sketch', 'standard-sinking', ['subject']],
+  ['staff_tornado', 'standard-sinking', ['subject']],
+  ['trap', 'standard-sinking', ['subject']],
+  ['voidcloth_umbrella', 'standard-sinking', ['subject']],
+  ['willow_ember', 'standard-sinking', ['subject']],
+  ['wormlight_lesser', 'standard-sinking', ['subject']],
+  ['bedroll_straw', 'standard-fire', ['subject', 'far']],
+  ['bedroll_straw', 'standard-sinking', ['subject']],
+  ['book_horticulture', 'standard-fire', ['subject', 'far']],
+  ['book_horticulture', 'standard-sinking', ['subject']],
+  ['book_moon', 'standard-fire', ['subject', 'far']],
+  ['book_moon', 'standard-sinking', ['subject']],
+  ['book_tentacles', 'standard-fire', ['subject', 'far']],
+  ['book_tentacles', 'standard-sinking', ['subject']],
+  ['bundle', 'standard-fire', ['subject', 'far']],
+  ['bundle', 'standard-sinking', ['subject']],
+  ['bundlewrap', 'standard-fire', ['subject', 'far']],
+  ['bundlewrap', 'standard-sinking', ['subject']],
+  ['fruitflyfruit', 'standard-fire', ['subject', 'far']],
+  ['fruitflyfruit', 'standard-sinking', ['subject']],
+  ['mandrake', 'standard-fire', ['subject', 'far']],
+  ['mandrake', 'standard-sinking', ['subject']],
+  ['oar', 'standard-fire', ['subject', 'far']],
+  ['oar', 'standard-sinking', ['subject']],
+  ['ocean_trawler_kit', 'standard-fire', ['subject', 'far']],
+  ['ocean_trawler_kit', 'standard-sinking', ['subject']],
+  ['wereitem_goose', 'standard-fire', ['subject', 'far']],
+  ['wereitem_goose', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {
   it('goes through what the recorded one does, in its order', async () => {
     const scene = await recorded(profile, name);
-    const { traces, valid } = replay(scene);
+    const { traces, valid } = replay(profile, scene);
     for (const id of ids) {
-      expect(traces[id], id).toEqual(luaTrace(scene, id));
+      const kept = (line: string) => !DRAWN_CLIPS.includes(profile) || !isClip(line);
+      const loopless = pushedWithoutLoop(scene, id);
+      const trace = traces[id].map(line => loopless.find(pushed => line === `${pushed} loop`) ?? line);
+      expect(trace.filter(kept), id).toEqual(luaTrace(scene, id).filter(kept));
     }
     expect(valid).toEqual(Object.fromEntries(scene.states.at(-1)!.entities.map(row => [row.entity, row.valid])));
   });

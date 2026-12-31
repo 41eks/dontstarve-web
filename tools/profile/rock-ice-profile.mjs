@@ -67,6 +67,7 @@ export function rockIceProfile({
   puddle,
   tuning = [],
   scenarios,
+  scenes,
   extraConfig,
   contracts,
   typeImports = [],
@@ -132,6 +133,7 @@ export function rockIceProfile({
   ];
   const profile = {
     file,
+    scenes,
     requires: ['simutil', 'mathutil'],
     stubs: { [`${prefab}/engine`]: engine },
     prefabFiles: [...(puddle ? ['prefabs/ice_puddle.lua'] : []), 'prefabs/ice_splash.lua'],

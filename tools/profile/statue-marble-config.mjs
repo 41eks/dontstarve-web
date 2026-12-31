@@ -12,6 +12,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'StatueMarbleInstance';
 const file = 'prefabs/statue_marble.lua';
@@ -36,6 +37,12 @@ const POSE_WORK = [9, 6, 3];
 
 const profile = {
   file,
+  scenes: standardScenes('statue_marble', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/statue_marble.lua'],
+    animations: { statue_small: ['statue_small.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   scenarios: [
     ...PREFABS.map(prefab => ({ name: `${prefab}-client`, prefab, master: false, seed: 42 })),
     // GenericFn's draw: each typeid, its status, LootSetFn's sketch and the saved typeid.

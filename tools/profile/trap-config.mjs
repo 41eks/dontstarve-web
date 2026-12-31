@@ -12,6 +12,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'ItemEntity';
 const tuning = [
@@ -63,6 +64,11 @@ const replay = (name, steps, options = {}) =>
 
 const profile = {
   file: 'prefabs/trap.lua',
+  scenes: standardScenes('trap', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/trap.lua'],
+    animations: { trap: ['trap.zip'] },
+  }),
   requires: ['class'],
   typeImports: [[instance, '@dontstarve-web/inventory']],
   scenarios: [

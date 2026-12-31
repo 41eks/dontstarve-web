@@ -96,7 +96,9 @@ const master = (name, seed, options = {}) => ({
 const profile = {
   file: 'prefabs/bunnyman.lua',
   scenes: standardScenes('bunnyman', {
-    chains: ['combat'],
+    chains: ['combat', 'hiredCombat'],
+    // `near`, not hired, joins from the start: a bunnyman shares its target.
+    gift: 'carrot',
     prefabFiles: ['prefabs/bunnyman.lua', 'prefabs/meats.lua', 'prefabs/veggies.lua', 'prefabs/manrabbit_tail.lua'],
     animations: {
       manrabbit: ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip'],

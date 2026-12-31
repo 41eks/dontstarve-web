@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { args, firstArgs, ops } from './config-helpers.mjs';
 import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const tuning = [
   'PICKAXE_LUNARPLANT_USES',
@@ -32,6 +33,11 @@ const ownerEvents = [
 
 const profile = {
   file: 'prefabs/pickaxe_lunarplant.lua',
+  scenes: standardScenes('pickaxe_lunarplant', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/pickaxe_lunarplant.lua'],
+    animations: { pickaxe_lunarplant: ['pickaxe_lunarplant.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

@@ -1,4 +1,5 @@
 import { defineScene } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const scene = (name, seed, rest) =>
   defineScene(name, seed, {
@@ -24,6 +25,11 @@ const hit = { attack: ['foe', 'wormwood'] };
 const strike = { attack: ['wormwood', 'foe'] };
 
 export const huskScenes = [
+  ...standardScenes('armor_lunarplant_husk', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/armor_lunarplant.lua'],
+    animations: { armor_lunarplant: ['armor_lunarplant.zip'] },
+  }),
   // Every hit reflects planar damage at once; the thorns follow only outside their cooldown of 0.3 s, so not the second.
   scene('husk-reflect', 42, {
     entities: [wormwood, husk, foe],

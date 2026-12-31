@@ -1576,7 +1576,10 @@ puts on its inst, not by judgement:
 `scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
 and `settle` the ticks its init tasks take; the hired chains need `gift`, the item that wins it over, and take `leaderTags`, for a
 player it follows only with a tag (Webber's, for `spider`), `nearAt`, for a gift that wins over those around too, and `fight`,
-the ticks each of the two fights lasts. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
+the ticks each of the two fights lasts. `seed` (42) is another draw for what strikes by chance, as the moon spider's spikes do.
+`prepare` are steps before the bomb of `blast`, for what cannot be worked from the start: the glass of a hot spring, the nitre of a cave pond, the
+dreadstone of a fissure. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
+entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
 the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
@@ -1591,8 +1594,7 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
-next to it does so for `standard-combat`. The hired scenes are not replayed yet: `pigman.ts` and `spider.ts`
-lack `leader:AddFollower`, and the pigman's brain `NodeAssistLeaderDoAction`.
+next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 
 ## Lua no scenario ran
 

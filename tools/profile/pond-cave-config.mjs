@@ -11,6 +11,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PondInstance';
 
@@ -58,6 +59,17 @@ const master = (name, seed, options = {}) => ({
  */
 const profile = {
   file: 'prefabs/pond.lua',
+  scenes: standardScenes('pond_cave', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/pond.lua', 'prefabs/marsh_plant.lua', 'prefabs/nitre_formation.lua', 'prefabs/nitre.lua'],
+    animations: {
+      pond_rock: ['pond_plant_cave.zip', 'pond_nitrecrystal.zip'],
+      marsh_tile: ['marsh_tile.zip'],
+      nitre: ['nitre.zip'],
+    },
+    // Acid rain has grown the nitre, which is what can be mined.
+    prepare: [{ load: ['subject', { acidlevel: { current: 100 } }] }, { advance: 30 }],
+  }),
   prefabFiles: ['prefabs/marsh_plant.lua', 'prefabs/nitre_formation.lua'],
   scenarios: [{ name: 'client', master: false, seed: 42 }, master('master', 42), master('master-seed-43', 43)],
   typeImports: [[instance, '../pond']],

@@ -185,8 +185,11 @@ const HIRED_CALLS = { trader: ['AcceptGift'], follower: ['SetLeader', 'AddLoyalt
 
 const LOOT = ['boards', 'charcoal', 'cutstone', 'twigs'];
 
-function base(name, { prefabFiles = [], animations = {}, extraModules = [], calls = {}, quiet = [], ...rest }) {
-  return defineScene(name, 42, {
+function base(
+  name,
+  { seed = 42, prefabFiles = [], animations = {}, extraModules = [], calls = {}, quiet = [], ...rest },
+) {
+  return defineScene(name, seed, {
     ...rest,
     // The loot of a building is that of its recipe, and cooking.lua reads the tiles that fish live in.
     extraModules: ['tiledefs', 'recipes', 'ocean_util', 'prefabutil', ...extraModules],
@@ -252,19 +255,23 @@ const hiredFights = (
   });
 
 const BUILDERS = {
-  /** A pumpkin bomb 1 away. `far` stands outside its 3.5. */
-  blast: ({ prefab, contents, settle, prefabFiles = [], animations, ...options }) =>
+  /**
+   * A pumpkin bomb 1 away. `far` stands outside its 3.5. `prepare` are the steps that let `subject` be worked, if it
+   * cannot be from the start, and `at` moves all of it along x: the world itself is at 0, and in the blast there.
+   */
+  blast: ({ prefab, contents, settle, prepare = [], at = 0, prefabFiles = [], animations, ...options }) =>
     base('standard-blast', {
       ...options,
       entities: [
-        { id: 'subject', prefab, position: [0, 0, 0] },
-        { id: 'far', prefab, position: [8, 0, 0] },
+        { id: 'subject', prefab, position: [at, 0, 0] },
+        { id: 'far', prefab, position: [at + 8, 0, 0] },
         ...contents.map(item => ({ id: item, prefab: item })),
-        { id: 'bomb', prefab: 'pumpkin_bomb', position: [1, 0, 0] },
+        { id: 'bomb', prefab: 'pumpkin_bomb', position: [at + 1, 0, 0] },
       ],
       steps: [
         ...contents.map(item => ({ store: [item, 'subject'] })),
         { advance: settle },
+        ...prepare,
         { call: ['bomb', 'ExplodeOnChew'] },
         { advance: 60 },
       ],
@@ -308,8 +315,8 @@ const BUILDERS = {
       ],
       calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget'], ...calls },
     }),
-  /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. */
-  fire: ({ prefab, contents, settle, prefabFiles = [], animations, calls, ...options }) =>
+  /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. `prepare` as for `blast`. */
+  fire: ({ prefab, contents, settle, prepare = [], prefabFiles = [], animations, calls, ...options }) =>
     base('standard-fire', {
       ...options,
       entities: [
@@ -322,6 +329,7 @@ const BUILDERS = {
       steps: [
         ...contents.map(item => ({ store: [item, 'subject'] })),
         { advance: settle },
+        ...prepare,
         // Smoldering takes up to 45 s here, the fire of a building 20 s more.
         { advance: 2400 },
         { moveTo: ['bomb', 3, 0, 0] },
@@ -381,6 +389,7 @@ const BUILDERS = {
     prefab,
     gift,
     leaderTags,
+    nearAt = [-8, 0, 0],
     contents: _contents,
     settle,
     calls,
@@ -394,7 +403,7 @@ const BUILDERS = {
       positions: true,
       entities: [
         { id: 'subject', prefab, position: [0, 0, 0] },
-        { id: 'near', prefab, position: [-8, 0, 0] },
+        { id: 'near', prefab, position: nearAt },
         leader([3, 0, 0], leaderTags),
         { id: 'gift', prefab: gift },
         { id: 'tree', prefab: 'evergreen_short', position: [3, 0, 4] },
@@ -467,7 +476,7 @@ const BUILDERS = {
  * The standard scenes of `prefab` for `chains`: `subject` is the prefab, `contents` the items it holds, and `settle` the
  * ticks before anything happens to it, for what its init tasks do. `gift` is the item that hires it, from a player with
  * `leaderTags` besides the usual, and `hat` the one that does so for `hiredByHat`; `fight`
- * is how long it has to kill 60 health. `prefabFiles`, `animations` and the rest are
+ * is how long it has to kill 60 health. `seed` is for what strikes by chance. `prefabFiles`, `animations` and the rest are
  * defineScene's: the prefab's own file and bank, and those of its contents, loot and children.
  */
 export const standardScenes = (prefab, { chains, contents = [], settle = 5, ...options }) =>

@@ -27,6 +27,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua spitterassets: ds_spider_basic, the spider_spitter bank's ds_spider2_caves and its boat hop, parasite death. */
@@ -66,6 +67,31 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_spitter', {
+    chains: ['combat', 'hiredCombat'],
+    // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+    gift: 'monstermeat',
+    leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+    nearAt: [-16, 0, 0],
+    // Three bites of 20, up to 7 s apart.
+    fight: 720,
+    prefabFiles: [
+      'prefabs/spider.lua',
+      'prefabs/meats.lua',
+      'prefabs/silk.lua',
+      'prefabs/spidergland.lua',
+      'prefabs/spider_web_spit.lua',
+    ],
+    animations: {
+      spider_spitter: ['ds_spider_basic.zip', 'ds_spider2_caves.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+      spider_spit: ['spider_spit.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

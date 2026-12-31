@@ -15,6 +15,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'TrapStarfishInstance';
 const TRAP = 'trap_starfish';
@@ -46,6 +47,11 @@ const master = (prefab, name, options = {}) => ({
 
 const profile = {
   file: 'prefabs/trap_starfish.lua',
+  scenes: standardScenes('trap_starfish', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/trap_starfish.lua', 'prefabs/veggies.lua'],
+    animations: { star_trap: ['star_trap.zip'], farm_plant_seeds: ['farm_plant_seeds.zip'] },
+  }),
   requires: ['util', 'prefabutil'],
   // mainfunctions.lua GetTime: the recording's clock stands at 0, so a saved reset time is the task's whole delay.
   stubs: { gettime: 'GetTime = function() return 0 end' },

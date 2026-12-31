@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 import { byName, entered, player, plays, replayOps, returned } from './spider-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'RockyInstance';
 /** rocky.lua assets: the rocky bank and build, and the parasite death clip of the same bank. */
@@ -109,6 +110,22 @@ const rock = {
  */
 const profile = {
   file: 'prefabs/rocky.lua',
+  scenes: standardScenes('rocky', {
+    chains: ['combat', 'hiredCombat'],
+    gift: 'rocks',
+    // Two blows, the first after its walk there.
+    fight: 360,
+    prefabFiles: [
+      'prefabs/rocky.lua',
+      'prefabs/rockyherd.lua',
+      'prefabs/meats.lua',
+      'prefabs/inv_rocks.lua',
+      'prefabs/flint.lua',
+    ],
+    animations: { rocky: ['rocky.zip'], meat: ['meat.zip'], rocks: ['rocks.zip'], flint: ['flint.zip'] },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: [
     'class',
     'componentutil',

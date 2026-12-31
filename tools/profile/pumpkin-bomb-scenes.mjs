@@ -1,4 +1,5 @@
 import { defineScene, pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const scene = (name, seed, { entities, steps }) =>
   defineScene(name, seed, {
@@ -32,6 +33,11 @@ const bag = (x, z = 0) => ({ id: 'bag', prefab: 'punchingbag', position: [x, 0, 
 const explode = { call: ['bomb', 'ExplodeOnChew'] };
 
 export const pumpkinBombScenes = [
+  ...standardScenes('pumpkin_bomb', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/pumpkin_bomb.lua'],
+    animations: { pumpkin_bomb: ['pumpkin_bomb.zip'] },
+  }),
   // Thrown 7 away, among a pigman, a player and a building within its 3.5, and a pigman at 5.
   scene('bomb-thrown', 42, {
     entities: [

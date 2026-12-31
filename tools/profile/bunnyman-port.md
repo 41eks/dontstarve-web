@@ -61,7 +61,7 @@ These source ranges are in the target prefab or its declared graph/brain/behavio
 - 已移植延长已有计时器。 — `prefabs/bunnyman.lua:113-117 if in SetForcedBeardLord` — if t ~= nil then
 - 已移植：强制噩梦计时器中的负理智光环。 — `prefabs/bunnyman.lua:137-138 elseif in CalcSanityAura` — elseif IsForcedNightmare(inst) then
 - 已移植食物与帽子的接收测试。 — `prefabs/bunnyman.lua:146-159 function ShouldAcceptItem` — local function ShouldAcceptItem(inst, item)
-- 部分移植：满包/堆叠判定、清仇恨、醒来、戴帽；未移植 leader:AddFollower、AddLoyaltyTime 与 minigame_participator。 — `prefabs/bunnyman.lua:161-206 function OnGetItemFromPlayer` — local function OnGetItemFromPlayer(inst, giver, item)
+- 部分移植：满包/堆叠判定、清仇恨、leader:AddFollower、AddLoyaltyTime、醒来、戴帽；未移植 minigame_participator。 — `prefabs/bunnyman.lua:161-206 function OnGetItemFromPlayer` — local function OnGetItemFromPlayer(inst, giver, item)
 - 已移植拒绝动画与唤醒。 — `prefabs/bunnyman.lua:208-213 function OnRefuseItem` — local function OnRefuseItem(inst, item)
 - 已移植 parasite hosted tag 检查。 — `prefabs/bunnyman.lua:215-217 function IsHost` — local function IsHost(dude)
 - 已移植 SetTarget 与 ShareTarget。 — `prefabs/bunnyman.lua:219-226 function OnAttacked` — local function OnAttacked(inst, data)

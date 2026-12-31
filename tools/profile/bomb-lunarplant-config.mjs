@@ -4,6 +4,7 @@ import { args, bankClips, facings, firstArgs, ops, tags, written } from './confi
 import { clipCatalog } from './clip-scan.mjs';
 import { floatingEffects, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const EXPLODE_FX = 'bomb_lunarplant_explode_fx';
 
@@ -44,6 +45,11 @@ const victim = target => ({
 
 const profile = {
   file: 'prefabs/bomb_lunarplant.lua',
+  scenes: standardScenes('bomb_lunarplant', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/bomb_lunarplant.lua'],
+    animations: { bomb_lunarplant: ['bomb_lunarplant.zip'] },
+  }),
   // explosive.lua's camera flash walks AllPlayers; no player is near enough to see it.
   // sourcemodifierlist.lua asks whether a bonus's source is an entity: here it is always the bomb itself.
   stubs: {

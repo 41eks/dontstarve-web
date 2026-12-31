@@ -25,6 +25,7 @@ import {
   werepigReplay,
 } from './werepig-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PigmanInstance';
 const componentMethods = {
@@ -77,6 +78,11 @@ const gargoyles = {
 
 const profile = {
   file: 'prefabs/pigman.lua',
+  scenes: standardScenes('moonpig', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/pigman.lua', 'prefabs/meats.lua', 'prefabs/pigskin.lua'],
+    animations: { pigman: archives.map(name => `${name}.zip`), meat: ['meat.zip'], pigskin: ['pigskin.zip'] },
+  }),
   requires: [
     'class',
     'componentutil',

@@ -15,6 +15,7 @@ import {
 import { assertChecks } from './hound-profile.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PondfishInstance';
 /** What the fish turns into when it has perished (perishable.lua Perish). */
@@ -67,6 +68,11 @@ const tag = (added, removed) => ({
  */
 const profile = {
   file: 'prefabs/pondfish.lua',
+  scenes: standardScenes('pondfish', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/pondfish.lua'],
+    animations: { fish: ['fish.zip'] },
+  }),
   requires: ['class', 'util', 'mathutil'],
   stubs: {
     // physics.lua's Launch throws the haunted item; only that it was thrown, and how fast, is of interest here.

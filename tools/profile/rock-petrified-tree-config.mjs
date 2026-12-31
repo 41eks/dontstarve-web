@@ -11,6 +11,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PetrifiedTreeInstance';
 const SIZES = [4, 3, 1, 2];
@@ -33,6 +34,17 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/rocks.lua',
+  scenes: standardScenes('rock_petrified_tree', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/rocks.lua', 'prefabs/veggies.lua', 'prefabs/rock_break_fx.lua', 'prefabs/inv_rocks.lua'],
+    animations: {
+      petrified_tree_tall: ['petrified_tree_tall.zip'],
+      petrified_tree_short: ['petrified_tree_short.zip'],
+      farm_plant_seeds: ['farm_plant_seeds.zip'],
+      rocks: ['rocks.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning },

@@ -18,6 +18,7 @@ import {
   typeImports,
   waterClips,
 } from './hound-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const { master, replay } = houndScenarios('mutatedhound', ['amphibiouscreature', 'embarker']);
 const meat = { id: 'meat', position: [2, 0, 0], tags: ['edible_MEAT'], food: true, noncombat: true };
@@ -26,6 +27,13 @@ const haunt = ['hauntable', 'SetOnHauntFn', 'self', 'tagged:playerghost'];
 
 const profile = {
   file: 'prefabs/hound.lua',
+  scenes: standardScenes('mutatedhound', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/hound.lua', 'prefabs/meats.lua', 'prefabs/houndstooth.lua'],
+    animations: { hound: ['hound_basic.zip'], monstermeat: ['meat_monster.zip'], houndstooth: ['hounds_tooth.zip'] },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/follow', 'components/lootdropper'],
+  }),
   requires: houndRequires,
   typeImports,
   brainConstants: {

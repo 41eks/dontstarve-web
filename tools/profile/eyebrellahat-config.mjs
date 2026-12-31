@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { animAssets, archiveName, args, facings, ops, snapshotClips, tags, written } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const tuning = [
   'EYEBRELLA_PERISHTIME',
@@ -37,6 +38,11 @@ const save = { component: ['fueled', 'OnSave'], capture: true };
 
 const profile = {
   file: 'prefabs/hats.lua',
+  scenes: standardScenes('eyebrellahat', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/hats.lua'],
+    animations: { eyebrellahat: ['hat_eyebrella.zip'] },
+  }),
   // componentutil.lua defines TryLuckRoll and LuckFormulas; it reads STRINGS while it loads.
   requires: ['strings', 'class', 'util', 'componentutil'],
   scenarios: [

@@ -13,6 +13,7 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const file = 'prefabs/fossil_piece.lua';
 const instance = 'FossilPieceInstance';
@@ -22,6 +23,11 @@ const clipNames = types.map(type => `f${type}`);
 
 const profile = {
   file,
+  scenes: standardScenes('fossil_piece', {
+    chains: ['sinking'],
+    prefabFiles: [file],
+    animations: { fossil_piece: ['fossil_piece.zip'] },
+  }),
   requires: ['util', 'mathutil'],
   prefabFiles: ['prefabs/fossil_mound.lua'],
   scenarios: [

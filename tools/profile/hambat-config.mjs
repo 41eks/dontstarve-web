@@ -5,6 +5,7 @@ import { floatingConfig, heldItemArt, heldItemGround } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /** What the bat turns into when it has perished (perishable.lua Perish). */
 const SPOILED = 'spoiled_food';
@@ -41,6 +42,11 @@ const master = (name, options = {}) => ({
  */
 const profile = {
   file: 'prefabs/hambat.lua',
+  scenes: standardScenes('hambat', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/hambat.lua'],
+    animations: { ham_bat: ['ham_bat.zip'] },
+  }),
   // perishable.lua declares its property setters with class.lua's Class.
   requires: ['class', 'mathutil'],
   stubs: {

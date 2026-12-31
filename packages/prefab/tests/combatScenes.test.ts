@@ -37,13 +37,23 @@ it.each([
   'icehound',
   'merm',
   'beefalo',
+  'moonpig',
+  'moonhound',
+  'mutatedhound',
+  'spider_dropper',
+  'spider_healer',
+  'spider_hider',
+  'spider_moon',
+  'spider_spitter',
+  'spider_water',
+  'rocky',
   'knight_nightmare',
   'rook_nightmare',
   'bishop_nightmare',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33.
-  const { told, valid } = replay(scene, { lootRoll: prefab === 'beefalo' ? 0.1 : 0.5 });
+  const { told, valid } = await replay(scene, prefab === 'beefalo' ? { lootRoll: 0.1 } : {});
   // Which random loot falls is only drawn as recorded for the beefalo.
   const comparable = (events: Told[]) =>
     firstTargets(events).map(event =>
@@ -53,9 +63,10 @@ it.each([
     expect(comparable(told[entity]), entity).toEqual(comparable(luaTold(scene, entity)));
   }
   // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
-  const ts = blows(told.attacker);
-  // The nightmare knight, slower to come, has not struck by then in either.
-  expect(ts.has('near')).toBe(prefab !== 'knight_nightmare');
+  const end = scene.states.at(-1)!.tick;
+  const ts = blows(told.attacker.filter(([tick]) => tick <= end));
+  // These, slower to come, have not struck by then in either.
+  expect(ts.has('near')).toBe(!['knight_nightmare', 'spider_healer', 'spider_spitter'].includes(prefab));
   for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
     expect(ts.get(by) ?? damage, by).toBe(damage);
   }
@@ -70,7 +81,7 @@ it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
   'a %s lit by a fire staff burns out as the recorded one, and lights no other',
   async prefab => {
     const scene = await recorded(prefab, 'firestaff-burns');
-    const { told, valid, health, burnt } = replay(scene);
+    const { told, valid, health, burnt } = await replay(scene);
     for (const entity of ['subject', 'near', 'far']) {
       expect(told[entity], entity).toEqual(luaTold(scene, entity));
     }
@@ -84,3 +95,48 @@ it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
     expect(Math.abs(health - lua.health)).toBeLessThan(amounts[0] * 1.01);
   },
 );
+
+/** What a player is told by a scene's steps, and what its followers do for it, without the ticks drawn at random. */
+const events = (told: Told[], ...names: string[]) => told.filter(([, event]) => names.includes(event));
+const untimed = (told: Told[]) => told.map(([, ...rest]) => rest);
+
+/** standard-hired-combat of tools/profile/standard-scenes.mjs, on each ported prefab that a gift wins over. */
+it.each(['pigman', 'bunnyman', 'spider', 'merm', 'rocky'])(
+  'a hired %s fights for its leader, and leaves when struck by them',
+  async prefab => {
+    const scene = await recorded(prefab, 'standard-hired-combat');
+    // Drawn all alike, the steps of its wander lead `near` off in a line: it is put back before its call for help.
+    const { position = [0, 0, 0] } = scene.entities.find(({ id }) => id === 'near')!;
+    const steps = scene.steps.flatMap(step => ('hit' in step ? [{ moveTo: ['near', ...position] }, step] : [step]));
+    const { told } = await replay({ ...scene, steps });
+    const joins = ['startfollowing', 'stopfollowing', 'newcombattarget'];
+    for (const entity of ['subject', 'near']) {
+      expect(firstTargets(events(told[entity], ...joins)), entity).toEqual(
+        firstTargets(events(luaTold(scene, entity), ...joins)),
+      );
+    }
+    expect(events(told.leader, 'makefriend')).toEqual(events(luaTold(scene, 'leader'), 'makefriend'));
+    for (const entity of ['foe', 'prey']) {
+      expect(events(told[entity], 'death'), entity).toHaveLength(1);
+      // Which of two bunnymen strikes it, or strikes last, is a matter of ticks; none strikes harder or softer.
+      const lua = [...blows(luaTold(scene, entity)).values()];
+      for (const damage of blows(told[entity]).values()) {
+        expect(lua, entity).toContain(damage);
+      }
+    }
+  },
+);
+
+/** standard-hired-work of tools/profile/standard-scenes.mjs. */
+it('a hired pigman chops on once its leader has, and leaves the tree to follow them away', async () => {
+  const scene = await recorded('pigman', 'standard-hired-work');
+  const { told, x } = await replay(scene);
+  for (const tree of ['tree', 'next']) {
+    expect(untimed(events(told[tree], 'worked', 'workfinished')), tree).toEqual(
+      untimed(events(luaTold(scene, tree), 'worked', 'workfinished')),
+    );
+  }
+  expect(events(told.last, 'worked').length).toBeGreaterThan(0);
+  expect(events(told.last, 'workfinished')).toEqual([]);
+  expect(x).toBeLessThan(0);
+});

@@ -187,7 +187,7 @@ function OnWork(inst: RockInstance, _worker: unknown, workleft: number): void {
       inst.remove();
     }
   } else {
-    inst.sprite.playOnce(workleft < ROCKS_MINE / 3 ? 'low' : workleft < (ROCKS_MINE * 2) / 3 ? 'med' : 'full');
+    inst.AnimState.PlayAnimation(workleft < ROCKS_MINE / 3 ? 'low' : workleft < (ROCKS_MINE * 2) / 3 ? 'med' : 'full');
   }
 }
 
@@ -221,7 +221,7 @@ function OnRockMoonCapsuleWorkFinished(inst: RockMoonShellInstance): void {
   inst.spawnSeed();
   inst.persists = false;
   inst.addTag('NOCLICK');
-  inst.sprite.playOnce('break');
+  inst.AnimState.PlayAnimation('break');
   inst.erode.start(2);
 }
 
