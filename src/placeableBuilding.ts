@@ -34,6 +34,7 @@ import { prefabInstance, type PrefabEntityManager, type PrefabInstance } from '@
 import type { Group, Object3D, Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../packages/prefab/src/transform';
 import { FIRE_PIT_ID, FIRE_PIT_PLACER, firePitPrefabs } from '@dontstarve-web/prefab/firepit';
+import { FIRESUPPRESSOR_ID, FIRESUPPRESSOR_PLACER, fireSuppressorPrefabs } from '@dontstarve-web/prefab/firesuppressor';
 import { ICE_BOX_ID, ICE_BOX_PLACER, iceBoxPrefabs } from '@dontstarve-web/prefab/icebox';
 import {
   DRAGONFLY_CHEST_ID,
@@ -96,6 +97,7 @@ const MANAGED_BUILDING_PLACERS = {
   ...MUSHROOM_LIGHT_PLACERS,
   [OCEAN_TRAWLER_ID]: OCEAN_TRAWLER_PLACER,
   [FIRE_PIT_ID]: FIRE_PIT_PLACER,
+  [FIRESUPPRESSOR_ID]: FIRESUPPRESSOR_PLACER,
   [TENT_ID]: TENT_PLACER,
   [SIESTAHUT_ID]: SIESTAHUT_PLACER,
   [MOONBASE_ID]: MOONBASE_PLACER,
@@ -177,6 +179,7 @@ export class PlaceableBuildingPlacement implements PlayerPlacement {
       ...mushroomLightPrefabs(services),
       ...oceanTrawlerPrefabs(services),
       ...firePitPrefabs(services),
+      ...fireSuppressorPrefabs(services),
       ...tentPrefabs(services),
       ...moonbasePrefabs(services),
       ...moondialPrefabs(services),

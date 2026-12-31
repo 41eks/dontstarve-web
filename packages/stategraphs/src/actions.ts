@@ -51,7 +51,7 @@ export const ACTIONS = {
   // strfn SELF needs a controller and USE a healerbuffs item on a target that cannot heal; neither is ported.
   HEAL: { priority: 0, strings: { GENERIC: '治疗' } },
   TURNON: { priority: 2, strings: { GENERIC: '打开' } },
-  TURNOFF: { priority: 2, strings: { GENERIC: '关闭' } },
+  TURNOFF: { priority: 2, strings: { GENERIC: '关闭', EMERGENCY: '紧急模式' } },
   OCEAN_TRAWLER_LOWER: { priority: 0, distance: 2.8, rmb: true, strings: { GENERIC: '下' } },
   OCEAN_TRAWLER_RAISE: { priority: 0, distance: 2.8, rmb: true, strings: { GENERIC: '起' } },
   OCEAN_TRAWLER_FIX: { priority: 0, distance: 2.8, strings: { GENERIC: '修理' } },
@@ -258,6 +258,9 @@ function strfn(act: ActionDescription): string | undefined {
             : act.invobject?.hasTag('fencebuilder')
               ? 'FENCE'
               : undefined;
+    // Lua 3294-3297
+    case 'TURNOFF':
+      return target?.hasTag('hasemergencymode') ? 'EMERGENCY' : undefined;
     case 'EAT':
       return act.invobject?.hasTag('fooddrink') ? 'DRINK' : undefined;
     case 'INTERACT_WITH':

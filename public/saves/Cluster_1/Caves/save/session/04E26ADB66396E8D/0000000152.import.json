@@ -554,6 +554,7 @@
     "punchingbag_shadow",
     "campfire",
     "nightlight",
+    "firesuppressor",
     "magician_chest",
     "tent",
     "siestahut",
@@ -1142,6 +1143,10 @@
     "nightlight": {
       "source": 1,
       "imported": 1
+    },
+    "firesuppressor": {
+      "source": 0,
+      "imported": 0
     },
     "magician_chest": {
       "source": 0,

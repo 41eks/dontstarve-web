@@ -233,6 +233,13 @@ def voidcloth_umbrella_fuel(value, context):
     context.write('fueled', {'fuel': value['fuel']})
 
 
+def firesuppressor_fuel(value, context):
+    """fueled.lua OnSave: the fuel below FIRESUPPRESSOR_MAX_FUEL, total_day_time * 5."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 2400):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
 def machine_switch(value, context):
     """machine.lua OnSave."""
     if not isinstance(value, dict) or set(value) != {'ison'} or type(value['ison']) is not bool:
@@ -1167,6 +1174,10 @@ ENTITIES = {
                        skins=building_skins()),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
+    # firesuppressor.lua onsave writes burnt only for a burnable it does not have. machine.lua saves its switch and
+    # fueled.lua the fuel when it is not full (FIRESUPPRESSOR_MAX_FUEL): the fuel first, which the switch's OnLoad reads.
+    'firesuppressor': entity({'fueled': firesuppressor_fuel, 'machine': machine_switch}, base={'building': {}},
+                             skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
     # tent.lua (both prefabs) saves burnt, finiteuses.lua the uses left (TUNING.TENT_USES and SIESTA_CANOPY_USES, both 15)

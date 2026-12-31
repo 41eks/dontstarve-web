@@ -263,6 +263,8 @@
     "./saveRecord": "./src/saveRecord.ts",
     "./cook_pot": "./src/cook_pot.ts",
     "./firepit": "./src/firepit.ts",
+    "./firesuppressor": "./src/firesuppressor.ts",
+    "./waterprojectiles": "./src/waterprojectiles.ts",
     "./icebox": "./src/icebox.ts",
     "./moontree": "./src/moontree.ts",
     "./moonbase": "./src/moonbase.ts",

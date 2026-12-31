@@ -704224,6 +704224,68 @@
           }
         }
       ],
+      "firesuppressor": [
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105848",
+          "transform": {
+            "position": [
+              1131.0,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 866.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105850",
+          "transform": {
+            "position": [
+              1249.5,
+              0.0,
+              988.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 2165
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105852",
+          "transform": {
+            "position": [
+              1278.0,
+              0.0,
+              1050.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 2314
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        }
+      ],
       "tent": [
         {
           "id": "dst_03741E1B78B29575_tent_id_102698",

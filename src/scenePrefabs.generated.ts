@@ -68,6 +68,7 @@ import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
 import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import { deerFxRegistration } from '@dontstarve-web/prefab/deer_fx';
+import { waterProjectileRegistration } from '@dontstarve-web/prefab/waterprojectiles';
 import {
   registerMolehills,
   registerLightFlierFlowers,
@@ -195,6 +196,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, wargMutatedFxRegistration);
   registerPrefabFamily(target, brambleFxRegistration);
   registerPrefabFamily(target, deerFxRegistration);
+  registerPrefabFamily(target, waterProjectileRegistration);
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);

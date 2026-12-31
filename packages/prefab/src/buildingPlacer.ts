@@ -3,6 +3,7 @@ import { PrefabDisplayGroup, SpriteResources, SpriteState, type PrefabDisplay } 
 import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
 import type { MouseControlPointer, PlayerPlacement } from '@dontstarve-web/stategraphs';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs/actionEvents';
+import { createSignal } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { Placer, type PlacerWorld } from '../../componets/src/placer';
 import { BuildCursor, declarePlacer } from './buildCursor';
@@ -32,10 +33,19 @@ export interface BuildingPlacerSpec {
   readonly fixedcameraoffset?: number | { readonly offset: number; readonly nearestangle: number };
   /** MakePlacer's facing: Transform:SetFourFaced / SetSixFaced / SetEightFaced. */
   readonly facing?: 'four' | 'six' | 'eight';
+  /** MakePlacer's onground: AnimState:SetOrientation(ANIM_ORIENTATION.OnGround). */
+  readonly onground?: boolean;
+  /** MakePlacer's scale: Transform:SetScale. */
+  readonly scale?: number;
+  /** A postinit_fn's one more entity: SetParent(inst.entity), then placer:LinkEntity. It takes the selected skin. */
+  readonly linked?: Pick<BuildingPlacerSpec, 'animation' | 'art' | 'scale'>;
 }
 
 /** The Transform method of each MakePlacer `facing`. */
 const SET_FACED = { four: 'SetFourFaced', six: 'SetSixFaced', eight: 'SetEightFaced' } as const;
+
+/** A linked entity shows while its placer does. */
+const LINKED_SHOWN = createSignal(true);
 
 /** This project draws placers translucent; MakePlacer itself only sets SetLightOverride(1). */
 const PLACER_OPACITY = 0.65;
@@ -74,6 +84,7 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     skinId?: string;
     instance: PrefabInstance;
     display: PrefabDisplay;
+    linked?: PrefabDisplay;
   };
 
   constructor(
@@ -141,6 +152,13 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
       entity => {
         art.initialize?.(entity);
         declare(entity);
+        if (spec.scale !== undefined) {
+          entity.setScale(spec.scale);
+        }
+        if (spec.onground) {
+          entity.sprite.setGround(0);
+          entity.sprite.setMeshOrder(-0.5);
+        }
       },
     );
     this.ents?.track(instance);
@@ -161,17 +179,48 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
       // The pointer off the ground blocks the placer, as the HUD under the mouse does.
       this.pointer.groundPoint() === undefined,
     ];
+    const linked = spec.linked && this.link(instance, prefab, spec.linked, declare, skinId);
     this.actionEvents?.emit('action:begin', { owner: this, action: 'BUILD' });
     this.cursor.show(`: 建造 ${spec.buildLabel}`, 'left');
-    this.placer = { buildId, skinId, instance, display };
+    this.placer = { buildId, skinId, instance, display, linked };
     // placer:OnUpdate(0) so that its position is accurate on the first frame.
     this.followPointer();
+  }
+
+  /** The linked entity, drawn as the placer's child: it moves, shows and hides with it, and takes its tint. */
+  private link(
+    inst: PrefabInstance,
+    prefab: string,
+    linked: NonNullable<BuildingPlacerSpec['linked']>,
+    declare: (entity: PrefabInstance) => void,
+    skinId: string | undefined,
+  ): PrefabDisplay {
+    const art = linked.art(this.sprites, skinId);
+    const { instance, display } = createArchiveEntity(
+      prefab,
+      this.sprites.archive(art.archive, { ...PLACER_ARCHIVE_OPTIONS, dynamicParent: true }),
+      { name: linked.animation, held: true, billboard: true },
+      `${prefab}Linked`,
+      entity => {
+        art.initialize?.(entity);
+        declare(entity);
+        if (linked.scale !== undefined) {
+          entity.setScale(linked.scale);
+        }
+      },
+      inst.status,
+    );
+    inst.AddChild(instance);
+    inst.sprite.attachFx('linked', { sprite: instance.sprite, display, active: LINKED_SHOWN, sortLayer: 2 });
+    inst.components.placer!.LinkEntity(instance);
+    return display;
   }
 
   /** Cancel only the placer; its display stops any load it started. The buffered build stays in inventory. */
   cancel(): void {
     if (this.placer) {
       this.placer.instance.remove();
+      this.placer.linked?.dispose();
       this.placer.display.dispose();
     }
     this.placer = undefined;

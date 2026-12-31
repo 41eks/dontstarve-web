@@ -470,6 +470,7 @@
     "punchingbag_shadow",
     "campfire",
     "nightlight",
+    "firesuppressor",
     "magician_chest",
     "tent",
     "siestahut",
@@ -1155,6 +1156,10 @@
     "nightlight": {
       "source": 1,
       "imported": 1
+    },
+    "firesuppressor": {
+      "source": 3,
+      "imported": 3
     },
     "magician_chest": {
       "source": 0,
@@ -5930,6 +5935,42 @@
         402,
         0,
         -301.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_firesuppressor_id_105957",
+      "prefab": "firesuppressor",
+      "sourceIndex": 1,
+      "sourceId": 105957,
+      "sourcePosition": [
+        363,
+        0,
+        177.5
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_firesuppressor_id_105959",
+      "prefab": "firesuppressor",
+      "sourceIndex": 2,
+      "sourceId": 105959,
+      "sourcePosition": [
+        402.5,
+        0,
+        -311.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_firesuppressor_id_105961",
+      "prefab": "firesuppressor",
+      "sourceIndex": 3,
+      "sourceId": 105961,
+      "sourcePosition": [
+        412,
+        0,
+        -332
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },

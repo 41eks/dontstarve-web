@@ -26,6 +26,7 @@ import { moonMushroomPrefabs } from './moon_mushroom';
 import { moonglassPrefabs } from './moonglass';
 import { MUSHROOM_PERISH, mushroomPrefabs } from './mushrooms';
 import { pondfishPrefabs, PONDFISH_ID } from './pondfish';
+import { nitrePrefabs } from './nitre';
 import { petalsPrefabs } from './petals';
 import { petalsEvilPrefabs } from './petals_evil';
 import { royalJellyPrefabs } from './royal_jelly';
@@ -255,6 +256,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     moonMushroomPrefabs(world),
     moonglassPrefabs(world),
     mushroomPrefabs(world),
+    nitrePrefabs(world),
     petalsPrefabs(world),
     petalsEvilPrefabs(world),
     pondfishPrefabs(world),

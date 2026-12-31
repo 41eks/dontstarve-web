@@ -995,6 +995,14 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       const fueled = object(c.fueled, `${path}.fueled`, ['fuel']);
       components.fueled = { fuel: number(fueled.fuel, `${path}.fueled.fuel`, 0, schema.maxFuel) };
     }
+    // machine.lua OnLoad runs the prefab's TurnOn or TurnOff, which read the fuel: it is written, and so loaded, after it.
+    if (keys.includes('machine') && c.machine !== undefined) {
+      const machine = object(c.machine, `${path}.machine`, ['ison']);
+      if (typeof machine.ison !== 'boolean') {
+        return fail(`${path}.machine.ison`, 'expected boolean');
+      }
+      components.machine = { ison: machine.ison };
+    }
     if (keys.includes('queued_charcoal') && c.queued_charcoal !== undefined) {
       if (c.queued_charcoal !== true) {
         fail(`${path}.queued_charcoal`, 'expected true');

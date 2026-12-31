@@ -290,6 +290,13 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 （`nightlight_flame.ts`）的等级；玩家在火光半径一半以内时受 −0.05 的理智光环。`c_spawn("nightlight")` 无额外参数，不能 `c_give`；
 可用 `c_give("nightmarefuel")` 取得燃料。存档只多 `fueled.fuel`，满燃料时省略。
 
+雪球发射器（`firesuppressor.ts`、`SGfiresuppressor.ts`、`firedetector.ts`）的配置、clip 和皮肤来自 `generated/firesuppressor.schema.ts`。
+开机时每秒找一次 15 单位内的火、冒烟或会枯萎的植物，发射 `snowball`（`waterprojectiles.ts`）：落点 4 单位内灭火、加 2 点寒冷值、降温 5，
+并保护植物 60 秒，玩家不受影响。关机时动作显示“紧急模式”：附近有两处烧毁且还有火，就自动开机，30 秒没有火后关机。
+燃料上限 2400，接受可烧的燃料和 `nitre`（均按 5 倍计）；燃尽后关机，不再监视，加燃料后自动开机。
+`c_spawn("firesuppressor")` 无额外参数，不能 `c_give`；可用 `c_give("nitre")` 取得燃料。存档多 `fueled.fuel`（满燃料时省略）和
+`machine.ison`。`snowball`、`firesuppressor_glow` 和范围圈 `firesuppressor_helper` 不入档。
+
 营火（`campfire.ts`）的配置、clip 和皮肤来自 `generated/campfire.schema.ts`。燃料分 4 段（上限 270、初始 135），每段决定
 `campfirefire` 的等级和 `propagator` 的范围与热量；下雨时消耗倍率为 `1 + 2.5 × 降水率`。燃尽、熄灭后播放 `dead`，在原地留下灰烬
 （烧到过最高段则为木炭），移除 `cooker`／`propagator`／`workable`，不再存档，1 秒后消散。作祟有 25% 几率加 7.5 燃料。

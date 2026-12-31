@@ -25,6 +25,7 @@ import { boatPrefabs } from '../src/boat';
 import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
 import { daywalkerPillarPrefabs } from '../src/daywalker_pillar';
+import { fireSuppressorPrefabs } from '../src/firesuppressor';
 import { hotspringPrefabs } from '../src/hotspring';
 import { iceBoxPrefabs } from '../src/icebox';
 import { InstanceAnimState } from '../src/instanceAnimState';
@@ -211,6 +212,7 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     worldFxPrefabs(),
     staffLightPrefabs(),
     cookPotPrefabs(world),
+    fireSuppressorPrefabs(world),
     iceBoxPrefabs(world),
     ruinsStatuePrefabs(),
     chessJunkPrefabs(),
@@ -364,6 +366,8 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['chessjunk1', 'standard-blast', ['subject', 'far']],
   ['cookpot', 'bomb-buildings', ['pot', 'near', 'far']],
   ['cookpot', 'star-burns', ['a', 'b', 'c']],
+  ['firesuppressor', 'standard-blast', ['subject', 'far']],
+  ['firesuppressor', 'standard-sinking', ['subject']],
   ['icebox', 'standard-blast', ['subject', 'far']],
   ['icebox', 'standard-sinking', ['subject']],
   ['ruins_statue_mage', 'standard-blast', ['subject', 'far']],
