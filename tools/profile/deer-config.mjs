@@ -15,6 +15,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { deerScenes } from './deer-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'deer';
@@ -96,6 +97,7 @@ const replay = (name, seed, { declarations, freezable, players = [], setup = [],
 
 const profile = {
   file: 'prefabs/deer.lua',
+  scenes: deerScenes,
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil'],
   brainConstants: {
     'brains/deerbrain.lua': ['SOLO_START_FACE_DIST', 'SOLO_KEEP_FACE_DIST', 'HERD_KEEPUP_DIST', 'START_ALERT_DIST'],
