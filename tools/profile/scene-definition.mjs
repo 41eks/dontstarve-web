@@ -42,7 +42,8 @@ const modules = [
  * setters to record by engine component; `ocean`, for open ocean instead of grass, on which a boat is a platform;
  * `cave`, for a cave with its quaker; `gravity`, the pull per second squared on what has a mass, which hangs in the air
  * without it; `worldEvents`, the events pushed on the world to record; `worldComponents`, more original components of the
- * world; `season`, that of a world without `clock`, autumn if not given; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on; `noEvent`, for a world without a special event, whose loot everything killed
+ * world; `season`, that of a world without `clock`, autumn if not given; `light`, how light it is everywhere, 1 if not given,
+ * whatever the hour; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on; `noEvent`, for a world without a special event, whose loot everything killed
  * would roll for.
  */
 export const defineScene = (
@@ -65,6 +66,7 @@ export const defineScene = (
     worldEvents,
     worldComponents,
     season,
+    light,
     nightmare,
     noEvent,
   },
@@ -86,6 +88,7 @@ export const defineScene = (
   worldEvents,
   worldComponents,
   season,
+  light,
   nightmare,
   noEvent,
   entities,

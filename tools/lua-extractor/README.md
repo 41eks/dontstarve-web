@@ -1430,10 +1430,13 @@ share. A scene declares:
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
-  ends it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
+  ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
+  (`trap:Harvest`), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
-  `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way.
+  `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way, unless
+  `light` says otherwise.
+- `light`: how light it is everywhere, 1 if not given. A spider cowers in the light at night, so its scenes take 0.
 - `ocean`: open ocean instead of the field, without a shore. The original `components/map.lua` tells which platform a
   point is on, and `walkableplatformmanager` who stands on it; the steps `health: [id, health]` and
   `leak: [boat, size, x, z]` damage a boat. A player on it needs the component `walkableplatformplayer`.
@@ -1598,6 +1601,11 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
+
+`tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and
+leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
+is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
+`spiderScenes.test.ts` replays them.
 
 ## Lua no scenario ran
 
