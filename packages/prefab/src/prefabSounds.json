@@ -3463,6 +3463,15 @@
   "fence": [
    "dontstarve/common/place_structure_wood"
   ],
+  "fence_electric": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
+  "fence_electric_item": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
+  "fence_electric_item_placer": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
   "fence_gate": [
    "dontstarve/common/place_structure_wood"
   ],
@@ -3528,6 +3537,39 @@
   ],
   "firepit_placer": [
    "dontstarve/common/fireAddFuel"
+  ],
+  "firesuppressor": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
+  ],
+  "firesuppressor_glow": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
+  ],
+  "firesuppressor_placer": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
   ],
   "fissure": [
    "dontstarve/sanity/shadowrock_up",
@@ -5447,6 +5489,114 @@
    "monkeyisland/trawlingpole/shake",
    "monkeyisland/trawlingpole/overload"
   ],
+  "oceanfish_medium_1": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_1_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_2": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_2_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_3": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_3_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_4": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_4_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_5": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_5_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_6": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_6_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_7": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_7_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_8": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_8_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_9": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_9_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_1": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_1_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_2": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_2_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_3": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_3_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_4": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_4_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_5": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_5_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_6": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_6_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_7": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_7_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_8": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_8_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_9": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_9_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
   "oceanhorror": [
    "dontstarve/sanity/creature1/appear",
    "dontstarve/sanity/creature1/attack",
@@ -6978,6 +7128,9 @@
   ],
   "smoke_plant": [
    "dontstarve_DLC001/summer/smolder"
+  ],
+  "snowball_item": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
   ],
   "snurtle": [
    "dontstarve/creatures/slurtle/idle",

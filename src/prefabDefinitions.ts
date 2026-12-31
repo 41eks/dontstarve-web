@@ -96,6 +96,7 @@ import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_s
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
 import { deerFxRegistration } from '@dontstarve-web/prefab/deer_fx';
+import { waterProjectileRegistration } from '@dontstarve-web/prefab/waterprojectiles';
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
 import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
@@ -414,6 +415,7 @@ import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { CAMPFIRE_CONFIG } from '../packages/prefab/src/generated/campfire.schema';
 import { CAMPFIRE_ID } from '@dontstarve-web/prefab/campfire';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { FIRESUPPRESSOR_FUEL_MAX, FIRESUPPRESSOR_ID } from '@dontstarve-web/prefab/firesuppressor';
 import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
 import { RESURRECTIONSTATUE_ID } from '@dontstarve-web/prefab/resurrectionstatue';
@@ -1978,6 +1980,8 @@ const campfire = componentParser({
   keys: ['building', 'fueled', 'queued_charcoal'],
   maxFuel: CAMPFIRE_CONFIG.fueled.maxfuel,
 });
+/** firesuppressor.lua onsave writes burnt, which it never is; machine.lua its switch and fueled.lua a level other than full. */
+const firesuppressor = componentParser({ keys: ['building', 'fueled', 'machine'], maxFuel: FIRESUPPRESSOR_FUEL_MAX });
 /** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
 const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGHT_LIGHT_FUEL_MAX });
 /** resurrectionstatue.lua onsave writes burnt; attunable.lua the userids linked to it, which a burnt one has lost. */
@@ -2877,6 +2881,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [RABBITHOUSE_ID]: burntBuilding,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
+      [FIRESUPPRESSOR_ID]: firesuppressor,
       [CAMPFIRE_ID]: campfire,
       [NIGHT_LIGHT_ID]: nightlight,
       [RESURRECTIONSTATUE_ID]: resurrectionStatue,
@@ -4009,6 +4014,8 @@ const WORLD_PREFAB_DEFINITIONS = {
   wargMutatedFx: describePrefabs(wargMutatedFxRegistration.families.wargMutatedFx, empty),
   // deer_fx.lua: inst.persists = false.
   deerFx: describePrefabs(deerFxRegistration.families.deerFx, empty),
+  // waterprojectiles.lua snowball: inst.persists = false; the Ice Flingomatic launches it.
+  waterProjectiles: describePrefabs(waterProjectileRegistration.families.waterProjectiles, empty),
   // bramblefx.lua: inst.persists = false.
   brambleFx: describePrefabs(brambleFxRegistration.families.brambleFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.

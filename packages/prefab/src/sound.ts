@@ -6,6 +6,68 @@ import { PrefabDependencies } from './prefabDependencies';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // firesuppressor.lua and SGfiresuppressor.lua: dontstarve_DLC001.fev common.
+  'dontstarve_DLC001/common/machine_fuel': {
+    bank: 'lightninggoat',
+    streams: [48, 46, 47],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.223872110247612,
+    layers: [
+      { bank: 'stuff', streams: [33, 34, 35, 36, 37], playMode: 'randomNoRepeat' },
+      { bank: 'bearger', streams: [33, 34, 35], playMode: 'randomNoRepeat' },
+    ],
+  },
+  'dontstarve_DLC001/common/firesupressor_on': {
+    bank: 'stuff',
+    streams: [41],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve_DLC001/common/firesupressor_off': {
+    bank: 'stuff',
+    streams: [40],
+    loop: false,
+    volume: 0.19498446583747864,
+  },
+  'dontstarve_DLC001/common/firesupressor_idle': {
+    bank: 'stuff',
+    streams: [38],
+    loop: true,
+    volume: 0.07079457491636276,
+  },
+  'dontstarve_DLC001/common/firesupressor_chuff': {
+    bank: 'stuff',
+    streams: [33, 34, 35, 36, 37],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.09015711396932602,
+  },
+  'dontstarve_DLC001/common/firesupressor_warningbell': {
+    bank: 'stuff',
+    streams: [19],
+    loop: false,
+    volume: 0.1798870861530304,
+  },
+  'dontstarve_DLC001/common/firesupressor_spin': {
+    bank: 'stuff',
+    streams: [44],
+    loop: false,
+    volume: 0.1412537544965744,
+  },
+  'dontstarve_DLC001/common/firesupressor_shoot': {
+    bank: 'stuff',
+    streams: [42, 43],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve_DLC001/common/firesupressor_craft': {
+    bank: 'stuff',
+    streams: [32],
+    loop: false,
+    volume: 0.17782793939113617,
+  },
   // merm.lua and SGmerm.lua: dontstarve.fev creatures/merm, of merm.fsb and wurt.fsb, and characters/wurt/merm.
   // Nothing plays its sounds.talk (characters/wurt/merm/warrior/talk).
   'dontstarve/creatures/merm/attack': {

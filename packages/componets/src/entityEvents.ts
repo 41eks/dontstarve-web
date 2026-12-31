@@ -16,6 +16,8 @@ interface TaggedInst {
  * own with `declare module` beside its pusher. An event that is not listed carries unknown data.
  */
 export interface EntityEventData {
+  /** firesuppressor.lua OnFindFire: where the fire is, which SGfiresuppressor.lua shoots at. */
+  putoutfire: { readonly firePos: import('three').Vector3 };
   ms_moonportalproximity: { instant?: boolean };
   ms_playerreroll: undefined;
   /** farmplantable.lua Plant, at the new plant. */

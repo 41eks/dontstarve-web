@@ -341,7 +341,9 @@
   "animatedBuildings": {
     "firesuppressor": {
       "archive": "firefighter.zip",
+      "buildLabel": "雪球发射器",
       "idleAnimation": "idle_off",
+      "name": "FireSuppressor",
       "skinArchives": {
         "firesuppressor_circus": "dynamic/firesuppressor_circus.zip",
         "firesuppressor_robot": "dynamic/firesuppressor_robot.zip",

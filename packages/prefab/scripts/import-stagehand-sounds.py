@@ -36,6 +36,9 @@ EVENTS_BY_PREFAB = {
     'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
         'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
         'bodyfall_2'))),),
+    # firesuppressor.lua and SGfiresuppressor.lua; fx.lua splash_snow_fx plays the impact of its snowball.
+    'firesuppressor': (('dontstarve_DLC001', ('common/machine_fuel', *(f'common/firesupressor_{event}' for event in (
+        'on', 'off', 'idle', 'chuff', 'warningbell', 'spin', 'shoot', 'craft', 'impact')))),),
     # deer_fx.lua: the loops of the circles and of the ice circle's steam.
     'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (
         'ice_circle_LP', 'fire_circle_LP', 'steam_LP'))),),

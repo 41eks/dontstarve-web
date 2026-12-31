@@ -708,6 +708,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `punchingbag_lunar` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
 | `punchingbag_shadow` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
 | `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
+| `firesuppressor` | 可生成 | 不能入栏 | `prefabs/firesuppressor.lua`：建成即开机，搜索 15 单位内的火、冒烟和枯萎植物并发射 `snowball`；关机后监视紧急情况；燃料 2400（可烧的燃料和 `nitre`）；项目存档 `fueled.fuel`（满燃料时省略）与 `machine.ison` |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `ocean_trawler` | 可生成 | 不能入栏 | `prefabs/ocean_trawler.lua:99`：4 格，收可烹饪物品与海鱼；右键放下／升起，网破后左键修理；存档 `container.items`、`oceantrawler`、`lunarhailbuildup` |

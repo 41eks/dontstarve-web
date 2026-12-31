@@ -107,6 +107,14 @@ export class Witherable {
   IsWithered(): boolean {
     return this.withered.value;
   }
+  /** Lua 187-189 */
+  IsProtected(): boolean {
+    return this.protection.remainingSeconds !== undefined;
+  }
+  /** Lua 191-193 */
+  CanWither(): boolean {
+    return !this.withered.value;
+  }
   /** witherable.lua CanRejuvenate: a withered crop stays withered. */
   CanRejuvenate(): boolean {
     return this.withered.value && this.inst.components?.crop === undefined;
@@ -146,9 +154,7 @@ export class Witherable {
       return;
     }
     this.protection.start(seconds);
-    if (this.IsWithered()) {
-      this.ForceRejuvenate();
-    }
+    this.ForceRejuvenate();
     // DelayWither does nothing for a crop that stays withered.
     if (this.enabled && !this.IsWithered() && seconds > (this.delay.remainingSeconds ?? 0)) {
       this.Stop();

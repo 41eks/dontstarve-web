@@ -28,6 +28,7 @@ export const PERISH_SUPERSLOW = 40 * TOTAL_DAY_TIME;
 export const TINY_FUEL = 7.5;
 export const SMALL_FUEL = 15;
 export const MED_FUEL = 45;
+export const MED_LARGE_FUEL = 90;
 export const LARGE_FUEL = 180;
 
 /** SetPerishTime and onperishreplacement of one food: its fn's, and the item spec's, which bounds a saved time. */
