@@ -9,6 +9,7 @@ import {
   snapshotClips,
   tags as prefabTags,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RockAvocadoBushInstance';
@@ -21,6 +22,22 @@ const instance = 'RockAvocadoBushInstance';
  */
 const profile = {
   file: 'prefabs/rock_avocado_bush.lua',
+  scenes: standardScenes('rock_avocado_bush', {
+    chains: ['blast', 'fire'],
+    prefabFiles: [
+      'prefabs/rock_avocado_bush.lua',
+      'prefabs/rock_avocado_fruit.lua',
+      'prefabs/plantables.lua',
+      'prefabs/twigs.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      rock_avocado: ['rock_avocado.zip'],
+      rock_avo_fruit_master: ['rock_avocado_fruit.zip'],
+      twigs: ['twigs.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

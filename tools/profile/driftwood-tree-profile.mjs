@@ -15,6 +15,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 /**
@@ -428,6 +429,24 @@ export const driftwoodTree = (prefab, isLarge) => ({
   prefab,
   profile: {
     file: 'prefabs/driftwood_trees.lua',
+    scenes: standardScenes(prefab, {
+      chains: ['blast', 'fire'],
+      extraModules: ['components/lootdropper'],
+      prefabFiles: [
+        'prefabs/driftwood_trees.lua',
+        'prefabs/driftwood.lua',
+        'prefabs/twigs.lua',
+        'prefabs/charcoal.lua',
+        'prefabs/ash.lua',
+      ],
+      animations: {
+        [prefab]: [`${prefab}.zip`],
+        driftwood_log: ['driftwood_log.zip'],
+        twigs: ['twigs.zip'],
+        charcoal: ['charcoal.zip'],
+        ashes: ['ash.zip'],
+      },
+    }),
     scenarios: [...shared, ...(isLarge ? large : small)],
     typeImports,
   },

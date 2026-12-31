@@ -11,6 +11,7 @@ import {
   snapshotClips,
   tags as prefabTags,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'LivingTreeInstance';
@@ -19,6 +20,16 @@ const tuning = ['LUNARHAIL_BUILDUP_DECAY_TICK_TIME', 'LUNARHAIL_BUILDUP_DECAY_RA
 
 const profile = {
   file: 'prefabs/livingtree.lua',
+  scenes: standardScenes('livingtree', {
+    chains: ['blast', 'fire'],
+    prefabFiles: ['prefabs/livingtree.lua', 'prefabs/charcoal.lua', 'prefabs/livinglog.lua', 'prefabs/ash.lua'],
+    animations: {
+      evergreen_living_wood: ['evergreen_living_wood.zip'],
+      charcoal: ['charcoal.zip'],
+      livinglog: ['livinglog.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning },

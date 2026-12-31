@@ -55,7 +55,12 @@ export const STANDARD_CHAINS = {
   },
   fire: {
     applies: ({ components }) => components.includes('burnable') && components.includes('propagator'),
-    reached: (scene, entity) => happened(scene, entity, 'onburnt'),
+    // Burnt down, or lit by the heat and still there after it put itself out, as the stagehand does.
+    reached: (scene, entity) =>
+      happened(scene, entity, 'onburnt') ||
+      (followed(scene, entity, ['burnable:StartWildfire'], ['onignite']) &&
+        followed(scene, entity, ['onignite'], ['onextinguish']) &&
+        scene.states.at(-1).entities.some(state => state.entity === entity && state.valid)),
   },
   freeze: {
     applies: ({ components, tags }) => components.includes('freezable') && !tags.includes(CIRCLE_PROOF),

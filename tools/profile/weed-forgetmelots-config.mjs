@@ -11,6 +11,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'WeedPlantInstance';
@@ -68,6 +69,15 @@ const master = (name, seed, steps = [], options = {}) => ({
 const profile = {
   file: 'prefabs/weed_plants.lua',
   requires: ['class', 'util', 'mathutil', 'simutil', 'componentutil', 'vecutil'],
+  scenes: standardScenes('weed_forgetmelots', {
+    chains: ['blast', 'fire'],
+    prefabFiles: ['prefabs/weed_plants.lua', 'prefabs/forgetmelots.lua', 'prefabs/ash.lua', 'prefabs/fx.lua'],
+    animations: {
+      weed_forgetmelots: ['weed_forgetmelots.zip'],
+      forgetmelots: ['forgetmelots.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', ...WEED, master: false, seed: 42, uiStrings: true },
     // Construction (stage 1, grow_small), GetStatus, tending, on_planted, ignite and extinguish, save and load.

@@ -13,6 +13,14 @@ import { moondialPrefabs } from '../src/moondial';
 import { nightLightPrefabs } from '../src/nightlight';
 import { saltBoxPrefabs } from '../src/saltbox';
 import { supportPillarPrefabs } from '../src/support_pillar';
+import { livingTreePrefabs } from '../src/livingtree';
+import { monkeybarrelPrefabs } from '../src/monkeybarrel';
+import { oceanTrawlerPrefabs } from '../src/ocean_trawler';
+import { pineconeSaplingPrefabs } from '../src/pinecone_sapling';
+import { plantNormalPrefabs } from '../src/plant_normal';
+import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
+import { stagehandPrefabs } from '../src/stagehand';
+import { weedPlantPrefabs } from '../src/weed_plants';
 import { boatPrefabs } from '../src/boat';
 import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
@@ -103,6 +111,36 @@ const DRAWS: Readonly<Record<string, readonly [before: number, after: number]>> 
   sharkboi_ice_hazard: [0.49, 0.99],
   hotspring: [0.99, 0.99],
   rock_ice: [0.5, 0.4],
+  // The recorded bush is not yet bearing.
+  rock_avocado_bush: [0.1, 0.5],
+};
+
+/**
+ * Clips played as often as chance has it: a stagehand idles until the heat lights it, and the barrel shakes for each
+ * monkey that comes out, which has no port.
+ */
+const TIMED_CLIPS: Readonly<Record<string, RegExp>> = {
+  stagehand: /^PlayAnimation idle_loop_01$/,
+  monkeybarrel: /^(PlayAnimation move[12]|PushAnimation idle)$/,
+};
+
+/**
+ * A stagehand puts itself out and is lit again for as long as the star shines. How often is chance, as propagator.lua
+ * draws anew what heat it takes each half second (CalculateHeatCap): rounds that are the same count once.
+ */
+const ROUND = ['onignite', 'PlayAnimation extinguish', 'onextinguish'];
+const oneRound = (trace: readonly string[]): string[] => {
+  const isRound = (at: number) => ROUND.every((line, index) => trace[at + index] === line);
+  const kept: string[] = [];
+  for (let at = 0; at < trace.length; ) {
+    if (isRound(at) && isRound(at + ROUND.length)) {
+      at += ROUND.length;
+    } else {
+      kept.push(trace[at]);
+      at += 1;
+    }
+  }
+  return kept;
 };
 
 /** Which gem a statue holds is drawn: the recorded one is not the replayed one. */
@@ -200,6 +238,14 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     nightLightPrefabs(world),
     saltBoxPrefabs(world),
     supportPillarPrefabs(),
+    livingTreePrefabs({ TheCamera: { GetRightVec: () => new Vector3(1, 0, 0) } as never, supportsOfflineSkins: false }),
+    monkeybarrelPrefabs({}),
+    oceanTrawlerPrefabs(world),
+    pineconeSaplingPrefabs({}),
+    plantNormalPrefabs({}),
+    rockAvocadoBushPrefabs({}),
+    stagehandPrefabs({ getLightLevel: () => 1 }),
+    weedPlantPrefabs({}),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -252,7 +298,9 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
   const { GenerateLoot } = LootDropper.prototype;
   vi.spyOn(LootDropper.prototype, 'GenerateLoot').mockImplementation(function (this: LootDropper) {
     const id = [...insts].find(([, inst]) => inst.components.lootdropper === (this as unknown))?.[0];
-    const drops = operations.filter(({ entity, name }) => entity === id && name === LOOT);
+    // What fell before DropLoot was spawned by itself, as the charcoal of a burnt tree.
+    const dropped = operations.findIndex(({ entity, name }) => entity === id && name === 'lootdropper:DropLoot');
+    const drops = operations.filter(({ entity, name }, index) => entity === id && name === LOOT && index > dropped);
     return generateRecordedLoot(
       this,
       GenerateLoot,
@@ -404,6 +452,22 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['stone_table_square', 'standard-sinking', ['subject']],
   ['support_pillar', 'standard-blast', ['subject', 'far']],
   ['support_pillar', 'standard-sinking', ['subject']],
+  ['livingtree', 'standard-blast', ['subject', 'far']],
+  ['livingtree', 'standard-fire', ['subject', 'far']],
+  ['monkeybarrel', 'standard-blast', ['subject', 'far']],
+  ['monkeybarrel', 'standard-fire', ['subject', 'far']],
+  ['ocean_trawler', 'standard-blast', ['subject', 'far']],
+  ['ocean_trawler', 'standard-fire', ['subject', 'far']],
+  ['pinecone_sapling', 'standard-blast', ['subject', 'far']],
+  ['pinecone_sapling', 'standard-fire', ['subject', 'far']],
+  ['plant_normal', 'standard-blast', ['subject', 'far']],
+  ['plant_normal', 'standard-fire', ['subject', 'far']],
+  ['rock_avocado_bush', 'standard-blast', ['subject', 'far']],
+  ['rock_avocado_bush', 'standard-fire', ['subject', 'far']],
+  ['stagehand', 'standard-blast', ['subject', 'far']],
+  ['stagehand', 'standard-fire', ['subject', 'far']],
+  ['weed_forgetmelots', 'standard-blast', ['subject', 'far']],
+  ['weed_forgetmelots', 'standard-fire', ['subject', 'far']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {
@@ -411,10 +475,11 @@ describe.each(SCENES)('%s in %s', (profile, name, ids) => {
     const scene = await recorded(profile, name);
     const { traces, valid } = replay(profile, scene);
     for (const id of ids) {
-      const kept = (line: string) => !DRAWN_CLIPS.includes(profile) || !isClip(line);
+      const kept = (line: string) =>
+        !(DRAWN_CLIPS.includes(profile) && isClip(line)) && !TIMED_CLIPS[profile]?.test(line);
       const loopless = pushedWithoutLoop(scene, id);
       const trace = traces[id].map(line => loopless.find(pushed => line === `${pushed} loop`) ?? line);
-      expect(trace.filter(kept), id).toEqual(luaTrace(scene, id).filter(kept));
+      expect(oneRound(trace.filter(kept)), id).toEqual(oneRound(luaTrace(scene, id).filter(kept)));
     }
     expect(valid).toEqual(Object.fromEntries(scene.states.at(-1)!.entities.map(row => [row.entity, row.valid])));
   });

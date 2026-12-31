@@ -491,7 +491,7 @@ return function(scene, read_source, clips)
         IsInvalidTile = function() return false end, IsImpassableTile = function() return false end,
         IsShallowOceanTile = function() return false end, -- The ocean of a scene is OCEAN_ROUGH.
     })
-    env.TheInventory = engine_object(function() end, "TheInventory", {})
+    env.TheInventory = engine_object(function() end, "TheInventory", { HasSupportForOfflineSkins = function() return false end })
     env.TheCamera = engine_object(function() end, "TheCamera", {
         -- What LaunchAt throws at nobody flies towards the camera.
         GetDownVec = function() return env.Vector3(math.cos(math.rad(45)), 0, math.sin(math.rad(45))) end,

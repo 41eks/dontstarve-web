@@ -11,6 +11,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'MonkeyBarrelInstance';
@@ -40,6 +41,29 @@ const master = (name, seed, options = {}) => ({
 const profile = {
   file: 'prefabs/monkeybarrel.lua',
   requires: ['util'],
+  scenes: standardScenes('monkeybarrel', {
+    chains: ['blast', 'fire'],
+    extraModules: ['components/lootdropper', 'behaviours/faceentity', 'behaviours/follow'],
+    prefabFiles: [
+      'prefabs/monkeybarrel.lua',
+      'prefabs/poop.lua',
+      'prefabs/cave_banana_tree.lua',
+      'prefabs/monkey.lua',
+      'prefabs/ash.lua',
+      'prefabs/fx.lua',
+      'prefabs/flies.lua',
+      'prefabs/veggies.lua',
+    ],
+    animations: {
+      barrel: ['monkey_barrel.zip'],
+      poop: ['poop.zip'],
+      cave_banana: ['cave_banana.zip'],
+      ashes: ['ash.zip'],
+      kiki: ['kiki_basic.zip'],
+      flies: ['flies.zip'],
+      small_puff: ['smoke_puff_small.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     master('master', 42, {

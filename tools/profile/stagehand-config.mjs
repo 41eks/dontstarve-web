@@ -10,6 +10,7 @@ import {
   propagator,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'StagehandInstance';
@@ -17,6 +18,23 @@ const profile = {
   file: 'prefabs/stagehand.lua',
   requires: ['class', 'brain', 'behaviourtree'],
   replayAnimationSeconds: () => clipSeconds(readClips('anim/stagehand.zip', 'stagehand'), 'stagehand'),
+  scenes: standardScenes('stagehand', {
+    chains: ['blast', 'fire'],
+    extraModules: ['components/lootdropper'],
+    prefabFiles: [
+      'prefabs/stagehand.lua',
+      'prefabs/blueprint.lua',
+      'prefabs/ash.lua',
+      'prefabs/campfirefire.lua',
+      'prefabs/firefx_light.lua',
+    ],
+    animations: {
+      stagehand: ['stagehand.zip'],
+      blueprint: ['blueprint.zip'],
+      ashes: ['ash.zip'],
+      campfire_fire: ['campfire_fire.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

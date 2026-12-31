@@ -1583,7 +1583,7 @@ puts on its inst, not by judgement:
 | --- | --- | --- |
 | `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
 | `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
-| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach |
+| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach. What the star lights and puts itself out, as `stagehand`, has met it too |
 | `freeze` | `freezable`, without the tag `deergemresistance` | `standard-freeze`: the ice circle of Klaus's blue deer freezes two of the prefab whatever their resistance; a blow breaks the ice of one, the other thaws, and a third is out of reach |
 | `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
 | `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |
@@ -1617,7 +1617,7 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
-unless the port lacks what the scene needs, as `cavein_boulder`'s `standard-sinking` does: the port cannot be carried yet, so it has no `submersible`. `deerCircleScenes.test.ts`
+unless the port lacks what the scene needs, as `cavein_boulder`'s `standard-sinking` does: the port cannot be carried yet, so it has no `submersible`. The three `driftwood` trees have no port at all. `deerCircleScenes.test.ts`
 replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 

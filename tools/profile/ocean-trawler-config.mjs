@@ -19,6 +19,7 @@ import {
 } from './config-helpers.mjs';
 import { assertChecks, reader } from './hound-profile.mjs';
 import { entered, plays, replayOps } from './spider-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'OceanTrawlerInstance';
@@ -94,6 +95,23 @@ const profile = {
       end
     end })`,
   },
+  scenes: standardScenes('ocean_trawler', {
+    chains: ['blast', 'fire'],
+    prefabFiles: [
+      'prefabs/ocean_trawler.lua',
+      'prefabs/boards.lua',
+      'prefabs/rope.lua',
+      'prefabs/silk.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      ocean_trawler: ['ocean_trawler.zip'],
+      boards: ['boards.zip'],
+      rope: ['rope.zip'],
+      silk: ['silk.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', prefab: 'ocean_trawler', master: false, seed: 42, instanceMethods },
     master('master', { declarations: true, skins: true }),
