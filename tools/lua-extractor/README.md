@@ -1431,7 +1431,8 @@ share. A scene declares:
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
   ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
-  (`trap:Harvest`), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
+  (`trap:Harvest`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
+  it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
   `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way, unless
@@ -1494,6 +1495,10 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
 | | `suppressor-freezes` | the snowball that puts the pot out also adds 2 coldness within 4: the pigman beside it freezes, thaws 10 s later and is free after 20; the hound of fire (resistance 4) does not freeze, the player is not chilled, a pigman 8 away is out of reach |
 | | `suppressor-burning-creature` | a pigman lit by a fire staff is the target itself: one snowball puts it out and freezes it |
+| | `suppressor-emergency` | switched off, it warns at the first pot burnt down, and at the second, with a third on fire, switches itself on, puts it out, and off again 30 s after the shot; a pot 20 away does not count |
+| | `suppressor-fuel` | out of fuel it leaves a fire alone and watches nothing; nitre switches it on again |
+| | `suppressor-asleep` | asleep, it puts a fire out 1 to 2 s after it found it, without a snowball |
+| | `suppressor-plants` | a snowball for the grass that can wither, protected for 60 s, and one for the withered grass, which grows again; the grass out of its range is left alone |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -2053,6 +2058,31 @@ pnpm extract:lua --prefab sewing_mannequin --scaffold OnActivate
 The profile runs `prefabs/sewing_mannequin.lua` with `util.lua`, `prefabutil.lua` (`MakePlacer`) and `fonts.lua` (the talker's `TALKINGFONT`) loaded. It records the client and two MasterSim seeds; the first also records skins. The recorder accepts `DynamicShadow:SetSize`, `hauntable:SetHauntValue`, and the field-configured `talker`, `stageactor`, `inventory`, `trader` (`SetAbleToAcceptTest`), `activatable`, `colouradder` and `bloomer`. The two seeds draw different `MakeMediumPropagator` values, which the config checks against the `medium` preset's ranges before writing the preset.
 
 `sewing_mannequin.schema.ts` supplies the archive, bank and build, idle clip, four facings, hidden layers, tags, deploy radius, shadow size, minimap icon, talker settings, scrapbook fields, the component list, inventory `maxslots`, the trader's `deleteitemonaccept` / `acceptnontradable`, hammer work, `activatable.quickaction`, `savedrotation.dodelayedpostpassapply`, burn and haunt settings, the listened events, the skin `sewing_mannequin_an` and the clip table: `burnt`, `hit`, `idle`, `place`, `swap` in four facings and `placer` in eight, with nothing played outside the bank and no dynamic clips. `localContracts` types `has_any_equipment`, `CanSwap`, `become_inactive` and `fn`, which no registration records. No scenario runs a callback, so all 16 local functions are listed by `--unexecuted`. The CLI writes the archive, idle clip and skins into `animatedBuildings.sewing_mannequin` in `packages/prefab/src/definitions.json`.
+
+## Ice Flingomatic (`firesuppressor`, `snowball`)
+
+`firesuppressor` records its client and MasterSim constructors, its warning light (`firesuppressor_glow`) and its placer.
+`master` keeps stand-ins of the components and runs each callback by itself, `master-skinned` the fuel meter of a skin, and
+`master-graph` replays `SGfiresuppressor` through all its states with the original `machine`, `fueled`, `firedetector` and
+`workable`. `snowball` records the projectile of `prefabs/waterprojectiles.lua`. There is no brain.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab firesuppressor --base-only
+pnpm extract:lua --prefab firesuppressor
+pnpm extract:lua --prefab snowball
+python3 packages/prefab/scripts/import-building-skins.py --prefab firesuppressor
+pnpm extract:lua --scaffold components/firedetector.lua --state-drafts
+pnpm extract:lua --scaffold prefabs/firesuppressor.lua --state-drafts
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#ToggleWarningSound' --state-drafts
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#PlayWarningSound' --state-drafts
+# One of turn_on, turn_off, idle_on, idle_off, light_on, light_off, idle_light_on, turn_on_light, spin_up, shoot, spin_down, place, hit.
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#State:shoot' --state-drafts
+```
+
+What no scenario runs is run by a scene (`SpreadProtectionAtPoint` and the sleeping branch of `OnFindFire`, `TurnOff`, `oninit`,
+the fade of the light) or cannot run: the prefab has no `burnable`, so `onhammered`, `onsave` and `onload` never meet a burnt or
+burning one, nothing passes `instant` to `TurnOn` or `TurnOff`, so `idle_on` is never told of an emergency, and no code enters
+`place`.
 
 ## Stagehand
 

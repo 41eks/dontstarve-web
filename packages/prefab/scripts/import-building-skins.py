@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["campfire", "cookpot", "firepit", "pighouse", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox", "hambat"]
+SKINNED_PREFABS = ["campfire", "cookpot", "firepit", "pighouse", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox", "hambat", "firesuppressor"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -39,6 +39,8 @@ BASE_ARCHIVES = {
     "icebox": ["anim/ice_box.zip"],
     # tent.lua siestahut_assets Asset("ANIM", "anim/siesta_canopy.zip"): bank and build in one archive.
     "siestahut": ["anim/siesta_canopy.zip"],
+    # firesuppressor.lua Asset("ANIM", "anim/firefighter.zip"): bank and build in one archive.
+    "firesuppressor": ["anim/firefighter.zip"],
 }
 # What a skin's fx_prefab draws with, by the skinned prefab.
 SKIN_FX_ARCHIVES = {
@@ -48,8 +50,13 @@ SKIN_FX_ARCHIVES = {
     "icebox": ["anim/bat_tree_fx.zip"],
 }
 
-# chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.
+# What else a prefab draws with. chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.
 EXTRA_ARCHIVES = {
+    # firesuppressor.lua's fuel meter, warning light and range, and waterprojectiles.lua's snowball.
+    "firesuppressor": [
+        "anim/firefighter_meter.zip", "anim/firefighter_glow.zip", "anim/firefighter_placement.zip",
+        "anim/firefighter_projectile.zip",
+    ],
     "hutch": [
         "anim/hutch.zip", "anim/hutch_build.zip", "anim/hutch_musicbox_build.zip",
         "anim/hutch_pufferfish_build.zip", "anim/hutch_lightfx_base.zip",
