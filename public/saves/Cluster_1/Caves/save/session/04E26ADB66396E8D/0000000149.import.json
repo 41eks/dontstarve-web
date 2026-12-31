@@ -510,6 +510,7 @@
     "fissure_lower",
     "fissure_grottowar",
     "atrium_statue",
+    "atrium_statue_facing",
     "atrium_overgrowth",
     "fossil_piece",
     "sketch",
@@ -979,6 +980,10 @@
     "atrium_statue": {
       "source": 15,
       "imported": 15
+    },
+    "atrium_statue_facing": {
+      "source": 4,
+      "imported": 4
     },
     "atrium_overgrowth": {
       "source": 4,
@@ -7866,6 +7871,54 @@
         -378
       ],
       "sourceNode": "AtriumMaze:7:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102893",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 1,
+      "sourceId": 102893,
+      "sourcePosition": [
+        175,
+        0,
+        -580
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102894",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 2,
+      "sourceId": 102894,
+      "sourcePosition": [
+        156,
+        0,
+        -587
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102895",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 3,
+      "sourceId": 102895,
+      "sourcePosition": [
+        168,
+        0,
+        -587
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102896",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 4,
+      "sourceId": 102896,
+      "sourcePosition": [
+        156,
+        0,
+        -561
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_overgrowth_index_000001",

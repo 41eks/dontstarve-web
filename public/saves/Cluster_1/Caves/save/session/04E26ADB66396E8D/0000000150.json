@@ -256003,6 +256003,72 @@
           "components": {}
         }
       ],
+      "atrium_statue_facing": [
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102893",
+          "transform": {
+            "position": [
+              573.0,
+              0.0,
+              1680.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -135
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102894",
+          "transform": {
+            "position": [
+              516.0,
+              0.0,
+              1701.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -44.999992370605
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102895",
+          "transform": {
+            "position": [
+              552.0,
+              0.0,
+              1701.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -44.999992370605
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102896",
+          "transform": {
+            "position": [
+              516.0,
+              0.0,
+              1623.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": 90
+            }
+          }
+        }
+      ],
       "atrium_overgrowth": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_overgrowth_index_000001",

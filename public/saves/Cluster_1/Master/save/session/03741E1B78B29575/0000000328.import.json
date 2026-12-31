@@ -431,6 +431,7 @@
     "fissure_lower",
     "fissure_grottowar",
     "atrium_statue",
+    "atrium_statue_facing",
     "atrium_overgrowth",
     "fossil_piece",
     "sketch",
@@ -989,6 +990,10 @@
       "imported": 0
     },
     "atrium_statue": {
+      "source": 0,
+      "imported": 0
+    },
+    "atrium_statue_facing": {
       "source": 0,
       "imported": 0
     },
