@@ -7,7 +7,6 @@ import { flingLoot } from '@dontstarve-web/prefab/itemPrefabs';
 import { turfItemForTile } from '@dontstarve-web/prefab/turfs';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
-import type { FireFxHost } from '@dontstarve-web/prefab/treeFire';
 import { Vector3 } from 'three';
 import type { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import type { camera, followCamera } from '../camera';
@@ -22,7 +21,6 @@ export interface ScenePrefabServices {
   readonly world: CANNON.World;
   readonly worldState: WorldState;
   readonly inventory: InventoryStore;
-  readonly prefabFire: FireFxHost;
   readonly itemSprites: SpriteResources;
   readonly prefabBaseUrl: string;
   readonly dynamicMusic: DynamicMusic;

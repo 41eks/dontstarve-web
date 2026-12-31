@@ -33,7 +33,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
+import { BurnableBinding, TREE_BURN_TIME } from './treeFire';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -97,7 +97,6 @@ export interface EvergreenSaveState {
 }
 
 export interface EvergreenWorld {
-  readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
 }
 
@@ -278,7 +277,6 @@ function bindFire(inst: EvergreenInstance): void {
     inst.hasTag('stump')
       ? { propagator: 'small', burnTime: 10, fxLevel: 2, onBurnt: () => burnStump(inst) }
       : { propagator: 'medium', burnTime: TREE_BURN_TIME, fxLevel: 5, onBurnt: () => tree_burnt(inst) },
-    inst.world,
   );
 }
 

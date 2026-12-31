@@ -118,18 +118,14 @@ function fn(world: PlantPrefabWorld): MonkeytailInstance {
   workable.SetWorkLeft(1);
 
   // MakeSmallBurnable(inst, TUNING.SMALL_FUEL) + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 15,
-      fxLevel: 2,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 15,
+    fxLevel: 2,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   MakeNoGrowInWinter(inst);
   return inst;

@@ -67,7 +67,7 @@ export const BEEQUEEN_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as the queen's and her guards' prefabs, stategraphs and brains reach them. */
-export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+export type BeeQueenWorld = Pick<PrefabWorldContext, 'physics'> & {
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
   shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
 };
@@ -485,9 +485,7 @@ function fn(
 ): BeeQueenInstance {
   const inst = new BeeQueenInstance(BEEQUEEN_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.beeWorld = world;
   inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;

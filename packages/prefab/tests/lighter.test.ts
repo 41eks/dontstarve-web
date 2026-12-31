@@ -30,7 +30,7 @@ import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();

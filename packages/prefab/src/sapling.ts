@@ -112,18 +112,14 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
   workable.SetWorkLeft(1);
 
   // MakeMediumBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 20,
-      fxLevel: 3,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 20,
+    fxLevel: 3,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   MakeNoGrowInWinter(inst);
   return inst;

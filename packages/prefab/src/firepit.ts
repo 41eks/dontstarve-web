@@ -65,10 +65,6 @@ export class FirePitInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext, position: ReadonlyVector3) {
     super(FIRE_PIT_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A firepit needs the world's fire effects");
-    }
     this.BindWorld(world);
     // The pit lights in fn, and its fire's sounds start where the pit stands.
     this.setPosition(position.x, 0, position.z);
@@ -96,7 +92,6 @@ export class FirePitInstance extends PrefabInstance {
     // Settled before the burnable goes: its last update can still reach the fire level.
     const fueled = (this.fueled = addComponent(this, 'fueled', Fueled<FirePitInstance>));
     const burnable = addComponent(this, 'burnable', Burnable);
-    burnable.SetFXSpawner(data => (data.prefab === CAMPFIREFIRE_ID ? fire.spawnCampfire(this, data) : undefined));
     burnable.AddBurnFX(CAMPFIREFIRE_ID, { x: 0, y: 25, z: 0 }, 'firefx', true, undefined, true);
     // ListenForEvent("onextinguish", onextinguish)
     burnable.SetOnExtinguishFn(() => fueled.InitializeFuelLevel(0));

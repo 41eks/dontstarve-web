@@ -72,7 +72,7 @@ export const OnLoseChild: Lua.OnLoseChild = luaFunction('OnLoseChild', (inst, ch
   // Lua 500-501
   addComponent(inst, 'fuel', Fuel).fuelvalue = CONFIG.dead.fuel;
   // Lua 502-503: MakeSmallBurnable(inst, TUNING.SMALL_BURNTIME) and MakeSmallPropagator(inst), with the item's fire.
-  bindBurnableItem(inst, inst.fruitWorld, CONFIG.dead.burnable.fxLevel);
+  bindBurnableItem(inst);
 });
 
 /** Lua 506-508. */

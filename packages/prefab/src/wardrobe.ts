@@ -120,10 +120,6 @@ function onload(inst: PrefabInstance, data: EntityPersistData): void {
 
 /** Lua 79-139 */
 function fn(world: PrefabWorldContext): WardrobeInstance {
-  const { fire } = world;
-  if (!fire) {
-    throw new Error("A wardrobe needs the world's fire effects");
-  }
   const inst = new WardrobeInstance(
     WARDROBE_ID,
     new SpriteState({ name: declaration.idleAnimation, held: true, billboard: true }),
@@ -160,22 +156,18 @@ function fn(world: PrefabWorldContext): WardrobeInstance {
   workable.SetOnWorkCallback(onhit);
 
   // Lua 127-128: MakeLargeBurnable(inst, nil, nil, true) and MakeMediumPropagator(inst)
-  const burn = new BurnableBinding(
-    inst,
-    {
-      burnTime: 30,
-      fxLevel: 4,
-      propagator: 'medium',
-      onExtinguish: () => {
-        inst.SoundEmitter.PlaySound('dontstarve/common/fireOut');
-      },
-      onBurnt: () => {
-        DefaultBurntStructureFn(inst);
-        burn.dispose();
-      },
+  const burn = new BurnableBinding(inst, {
+    burnTime: 30,
+    fxLevel: 4,
+    propagator: 'medium',
+    onExtinguish: () => {
+      inst.SoundEmitter.PlaySound('dontstarve/common/fireOut');
     },
-    { fire },
-  );
+    onBurnt: () => {
+      DefaultBurntStructureFn(inst);
+      burn.dispose();
+    },
+  });
   inst.onRemove(() => burn.dispose());
 
   // Lua 130

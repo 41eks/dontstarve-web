@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FIRE_PIT_ID } from '../src/firepit';
 import { Update } from '../../prefab/src/update';
-import { FireFxHost } from '../src/treeFire';
 import { createSignal, scheduler } from '../../signals/src';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { RainImmunity } from '../../componets/src/rainimmunity';
@@ -85,8 +84,6 @@ it('burns its fuel down through the fire levels, goes out empty and relights whe
     expect(components.inspectable!.getstatus!()).toBe('NORMAL');
     let current = fire(model);
     expect(current.fx!.follow).toMatchObject({ layered: true, symbol: { value: { symbol: 'firefx', x: 0, y: 25 } } });
-    // campfirefire only plays and queues clips: the pit merges it from the fire's shared frames, with no display.
-    expect(current.fx!.display).toBeUndefined();
     expect(current.animation).toBe('level3');
     expect(current.light).toMatchObject({ radius: 3 * (TILE_SIZE / 4), intensity: 0.8, falloff: 0.33 });
 
@@ -187,8 +184,7 @@ it('burns faster in rain by its precipitation rate, and at the base rate in snow
 });
 
 it("flickers through the world's component updates, and a removed pit stops its fire, sound and fuel", async () => {
-  const fx = FireFxHost.create(undefined);
-  const { placement, play } = createPlacement({ fire: fx });
+  const { placement, play } = createPlacement();
   const stop = vi.fn();
   play.mockReturnValue({ stop, isPlaying: () => true, setVolume: vi.fn() });
   try {
@@ -217,7 +213,6 @@ it("flickers through the world's component updates, and a removed pit stops its 
     expect(() => Update(0.1)).not.toThrow();
   } finally {
     placement.dispose();
-    fx.dispose();
   }
 });
 

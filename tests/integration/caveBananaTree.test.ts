@@ -12,7 +12,6 @@ import {
   CAVE_BANANA_GROW_TIME,
 } from '../../packages/prefab/src/cave_banana_tree';
 import { PlaySound } from '../../packages/prefab/src/sound';
-import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../src/prefabDefinitions';
@@ -52,7 +51,6 @@ async function setup() {
   const inventory = createInventoryStore();
   const area = createTestArea();
   const content = bindTestWorld(area.query);
-  const fire = FireFxHost.create();
   const itemWorld = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -73,9 +71,7 @@ async function setup() {
   );
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
-  registerPrefabFamily({ prefabs, registry }, caveBananaTreeRegistration, {
-    fire,
-  });
+  registerPrefabFamily({ prefabs, registry }, caveBananaTreeRegistration, {});
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   await area.ready;
   await area.visit(position);
@@ -130,7 +126,6 @@ async function setup() {
       registry.dispose();
       inventory.dispose();
       itemWorld.dispose();
-      fire.dispose();
       content.unbind();
       area.dispose();
     },

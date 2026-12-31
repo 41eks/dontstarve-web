@@ -40,7 +40,6 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import type { SoundEventPath } from './sound';
 import { MakeSmallBurnable, MakeSmallPropagator } from './standardcomponents';
-import type { FireFxHost } from './treeFire';
 import { WORLD_TILES } from './turfMap';
 import { GetRandomMinMax, weighted_random_choice } from './util';
 import { SEED_WEIGHTS } from './veggies';
@@ -113,7 +112,6 @@ export interface FarmPlantSaveState {
 
 /** What the scene injects into every farm plant. */
 export interface FarmPlantWorld {
-  fire?: FireFxHost;
   /** TheWorld.Map:GetEntitiesOnTileAtPoint. */
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): readonly PrefabInstance[];
   /**
@@ -995,9 +993,7 @@ const MakePlant =
     // Lua 793-801: the bank and build are the definition's assets.
     const inst = new FarmPlantInstance(plant_def.prefab, new SpriteState({ name: '', billboard: true }));
     inst.world = world;
-    inst.BindWorld({
-      fire: world.fire,
-    });
+    inst.BindWorld({});
     const cycle = TheWorld.state.watch(WorldContentKey.Cycle, stop => inst.onRemove(stop));
     const isnight = createMemo(() => cycle.get() === 'night');
     inst.onRemove(() => isnight.dispose());

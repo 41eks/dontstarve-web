@@ -13,7 +13,6 @@ import {
   type RockAvocadoSaplingInstance,
 } from '../src/rock_avocado_fruit_sprout_sapling';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { FireFxHost } from '../src/treeFire';
 import { rockAvocadoProduct } from '../src/rock_avocado_fruit';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
@@ -35,7 +34,7 @@ import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();
@@ -65,16 +64,8 @@ function setup() {
   const bushes = plantManager(rockAvocadoBushPrefabs, scene, {
     physics,
   });
-  const sproutDisplays = new PrefabDisplayGroup(scene),
-    fire = FireFxHost.create('/dst/data/anim');
-  const sprouts = prefabManager(
-    sproutDisplays,
-    '/dst/data/anim',
-    {
-      fire,
-    },
-    rockAvocadoSaplingPrefabs,
-  );
+  const sproutDisplays = new PrefabDisplayGroup(scene);
+  const sprouts = prefabManager(sproutDisplays, '/dst/data/anim', {}, rockAvocadoSaplingPrefabs);
   // The fixture keeps the saplings and the bushes on managers of their own.
   const bind = () =>
     mockSpawnPrefab((prefab, at) =>
@@ -139,7 +130,6 @@ function setup() {
     dispose: () => {
       registry.dispose();
       sproutDisplays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };

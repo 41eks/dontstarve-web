@@ -3565,6 +3565,14 @@ const sounds = {
       { bank: 'common', streams: [158, 159, 160, 161] },
     ],
   },
+  // character_fire.lua firelevels → dontstarve.fev sounddef 41 → common file_index 156 (+ 1).
+  'dontstarve/common/treefire': {
+    bank: 'common',
+    streams: [157],
+    playMode: 'randomNoRepeat',
+    loop: true,
+    volume: 0.3548133969306946,
+  },
   // fire.lua firelevels 5–6 → dontstarve.fev sounddef 78 → common file_index 327 and 157–159 (+ 1).
   'dontstarve/common/forestfire': {
     bank: 'common',

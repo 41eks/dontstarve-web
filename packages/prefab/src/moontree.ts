@@ -16,7 +16,7 @@ import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { BurnableBinding, TREE_BURN_TIME, type BurnSpec, type FireFxHost } from './treeFire';
+import { BurnableBinding, TREE_BURN_TIME, type BurnSpec } from './treeFire';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -68,7 +68,6 @@ SetSharedLootTable('moontree_burnt', [['charcoal', 1]]);
 const UNIT = TILE_SIZE / 4;
 
 export interface MoonTreeWorld {
-  readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
 }
 
@@ -213,7 +212,7 @@ function bindFire(inst: MoonTreeInstance): void {
   if (inst.IsAsleep() || inst.burn || inst.hasTag('burnt') || inst.isRemoved) {
     return;
   }
-  inst.burn = new BurnableBinding(inst, burnSpec(inst), inst.world);
+  inst.burn = new BurnableBinding(inst, burnSpec(inst));
 }
 
 function unbindFire(inst: MoonTreeInstance): void {

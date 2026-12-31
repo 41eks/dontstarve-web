@@ -107,7 +107,7 @@ export function configureGunpowderEntity(entity: ItemEntity): void {
 export function gunpowderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
     [GUNPOWDER_ID]: groundItemPrefab(GUNPOWDER_ID, world, {
-      configure: inst => bindBurnableItem(inst, world),
+      configure: inst => bindBurnableItem(inst),
     }),
   };
 }

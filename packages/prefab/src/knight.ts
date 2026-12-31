@@ -37,7 +37,6 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 
 /**
  * prefabs/knight.lua: MakeKnight with the normal postinits. Not ported: knight_nightmare (nightmare_common_postinit,
@@ -45,9 +44,6 @@ import type { PrefabWorldContext } from './worldContext';
  * (onruinsrespawn, Lua 623-627).
  */
 export const KNIGHT_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as knight.lua, SGknight.lua and knightbrain.lua reach them. */
-export type KnightWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -136,12 +132,10 @@ const normal_master_postinit: Lua.normal_master_postinit = luaFunction(
 );
 
 /** Lua 87-167: MakeKnight's fn on the master sim, in its order. */
-function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): KnightInstance {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): KnightInstance {
   const inst = new KnightInstance(KNIGHT_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = CreateBrainWorld();
 
   // Lua 90-102. MakeCharacterPhysics (Lua 96-97) is the definition's physics and SetBank its assets.
@@ -253,10 +247,10 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
 }
 
 /** MakeKnight("knight", ...), Lua 629. */
-export function knightPrefabs(world: KnightWorld): Record<typeof KNIGHT_ID, PrefabEntityDefinition<KnightInstance>> {
+export function knightPrefabs(): Record<typeof KNIGHT_ID, PrefabEntityDefinition<KnightInstance>> {
   return {
     [KNIGHT_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: KNIGHT_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

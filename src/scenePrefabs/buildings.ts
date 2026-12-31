@@ -21,20 +21,12 @@ export function registerBuildings(
     worldState,
     world,
     inventory,
-    prefabFire,
     dynamicMusic,
     onBuildingInteraction,
     playerInstance,
     view,
   }: ScenePrefabInputs<
-    | 'worldState'
-    | 'world'
-    | 'inventory'
-    | 'prefabFire'
-    | 'dynamicMusic'
-    | 'onBuildingInteraction'
-    | 'playerInstance'
-    | 'view'
+    'worldState' | 'world' | 'inventory' | 'dynamicMusic' | 'onBuildingInteraction' | 'playerInstance' | 'view'
   >,
 ) {
   const { prefabs, registry } = target;
@@ -42,7 +34,6 @@ export function registerBuildings(
     {
       ...view,
       physics: world,
-      fire: prefabFire,
       weather: worldState.weather,
       dynamicMusic,
       getLocalTemperature: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),

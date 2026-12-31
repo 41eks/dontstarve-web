@@ -17,7 +17,6 @@ import { PlaySound } from '../src/sound';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
-import { FireFxHost } from '../src/treeFire';
 import { PrefabDisplayGroup } from '../../display/src';
 import { createSignal } from '../../signals/src';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -249,7 +248,6 @@ it('queues magic station transitions across reskinning, then rebuilds transient 
 });
 
 it('c_spawn then c_save reloads a research lab as a prototyper in the building save shape', async () => {
-  const fire = FireFxHost.create();
   const registryFor = () => {
     const scene = new THREE.Scene(),
       displays = new PrefabDisplayGroup(scene);
@@ -262,7 +260,6 @@ it('c_spawn then c_save reloads a research lab as a prototyper in the building s
       cameraHeading: createSignal(45),
       TheCamera: fixedCamera(45),
       renderer: { domElement: new EventTarget() },
-      fire,
       createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     } as unknown as WorldContext;
     const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
@@ -324,6 +321,5 @@ it('c_spawn then c_save reloads a research lab as a prototyper in the building s
     first.dispose();
     restored.dispose();
     inventory.dispose();
-    fire.dispose();
   }
 });

@@ -26,7 +26,6 @@ import { createArchiveSprite } from '../../animation/src/archiveSprite';
 import { FACING, facingFromRotation, selectsFacing } from '../../animation/src/facing';
 import { createMemo, createSignal, EventEmitter, scheduler } from '../../signals/src';
 import type { PlayerActionEvents } from '../../stategraphs/src/actionEvents';
-import { FireFxHost } from '../src/treeFire';
 import { snapToWallSlotCenter } from '../src/tile';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { PlaceableBuildingPlacement } from '../../../src/placeableBuilding';
@@ -48,7 +47,7 @@ import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function meshes(model: THREE.Object3D): THREE.Mesh[] {
@@ -81,8 +80,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   camera.updateMatrixWorld();
   const canvas = new EventTarget(),
     awake = createSignal(true);
-  const heading = createSignal(45),
-    fire = FireFxHost.create();
+  const heading = createSignal(45);
   const dropLoot = vi.fn(),
     addWall = vi.spyOn(TheWorld.Pathfinder, 'AddWall'),
     removeWall = vi.spyOn(TheWorld.Pathfinder, 'RemoveWall');
@@ -100,7 +98,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     player,
     physics: new CANNON.World(),
     renderer: { domElement: canvas },
-    fire,
     tickingarea: () => createMemo(() => awake.get()),
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     actionEvents: new EventEmitter<PlayerActionEvents>(),
@@ -128,7 +125,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   };
   return {
     world,

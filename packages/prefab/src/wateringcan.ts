@@ -153,7 +153,7 @@ export const wateringcanVisual: EquipmentVisualFactory = item => {
 export function wateringcanPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
   return groundItemPrefab(WATERINGCAN_ID, world, {
     configure: inst => {
-      bindBurnableItem(inst, world);
+      bindBurnableItem(inst);
       MakeHauntableLaunch(inst);
     },
   });

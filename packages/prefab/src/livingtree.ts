@@ -37,7 +37,6 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
-import type { FireFxHost } from './treeFire';
 
 export const LIVINGTREE_ID = CONFIG.prefab;
 const SNOW_ARCHIVE = `${CONFIG.snow.build}.zip`;
@@ -49,7 +48,6 @@ export const LIVINGTREE_ART = {
 const { clips } = CONFIG;
 
 interface LivingTreeWorld {
-  readonly fire: FireFxHost;
   readonly physics?: World;
   readonly TheCamera: TheCamera;
   readonly supportsOfflineSkins: boolean;
@@ -137,13 +135,10 @@ function burnStump(owner: Parameters<BurnableOnBurntFn>[0]): void {
 }
 
 function makeBurnable(inst: LivingTreeInstance, config: typeof CONFIG.tree.burnable | typeof CONFIG.stump.burnable) {
-  const { fire } = inst.world;
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(config.level);
   burnable.SetBurnTime(config.time);
   burnable.AddBurnFX(config.prefab, config.offset);
-  burnable.SetFXSpawner(() => fire.spawn(inst));
-  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
   burnable.SetOnIgniteFn(() => DefaultBurnFn(inst));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
   burnable.SetOnBurntFn(burnStump);

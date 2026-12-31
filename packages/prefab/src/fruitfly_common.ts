@@ -29,10 +29,6 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import { weighted_seed_table } from './weed_defs';
-import type { PrefabWorldContext } from './worldContext';
-
-/** TheWorld as fruitfly.lua's flies, SGfruitfly.lua and their brains reach it. */
-export type FruitFlyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -109,14 +105,11 @@ export abstract class FruitFlyEntity extends PrefabInstance {
 /** Lua 56-76: common. The physics (Lua 66) and the bank (Lua 68) are the definition's. */
 export function common<Inst extends FruitFlyEntity>(
   create: (sprite: SpriteState) => Inst,
-  world: FruitFlyWorld,
   position: ReadonlyVector3,
 ): Inst {
   const inst = create(new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = {
     ...CreateBrainWorld(),
     weighted_seed_table,

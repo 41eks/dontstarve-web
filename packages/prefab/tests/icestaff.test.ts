@@ -50,7 +50,7 @@ function setup() {
     {},
     {
       ...staffProjectilePrefabs(),
-      ...beehivePrefabs({}),
+      ...beehivePrefabs(),
     },
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;

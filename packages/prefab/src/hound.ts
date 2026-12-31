@@ -55,7 +55,6 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
@@ -130,7 +129,6 @@ const HOME_TELEPORT_DIST = dstUnitsToWorld(30);
 export type HoundSaveData = EntityPersistData;
 
 /** TheWorld and SpawnPrefab as hound.lua, SGhound.lua and the two brains reach them. */
-export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'fire'>;
 
 /** A bank's clip lengths and anim.bin frame rates (frames over seconds), for its AnimPlayback. */
 const bankTimings = (
@@ -546,10 +544,8 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 });
 
 /** What a hound's and a warglet's fn bind of the world. */
-export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
-  inst.BindWorld({
-    fire: world.fire,
-  });
+export function BindHoundWorld(inst: HoundInstance): void {
+  inst.BindWorld({});
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
   inst.world = CreateBrainWorld();
 }
@@ -664,7 +660,6 @@ interface HoundVariant {
 
 /** Lua 459-608: fncommon on the master sim, in its order. */
 function fncommon(
-  world: HoundWorld,
   position: ReadonlyVector3,
   sprites: { readonly archives: unknown },
   { prefab, art, morphlist, brain, tag, amphibious = false, canlunarmutate = false }: HoundVariant,
@@ -672,7 +667,7 @@ function fncommon(
   const { clips } = CONFIG;
   const inst = new HoundInstance(prefab, new SpriteState({ name: clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  BindHoundWorld(inst, world);
+  BindHoundWorld(inst);
 
   // Lua 464-473. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -802,11 +797,11 @@ function fncommon(
   return inst;
 }
 
-type Fn = (world: HoundWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) => HoundInstance;
+type Fn = (position: ReadonlyVector3, sprites: { readonly archives: unknown }) => HoundInstance;
 
 // Lua 610-629
-const fndefault: Fn = (world, position, sprites) => {
-  const inst = fncommon(world, position, sprites, {
+const fndefault: Fn = (position, sprites) => {
+  const inst = fncommon(position, sprites, {
     prefab: HOUND_ID,
     art: HOUND_CONFIG,
     morphlist: [FIREHOUND_ID, ICEHOUND_ID],
@@ -838,8 +833,8 @@ const DoFireExplosion: Lua.DoFireExplosion = luaFunction('DoFireExplosion', (ins
 });
 
 // Lua 643-664
-const fnfire: Fn = (world, position, sprites) => {
-  const inst = fncommon(world, position, sprites, {
+const fnfire: Fn = (position, sprites) => {
+  const inst = fncommon(position, sprites, {
     prefab: FIREHOUND_ID,
     art: FIREHOUND_CONFIG,
     morphlist: FIREHOUND_CONFIG.hauntPrefabs,
@@ -885,8 +880,8 @@ const DoIceExplosion: Lua.DoIceExplosion = luaFunction('DoIceExplosion', (inst: 
 });
 
 // Lua 688-708
-const fncold: Fn = (world, position, sprites) => {
-  const inst = fncommon(world, position, sprites, {
+const fncold: Fn = (position, sprites) => {
+  const inst = fncommon(position, sprites, {
     prefab: ICEHOUND_ID,
     art: ICEHOUND_CONFIG,
     morphlist: ICEHOUND_CONFIG.hauntPrefabs,
@@ -929,8 +924,8 @@ const OnMoonTransformed: Lua.OnMoonTransformed = luaFunction('OnMoonTransformed'
 });
 
 // Lua 729-754
-const fnmoon: Fn = (world, position, sprites) => {
-  const inst = fncommon(world, position, sprites, {
+const fnmoon: Fn = (position, sprites) => {
+  const inst = fncommon(position, sprites, {
     prefab: MOONHOUND_ID,
     art: HOUND_CONFIG,
     brain: entity => new MoonBeastBrain(entity),
@@ -961,8 +956,8 @@ const fnmoon: Fn = (world, position, sprites) => {
 };
 
 // Lua 806-830
-const fnmutated: Fn = (world, position, sprites) => {
-  const inst = fncommon(world, position, sprites, {
+const fnmutated: Fn = (position, sprites) => {
+  const inst = fncommon(position, sprites, {
     prefab: MUTATEDHOUND_ID,
     art: MUTATEDHOUND_CONFIG,
     brain: entity => new HoundBrain(entity),
@@ -1003,13 +998,11 @@ export class HoundFireInstance extends PrefabInstance {
 }
 
 // Lua 832-855
-function fnfiredrop(world: HoundWorld, position: ReadonlyVector3): HoundFireInstance {
+function fnfiredrop(position: ReadonlyVector3): HoundFireInstance {
   const CONFIG = FIREHOUND_CONFIG.houndfire;
   const inst = new HoundFireInstance(HOUNDFIRE_ID, new SpriteState({ name: '', none: true, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
 
   MakeInventoryPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
   addComponent(inst, 'inventoryphysics', InventoryPhysics, WORLD_SCALE);
@@ -1025,11 +1018,11 @@ function fnfiredrop(world: HoundWorld, position: ReadonlyVector3): HoundFireInst
 }
 
 /** The hound, firehound, icehound, moonhound, mutatedhound and houndfire of the Prefab list, Lua 919-927. */
-export function houndPrefabs(world: HoundWorld): Record<HoundId, PrefabEntityDefinition<HoundInstance>> & {
+export function houndPrefabs(): Record<HoundId, PrefabEntityDefinition<HoundInstance>> & {
   [HOUNDFIRE_ID]: PrefabEntityDefinition<HoundFireInstance>;
 } {
   const definition = (prefab: HoundId, fn: Fn): PrefabEntityDefinition<HoundInstance> => ({
-    fn: (position, sprites) => fn(world, position, sprites),
+    fn: (position, sprites) => fn(position, sprites),
     assets: HOUND_ART[prefab],
     ...houndDefinition,
   });
@@ -1039,7 +1032,7 @@ export function houndPrefabs(world: HoundWorld): Record<HoundId, PrefabEntityDef
     [ICEHOUND_ID]: definition(ICEHOUND_ID, fncold),
     [MOONHOUND_ID]: definition(MOONHOUND_ID, fnmoon),
     [MUTATEDHOUND_ID]: definition(MUTATEDHOUND_ID, fnmutated),
-    [HOUNDFIRE_ID]: { fn: position => fnfiredrop(world, position), targetable: false },
+    [HOUNDFIRE_ID]: { fn: position => fnfiredrop(position), targetable: false },
   };
 }
 

@@ -19,7 +19,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-vi.mock('../src/sound', () => ({ PlaySound: vi.fn(() => ({ stop: vi.fn() })) }));
+vi.mock('../src/sound', () => ({ PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })) }));
 
 it('restores container contents, drops their live entities at the building foot and finishes on work two', async () => {
   vi.stubGlobal('window', new EventTarget());

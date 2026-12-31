@@ -96,7 +96,7 @@ export function oceanTrawlerKitPrefab(world: ItemPrefabWorld): ItemPrefabDefinit
     onSpawned(inst) {
       world.configureItem(inst);
       // prefabutil.lua 113-116
-      bindBurnableItem(inst, world);
+      bindBurnableItem(inst);
       // prefabutil.lua 167
       MakeHauntableLaunch(inst);
     },

@@ -82,18 +82,14 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
   addComponent(inst, 'fuel', Fuel).fuelvalue = CONFIG.fuel;
 
   // MakeSmallBurnable(inst, TUNING.SMALL_FUEL) + MakeSmallPropagator(inst).
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: CONFIG.propagator,
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: CONFIG.propagator,
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   MakeNoGrowInWinter(inst);
   // MakeHauntableIgnite(inst), without SetOnHauntFn.

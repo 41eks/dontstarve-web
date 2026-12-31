@@ -64,9 +64,7 @@ async function setup() {
     prefabs.has(prefab) ? prefabs.spawn(prefab, at) : undefined,
   );
   mockSpawnPrefab(spawnPrefab);
-  const context = {
-    fire: { spawn: vi.fn() } as never,
-  };
+  const context = {};
   prefabs.register(lunarThrallPlantPrefabs(context));
   prefabs.register(lunarThrallVinePrefabs(context));
   const registry = new EntityRegistry([], prefabs, () => position);

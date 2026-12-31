@@ -1,36 +1,26 @@
-import type { UpdatingComponent } from './update';
 import { addComponent } from './components';
-import { createEffect, createSignal, watchSignal } from '@dontstarve-web/signals';
-import type { ArchiveSpriteSource } from '@dontstarve-web/display';
-import type { BurnFX } from '../../componets/src/burnable';
+import { SpriteState } from '@dontstarve-web/display';
 import { Heater } from '../../componets/src/heater';
-import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../../componets/src/firefx';
-import { spawnLightEntity } from './localLight';
+import { FireFX, type FireFXLevel } from '../../componets/src/firefx';
 import { FireInstance } from './fireInstance';
-import { TheSim } from './TheSim';
-import type { PrefabInstance, PrefabComponents } from './prefabInstance';
-import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
-import { TILE_SIZE } from './tile';
+import type { PrefabEntityDefinition } from './prefabInstance';
+import type { ReadonlyVector3 } from './transform';
 
 export const FIRE_ID = 'fire';
-export const FIRE_ARCHIVE = 'fire.zip';
-/** fire.lua SetBank("fire"), SetBuild("fire"). */
-export const FIRE_ART = { animationArchive: FIRE_ARCHIVE, buildArchives: [FIRE_ARCHIVE], bank: 'fire' };
-/**
- * Every level loops, so the shared batches draw them all; SetFinalOffset(FINALOFFSET_MAX) is the depth offset the
- * owner's effect declaration gives it, drawn in the offset batches. It stays attached to an owner that may move.
- */
+const ARCHIVE = 'fire.zip';
+/** The shared batches draw every clip of a fire, which stays attached to an owner that may move. */
 export const FIRE_ART_OPTIONS = { instancedAnimations: 'all', dynamicParent: true } as const;
 
-/** fire.lua 12: heats, by level. */
-const HEATS: readonly number[] = [30, 70, 120, 180, 220, 240];
-/** fire.lua 14-16: GetHeatFn. */
-export function GetFireHeat(level: number | undefined): number {
-  return HEATS[(level ?? 0) - 1] ?? 20;
+/** Lua 12 */
+const heats: readonly number[] = [30, 70, 120, 180, 220, 240];
+
+/** Lua 14-16: `local function GetHeatFn`. */
+function GetHeatFn(inst: FireInstance): number {
+  return heats[(inst.components.firefx!.level ?? 0) - 1] ?? 20;
 }
 
-/** fire.lua firelevels. Its controlled-burn clips and extinguishsoundtest are not ported. */
-const FIRE_LEVELS: readonly FireFXLevel[] = [
+/** Lua 18-26. Their anim_controlled_burn clips are not ported. */
+const firelevels: readonly FireFXLevel[] = [
   {
     anim: 'level1',
     sound: 'dontstarve/common/campfire',
@@ -87,118 +77,36 @@ const FIRE_LEVELS: readonly FireFXLevel[] = [
   },
 ];
 
-// A child is shown for as long as it exists; its removal takes the declaration away.
-const SHOWN = createSignal(true);
-let nextId = 0;
+/** Lua 28-81: `local function fn`. */
+function fn(position: ReadonlyVector3): FireInstance {
+  const inst = new FireInstance(FIRE_ID, new SpriteState({ name: firelevels[0].anim, none: true, billboard: true }));
+  inst.setPosition(position.x, position.y, position.z);
+  inst.AddSoundEmitter();
+  // Not ported (Lua 36): inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh"), which has no renderer here.
+  // Lua 40: SetFinalOffset(FINALOFFSET_MAX)
+  inst.sprite.setDepthOffset(true);
+  inst.addTag('FX');
+  //HASHEATER (from heater component) added to pristine state for optimization
+  inst.addTag('HASHEATER');
 
-/**
- * fire.lua, spawned by its owner's Burnable:SpawnFX. Every burnable here adds it without a follow symbol, so it is the
- * owner's child (AddChild) at the owner's origin and drawn after it; SetBloomEffectHandle has no renderer here.
- */
-export class Fire implements BurnFX, FireFXInst {
-  readonly instance: FireInstance;
-  /** The fx is the inst its firefx sees; the component is stored on, and torn down with, the fx's prefab instance. */
-  get components(): PrefabComponents {
-    return this.instance.components;
-  }
-  get isRemoved(): boolean {
-    return this.instance.isRemoved;
-  }
-  onRemove(remove: () => void): () => void {
-    return this.instance.onRemove(remove);
-  }
-  StartUpdatingComponent(cmp: UpdatingComponent): void {
-    this.instance.StartUpdatingComponent(cmp);
-  }
-  StopUpdatingComponent(cmp: UpdatingComponent): void {
-    this.instance.StopUpdatingComponent(cmp);
-  }
-  private readonly owner: PrefabInstance;
-  private readonly key = `${FIRE_ID}:${nextId++}`;
-  private readonly sounds = new Map<string, SoundHandle>();
-  private readonly cleanups: (() => void)[] = [];
+  const firefx = addComponent(inst, 'firefx', FireFX);
+  firefx.levels = firelevels;
+  // Not ported (Lua 57-68): firefx.extinguishsoundtest, no going-out sound beside enough other fire.
 
-  constructor(source: ArchiveSpriteSource, owner: PrefabInstance) {
-    this.owner = owner;
-    // It only plays and queues clips: its owner draws it from the fire's shared frames, with no display of its own.
-    const instance = new FireInstance(FIRE_ID, { name: FIRE_LEVELS[0].anim, billboard: true }, source, owner);
-    instance.addTag('FX');
-    instance.addTag('HASHEATER');
-    this.instance = instance;
-    instance.onRemove(() => this.OnRemoveEntity());
-    owner.sprite.attachFx(this.key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
-    const firefx = addComponent(this, 'firefx', FireFX);
-    firefx.levels = FIRE_LEVELS;
-    // Lua 88-89
-    addComponent(instance, 'heater', Heater).SetHeatFn(() => GetFireHeat(firefx.level));
-    TheSim.track(instance);
-    // OnEntitySleep / OnEntityWake follow the owner's tile with the child.
-    const status = watchSignal(owner.status, stop => this.cleanups.push(stop));
-    createEffect(() => {
-      const value = status.get();
-      if (value === 'asleep') {
-        firefx.OnEntitySleep();
-      } else if (value === 'active') {
-        firefx.OnEntityWake();
-      }
-    });
-  }
+  addComponent(inst, 'heater', Heater).SetHeatFn(() => GetHeatFn(inst));
+  return inst;
+}
 
-  Remove(): void {
-    this.instance.remove();
-  }
+/** What every fire and smoke on a burning entity declares: its host decides its sleep, and it is only looked at. */
+export const FIRE_DEFINITION = { alwaysActive: true, targetable: false } as const;
 
-  private OnRemoveEntity(): void {
-    this.cleanups.splice(0).forEach(stop => stop());
-    for (const sound of this.sounds.values()) {
-      sound.stop();
-    }
-    this.sounds.clear();
-    this.owner.sprite.detachFx(this.key);
-  }
-
-  /** fire.lua's levels have no going-out clip, so Extinguish never asks for this. */
-  RemoveOnAnimOver(): void {
-    this.Remove();
-  }
-
-  PlayAnimation(name: string, loop = false): void {
-    this.instance.AnimState.PlayAnimation(name, loop);
-  }
-  PushAnimation(name: string, loop = false): void {
-    this.instance.AnimState.PushAnimation(name, loop);
-  }
-
-  PlaySound(path: SoundEventPath, name?: string): void {
-    const sound = PlaySound(path, this.owner.position);
-    if (name === undefined) {
-      return;
-    }
-    this.sounds.get(name)?.stop();
-    this.sounds.set(name, sound);
-  }
-  KillSound(name: string): void {
-    this.sounds.get(name)?.stop();
-    this.sounds.delete(name);
-  }
-  PlayingSound(name: string): boolean {
-    return this.sounds.get(name)?.isPlaying?.() ?? false;
-  }
-  SetSoundParameter(name: string, parameter: string, value: number): void {
-    this.sounds.get(name)?.setParameter?.(parameter, value);
-  }
-  IsAsleep(): boolean {
-    return this.owner.status.value === 'asleep';
-  }
-
-  /** SpawnPrefab("firefx_light"): its radius is in DST units. */
-  SpawnLight(): FireFXLight {
-    const light = spawnLightEntity('firefx_light');
-    return {
-      set: json => light.instance.light.set(json && { ...json, radius: json.radius * (TILE_SIZE / 4) }),
-      // FireFX parents it to this entity, then Burnable:SpawnFX AttachLightTo(inst), the owner that spawned this fire.
-      SetParent: target => light.setParent(target === this ? this.instance : this.owner),
-      Remove: () => light.remove(),
-    };
-  }
+export function firePrefabs(): Readonly<Record<typeof FIRE_ID, PrefabEntityDefinition<FireInstance>>> {
+  return {
+    [FIRE_ID]: {
+      fn,
+      assets: { animationArchive: ARCHIVE, buildArchives: [ARCHIVE], bank: 'fire' },
+      assetOptions: FIRE_ART_OPTIONS,
+      ...FIRE_DEFINITION,
+    },
+  };
 }

@@ -47,7 +47,7 @@ const declaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.pe
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 let handEquipmentExistenceState: ReturnType<typeof createEquipmentExistenceState>;
 beforeEach(() => {

@@ -15,17 +15,12 @@ import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer'
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
 import { DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
-import type { FireFxHost } from './treeFire';
 import { WORLD_SCALE } from './tile';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export type HiveChild = ChildSpawnerChild<PrefabInstance>;
 export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, HiveChild>;
-
-export interface HiveWorld {
-  fire?: FireFxHost;
-}
 
 export interface HiveBody<Home extends PrefabInstance> extends PrefabInstance {
   readonly components: PrefabInstance['components'] & {
@@ -115,7 +110,6 @@ export function configureHiveRelease<Home extends HiveBody<Home>>(
 
 export function addHiveBurnable(
   inst: PrefabInstance,
-  world: HiveWorld,
   config: { level: number; time: number; fxPrefab: string; fxOffset: readonly [number, number, number] },
 ): Burnable {
   const burnable = addComponent(inst, 'burnable', Burnable);
@@ -123,8 +117,6 @@ export function addHiveBurnable(
   burnable.SetBurnTime(config.time);
   const [x, y, z] = config.fxOffset;
   burnable.AddBurnFX(config.fxPrefab, { x, y, z });
-  burnable.SetFXSpawner(() => world.fire?.spawn(inst));
-  burnable.SetSmokeSpawner(data => world.fire?.spawnSmoke(inst, data));
   burnable.SetOnExtinguishFn(() => DefaultExtinguishFn(inst));
   burnable.SetOnBurntFn(() => DefaultBurntFn(inst));
   return burnable;

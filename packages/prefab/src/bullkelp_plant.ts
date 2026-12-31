@@ -171,19 +171,15 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  new BurnableBinding(
-    inst,
-    {
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      fx: CONFIG.burnable,
-      propagator: CONFIG.propagator,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  new BurnableBinding(inst, {
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    fx: CONFIG.burnable,
+    propagator: CONFIG.propagator,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   // standardcomponents.lua MakeHauntableIgnite: HAUNTFIX leaves the callback returning false.

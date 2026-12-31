@@ -244,9 +244,6 @@ const OnLoadPostPass: OnLoadPostPassFn = (inst, _newents, data) => {
 function AddTable(prefab_name: FurnitureTableId, world: PrefabWorldContext): { fn: Fn } {
   const data: TableConfig = TABLES[prefab_name];
   const fn: Fn = () => {
-    if (data.burnable && !world.fire) {
-      throw new Error(`A ${prefab_name} needs the world's fire effects`);
-    }
     // Lua 131-133: SetBank / SetBuild come from the definition's assets; PlayAnimation("idle"), not looping.
     const inst = new FurnitureTableInstance(
       prefab_name,

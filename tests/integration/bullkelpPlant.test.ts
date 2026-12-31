@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
 import { worldMap } from '../fixtures/worldMap';
 import { mockItemSpawner } from '../fixtures/mockSpawnPrefab';
 import { testPicker } from '../fixtures/pickerFixture';
@@ -15,7 +16,6 @@ import { bullkelpPlantRegistration, BullkelpPlantInstance } from '../../packages
 import { BULLKELP_PLANT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/bullkelp_plant.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
-import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -47,7 +47,6 @@ afterEach(() => {
 function setup() {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const fire = FireFxHost.create();
   const active = createSignal(true);
   const ground = createSignal(false);
   const physics = new World();
@@ -56,11 +55,12 @@ function setup() {
     physics,
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
+  prefabs.register(burnFxPrefabs());
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const spawnItem = vi.fn(() => undefined);
   mockItemSpawner(spawnItem);
   worldMap({ IsVisualGroundAtPoint: () => ground.value, IsOceanAtPoint: () => !ground.value });
-  const world = { fire };
+  const world = {};
   registerPrefabFamily({ prefabs, registry }, bullkelpPlantRegistration, world);
   return {
     active,
@@ -74,7 +74,6 @@ function setup() {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
     },
   };
 }

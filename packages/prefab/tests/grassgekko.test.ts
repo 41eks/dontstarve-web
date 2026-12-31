@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
@@ -58,6 +59,7 @@ function setup(position: Vector3) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   prefabs.register(grassGekkoPrefabs({}));
   prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -598,7 +600,9 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
     expect(transition.mock.calls.map(([state]) => state)).toEqual(
       operations.filter(op => op.kind === 'transition').map(op => op.name),
     );
-    expect(play.mock.calls.map(([clip, loop]) => [clip, loop === true])).toEqual(
+    // The flame's clips are its own. fn's call was taken off the front of the calls.
+    const own = play.mock.calls.filter((_call, i) => play.mock.contexts[i + 1] === inst.animstate);
+    expect(own.map(([clip, loop]) => [clip, loop === true])).toEqual(
       operations
         .filter(op => op.target === 'AnimState' && op.name === 'PlayAnimation')
         .map(({ args: [clip, loop] }) => [clip, loop === true]),
@@ -725,14 +729,15 @@ it('takes fire damage from its own propagator while burning, at the plant creatu
     const gekko = scene.gekko();
     const { health, propagator, burnable } = gekko.components;
     expect(health.fire_damage_scale).toBe(1.25);
-    const declareFire = vi.fn();
-    burnable.SetFXSpawner(declareFire);
     // Use the earliest first tick of the randomized propagation schedule.
-    vi.spyOn(Math, 'random').mockReturnValueOnce(0);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     burnable.Ignite();
-    expect(declareFire).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ prefab: 'character_fire', follow: 'grassgecko_body', x: 1, y: 0, z: 1 }),
-    );
+    random.mockRestore();
+    // character_fire.lua: the flame of its fourth level, which burnable.lua has follow the body's symbol.
+    const [flame] = burnable!.fxchildren;
+    expect(flame).toMatchObject({ prefab: 'character_fire', persists: false });
+    expect(flame.Follower).toBeDefined();
+    expect(gekko.sprite.fx.value.size).toBe(1);
     // propagator.lua: heatoutput * dt each half second from 0.5 s, hurting once more than fire_timestart (1 s) has
     // passed since the first, scaled by 1.25.
     scene.update(1.5);
@@ -749,6 +754,8 @@ it('takes fire damage from its own propagator while burning, at the plant creatu
     expect([health.takingfiredamage, burnt < health.maxhealth - 10]).toEqual([false, true]);
     scene.update(5);
     expect(health.currenthealth).toBe(burnt);
+    // It went out through its post clip.
+    expect(flame.status.value).toBe('removed');
   } finally {
     scene.dispose();
   }

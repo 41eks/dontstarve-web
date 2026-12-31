@@ -1,11 +1,10 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { TileStateQuery } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeHauntableIgnite } from './standardcomponents';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 
 export const MARSH_PLANT_ID = 'marsh_plant' as const;
 /** marsh_plant.lua's second Prefab, the plant around a cave pond. */
@@ -22,35 +21,24 @@ const VARIANTS: Readonly<Record<MarshPlantId, { archive: string; bank: string; b
   pond_algae: { archive: 'pond_plant_cave.zip', bank: 'pond_rock', build: 'pond_plant_cave' },
 };
 
-/** What the scene injects into every plant. */
-export interface MarshPlantWorld {
-  /** The fire art's owner, injected and disposed by the application. */
-  fire: FireFxHost;
-  tickingarea?: TileStateQuery;
-}
-
 /** marsh_plant.lua fn("marsh_plant", "marsh_plant") and fn("pond_rock", "pond_plant_cave"). */
 export class MarshPlantInstance extends PrefabInstance {
   readonly variant: (typeof VARIANTS)[MarshPlantId];
 
-  constructor(id: MarshPlantId, world: MarshPlantWorld) {
+  constructor(id: MarshPlantId) {
     const variant = VARIANTS[id];
     super(id, new SpriteState({ name: 'idle', billboard: true }));
     this.variant = variant;
     this.addTag('plant');
     // MakeMediumBurnable(inst) + MakeSmallPropagator(inst).
-    const burn = new BurnableBinding(
-      this,
-      {
-        propagator: 'small',
-        burnTime: BURN_TIME,
-        fxLevel: BURN_FX_LEVEL,
-        onIgnite: () => DefaultBurnFn(this),
-        onExtinguish: () => DefaultExtinguishFn(this),
-        onBurnt: () => DefaultBurntFn(this),
-      },
-      world,
-    );
+    const burn = new BurnableBinding(this, {
+      propagator: 'small',
+      burnTime: BURN_TIME,
+      fxLevel: BURN_FX_LEVEL,
+      onIgnite: () => DefaultBurnFn(this),
+      onExtinguish: () => DefaultExtinguishFn(this),
+      onBurnt: () => DefaultBurntFn(this),
+    });
     // Lua 29: MakeHauntableIgnite(inst)
     MakeHauntableIgnite(this);
     addComponent(this, 'inspectable', Inspectable);
@@ -62,13 +50,11 @@ export class MarshPlantInstance extends PrefabInstance {
 }
 
 /** The Prefab table marsh_plant.lua returns. */
-export function marshPlantPrefabs(
-  world: MarshPlantWorld,
-): Readonly<Record<MarshPlantId, PrefabEntityDefinition<MarshPlantInstance>>> {
+export function marshPlantPrefabs(): Readonly<Record<MarshPlantId, PrefabEntityDefinition<MarshPlantInstance>>> {
   const prefab = (id: MarshPlantId): PrefabEntityDefinition<MarshPlantInstance> => {
     const variant = VARIANTS[id];
     return {
-      fn: () => new MarshPlantInstance(id, world),
+      fn: () => new MarshPlantInstance(id),
       assets: { animationArchive: variant.archive, buildArchives: [variant.archive], bank: variant.bank },
       assetOptions: { instancedAnimations: 'all', staticBillboard: true },
     };

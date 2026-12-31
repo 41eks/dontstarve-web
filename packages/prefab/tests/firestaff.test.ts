@@ -17,7 +17,7 @@ import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();

@@ -87,7 +87,7 @@ function cooked(inst: ItemEntity): void {
 /** Lua 216-217. */
 export function seedPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   // Lua 115-116
-  const burn = (inst: ItemEntity) => bindBurnableItem(inst, world);
+  const burn = (inst: ItemEntity) => bindBurnableItem(inst);
   return {
     seeds: constructedItemPrefab('seeds', world, raw, burn),
     seeds_cooked: constructedItemPrefab('seeds_cooked', world, cooked, burn),

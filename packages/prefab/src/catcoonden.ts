@@ -55,7 +55,6 @@ export interface CatcoonChild extends ChildSpawnerChild<CatcoonDenInstance> {
 }
 
 export interface CatcoonDenWorld {
-  fire: import('./treeFire').FireFxHost;
   /** SpawnPrefab of the den's children; undefined while catcoon is not ported, as a missing prefab spawns nothing. */
   spawnCatcoon?: () => CatcoonChild | undefined;
 }
@@ -288,7 +287,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
     CATCOONDEN_ID,
     new SpriteState({ name: clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindWorld(world);
+  inst.BindWorld({});
   inst.AddSoundEmitter();
   // MakeSmallObstaclePhysics(inst, .5) is the prefab's `physics`; it adds the blocker tag.
   inst.addTag('blocker');
@@ -345,18 +344,14 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   activatable.OnActivate = (den, doer) => OnRansacked(den, doer);
   activatable.inactive = true;
 
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 20,
-      fxLevel: 3,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 20,
+    fxLevel: 3,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   // Not ported (Lua 281): AddToRegrowthManager(inst).
 

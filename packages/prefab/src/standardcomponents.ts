@@ -4,7 +4,6 @@ import { addComponent, removeComponent } from './components';
 import { Burnable } from '../../componets/src/burnable';
 import { FIRE_ID } from './fire';
 import { Launch } from './physics';
-import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
 import { WaterPhysics } from '../../componets/src/waterphysics';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
@@ -459,22 +458,6 @@ export function DefaultBurntFn(inst: PrefabInstance, beforeRemove?: () => void):
 
 type BurnOffset = Parameters<Burnable['AddBurnFX']>[1];
 
-/** Spawn the effects declared by Burnable using the world's shared fire resources. */
-export function bindBurnableFire(inst: PrefabInstance, burnable: Burnable, fire: FireFxHost): void {
-  burnable.SetFXSpawner(data => (data.prefab === FIRE_ID ? fire.spawn(inst) : undefined));
-  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
-}
-
-/** inst:AddComponent("burnable"), spawning its fire with the world's fire art. */
-export function addBurnable(inst: PrefabInstance): Burnable {
-  const burnable = addComponent(inst, 'burnable', Burnable);
-  const fire = inst.worldServices?.fire;
-  if (fire) {
-    bindBurnableFire(inst, burnable, fire);
-  }
-  return burnable;
-}
-
 /** Make{Small,Medium,Large}Burnable by FX level. */
 export function makeBurnable(
   inst: PrefabInstance,
@@ -485,7 +468,7 @@ export function makeBurnable(
   sym: string | undefined,
 ): Burnable {
   // Lua 165-168, 177-180, 189-192: add the burnable and declare its generic fire.
-  const burnable = addBurnable(inst);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(fxLevel);
   burnable.SetBurnTime(time);
   burnable.AddBurnFX(FIRE_ID, offset ?? { x: 0, y: 0, z: 0 }, sym);
@@ -552,7 +535,7 @@ export function MakeSmallBurnableCharacter(
   offset?: BurnOffset,
 ): readonly [Burnable, Propagator] {
   // Lua 246-250: add the burnable, configure it and declare the character fire.
-  const burnable = addBurnable(inst);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(1);
   burnable.SetBurnTime(6);
   burnable.canlight = false;
@@ -570,7 +553,7 @@ export function MakeMediumBurnableCharacter(
   offset?: BurnOffset,
 ): readonly [Burnable, Propagator] {
   // Lua 259-263: the medium burnable still uses a small propagator.
-  const burnable = addBurnable(inst);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(2);
   burnable.canlight = false;
   burnable.SetBurnTime(8);
@@ -589,7 +572,7 @@ export function MakeLargeBurnableCharacter(
   scale?: number,
 ): readonly [Burnable, Propagator] {
   // Lua 272-276: the large burnable also forwards the optional fire scale.
-  const burnable = addBurnable(inst);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(3);
   burnable.canlight = false;
   burnable.SetBurnTime(10);

@@ -273,13 +273,6 @@ function MakePunchingBag(
 ): { basefn: BaseFn; defaultfn: DefaultFn } {
   /** Lua 160-266. lunarfn and shadowfn, which pass a build and tags, are other prefabs and not ported. */
   const basefn: BaseFn = (build, tags) => {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A punchingbag needs the world's fire effects");
-    }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
-      fire,
-    };
     // Lua 161
     build = build ?? CONFIG.build;
     if (build !== CONFIG.build) {
@@ -360,19 +353,15 @@ function MakePunchingBag(
     MakeHauntable(inst);
     // Lua 245-247: MakeMediumBurnable(inst, nil, nil, true), SetOnBurntFn(on_burnt) and MakeMediumPropagator. The
     // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
-    const burn = new BurnableBinding(
-      inst,
-      {
-        burnTime: CONFIG.burnfx.burnTime,
-        fxLevel: CONFIG.burnfx.level,
-        propagator: CONFIG.propagator,
-        onBurnt: () => {
-          on_burnt(inst);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(inst, {
+      burnTime: CONFIG.burnfx.burnTime,
+      fxLevel: CONFIG.burnfx.level,
+      propagator: CONFIG.propagator,
+      onBurnt: () => {
+        on_burnt(inst);
+        burn.dispose();
       },
-      burnEnvironment,
-    );
+    });
     inst.onRemove(() => burn.dispose());
 
     // Lua 250-254

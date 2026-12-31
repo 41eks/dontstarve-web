@@ -216,18 +216,14 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
   }
 
   // MakeMediumBurnable + MakeMediumPropagator, with on_bush_burnt and on_ignite.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: CONFIG.propagator,
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      onIgnite: on_ignite,
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => on_bush_burnt(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: CONFIG.propagator,
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    onIgnite: on_ignite,
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => on_bush_burnt(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   addComponent(inst, 'lootdropper', LootDropper);

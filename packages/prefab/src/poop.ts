@@ -72,7 +72,7 @@ export class PoopFlies {
 }
 
 function bindPoop(inst: ItemEntity, world: ItemPrefabWorld): void {
-  bindBurnableItem(inst, world);
+  bindBurnableItem(inst);
   const flies = inst.component('flies', () => {
     const flies = new PoopFlies(inst, world);
     return { flies, dispose: () => flies.Remove() };

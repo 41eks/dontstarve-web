@@ -58,18 +58,14 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
   addComponent(inst, 'inspectable', Inspectable);
 
   // MakeSmallBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: CONFIG.propagator,
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: CONFIG.propagator,
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);

@@ -88,6 +88,7 @@ import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
 import { nightmareCreatureRegistration, NIGHTMARECREATURE_ART } from '@dontstarve-web/prefab/nightmarecreature';
 import { GRASSGEKKO_CONFIG } from '../packages/prefab/src/generated/grassgekko.schema';
+import { burnFxRegistration } from '@dontstarve-web/prefab/burnFx';
 import { worldFxRegistration } from '@dontstarve-web/prefab/world_fx';
 import { staffProjectileRegistration } from '@dontstarve-web/prefab/staff_projectile';
 import { spiderWebSpitRegistration } from '@dontstarve-web/prefab/spider_web_spit';
@@ -3976,6 +3977,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   rain: definePrefabs([], empty),
   snow: definePrefabs([], empty),
   worldFx: describePrefabs(worldFxRegistration.families.worldFx, empty),
+  burnFx: describePrefabs(burnFxRegistration.families.burnFx, empty),
   staffProjectiles: describePrefabs(staffProjectileRegistration.families.staffProjectiles, empty),
   spiderWebSpits: describePrefabs(spiderWebSpitRegistration.families.spiderWebSpits, empty),
   // moonspider_spike.lua: persists = false; only the moon spider's DoSpikeAttack spawns it.

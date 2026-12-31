@@ -1,3 +1,4 @@
+import { Burnable } from '../../componets/src/burnable';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { CarratBrain } from '../../brains/src/carratbrain';
@@ -29,7 +30,6 @@ import {
   DefaultBurntFn,
   DefaultExtinguishFn,
   MakeCharacterPhysics,
-  addBurnable,
   addPropagator,
   MakeFeedableSmallLivestock,
   MakeHauntablePanic,
@@ -327,7 +327,7 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     addComponent(inst, 'health', Health, tuning.HEALTH).murdersound = inst.sounds.death;
     addLoot(inst);
     addComponent(inst, 'combat', Combat).hiteffectsymbol = CONFIG.hitSymbol;
-    const burnable = addBurnable(inst);
+    const burnable = addComponent(inst, 'burnable', Burnable);
     burnable.SetFXLevel(CONFIG.fxLevel);
     burnable.canlight = false;
     burnable.AddBurnFX(...CONFIG.burnFX);

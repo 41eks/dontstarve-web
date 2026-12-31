@@ -9,7 +9,6 @@ import { EvergreenInstance, evergreenPrefabs } from '../../packages/prefab/src/e
 import { PINECONE_SAPLING_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pinecone_sapling.schema';
 import { Locomotor } from '../../packages/prefab/src/locomotor';
 import { PineconeSaplingInstance, pineconeSaplingRegistration } from '../../packages/prefab/src/pinecone_sapling';
-import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
 import type { ActionWorldContext } from '../../packages/stategraphs/src/actionContext';
 import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
@@ -53,7 +52,6 @@ async function setup() {
   const camera = new THREE.PerspectiveCamera();
   const area = createTestArea();
   const content = bindTestWorld(area.query);
-  const fire = FireFxHost.create();
   const itemWorld = new ItemWorldFixture(
     scene,
     camera,
@@ -76,14 +74,11 @@ async function setup() {
   const registry = new EntityRegistry([], prefabs, () => position);
   const turf = new TurfMap(1024);
   const register = vi.spyOn(prefabs, 'register');
-  registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
-    fire,
-  });
+  registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {});
   const assets = register.mock.calls[0][0][CONFIG.prefab].assets;
   register.mockRestore();
   prefabs.register(
     evergreenPrefabs({
-      fire,
       camera,
     }),
   );
@@ -112,7 +107,6 @@ async function setup() {
       registry.dispose();
       inventory.dispose();
       itemWorld.dispose();
-      fire.dispose();
       content.unbind();
       area.dispose();
     },

@@ -1,12 +1,6 @@
 import { PREPARED_FOODS } from '../../componets/src/spicedfoods';
-import { GetFireHeat, FIRE_ART, FIRE_ART_OPTIONS } from './fire';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { createRenderEffect, createSignal, readonlySignal, untrack } from '@dontstarve-web/signals';
-import { addComponent } from './components';
-import { FireInstance } from './fireInstance';
-import { TheSim } from './TheSim';
-import { Heater } from '../../componets/src/heater';
-import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
+import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
 import { addPropagator, DefaultBurntFn, makeBurnable, type PropagatorSize } from './standardcomponents';
@@ -22,11 +16,7 @@ import { OCEAN_TRAWLER_KIT_CONFIG } from './generated/ocean_trawler_kit.schema';
 import { MUTATOR_WATER_CONFIG } from './generated/mutator_water.schema';
 import { FRUITFLYFRUIT_CONFIG } from './generated/fruitflyfruit.schema';
 import { WEREITEM_GOOSE_CONFIG } from './generated/wereitem_goose.schema';
-import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
-import { TILE_SIZE } from './tile';
-
-/** The fire is attached only while the item burns, so it is always shown. */
-const SHOWN = readonlySignal(createSignal(true));
+import { PlaySound, type SoundEventPath } from './sound';
 
 /** mushrooms.lua's caps and cooked caps. */
 const MUSHROOM_CAPS = ['red_cap', 'green_cap', 'blue_cap'].flatMap(cap => [cap, `${cap}_cooked`]);
@@ -205,88 +195,16 @@ export function configureBurnableItemEntity(entity: ItemEntity): void {
   entity.component('burnable_item', () => new BurnableItemController(entity));
 }
 
-/**
- * MakeSmallBurnable's presentation on the item: Burnable:SpawnFX spawns the fire as the item's effect when it ignites,
- * and KillFX removes it when it stops burning; an item that is not burning has no fire. Sound and light follow the same
- * burning signal.
- */
-export function bindBurnableItem(
-  inst: ItemEntity,
-  world: ItemPrefabWorld,
-  fxLevel: 2 | 3 | 4 = BURNABLE_ITEM_DEFINITIONS[inst.prefab].fxLevel ?? 2,
-): void {
+/** MakeSmallBurnable and MakeSmallPropagator on the item, and the scream of what cries out as it ignites. */
+export function bindBurnableItem(inst: ItemEntity): void {
   const { igniteSound } = BURNABLE_ITEM_DEFINITIONS[inst.prefab];
   configureBurnableItemEntity(inst);
-  const controller = inst.getComponent<BurnableItemController>('burnable_item')!;
-  const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
-  const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
-  controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));
-  let fire: FireInstance | undefined;
-  // Burnable:SpawnFX: fire.lua's fx entity, tags FX and HASHEATER. It only plays its level's clip, so the item draws it
-  // from the fire's shared frames, with no display of its own.
-  const spawnFire = () => {
-    fire = new FireInstance('fire', { name: `level${fxLevel}`, billboard: true }, fireSource, inst);
-    for (const tag of ['FX', 'HASHEATER']) {
-      fire.addTag(tag);
-    }
-    addComponent(fire, 'heater', Heater).SetHeatFn(() => GetFireHeat(fxLevel));
-    TheSim.track(fire);
-    inst.sprite.attachFx('fire', { sprite: fire.sprite, active: SHOWN, sortLayer: 2 });
-  };
-  // Burnable:KillFX.
-  const killFire = () => {
-    if (!fire) {
-      return;
-    }
-    inst.sprite.detachFx('fire');
-    fire.remove();
-    fire = undefined;
-  };
-  let sound: SoundHandle | undefined;
-  let burningNow = false;
-  const clearBurning = () => {
-    burningNow = false;
-    untrack(killFire);
-    sound?.stop();
-    sound = undefined;
-    inst.light.set(null);
-  };
-  // Runs only when the burning state flips; a rerun from another value read by the sounds or light changes nothing.
-  const syncBurning = (burning: boolean) => {
-    if (burning === burningNow) {
-      return;
-    }
-    if (burning) {
-      burningNow = true;
-      // The fire's own signals are not the burning effect's.
-      untrack(spawnFire);
-      sound = PlaySound('dontstarve/common/campfire', inst.position);
-      inst.light.set({
-        colour: [1, 1, 192 / 255],
-        radius: (fxLevel + 1) * (TILE_SIZE / 4),
-        intensity: 0.8,
-        falloff: 0.33,
-      });
-    } else {
-      const wasBurning = burningNow;
-      clearBurning();
-      if (wasBurning) {
-        PlaySound('dontstarve/common/fireOut', inst.position);
-      }
-    }
-  };
-  const stopBurning = createRenderEffect(() => syncBurning(controller.burnable.burning.get()));
   // inst:ListenForEvent("onignite", ...) fires only on a new ignition, not when a burning save is restored.
-  const stopIgnite = igniteSound
-    ? inst.ListenForEvent('onignite', () => {
-        PlaySound(igniteSound, inst.position);
-      })
-    : undefined;
-  inst.onRemove(() => {
-    stopBurning();
-    stopIgnite?.();
-    clearBurning();
-  });
+  if (igniteSound) {
+    inst.ListenForEvent('onignite', () => {
+      PlaySound(igniteSound, inst.position);
+    });
+  }
 }
 
 /** The burnable items without a module of their own. */
@@ -297,6 +215,6 @@ export function burnableItemPrefabs(
   return Object.fromEntries(
     Object.keys(BURNABLE_ITEM_DEFINITIONS)
       .filter(id => !exclude.includes(id) && Object.hasOwn(GROUND_ART_DEFINITIONS, id))
-      .map(id => [id, groundItemPrefab(id, world, { configure: inst => bindBurnableItem(inst, world) })]),
+      .map(id => [id, groundItemPrefab(id, world, { configure: inst => bindBurnableItem(inst) })]),
   );
 }

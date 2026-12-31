@@ -83,7 +83,7 @@ export function eggPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     bird_egg: constructedItemPrefab('bird_egg', world, defaultfn),
     bird_egg_cooked: constructedItemPrefab('bird_egg_cooked', world, cookedfn),
     // Lua 185-186
-    rottenegg: constructedItemPrefab('rottenegg', world, rottenfn, inst => bindBurnableItem(inst, world)),
+    rottenegg: constructedItemPrefab('rottenegg', world, rottenfn, inst => bindBurnableItem(inst)),
   };
 }
 

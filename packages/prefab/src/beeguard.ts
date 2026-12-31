@@ -394,9 +394,7 @@ function fn(
 ): BeeGuardInstance {
   const inst = new BeeGuardInstance(BEEGUARD_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.beeWorld = world;
   inst.world = CreateBrainWorld();
 

@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { reedsPrefabs, REEDS_ID, REEDS_REGROW_TIME, ReedsInstance } from '../src/reeds';
-import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -32,8 +31,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const fire = FireFxHost.create('/dst/data/anim');
-  const definitions = reedsPrefabs({ fire });
+  const definitions = reedsPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.reeds);
@@ -47,7 +45,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   };
   return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
 }

@@ -49,9 +49,7 @@ export const WEED_FORGETMELOTS_ART = {
 };
 
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
-export interface WeedWorld
-  extends Required<Pick<PrefabWorldContext, 'fire'>>,
-    Pick<PrefabWorldContext, 'tickingarea' | 'physics'> {}
+export type WeedWorld = Pick<PrefabWorldContext, 'tickingarea' | 'physics'>;
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
 export interface WeedGrowthStage extends GrowthStage {
@@ -664,7 +662,6 @@ const MakeWeed =
     // Lua 489-498: the bank, the build and soil01 are the definition's assets.
     const inst = new WeedPlantInstance(weed_def, world);
     inst.BindWorld({
-      fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
     });

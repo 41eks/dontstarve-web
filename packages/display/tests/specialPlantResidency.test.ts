@@ -11,7 +11,6 @@ import { loadAnim } from '../../animation/src/animationAssets';
 import { flowerPrefabs } from '../../prefab/src/flower';
 import { marbleShrubWorld } from '../../../tests/fixtures/marbleShrubFixture';
 import { rockAvocadoSaplingPrefabs, ROCK_AVOCADO_SAPLING_ID } from '../../prefab/src/rock_avocado_fruit_sprout_sapling';
-import { FireFxHost } from '../../prefab/src/treeFire';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
@@ -23,7 +22,7 @@ import { TheSim } from '../../prefab/src/TheSim';
 
 vi.mock('../../prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => {
@@ -80,9 +79,8 @@ function environment() {
 
 it('preserves a natural rose, shares its art after wake and burns while dormant', async () => {
   const env = environment();
-  const displays = new PrefabDisplayGroup(env.scene),
-    fire = FireFxHost.create('/dst/data/anim');
-  const flowers = prefabManager(displays, '/dst/data/anim', { tickingarea: env.tickingarea, fire }, flowerPrefabs);
+  const displays = new PrefabDisplayGroup(env.scene);
+  const flowers = prefabManager(displays, '/dst/data/anim', { tickingarea: env.tickingarea }, () => flowerPrefabs({}));
   try {
     const rose = flowers.spawn('flower', new THREE.Vector3(12, 0, 24), {
       id: 'rose',
@@ -113,9 +111,11 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
     expect(rose.planted).toBeUndefined();
     rose.components.burnable!.Ignite();
     await settle();
-    // The fire is a shared-batch instance at the rose, drawn by the rose's display once the fire's frames load.
-    await prefabDisplay(model)!.artLoaded();
-    expect(prefabDisplay(model)!.batchedEffects).toHaveLength(1);
+    // The fire has a display of its own under the rose's model, drawn from the shared batches once its frames load.
+    const [fire] = rose.components.burnable!.fxchildren;
+    await drawn(fire.transform.model);
+    expect(fire.transform.model.parent).toBe(model);
+    expect(prefabDisplay(fire.transform.model)!.drawnInstanced).toBe(true);
     env.awake.set(false);
     await settle();
     expect(displays.renderEntities).toEqual([]);
@@ -131,7 +131,6 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
   } finally {
     flowers.dispose();
     displays.dispose();
-    fire.dispose();
     env.dispose();
   }
 });
@@ -227,14 +226,12 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
   mockSpawnPrefab((_prefab, position) => {
     spawnBush(position.clone());
   });
-  const displays = new PrefabDisplayGroup(env.scene),
-    fire = FireFxHost.create('/dst/data/anim');
+  const displays = new PrefabDisplayGroup(env.scene);
   const sprouts = prefabManager(
     displays,
     '/dst/data/anim',
     {
       tickingarea: env.tickingarea,
-      fire,
     },
     rockAvocadoSaplingPrefabs,
   );
@@ -271,7 +268,6 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
   } finally {
     sprouts.dispose();
     displays.dispose();
-    fire.dispose();
     env.dispose();
   }
 });
