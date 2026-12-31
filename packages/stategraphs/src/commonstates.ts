@@ -1684,8 +1684,13 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
         frame(35, inst => (inst as KnockbackHost).sg.removeStateTag('busy')),
       ],
       events: [
-        // Not ported (Lua 3331-3341): "ms_enterwater", which spawns splash_green and goes to sleep or idle; nothing
-        // pushes it.
+        // Lua 3331-3341
+        handler<Inst, Name, Spec, 'ms_enterwater'>('ms_enterwater', inst => {
+          const { sg }: KnockbackHost = inst;
+          // Not ported (Lua 3332, 3334): GetCombatFxSize's splash_green_small and splash_green_large.
+          SpawnPrefab('splash_green', inst.getPosition().clone().setY(0));
+          sg.goToState(sg.mem.sleeping ? 'sleep' : 'idle');
+        }),
         handler<Inst, Name, Spec, 'animover'>('animover', inst => {
           const { sg }: KnockbackHost = inst;
           // Lua 3343
