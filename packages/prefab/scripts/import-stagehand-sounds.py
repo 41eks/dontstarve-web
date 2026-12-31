@@ -147,6 +147,15 @@ EVENTS_BY_PREFAB = {
     # knight.lua kind ('') sound paths, played by SGknight.lua.
     'knight': (('dontstarve', tuple(f'creatures/knight/{event}' for event in (
         'idle', 'voice', 'pawground', 'hurt', 'attack', 'land', 'bounce', 'liedown', 'sleep', 'death'))),),
+    # The nightmare postinits' sound paths: knight.lua kind '_nightmare' for SGknight.lua's events, soundpath for those of
+    # SGrook.lua and SGbishop.lua, and the effortsound of the two.
+    'nightmare_clockwork': (('dontstarve', (
+        *(f'creatures/knight_nightmare/{event}' for event in (
+            'idle', 'voice', 'pawground', 'hurt', 'attack', 'land', 'bounce', 'liedown', 'sleep', 'death')),
+        *(f'creatures/rook_nightmare/{event}' for event in (
+            'idle', 'pawground', 'charge_LP', 'explo', 'voice', 'bounce', 'land', 'hurt', 'liedown', 'sleep', 'rattle')),
+        *(f'creatures/bishop_nightmare/{event}' for event in (
+            'idle', 'voice', 'hurt', 'charge', 'shoot', 'land', 'liedown', 'bounce', 'sleep', 'death', 'rattle')))),),
     # hound.lua sounds, sounds_mutated, DoFireExplosion and DoIceExplosion, SGhound.lua's chewing loop and
     # swimming splash.
     'hound': (

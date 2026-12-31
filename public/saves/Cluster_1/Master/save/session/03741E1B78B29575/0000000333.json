@@ -878005,6 +878005,20 @@
           "components": {}
         }
       ],
+      "armor_bramble": [
+        {
+          "id": "dst_03741E1B78B29575_armor_bramble_id_105264",
+          "transform": {
+            "position": [
+              1233.12,
+              0.0,
+              988.839
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "axe": [
         {
           "id": "dst_03741E1B78B29575_axe_id_118174",
@@ -896248,6 +896262,40 @@
             "rotationY": 0
           },
           "components": {}
+        }
+      ],
+      "pumpkin_bomb": [
+        {
+          "id": "dst_03741E1B78B29575_pumpkin_bomb_id_111108",
+          "transform": {
+            "position": [
+              1320.918,
+              0.0,
+              968.544
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pumpkin_bomb_id_111110",
+          "transform": {
+            "position": [
+              1189.974,
+              0.0,
+              967.272
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 19
+            }
+          }
         }
       ],
       "pumpkin_seeds": [

@@ -773,4 +773,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'bishop', profile, config, signatures };
+export default { prefab: 'bishop', profile, config, signatures, clips };

@@ -178,8 +178,8 @@ ASSETS = {
     # other mutators' shared spider_mutators archive belongs to the other prefabs.
     'mutator_water': ['spider_water_mutator.zip'],
     # rook.lua assets (MakeRook("rook")): the rook bank in rook.zip and, for the stun states, rook_attacks.zip; rook_build;
-    # and CreateGroundFx's ground_breaking bank and build (rook_nightmare.zip is another prefab's build).
-    'rook': ['rook.zip', 'rook_build.zip', 'rook_attacks.zip', 'ground_chunks_breaking.zip'],
+    # and CreateGroundFx's ground_breaking bank and build ; rook_nightmare.zip is the build of rook_nightmare.
+    'rook': ['rook.zip', 'rook_build.zip', 'rook_nightmare.zip', 'rook_attacks.zip', 'ground_chunks_breaking.zip'],
     # dragonfly.lua assets: the dragonfly bank split over two archives and the four builds.
     'dragonfly': ['dragonfly_basic.zip', 'dragonfly_actions.zip', 'dragonfly_build.zip', 'dragonfly_fire_build.zip',
                   'dragonfly_yule_build.zip', 'dragonfly_fire_yule_build.zip'],
@@ -203,11 +203,11 @@ ASSETS = {
     # lunarthrall_plant.lua vineassets: each archive holds the vine bank and build of its name.
     'lunarthrall_plant_vine_end': ['lunarthrall_plant_vine.zip', 'lunarthrall_plant_vine_big.zip'],
     # bishop.lua assets (MakeBishop("bishop")): the bishop bank, which also holds bishop_targeting_fx's reticule and its
-    # build; bishop_build; and CreateShotSegFx's bishop_attack (bishop_nightmare.zip is another prefab's build).
-    'bishop': ['bishop.zip', 'bishop_build.zip', 'bishop_attack.zip'],
-    # knight.lua assets (MakeKnight("knight")): the knight bank and knight_build (knight_nightmare.zip and the yoth builds
-    # are other prefabs' builds).
-    'knight': ['knight.zip', 'knight_build.zip'],
+    # build; bishop_build; and CreateShotSegFx's bishop_attack.
+    'bishop': ['bishop.zip', 'bishop_build.zip', 'bishop_nightmare.zip', 'bishop_attack.zip'],
+    # knight.lua assets (MakeKnight("knight")): the knight bank and knight_build, and knight_nightmare's build
+    # (the yoth builds are another prefab's).
+    'knight': ['knight.zip', 'knight_build.zip', 'knight_nightmare.zip'],
     # nightmarecreature.lua ruinsnightmare and ruinsnightmare_horn_attack.lua: one archive holds the shadowcreature3 bank
     # and build.
     'ruinsnightmare': ['shadow_insanity3_basic.zip'],

@@ -69,10 +69,7 @@ export class ChessJunkInstance extends PrefabInstance {
   }
 }
 
-/**
- * Lua 46-78. bishop_nightmare (bishop.lua 312-329), knight_nightmare (knight.lua 191-208) and rook_nightmare (rook.lua
- * 265-283) are not ported: SpawnPrefab finds none of them, and the source's own nil check leaves the smoke alone.
- */
+/** Lua 46-78. */
 const SpawnScionAtXZ: SpawnScionAtXZSignature = (x, z, friendly, style, player, repairerid, repairerchar) => {
   const pos = new Vector3(x, 0, z);
   // Lua 47

@@ -4,25 +4,30 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { collectUseItemActions } from '../../stategraphs/src/componentactions';
+import { Combat } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
+import { Leader } from '../../componets/src/leader';
 import { LootDropper } from '../../componets/src/lootdropper';
+import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { generateRecordedLoot } from '../../../tests/fixtures/recordedLoot';
 import '../../../tests/fixtures/resetAnimationAssets';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
+import { bishopPrefabs } from '../src/bishop';
 import { chessJunkPrefabs, ChessJunkInstance } from '../src/chessjunk';
 import { addComponent } from '../src/components';
+import { knightPrefabs, type KnightInstance } from '../src/knight';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { rookPrefabs } from '../src/rook';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { TheWorld } from '../src/TheWorld';
 import { worldFxPrefabs } from '../src/world_fx';
 
 /**
- * The scenes of tools/profile/chessjunk-scenes.mjs on the ported prefabs, up to the scion: bishop_nightmare (bishop.lua
- * 312-329), knight_nightmare (knight.lua 191-208) and rook_nightmare (rook.lua 265-283) are not ported, so what it does
- * afterwards (whom it targets, follows or remembers) is not compared. The pile's calls on it are, in chessjunkReplay.
+ * The scenes of tools/profile/chessjunk-scenes.mjs on the ported prefabs: the pile until it is gone, then whom its scion
+ * targets, follows or remembers.
  */
 interface Operation {
   tick: number;
@@ -30,8 +35,15 @@ interface Operation {
   kind: string;
   name: string;
   args?: unknown[];
-  data?: { loot?: { entity: string }; worker?: { entity: string }; workleft?: number };
+  data?: {
+    loot?: { entity: string };
+    worker?: { entity: string };
+    workleft?: number;
+    target?: { entity: string };
+    new?: { entity: string };
+  };
 }
+type Bond = readonly [tick: number, what: string, ...who: unknown[]];
 interface RecordedScene {
   name: string;
   entities: { id: string; prefab?: string; position: [number, number, number]; health?: number }[];
@@ -87,6 +99,23 @@ function luaTrace({ operations }: RecordedScene, piles: readonly string[]): Entr
   });
 }
 
+/** Whom the scion was sent at, came to follow, or was told to remember. */
+const luaBonds = ({ operations }: RecordedScene): Bond[] =>
+  operations
+    .filter(({ entity = '' }) => SCION.test(kindOf(entity)))
+    .flatMap(({ tick, name, args = [], data }): Bond[] => {
+      switch (name) {
+        case 'newcombattarget':
+          return [[tick, name, data!.target!.entity]];
+        case 'leaderchanged':
+          return [[tick, name, data!.new?.entity]];
+        case 'followermemory:RememberLeaderDetails':
+          return [[tick, name, ...args]];
+        default:
+          return [];
+      }
+    });
+
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('document', {
@@ -109,9 +138,13 @@ function replay(scene: RecordedScene) {
   const items = inventoryItemWorld(inventory);
   items.prefabs.register(chessJunkPrefabs() as never);
   items.prefabs.register(worldFxPrefabs() as never);
+  items.prefabs.register(knightPrefabs() as never);
+  items.prefabs.register(rookPrefabs({ physics: new PhysicsWorld() }) as never);
+  items.prefabs.register(bishopPrefabs() as never);
   const insts = new Map<string, PrefabInstance>();
   const nameOf = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0];
   const trace: Entry[] = [];
+  const bonds: Bond[] = [];
   let tick = 0;
 
   const watch = (id: string, inst: ChessJunkInstance) => {
@@ -141,13 +174,33 @@ function replay(scene: RecordedScene) {
     }) as never);
   };
 
+  const watchScion = (inst: PrefabInstance) => {
+    const { followermemory } = (inst as KnightInstance).components;
+    const RememberLeaderDetails = followermemory.RememberLeaderDetails.bind(followermemory);
+    vi.spyOn(followermemory, 'RememberLeaderDetails').mockImplementation((...args) => {
+      bonds.push([tick, 'followermemory:RememberLeaderDetails', ...args]);
+      RememberLeaderDetails(...args);
+    });
+    const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
+    vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data: Record<string, unknown> = {}) => {
+      if (event === 'newcombattarget') {
+        bonds.push([tick, event, nameOf(data.target)]);
+      } else if (event === 'leaderchanged') {
+        bonds.push([tick, event, nameOf(data.new)]);
+      }
+      PushEvent(event, data);
+    }) as never);
+  };
+
   for (const { id, prefab, position, health } of entities) {
     const at = new Vector3(...position).multiplyScalar(dstUnitsToWorld(1));
     if (prefab === undefined) {
-      const player = testPlayer({ position: at });
+      const player = testPlayer({ prefab: id, position: at }) as unknown as PrefabInstance;
       (player as { userid?: string }).userid = `KU_${id}`;
       addComponent(player, 'health', Health, health!);
-      insts.set(id, player as unknown as PrefabInstance);
+      addComponent(player, 'combat', Combat);
+      addComponent(player, 'leader', Leader);
+      insts.set(id, player);
       continue;
     }
     const inst = SpawnPrefab(prefab, at)!;
@@ -187,6 +240,8 @@ function replay(scene: RecordedScene) {
     if (prefab === 'maxwell_smoke') {
       // What SpawnScionAtXZ draws next.
       draws = [low ? 0 : 0.99];
+    } else if (inst && SCION.test(prefab)) {
+      watchScion(inst);
     }
     return inst;
   });
@@ -216,18 +271,20 @@ function replay(scene: RecordedScene) {
   }
   const valid = Object.fromEntries([...insts].map(([id, inst]) => [id, inst.isValid()]));
   const happened = [...trace];
+  const told = [...bonds];
   items.dispose();
   inventory.dispose();
-  return { trace: happened, valid };
+  return { trace: happened, bonds: told, valid };
 }
 
 it.each(['hammer-scion-1', 'hammer-scion-2', 'hammer-scion-3', 'repair-doer', 'repair-doer-dead', 'repair-remembered'])(
-  '%s goes as the recorded one does, up to its scion',
+  '%s goes as the recorded one does, and so does its scion',
   name => {
     const scene = scenes.find(entry => entry.name === name)!;
-    const { trace, valid } = replay(scene);
+    const { trace, bonds, valid } = replay(scene);
     const piles = scene.entities.filter(({ prefab }) => prefab?.startsWith('chessjunk')).map(({ id }) => id);
     expect(trace).toEqual(luaTrace(scene, piles));
+    expect(bonds).toEqual(luaBonds(scene));
     const recorded = scene.states.at(-1)!.entities.filter(({ entity }) => entity in valid);
     expect(valid).toEqual(Object.fromEntries(recorded.map(row => [row.entity, row.valid])));
   },

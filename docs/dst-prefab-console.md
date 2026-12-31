@@ -247,15 +247,16 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `mole` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/mole.lua` 的 `inventoryitem`、`MakeFeedableSmallLivestock`；地下不可拾取，锤击击晕后可拾取 |
 | `carrat` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/carrat.lua:663–817,940`。用 `c_spawn("carrat")`、`c_give("carrat", 2)`、`c_save()` 验证世界与物品栏恢复，颜色按存档恢复 |
 | `spider` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/spider.lua:572–754,756–781`（`create_common`、`create_spider`）。地面暂停腐败，入栏后计时；`canbepickedup` 在入睡或被领队牵引时打开，醒来且无领队、停止牵引时关闭。用 `c_spawn("spider")`、`c_give("spider", 2)`、`c_save()` 验证世界与物品栏恢复（ID、位置、生命、家与调查点、进食、头部装备与腐败计时） |
-| `rook` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/rook.lua:143–258,289`（`MakeRook` 与 `normal_*_postinit`）。用 `c_spawn("rook")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("rook")` 被拒绝。同文件的 `rook_nightmare` 与遗迹重生 ID 未移植 |
+| `rook` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/rook.lua:143–258,289`（`MakeRook` 与 `normal_*_postinit`）。用 `c_spawn("rook")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("rook")` 被拒绝。同文件的 `rook_nightmare` 见下；遗迹重生 ID 未移植 |
 | `deer` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/deer.lua:430–606,700`（`common_fn(nil)`）。用 `c_spawn("deer")`、`c_save()` 验证世界恢复（ID、位置、生命、`herdoffset`、`growantler` 计时、鹿角、迁徙）；`c_give("deer")` 被拒绝。同文件的 `deer_red`、`deer_blue` 与解锁链 FX 依赖 `klaus`，未移植；`deer_growantler_fx` 只由鹿角长出时生成 |
 | `lavae` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/lavae.lua:85–183`。用 `c_spawn("lavae")`、`c_save()` 验证世界恢复（ID、位置、生命、`selfdestruct` 剩余时间、`mother`）；`c_give("lavae")` 被拒绝。没有 `mother` 时 3 秒内重置并返回熔岩池，原地没有熔岩池则自行移除，因此存档要在生成后立即执行。拖尾 `lavae_move_fx` 不存档，也不开放 `c_spawn`；`lavae_pet` 未移植 |
 | `friendlyfruitfly` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/fruitfly.lua:402–463`。用 `c_spawn("friendlyfruitfly")`、`c_save()` 验证世界恢复（ID、位置、生命）；`c_give("friendlyfruitfly")` 被拒绝。没有主人时照料自身 20 单位内不开心且处于可照料阶段的作物，否则在附近游荡；主人是 `fruitflyfruit` |
 | `fruitflyfruit` | 可生成 | 可入栏（每格一个） | `prefabs/fruitfly.lua:460–584`（`fruitfn`）。用 `c_spawn("fruitflyfruit")`、`c_give("fruitflyfruit")`、`c_save()` 验证世界与物品栏恢复（ID、位置、`deadchild`、腐烂计时、跟随者）。生成 0 秒后找到或生成一只友好果蝇并成为它的主人；果蝇死亡后果实变为死亡形态（`idle_dead`、`fruitflyfruit_dead.tex`、暂停的腐烂、燃料、可燃）。果实在物品栏里死亡时的取下再放回（`fruitfly.lua:486-497`）未移植 |
 | `lordfruitfly` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/fruitfly.lua:197–270`。用 `c_spawn("lordfruitfly")`、`c_save()` 验证世界恢复（ID、位置、生命、家、手下）；`c_give("lordfruitfly")` 被拒绝 |
 | `fruitfly` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/fruitfly.lua:301–367`，果蝇王召唤的果蝇。用 `c_spawn("fruitfly")`、`c_save()` 验证世界恢复（ID、位置、生命、首领）；`c_give("fruitfly")` 被拒绝 |
-| `bishop` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/bishop.lua:190–308,440`（`MakeBishop` 与 `normal_*_postinit`）。用 `c_spawn("bishop")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("bishop")` 被拒绝。攻击用的 `bishop_targeting_fx`、`bishop_charge2_fx` 不存档，也不开放 `c_spawn`；`bishop_nightmare` 与遗迹重生 ID 未移植 |
-| `knight` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/knight.lua:86–184,629`（`MakeKnight` 与 `normal_*_postinit`）。用 `c_spawn("knight")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("knight")` 被拒绝。`knight_nightmare`、`knight_yoth` 与遗迹重生 ID 未移植 |
+| `bishop` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/bishop.lua:190–308,440`（`MakeBishop` 与 `normal_*_postinit`）。用 `c_spawn("bishop")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("bishop")` 被拒绝。攻击用的 `bishop_targeting_fx`、`bishop_charge2_fx` 不存档，也不开放 `c_spawn`；`bishop_nightmare` 见下；遗迹重生 ID 未移植 |
+| `knight` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/knight.lua:86–184,629`（`MakeKnight` 与 `normal_*_postinit`）。用 `c_spawn("knight")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("knight")` 被拒绝。`knight_nightmare` 见下；`knight_yoth` 与遗迹重生 ID 未移植 |
+| `rook_nightmare`、`bishop_nightmare`、`knight_nightmare` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/rook.lua:265–283`、`prefabs/bishop.lua:312–329`、`prefabs/knight.lua:191–208`（各文件的 `nightmare_*_postinit`）。用 `c_spawn("rook_nightmare")` 等和 `c_save()` 验证世界恢复（字段与普通发条生物相同）；`c_give` 被拒绝 |
 | `shadowthrall_horns` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/shadowthrall_horns.lua:183–300`（`fn`）。用 `c_spawn("shadowthrall_horns")`、`c_save()` 验证世界恢复（ID、位置、生命、`spawnpoint`、队友引用）；`c_give("shadowthrall_horns")` 被拒绝。同队的 `shadowthrall_wings` 与 `shadowthrallmanager` 未移植 |
 | `shadowthrall_hands` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/shadowthrall_hands.lua:191–296`（`fn`）。用 `c_spawn("shadowthrall_hands")`、`c_save()` 验证世界恢复（ID、位置、生命、`spawnpoint`、队友引用）；`c_give("shadowthrall_hands")` 被拒绝。同队的 `shadowthrall_wings` 与 `shadowthrallmanager` 未移植 |
 | `shadowthrall_horns` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/shadowthrall_horns.lua:183–300`（`fn`）。用 `c_spawn("shadowthrall_horns")`、`c_save()` 验证世界恢复（ID、位置、生命、`spawnpoint`、队友引用）；`c_give("shadowthrall_horns")` 被拒绝。同队的 `shadowthrall_hands`、`shadowthrall_wings` 与 `shadowthrallmanager` 未移植 |
@@ -778,7 +779,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `wasphive` | 可生成 | 不能入栏 | `prefabs/wasphive.lua` |
 | `slurtlehole` | 可生成 | 不能入栏 | `prefabs/slurtlehole.lua`：障碍、可燃、爆炸、350 生命、出怪；`c_save()` 保留生命、出怪组件与两个世界设置计时器。子实体 `slurtle`、稀有子实体 `snurtle` 与爆炸特效已接入 |
 | `catcoonden` | 可生成 | 不能入栏 | `prefabs/catcoonden.lua`：障碍、可燃、锤击 4 次、9 条命、20 格缓存物品栏、出怪；`c_save()` 保留命数或修复延迟、缓存槽位年龄、出怪组件、世界设置计时器与物品栏。`catcoon` 子代和 `collapse_small` 特效未移植 |
-| `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua`（用 `c_give("gears", 3)` 的齿轮右键修复；唤醒的三种 `*_nightmare` 发条生物未移植） |
+| `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua`（用 `c_give("gears", 3)` 的齿轮右键修复；唤醒 `bishop_nightmare`、`knight_nightmare` 或 `rook_nightmare`） |
 | `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
 | `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |
 | `chester` | 可生成，已接入 `c_spawn("chester")` | 不能入栏，`c_give` 拒绝 | `prefabs/chester.lua`，存档保留形态、皮肤、生命与储物；暗影储物空间单独保存 |

@@ -355,7 +355,7 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 ### rook
 
-`prefabs/rook.lua` 没有自己的 `OnSave`。导入器接受 `health`（上限 `ROOK_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`（`components/followermemory.lua` 的 `id`、可选 `char`、只在为真时写出的 `lost`）。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`rook_nightmare` 未加入白名单。
+`prefabs/rook.lua` 没有自己的 `OnSave`。导入器接受 `health`（上限 `ROOK_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`（`components/followermemory.lua` 的 `id`、可选 `char`、只在为真时写出的 `lost`）。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`rook_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 17，Master 均为 0。
 
 ### lavae
 
@@ -387,11 +387,11 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 ### bishop
 
-`prefabs/bishop.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `BISHOP_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 2，Caves 均为 0；`bishop_nightmare` 未加入白名单。
+`prefabs/bishop.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `BISHOP_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 2，Caves 均为 0；`bishop_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 22，Master 均为 0。
 
 ### knight
 
-`prefabs/knight.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `KNIGHT_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`knight_nightmare` 与 `knight_yoth` 未加入白名单。
+`prefabs/knight.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `KNIGHT_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`knight_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 16，Master 均为 0。`knight_yoth` 未加入白名单。
 
 ### shadowthrall_hands
 

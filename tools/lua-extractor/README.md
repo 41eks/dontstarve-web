@@ -1536,6 +1536,12 @@ to the client.
 | `repair-doer-dead` | the repairer dead by then: the rook follows the nearest player alive within 20 |
 | `repair-remembered` | nobody within 20: `RememberLeaderDetails`, and the rook follows its repairer once they live again |
 
+The three nightmare clockworks (`nightmare-clockwork-profile.mjs`) share one of their own:
+
+| Scene | Records |
+| --- | --- |
+| `firestaff-burns` | a player lights it with a fire staff: it burns for 8 s (the rook 10 s) and survives, its kin 3 away goes for the player, the one 80 away does nothing. `acceptsheat` is false on creatures, so the dwarf star of `standard-fire` cannot light it |
+
 Buildings need `tiledefs` and `recipes` (`defineBuildingScene` in `cookpot-scenes.mjs` adds them): `cooking.lua` reads the
 tiles fish live in, and a building drops half of its recipe.
 
@@ -5399,7 +5405,7 @@ pnpm extract:lua --prefab rook --check
 ```
 
 `prefabs/rook.lua` registers `rook` as `MakeRook("rook", normal_common_postinit, normal_master_postinit)`, with
-`SGrook`, `brains/rookbrain.lua` and the callbacks of `prefabs/clockwork_common.lua`. `rook_nightmare` and its ruins
+`SGrook`, `brains/rookbrain.lua` and the callbacks of `prefabs/clockwork_common.lua`. `rook_nightmare` ([below](#nightmare-clockworks-knight_nightmare-rook_nightmare-bishop_nightmare)) and its ruins
 respawners share `MakeRook` only and are not applicable: `nightmare_common_postinit`, `nightmare_master_postinit`,
 `onruinsrespawn` and SGrook's `ruinsrespawn`. The rook has no skins and no `OnSave`; `health`, `follower`,
 `followermemory` and `knownlocations` save themselves. Its one child-like entity is the non-networked ground chunk effect
@@ -5467,7 +5473,8 @@ pnpm extract:lua --prefab knight --check
 
 `prefabs/knight.lua` registers `knight` as `MakeKnight("knight", normal_common_postinit, normal_master_postinit)`, with
 `SGknight`, `brains/knightbrain.lua` and the callbacks of `prefabs/clockwork_common.lua` (as the rook and the bishop use
-them). `knight_nightmare`, `knight_yoth` and the ruins respawners share `MakeKnight` only and are not applicable:
+them). `knight_nightmare` ([below](#nightmare-clockworks-knight_nightmare-rook_nightmare-bishop_nightmare)),
+`knight_yoth` and the ruins respawners share `MakeKnight` only and are not applicable:
 `nightmare_*_postinit`, every `YOTH_*` function, `NoHoles`, `onruinsrespawn` and SGknight's `ruinsrespawn`. The file's
 `HORSEMEN` table reads `STRINGS.NAMES` when it loads, so the profile stubs `STRINGS`; `knightbrain.lua` uses `Leash`
 and `FaceEntity` without requiring them, so the profile requires them. The knight has no skins and no `OnSave`;
@@ -7203,6 +7210,40 @@ opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` run
   hat of `preparednonfoods.lua` is not ported. The TS stewer's tasks run at the first tick at or after their time, up to a tick late.
 - `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).
 
+## Nightmare clockworks (`knight_nightmare`, `rook_nightmare`, `bishop_nightmare`)
+
+Each is the constructor of its normal piece with `nightmare_common_postinit` and `nightmare_master_postinit`, and the same
+stategraph, brain and callbacks. Repeat the commands for each piece.
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab knight --check
+pnpm extract:lua --prefab knight_nightmare
+pnpm extract:lua --prefab knight_nightmare --unexecuted
+pnpm extract:lua --prefab knight_nightmare --declarations
+pnpm extract:lua --prefab knight_nightmare --replay
+pnpm extract:lua --prefab knight_nightmare --scaffold nightmare_common_postinit --state-drafts
+pnpm extract:lua --prefab knight_nightmare --scaffold nightmare_master_postinit --state-drafts
+pnpm extract:lua --prefab knight_nightmare --check
+node --test tools/profile/nightmare-clockwork-scenes.test.mjs
+```
+
+`nightmare-clockwork-profile.mjs` reuses the scenarios of the normal profile. Generation fails when the construction
+differs from the normal piece's by anything but the postinits (build, tags `cavedweller` and `shadow_aligned`,
+`acidinfusible`, loot table, sound fields; no `MakeHealthRegen`), when a replay enters other states than the normal one, or when a
+clip is missing from the bank that the normal piece has.
+
+| Scenario | Expected |
+| --- | --- |
+| `client`, `master` | the construction above |
+| `replay-idle`, the chase or charge, `replay-attacked`, `replay-electrocute`, `replay-death`, `replay-sleep` | the states of the normal piece, with the nightmare sound paths |
+
+The branches the normal profiles list as unexecuted hold here too; those that only the normal profile replays (stun hits,
+leaders, going home, dodging) are not repeated. Also not run: `normal_*_postinit`, every `YOTH_*` function, and
+`onruinsrespawn` with the stategraphs' `ruinsrespawn` (SGknight 216-238, SGbishop 181-203, SGrook 435-458), which belong
+to the ruins respawners. `blast` and `sinking` do not apply (no `workable`, `inventoryitem` or tag `structure`).
+
+The port is in `knight.ts`, `rook.ts` and `bishop.ts`; their tests run the replays, and `combatScenes.test.ts` both scenes.
+
 ## Broken clockworks (`chessjunk1`, `chessjunk2`, `chessjunk3`)
 
 All three are `Junk(style)` of `prefabs/chessjunk.lua` (225-229) and share every callback. They have no stategraph, brain,
@@ -7240,6 +7281,5 @@ or `propagator`), nor `sinking` (no `inventoryitem` or tag `structure`). The sce
 `repair-doer-dead` takes it.
 
 The port is `packages/prefab/src/chessjunk.ts`. `chessjunkReplay.test.ts` runs every scenario with steps but `master-yoth`
-(there are no special events), and `chessjunkScenes.test.ts` the scenes of its own up to the scion: `bishop_nightmare`
-(`bishop.lua` 312-329), `knight_nightmare` (`knight.lua` 191-208) and `rook_nightmare` (`rook.lua` 265-283) are not ported, so
-whom it targets, follows or remembers is not compared. `standardScenes.test.ts` has the blast.
+(there are no special events), and `chessjunkScenes.test.ts` the scenes of its own, with whom the scion
+targets, follows or remembers. `standardScenes.test.ts` has the blast.

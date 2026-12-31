@@ -26,6 +26,15 @@
             }
           }
         },
+        "2": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_1",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
         "3": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_2",
           "prefab": "bundlewrap",
@@ -48,6 +57,24 @@
           "components": {
             "stackable": {
               "stack": 23
+            }
+          }
+        },
+        "6": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_5",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
+        "7": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_6",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 6
             }
           }
         },

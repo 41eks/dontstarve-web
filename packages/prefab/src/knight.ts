@@ -1,8 +1,9 @@
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { KnightBrain } from '../../brains/src/knightbrain';
+import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
@@ -21,10 +22,12 @@ import type { Propagator } from '../../componets/src/propagator';
 import { Sleeper } from '../../componets/src/sleeper';
 import { KnightStateGraph, type KnightStateGraph as KnightGraph } from '../../stategraphs/src/SGknight';
 import { FRAMES } from '../../stategraphs/src/stategraph';
+import { spawnAcidSmokeFx } from './acidsmoke_fx';
 import * as clockwork_common from './clockwork_common';
 import { ClockworkInstance } from './clockwork_common';
 import { addComponent } from './components';
 import { KNIGHT_CONFIG as CONFIG } from './generated/knight.schema';
+import { KNIGHT_NIGHTMARE_CONFIG as NIGHTMARE } from './generated/knight_nightmare.schema';
 import type * as Lua from './generated/knight.schema';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -39,11 +42,11 @@ import {
 import type { ReadonlyVector3 } from './transform';
 
 /**
- * prefabs/knight.lua: MakeKnight with the normal postinits. Not ported: knight_nightmare (nightmare_common_postinit,
- * nightmare_master_postinit, Lua 188-207), knight_yoth (HORSEMEN and the YOTH_* functions, Lua 209-619) and the ruinsrespawners
- * (onruinsrespawn, Lua 623-627).
+ * prefabs/knight.lua: MakeKnight with the normal and the nightmare postinits. Not ported: knight_yoth (HORSEMEN and the YOTH_*
+ * functions, Lua 211-622) and the ruinsrespawners (onruinsrespawn, Lua 626-630).
  */
 export const KNIGHT_ID = CONFIG.prefab;
+export const KNIGHT_NIGHTMARE_ID = NIGHTMARE.prefab;
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -57,9 +60,11 @@ export const KNIGHT_ART = {
   buildArchives: [CONFIG.buildArchive, 'frozen.zip'],
   bank: CONFIG.bank,
 };
+export const KNIGHT_NIGHTMARE_ART = { ...KNIGHT_ART, buildArchives: [NIGHTMARE.buildArchive, 'frozen.zip'] };
 
 // Lua 59-63
 SetSharedLootTable(KNIGHT_ID, CONFIG.lootTable);
+SetSharedLootTable(NIGHTMARE.loot.table, NIGHTMARE.loot.entries);
 
 /** knight.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. */
 export class KnightInstance extends ClockworkInstance {
@@ -74,6 +79,8 @@ export class KnightInstance extends ClockworkInstance {
     propagator: Propagator;
     freezable: Freezable;
     hauntable: Hauntable;
+    /** Of the nightmare one. */
+    acidinfusible?: AcidInfusible;
   };
   declare sg: KnightGraph;
   declare brain: KnightBrain | undefined;
@@ -86,7 +93,7 @@ export class KnightInstance extends ClockworkInstance {
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
   /** For sound paths: "dontstarve/creatures/knight"..inst.kind.."/<event>". */
-  kind: typeof CONFIG.kind = CONFIG.kind;
+  kind: typeof CONFIG.kind | typeof NIGHTMARE.kind = CONFIG.kind;
   /** knightbrain.lua ShouldDodge's longer hit recovery while it runs from its target. */
   hit_recovery?: number;
 
@@ -131,9 +138,45 @@ const normal_master_postinit: Lua.normal_master_postinit = luaFunction(
   },
 );
 
+// Lua 191-196. SetBuild is the definition's assets.
+const nightmare_common_postinit: Lua.nightmare_common_postinit = luaFunction(
+  'nightmare_common_postinit',
+  (inst: KnightInstance): void => {
+    inst.addTag('cavedweller');
+    inst.addTag('shadow_aligned');
+  },
+);
+
+// Lua 198-207
+const nightmare_master_postinit: Lua.nightmare_master_postinit = luaFunction(
+  'nightmare_master_postinit',
+  (inst: KnightInstance): void => {
+    const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
+    acidinfusible.SetFXLevel(NIGHTMARE.acidinfusible.fxLevel);
+    acidinfusible.SetMultipliers(NIGHTMARE.acidinfusible.multipliers);
+
+    inst.kind = NIGHTMARE.kind;
+    inst.components.lootdropper.SetChanceLootTable(NIGHTMARE.loot.table);
+
+    clockwork_common.InitHomePosition(inst);
+    clockwork_common.MakeBefriendable(inst);
+  },
+);
+
+/** What MakeKnight's callers pass it. */
+interface KnightKind {
+  name: typeof KNIGHT_ID | typeof KNIGHT_NIGHTMARE_ID;
+  common_postinit(inst: KnightInstance): void;
+  master_postinit(inst: KnightInstance): void;
+}
+
 /** Lua 87-167: MakeKnight's fn on the master sim, in its order. */
-function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): KnightInstance {
-  const inst = new KnightInstance(KNIGHT_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
+function fn(
+  { name, common_postinit, master_postinit }: KnightKind,
+  position: ReadonlyVector3,
+  sprites: SpriteResources,
+): KnightInstance {
+  const inst = new KnightInstance(name, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({});
   inst.world = CreateBrainWorld();
@@ -143,8 +186,8 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   // Lua 93, 99
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.SetFourFaced();
-  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
+  inst.animstate = new AnimPlayback(LENGTHS, event => inst.PushEvent(event), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
 
@@ -154,7 +197,7 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   }
 
   // Lua 109-111
-  normal_common_postinit(inst);
+  common_postinit(inst);
 
   // Lua 119-120
   inst.override_combat_fx_height = CONFIG.combatFxHeight;
@@ -210,7 +253,9 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   inst.ListenForEvent('newcombattarget', (_, data) => clockwork_common.OnNewCombatTarget(inst, data));
 
   // Lua 162-164
-  normal_master_postinit(inst);
+  master_postinit(inst);
+  // acidinfusible.lua SpawnFX's SpawnChild("acidsmoke_fx").
+  inst.components.acidinfusible?.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
 
   // health.lua SetVal: a dead knight erodes away after two seconds.
   inst.erosion = new ErodeAway(
@@ -246,22 +291,48 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   return inst;
 }
 
-/** MakeKnight("knight", ...), Lua 629. */
-export function knightPrefabs(): Record<typeof KNIGHT_ID, PrefabEntityDefinition<KnightInstance>> {
+/** Lua 86-173: MakeKnight(name, common_postinit, master_postinit, _assets). */
+function MakeKnight(
+  kind: KnightKind,
+  assets: PrefabEntityDefinition<KnightInstance>['assets'],
+): PrefabEntityDefinition<KnightInstance> {
   return {
-    [KNIGHT_ID]: {
-      fn: (position, sprites) => fn(position, sprites),
-      assets: KNIGHT_ART,
-      physics: {
-        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
-        radius: CONFIG.physics.radius,
-        followBody: true,
-      },
+    fn: (position, sprites) => fn(kind, position, sprites),
+    assets,
+    physics: {
+      make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+      radius: CONFIG.physics.radius,
+      followBody: true,
     },
+  };
+}
+
+/** MakeKnight("knight", ...) and MakeKnight("knight_nightmare", ...), Lua 632-633. */
+export function knightPrefabs(): Record<
+  typeof KNIGHT_ID | typeof KNIGHT_NIGHTMARE_ID,
+  PrefabEntityDefinition<KnightInstance>
+> {
+  return {
+    [KNIGHT_ID]: MakeKnight(
+      {
+        name: KNIGHT_ID,
+        common_postinit: normal_common_postinit,
+        master_postinit: normal_master_postinit,
+      },
+      KNIGHT_ART,
+    ),
+    [KNIGHT_NIGHTMARE_ID]: MakeKnight(
+      {
+        name: KNIGHT_NIGHTMARE_ID,
+        common_postinit: nightmare_common_postinit,
+        master_postinit: nightmare_master_postinit,
+      },
+      KNIGHT_NIGHTMARE_ART,
+    ),
   };
 }
 
 export const knightRegistration = {
   create: knightPrefabs,
-  families: { knights: definePrefabIds([KNIGHT_ID], true) },
+  families: { knights: definePrefabIds([KNIGHT_ID, KNIGHT_NIGHTMARE_ID], true) },
 };

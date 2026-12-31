@@ -1,9 +1,10 @@
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { MathUtils, Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { BishopBrain } from '../../brains/src/bishopbrain';
+import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
@@ -29,11 +30,13 @@ import {
   bishopChargePrefabs,
   type BishopCharge2FxInstance,
 } from './bishop_charge';
+import { spawnAcidSmokeFx } from './acidsmoke_fx';
 import * as clockwork_common from './clockwork_common';
 import { ClockworkInstance } from './clockwork_common';
 import { addComponent } from './components';
 import { GetSymbolPosition } from './follower';
 import { BISHOP_CONFIG as CONFIG } from './generated/bishop.schema';
+import { BISHOP_NIGHTMARE_CONFIG as NIGHTMARE } from './generated/bishop_nightmare.schema';
 import type * as Lua from './generated/bishop.schema';
 import { spawnLightEntity, type LightEntity, type PrefabLocalLight } from './localLight';
 import { definePrefabIds } from './prefabRegistration';
@@ -50,11 +53,11 @@ import type { ReadonlyVector3 } from './transform';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
- * prefabs/bishop.lua: MakeBishop with the normal postinits, and bishop_targeting_fx. Not ported: bishop_nightmare
- * (nightmare_common_postinit, nightmare_master_postinit, Lua 312-329) and its ruinsrespawners (onruinsrespawn, Lua
- * 333-337).
+ * prefabs/bishop.lua: MakeBishop with the normal and the nightmare postinits, and bishop_targeting_fx. Not ported: the
+ * ruinsrespawners of bishop_nightmare (onruinsrespawn, Lua 336-340).
  */
 export const BISHOP_ID = CONFIG.prefab;
+export const BISHOP_NIGHTMARE_ID = NIGHTMARE.prefab;
 export const BISHOP_TARGETING_FX_ID = 'bishop_targeting_fx';
 /** CreateShotSegFx's entity, which has no prefab name in Lua; it is neither saved nor spawned by c_spawn. */
 export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
@@ -71,9 +74,11 @@ export const BISHOP_ART = {
   buildArchives: [CONFIG.buildArchive, 'frozen.zip'],
   bank: CONFIG.bank,
 };
+export const BISHOP_NIGHTMARE_ART = { ...BISHOP_ART, buildArchives: [NIGHTMARE.buildArchive, 'frozen.zip'] };
 
 // Lua 42-47
 SetSharedLootTable(BISHOP_ID, CONFIG.lootTable);
+SetSharedLootTable(NIGHTMARE.loot.table, NIGHTMARE.loot.entries);
 
 /** CreateShotSegFx's inst: a segment of the beam, with the random numbers it keeps while it is drawn. */
 export class BishopShotFx extends PrefabInstance {
@@ -103,6 +108,8 @@ export class BishopInstance extends ClockworkInstance {
     propagator: Propagator;
     freezable: Freezable;
     hauntable: Hauntable;
+    /** Of the nightmare one. */
+    acidinfusible?: AcidInfusible;
   };
   declare sg: BishopGraph;
   declare brain: BishopBrain | undefined;
@@ -115,8 +122,8 @@ export class BishopInstance extends ClockworkInstance {
   /** Where spawn_electrocute_fx would draw and how large; the electrocute fx is not ported. */
   override_combat_fx_size?: string;
   override_combat_fx_height?: string;
-  soundpath: typeof CONFIG.soundPath = CONFIG.soundPath;
-  effortsound: typeof CONFIG.effortSound = CONFIG.effortSound;
+  soundpath: typeof CONFIG.soundPath | typeof NIGHTMARE.soundpath = CONFIG.soundPath;
+  effortsound: typeof CONFIG.effortSound | typeof NIGHTMARE.effortsound = CONFIG.effortSound;
   /** net_float shotx and shotz, in world units, and net_bool showshot. */
   shotx = 0;
   shotz = 0;
@@ -385,9 +392,44 @@ const reticulefn: Lua.reticulefn = luaFunction('reticulefn', () => {
   return inst;
 });
 
+// Lua 315-320. SetBuild is the definition's assets.
+const nightmare_common_postinit: Lua.nightmare_common_postinit = luaFunction(
+  'nightmare_common_postinit',
+  (inst: BishopInstance): void => {
+    inst.addTag('cavedweller');
+    inst.addTag('shadow_aligned');
+  },
+);
+
+// Lua 322-332. Not ported (Lua 323): inst.kind, which nothing reads.
+const nightmare_master_postinit: Lua.nightmare_master_postinit = luaFunction(
+  'nightmare_master_postinit',
+  (inst: BishopInstance): void => {
+    inst.soundpath = NIGHTMARE.soundpath;
+    inst.effortsound = NIGHTMARE.effortsound;
+
+    const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
+    acidinfusible.SetFXLevel(NIGHTMARE.acidinfusible.fxLevel);
+    acidinfusible.SetMultipliers(NIGHTMARE.acidinfusible.multipliers);
+
+    inst.components.lootdropper.SetChanceLootTable(NIGHTMARE.loot.table);
+  },
+);
+
+/** What MakeBishop's callers pass it. */
+interface BishopKind {
+  name: typeof BISHOP_ID | typeof BISHOP_NIGHTMARE_ID;
+  common_postinit(inst: BishopInstance): void;
+  master_postinit(inst: BishopInstance): void;
+}
+
 /** Lua 144-241: MakeBishop's fn on the master sim, in its order. */
-function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): BishopInstance {
-  const inst = new BishopInstance(BISHOP_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
+function fn(
+  { name, common_postinit, master_postinit }: BishopKind,
+  position: ReadonlyVector3,
+  sprites: SpriteResources,
+): BishopInstance {
+  const inst = new BishopInstance(name, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({});
   inst.world = CreateBrainWorld();
@@ -403,8 +445,8 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   // Lua 197, 202
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.SetFourFaced();
-  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
+  inst.animstate = new AnimPlayback(LENGTHS, event => inst.PushEvent(event), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
 
@@ -423,7 +465,7 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   addComponent(inst, 'updatelooper', UpdateLooper);
 
   // Lua 223-225
-  normal_common_postinit(inst);
+  common_postinit(inst);
 
   // Not ported (Lua 229-233, 235, 238): the client's showshotdirty listener, scrapbook_damage and kind, which nothing
   // reads.
@@ -487,7 +529,9 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   inst.OnRemoveEntity = OnRemoveEntity;
 
   // Lua 289-291
-  normal_master_postinit(inst);
+  master_postinit(inst);
+  // acidinfusible.lua SpawnFX's SpawnChild("acidsmoke_fx").
+  inst.components.acidinfusible?.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
 
   // health.lua SetVal: a dead bishop erodes away after two seconds.
   inst.erosion = new ErodeAway(
@@ -523,23 +567,49 @@ function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }):
   return inst;
 }
 
-/** MakeBishop("bishop", ...) and bishop_targeting_fx, Lua 440-443, the beam's segments and bishop_charge.lua's hit. */
-export function bishopPrefabs(): Record<typeof BISHOP_ID, PrefabEntityDefinition<BishopInstance>> &
+/** Lua 190-299: MakeBishop(name, common_postinit, master_postinit, _assets). */
+function MakeBishop(
+  kind: BishopKind,
+  assets: PrefabEntityDefinition<BishopInstance>['assets'],
+): PrefabEntityDefinition<BishopInstance> {
+  return {
+    fn: (position, sprites) => fn(kind, position, sprites),
+    assets,
+    physics: {
+      make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+      radius: CONFIG.physics.radius,
+      followBody: true,
+    },
+  };
+}
+
+/** MakeBishop for bishop and bishop_nightmare and bishop_targeting_fx, Lua 442-445, the beam's segments and bishop_charge.lua's hit. */
+export function bishopPrefabs(): Record<
+  typeof BISHOP_ID | typeof BISHOP_NIGHTMARE_ID,
+  PrefabEntityDefinition<BishopInstance>
+> &
   Record<typeof BISHOP_TARGETING_FX_ID, PrefabEntityDefinition<BishopTargetingFx>> &
   Record<typeof BISHOP_SHOT_FX_ID, PrefabEntityDefinition<BishopShotFx>> &
   Record<typeof BISHOP_CHARGE2_FX_ID, PrefabEntityDefinition<BishopCharge2FxInstance>> &
   Record<typeof BISHOP_CHARGE2_FX_BASE_ID, PrefabEntityDefinition<PrefabInstance>> {
   const { shotFx, targetingFx } = CONFIG;
   return {
-    [BISHOP_ID]: {
-      fn: (position, sprites) => fn(position, sprites),
-      assets: BISHOP_ART,
-      physics: {
-        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
-        radius: CONFIG.physics.radius,
-        followBody: true,
+    [BISHOP_ID]: MakeBishop(
+      {
+        name: BISHOP_ID,
+        common_postinit: normal_common_postinit,
+        master_postinit: normal_master_postinit,
       },
-    },
+      BISHOP_ART,
+    ),
+    [BISHOP_NIGHTMARE_ID]: MakeBishop(
+      {
+        name: BISHOP_NIGHTMARE_ID,
+        common_postinit: nightmare_common_postinit,
+        master_postinit: nightmare_master_postinit,
+      },
+      BISHOP_NIGHTMARE_ART,
+    ),
     [BISHOP_TARGETING_FX_ID]: {
       fn: reticulefn,
       assets: { animationArchive: targetingFx.archive, buildArchives: [targetingFx.archive], bank: targetingFx.bank },
@@ -561,5 +631,5 @@ export function bishopPrefabs(): Record<typeof BISHOP_ID, PrefabEntityDefinition
 
 export const bishopRegistration = {
   create: bishopPrefabs,
-  families: { bishops: definePrefabIds([BISHOP_ID], true) },
+  families: { bishops: definePrefabIds([BISHOP_ID, BISHOP_NIGHTMARE_ID], true) },
 };

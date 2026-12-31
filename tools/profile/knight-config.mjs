@@ -675,4 +675,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'knight', profile, config, signatures };
+export default { prefab: 'knight', profile, config, signatures, clips };
