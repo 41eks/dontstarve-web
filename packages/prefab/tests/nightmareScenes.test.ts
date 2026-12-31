@@ -336,7 +336,10 @@ async function replay(scene: RecordedScene, ids: readonly string[], calls: reado
   component('timer', Timer.prototype, ['StartTimer']);
   const images = groundItems.items.nightmare_timepiece.inventoryImageVariants;
   const { ChangeImageName } = InventoryItem.prototype;
-  vi.spyOn(InventoryItem.prototype, 'ChangeImageName').mockImplementation(function (this: InventoryItem, ...args) {
+  vi.spyOn(InventoryItem.prototype, 'ChangeImageName').mockImplementation(function (
+    this: InstanceType<typeof InventoryItem>,
+    ...args
+  ) {
     const image = Object.entries(images)
       .find(([, { icon }]) => icon === args[0])?.[0]
       .replace('.tex', '');
@@ -361,7 +364,7 @@ async function replay(scene: RecordedScene, ids: readonly string[], calls: reado
       addComponent(player, 'health', Health).SetMaxHealth(health!);
       addComponent(player, 'combat', Combat);
       addComponent(player, 'sanity', Sanity, 200);
-      insts.set(id, player);
+      insts.set(id, player as unknown as PrefabInstance);
       continue;
     }
     spawning = id;
