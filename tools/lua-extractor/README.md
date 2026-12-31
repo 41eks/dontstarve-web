@@ -1564,11 +1564,13 @@ puts on its inst, not by judgement:
 
 `scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
 and `settle` the ticks its init tasks take; the hired chains need `gift`, the item that wins it over, and take `leaderTags`, for a
-player it follows only with a tag. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+player it follows only with a tag (Webber's, for `spider`), `nearAt`, for a gift that wins over those around too, and `fight`,
+the ticks each of the two fights lasts. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
+the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
-(without the latter for what has a minimum of health), `onburnt`, `onsink`; for the hired chains, after `trade` and
+(without the latter for what has a minimum of health), `onburnt`, `onsink`; for the hired chains, after
 `startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. So a scene of its
 own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
 
@@ -1578,8 +1580,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
-next to it does so for `standard-combat`. The hired scenes of `pigman` are not replayed yet: `pigman.ts` has neither
-`leader:AddFollower` with its loyalty nor the brain's `NodeAssistLeaderDoAction`.
+next to it does so for `standard-combat`. The hired scenes are not replayed yet: `pigman.ts` and `spider.ts`
+lack `leader:AddFollower`, and the pigman's brain `NodeAssistLeaderDoAction`.
 
 ## Lua no scenario ran
 

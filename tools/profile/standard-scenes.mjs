@@ -8,14 +8,10 @@ const WORK_ACTIONS = ['CHOP', 'DIG', 'HAMMER', 'MINE'];
 const happened = (scene, entity, name, test = () => true) =>
   scene.operations.some(op => op.entity === entity && op.name === name && test(op));
 
-/** Who the entity followed in the scene, and since which operation: only what a gift won over, after its `trade`. */
+/** Whom the entity followed in the scene, and since which operation: won over by a gift, or by what the leader wears. */
 function hired(scene, entity) {
-  const trade = scene.operations.findIndex(op => op.entity === entity && op.name === 'trade');
-  const giver = scene.operations[trade]?.data?.giver?.entity;
-  const follows = scene.operations.some(
-    op => op.entity === entity && op.name === 'startfollowing' && op.data?.leader?.entity === giver,
-  );
-  return giver !== undefined && follows ? { leader: giver, since: trade } : undefined;
+  const since = scene.operations.findIndex(op => op.entity === entity && op.name === 'startfollowing');
+  return since < 0 ? undefined : { leader: scene.operations[since].data?.leader?.entity, since };
 }
 
 /** A gift makes it follow the giver. A beefalo trades too, but follows its bell. */
@@ -215,6 +211,46 @@ function base(name, { prefabFiles = [], animations = {}, extraModules = [], call
   });
 }
 
+/** `hire` wins `subject` over with `item`, it fights twice for its leader, `fight` ticks each, and `part` ends it. */
+const hiredFights = (
+  name,
+  {
+    prefab,
+    item,
+    hire,
+    part,
+    leaderTags,
+    nearAt = [-8, 0, 0],
+    fight = 240,
+    contents: _contents,
+    settle,
+    calls,
+    ...options
+  },
+) =>
+  base(name, {
+    ...options,
+    noEvent: true,
+    entities: [
+      { id: 'subject', prefab, position: [0, 0, 0] },
+      { id: 'near', prefab, position: nearAt },
+      leader([3, 0, 0], leaderTags),
+      item,
+      { id: 'foe', health: 60, damage: 10, radius: 0.5, position: [6, 0, 0] },
+      { id: 'prey', health: 60, damage: 10, radius: 0.5, position: [6, 0, 6] },
+    ],
+    steps: [
+      { advance: settle },
+      ...hire,
+      { attack: ['foe', 'leader'] },
+      { advance: fight },
+      { target: ['leader', 'prey'] },
+      { advance: fight },
+      ...part,
+    ],
+    calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget', 'SuggestTarget'], ...HIRED_CALLS, ...calls },
+  });
+
 const BUILDERS = {
   /** A pumpkin bomb 1 away. `far` stands outside its 3.5. */
   blast: ({ prefab, contents, settle, prefabFiles = [], animations, ...options }) =>
@@ -303,33 +339,37 @@ const BUILDERS = {
     }),
   /**
    * Hired with `gift`, it goes for what strikes its leader, then for what its leader targets, and leaves the leader who
-   * strikes it. `near`, not hired, stays out of the first two fights and joins the third.
+   * strikes it. `near`, not hired, stays out of the first two fights and joins the third. `nearAt` puts it elsewhere: out
+   * of reach of a gift that wins over those around as well.
    */
-  hiredCombat: ({ prefab, gift, leaderTags, contents: _contents, settle, calls, ...options }) =>
-    base('standard-hired-combat', {
+  hiredCombat: ({ gift, nearAt, ...options }) =>
+    hiredFights('standard-hired-combat', {
       ...options,
-      noEvent: true,
-      entities: [
-        { id: 'subject', prefab, position: [0, 0, 0] },
-        { id: 'near', prefab, position: [-8, 0, 0] },
-        leader([3, 0, 0], leaderTags),
-        { id: 'gift', prefab: gift },
-        { id: 'foe', health: 60, damage: 10, radius: 0.5, position: [6, 0, 0] },
-        { id: 'prey', health: 60, damage: 10, radius: 0.5, position: [6, 0, 6] },
-      ],
-      steps: [
-        { advance: settle },
-        { give: ['gift', 'subject', 'leader'] },
-        // It eats the gift first.
-        { advance: 150 },
-        { attack: ['foe', 'leader'] },
-        { advance: 240 },
-        { target: ['leader', 'prey'] },
-        { advance: 240 },
+      nearAt,
+      item: { id: 'gift', prefab: gift },
+      // It eats the gift first.
+      hire: [{ give: ['gift', 'subject', 'leader'] }, { advance: 150 }],
+      part: [
+        // From further off it may have wandered out of earshot.
+        ...(nearAt ? [{ moveTo: ['near', ...nearAt] }] : []),
         { hit: ['subject', 'leader', SPEAR_DAMAGE] },
         { advance: 90 },
       ],
-      calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget', 'SuggestTarget'], ...HIRED_CALLS, ...calls },
+    }),
+  /**
+   * The same two fights for a leader whose `hat` wins over what is around. Without it they are strangers again, and it goes
+   * for them. No chain asks for this scene; it counts as `hiredCombat`.
+   */
+  hiredByHat: ({ hat, gift: _gift, leaderTags: _leaderTags, settle: _settle, ...options }) =>
+    hiredFights('standard-hired-by-hat', {
+      ...options,
+      // It goes on winning over what comes near: `near` stays out of its reach however it wanders.
+      nearAt: [-40, 0, 0],
+      // The hat is on before anything can take its wearer for prey.
+      settle: 0,
+      item: { id: 'hat', prefab: hat },
+      hire: [{ equip: ['hat', 'leader'] }, { advance: 90 }],
+      part: [{ unequip: ['leader', 'HEAD'] }, { advance: 90 }],
     }),
   /**
    * Hired with `gift`, it starts to chop when its leader does, goes on with the next tree when the leader has stopped, and
@@ -424,7 +464,8 @@ const BUILDERS = {
 /**
  * The standard scenes of `prefab` for `chains`: `subject` is the prefab, `contents` the items it holds, and `settle` the
  * ticks before anything happens to it, for what its init tasks do. `gift` is the item that hires it, from a player with
- * `leaderTags` besides the usual. `prefabFiles`, `animations` and the rest are
+ * `leaderTags` besides the usual, and `hat` the one that does so for `hiredByHat`; `fight`
+ * is how long it has to kill 60 health. `prefabFiles`, `animations` and the rest are
  * defineScene's: the prefab's own file and bank, and those of its contents, loot and children.
  */
 export const standardScenes = (prefab, { chains, contents = [], settle = 5, ...options }) =>

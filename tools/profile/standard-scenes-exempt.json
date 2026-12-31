@@ -130,7 +130,7 @@
   "slurtle": ["combat", "fire"],
   "slurtlehole": ["combat", "sinking"],
   "snurtle": ["combat", "fire"],
-  "spider": ["fire", "hiredCombat", "sinking"],
+  "spider": ["fire", "sinking"],
   "spider_dropper": ["combat", "fire", "hiredCombat", "sinking"],
   "spider_healer": ["combat", "fire", "hiredCombat", "sinking"],
   "spider_hider": ["combat", "fire", "hiredCombat", "sinking"],
