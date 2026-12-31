@@ -59,7 +59,13 @@ type Name =
   | 'walk_stop'
   | 'run_start'
   | 'run'
-  | 'run_stop';
+  | 'run_stop'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop';
 export type CarratGraph = StateGraphInstance<Inst, Name>;
 const clips = CONFIG.clips;
 const time = (frame: number, fn: (inst: Inst) => void) => TimeEvent<Inst, Name>(frame * FRAMES, fn);
@@ -153,7 +159,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 142-187
   {
     name: 'submerge',
-    tags: ['busy', 'noattack', 'noelectrocute'],
+    tags: ['busy', 'noattack', 'noelectrocute', 'noknockback'],
     onenter(inst) {
       if (!inst.IsOnValidGround() && !inst.GetCurrentPlatform()) {
         inst.sg.goToState('idle');
@@ -177,7 +183,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 189-210. The shadow racer's Remove branch is not reachable for carrat.
   {
     name: 'submerged',
-    tags: ['busy', 'noattack', 'noelectrocute'],
+    tags: ['busy', 'noattack', 'noelectrocute', 'noknockback'],
     onenter(inst) {
       inst.physics.SetActive(false);
       inst.SetNoFaced();
@@ -189,7 +195,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 212-245
   {
     name: 'emerge_fast',
-    tags: ['busy', 'noattack', 'noelectrocute'],
+    tags: ['busy', 'noattack', 'noelectrocute', 'noknockback'],
     onenter(inst) {
       inst.physics.SetActive(false);
       inst.AnimState.PlayAnimation(clips.emerge_fast.name, false);
@@ -273,7 +279,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 345-360
   {
     name: 'trapped',
-    tags: ['busy', 'trapped', 'noelectrocute'],
+    tags: ['busy', 'trapped', 'noelectrocute', 'noknockback'],
     onenter(inst) {
       inst.physics.Stop();
       inst.ClearBufferedAction();
@@ -633,6 +639,7 @@ const states: StateDefinition<Inst, Name>[] = [
 CommonStates.AddSleepExStates(states, { sleeptimeline: [sound(11, 'sleep')] });
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+CommonStates.AddKnockbackStates(states);
 CommonStates.AddHitState(states);
 const step = (frame: number) => time(frame, PlayFootstep);
 CommonStates.AddWalkStates(states, {
@@ -651,7 +658,9 @@ CommonStates.AddRunStates(states, {
   runtimeline: [step(0)],
   endtimeline: [step(0)],
 });
-// Not ported (Lua 937-938): drownable and void rescue services.
+// Lua 939-940
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
 export function CarratStateGraph(inst: Inst): CarratGraph {
   const sg = new StateGraphInstance<Inst, Name>(inst, states, [
     ActionHandler('EAT', 'eat'),
@@ -664,8 +673,11 @@ export function CarratStateGraph(inst: Inst): CarratGraph {
     CommonHandlers.OnWakeEx<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
     CommonHandlers.OnAttacked<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),
+    CommonHandlers.OnSink<Inst, Name>(),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

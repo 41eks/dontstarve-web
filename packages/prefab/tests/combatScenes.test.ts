@@ -52,6 +52,7 @@ it.each([
   'bishop_nightmare',
   'deer_red',
   'deer_blue',
+  'carrat',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33.
@@ -74,8 +75,8 @@ it.each([
   // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
   const end = scene.states.at(-1)!.tick;
   const ts = blows(told.attacker.filter(([tick]) => tick <= end));
-  // These, slower to come, have not struck by then in either.
-  expect(ts.has('near')).toBe(!['knight_nightmare', 'spider_healer', 'spider_spitter'].includes(prefab));
+  // These, slower to come, have not struck by then in either; a carrat never does.
+  expect(ts.has('near')).toBe(!['knight_nightmare', 'spider_healer', 'spider_spitter', 'carrat'].includes(prefab));
   for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
     expect(ts.get(by) ?? damage, by).toBe(damage);
   }

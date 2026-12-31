@@ -54,7 +54,9 @@ export const STANDARD_CHAINS = {
       (immortal || happened(scene, entity, 'death')),
   },
   fire: {
-    applies: ({ components }) => components.includes('burnable') && components.includes('propagator'),
+    // A burnable cooker is itself the fire: it goes out when its fuel is spent, and is never burnt.
+    applies: ({ components }) =>
+      components.includes('burnable') && components.includes('propagator') && !components.includes('cooker'),
     // Burnt down, or lit by the heat and still there after it put itself out, as the stagehand does.
     reached: (scene, entity) =>
       happened(scene, entity, 'onburnt') ||

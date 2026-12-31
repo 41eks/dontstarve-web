@@ -21,6 +21,12 @@ import { plantNormalPrefabs } from '../src/plant_normal';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
 import { stagehandPrefabs } from '../src/stagehand';
 import { weedPlantPrefabs } from '../src/weed_plants';
+import { bullkelpPlantPrefabs } from '../src/bullkelp_plant';
+import { carrotPlantedPrefabs } from '../src/carrot_planted';
+import { flowerEvilPrefabs } from '../src/flower_evil';
+import { punchingBagPrefabs } from '../src/punchingbag';
+import { reedsPrefabs } from '../src/reeds';
+import { wormlightPlantPrefabs } from '../src/wormlight_plant';
 import { catcoondenPrefabs } from '../src/catcoonden';
 import { chesterPrefabs, getShadowContainer } from '../src/chester';
 import { farmPlotPrefabs } from '../src/farmplot';
@@ -110,7 +116,7 @@ const EVENTS = [
 const CLIPS = ['PlayAnimation', 'PushAnimation'];
 
 /** What draws when it flops or flies about: its clips are not the recorded ones. */
-const DRAWN_CLIPS = ['pondfish', 'moonstorm_spark', 'trap_starfish'];
+const DRAWN_CLIPS = ['carrat', 'pondfish', 'moonstorm_spark', 'trap_starfish'];
 const isClip = (line: string) => CLIPS.some(method => line.startsWith(`${method} `));
 
 /** The season of a scene, if not autumn. */
@@ -127,6 +133,8 @@ const DRAWS: Readonly<Record<string, readonly [before: number, after: number]>> 
   rock_avocado_bush: [0.1, 0.5],
   // Its fifth piece of loot is seeds in the recorded fire, and a potato in the recorded blast.
   'potato_oversized standard-fire': [0.9, 0.9],
+  // Its fire gives hardly more than the least heat, and leaves it alive by half a point of health.
+  'carrat standard-fire': [0.01, 0.5],
 };
 
 /**
@@ -207,7 +215,7 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
   if (SEASONS[profile]) {
     testWorld.season.set({ season: SEASONS[profile], progress: 0 });
   }
-  const ocean = entities.some(({ prefab }) => prefab === 'boat');
+  const ocean = entities.some(({ prefab }) => prefab === 'boat' || prefab === 'bullkelp_plant');
   worldMap(ocean ? { IsVisualGroundAtPoint: () => false, GetTileAtPoint: () => WORLD_TILES.OCEAN_ROUGH } : {});
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   const inventory = createPickupInventory();
@@ -274,6 +282,12 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
     sewingMannequinPrefabs(world),
     stickHeadPrefabs(world),
     tentPrefabs(world),
+    bullkelpPlantPrefabs(world as never),
+    carrotPlantedPrefabs({} as never),
+    flowerEvilPrefabs({} as never),
+    punchingBagPrefabs(world),
+    reedsPrefabs({} as never),
+    wormlightPlantPrefabs({} as never),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -374,6 +388,10 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
   };
   for (const step of steps) {
     const [[kind, value]] = Object.entries(step);
+    // Nothing walks here, without physics: the recorded carrat had long run from where the bomb is put.
+    if (scene === 'standard-fire' && profile === 'carrat' && kind === 'moveTo') {
+      insts.get('subject')!.setPosition(dstUnitsToWorld(40), 0, 0);
+    }
     run[kind](value as never);
   }
   const valid = Object.fromEntries([...insts].map(([id, inst]) => [id, inst.isValid()]));
@@ -545,6 +563,17 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['wood_table_square', 'standard-blast', ['subject', 'far']],
   ['wood_table_square', 'standard-fire', ['subject', 'far']],
   ['wood_table_square', 'standard-sinking', ['subject']],
+  ['punchingbag', 'standard-blast', ['subject', 'far']],
+  ['punchingbag', 'standard-fire', ['subject', 'far']],
+  ['punchingbag', 'standard-sinking', ['subject']],
+  ['bullkelp_plant', 'standard-fire', ['subject', 'far']],
+  ['carrat', 'standard-blast', ['subject', 'far']],
+  ['carrat', 'standard-fire', ['subject', 'far']],
+  ['carrat', 'standard-sinking', ['subject']],
+  ['carrot_planted', 'standard-fire', ['subject', 'far']],
+  ['flower_evil', 'standard-fire', ['subject', 'far']],
+  ['reeds', 'standard-fire', ['subject', 'far']],
+  ['wormlight_plant', 'standard-fire', ['subject', 'far']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

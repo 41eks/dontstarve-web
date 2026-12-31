@@ -10,6 +10,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'ReedsInstance';
@@ -26,6 +27,11 @@ const animationFrames = Object.fromEntries(
  */
 const profile = {
   file: 'prefabs/reeds.lua',
+  scenes: standardScenes('reeds', {
+    chains: ['fire'],
+    prefabFiles: ['prefabs/reeds.lua', 'prefabs/ash.lua', 'prefabs/cutreeds.lua'],
+    animations: { grass: ['grass.zip'], ashes: ['ash.zip'], cutreeds: ['cutreeds.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

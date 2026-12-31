@@ -9,6 +9,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'CarrotPlantedInstance';
@@ -19,6 +20,11 @@ const instance = 'CarrotPlantedInstance';
  */
 const profile = {
   file: 'prefabs/carrot.lua',
+  scenes: standardScenes('carrot_planted', {
+    chains: ['fire'],
+    prefabFiles: ['prefabs/carrot.lua', 'prefabs/ash.lua'],
+    animations: { carrot: ['carrot.zip'], ashes: ['ash.zip'] },
+  }),
   // scrapbook_anim is only written while the scrapbook's data is being made.
   stubs: { 'carrot_planted/scrapbook': 'CREATING_SCRAPBOOK_DATA = true' },
   scenarios: [

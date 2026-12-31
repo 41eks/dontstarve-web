@@ -33,6 +33,7 @@ import { moonspiderSpikePrefabs } from '../../packages/prefab/src/moonspider_spi
 import { pigmanPrefabs } from '../../packages/prefab/src/pigman';
 import type { ItemEntity } from '../../packages/inventory/src';
 import { createEmptyEntity, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { punchingBagPrefabs } from '../../packages/prefab/src/punchingbag';
 import { rockyPrefabs } from '../../packages/prefab/src/rocky';
 import { rookPrefabs } from '../../packages/prefab/src/rook';
 import { SpawnPrefab } from '../../packages/prefab/src/SpawnPrefab';
@@ -249,6 +250,7 @@ export async function replay(
   world.prefabs.register(moonspiderSpikePrefabs());
   world.prefabs.register(rockyPrefabs());
   world.prefabs.register(worldFxPrefabs());
+  world.prefabs.register(punchingBagPrefabs({} as never));
   world.prefabs.register(deerFxPrefabs());
   world.prefabs.register(deerPrefabs({ physics }));
   world.prefabs.register(evergreenPrefabs({ camera: new THREE.PerspectiveCamera() }));

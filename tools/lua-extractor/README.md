@@ -1583,7 +1583,7 @@ puts on its inst, not by judgement:
 | --- | --- | --- |
 | `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
 | `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
-| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach. What the star lights and puts itself out, as `stagehand`, has met it too |
+| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach. What the star lights and puts itself out, as `stagehand`, has met it too. Not asked of a `cooker`: a campfire is itself the fire, and never burnt |
 | `freeze` | `freezable`, without the tag `deergemresistance` | `standard-freeze`: the ice circle of Klaus's blue deer freezes two of the prefab whatever their resistance; a blow breaks the ice of one, the other thaws, and a third is out of reach |
 | `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
 | `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |

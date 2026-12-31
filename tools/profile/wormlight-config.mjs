@@ -9,6 +9,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'WormlightPlantInstance';
@@ -20,6 +21,11 @@ const instance = 'WormlightPlantInstance';
  */
 const profile = {
   file: 'prefabs/wormlight_plant.lua',
+  scenes: standardScenes('wormlight_plant', {
+    chains: ['fire'],
+    prefabFiles: ['prefabs/wormlight_plant.lua', 'prefabs/ash.lua'],
+    animations: { worm: ['worm.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

@@ -10,6 +10,7 @@ import {
   propagator,
 } from './config-helpers.mjs';
 import { clipCatalog } from './clip-scan.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'BullkelpPlantInstance';
@@ -21,6 +22,18 @@ const master = { master: true, animationFrames };
 const empty = { field: ['pickable', 'makeemptyfn', 'self'] };
 const profile = {
   file: 'prefabs/bullkelp_plant.lua',
+  scenes: standardScenes('bullkelp_plant', {
+    // On land it is beached at once.
+    ocean: true,
+    chains: ['fire'],
+    prefabFiles: ['prefabs/bullkelp_plant.lua', 'prefabs/ash.lua', 'prefabs/veggies.lua', 'prefabs/fx.lua'],
+    animations: {
+      bullkelp: ['bullkelp.zip'],
+      bullkelp_underwater: ['bullkelp_underwater.zip'],
+      ashes: ['ash.zip'],
+      kelp: ['kelp.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42, constants: ['LAYER_BACKGROUND'] },
     { name: 'leaves-client', prefab: childId, master: false, seed: 42 },
