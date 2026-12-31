@@ -2,10 +2,13 @@ import { mockWorldFx, mockItemSpawner } from '../../../tests/fixtures/mockSpawnP
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { PrefabDisplayGroup } from '@dontstarve-web/display';
+import { prefabDisplay, PrefabDisplayGroup } from '@dontstarve-web/display';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
+import { Hauntable } from '../../componets/src/hauntable';
 import { Repairer } from '../../componets/src/repairer';
+import { BindTileMapSize } from '../../componets/src/tileManager';
 import { chessJunkPrefabs, CHESSJUNK_IDS, type ChessJunkId, ChessJunkInstance } from '../src/chessjunk';
+import { CHESSJUNK2_CONFIG as CONFIG } from '../src/generated/chessjunk2.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -16,26 +19,28 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import '../../../tests/fixtures/resetAnimationAssets';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 
 function setup(playerPosition = new THREE.Vector3()) {
+  const fetched: string[] = [],
+    unbindTiles = BindTileMapSize(2 ** 13);
   vi.stubGlobal('window', new EventTarget());
-  vi.stubGlobal(
-    'fetch',
-    async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
-  );
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url);
+    return new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)));
+  });
   const scene = new THREE.Scene(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     dropped: string[] = [],
+    effects: string[] = [],
     collapses: string[] = [];
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
   mockWorldFx({
-    spawn: () => {
-      throw new Error('unexpected fx');
-    },
+    spawn: prefab => void effects.push(prefab),
     collapse: (size, _position, material) => {
       collapses.push(`${size}:${material}`);
     },
@@ -50,8 +55,9 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
+    unbindTiles();
   };
-  return { scheduler, prefabs, registry, spawn, dropped, collapses, dispose };
+  return { awake, displays, prefabs, registry, spawn, fetched, dropped, effects, collapses, dispose };
 }
 /** A gears stack's repairer. */
 function gears(workrepairvalue: number) {
@@ -95,8 +101,44 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// First: the archives a test before it asked for are not fetched again.
+it('loads its art, tags and icon, and keeps its clip through a tile sleep', async () => {
+  const { awake, displays, spawn, fetched, dispose } = setup();
+  const SetCooldown = vi.spyOn(Hauntable.prototype, 'SetCooldown');
+  try {
+    const idle = spawn('chessjunk2'),
+      repaired = spawn('chessjunk2', {
+        id: 'repaired',
+        transform: { position: [4, 0, 3], rotationY: 0 },
+        components: { chessJunk: { repaired: true } },
+      });
+    const look = () => [idle, repaired].map(pile => [clip(pile)?.name, clip(pile)?.loop]);
+    const loaded = [
+      [CONFIG.idle, false],
+      [CONFIG.hit, true],
+    ];
+    expect(look()).toEqual(loaded);
+    expect(idle.listTags()).toEqual(expect.arrayContaining([...CONFIG.tags]));
+    expect(idle.minimap.icon).toBe(CONFIG.minimapIcon);
+    expect(Object.keys(idle.components)).toEqual(expect.arrayContaining([...CONFIG.components]));
+    expect(SetCooldown).toHaveBeenLastCalledWith(CONFIG.hauntable.cooldown);
+    await prefabDisplay(idle.transform.model)!.artLoaded();
+    displays.update(1 / 30);
+    expect(new Set(fetched.filter(url => url.includes('/anim/')))).toEqual(
+      new Set([expect.stringContaining(`/anim/${CONFIG.archive}`)]),
+    );
+    awake.set(false);
+    await vi.waitFor(() => expect(idle.status.value).toBe('asleep'));
+    awake.set(true);
+    await vi.waitFor(() => expect(idle.status.value).toBe('active'));
+    expect(look()).toEqual(loaded);
+  } finally {
+    dispose();
+  }
+});
+
 it('hammers a pile: hit then idle each blow, then loot and a metal collapse', () => {
-  const { spawn, dropped, collapses, dispose } = setup();
+  const { spawn, dropped, effects, collapses, dispose } = setup();
   vi.spyOn(Math, 'random').mockReturnValue(0.99);
   try {
     const pile = spawn('chessjunk2');
@@ -111,7 +153,7 @@ it('hammers a pile: hit then idle each blow, then loot and a metal collapse', ()
     expect(pile.isRemoved).toBe(true);
     // chess_junk's guaranteed trinket_6; every other chance fails at .99.
     expect(dropped).toEqual(['trinket_6']);
-    expect(collapses).toEqual(['small:metal']);
+    expect([collapses, effects]).toEqual([['small:metal'], []]);
   } finally {
     dispose();
   }
@@ -129,7 +171,7 @@ it('repairs a pile to full, saves the repairer and resurrects it after 0.7 s', (
     expect(small.consumed).toBe(1);
     expect(pile.components.workable.GetWorkLeft()).toBe(4);
     expect(calls).toEqual(['play hit1', 'push idle1']);
-    expect(pile.repaired).toBe(false);
+    expect(pile.repaired).toBeUndefined();
 
     expect(pile.components.repairable.Repair(doer, gears(2))).toBe(true);
     expect(calls.slice(2)).toEqual(['loop hit1']);
