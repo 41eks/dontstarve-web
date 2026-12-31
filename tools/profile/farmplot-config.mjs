@@ -13,6 +13,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'FarmPlotInstance';
@@ -34,6 +35,25 @@ const profile = {
   file: 'prefabs/farmplot.lua',
   requires: ['prefabutil'],
   prefabFiles: ['prefabs/farm_decor.lua'],
+  scenes: standardScenes('slow_farmplot', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: [
+      'prefabs/farmplot.lua',
+      'prefabs/cutgrass.lua',
+      'prefabs/poop.lua',
+      'prefabs/log.lua',
+      'prefabs/flies.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      farmplot: ['farmplot.zip'],
+      cutgrass: ['cutgrass.zip'],
+      poop: ['poop.zip'],
+      log: ['log.zip'],
+      ashes: ['ash.zip'],
+      flies: ['flies.zip'],
+    },
+  }),
   scenarios: [
     { name: 'slow-client', prefab: 'slow_farmplot', master: false, seed: 42 },
     { name: 'slow-master', prefab: 'slow_farmplot', master: true, seed: 42, steps: FERTILITY },

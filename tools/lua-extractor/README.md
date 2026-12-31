@@ -1617,7 +1617,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
-unless the port lacks what the scene needs, as `cavein_boulder`'s `standard-sinking` does: the port cannot be carried yet, so it has no `submersible`. The three `driftwood` trees have no port at all. `deerCircleScenes.test.ts`
+unless the port lacks what the scene needs, as the `standard-sinking` of `cavein_boulder` and `potato_oversized` do: `submersible` leaves nothing under water yet. The three
+`driftwood` trees and `carpentry_station` have no port at all. `deerCircleScenes.test.ts`
 replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 

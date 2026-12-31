@@ -16,6 +16,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const file = 'prefabs/tent.lua';
@@ -187,6 +188,17 @@ export function tentProfile(prefab) {
     file,
     ...(prefab === 'siestahut' ? { prefabFiles: [BUSH_FILE] } : {}),
     requires: ['class', 'util', 'mathutil', 'simutil', 'prefabutil', 'componentutil'],
+    scenes: standardScenes(prefab, {
+      chains: ['blast', 'fire', 'sinking'],
+      prefabFiles: ['prefabs/tent.lua', 'prefabs/silk.lua', 'prefabs/rope.lua', 'prefabs/ash.lua'],
+      animations: {
+        tent: ['tent.zip'],
+        siesta_canopy: ['siesta_canopy.zip'],
+        silk: ['silk.zip'],
+        rope: ['rope.zip'],
+        ashes: ['ash.zip'],
+      },
+    }),
     scenarios: [
       { name: 'client', prefab, master: false, seed: 42, uiStrings: true },
       // prefabutil.lua MakePlacer("tent_placer", "tent", "tent", "idle").

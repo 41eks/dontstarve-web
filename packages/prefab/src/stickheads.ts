@@ -74,8 +74,8 @@ const OnFinish: OnFinishCallback = inst => {
 const OnWorked: OnWorkedCallback = inst => {
   if (!inst.hasTag('burnt')) {
     const { idleAwake, idleAnimation } = STICK_HEAD_CONFIG[inst.prefab];
-    inst.sprite.playOnce('hit');
-    inst.sprite.pushAnimation(inst.awake ? idleAwake : idleAnimation, true);
+    inst.AnimState.PlayAnimation('hit');
+    inst.AnimState.PushAnimation(inst.awake ? idleAwake : idleAnimation, true);
   }
 };
 
@@ -85,13 +85,13 @@ const OnFullMoon: OnFullMoonCallback = (inst, isfullmoon) => {
     if (isfullmoon) {
       if (!inst.awake) {
         inst.awake = true;
-        inst.sprite.playOnce(wakeAnimation);
-        inst.sprite.pushAnimation(idleAwake, false);
+        inst.AnimState.PlayAnimation(wakeAnimation);
+        inst.AnimState.PushAnimation(idleAwake, false);
       }
     } else if (inst.awake) {
       inst.awake = undefined;
-      inst.sprite.playOnce('sleep');
-      inst.sprite.pushAnimation(idleAnimation, false);
+      inst.AnimState.PlayAnimation('sleep');
+      inst.AnimState.PushAnimation(idleAnimation, false);
     }
   }
 };
@@ -108,8 +108,8 @@ const onload: OnLoadCallback = (inst, data) => {
 const OnFinishHaunt: OnFinishHauntCallback = inst => {
   if (inst.awake && !(inst.fullMoon?.value || inst.hasTag('burnt'))) {
     inst.awake = undefined;
-    inst.sprite.playOnce('sleep');
-    inst.sprite.pushAnimation(STICK_HEAD_CONFIG[inst.prefab].idleAnimation, false);
+    inst.AnimState.PlayAnimation('sleep');
+    inst.AnimState.PushAnimation(STICK_HEAD_CONFIG[inst.prefab].idleAnimation, false);
   }
 };
 
@@ -117,8 +117,8 @@ const OnHaunt: OnHauntCallback = inst => {
   if (!(inst.awake || inst.hasTag('burnt'))) {
     const { wakeAnimation, idleAwake } = STICK_HEAD_CONFIG[inst.prefab];
     inst.awake = true;
-    inst.sprite.playOnce(wakeAnimation);
-    inst.sprite.pushAnimation(idleAwake, true);
+    inst.AnimState.PlayAnimation(wakeAnimation);
+    inst.AnimState.PushAnimation(idleAwake, true);
     inst.DoTaskInTime(4, OnFinishHaunt);
     inst.components.hauntable.SetHauntValue(HAUNT_TINY);
     return true;

@@ -1,6 +1,29 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { firstArgs, one, ops } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
+
+/** The profile of the pig head, which profiles.mjs does not list: its scenarios are those of record.mjs. */
+export const PIGHEAD_PROFILE = {
+  file: 'prefabs/stickheads.lua',
+  scenes: standardScenes('pighead', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: [
+      'prefabs/stickheads.lua',
+      'prefabs/flies.lua',
+      'prefabs/pigskin.lua',
+      'prefabs/ash.lua',
+      'prefabs/veggies.lua',
+    ],
+    animations: {
+      pig_head: ['pig_head.zip'],
+      flies: ['flies.zip'],
+      pigskin: ['pigskin.zip'],
+      ashes: ['ash.zip'],
+      farm_plant_seeds: ['farm_plant_seeds.zip'],
+    },
+  }),
+};
 
 function requireSame(values, name) {
   if (values.length === 0 || values.some(value => !isDeepStrictEqual(value, values[0]))) {

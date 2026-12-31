@@ -13,6 +13,7 @@ import {
   tags,
   workableRegistrations,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'ResurrectionStatueInstance';
@@ -44,6 +45,11 @@ const onburnt = { run: ['burnable', 'SetOnBurntFn', 'self'] };
 const profile = {
   file: 'prefabs/resurrectionstatue.lua',
   requires: ['prefabutil'],
+  scenes: standardScenes('resurrectionstatue', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: ['prefabs/resurrectionstatue.lua', 'prefabs/beardhair.lua', 'prefabs/ash.lua'],
+    animations: { wilsonstatue: ['wilsonstatue.zip'], beardhair: ['beardhair.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', prefab: 'resurrectionstatue', master: false, seed: 42 },
     // MakePlacer("resurrectionstatue_placer", "wilsonstatue", "wilsonstatue", "idle").

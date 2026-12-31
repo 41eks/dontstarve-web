@@ -15,6 +15,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const file = 'prefabs/mushroom_light.lua';
@@ -320,7 +321,36 @@ const signatures = snapshot =>
 
 export const mushroomLightProfile = prefab => ({
   prefab,
-  profile: { file, requires: ['prefabutil'], scenarios: mushroomLightScenarios(prefab) },
+  profile: {
+    file,
+    requires: ['prefabutil'],
+    scenes: standardScenes(prefab, {
+      chains: ['blast', 'fire', 'sinking'],
+      prefabFiles: [
+        'prefabs/mushroom_light.lua',
+        'prefabs/shroom_skin.lua',
+        'prefabs/fertilizer.lua',
+        'prefabs/ash.lua',
+        'prefabs/poop.lua',
+        'prefabs/flies.lua',
+        'prefabs/boneshard.lua',
+        'prefabs/log.lua',
+        'prefabs/veggies.lua',
+      ],
+      animations: {
+        [prefab]: [`${prefab}.zip`],
+        shroom_skin: ['shroom_skin.zip'],
+        fertilizer: ['fertilizer.zip'],
+        ashes: ['ash.zip'],
+        poop: ['poop.zip'],
+        flies: ['flies.zip'],
+        bone_shards: ['bone_shards.zip'],
+        log: ['log.zip'],
+        farm_plant_seeds: ['farm_plant_seeds.zip'],
+      },
+    }),
+    scenarios: mushroomLightScenarios(prefab),
+  },
   config,
   signatures,
   // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.

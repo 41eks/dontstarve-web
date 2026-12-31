@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'SewingMannequinInstance';
@@ -26,6 +27,16 @@ const instance = 'SewingMannequinInstance';
 const profile = {
   file: 'prefabs/sewing_mannequin.lua',
   requires: ['util', 'prefabutil', 'fonts'],
+  scenes: standardScenes('sewing_mannequin', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: ['prefabs/sewing_mannequin.lua', 'prefabs/silk.lua', 'prefabs/cutgrass.lua', 'prefabs/ash.lua'],
+    animations: {
+      sewing_mannequin: ['sewing_mannequin.zip'],
+      silk: ['silk.zip'],
+      cutgrass: ['cutgrass.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, skins: true },

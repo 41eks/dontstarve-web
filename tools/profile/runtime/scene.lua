@@ -639,6 +639,13 @@ return function(scene, read_source, clips)
 
     -- More original components of prefabs/forest.lua that the scene's prefabs ask.
     for _, name in ipairs(scene.worldComponents or {}) do env.TheWorld:AddComponent(name) end
+    -- prefabs/world.lua's; worldentities.lua puts one of each into the world.
+    local pocket_containers = {}
+    function env.TheWorld:SetPocketDimensionContainer(name, container) pocket_containers[name] = container end
+    function env.TheWorld:GetPocketDimensionContainer(name)
+        if pocket_containers[name] == nil and env.Prefabs[name .. "_container"] ~= nil then env.SpawnPrefab(name .. "_container") end
+        return pocket_containers[name]
+    end
     -- components/ambientlighting.lua sets the engine's light, of which the scene gives the value.
     if scene.light then env.TheWorld.components.ambientlighting = { GetVisualAmbientValue = function() return scene.light end } end
     -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.

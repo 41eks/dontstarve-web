@@ -5,6 +5,7 @@ import { unzipSync } from 'fflate';
 import { readBankClips } from './anim-bin.mjs';
 import { clipCatalog } from './clip-scan.mjs';
 import { bankClips } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RabbitHouseInstance';
@@ -24,6 +25,24 @@ const profile = {
   file: 'prefabs/rabbithouse.lua',
   requires: ['util'],
   prefabFiles: [GLOW_FILE],
+  scenes: standardScenes('rabbithouse', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: [
+      'prefabs/rabbithouse.lua',
+      'prefabs/veggies.lua',
+      'prefabs/manrabbit_tail.lua',
+      'prefabs/bunnyman.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      rabbithouse: ['rabbit_house.zip'],
+      carrot: ['carrot.zip'],
+      manrabbit_tail: ['manrabbit_tail.zip'],
+      ashes: ['ash.zip'],
+      farm_plant_seeds: ['farm_plant_seeds.zip'],
+      manrabbit: ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, skins: true, animationFrames },

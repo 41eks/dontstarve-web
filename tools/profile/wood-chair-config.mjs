@@ -13,6 +13,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'WoodChairInstance';
@@ -26,6 +27,11 @@ const profile = {
   file: 'prefabs/furniture_chairs.lua',
   // util.lua's shallowcopy and prefabutil.lua's MakePlacer / MakeDeployableKitItem run while the file builds its list.
   requires: ['util', 'prefabutil'],
+  scenes: standardScenes('wood_chair', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: ['prefabs/furniture_chairs.lua', 'prefabs/ash.lua', 'prefabs/veggies.lua'],
+    animations: { wood_chair: ['wood_chair.zip'], ashes: ['ash.zip'], farm_plant_seeds: ['farm_plant_seeds.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, skins: true },

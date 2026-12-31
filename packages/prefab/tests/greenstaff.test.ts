@@ -44,6 +44,14 @@ describe('greenstaff source deconstruction', () => {
     yellow.destroy();
   });
 
+  it('gives back the items of a recipe that also costs health, and nothing for what cannot be taken apart', () => {
+    const loot = (prefab: string) => deconstructionLoot({ prefab, hasTag: () => false, components: {} });
+    // Ingredient(CHARACTER_INGREDIENT.HEALTH, 40) is paid by the builder, not by the heart.
+    expect(loot('reviver').map(({ itemId }) => itemId)).toEqual(['cutgrass', 'spidergland']);
+    // Its no_deconstruction stands in a config that holds a function.
+    expect(loot('wormwood_carrat')).toEqual([]);
+  });
+
   it('selects recipe targets and commits removal, cost and final equipment depletion through the store', async () => {
     const slot = equipmentSlotAddress('hand');
     const inventory = testInventoryStore([{ address: slot, slot: new HandSlot() }], INVENTORY_ITEM_SPECS);

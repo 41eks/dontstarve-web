@@ -279,16 +279,15 @@ export const furnitureTableProfile = (prefab, burnable) => ({
   profile: {
     file,
     requires: ['util', 'prefabutil'],
-    // The wooden ones are in standard-scenes-exempt.json.
-    ...(burnable
-      ? {}
-      : {
-          scenes: standardScenes(prefab, {
-            chains: ['blast', 'sinking'],
-            prefabFiles: [file, 'prefabs/cutstone.lua', 'prefabs/rope.lua'],
-            animations: { wood_table: ['wood_table.zip'], cutstone: ['cutstone.zip'], rope: ['rope.zip'] },
-          }),
-        }),
+    scenes: standardScenes(prefab, {
+      chains: burnable ? ['blast', 'fire', 'sinking'] : ['blast', 'sinking'],
+      prefabFiles: [file, ...(burnable ? ['prefabs/ash.lua'] : ['prefabs/cutstone.lua']), 'prefabs/rope.lua'],
+      animations: {
+        wood_table: ['wood_table.zip'],
+        ...(burnable ? { ashes: ['ash.zip'] } : { cutstone: ['cutstone.zip'] }),
+        rope: ['rope.zip'],
+      },
+    }),
     scenarios: tableScenarios(prefab, burnable),
   },
   config,

@@ -21,6 +21,17 @@ import { plantNormalPrefabs } from '../src/plant_normal';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
 import { stagehandPrefabs } from '../src/stagehand';
 import { weedPlantPrefabs } from '../src/weed_plants';
+import { catcoondenPrefabs } from '../src/catcoonden';
+import { chesterPrefabs, getShadowContainer } from '../src/chester';
+import { farmPlotPrefabs } from '../src/farmplot';
+import { woodChairPrefabs } from '../src/furniture_chairs';
+import { magicianChestPrefabs } from '../src/magician_chest';
+import { mushroomLightPrefabs } from '../src/mushroom_light';
+import { rabbitHousePrefabs } from '../src/rabbithouse';
+import { resurrectionStatuePrefabs } from '../src/resurrectionstatue';
+import { sewingMannequinPrefabs } from '../src/sewing_mannequin';
+import { stickHeadPrefabs } from '../src/stickheads';
+import { tentPrefabs } from '../src/tent';
 import { boatPrefabs } from '../src/boat';
 import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
@@ -114,6 +125,8 @@ const DRAWS: Readonly<Record<string, readonly [before: number, after: number]>> 
   rock_ice: [0.5, 0.4],
   // The recorded bush is not yet bearing.
   rock_avocado_bush: [0.1, 0.5],
+  // Its fifth piece of loot is seeds in the recorded fire, and a potato in the recorded blast.
+  'potato_oversized standard-fire': [0.9, 0.9],
 };
 
 /**
@@ -189,7 +202,7 @@ afterEach(() => {
 });
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what happened to each entity. */
-function replay(profile: string, { entities, steps, operations }: RecordedScene) {
+function replay(profile: string, { name: scene, entities, steps, operations }: RecordedScene) {
   const testWorld = bindTestWorld();
   if (SEASONS[profile]) {
     testWorld.season.set({ season: SEASONS[profile], progress: 0 });
@@ -206,6 +219,7 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     sprites: items.world.sprites,
     registerContainer: inventory.registerContainer.bind(inventory),
     unregisterContainer: inventory.unregisterContainer.bind(inventory),
+    getShadowContainer: () => getShadowContainer(items.prefabs),
   } as unknown as WorldContext;
   for (const definitions of [
     boatPrefabs({}),
@@ -248,6 +262,18 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     rockAvocadoBushPrefabs({}),
     stagehandPrefabs({ getLightLevel: () => 1 }),
     weedPlantPrefabs({}),
+    catcoondenPrefabs({}),
+    // For the shadow_container that the magician's chest opens.
+    chesterPrefabs({ ...world, inventory } as never),
+    farmPlotPrefabs({} as never),
+    woodChairPrefabs(world),
+    magicianChestPrefabs(world),
+    mushroomLightPrefabs(world),
+    rabbitHousePrefabs(world),
+    resurrectionStatuePrefabs(world),
+    sewingMannequinPrefabs(world),
+    stickHeadPrefabs(world),
+    tentPrefabs(world),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -255,7 +281,9 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
   let burst = false;
   // From before the first of them is there: what it draws as it is made counts too.
   // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
-  vi.spyOn(Math, 'random').mockImplementation(() => DRAWS[profile]?.[burst ? 1 : 0] ?? 0.5);
+  vi.spyOn(Math, 'random').mockImplementation(
+    () => (DRAWS[`${profile} ${scene}`] ?? DRAWS[profile])?.[burst ? 1 : 0] ?? 0.5,
+  );
 
   const insts = new Map<string, PrefabInstance>();
   const traces: Record<string, string[]> = {};
@@ -472,6 +500,51 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['stagehand', 'standard-fire', ['subject', 'far']],
   ['weed_forgetmelots', 'standard-blast', ['subject', 'far']],
   ['weed_forgetmelots', 'standard-fire', ['subject', 'far']],
+  ['catcoonden', 'standard-blast', ['subject', 'far']],
+  ['catcoonden', 'standard-fire', ['subject', 'far']],
+  ['catcoonden', 'standard-sinking', ['subject']],
+  ['magician_chest', 'standard-blast', ['subject', 'far']],
+  ['magician_chest', 'standard-fire', ['subject', 'far']],
+  ['magician_chest', 'standard-sinking', ['subject']],
+  ['mushroom_light', 'standard-blast', ['subject', 'far']],
+  ['mushroom_light', 'standard-fire', ['subject', 'far']],
+  ['mushroom_light', 'standard-sinking', ['subject']],
+  ['mushroom_light2', 'standard-blast', ['subject', 'far']],
+  ['mushroom_light2', 'standard-fire', ['subject', 'far']],
+  ['mushroom_light2', 'standard-sinking', ['subject']],
+  ['pighead', 'standard-blast', ['subject', 'far']],
+  ['pighead', 'standard-fire', ['subject', 'far']],
+  ['pighead', 'standard-sinking', ['subject']],
+  ['potato_oversized', 'standard-blast', ['subject', 'far']],
+  ['potato_oversized', 'standard-fire', ['subject', 'far']],
+  // Not its standard-sinking: `submersible` does not leave it under water yet.
+  ['rabbithouse', 'standard-blast', ['subject', 'far']],
+  ['rabbithouse', 'standard-fire', ['subject', 'far']],
+  ['rabbithouse', 'standard-sinking', ['subject']],
+  ['resurrectionstatue', 'standard-blast', ['subject', 'far']],
+  ['resurrectionstatue', 'standard-fire', ['subject', 'far']],
+  ['resurrectionstatue', 'standard-sinking', ['subject']],
+  ['sewing_mannequin', 'standard-blast', ['subject', 'far']],
+  ['sewing_mannequin', 'standard-fire', ['subject', 'far']],
+  ['sewing_mannequin', 'standard-sinking', ['subject']],
+  ['siestahut', 'standard-blast', ['subject', 'far']],
+  ['siestahut', 'standard-fire', ['subject', 'far']],
+  ['siestahut', 'standard-sinking', ['subject']],
+  ['slow_farmplot', 'standard-blast', ['subject', 'far']],
+  ['slow_farmplot', 'standard-fire', ['subject', 'far']],
+  ['slow_farmplot', 'standard-sinking', ['subject']],
+  ['tent', 'standard-blast', ['subject', 'far']],
+  ['tent', 'standard-fire', ['subject', 'far']],
+  ['tent', 'standard-sinking', ['subject']],
+  ['wood_chair', 'standard-blast', ['subject', 'far']],
+  ['wood_chair', 'standard-fire', ['subject', 'far']],
+  ['wood_chair', 'standard-sinking', ['subject']],
+  ['wood_table_round', 'standard-blast', ['subject', 'far']],
+  ['wood_table_round', 'standard-fire', ['subject', 'far']],
+  ['wood_table_round', 'standard-sinking', ['subject']],
+  ['wood_table_square', 'standard-blast', ['subject', 'far']],
+  ['wood_table_square', 'standard-fire', ['subject', 'far']],
+  ['wood_table_square', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {
