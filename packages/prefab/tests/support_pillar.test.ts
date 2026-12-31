@@ -170,7 +170,7 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(requested('support_pillar.zip')).toBe(true);
     // DoTaskInTime(0, RegisterPathFinding): 4x4 walls around each pillar.
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(walls.size).toBe(32);
     expect([inst.nameoverride, partial.nameoverride]).toEqual(['support_pillar_complete', undefined]);
     // onhit takes a reinforced level first, then one material; a critical hit empties the pillar, which collapses.

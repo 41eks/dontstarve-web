@@ -400,6 +400,13 @@ const sounds = {
     loop: false,
     volume: 0.37975195050239563,
   },
+  'dontstarve/pig/scream': {
+    bank: 'sfx',
+    streams: [815, 820, 816, 817, 818, 819],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/pig/sleep': {
     bank: 'pig',
     streams: [9, 10, 11, 12],
@@ -5591,6 +5598,14 @@ const sounds = {
     volume: 0.5011872053146362,
     layers: [{ bank: 'wickerbottom_rework', streams: [20] }],
   },
+  // books.lua layer_sound → wickerbottom_rework.fev sounddefs 13 / 19 (book_tentacles_DST-001, book_web_sparkle).
+  'wickerbottom_rework/book_spells/tentacles': {
+    bank: 'wickerbottom_rework',
+    streams: [16],
+    loop: false,
+    volume: 0.5011872053146362,
+    layers: [{ bank: 'wickerbottom_rework', streams: [20] }],
+  },
   // fx.lua fx_book_rain → wickerbottom_rework.fev sounddefs 9 / 20 (file_index 9 / 10 → book_rain_DST, book_rain_sparkle).
   'wickerbottom_rework/book_spells/rain': {
     bank: 'wickerbottom_rework',
@@ -8085,6 +8100,39 @@ const sounds = {
   'meta2/wormwood/animation_dropdown': {
     bank: 'meta2',
     streams: [56, 57, 58],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  // pumpkin_bomb.lua
+  'hallowednights2025/pumpkin/throw': {
+    bank: 'hallowednights2025',
+    streams: [10, 11],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'terraria1/mini_eyeofterror/egg_crack': {
+    bank: 'terraria1',
+    streams: [119, 120, 121],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3548133969306946,
+    layers: [{ bank: 'terraria1', streams: [68, 69, 70, 71, 72], playMode: 'randomNoRepeat' }],
+  },
+  // flamethrower_fx.lua
+  'rifts3/mutated_varg/blast_lp': {
+    bank: 'rifts3',
+    streams: [148, 147, 146],
+    playMode: 'randomNoRepeat',
+    loop: true,
+    volume: 1,
+    fadeIn: 0.1,
+    fadeOut: 0.1,
+  },
+  'rifts3/mutated_varg/blast_pst': {
+    bank: 'rifts3',
+    streams: [155, 156, 157],
     playMode: 'randomNoRepeat',
     loop: false,
     volume: 0.5623413324356079,

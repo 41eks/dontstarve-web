@@ -146,7 +146,7 @@ it('cancels shell removal timers on scene disposal without touching an injected 
     scheduler.schedule(0, () => {
       ran = true;
     });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(ran).toBe(true);
   } finally {
     s.dispose();

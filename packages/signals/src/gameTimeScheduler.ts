@@ -73,11 +73,26 @@ class GameTimeScheduler {
     return this.tick;
   }
 
+  /**
+   * scheduler.lua GetListForTimeFromNow: the time of the tick a task `delay` from now runs on. Tasks run on whole ticks,
+   * the next one at the earliest, and count from the tick the game time is in: the Lua's GetTime() has no part of one.
+   */
+  GetTimeFromNow(delay: number): number {
+    const wakeuptick = Math.ceil(this.tick + delay / TICK_TIME - TICK_EPSILON);
+    return Math.max(wakeuptick, this.tick + 1) * TICK_TIME;
+  }
+
+  /** Run `run` on the tick `delay` seconds from now falls on, as GetTimeFromNow rounds it. */
   schedule(delay: number, run: () => void): () => void {
     if (!Number.isFinite(delay) || delay < 0) {
       throw new RangeError('Invalid task delay');
     }
-    const task: ScheduledTask = { at: this.time + delay, order: this.nextOrder++, index: this.tasks.length, run };
+    const task: ScheduledTask = {
+      at: this.GetTimeFromNow(delay),
+      order: this.nextOrder++,
+      index: this.tasks.length,
+      run,
+    };
     this.tasks.push(task);
     this.siftUp(task.index);
     return () => {

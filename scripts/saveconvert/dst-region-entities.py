@@ -1157,9 +1157,10 @@ ENTITIES = {
                                onload=(mannequin_burnt,), skins=building_skins()),
     # punchingbag.lua on_save saves burnt (when burnt or burning); health.lua the health (SetMaxHealth(MAX_NUM + 10));
     # inventory.lua the worn head and body items. on_burnt removes health and drops everything, so a burnt bag has
-    # neither. It has no skins.
-    'punchingbag': entity({'burnt': flag(('building', 'burnt')), 'health': health(10009, shape='max'),
-                           'inventory': mannequin_equipment}, base={'building': {}}, onload=(mannequin_burnt,)),
+    # neither. It has no skins. The lunar and shadow bags save the same.
+    **dict.fromkeys(('punchingbag', 'punchingbag_lunar', 'punchingbag_shadow'), entity(
+        {'burnt': flag(('building', 'burnt')), 'health': health(10009, shape='max'), 'inventory': mannequin_equipment},
+        base={'building': {}}, onload=(mannequin_burnt,))),
     # campfire.lua saves queued_charcoal; fueled.lua fuel when it is not full. A fire that has gone out does not persist.
     'campfire': entity({'fueled': campfire_fuel, 'queued_charcoal': flag('queued_charcoal')}, base={'building': {}},
                        skins=building_skins()),

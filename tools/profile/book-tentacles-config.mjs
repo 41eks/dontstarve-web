@@ -1,9 +1,9 @@
 import { tentacleBookScenes } from './book-tentacles-scenes.mjs';
 
 /**
- * prefabs/books.lua, for `book_tentacles` (On Tentacles) and the tentacles of prefabs/tentacle.lua it calls. Both are ported
- * already, books.ts and tentacle.ts with schemas of their own, so the profile has no `config` and only its snapshot is
- * written: the scenes to compare them with.
+ * prefabs/books.lua, for `book_tentacles` (On Tentacles) and the tentacles of prefabs/tentacle.lua it calls, which
+ * packages/prefab/tests/tentacleBookScenes.test.ts compares with books.ts, tentacle.ts and pigman.ts. The profile has no
+ * `config`: books.ts keeps the book's definition by hand, so only the snapshot is written.
  */
 const profile = {
   file: 'prefabs/books.lua',

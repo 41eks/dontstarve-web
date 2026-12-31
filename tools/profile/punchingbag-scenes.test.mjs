@@ -5,7 +5,8 @@ import { test } from 'node:test';
 
 import { profileSnapshotFile } from './profiles.mjs';
 import punchingbag from './punchingbag-config.mjs';
-import { recordPrefab, whyNoScenes } from './record.mjs';
+import { recordPrefab } from './record.mjs';
+import { hasSceneSource } from './scene-definition.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('punchingbag'), 'utf8'));
@@ -61,12 +62,8 @@ test('the thorns put the pigman that hit the bag into its hit state', () => {
   assert.deepEqual([idle.name, idle.from], ['idle', 'hit']);
 });
 
-test(
-  'the checked-in scenes are what the Lua source records',
-  { skip: whyNoScenes(sourceRoot, punchingbag.profile.scenes) },
-  async () => {
-    const { profile } = punchingbag;
-    const snapshot = await recordPrefab(sourceRoot, profile.file, 'punchingbag', { ...profile, scenarios: [] });
-    assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
-  },
-);
+test('the checked-in scenes are what the Lua source records', { skip: !hasSceneSource(sourceRoot) }, async () => {
+  const { profile } = punchingbag;
+  const snapshot = await recordPrefab(sourceRoot, profile.file, 'punchingbag', { ...profile, scenarios: [] });
+  assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
+});

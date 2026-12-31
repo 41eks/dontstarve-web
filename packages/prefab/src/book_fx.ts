@@ -17,6 +17,7 @@ const FX_PREFABS = {
     opacity: 0.4,
   },
   fx_roots_under_book: { archive: 'fx_books.zip', bank: 'fx_books', anim: 'roots' },
+  fx_tentacles_under_book: { archive: 'fx_books.zip', bank: 'fx_books', anim: 'tentacles' },
   [BOOK_HORTICULTURE_CONFIG.fx.prefab]: BOOK_HORTICULTURE_CONFIG.fx,
 } as const;
 export type BookFxPrefab = keyof typeof FX_PREFABS;

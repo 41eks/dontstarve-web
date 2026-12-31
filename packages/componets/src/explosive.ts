@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from '../../prefab/src/TheSim';
 import type { LuaFn } from './luaFn';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { Vector3 } from 'three';
 import type { Burnable } from './burnable';
 import type { Workable, WorkInst, Worker } from './workable';
@@ -18,6 +19,8 @@ const CANT_TAGS: readonly string[] = ['INLIMBO', 'notarget'];
 
 export interface ExplosiveTarget extends WorkInst {
   getPosition(): Vector3;
+  /** Absent on a target without a stategraph or listeners. */
+  PushEventImmediate?: PrefabInstance['PushEventImmediate'];
   readonly components: {
     workable?: Workable;
     burnable?: Burnable;
@@ -38,9 +41,20 @@ export type ExplosiveInst = ExplosiveTarget &
       readonly planardamage?: PlanarDamage;
       readonly damagetypebonus?: DamageTypeBonus;
     };
+    isValid(): boolean;
+    readonly rotation: number;
     /** EntityScript:Remove; callers ignore its result. */
     remove(): void;
   };
+/** SetKnockbackData's table: the `knockback` event each target gets. */
+export interface ExplosiveKnockbackData {
+  /** In DST units, as the event carries it. */
+  readonly radius?: number;
+  readonly strengthmult?: number;
+  readonly forcelanded?: boolean;
+  /** Also throws back, unhurt, the players a player's blast spares. */
+  readonly forcepvp?: boolean;
+}
 export type ExplosiveOnExplodeFn = LuaFn<[inst: ExplosiveInst]>;
 
 /**
@@ -59,6 +73,7 @@ export class Explosive {
   attacker?: CombatInst;
   /** As attacker, and the blast spares the other players. */
   pvpattacker?: CombatInst;
+  knockbackdata?: ExplosiveKnockbackData;
   readonly inst: ExplosiveInst;
   private exploded = false;
 
@@ -80,8 +95,16 @@ export class Explosive {
     this.pvpattacker = attacker;
   }
 
-  /** The whole stack explodes at once and the inst removes itself, as in Lua. */
-  OnBurnt(): void {
+  /** Lua 26-28 */
+  SetKnockbackData(knockbackdata: ExplosiveKnockbackData | undefined): void {
+    this.knockbackdata = knockbackdata;
+  }
+
+  /**
+   * The whole stack explodes at once and the inst removes itself, as in Lua. With `explodetarget` the blast reaches that
+   * inst alone, such as the worm that swallowed it.
+   */
+  OnBurnt(explodetarget?: ExplosiveTarget): void {
     if (this.exploded || this.inst.isRemoved) {
       return;
     }
@@ -92,15 +115,21 @@ export class Explosive {
     // Lua 54
     let attacker = this.attacker ?? this.pvpattacker;
     let workablecount = EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS;
-    // Lua 140
+    // Lua 137-144
     const { x, y, z } = this.inst.getPosition();
     const radius = dstUnitsToWorld(this.explosiverange);
-    for (const target of TheSim.FindEntities<ExplosiveTarget>(x, y, z, radius, undefined, CANT_TAGS)) {
+    const ents =
+      explodetarget !== undefined
+        ? [explodetarget]
+        : TheSim.FindEntities<ExplosiveTarget>(x, y, z, radius, undefined, CANT_TAGS);
+    for (const target of ents) {
       if (target === this.inst || target.isRemoved || target.hasTag('INLIMBO')) {
         continue;
       }
-      // Lua 60: a player's explosion hits no other player.
-      if (this.pvpattacker !== undefined && (target as object) !== this.pvpattacker && target.hasTag('player')) {
+      // A player's explosion hurts no other player.
+      const notpvp =
+        this.pvpattacker === undefined || (target as object) === this.pvpattacker || !target.hasTag('player');
+      if (!notpvp && !this.knockbackdata?.forcepvp) {
         continue;
       }
       // Lua 62
@@ -148,8 +177,19 @@ export class Explosive {
           // Lua 102
           spdmg = ApplyMult(spdmg, damagetypemult);
         }
-        // Lua 107: the explosive inst, not the attacker, whose damage modifiers do not count.
-        combat.GetAttacked(this.inst, damage, undefined, undefined, spdmg);
+        // Lua 109-111
+        if (spdmg !== undefined && stacksize !== 1) {
+          spdmg = ApplyMult(spdmg, stacksize);
+        }
+        // Lua 116-118: the explosive inst, not the attacker, whose damage modifiers do not count.
+        if (notpvp) {
+          combat.GetAttacked(this.inst, damage, undefined, undefined, spdmg);
+        }
+        // Lua 119-121
+        if (this.knockbackdata !== undefined) {
+          const { radius, strengthmult, forcelanded } = this.knockbackdata;
+          target.PushEventImmediate?.('knockback', { knocker: this.inst, radius, strengthmult, forcelanded });
+        }
         // Lua 109: GetAttacked's callbacks may have removed the target's combat.
         if (
           attacker !== undefined &&

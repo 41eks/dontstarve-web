@@ -64,7 +64,7 @@ export const STACK_SIZES: Readonly<Record<string, number>> = Object.freeze(
        trinket_37 trinket_38 trinket_39 trinket_4 trinket_40 trinket_41 trinket_42 trinket_43 trinket_44
        trinket_45 trinket_46 trinket_5 trinket_6 trinket_7 trinket_8 trinket_9 turkeydinner twigs unagi
        veggieomlet vegstinger voltgoatjelly waffles wagpunk_bits watermelon_cooked watermelon_seeds watermelonicle waxpaper
-       wetgoop winter_ornament_boss_hermithouse winter_ornament_boss_pearl wintersfeastfuel woby_treat
+       wetgoop willow_ember winter_ornament_boss_hermithouse winter_ornament_boss_pearl wintersfeastfuel woby_treat
        wortox_soul yellowgem yotb_pattern_fragment_1 yotb_pattern_fragment_2 yotb_pattern_fragment_3 yotp_food1
        yotp_food2 yotp_food3 yotr_food1 yotr_food2 yotr_food3 yotr_food4 yotr_token`,
     ),

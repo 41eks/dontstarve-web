@@ -71,6 +71,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   book_horticulture: 1,
   book_rain: 1,
   book_moon: 1,
+  book_tentacles: 1,
   featherpencil: 20, // featherpencil.lua: TUNING.STACK_SIZE_MEDITEM.
   log: 20,
   cookingrecipecard: 1, // cookingrecipecard.lua has no stackable component.

@@ -5,7 +5,8 @@ import { test } from 'node:test';
 
 import boat from './boat-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab, whyNoScenes } from './record.mjs';
+import { recordPrefab } from './record.mjs';
+import { hasSceneSource } from './scene-definition.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('boat'), 'utf8'));
@@ -51,11 +52,7 @@ test('the sinking boat destroys the pot; the meat floats, the cut stone sinks an
   assert.deepEqual(valid, { boat: false, pot: false, carrot: true, meat: true, stone: false, player: true });
 });
 
-test(
-  'the checked-in scene of boat is what the Lua source records',
-  { skip: whyNoScenes(sourceRoot, boat.profile.scenes) },
-  async () => {
-    const snapshot = await recordPrefab(sourceRoot, boat.profile.file, 'boat', { ...boat.profile, scenarios: [] });
-    assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
-  },
-);
+test('the checked-in scene of boat is what the Lua source records', { skip: !hasSceneSource(sourceRoot) }, async () => {
+  const snapshot = await recordPrefab(sourceRoot, boat.profile.file, 'boat', { ...boat.profile, scenarios: [] });
+  assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);
+});

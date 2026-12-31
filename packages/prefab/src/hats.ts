@@ -500,11 +500,25 @@ function pumpkin_custom_init(inst: ItemEntity): void {
   inst.addTag('waxable');
 }
 
+/** Lua 6637-6651: `fns.bat_bosscorpse_custom_init`. */
+function bat_bosscorpse_custom_init(inst: ItemEntity): void {
+  inst.addTag('bathat');
+  inst.addTag('show_spoilage');
+  inst.addTag('icebox_valid');
+  inst.addTag('monsterhat');
+  inst.addTag('mufflehat');
+  inst.addTag('acidrainimmune');
+  inst.addTag('small_livestock');
+  inst.addTag('nodangermusic');
+  inst.addTag('waterproofer');
+}
+
 /** hats.lua simple()'s custom_init of the hats that spoil. Not ported: their perishable component. */
 const HAT_CUSTOM_INITS: Readonly<Record<string, (inst: ItemEntity) => void>> = {
   icehat: ice_custom_init,
   watermelonhat: watermelon_custom_init,
   pumpkinhat: pumpkin_custom_init,
+  bat_bosscorpsehat: bat_bosscorpse_custom_init,
 };
 
 /** hats.lua simple(): the head equippable and its onequip/onunequip; dreadstone's wrap them as fns.dreadstone does. */

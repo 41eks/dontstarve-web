@@ -107,7 +107,8 @@ it('spreads an item fire through TheSim to the propagators in range, leaving out
   );
   source.propagator.heatoutput = 15;
   source.propagator.spreading.set(true);
-  scheduler.advance(0.835);
+  // DoPeriodicTask's first run 0.5 + 0.5 * 0.67 s in, on the tick after: 26.
+  scheduler.advance(26 / 30);
   // MakeSmallPropagator's range is 4 units (12 here): only the log on the ground within it is heated.
   expect(heated.map(spy => spy.mock.calls.length > 0)).toEqual([true, false, false]);
   for (const { entity } of [source, near, held, far]) {

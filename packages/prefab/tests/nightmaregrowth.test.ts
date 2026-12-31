@@ -117,7 +117,7 @@ it('c_spawn draws the growth and spawns its nonpersistent ground crack next fram
     expect(growth.physicsBody).toBeDefined();
     // DoTaskInTime(0, SpawnCrack).
     expect(s.crackOf(growth)).toBeUndefined();
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect([workable.GetWorkLeft(), s.collapses]).toEqual([0, [['small', 9 + 3 * WORLD_SCALE, -6]]]);
     const crack = s.crackOf(growth)!;
     expect(crack.prefab).toBe('nightmaregrowth_crack');
@@ -159,7 +159,7 @@ it('c_spawn draws the growth and spawns its nonpersistent ground crack next fram
       crackRotation: 90,
       storyprogress: 1,
     });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     expect(restored.crackOf(growth)!.GetRotation()).toBe(90);
     expect(restored.prefabs.exportRecords()).toHaveLength(1);
   } finally {
@@ -183,7 +183,7 @@ it('loads without a rotation, and tile sleep keeps the clips, the crack and the 
     await s.registry.restoreAll({ nightmaregrowth: [record] });
     const growth = s.prefabs.get('growth') as NightmareGrowthInstance;
     expect(growth.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false }, billboard: true });
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     const crack = s.crackOf(growth)!;
     expect(crack.GetRotation()).toBe(180);
     awake.set(false);

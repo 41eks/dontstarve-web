@@ -5,7 +5,8 @@ import { test } from 'node:test';
 
 import cavein from './cavein-boulder-config.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
-import { recordPrefab, whyNoScenes } from './record.mjs';
+import { recordPrefab } from './record.mjs';
+import { hasSceneSource } from './scene-definition.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
 const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('cavein_boulder'), 'utf8'));
@@ -71,7 +72,7 @@ test('the pillar shakes in each quake, and nothing falls within 40 of it', () =>
 
 test(
   'the checked-in scenes of cavein_boulder are what the Lua source records',
-  { skip: whyNoScenes(sourceRoot, cavein.profile.scenes) },
+  { skip: !hasSceneSource(sourceRoot) },
   async () => {
     const snapshot = await recordPrefab(sourceRoot, cavein.profile.file, 'cavein_boulder', cavein.profile);
     assert.deepEqual(JSON.parse(JSON.stringify(snapshot.scenes)), scenes);

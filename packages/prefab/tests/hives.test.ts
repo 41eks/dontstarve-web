@@ -372,7 +372,7 @@ it.each(['beehive', 'wasphive'] as const)(
         // OnInit runs after construction. Day starts spawning, dusk stops it, and a freeze stops it again.
         sources.cycle.set('day');
         expect(hive.components.childspawner!.OnSave().spawning).toBe(false);
-        scheduler.advance(0);
+        scheduler.advance(1 / 30);
         expect(hive.components.childspawner!.OnSave().spawning).toBe(true);
         sources.season.set({ season: 'spring', progress: 0 });
         expect(hive.components.childspawner!.OnSave().childreninside).toBe(7);

@@ -26,7 +26,7 @@ const componentMethods = { debuffable: [], health: ['SetMinHealth'] };
 
 /**
  * prefabs/punchingbag.lua: basefn for `punchingbag` (defaultfn). punchingbag_lunar and punchingbag_shadow share basefn
- * with another build and tag and add planarentity; they are other prefabs and only basefn is checked here. The client
+ * with another build and tag and add planarentity; they are checked by the scenes, and only basefn here. The client
  * stops at SetPristine. The MasterSim scenarios run the hit, digit, equip, trade, hammer, burn and save callbacks.
  */
 const profile = {

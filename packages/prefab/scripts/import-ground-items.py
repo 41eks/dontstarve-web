@@ -159,6 +159,11 @@ def main():
     # wortox_soul.lua 274-277
     add('wortox_soul', 'wortox_soul_ball', 'wortox_soul_ball', 'idle_loop', 'wortox_soul', loop=True)
 
+    # willow_ember.lua fn: bank and build willow_embers.
+    add('willow_ember', 'willow_embers', 'willow_embers', 'idle_loop', 'willow_ember', loop=True)
+    # warg_mutated_fx.lua: the bank and build of the lunar flame's breath and embers.
+    assets.add('anim/warg_mutated_breath_fx.zip')
+
     # deer_antler.lua MakeAntler(antlertype, trueklaussackkey): SetPrefabNameOverride names the plain antlers.
     for number, item in enumerate(('deer_antler1', 'deer_antler2', 'deer_antler3', 'klaussackkey'), 1):
         add(item, 'deer_antler', 'deer_antler', f'idle{number}', 'deer_antler')
@@ -518,6 +523,8 @@ def main():
     add('book_rain', 'books', 'books', 'book_rain', 'books')
     # fx.lua fx_book_moon: bank/build fx_book_moon, play_fx.
     add('book_moon', 'books', 'books', 'book_moon', 'books')
+    # Its fx_under is fx_books tentacles.
+    add('book_tentacles', 'books', 'books', 'book_tentacles', 'books')
     assets.update(['anim/player_actions_uniqueitem.zip', 'anim/swap_books.zip',
                    'anim/book_fx_wicker.zip', 'anim/fx_books.zip', 'anim/fx_book_rain.zip', 'anim/fx_book_moon.zip'])
     add('hammer', 'hammer', 'swap_hammer', 'idle', 'hammer', animation_archive='hammer.zip')
@@ -544,6 +551,9 @@ def main():
     # bomb_lunarplant.lua: one build holds the ground idle, the thrown spin_loop / spin_idle, the held
     # swap_bomb_lunarplant and bomb_lunarplant_explode_fx's used clip, whose sleepcloud_pre comes from sleepcloud.
     add('bomb_lunarplant', 'bomb_lunarplant', 'bomb_lunarplant', 'idle', 'bomb_lunarplant')
+    # pumpkin_bomb.lua: one build holds the ground idle, the thrown spin_loop, the held swap_pumpkin_bomb and the used
+    # clip of pumpkin_bomb_explode_fx.
+    add('pumpkin_bomb', 'pumpkin_bomb', 'pumpkin_bomb', 'idle', 'pumpkin_bomb')
     # SGwilson's throw state uses throw_pre / throw from player_actions_boomerang.
     assets.update(['anim/sleepcloud.zip', 'anim/player_actions_boomerang.zip'])
     # SGwilson's use_beef_bell plays player_actions_cowbell's cowbell clip.

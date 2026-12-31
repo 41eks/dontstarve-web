@@ -4,6 +4,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WorldContentKey, type ReadonlySignal, type WorldMoonPhase } from '@dontstarve-web/signals';
 import type { InventoryItemSpec, ItemEntity } from '@dontstarve-web/inventory';
 import type { BookDef } from '@dontstarve-web/stategraphs';
+import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
 import { Book, type BookReaderInst, type BookResult } from '../../componets/src/book';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { configureBurnableItemEntity } from './burnableItems';
@@ -12,18 +13,25 @@ import { BOOK_HORTICULTURE_CONFIG } from './generated/book_horticulture.schema';
 import catalog from './groundItems.json' with { type: 'json' };
 import { TILE_SIZE } from './tile';
 import { itemSkinBuild } from './itemSkinBuild';
+import { IsDeployPointClear } from './mapEntities';
+import type { PrefabInstance } from './prefabInstance';
+import { ShakeAllCameras } from './simutil';
+import { SpawnPrefab } from './SpawnPrefab';
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
+import type { TentacleInstance } from './tentacle';
 
 export const BOOK_SILVICULTURE_ID = 'book_silviculture';
 export const BOOK_RAIN_ID = 'book_rain';
 export const BOOK_MOON_ID = 'book_moon';
+export const BOOK_TENTACLES_ID = 'book_tentacles';
 export const BOOK_HORTICULTURE_ID = BOOK_HORTICULTURE_CONFIG.prefab;
 export type BookId =
   | typeof BOOK_SILVICULTURE_ID
   | typeof BOOK_HORTICULTURE_ID
   | typeof BOOK_RAIN_ID
-  | typeof BOOK_MOON_ID;
+  | typeof BOOK_MOON_ID
+  | typeof BOOK_TENTACLES_ID;
 
 /** Services books.lua reaches through TheSim, TheWorld and inst:DoTaskInTime. */
 export interface BookWorld {
@@ -38,7 +46,7 @@ export interface BookWorld {
     SetMoonPhase(phase: WorldMoonPhase): void;
   };
 }
-export type BookReader = BookReaderInst & { getPosition(): THREE.Vector3 };
+export type BookReader = BookReaderInst & PrefabInstance;
 export type BookComponent = Book<ItemEntity, BookReader, BookWorld>;
 
 // TUNING.BOOK_USES_LARGE, TUNING.SANITY_LARGE.
@@ -63,6 +71,9 @@ const SILVICULTURE_CANT_TAGS = [
   'INLIMBO',
   'ancienttree',
 ];
+
+// books.lua TENTACLES_BLOCKED_CANT_TAGS (Lua 12).
+const TENTACLES_BLOCKED_CANT_TAGS = ['INLIMBO', 'FX'];
 
 interface BookDefinition extends BookDef {
   readonly uses: number;
@@ -155,6 +166,71 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
       }
     },
   },
+  // Not ported: perusefn (Lua 263-269), as for every book.
+  book_tentacles: {
+    uses: BOOK_USES_LARGE,
+    read_sanity: -SANITY_HUGE,
+    fx_under_prefab: 'fx_tentacles_under_book',
+    layer_sound: { frame: 22, sound: 'wickerbottom_rework/book_spells/tentacles' },
+    // Lua 217-262
+    fn(_inst, reader) {
+      // Lua 218
+      const pt = reader.getPosition().clone();
+      // Lua 219-220
+      const numtentacles = 3;
+      let num_fails = 0;
+      // Lua 222
+      const positions: THREE.Vector3[] = [];
+      // Lua 224
+      for (let k = 1; k <= numtentacles; k++) {
+        // Lua 225-226
+        const theta = Math.random() * PI2;
+        const radius = Math.floor(Math.random() * 6) + 3;
+        // Lua 228
+        const result_offset = FindValidPositionByFan(theta, dstUnitsToWorld(radius), 12, offset => {
+          // Lua 229
+          const pos = pt.clone().add(offset);
+          // Lua 230-233. NOTE: the first search includes invisible entities.
+          return (
+            TheSim.FindEntities(pos.x, 0, pos.z, dstUnitsToWorld(1), undefined, TENTACLES_BLOCKED_CANT_TAGS).length <=
+              0 &&
+            TheWorld.Map.IsPassableAtPoint(pos.x, pos.y, pos.z) &&
+            IsDeployPointClear(pos, undefined, dstUnitsToWorld(1))
+          );
+        })?.offset;
+        // Lua 236-240
+        if (result_offset !== undefined) {
+          positions.push(new THREE.Vector3(pt.x + result_offset.x, 0, pt.z + result_offset.z));
+        } else {
+          num_fails = num_fails + 1;
+        }
+      }
+      // Lua 243-245
+      if (num_fails >= numtentacles) {
+        return [false, 'NOTENTACLEGROUND'];
+      }
+      // Lua 247-259: reader:StartThread, which Remove kills, as it cancels the reader's tasks.
+      const raise = (i: number): void => {
+        const pos = positions[i];
+        // Lua 249-250
+        const tentacle = SpawnPrefab('tentacle', pos) as TentacleInstance | undefined;
+        // Lua 251
+        tentacle!.sg!.goToState('attack_pre');
+        // Lua 254
+        SpawnPrefab('splash_ocean', pos);
+        // Lua 255
+        ShakeAllCameras('FULL', 0.2, 0.02, 0.25, reader, 40);
+        // Lua 257: Sleep(0.33)
+        if (i + 1 < positions.length) {
+          reader.DoTaskInTime(0.33, () => raise(i + 1));
+        }
+      };
+      // A new thread first runs on the next tick.
+      reader.DoTaskInTime(0, () => raise(0));
+      // Lua 261
+      return [true];
+    },
+  },
 };
 
 /** Items with the `bookcabinet_item` tag: books.lua MakeBook and papyrus.lua (cookbook.lua is not ported). */
@@ -225,6 +301,15 @@ export const BOOK_ITEM_SPECS: Readonly<Record<BookId, InventoryItemSpec>> = {
     name: catalog.items.book_rain.name,
     icon: catalog.items.book_rain.icon,
     atlas: catalog.items.book_rain.atlas,
+    maxStack: 1,
+    maxUses: BOOK_USES_LARGE,
+    useStep: BOOK_USE_STEP,
+    configureEntity: configureBookEntity,
+  },
+  book_tentacles: {
+    name: catalog.items.book_tentacles.name,
+    icon: catalog.items.book_tentacles.icon,
+    atlas: catalog.items.book_tentacles.atlas,
     maxStack: 1,
     maxUses: BOOK_USES_LARGE,
     useStep: BOOK_USE_STEP,
