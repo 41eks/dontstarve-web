@@ -87,10 +87,9 @@ jobs:
       # own, side by side, because shards count files and not their time. The shards take every other file.
       matrix:
         include:
-          - { name: 1/4, shard: 1/4, schema: true }
-          - { name: 2/4, shard: 2/4 }
-          - { name: 3/4, shard: 3/4 }
-          - { name: 4/4, shard: 4/4 }
+          - { name: 1/3, shard: 1/3, schema: true }
+          - { name: 2/3, shard: 2/3 }
+          - { name: 3/3, shard: 3/3 }
           - { name: slow files, files: tools/profile/spider-water.test.mjs tools/profile/merm.test.mjs }
           - { name: replay spiders, replay: --test-name-pattern=/spider/i }
           - { name: replay others, replay: --test-skip-pattern=/spider/i }
