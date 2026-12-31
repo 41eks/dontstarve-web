@@ -8,6 +8,20 @@ const WORK_ACTIONS = ['CHOP', 'DIG', 'HAMMER', 'MINE'];
 const happened = (scene, entity, name, test = () => true) =>
   scene.operations.some(op => op.entity === entity && op.name === name && test(op));
 
+/** Who the entity followed in the scene, and since which operation: only what a gift won over, after its `trade`. */
+function hired(scene, entity) {
+  const trade = scene.operations.findIndex(op => op.entity === entity && op.name === 'trade');
+  const giver = scene.operations[trade]?.data?.giver?.entity;
+  const follows = scene.operations.some(
+    op => op.entity === entity && op.name === 'startfollowing' && op.data?.leader?.entity === giver,
+  );
+  return giver !== undefined && follows ? { leader: giver, since: trade } : undefined;
+}
+
+/** A gift makes it follow the giver. A beefalo trades too, but follows its bell. */
+const canBeHired = ({ components }) =>
+  ['combat', 'follower', 'trader'].every(name => components.includes(name)) && !components.includes('rideable');
+
 /**
  * The chains several real entities share, by name. `applies` tells from what a prefab puts on its inst whether the chain
  * can reach it, and `reached`, from what a scene recorded and not from its name, whether it did reach an entity.
@@ -38,6 +52,35 @@ export const STANDARD_CHAINS = {
     applies: ({ components }) => components.includes('burnable') && components.includes('propagator'),
     reached: (scene, entity) => happened(scene, entity, 'onburnt'),
   },
+  hiredCombat: {
+    applies: canBeHired,
+    // It strikes, as a follower, what struck its leader.
+    reached: (scene, entity) => {
+      const hire = hired(scene, entity);
+      const struckBy = (op, id) => op.name === 'attacked' && op.data?.attacker?.entity === id;
+      return scene.operations.some(
+        (op, index) =>
+          hire !== undefined &&
+          index > hire.since &&
+          op.entity !== hire.leader &&
+          struckBy(op, entity) &&
+          scene.operations
+            .slice(hire.since, index)
+            .some(earlier => earlier.entity === hire.leader && struckBy(earlier, op.entity)),
+      );
+    },
+  },
+  hiredWork: {
+    applies: traits => canBeHired(traits) && traits.graphActions.includes('CHOP'),
+    // It fells a tree for its leader.
+    reached: (scene, entity) => {
+      const hire = hired(scene, entity);
+      return scene.operations.some(
+        (op, index) =>
+          hire !== undefined && index > hire.since && op.name === 'workfinished' && op.data?.worker?.entity === entity,
+      );
+    },
+  },
   sinking: {
     applies: ({ components, tags }) => components.includes('inventoryitem') || tags.includes('structure'),
     reached: (scene, entity) => happened(scene, entity, 'onsink'),
@@ -45,7 +88,7 @@ export const STANDARD_CHAINS = {
 };
 
 /** What the prefab puts on its inst: from its MasterSim scenarios, or for a profile of scenes alone from those. */
-export function prefabTraits({ prefab, recordings = [], traits }) {
+export function prefabTraits({ prefab, recordings = [], traits, declarations }) {
   const own = recordings
     .filter(({ scenario }) => scenario.master && (scenario.prefab ?? prefab) === prefab)
     .flatMap(({ entity, operations }) => operations.filter(op => op.entity === entity && op.kind === 'call'));
@@ -58,6 +101,14 @@ export function prefabTraits({ prefab, recordings = [], traits }) {
         ...names('SetWorkAction').map(action => String(action?.name ?? action).replace(/^ACTIONS\./, '')),
         ...(traits?.workAction ? [traits.workAction] : []),
       ]),
+    ],
+    // The actions its stategraphs handle.
+    graphActions: [
+      ...new Set(
+        (declarations?.stategraphs ?? [])
+          .flatMap(({ graphs }) => graphs)
+          .flatMap(({ actions }) => actions.map(({ action }) => String(action).replace(/^ACTIONS\./, ''))),
+      ),
     ],
     immortal: names('SetMinHealth').some(health => health > 0),
   };
@@ -119,6 +170,22 @@ export function standardScenesProblem(snapshot, references, exempt = readExempt(
 
 /** TUNING.SPEAR_DAMAGE. */
 const SPEAR_DAMAGE = 34;
+
+/** The player who hires `subject` with a gift, and whom it can remember. */
+const leader = (position, tags = []) => ({
+  id: 'leader',
+  player: true,
+  userid: 'KU_leader',
+  tags: ['character', ...tags],
+  health: 1000,
+  damage: SPEAR_DAMAGE,
+  radius: 0.5,
+  position,
+  inventory: true,
+  components: ['leader'],
+});
+/** What the scenes of a hired one record besides: the gift, and who follows whom. */
+const HIRED_CALLS = { trader: ['AcceptGift'], follower: ['SetLeader', 'AddLoyaltyTime'] };
 
 const LOOT = ['boards', 'charcoal', 'cutstone', 'twigs'];
 
@@ -234,6 +301,91 @@ const BUILDERS = {
       animations: { ...animations, star_hot: ['star_hot.zip'], pumpkin_bomb: ['pumpkin_bomb.zip'] },
       calls: { ...calls, propagator: ['AddHeat'] },
     }),
+  /**
+   * Hired with `gift`, it goes for what strikes its leader, then for what its leader targets, and leaves the leader who
+   * strikes it. `near`, not hired, stays out of the first two fights and joins the third.
+   */
+  hiredCombat: ({ prefab, gift, leaderTags, contents: _contents, settle, calls, ...options }) =>
+    base('standard-hired-combat', {
+      ...options,
+      noEvent: true,
+      entities: [
+        { id: 'subject', prefab, position: [0, 0, 0] },
+        { id: 'near', prefab, position: [-8, 0, 0] },
+        leader([3, 0, 0], leaderTags),
+        { id: 'gift', prefab: gift },
+        { id: 'foe', health: 60, damage: 10, radius: 0.5, position: [6, 0, 0] },
+        { id: 'prey', health: 60, damage: 10, radius: 0.5, position: [6, 0, 6] },
+      ],
+      steps: [
+        { advance: settle },
+        { give: ['gift', 'subject', 'leader'] },
+        // It eats the gift first.
+        { advance: 150 },
+        { attack: ['foe', 'leader'] },
+        { advance: 240 },
+        { target: ['leader', 'prey'] },
+        { advance: 240 },
+        { hit: ['subject', 'leader', SPEAR_DAMAGE] },
+        { advance: 90 },
+      ],
+      calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget', 'SuggestTarget'], ...HIRED_CALLS, ...calls },
+    }),
+  /**
+   * Hired with `gift`, it starts to chop when its leader does, goes on with the next tree when the leader has stopped, and
+   * leaves the last one standing to follow the leader away. `near`, not hired, chops nothing.
+   */
+  hiredWork: ({
+    prefab,
+    gift,
+    leaderTags,
+    contents: _contents,
+    settle,
+    calls,
+    prefabFiles = [],
+    animations,
+    ...options
+  }) =>
+    base('standard-hired-work', {
+      ...options,
+      noEvent: true,
+      positions: true,
+      entities: [
+        { id: 'subject', prefab, position: [0, 0, 0] },
+        { id: 'near', prefab, position: [-8, 0, 0] },
+        leader([3, 0, 0], leaderTags),
+        { id: 'gift', prefab: gift },
+        { id: 'tree', prefab: 'evergreen_short', position: [3, 0, 4] },
+        { id: 'next', prefab: 'evergreen_short', position: [6, 0, 5] },
+        { id: 'last', prefab: 'evergreen_tall', position: [9, 0, 4] },
+      ],
+      steps: [
+        { advance: settle },
+        { give: ['gift', 'subject', 'leader'] },
+        // It eats the gift first.
+        { advance: 150 },
+        { stateTags: ['leader', 'chopping'] },
+        { advance: 30 },
+        { stateTags: ['leader'] },
+        { advance: 420 },
+        { moveTo: ['leader', -25, 0, 0] },
+        { advance: 150 },
+      ],
+      prefabFiles: [
+        ...prefabFiles,
+        'prefabs/evergreens.lua',
+        'prefabs/log.lua',
+        'prefabs/pinecone.lua',
+        'prefabs/fx.lua',
+      ],
+      animations: {
+        ...animations,
+        evergreen_short: ['evergreen_short_normal.zip', 'evergreen_tall_old.zip'],
+        log: ['log.zip'],
+        pinecone: ['pinecone.zip'],
+      },
+      calls: { workable: ['WorkedBy'], ...HIRED_CALLS, ...calls },
+    }),
   /** Aboard a boat whose last health a leak takes. */
   sinking: ({ prefab, contents, prefabFiles = [], animations, settle: _settle, ...options }) =>
     base('standard-sinking', {
@@ -271,7 +423,8 @@ const BUILDERS = {
 
 /**
  * The standard scenes of `prefab` for `chains`: `subject` is the prefab, `contents` the items it holds, and `settle` the
- * ticks before anything happens to it, for what its init tasks do. `prefabFiles`, `animations` and the rest are
+ * ticks before anything happens to it, for what its init tasks do. `gift` is the item that hires it, from a player with
+ * `leaderTags` besides the usual. `prefabFiles`, `animations` and the rest are
  * defineScene's: the prefab's own file and bank, and those of its contents, loot and children.
  */
 export const standardScenes = (prefab, { chains, contents = [], settle = 5, ...options }) =>

@@ -150,7 +150,8 @@ const profile = {
   },
   file: 'prefabs/pigman.lua',
   scenes: standardScenes('pigman', {
-    chains: ['combat'],
+    chains: ['combat', 'hiredCombat', 'hiredWork'],
+    gift: 'meat',
     prefabFiles: ['prefabs/pigman.lua', 'prefabs/meats.lua', 'prefabs/pigskin.lua'],
     animations: { ...pigmanAnimations, meat: ['meat.zip'], pigskin: ['pigskin.zip'] },
   }),

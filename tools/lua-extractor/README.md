@@ -1429,7 +1429,8 @@ share. A scene declares:
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
   `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
-  `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
+  `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
+  ends it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
   `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way.
@@ -1557,14 +1558,18 @@ puts on its inst, not by judgement:
 | `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
 | `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
 | `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach |
+| `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
+| `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |
 | `sinking` | `inventoryitem`, or the tag `structure` | `standard-sinking`: aboard a boat that leaks to its last health |
 
 `scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
-and `settle` the ticks its init tasks take. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+and `settle` the ticks its init tasks take; the hired chains need `gift`, the item that wins it over, and take `leaderTags`, for a
+player it follows only with a tag. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
-(without the latter for what has a minimum of health), `onburnt`, `onsink`. So a scene of its
+(without the latter for what has a minimum of health), `onburnt`, `onsink`; for the hired chains, after `trade` and
+`startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. So a scene of its
 own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
 
 - `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
@@ -1573,7 +1578,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
-next to it does so for `standard-combat`.
+next to it does so for `standard-combat`. The hired scenes of `pigman` are not replayed yet: `pigman.ts` has neither
+`leader:AddFollower` with its loyalty nor the brain's `NodeAssistLeaderDoAction`.
 
 ## Lua no scenario ran
 

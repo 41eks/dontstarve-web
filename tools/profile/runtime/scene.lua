@@ -474,7 +474,10 @@ return function(scene, read_source, clips)
         IsShallowOceanTile = function() return false end, -- The ocean of a scene is OCEAN_ROUGH.
     })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
-    env.TheCamera = engine_object(function() end, "TheCamera", {})
+    env.TheCamera = engine_object(function() end, "TheCamera", {
+        -- followcamera.lua at its default heading of 45: a felled tree falls to its left or right.
+        GetRightVec = function() return env.Vector3(math.cos(math.rad(135)), 0, math.sin(math.rad(135))) end,
+    })
     env.TheInput = engine_object(function() end, "TheInput", {})
 
     -- Loading ------------------------------------------------------------------------------------------------------
@@ -519,7 +522,7 @@ return function(scene, read_source, clips)
     for _, file in ipairs(scene.prefabFiles) do register(file) end
     env.TheWorld = env.CreateEntity("TheWorld")
     env.TheWorld.entity:AddTransform()
-    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
+    env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", cycles = 0, season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
     env.TheWorld.net = { components = {} }
     if scene.nightmare then
         -- A cave whose original worldstate follows the original nightmareclock, added with the quaker below.
@@ -860,6 +863,20 @@ return function(scene, read_source, clips)
     function handlers.lockNightmare(phase) env.TheWorld:PushEvent("ms_locknightmarephase", phase or nil) end
     -- What the shadow trap does to a creature: { id, seconds }.
     function handlers.forceNightmare(args) entities[args[1]]:PushEvent("ms_forcenightmarestate", { duration = args[2] }) end
+    -- What a plain fighter is doing, for those who watch it, as no stategraph runs it: { id, tag, ... }, or no tag for nothing.
+    function handlers.stateTags(args)
+        local inst, tags = entities[args[1]], {}
+        assert(getmetatable(inst.sg) ~= env.StateGraphInstance, args[1] .. " has a stategraph")
+        for i = 2, #args do tags[args[i]] = true end
+        inst.sg = next(tags) ~= nil and {
+            currentstate = { name = args[2] },
+            HasStateTag = function(_, tag) return tags[tag] == true end,
+            HasAnyStateTag = function(_, ...)
+                for _, tag in ipairs({ ... }) do if tags[tag] then return true end end
+                return false
+            end,
+        } or nil
+    end
     -- An entity leaves the reach of every player, and comes back.
     function handlers.sleep(name)
         local id = entities[name].GUID
