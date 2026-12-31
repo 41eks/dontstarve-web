@@ -85,6 +85,8 @@ export type ActionEntity = PrefabInstance<ArchiveSpriteCommands, ActionComponent
 /** Components owned by a world prefab, beyond the capabilities used to select actions. */
 export interface PrefabComponents extends ActionComponents {
   deployhelper?: import('../../componets/src/deployhelper').DeployHelper;
+  circuitnode?: import('../../componets/src/circuitnode').CircuitNode;
+  powerload?: import('../../componets/src/powerload').PowerLoad;
   hunger?: import('../../componets/src/hunger').Hunger;
   /** debuffable.lua, which EntityScript:AddDebuff adds to any inst that lacks it. */
   debuffable?: import('./debuffs').EntityDebuffable;

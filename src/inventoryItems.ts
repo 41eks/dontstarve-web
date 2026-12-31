@@ -33,6 +33,10 @@ import { configureDeerAntlerEntity, isDeerAntler } from '../packages/prefab/src/
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
+import {
+  configureWinonaSpotlightItemEntity,
+  WINONA_SPOTLIGHT_ITEM_ID,
+} from '../packages/prefab/src/winona_spotlight_item';
 import { configureOceanTrawlerKitEntity, OCEAN_TRAWLER_KIT_CONFIG } from '../packages/prefab/src/ocean_trawler_kit';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
@@ -135,6 +139,9 @@ function withTradable(
     }
     if (itemId === OCEAN_TRAWLER_KIT_CONFIG.prefab) {
       configureOceanTrawlerKitEntity(entity);
+    }
+    if (itemId === WINONA_SPOTLIGHT_ITEM_ID) {
+      configureWinonaSpotlightItemEntity(entity);
     }
     if (itemId === ARMOR_BRAMBLE_ID) {
       configureArmorBrambleEntity(entity);

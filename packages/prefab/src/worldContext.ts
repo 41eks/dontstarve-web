@@ -6,6 +6,9 @@ import type { EventEmitter, WorldContentContext } from '@dontstarve-web/signals'
 
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
+  /** skilltreeupdater.lua's skills of Winona's machines changed for this user; nothing pushes them while no character has skills. */
+  winona_batteryskillchanged: import('./prefabInstance').PrefabInstance & { readonly userid?: string };
+  winona_spotlightskillchanged: import('./prefabInstance').PrefabInstance & { readonly userid?: string };
   ms_playerdespawnanddelete: import('./player_common').PlayerWithInventory;
   ms_newplayerspawned: import('./player_common').PlayerWithInventory;
   ms_playerjoined: import('./player_common').PlayerInstance;

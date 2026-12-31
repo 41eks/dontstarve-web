@@ -710,6 +710,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `punchingbag_shadow` | 可生成 | 不能入栏 | `prefabs/punchingbag.lua` |
 | `nightlight` | 可生成 | 不能入栏 | `prefabs/nightlight.lua`：噩梦燃料 fueled（4 段）、`nightlight_flame`、按火光半径的 sanityaura、作祟熄灭；项目存档 `fueled.fuel`（满燃料时省略）；`nightlightmanager` 未移植 |
 | `firesuppressor` | 可生成 | 不能入栏 | `prefabs/firesuppressor.lua`：建成即开机，搜索 15 单位内的火、冒烟和枯萎植物并发射 `snowball`；关机后监视紧急情况；燃料 2400（可烧的燃料和 `nitre`）；项目存档 `fueled.fuel`（满燃料时省略）与 `machine.ison` |
+| `winona_spotlight` | 可生成 | 不能入栏 | `prefabs/winona_spotlight.lua`：由 5 单位内的 `winona_battery_low` 供电，夜里转向附近的玩家照明；可拆成 `winona_spotlight_item`；项目存档 `winonaSpotlight`（朝向、距离、剩余电力、技能） |
+| `winona_spotlight_item` | 可生成 | 可入栏 | `prefabs/winona_spotlight.lua`：带 `handyperson` 标签的玩家才能展开 |
+| `winona_battery_low` | 可生成 | 不能入栏 | `prefabs/winona_battery_low.lua`：硝石燃料 180，给 5 单位内的电路供电；暗影燃料、给其他物品充电和折叠成物品未移植；项目存档 `fueled.fuel`、`winonaBatteryLow` |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `ocean_trawler` | 可生成 | 不能入栏 | `prefabs/ocean_trawler.lua:99`：4 格，收可烹饪物品与海鱼；右键放下／升起，网破后左键修理；存档 `container.items`、`oceantrawler`、`lunarhailbuildup` |

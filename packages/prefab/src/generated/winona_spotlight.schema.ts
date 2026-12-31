@@ -354,6 +354,9 @@ export const WINONA_SPOTLIGHT_CONFIG = {
   tags: ['engineering', 'engineeringbatterypowered', 'spotlight', 'structure'],
   hidden: ['light', 'light_tilt1', 'light_tilt2', 'light_shaft', 'light_shaft_tilt1', 'light_shaft_tilt2'],
   dummies: ['light_shimmer', 'wire'],
+  physics: {
+    radius: 0.5,
+  },
   deployRadius: 1.6,
   minimap: {
     icon: 'winona_spotlight.png',

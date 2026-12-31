@@ -240,6 +240,32 @@ def firesuppressor_fuel(value, context):
     context.write('fueled', {'fuel': value['fuel']})
 
 
+def winona_battery_fuel(value, context):
+    """fueled.lua OnSave: the fuel below TUNING.WINONA_BATTERY_LOW_MAX_FUEL_TIME, seg_time * 6."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 180):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
+def own_state(key, rules):
+    """The prefab's own OnSave fields, kept under `key`: each one is checked by its rule."""
+    def field(name, valid):
+        def rule(value, context):
+            if not valid(value):
+                context.fail(name, value)
+            context.write((key, name), value)
+        return rule
+    return {name: field(name, valid) for name, valid in rules.items()}
+
+
+def saved_true(value):
+    return value is True
+
+
+def user_id(value):
+    return isinstance(value, str) and value != ''
+
+
 def machine_switch(value, context):
     """machine.lua OnSave."""
     if not isinstance(value, dict) or set(value) != {'ison'} or type(value['ison']) is not bool:
@@ -1178,6 +1204,31 @@ ENTITIES = {
     # fueled.lua the fuel when it is not full (FIRESUPPRESSOR_MAX_FUEL): the fuel first, which the switch's OnLoad reads.
     'firesuppressor': entity({'fueled': firesuppressor_fuel, 'machine': machine_switch}, base={'building': {}},
                              skins=building_skins()),
+    # winona_battery_low.lua OnSave: burnt alone, or the two kinds of nightmare fuel in it and its engineer's skills.
+    'winona_battery_low': entity({
+        'burnt': flag(('building', 'burnt')), 'fueled': winona_battery_fuel,
+        **own_state('winonaBatteryLow', {
+            'nightmare': lambda value: in_range(value, 0, 180),
+            'horror': lambda value: in_range(value, 0, 180),
+            'noidledrain': saved_true,
+            'efficiency': lambda value: type(value) is int and 1 <= value <= 3,
+            'engineerid': user_id,
+        }),
+    }, base={'building': {}}, skins=building_skins()),
+    # winona_spotlight.lua OnSave: destroyed alone, burnt with its heading, or where it points (DST units, degrees), the
+    # power left in ms and its engineer's skills.
+    'winona_spotlight': entity({
+        'burnt': flag(('building', 'burnt')),
+        **own_state('winonaSpotlight', {
+            'lightdist': lambda value: in_range(value, 0, 26),
+            'lightdir': lambda value: in_range(value, -180, 180),
+            'power': lambda value: in_range(value, 0, float('inf')),
+            'heated': saved_true,
+            'ranged': saved_true,
+            'engineerid': user_id,
+            'destroyed': saved_true,
+        }),
+    }, base={'building': {}}, skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
     # tent.lua (both prefabs) saves burnt, finiteuses.lua the uses left (TUNING.TENT_USES and SIESTA_CANOPY_USES, both 15)

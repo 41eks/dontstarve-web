@@ -83,6 +83,7 @@ export interface DeployPlacerArt {
 
 export interface Deployer {
   readonly position: ReadonlyVector3;
+  hasTag?(tag: string): boolean;
   /** deployer.SoundEmitter, which plantables.lua ondeploy plays the planting sound on when the deployer has one. */
   readonly SoundEmitter?: { PlaySound(path: string): void };
   PushEvent(name: string, data: unknown): void;
@@ -94,6 +95,8 @@ export class Deployable {
   readonly usegridplacer: boolean;
   readonly spacing: number;
   readonly placer?: DeployPlacerArt;
+  /** Lua 36: only a deployer with this tag can deploy the inst. */
+  restrictedtag?: string;
   private readonly inst: DeployInst;
   /** inst._custom_candeploy_fn. */
   private readonly candeploy?: (point: Vector3, map: DeployMap) => boolean;
@@ -104,7 +107,12 @@ export class Deployable {
     inst: DeployInst,
     ondeploy: (point: Vector3, deployer: Deployer, map: DeployMap, rotation: number) => void | boolean,
     options?:
-      | { mode: 'PLANT' | 'DEFAULT' | 'WATER'; spacing: number; placer: DeployPlacerArt }
+      | {
+          mode: 'PLANT' | 'DEFAULT' | 'WATER';
+          spacing: number;
+          /** Absent when the deploy placer draws the item from a placer spec of its own. */
+          placer?: DeployPlacerArt;
+        }
       | { mode: 'WALL'; rotate?(point: Vector3, map: DeployMap): number }
       | {
           mode: 'CUSTOM';
@@ -138,8 +146,13 @@ export class Deployable {
     return { point: snapped, rotation: this.rotate?.(snapped, map) };
   }
 
-  CanDeploy(point: Vector3, map: DeployMap | undefined): boolean {
-    if (!map || this.inst.isRemoved) {
+  /** Lua 89-103. Not ported (Lua 92-100): what a rider or a floating deployer may deploy. */
+  IsDeployable(deployer: Pick<Deployer, 'hasTag'> | undefined): boolean {
+    return !this.restrictedtag || deployer?.hasTag?.(this.restrictedtag) === true;
+  }
+
+  CanDeploy(point: Vector3, map: DeployMap | undefined, deployer?: Pick<Deployer, 'hasTag'>): boolean {
+    if (!map || this.inst.isRemoved || !this.IsDeployable(deployer)) {
       return false;
     }
     if (this.mode === 'WALL') {
@@ -160,7 +173,7 @@ export class Deployable {
   }
 
   Deploy(point: Vector3, deployer: Deployer, map: DeployMap, rotation = 0): boolean {
-    if (!this.CanDeploy(point, map)) {
+    if (!this.CanDeploy(point, map, deployer)) {
       return false;
     }
     const isplant = this.inst.hasTag('deployedplant');

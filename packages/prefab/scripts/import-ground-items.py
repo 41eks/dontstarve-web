@@ -377,6 +377,9 @@ def main():
     # ocean_trawler.lua MakeDeployableKitItem: the trawler's own bank and build at its kit clip; ocean_trawler_kit.ts adds
     # its deployable.
     add('ocean_trawler_kit', 'ocean_trawler', 'ocean_trawler', 'kit', 'ocean_trawler')
+    # winona_spotlight.lua itemfn: the spotlight's own bank and build, folded; winona_spotlight_item.ts adds its deployable.
+    add('winona_spotlight_item', 'winona_spotlight', 'winona_spotlight', 'idle_ground', 'winona_spotlight')
+    items['winona_spotlight_item']['name'] = messages['STRINGS.NAMES.WINONA_SPOTLIGHT']
     # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
     assets.add('anim/player_boat_jump.zip')
     # player_common.lua: commonstates.lua AddRowStates' rowing clips.

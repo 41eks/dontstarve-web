@@ -1,5 +1,6 @@
 import { IsEntityDeadOrGhost } from '../../componets/src/componentutil';
-import { WorldContentKey } from '@dontstarve-web/signals';
+import { ErodeAway as Erosion } from '../../componets/src/erodeaway';
+import { GetTickTime, WorldContentKey } from '@dontstarve-web/signals';
 import type { CameraShakeMode } from './followcamera';
 import type { PlayerInstance } from './player_common';
 import type { PrefabInstance } from './prefabInstance';
@@ -126,4 +127,16 @@ export function ShakeAllCameras(
   for (const v of AllPlayers as unknown as readonly Pick<PlayerInstance, 'ShakeCamera'>[]) {
     v.ShakeCamera(mode, duration, speed, scale, source_or_pt, maxDist);
   }
+}
+
+/** simutil.lua ErodeAway(inst): it erodes for a second and is removed. */
+export function ErodeAway(inst: PrefabInstance): void {
+  const erosion = new Erosion(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    GetTickTime(),
+    inst,
+  );
+  inst.onRemove(() => erosion.dispose());
+  erosion.start();
 }

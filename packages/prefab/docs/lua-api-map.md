@@ -212,6 +212,10 @@
 | `fueled.rate_modifiers:SetModifier(src, m, key)`、`RemoveModifier(src, key)` | `inst.components.fueled.rate_modifiers` 的同名方法 | `voidcloth_umbrella.ts` | 与 `rate` 相乘；负数为补充燃料 |
 | `fueled.secondaryfueltype = FUELTYPE.X` | `inst.components.fueled.secondaryfueltype` | `firesuppressor.ts` | 与 `fueltype` 一样派生 `<type>_fueled` 标签 |
 | `inst:AddComponent("firedetector")` 及 `SetOnFindFireFn`／`SetOnBeginWarningFn`／`SetOnBeginEmergencyFn` 等 | `addComponent(inst, 'firedetector', FireDetector)` 的同名方法（`componets/src/firedetector.ts`） | `firesuppressor.ts` | 同一 tick 到期的任务，Lua 按 `pairs` 顺序执行，不固定；这里先登记的先执行，所以目标 2 秒后仍在烧时会再打一发 |
+| `inst:AddComponent("circuitnode")` 及 `SetRange`／`SetFootprint`／`ConnectTo(tag)`／`ForEachNode` | `addComponent(inst, 'circuitnode', CircuitNode)` 的同名方法（`componets/src/circuitnode.ts`） | `winona_battery_low.ts`、`winona_spotlight.ts` | 距离为 DST 单位，不换算，查询时才换算；先换算会让恰好 5 单位的两台连不上 |
+| `inst:AddComponent("powerload")`、`SetLoad(load, idle)` | `addComponent(inst, 'powerload', PowerLoad)` 的同名方法 | `winona_spotlight.ts` | |
+| `inst:AddComponent("portablestructure")`、`SetOnDismantleFn` | `addComponent(inst, 'portablestructure', PortableStructure)` 的同名方法；右键动作 `DISMANTLE` | `winona_spotlight.ts` | 容器和睡袋的检查未移植 |
+| `fueled:SetCanTakeFuelItemFn`／`SetTakeFuelItemFn`／`SetMultiplierFn` | `inst.components.fueled` 的同名方法 | `winona_battery_low.ts` | `SetTakeFuelItemFn` 在物品移除前调用，`SetTakeFuelFn` 在移除后 |
 | `AnimState:GetVisualBB()` 的高度 | `GetVisualHeight(inst)`（`visualBounds.ts`），DST 单位 | `lunarthrall_plant.ts` | 高度来自 `scripts/import-visual-bounds.py` 导入的 anim.bin 帧框，不等待美术；归档要先加入该脚本，未加入时抛错 |
 | `health.redirect = function(inst, amount, …)` | `inst.components.health.redirect = (inst, amount, …) => …`（`componets/src/health.ts`） | `lunarthrall_plant_vine.ts` | `DoDelta` 最先调用，返回 `undefined` 以外的值（包括 0）表示已转走，`DoDelta` 返回 0 |
 | `DeactivateInventoryItemBeforeLaunch(inst)` | `componentutil.ts` 同名函数 | `SGlunarthrall_plant_vine.ts` | 抛起地上物品前解除 `mine`，或调用物品自己的 `inventoryitem_DeactivateBeforeLaunch` |

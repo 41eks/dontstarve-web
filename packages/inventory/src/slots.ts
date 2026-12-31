@@ -27,6 +27,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   farm_plow_item: 1,
   boat_item: 1, // boat.lua: no stackable.
   ocean_trawler_kit: 1, // MakeDeployableKitItem without a stack_size: no stackable.
+  winona_spotlight_item: 1, // winona_spotlight.lua itemfn: no stackable.
   phonograph: 1,
   record: 1,
   torch: 1,

@@ -349,6 +349,16 @@
         "winona_spotlight_spike": "dynamic/winona_spotlight_spike.zip"
       }
     },
+    "winona_battery_low": {
+      "archive": "winona_battery_low.zip",
+      "buildLabel": "薇诺娜的发电机",
+      "idleAnimation": "idle_charge",
+      "name": "WinonaBatteryLow",
+      "skinArchives": {
+        "winonabattery_low_fancy": "dynamic/winonabattery_low_fancy.zip",
+        "winonabattery_low_spike": "dynamic/winonabattery_low_spike.zip"
+      }
+    },
     "firesuppressor": {
       "archive": "firefighter.zip",
       "buildLabel": "雪球发射器",

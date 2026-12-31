@@ -51,6 +51,7 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheSim } from './TheSim';
+import { ErodeAway as ErodeAwayInst } from './simutil';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
@@ -900,18 +901,6 @@ function common_fn(
   return inst;
 }
 
-/** simutil.lua ErodeAway, for the fx. */
-function erodeAway(inst: PrefabInstance): void {
-  const erosion = new ErodeAway(
-    amount => inst.sprite.setErosion(amount),
-    () => inst.remove(),
-    FRAMES,
-    inst,
-  );
-  inst.onRemove(() => erosion.dispose());
-  erosion.start();
-}
-
 /** Lua 620-668: unshackle_fn. SetBank and SetBuild are the definition's assets. */
 const unshackle_fn = (position: ReadonlyVector3): PrefabInstance => {
   const fx = UNSHACKLE_FX;
@@ -942,7 +931,7 @@ const unshackle_fn = (position: ReadonlyVector3): PrefabInstance => {
   // Lua 657-664. Not ported (Lua 659-662): the bells of the Winter's Feast.
   const [chain, erode] = fx.tasks;
   inst.DoTaskInTime(chain, () => DoChainSound(inst as Sounding));
-  inst.DoTaskInTime(erode, () => erodeAway(inst));
+  inst.DoTaskInTime(erode, () => ErodeAwayInst(inst));
 
   return inst;
 };
@@ -963,7 +952,7 @@ function growantler_fn(position: ReadonlyVector3): PrefabInstance {
 
   inst.persists = false;
 
-  inst.DoTaskInTime(fx.erodeDelay, () => erodeAway(inst));
+  inst.DoTaskInTime(fx.erodeDelay, () => ErodeAwayInst(inst));
 
   return inst;
 }

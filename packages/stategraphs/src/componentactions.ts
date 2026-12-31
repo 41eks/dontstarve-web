@@ -132,6 +132,7 @@ export interface ComponentActionEntity extends WorkInst {
       'CanOccupy' | 'Occupy' | 'IsOccupied' | 'Harvest'
     >;
     machine?: import('../../componets/src/machine').Machine;
+    portablestructure?: Pick<import('../../componets/src/portablestructure').PortableStructure, 'Dismantle'>;
     oceantrawler?: Pick<import('../../componets/src/oceantrawler').OceanTrawler, 'inst' | 'Lower' | 'Raise' | 'Fix'>;
     shelf?: import('../../componets/src/shelf').Shelf<ItemEntity>;
     inspectable?: import('../../componets/src/inspectable').Inspectable;
@@ -157,6 +158,8 @@ export interface ComponentActionEntity extends WorkInst {
   GetIsWet?(): boolean;
   /** inst.GetActivateVerb, which ACTIVATE's strfn asks for the action string. */
   GetActivateVerb?(doer?: unknown): string;
+  /** inst.candismantle, which DISMANTLE asks besides the tags. */
+  candismantle?(inst: unknown, doer: unknown): boolean;
 }
 
 /** The hand item an equipped action is done with. */
@@ -207,6 +210,7 @@ export type SceneAction =
   | 'TURNON'
   | 'ACTIVATE'
   | 'TURNOFF'
+  | 'DISMANTLE'
   | 'OCEAN_TRAWLER_LOWER'
   | 'OCEAN_TRAWLER_RAISE'
   | 'OCEAN_TRAWLER_FIX'
@@ -778,6 +782,24 @@ export const COMPONENT_ACTIONS: {
       }
       actions.push(inst.hasTag('turnedon') ? 'TURNOFF' : 'TURNON');
     },
+    // Lua 677-698.
+    portablestructure: (inst, doer, actions, right) => {
+      if (!right) {
+        return;
+      }
+      const iscampfire = inst.hasTag('campfire');
+      if (
+        !(iscampfire && inst.hasTag('portable_campfire') && !doer.hasTag('portable_campfire_user')) &&
+        // Other structures can't be burning.
+        (iscampfire || !inst.hasTag('fire')) &&
+        (!inst.hasTag('mastercookware') || doer.hasTag('masterchef')) &&
+        (!inst.hasTag('engineering') || doer.hasTag('portableengineer')) &&
+        (inst.candismantle === undefined || inst.candismantle(inst, doer))
+      ) {
+        // Not ported (Lua 688-689): container:CanBeOpened and IsOpenedBy; no portable structure has a container.
+        actions.push('DISMANTLE');
+      }
+    },
     crop: (inst, doer, actions) => {
       if ((inst.hasTag('readyforharvest') || inst.hasTag('withered')) && doer.components?.inventory !== undefined) {
         actions.push('HARVEST');
@@ -891,7 +913,7 @@ export const COMPONENT_ACTIONS: {
       }
     },
     deployable: (inst, doer, pos, actions, right) => {
-      if (right && inst.components.inventoryitem && inst.components.deployable?.CanDeploy(pos, doer.Map)) {
+      if (right && inst.components.inventoryitem && inst.components.deployable?.CanDeploy(pos, doer.Map, doer)) {
         actions.push(inst.hasTag('tile_deploy') ? 'DEPLOY_TILEARRIVE' : 'DEPLOY');
       }
     },

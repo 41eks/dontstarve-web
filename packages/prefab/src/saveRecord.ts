@@ -92,6 +92,9 @@ export interface EntityPersistData {
   perishable?: { time: number; paused?: true };
   armor?: import('../../componets/src/armor').ArmorSaveData;
   temperature?: import('../../componets/src/temperature').TemperatureSaveData;
+  /** winona_battery_low.lua OnSave and winona_spotlight.lua OnSave, besides `building`. */
+  winonaBatteryLow?: import('./winona_battery_low').WinonaBatteryLowSave;
+  winonaSpotlight?: import('./winona_spotlight').WinonaSpotlightSave;
   /** machine.lua OnSave. */
   machine?: { ison: boolean };
   /** heatrock.lua OnSave: the temperature extreme it last reached. */

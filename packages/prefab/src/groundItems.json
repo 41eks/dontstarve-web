@@ -5711,6 +5711,33 @@
         "size": "med"
       }
     },
+    "winona_spotlight_item": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/winona_spotlight.lua",
+      "name": "薇诺娜的聚光灯",
+      "icon": "winona_spotlight_item.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "winona_spotlight.zip",
+      "buildArchives": [
+        "winona_spotlight.zip"
+      ],
+      "bank": "winona_spotlight",
+      "animation": "idle_ground",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "winona_spotlight_item_fancy": "dynamic/winona_spotlight_fancy.zip",
+        "winona_spotlight_item_spike": "dynamic/winona_spotlight_spike.zip"
+      },
+      "floater": {
+        "size": "large",
+        "verticalOffset": 0.5,
+        "scale": [
+          0.65,
+          1.05,
+          1.0
+        ]
+      }
+    },
     "fruitflyfruit": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/fruitfly.lua",
       "name": "友好果蝇果",
@@ -15022,6 +15049,18 @@
       "itemId": "wateringcan",
       "name": "家纺浇水壶",
       "icon": "wateringcan_rustic.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winona_spotlight_item_fancy": {
+      "itemId": "winona_spotlight_item",
+      "name": "绚丽聚光灯",
+      "icon": "winona_spotlight_item_fancy.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winona_spotlight_item_spike": {
+      "itemId": "winona_spotlight_item",
+      "name": "锯齿聚光灯",
+      "icon": "winona_spotlight_item_spike.tex",
       "atlas": "images/inventoryimages4.xml"
     }
   },

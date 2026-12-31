@@ -434,7 +434,7 @@ const COLLAPSE_PREFABS = {
   collapse_big: { ...COLLAPSE, anim: 'collapse_large' },
 } as const satisfies Record<string, FxDefinition>;
 type CollapsePrefab = keyof typeof COLLAPSE_PREFABS;
-export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot';
+export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot' | 'none';
 
 /** collapse_small and collapse_big: `inst.material`, set by whoever spawns the fx in the same tick. */
 export class CollapseFxInstance extends PrefabInstance {
@@ -450,6 +450,9 @@ function SetMaterial(inst: CollapseFxInstance, material: CollapseMaterial | unde
 /** structure_collapse_fx.lua playfx's sounds, a tick after the spawn so that the material is known; rock has its own. */
 function playfx(inst: CollapseFxInstance): void {
   const { material } = inst;
+  if (material === 'none') {
+    return;
+  }
   PlaySound('dontstarve/common/destroy_smoke', inst.position);
   if (material !== undefined) {
     PlaySound(

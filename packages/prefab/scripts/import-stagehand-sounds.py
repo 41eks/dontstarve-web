@@ -39,6 +39,16 @@ EVENTS_BY_PREFAB = {
     # firesuppressor.lua and SGfiresuppressor.lua; fx.lua splash_snow_fx plays the impact of its snowball.
     'firesuppressor': (('dontstarve_DLC001', ('common/machine_fuel', *(f'common/firesupressor_{event}' for event in (
         'on', 'off', 'idle', 'chuff', 'warningbell', 'spin', 'shoot', 'craft', 'impact')))),),
+    # winona_spotlight.lua, winona_battery_low.lua and SGwilson.lua's dismantling; the hit is the catapult's.
+    'winona_spotlight': (
+        ('dontstarve', ('common/together/catapult/hit', *(f'common/together/spot_light/{event}' for event in (
+            'electricity', 'on', 'on_hum_LP', 'place', 'destroy')))),
+        ('meta4', ('winona_spotlight/collapse', 'winona_spotlight/deploy')),
+    ),
+    'winona_battery_low': (
+        ('dontstarve', tuple(f'common/together/battery/{event}' for event in ('place', 'up', 'down', 'on_LP'))),
+        ('meta4', ('winona_battery/nightmarefuel_powered',)),
+    ),
     # deer_fx.lua: the loops of the circles, of the ice circle's steam and of the charges.
     'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (
         'ice_circle_LP', 'fire_circle_LP', 'steam_LP', 'charge_LP'))),),

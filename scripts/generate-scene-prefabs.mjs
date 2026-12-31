@@ -31,6 +31,7 @@ const steps = [
   family('bramblefx', 'brambleFxRegistration'),
   family('deer_fx', 'deerFxRegistration'),
   family('waterprojectiles', 'waterProjectileRegistration'),
+  family('winona_battery_sparks', 'winonaBatterySparksRegistration'),
   step('creatures', 'registerMolehills', { result: 'moleWorld' }),
   step('creatures', 'registerLightFlierFlowers', { args: 'target, services, retain', result: 'lightflierWorld' }),
   step('creatures', 'createRabbitWorld', { args: 'services', result: 'rabbitWorld' }),

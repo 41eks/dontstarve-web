@@ -12198,6 +12198,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:601"

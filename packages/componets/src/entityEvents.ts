@@ -18,6 +18,8 @@ interface TaggedInst {
 export interface EntityEventData {
   /** firesuppressor.lua OnFindFire: where the fire is, which SGfiresuppressor.lua shoots at. */
   putoutfire: { readonly firePos: import('three').Vector3 };
+  /** Winona's machines: what a node of their circuit draws or gives changed. */
+  engineeringcircuitchanged: undefined;
   ms_moonportalproximity: { instant?: boolean };
   ms_playerreroll: undefined;
   /** farmplantable.lua Plant, at the new plant. */

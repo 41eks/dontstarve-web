@@ -52,6 +52,7 @@ export const ACTIONS = {
   HEAL: { priority: 0, strings: { GENERIC: '治疗' } },
   TURNON: { priority: 2, strings: { GENERIC: '打开' } },
   TURNOFF: { priority: 2, strings: { GENERIC: '关闭', EMERGENCY: '紧急模式' } },
+  DISMANTLE: { priority: 0, rmb: true, strings: { GENERIC: '拆除' } },
   OCEAN_TRAWLER_LOWER: { priority: 0, distance: 2.8, rmb: true, strings: { GENERIC: '下' } },
   OCEAN_TRAWLER_RAISE: { priority: 0, distance: 2.8, rmb: true, strings: { GENERIC: '起' } },
   OCEAN_TRAWLER_FIX: { priority: 0, distance: 2.8, strings: { GENERIC: '修理' } },

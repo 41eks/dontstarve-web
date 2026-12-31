@@ -1,16 +1,18 @@
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { PrefabDisplayGroup, SpriteResources } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, SpriteResources, type PrefabDisplay } from '@dontstarve-web/display';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { Placer, type PlacerWorld } from '../../componets/src/placer';
 import { declarePlacer } from './buildCursor';
-import { PLACER_ARCHIVE_OPTIONS } from './buildingPlacer';
+import { createSpecPlacer, PLACER_ARCHIVE_OPTIONS } from './buildingPlacer';
 import { addComponent } from './components';
 import type { DeployPlacerMap } from './deployMap';
 import { FARM_PLOW_ITEM_ID, FARM_PLOW_PLACER_ART } from './farm_plow';
 import { gridplacerEntity, OnCanBuild, OnCannotBuild } from './gridplacer';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
-import { createArchiveEntity, type PrefabEntityManager, type PrefabInstance } from './prefabInstance';
+import { createArchiveEntity, prefabInstance, type PrefabEntityManager, type PrefabInstance } from './prefabInstance';
 import { isWallId, wallPlacer } from './walls';
+import { spotlightItemLinkedSkin, WINONA_SPOTLIGHT_PLACER } from './winona_spotlight';
+import { WINONA_SPOTLIGHT_ITEM_ID } from './winona_spotlight_item';
 import { FENCE_ITEM_ID, fencePlacer, placerupdate } from './fence';
 import type { WorldContext } from './worldContext';
 
@@ -19,6 +21,8 @@ type PlacerEntity = ReturnType<typeof createArchiveEntity<PrefabInstance>>;
 interface DeployPlacerEntity extends PlacerEntity {
   /** tile_outline: the placer's entity:SetParent child, which it links. */
   readonly outline?: PlacerEntity;
+  /** The displays of the entities a placer spec links, which are drawn under the placer's. */
+  readonly linked?: readonly PrefabDisplay[];
 }
 
 /** playercontroller.lua deployplacer: follows the pointer while the active item is deployable. */
@@ -33,6 +37,8 @@ export class DeployPlacer {
   private readonly getActiveItem: () => ItemEntity | null;
   /** TheInput's mouse point, TheCamera's heading and TheWorld.Map, which the placer component reads. */
   private readonly placerWorld: PlacerWorld;
+  /** The player deploying: a deployable's restrictedtag asks for one of their tags. */
+  private readonly player: WorldContext['player'];
   private item?: ItemEntity;
   private skinId?: string;
   private placer?: DeployPlacerEntity;
@@ -46,6 +52,7 @@ export class DeployPlacer {
     ents: Pick<PrefabEntityManager<string, PrefabInstance>, 'track'>,
   ) {
     const { scene } = world;
+    this.player = world.player;
     this.displays = new PrefabDisplayGroup(scene);
     this.map = map;
     this.ents = ents;
@@ -102,6 +109,17 @@ export class DeployPlacer {
     if (item.prefab === FARM_PLOW_ITEM_ID) {
       return this.createPlowPlacer();
     }
+    if (item.prefab === WINONA_SPOTLIGHT_ITEM_ID) {
+      const entity = createSpecPlacer(
+        `${item.prefab}_placer`,
+        WINONA_SPOTLIGHT_PLACER,
+        this.resources,
+        this.placerWorld,
+        spotlightItemLinkedSkin(item.skinId),
+      );
+      this.tagPlacer(entity.instance);
+      return entity;
+    }
     if (item.components.deployable?.mode === 'WALL') {
       return this.createWallPlacer(item);
     }
@@ -116,7 +134,7 @@ export class DeployPlacer {
     const placer = entity.instance.components.placer!;
     placer.SetBuilder(undefined, undefined, item);
     placer.testfn = pt => [
-      !item.isRemoved && (item.components.deployable?.CanDeploy(pt, this.map) ?? false),
+      !item.isRemoved && (item.components.deployable?.CanDeploy(pt, this.map, prefabInstance(this.player)) ?? false),
       // The pointer off the ground blocks the placer, as the HUD under the mouse does.
       this.pointer.groundPoint() === undefined,
     ];
@@ -250,6 +268,7 @@ export class DeployPlacer {
       entity.instance.remove();
       entity.display.dispose();
     }
+    placer?.linked?.forEach(display => display.dispose());
     this.placer = undefined;
   }
 

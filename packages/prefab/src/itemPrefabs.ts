@@ -98,6 +98,7 @@ import { BOMB_LUNARPLANT_CONFIG, bombLunarplantPrefab } from './bomb_lunarplant'
 import { PUMPKIN_BOMB_ID, pumpkinBombPrefab } from './pumpkin_bomb';
 import { PICKAXE_LUNARPLANT_CONFIG, pickaxeLunarplantPrefab } from './pickaxe_lunarplant';
 import { LUNARPLANT_KIT_CONFIG, lunarplantKitPrefab } from './lunarplant_kit';
+import { WINONA_SPOTLIGHT_ITEM_ID, winonaSpotlightItemPrefab } from './winona_spotlight_item';
 import { OCEAN_TRAWLER_KIT_CONFIG, oceanTrawlerKitPrefab } from './ocean_trawler_kit';
 import { BANDAGE_ID, bandagePrefab } from './bandage';
 import { BANDAGE_BUTTERFLYWINGS_ID, bandageButterflywingsPrefab } from './bandage_butterflywings';
@@ -160,6 +161,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       [BEEF_BELL_ID]: beefBellPrefab(world),
       [LUNARPLANT_KIT_CONFIG.prefab]: lunarplantKitPrefab(world),
       [OCEAN_TRAWLER_KIT_CONFIG.prefab]: oceanTrawlerKitPrefab(world),
+      [WINONA_SPOTLIGHT_ITEM_ID]: winonaSpotlightItemPrefab(world),
       [BANDAGE_ID]: bandagePrefab(world),
       [BANDAGE_BUTTERFLYWINGS_ID]: bandageButterflywingsPrefab(world),
       [HEALINGSALVE_ID]: healingsalvePrefab(world),
@@ -352,6 +354,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       PUMPKIN_BOMB_ID,
       LUNARPLANT_KIT_CONFIG.prefab,
       OCEAN_TRAWLER_KIT_CONFIG.prefab,
+      WINONA_SPOTLIGHT_ITEM_ID,
       BANDAGE_ID,
       BANDAGE_BUTTERFLYWINGS_ID,
       HEALINGSALVE_ID,

@@ -3840,7 +3840,7 @@ export interface WinonaBatteryHighItemSaveData {
 
 /** winona_battery_low. */
 export interface WinonaBatteryLowSaveData {
-  /** static. prefabs/winona_battery_low.lua:601. */
+  /** runtime, static. prefabs/winona_battery_low.lua:601. */
   burnt?: boolean;
   /** static. prefabs/winona_battery_low.lua:608. */
   efficiency?: number;

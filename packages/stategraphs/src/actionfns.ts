@@ -176,7 +176,7 @@ function deploy(act: PlayerAction): boolean {
     doer = playerDoer(act),
     map = doer.Map;
   const point = actionPoint(act);
-  if (!item || !map || !item.components.deployable?.CanDeploy(point, map)) {
+  if (!item || !map || !item.components.deployable?.CanDeploy(point, map, doer)) {
     return false;
   }
   const inventory = doer.components.inventory;
@@ -641,6 +641,25 @@ export const ACTION_FNS = {
         return false;
       }
       machine.TurnOff();
+      return true;
+    },
+  },
+  // Lua 4577-4600.
+  DISMANTLE: {
+    fn: act => {
+      const { target } = act;
+      const { portablestructure, burnable } = components(act);
+      if (!target || !portablestructure || (burnable?.IsBurning() && !target.hasTag('campfire'))) {
+        return false;
+      }
+      // Not ported (Lua 4582-4592): a container that is open, full or cooking, and a sleepingbag in use; no portable
+      // structure with either is ported.
+      // Lua 4594-4596
+      if (target.candismantle && !target.candismantle(target, act.doer)) {
+        return false;
+      }
+      // Lua 4598-4599
+      portablestructure.Dismantle(act.doer);
       return true;
     },
   },

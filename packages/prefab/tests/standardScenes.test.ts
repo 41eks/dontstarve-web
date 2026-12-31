@@ -64,6 +64,9 @@ import { TheWorld } from '../src/TheWorld';
 import { trapStarfishPrefabs } from '../src/trap_starfish';
 import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
+import { winonaBatteryLowPrefabs } from '../src/winona_battery_low';
+import { winonaBatterySparksRegistration } from '../src/winona_battery_sparks';
+import { winonaSpotlightPrefabs } from '../src/winona_spotlight';
 import { worldFxPrefabs } from '../src/world_fx';
 import type { WorldContext } from '../src/worldContext';
 import { Floater } from '../../componets/src/floater';
@@ -288,6 +291,9 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
     punchingBagPrefabs(world),
     reedsPrefabs({} as never),
     wormlightPlantPrefabs({} as never),
+    winonaSpotlightPrefabs(world),
+    winonaBatteryLowPrefabs(world),
+    winonaBatterySparksRegistration.create(),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -574,6 +580,14 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['flower_evil', 'standard-fire', ['subject', 'far']],
   ['reeds', 'standard-fire', ['subject', 'far']],
   ['wormlight_plant', 'standard-fire', ['subject', 'far']],
+  ['winona_spotlight', 'standard-blast', ['subject', 'far']],
+  ['winona_spotlight', 'standard-fire', ['subject', 'far']],
+  ['winona_spotlight', 'standard-sinking', ['subject']],
+  ['winona_spotlight_item', 'standard-fire', ['subject', 'far']],
+  ['winona_spotlight_item', 'standard-sinking', ['subject']],
+  ['winona_battery_low', 'standard-blast', ['subject', 'far']],
+  ['winona_battery_low', 'standard-fire', ['subject', 'far']],
+  ['winona_battery_low', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

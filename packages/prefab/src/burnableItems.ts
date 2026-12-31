@@ -12,6 +12,7 @@ import { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
 import { BUNDLEWRAP_BLUEPRINT_CONFIG } from './generated/bundlewrap_blueprint.schema';
 import { BUNDLE_CONFIG } from './generated/bundle.schema';
 import { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
+import { WINONA_SPOTLIGHT_ITEM_CONFIG } from './generated/winona_spotlight_item.schema';
 import { OCEAN_TRAWLER_KIT_CONFIG } from './generated/ocean_trawler_kit.schema';
 import { MUTATOR_WATER_CONFIG } from './generated/mutator_water.schema';
 import { FRUITFLYFRUIT_CONFIG } from './generated/fruitflyfruit.schema';
@@ -105,6 +106,13 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
     burnTime: OCEAN_TRAWLER_KIT_CONFIG.burnable.burnTime,
     tags: [],
     fxLevel: OCEAN_TRAWLER_KIT_CONFIG.burnable.fxLevel,
+  },
+  // winona_spotlight.lua itemfn: MakeMediumBurnable(inst) and MakeMediumPropagator(inst).
+  winona_spotlight_item: {
+    burnTime: WINONA_SPOTLIGHT_ITEM_CONFIG.burnable.burnTime,
+    tags: [],
+    fxLevel: WINONA_SPOTLIGHT_ITEM_CONFIG.burnable.fxLevel,
+    propagatorSize: WINONA_SPOTLIGHT_ITEM_CONFIG.propagator,
   },
   // spider_mutators.lua MakeMutatorFn: MakeSmallBurnable(inst, SMALL_BURNTIME) and no propagator. Its tags and the
   // rest of its fn are spider_mutators.ts's.
