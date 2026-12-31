@@ -163,9 +163,10 @@ def main():
     add('willow_ember', 'willow_embers', 'willow_embers', 'idle_loop', 'willow_ember', loop=True)
     # warg_mutated_fx.lua: the bank and build of the lunar flame's breath and embers.
     assets.add('anim/warg_mutated_breath_fx.zip')
-    # deer_fx.lua MakeFX: each effect's bank and build are its own name. The charges belong to the gemmed deer.
+    # deer_fx.lua MakeFX: each effect's bank and build are its own name.
     assets.update(f'anim/deer_{fx}.zip' for fx in (
-        'ice_circle', 'ice_fx', 'ice_burst', 'ice_flakes', 'fire_circle', 'fire_burst', 'fire_flakes'))
+        'ice_circle', 'ice_fx', 'ice_burst', 'ice_flakes', 'fire_circle', 'fire_burst', 'fire_flakes',
+        'ice_charge', 'fire_charge'))
 
     # deer_antler.lua MakeAntler(antlertype, trueklaussackkey): SetPrefabNameOverride names the plain antlers.
     for number, item in enumerate(('deer_antler1', 'deer_antler2', 'deer_antler3', 'klaussackkey'), 1):
