@@ -942,6 +942,13 @@ return function(scene, read_source, clips)
         local inst = entities[args[1]]
         inst[args[2]](inst, args[3] and entities[args[3]] or nil)
     end
+    -- Calls a method of a component, as an action or a debug command does: { id, component, method, ... }. A string that
+    -- names an entity stands for it.
+    function handlers.component(args)
+        local component, given = entities[args[1]].components[args[2]], {}
+        for i = 4, #args do given[i - 3] = type(args[i]) == "string" and entities[args[i]] or args[i] end
+        component[args[3]](component, table.unpack(given))
+    end
     -- What a boss does as it brings its soldiers: { commander, soldier }.
     function handlers.enlist(names) entities[names[1]].components.commander:AddSoldier(entities[names[2]]) end
     -- An event as a commander pushes one at its soldiers: { id, event }.

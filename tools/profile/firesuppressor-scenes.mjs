@@ -1,12 +1,13 @@
 import { defineBuildingScene, pot, star } from './cookpot-scenes.mjs';
 import { pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
-const scene = (name, seed, rest) =>
+const scene = (name, seed, { prefabFiles = [], animations = {}, calls = {}, ...rest }) =>
   defineBuildingScene(name, seed, {
     ...rest,
-    prefabFiles: ['prefabs/firesuppressor.lua', 'prefabs/waterprojectiles.lua', 'prefabs/fx.lua'],
-    animations: { firefighter: ['firefighter.zip'] },
-    calls: { complexprojectile: ['Launch', 'Hit'], wateryprotection: ['SpreadProtection'] },
+    prefabFiles: ['prefabs/firesuppressor.lua', 'prefabs/waterprojectiles.lua', 'prefabs/fx.lua', ...prefabFiles],
+    animations: { firefighter: ['firefighter.zip'], ...animations },
+    calls: { complexprojectile: ['Launch', 'Hit'], wateryprotection: ['SpreadProtection'], ...calls },
   });
 /** With pigmen, a hound of fire and a player, and what the cold does to them. */
 const creatureScene = (name, seed, { prefabFiles = [], animations = {}, ...rest }) =>
@@ -111,6 +112,97 @@ export const firesuppressorScenes = [
       staffs: ['staffs.zip'],
       projectile: ['staff_projectile.zip'],
       fire_large_character: ['fire_large_character.zip'],
+    },
+  }),
+
+  // Switched off, it watches what burns down within 15 (firedetector.lua OnDetectEmergencyTargets): the first pot burnt is a
+  // warning, the second and a third on fire an emergency, for which it switches itself on. 30 s without a fire end it. The
+  // pot 20 away burns down unnoticed.
+  scene('suppressor-emergency', 42, {
+    entities: [
+      pot('first', -8),
+      pot('second', 8),
+      { ...pot('third', 0), position: [0, 0, 9] },
+      pot('far', 40),
+      suppressor(0),
+    ],
+    steps: [
+      { advance: 5 },
+      { component: ['suppressor', 'machine', 'TurnOff'] },
+      { advance: 35 },
+      { ignite: ['far'] },
+      { ignite: ['first'] },
+      { advance: 60 },
+      { ignite: ['second'] },
+      { advance: 500 },
+      { ignite: ['third'] },
+      { advance: 1250 },
+    ],
+  }),
+  // Out of fuel it leaves the pot to the fire, without an emergency; fuel switches it on again, and it puts the next one out.
+  scene('suppressor-fuel', 42, {
+    entities: [
+      pot('first', -8),
+      pot('second', 8),
+      suppressor(0),
+      { id: 'nitre', prefab: 'nitre' },
+      player('player', 3),
+    ],
+    steps: [
+      { advance: 5 },
+      { component: ['suppressor', 'fueled', 'SetPercent', 0.0005] },
+      { advance: 60 },
+      { ignite: ['first'] },
+      { advance: 60 },
+      { component: ['suppressor', 'fueled', 'TakeFuelItem', 'nitre', 'player'] },
+      { advance: 5 },
+      { advance: 200 },
+    ],
+    prefabFiles: ['prefabs/nitre.lua'],
+    animations: { nitre: ['nitre.zip'] },
+  }),
+  // Asleep, it shoots nothing: a second or two after it found the fire, the fire is out (firesuppressor.lua OnFindFire).
+  scene('suppressor-asleep', 42, {
+    entities: [pot('pot', 8), suppressor(0)],
+    steps: [
+      { advance: 30 },
+      { sleep: 'suppressor' },
+      { ignite: ['pot'] },
+      { advance: 150 },
+      { wake: 'suppressor' },
+      { advance: 60 },
+    ],
+  }),
+  // It guards what can wither, for 60 s each, and what has withered: the grass out of its range is left alone.
+  scene('suppressor-plants', 42, {
+    entities: [
+      { id: 'grass', prefab: 'grass', position: [6, 0, 0] },
+      { id: 'withered', prefab: 'grass', position: [-6, 0, 0] },
+      { id: 'far', prefab: 'grass', position: [30, 0, 0] },
+      suppressor(0),
+    ],
+    steps: [{ component: ['withered', 'witherable', 'ForceWither'] }, { advance: 400 }],
+    prefabFiles: ['prefabs/grass.lua'],
+    animations: { grass: ['grass.zip'] },
+    calls: { witherable: ['Protect', 'ForceWither', 'ForceRejuvenate'] },
+  }),
+  ...standardScenes('firesuppressor', {
+    chains: ['blast', 'sinking'],
+    contents: [],
+    settle: 40,
+    // Half of its recipe falls out of it.
+    prefabFiles: [
+      'prefabs/firesuppressor.lua',
+      'prefabs/gears.lua',
+      'prefabs/inv_rocks_ice.lua',
+      'prefabs/transistor.lua',
+      'prefabs/structure_collapse_fx.lua',
+    ],
+    animations: {
+      firefighter: ['firefighter.zip'],
+      gears: ['gears.zip'],
+      ice: ['ice.zip'],
+      transistor: ['transistor.zip'],
     },
   }),
 ];
