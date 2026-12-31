@@ -17,6 +17,7 @@ import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
+import { Drownable } from '../../componets/src/drownable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import type { Leader } from '../../componets/src/leader';
@@ -144,6 +145,7 @@ export class SpiderInstance extends ItemEntity {
   declare readonly components: ItemEntity['components'] & {
     locomotor: LocoMotor;
     embarker: Embarker;
+    drownable: Drownable;
     lootdropper: LootDropper;
     burnable: import('../../componets/src/burnable').Burnable;
     propagator: import('../../componets/src/propagator').Propagator;
@@ -922,7 +924,8 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     loco.SetTriggersCreep(CONFIG.locomotor.triggersCreep);
     loco.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
     addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
-    // Not ported (Lua 640): drownable.
+    // Lua 643
+    addComponent(inst, 'drownable', Drownable);
     inst.SetStateGraph((extra_data && extra_data.sg) || (i => SpiderStateGraph(i)));
     const loot = addComponent(inst, 'lootdropper', LootDropper);
     for (const [prefab, weight] of CONFIG.loot.random) {

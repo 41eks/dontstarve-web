@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { Combat } from '../../componets/src/combat';
+import type { Drownable } from '../../componets/src/drownable';
 import { Health } from '../../componets/src/health';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
@@ -15,10 +16,14 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import type { ItemEntity } from '../../inventory/src';
+import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { boatPrefabs } from '../src/boat';
 import { addComponent } from '../src/components';
 import { InstanceAnimState } from '../src/instanceAnimState';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { SpawnPrefab } from '../src/SpawnPrefab';
+import { TheWorld } from '../src/TheWorld';
+import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 
 type Position = [number, number, number];
@@ -61,6 +66,8 @@ const EVENTS = [
   'onburnt',
   'onextinguish',
   'firedamage',
+  'onsink',
+  'on_washed_ashore',
 ];
 const CLIPS = ['PlayAnimation', 'PushAnimation'] as const;
 /** `lines` with one stride of each walk. */
@@ -129,6 +136,11 @@ async function replay(scene: RecordedScene, draw: () => number) {
     undefined,
     physics,
   );
+  world.prefabs.register(boatPrefabs({}) as never);
+  const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+  // hullhealth's leaks are not ported: the boat dies in the tick the recorded one does.
+  const death = operations.find(({ entity, name }) => entity === 'boat' && name === 'death')?.tick;
+  let tick = 0;
   const carried = createInventoryStore([]);
   const insts = new Map<string, PrefabInstance>();
   const traces: Record<string, string[]> = {};
@@ -202,8 +214,13 @@ async function replay(scene: RecordedScene, draw: () => number) {
       recordedTick += ticks;
       const done = reached(recordedTick);
       for (let i = 0; i < (traces.spider ? 2 : 1) * ticks && !done(); i++) {
+        tick += 1;
+        if (tick === death) {
+          (get('boat').components as { health: { Kill(): void } }).health.Kill();
+        }
         scheduler.advance(1 / 30);
         Update(1 / 30);
+        platforms.PostUpdate();
         physics.step(1 / 30);
         // The effects that take a change of physics to its body run in a microtask, as between two frames.
         await Promise.resolve();
@@ -221,6 +238,13 @@ async function replay(scene: RecordedScene, draw: () => number) {
     ignite: ([id, source]: [string, string]) => get(id).components.burnable!.Ignite(undefined, get(source)),
     target: ([id, target]: [string, string]) => void get(id).components.combat!.SetTarget(get(target)),
     hit: ([id, by, damage]: [string, string, number]) => void get(id).components.combat!.GetAttacked(get(by), damage),
+    fall: (id: string) => {
+      get(id).setPosition(dstUnitsToWorld(-10), 0, 0);
+      (get(id).components as { drownable?: Drownable }).drownable!.CheckDrownable();
+    },
+    // The leak's, above.
+    health: () => {},
+    leak: () => {},
     call: ([id, method]: [string, string]) => {
       const inst = get(id) as unknown as Record<string, (inst: unknown) => void>;
       inst[method](inst);
@@ -234,6 +258,8 @@ async function replay(scene: RecordedScene, draw: () => number) {
     entity,
     valid: inst.isValid(),
     health: inst.components.health?.currenthealth,
+    x: inst.getPosition().x / dstUnitsToWorld(1),
+    wet: (inst as { GetIsWet?(): boolean }).GetIsWet?.(),
   }));
   const happened = Object.fromEntries(Object.entries(traces).map(([id, trace]) => [id, strides(trace)]));
   world.dispose();
@@ -262,7 +288,9 @@ describe.each(['spider', 'spider_water'])('%s', prefab => {
     for (const { id } of scene.entities.filter(entity => !['player', 'bomb'].includes(entity.id))) {
       expect(traces[id], id).toEqual(luaTrace(scene, id));
     }
-    expect(ends).toEqual(scene.states.at(-1)!.entities.map(({ entity, valid, health }) => ({ entity, valid, health })));
+    expect(ends.map(({ entity, valid, health }) => ({ entity, valid, health }))).toEqual(
+      scene.states.at(-1)!.entities.map(({ entity, valid, health }) => ({ entity, valid, health })),
+    );
   });
 });
 
@@ -289,8 +317,7 @@ const SPIDERS = [
 
 /**
  * How hot the fire gets, and where the burning one runs, is drawn: what is compared is what the fire does to it, in its
- * order, and that it runs. Their `standard-sinking` is recorded but not replayed: there is no drownable, which sinks them and washes
- * them ashore.
+ * order, and that it runs.
  */
 it.each(SPIDERS)('burns %s, and lets it run, as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-set-on-fire');
@@ -316,4 +343,65 @@ it.each(SPIDERS)('burns %s, and lets it run, as the recorded one', async prefab 
   const health = Object.fromEntries(ends.map(end => [end.entity, end.health!]));
   expect(health.subject).toBeLessThan(health.near);
   expect(health.near).toBeLessThan(health.far);
+});
+
+/** The sea around the boat, and the land that the recorded world washes ashore at. */
+function sea() {
+  const land = (x: number) => x > dstUnitsToWorld(50);
+  worldMap({
+    IsVisualGroundAtPoint: land,
+    GetTileAtPoint: x => (land(x) ? WORLD_TILES.GRASS : WORLD_TILES.OCEAN_ROUGH),
+  });
+  TheWorld.AddComponent('playerspawner', { GetAnySpawnPoint: () => [dstUnitsToWorld(100), 0, 0] });
+}
+
+// The water spider's graph has no sink state: it swims.
+it.each(SPIDERS.filter(prefab => prefab !== 'spider_water'))(
+  'sinks %s with its boat and washes it ashore, as the recorded one',
+  async prefab => {
+    const scene = await recorded(prefab, 'standard-sinking');
+    sea();
+    const { traces, ends } = await replay(scene, () => 0.5);
+    /** From the sinking until it is up again. Whether the locomotor finds it over the water once more is drawn: it may stand. */
+    const sinking = (lines: string[]) => {
+      const from = lines.slice(lines.indexOf('onsink')).filter((line, i) => line !== 'onsink' || i === 0);
+      return from.slice(0, from.indexOf('state idle') + 1);
+    };
+    expect(sinking(traces.subject)).toEqual(sinking(luaTrace(scene, 'subject')));
+    expect(sinking(traces.subject)).toContain('state washed_ashore');
+    const end = ends.find(({ entity }) => entity === 'subject')!;
+    const { health } = scene.states.at(-1)!.entities.find(({ entity }) => entity === 'subject')!;
+    expect(end).toMatchObject({ valid: true, health, wet: true });
+    // drownable.lua 121-129: up to 7.5 units from the shore it is sent to.
+    expect(Math.abs(end.x - 100)).toBeLessThan(10);
+  },
+);
+
+/** The void west of the spider, and the land that is found from there. */
+function chasm() {
+  const land = (x: number) => x > dstUnitsToWorld(-1);
+  worldMap({
+    IsVisualGroundAtPoint: land,
+    GetTileAtPoint: x => (land(x) ? WORLD_TILES.GRASS : WORLD_TILES.IMPASSABLE),
+  });
+  TheWorld.AddComponent('playerspawner', { GetAnySpawnPoint: () => [dstUnitsToWorld(100), 0, 0] });
+}
+
+it('drops a spider that gets over the void on land again', async () => {
+  chasm();
+  const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 300 }];
+  const scene = { name: '', entities: [{ id: 'subject', prefab: 'spider' }], steps, operations: [], states: [] };
+  const { traces, ends } = await replay(scene, () => 0.5);
+  expect(states(traces.subject).slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
+  expect(ends[0]).toMatchObject({ valid: true, wet: false });
+  expect(Math.abs(ends[0].x - 100)).toBeLessThan(10);
+});
+
+// inventoryitem.lua 513-549: a thrown spider is an item in flight. Leaving the knockback lands it, over the void, where it
+// sinks as any other item does, before drownable could bring it back.
+it('loses a spider that is thrown over the void', async () => {
+  chasm();
+  const { traces } = await replay(await recorded('spider', 'spider-bombed'), () => 0.5);
+  expect(states(traces.spider)).toEqual(['state knockback', 'state abyss_fall']);
+  expect(traces.spider.at(-1)).toBe('onremove');
 });

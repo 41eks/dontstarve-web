@@ -1621,8 +1621,8 @@ next to it does so for `standard-combat`, for `standard-hired-combat` and for th
 `tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and
 leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
 is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
-`spiderScenes.test.ts` replays them, and the `standard-set-on-fire` of all eight. Their `standard-sinking` is recorded but not
-replayed: the port has no `drownable`, nor the common states that sink them and wash them ashore.
+`spiderScenes.test.ts` replays them, the `standard-set-on-fire` of all eight, and the `standard-sinking` of all but
+`spider_water`, whose stategraph has no `sink`: it swims.
 
 ## Lua no scenario ran
 
@@ -3117,7 +3117,7 @@ these groups:
 | `SGgrassgekko.lua` 105, 187–188 walk frame 23, run frames 15 and 23 | `walk_loop` has 18 frames and `run_loop` 12, so animover leaves first. Keep the timeline entries; they do not fire. |
 | `SGgrassgekko.lua` 162 scare frame 15 | `tail_off` has 10 frames, so animover leaves for `run` first. |
 | `commonstates.lua` 1420–1430 `attack.onenter` | No `doattack` handler; unreachable. |
-| `commonstates.lua` sink, wash-ashore, void fall and abyss drop (2102–2435) | Need water or void terrain (`drownable`); outside these replays. Port from source when drowning is ported. |
+| `commonstates.lua` sink, wash-ashore, void fall and abyss drop (2102–2435) | Need water or void terrain (`drownable`); outside these replays. Ported in `commonstates.ts` for the spiders. |
 | `commonstates.lua` corpse (373–374, 2501–2610, 2862–2863, 2878–2882) | Needs `corpsepersistmanager` / lunar rift and `grassgekkocorpse`; out of scope. |
 | `commonstates.lua` frozen guards (1290–1295, 1305–1306, 1324–1325), `ClearStatusAilments` 8–12 | Other freezable states (already thawing or not frozen) and pinnable; port from source. |
 | `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |

@@ -190,6 +190,7 @@ export interface PrefabComponents extends ActionComponents {
       | 'nobounce'
       | 'cangoincontainer'
       | 'pushlandedevents'
+      | 'AddMoisture'
     >;
   equippable?: ActionComponents['equippable'] &
     Pick<

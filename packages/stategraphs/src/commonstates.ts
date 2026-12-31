@@ -12,7 +12,8 @@ import type { EventData } from '../../componets/src/entityEvents';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { SoundEventPath } from '../../prefab/src/sound';
-import type { Vector3 } from 'three';
+import { Vector3 } from 'three';
+import type { Drownable } from '../../componets/src/drownable';
 import { DiffAngle } from '../../prefab/src/simutil';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
@@ -31,8 +32,8 @@ import {
 /**
  * stategraphs/commonstates.lua: the CommonHandlers and CommonStates a stategraph builds from, kept under their Lua
  * names with `inst` first. Each graph that uses one adds the states and handlers it builds; nothing here is copied
- * into a graph. Ported as far as a ported graph uses them (SGgrassgekko, SGspider). Not ported: sink / wash-ashore,
- * void fall, and of AddCorpseStates all but the dying creature's corpse state (no drownable, corpsepersistmanager or
+ * into a graph. Ported as far as a ported graph uses them (SGgrassgekko, SGspider). Not ported: of
+ * AddCorpseStates all but the dying creature's corpse state (no corpsepersistmanager or
  * creature corpse prefabs, so TryEntityToCorpse makes none); the electrocute_fx prefab (spawn_electrocute_fx returns
  * no fx); pinnable (no prefab ports it).
  */
@@ -64,6 +65,7 @@ export interface CommonStatesInst extends ElectrocuteInst {
     health?: { IsDead(): boolean; readonly is_corpsing?: boolean };
     freezable?: { IsFrozen(): boolean; IsThawing(): boolean; Unfreeze(): void };
     pinnable?: { IsStuck(): boolean; Unstick(): void };
+    drownable?: Pick<Drownable, 'GetFallingReason'>;
     sleeper?: { IsAsleep(): boolean; WakeUp(): void };
     locomotor?: { StopMoving(): void };
     burnable?: { IsBurning(): boolean; Ignite(immediate?: boolean, source?: unknown, doer?: unknown): void };
@@ -139,10 +141,18 @@ export const ClearStatusAilments = luaFunction('ClearStatusAilments', (inst: Com
   }
 });
 
-/** onsleep: drownable's falling reason is not ported, so a jumping inst sleeps as any other. */
+// Lua 29-44
 export const onsleep = luaFunction('onsleep', (inst: CommonStatesInst): void => {
-  if (!((inst.components.health && inst.components.health.IsDead()) || inst.sg.hasStateTag('electrocute'))) {
-    inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+  if (
+    !(inst.components.health && inst.components.health.IsDead()) &&
+    (!inst.sg.hasAnyStateTag('electrocute', 'knockback') || inst.sg.hasState('caninterrupt'))
+  ) {
+    const fallingreason = inst.components.drownable && inst.components.drownable.GetFallingReason();
+    if (fallingreason !== undefined && inst.sg.hasStateTag('jumping')) {
+      inst.sg.goToState(fallingreason === 'ocean' ? 'sink' : 'abyss_fall');
+    } else {
+      inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+    }
   }
 });
 
@@ -643,6 +653,10 @@ export const CommonHandlers = {
     Name extends string,
     Spec extends StateGraphSpec = DefaultStateGraphSpec,
   >() => handler<Inst, Name, Spec, 'knockback'>('knockback', (inst, data) => onknockback(inst, data)),
+  OnSink: <Inst extends FallHost, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'onsink'>('onsink', onsink),
+  OnFallInVoid: <Inst extends FallHost, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'onfallinvoid'>('onfallinvoid', onfallinvoid),
   OnSleepEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
     handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleepex),
   OnWakeEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
@@ -1023,13 +1037,19 @@ interface SleepExHost extends AnimationStateHost {
     health?: { IsDead(): boolean };
     locomotor?: { StopMoving(): void };
     sleeper?: { IsAsleep(): boolean; WakeUp(): void };
+    drownable?: Pick<Drownable, 'GetFallingReason'>;
   };
 }
 
 export const onsleepex = luaFunction('onsleepex', (inst: SleepExHost) => {
   inst.sg.mem.sleeping = true;
-  if (!inst.components.health?.IsDead() && !inst.sg.hasAnyStateTag('nosleep', 'sleeping')) {
-    inst.sg.goToState('sleep');
+  if (!inst.components.health?.IsDead()) {
+    const fallingreason = inst.components.drownable && inst.components.drownable.GetFallingReason();
+    if (fallingreason !== undefined && inst.sg.hasStateTag('jumping')) {
+      inst.sg.goToState(fallingreason === 'ocean' ? 'sink' : 'abyss_fall');
+    } else if (!inst.sg.hasAnyStateTag('nosleep', 'sleeping')) {
+      inst.sg.goToState('sleep');
+    }
   }
 });
 
@@ -1441,6 +1461,7 @@ interface KnockbackHost extends AnimationStateHost {
     readonly locomotor?: { StopMoving(): void };
     readonly sleeper?: { IsAsleep(): boolean; WakeUp(): void };
     readonly amphibiouscreature?: { CheckSwimming(): void };
+    readonly drownable?: Pick<Drownable, 'CheckDrownable' | 'GetFallingReason'>;
     readonly inventoryitem?: { SetLanded(is_landed: boolean, should_poll_for_landing: boolean): void };
   };
   readonly physics: Pick<
@@ -1449,6 +1470,7 @@ interface KnockbackHost extends AnimationStateHost {
   >;
   readonly SoundEmitter?: { PlaySound(path: SoundEventPath): void };
   readonly rotation: number;
+  isValid(): boolean;
   setRotation(degrees: number): void;
   getPosition(): Vector3;
   setPosition(x: number, y: number, z: number): void;
@@ -1647,8 +1669,13 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
         ...(timelines?.knockback ?? []),
         frame(12, inst => {
           const { sg }: KnockbackHost = inst;
-          // Not ported (Lua 3167-3172): there is no drownable component.
-          //   inst.components.drownable:CheckDrownable()
+          // Lua 3167-3172
+          if (inst.components.drownable) {
+            inst.components.drownable.CheckDrownable();
+            if (!inst.isValid() || sg.stateName !== 'knockback') {
+              return;
+            }
+          }
           // Lua 3173-3178
           if (inst.components.amphibiouscreature) {
             inst.components.amphibiouscreature.CheckSwimming();
@@ -1695,8 +1722,13 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
           const { sg }: KnockbackHost = inst;
           // Lua 3343
           if (inst.AnimState.AnimDone()) {
-            // Not ported (Lua 3344-3349): there is no drownable component.
-            //   inst.components.drownable:CheckDrownable()
+            // Lua 3344-3349
+            if (inst.components.drownable) {
+              inst.components.drownable.CheckDrownable();
+              if (sg.stateName !== 'knockback') {
+                return;
+              }
+            }
             // Lua 3350-3359
             if (sg.mem.sleeping) {
               sg.goToState('sleep');
@@ -2216,6 +2248,321 @@ function AddAmphibiousCreatureHopStates<
   );
 }
 
+/** What the sink and void fall states keep in statemem. */
+export interface FallMem {
+  collisionmask?: number;
+  has_anim?: boolean;
+  isteleporting?: boolean;
+}
+
+/** What the sink and void fall states reach on their inst. */
+interface FallHost extends AnimationStateHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasStateTag'> & { readonly statemem: FallMem };
+  readonly components: CommonStatesInst['components'] & {
+    readonly health?: { IsDead(): boolean; SetInvincible(invincible: boolean): void };
+    readonly locomotor: { Stop(): void; Clear(): void };
+    readonly drownable?: Drownable;
+    readonly herdmember?: { Leave(): void };
+    readonly combat?: { DropTarget(): void };
+  };
+  readonly AnimState: AnimationStateHost['AnimState'] & { PushAnimation(name: string, loop?: boolean): void };
+  readonly physics: Pick<PhysicsState, 'GetCollisionMask' | 'SetCollisionMask'>;
+  readonly DynamicShadow?: { Enable(enabled: boolean): void };
+  ClearBufferedAction(): void;
+  StopBrain(reason?: string): void;
+  RestartBrain(reason?: string): void;
+  Hide(): void;
+  Show(): void;
+  getPosition(): Vector3;
+}
+
+/** anims.washashore and anims.voiddrop: one clip, or a queue of them. */
+type LandedAnims = string | readonly string[];
+
+// Lua 2109-2113
+export const onsink = luaFunction('onsink', (inst: FallHost, data: EventData<'onsink'>): void => {
+  if (
+    (inst.components.health === undefined || !inst.components.health.IsDead()) &&
+    !inst.sg.hasStateTag('drowning') &&
+    inst.components.drownable !== undefined &&
+    inst.components.drownable.ShouldDrown()
+  ) {
+    inst.sg.goToState('sink', data);
+  }
+});
+
+// Lua 2119-2130
+const DoWashAshore = luaFunction('DoWashAshore', (inst: FallHost, skip_splash?: boolean): void => {
+  // Lua 2120-2122
+  if (!skip_splash) {
+    SpawnPrefab('splash_green', inst.getPosition());
+  }
+  // Lua 2124-2129
+  inst.sg.statemem.isteleporting = true;
+  inst.Hide();
+  if (inst.components.health !== undefined) {
+    inst.components.health.SetInvincible(true);
+  }
+  inst.components.drownable!.WashAshore();
+});
+
+// Lua 2289-2293
+export const onfallinvoid = luaFunction('onfallinvoid', (inst: FallHost, data: EventData<'onfallinvoid'>): void => {
+  if (
+    (inst.components.health === undefined || !inst.components.health.IsDead()) &&
+    !inst.sg.hasStateTag('falling') &&
+    inst.components.drownable !== undefined &&
+    inst.components.drownable.ShouldFallInVoid()
+  ) {
+    inst.sg.goToState('abyss_fall', data);
+  }
+});
+
+// Lua 2299-2315
+const DoVoidFall = luaFunction('DoVoidFall', (inst: FallHost, skip_vfx?: boolean): void => {
+  // Lua 2300-2304
+  if (!skip_vfx) {
+    SpawnPrefab('fallingswish_clouds', inst.getPosition());
+    // Not ported (Lua 2303): fallingswish_lines, which draws in LAYER_BELOW_GROUND (fx.lua 3205).
+    //   SpawnPrefab("fallingswish_lines").Transform:SetPosition(x, y, z)
+  }
+  // Lua 2305-2309
+  inst.sg.statemem.isteleporting = true;
+  inst.Hide();
+  if (inst.components.health !== undefined) {
+    inst.components.health.SetInvincible(true);
+  }
+  // Lua 2310-2314. Not ported (Lua 2313): inst:PutBackOnGround(); only a drownable inst gets here.
+  inst.components.drownable!.VoidArrive();
+});
+
+/** The start of both falls (Lua 2143-2149, 2321-2327): it stops, and collides with the ground alone. */
+function FallOnEnter(inst: FallHost): void {
+  inst.ClearBufferedAction();
+  inst.components.locomotor.Stop();
+  inst.components.locomotor.Clear();
+  inst.sg.statemem.collisionmask = inst.physics.GetCollisionMask();
+  inst.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/** Their arrival (Lua 2188-2191, 2365-2368). */
+function FallOnArrive(inst: FallHost): void {
+  if (inst.components.sleeper && inst.components.sleeper.IsAsleep()) {
+    inst.components.sleeper.WakeUp();
+  }
+  ClearStatusAilments(inst as unknown as CommonStatesInst);
+}
+
+/** What both leave (Lua 2196-2217, 2373-2394). */
+function FallOnExit(inst: FallHost): void {
+  if (inst.sg.statemem.collisionmask !== undefined) {
+    inst.physics.SetCollisionMask(inst.sg.statemem.collisionmask);
+  }
+  if (inst.sg.statemem.isteleporting) {
+    if (inst.components.health !== undefined) {
+      inst.components.health.SetInvincible(false);
+    }
+    inst.Show();
+  }
+  if (inst.DynamicShadow !== undefined) {
+    inst.DynamicShadow.Enable(true);
+  }
+  if (inst.components.herdmember !== undefined) {
+    inst.components.herdmember.Leave();
+  }
+  if (inst.components.combat !== undefined) {
+    inst.components.combat.DropTarget();
+  }
+}
+
+/** The clips it lies with once landed (Lua 2233-2246, 2414-2428). */
+function PlayLandedAnims(inst: FallHost, anims: LandedAnims = ['sleep_loop', 'sleep_pst']): void {
+  const [first, ...rest] = typeof anims === 'string' ? [anims] : anims;
+  inst.AnimState.PlayAnimation(first);
+  for (const v of rest) {
+    inst.AnimState.PushAnimation(v, false);
+  }
+}
+
+/** CommonStates.AddSinkAndWashAshoreStates(states, anims, timelines, fns, data), Lua 2132-2282. */
+function AddSinkAndWashAshoreStates<Inst extends FallHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  anims: { readonly sink?: string; readonly washashore?: LandedAnims } = {},
+  timelines: { sink?: Timeline<Inst, Name, Spec>; washashore?: Timeline<Inst, Name, Spec> } = {},
+  fns: {
+    sink_onenter?: (inst: Inst) => void;
+    sink_onexit?: (inst: Inst) => void;
+    washashore_onenter?: (inst: Inst) => void;
+    washashore_onexit?: (inst: Inst) => void;
+  } = {},
+  data: { readonly skip_splash?: boolean } = {},
+): void {
+  states.push(
+    // Lua 2138-2225
+    State<Inst, Name, Spec>({
+      name: 'sink' as Name,
+      tags: ['busy', 'nopredict', 'nomorph', 'drowning', 'nointerrupt', 'nosleep'],
+      onenter: (inst, raw) => {
+        const data = raw as EventData<'onsink'>;
+        // Lua 2143-2149
+        FallOnEnter(inst);
+        // Lua 2151-2155
+        inst.components.drownable!.OnFallInOcean(data?.shore_pt);
+        // Lua 2157-2161
+        if (inst.DynamicShadow !== undefined) {
+          inst.DynamicShadow.Enable(false);
+        }
+        inst.StopBrain('sinking');
+        // Lua 2163-2169
+        const skip_anim = data?.noanim;
+        if (anims.sink !== undefined && !skip_anim) {
+          (inst as FallHost).sg.statemem.has_anim = true;
+          inst.AnimState.PlayAnimation(anims.sink);
+        } else {
+          DoWashAshore(inst, skip_anim);
+        }
+        // Lua 2171-2173
+        fns.sink_onenter?.(inst);
+      },
+      timeline: timelines.sink,
+      events: [
+        // Lua 2180-2184
+        handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+          if ((inst as FallHost).sg.statemem.has_anim && inst.AnimState.AnimDone()) {
+            DoWashAshore(inst, data.skip_splash);
+          }
+        }),
+        // Lua 2186-2192
+        handler<Inst, Name, Spec, 'on_washed_ashore'>('on_washed_ashore', inst => {
+          FallOnArrive(inst);
+          (inst as FallHost).sg.goToState('washed_ashore');
+        }),
+      ],
+      onexit: inst => {
+        // Lua 2196-2217
+        FallOnExit(inst);
+        // Lua 2219-2223
+        fns.sink_onexit?.(inst);
+        inst.RestartBrain('sinking');
+      },
+    }),
+    // Lua 2227-2281
+    State<Inst, Name, Spec>({
+      name: 'washed_ashore' as Name,
+      tags: ['doing', 'busy', 'nopredict', 'silentmorph'],
+      onenter: inst => {
+        // Lua 2232-2246
+        inst.components.locomotor.Stop();
+        PlayLandedAnims(inst, anims.washashore);
+        // Lua 2248-2252
+        inst.StopBrain('washed_ashore');
+        if (inst.components.drownable !== undefined) {
+          inst.components.drownable.TakeDrowningDamage();
+        }
+        // Lua 2254-2256. Not ported (Lua 2255): washashore_puddle_fx, which lies in LAYER_WORLD_BACKGROUND (fx.lua 1623).
+        //   SpawnPrefab("washashore_puddle_fx").Transform:SetPosition(x, 0, z)
+        const { x, z } = inst.getPosition();
+        SpawnPrefab('splash_green', new Vector3(x, 0, z));
+        // Lua 2258-2260
+        fns.washashore_onenter?.(inst);
+      },
+      timeline: timelines.washashore,
+      events: [
+        // Lua 2267-2271
+        handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover),
+      ],
+      // Lua 2274-2280
+      onexit: inst => {
+        fns.washashore_onexit?.(inst);
+        inst.RestartBrain('washed_ashore');
+      },
+    }),
+  );
+}
+
+/** CommonStates.AddVoidFallStates(states, anims, timelines, fns, options), Lua 2317-2459. */
+function AddVoidFallStates<Inst extends FallHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  anims?: { readonly fallinvoid?: string; readonly voiddrop?: LandedAnims },
+  timelines?: { fallinvoid?: Timeline<Inst, Name, Spec>; voiddrop?: Timeline<Inst, Name, Spec> },
+  fns?: {
+    fallinvoid_onenter?: (inst: Inst) => void;
+    fallinvoid_onexit?: (inst: Inst) => void;
+    voiddrop_onenter?: (inst: Inst) => void;
+    voiddrop_onexit?: (inst: Inst) => void;
+  },
+  options?: { readonly skip_vfx?: boolean },
+): void {
+  states.push(
+    // Lua 2318-2402
+    State<Inst, Name, Spec>({
+      name: 'abyss_fall' as Name,
+      tags: ['busy', 'nopredict', 'nomorph', 'falling', 'nointerrupt', 'nosleep'],
+      onenter: (inst, raw) => {
+        const data = raw as EventData<'onfallinvoid'>;
+        // Lua 2323-2329
+        FallOnEnter(inst);
+        // Lua 2331-2335
+        inst.components.drownable!.OnFallInVoid(data?.teleport_pt);
+        // Lua 2337-2341
+        if (inst.DynamicShadow !== undefined) {
+          inst.DynamicShadow.Enable(false);
+        }
+        inst.StopBrain('abyss_fall');
+        // Lua 2343-2350
+        const skip_anim = data?.noanim;
+        if (!skip_anim && anims?.fallinvoid !== undefined) {
+          (inst as FallHost).sg.statemem.has_anim = true;
+          inst.AnimState.PlayAnimation(anims.fallinvoid);
+        } else {
+          DoVoidFall(inst, options?.skip_vfx || skip_anim);
+        }
+        // Lua 2352-2354
+        fns?.fallinvoid_onenter?.(inst);
+      },
+      timeline: timelines?.fallinvoid,
+      events: [
+        // Lua 2361-2365
+        handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+          if ((inst as FallHost).sg.statemem.has_anim && inst.AnimState.AnimDone()) {
+            DoVoidFall(inst, options?.skip_vfx);
+          }
+        }),
+        // Lua 2367-2373
+        handler<Inst, Name, Spec, 'on_void_arrive'>('on_void_arrive', inst => {
+          FallOnArrive(inst);
+          (inst as FallHost).sg.goToState('abyss_drop');
+        }),
+      ],
+      onexit: inst => {
+        FallOnExit(inst);
+        inst.RestartBrain('abyss_fall');
+        fns?.fallinvoid_onexit?.(inst);
+      },
+    }),
+    // Lua 2404-2458
+    State<Inst, Name, Spec>({
+      name: 'abyss_drop' as Name,
+      tags: ['doing', 'busy', 'nopredict', 'silentmorph'],
+      onenter: inst => {
+        inst.components.locomotor.Stop();
+        PlayLandedAnims(inst, anims?.voiddrop);
+        inst.StopBrain('abyss_drop');
+        if (!options?.skip_vfx) {
+          SpawnPrefab('fallingswish_clouds_fast', inst.getPosition());
+        }
+        fns?.voiddrop_onenter?.(inst);
+      },
+      timeline: timelines?.voiddrop,
+      events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
+      onexit: inst => {
+        inst.RestartBrain('abyss_drop');
+        fns?.voiddrop_onexit?.(inst);
+      },
+    }),
+  );
+}
+
 export const CommonStates = {
   AddAmphibiousCreatureHopStates,
   AddIdle,
@@ -2231,6 +2578,8 @@ export const CommonStates = {
   AddCombatStates,
   AddElectrocuteStates,
   AddKnockbackStates,
+  AddSinkAndWashAshoreStates,
+  AddVoidFallStates,
   AddInitState,
   AddCorpseStates,
 };

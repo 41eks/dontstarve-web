@@ -94,6 +94,8 @@ export interface InventoryItemInstance {
   DoTaskInTime?(time: number, fn: () => void): unknown;
   /** inventoryitemmoisture:MakeMoistureAtLeast, for an inst with moisture. */
   MakeMoistureAtLeast?(min: number): void;
+  /** inventoryitemmoisture:DoDelta, for an inst with moisture. */
+  AddMoisture?(delta: number): void;
   /** inventoryitemmoisture:InheritMoisture, for an inst with moisture. */
   InheritMoisture?(moisture: number, iswet: boolean): void;
   setWet?(wet: boolean): boolean;
@@ -261,7 +263,7 @@ export class InventoryItem<
   //   self.islockedinslot = false
   // Lua 71: self.keepondeath = false. inventory:DropEverything(ondeath) leaves the inst with its dead owner.
   keepondeath = false;
-  /** drownable.lua's DropInventory leaves the inst with its drowned owner. Drowning is not ported. */
+  /** drownable.lua's DropInventory leaves the inst with its drowned owner. Players do not drown yet. */
   keepondrown?: boolean;
   // Lua 72-73: self.atlasname = nil, self.imagename = nil
   private readonly imagename = createSignal<InventoryImage | undefined>(undefined);
@@ -455,7 +457,7 @@ export class InventoryItem<
     }
   }
 
-  // Not ported (Lua 162-172): nothing calls them; they need the moisture value.
+  // Not ported (Lua 162-166): nothing calls it; it needs the moisture value.
   // /** Lua 162-166. */
   // DiluteMoisture(item: unknown, count: unknown): void {
   //   void [item, count];
@@ -468,17 +470,14 @@ export class InventoryItem<
   //   }
   // }
 
-  // /** Lua 168-172. */
-  // AddMoisture(delta: unknown): void {
-  //   void [delta];
-  //   if (
-  //     // Lua 169: self.inst.components.inventoryitemmoisture ~= nil
-  //     TODO<unknown>(169) !== undefined
-  //   ) {
-  //     // Lua 170: self.inst.components.inventoryitemmoisture:DoDelta(delta)
-  //     TODO<void>(170);
-  //   }
-  // }
+  /** Lua 168-172. */
+  AddMoisture(delta: number): void {
+    // Lua 169: self.inst.components.inventoryitemmoisture ~= nil
+    if (this.moistureEnabled) {
+      // Lua 170: self.inst.components.inventoryitemmoisture:DoDelta(delta)
+      this.inst.AddMoisture?.(delta);
+    }
+  }
 
   /** Lua 174-178. */
   MakeMoistureAtLeast(min: number): void {

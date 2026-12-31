@@ -66,7 +66,7 @@ test('calls the functions of the file that a graph names as callbacks', () => {
 
 test('calls the ported CommonStates and CommonHandlers builders and names the others', () => {
   const output = emit(
-    'local events = { CommonHandlers.OnSleep(), CommonHandlers.OnAttacked(nil, 3), CommonHandlers.OnSink() }',
+    'local events = { CommonHandlers.OnSleep(), CommonHandlers.OnAttacked(nil, 3), CommonHandlers.OnIpecacPoop() }',
     'local states = {}',
     'CommonStates.AddFrozenStates(states)',
     'CommonStates.AddSimpleActionState(states, "pickup", "pig_pickup", 10 * FRAMES, { "busy" })',
@@ -77,7 +77,7 @@ test('calls the ported CommonStates and CommonHandlers builders and names the ot
   includes(output, [
     'CommonHandlers.OnSleep<Inst, StateName, DefaultStateGraphSpec>()',
     'CommonHandlers.OnAttacked<Inst, StateName, DefaultStateGraphSpec>(undefined, 3)',
-    "'stategraphs/commonstates.lua#CommonHandlers.OnSink'",
+    "'stategraphs/commonstates.lua#CommonHandlers.OnIpecacPoop'",
     'CommonStates.AddFrozenStates<Inst, StateName, DefaultStateGraphSpec>(states);',
     'CommonStates.AddSimpleActionState<Inst, StateName, DefaultStateGraphSpec>(states, "pickup", "pig_pickup",',
     'walktimeline: [',

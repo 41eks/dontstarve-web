@@ -1,11 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { dstUnitsToWorld } from '../../animation/src/units';
+import { dstUnitsToWorld, TILE_SIZE } from '../../animation/src/units';
 import { Update } from '../../prefab/src/update';
 import { SANITY_MODE_INSANITY, SANITY_MODE_LUNACY } from '../../componets/src/sanity';
 import { DisposeSounds } from '../src/sound';
 import { FindVisualNodeAtPoint, WorldTopology, type TopologySave } from '../src/topology';
-import { TurfMap, type TurfTileSave } from '../src/turfMap';
+import { FindRandomPointOnShoreFromOcean } from '../src/ocean_util';
+import { TheWorld } from '../src/TheWorld';
+import { isLandTile, isOceanTile, TurfMap, type TurfTileSave } from '../src/turfMap';
 import { createPlayer, playerInst } from '../../../tests/fixtures/playerVisual';
 
 let map: TurfMap;
@@ -89,4 +91,27 @@ it('turns the player lunacy on the lunar island and back to insanity on the main
   Update(1 / 30);
   expect(sanity.GetSanityMode()).toBe(SANITY_MODE_INSANITY);
   player.remove();
+});
+
+// ocean_util.lua 107-157: whatever goes under in the bundled forest's sea comes ashore in one of its rooms.
+it('finds a shore from all over the sea', () => {
+  TheWorld.BindMap(map);
+  TheWorld.BindTopology(topology);
+  const { min, max } = map.cellRange();
+  const step = Math.ceil((max - min) / 16);
+  let sea = 0;
+  for (let col = min; col < max; col += step) {
+    for (let row = min; row < max; row += step) {
+      const [x, , z] = map.GetTileCenterPoint((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE);
+      if (!isOceanTile(map.GetTileAtPoint(x, 0, z))) {
+        continue;
+      }
+      sea += 1;
+      const shore = FindRandomPointOnShoreFromOcean(x, 0, z)!;
+      expect(shore, `${x}, ${z}`).toBeDefined();
+      expect(isLandTile(map.GetTileAtPoint(shore.x, 0, shore.z))).toBe(true);
+      expect(topology.GetNodeIdAtPoint(shore)).toBeGreaterThan(0);
+    }
+  }
+  expect(sea).toBeGreaterThan(20);
 });

@@ -51,6 +51,30 @@ export const WORLD_TILES = {
 
 export { isLandTile, isOceanTile };
 
+/** tilegroups.lua TileGroupManager:IsShallowOceanTile. */
+export function isShallowOceanTile(tileId: number): boolean {
+  return (
+    tileId === WORLD_TILES.OCEAN_COASTAL_SHORE ||
+    tileId === WORLD_TILES.OCEAN_COASTAL ||
+    tileId === WORLD_TILES.OCEAN_WATERLOG
+  );
+}
+
+/**
+ * tiledefs.lua istemptile: TileGroupManager:IsTemporaryTile. LUNAR_MARSH, SHADOW_MARSH and CHARLIE_VINE have no
+ * definition here.
+ */
+const TEMPORARY_TILE_IDS: ReadonlySet<number> = new Set([
+  WORLD_TILES.MONKEY_DOCK,
+  WORLD_TILES.OCEAN_ICE,
+  WORLD_TILES.ROPE_BRIDGE,
+  WORLD_TILES.FARMING_SOIL,
+  WORLD_TILES.RIFT_MOON,
+]);
+export function isTemporaryTile(tileId: number): boolean {
+  return TEMPORARY_TILE_IDS.has(tileId);
+}
+
 /** minimapocean.ksh draws every tile with ocean colours. */
 const MINIMAP_OCEAN_TILE_IDS: ReadonlySet<number> = new Set(
   Object.values(GROUND_TILE_DEFINITIONS).flatMap(tile => ('oceanColours' in tile ? [tile.tileId] : [])),
@@ -306,6 +330,19 @@ export class TurfMap implements GroundTerrain {
   GetTileCenterPoint(x: number, _y: number, z: number): [x: number, y: number, z: number] {
     const center = snapToTileCenter({ x, z });
     return [center.x, 0, center.z];
+  }
+
+  /** map.lua Map:IsInvalidTileAtPoint: neither land nor ocean, which are the impassable tiles and INVALID. */
+  IsInvalidTileAtPoint(x: number, y: number, z: number): boolean {
+    const tile = this.GetTileAtPoint(x, y, z);
+    return !isLandTile(tile) && !isOceanTile(tile);
+  }
+
+  /** map.lua Map:IsInMapBounds, its last row and column one past the map's as in the source. */
+  IsInMapBounds(x: number, y: number, z: number): boolean {
+    const [col, row] = this.GetTileCoordsAtPoint(x, y, z);
+    const { min, max } = this.cellRange();
+    return col >= min && row >= min && col <= max && row <= max;
   }
 
   /** map.lua Map:IsOceanTileAtPoint: the tile is in the ocean range, overhang included. */

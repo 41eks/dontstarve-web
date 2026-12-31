@@ -73,6 +73,7 @@ export interface WorldComponents {
    */
   mermkingmanager?: MermKingManager;
   klaussackloot?: import('../../componets/src/klaussackloot').KlausSackLoot;
+  playerspawner?: Pick<import('../../componets/src/playerspawner').PlayerSpawner, 'GetAnySpawnPoint'>;
   /** Not ported: no world has one yet. */
   riftspawner?: { IsShadowPortalActive(): boolean };
   /**

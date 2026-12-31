@@ -30,6 +30,19 @@ export class InventoryItemMoisture {
     this.iswet ||= min > 15; // TUNING.MOISTURE_DRY_THRESHOLD
   }
 
+  /** Lua 146-148, and SetMoisture (Lua 150-160) without onlywetwhensaturated; TUNING.MAX_WETNESS is 100. */
+  DoDelta(delta: number): void {
+    const moisture = this.moisture + delta;
+    this.moisture = Math.min(Math.max(moisture, 0), 100);
+    if (moisture >= 35) {
+      // TUNING.MOISTURE_WET_THRESHOLD
+      this.iswet = true;
+    } else if (moisture <= 15) {
+      // TUNING.MOISTURE_DRY_THRESHOLD
+      this.iswet = false;
+    }
+  }
+
   OnSave(): InventoryItemMoistureSave {
     return {
       ...(this.moisture > 0 ? { moisture: this.moisture } : {}),

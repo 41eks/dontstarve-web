@@ -814,6 +814,15 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     }
   }
   /**
+   * inventoryitemmoisture:DoDelta(delta) from a dry item: wet when `delta` alone reaches TUNING.MOISTURE_WET_THRESHOLD; as
+   * above, only whether it is wet is kept.
+   */
+  AddMoisture(delta: number): void {
+    if (delta >= MOISTURE_WET_THRESHOLD) {
+      this.setWet(true);
+    }
+  }
+  /**
    * inventoryitemmoisture:InheritMoisture(moisture, iswet) without onlywetwhensaturated: wet when inheriting wetness
    * above TUNING.MOISTURE_DRY_THRESHOLD or at TUNING.MOISTURE_WET_THRESHOLD; as above, only whether it is wet is kept.
    */
