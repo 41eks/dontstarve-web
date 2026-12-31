@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, glommer, shadow leech, lunar grazer, carpentry station, bee, punching bag, frog, spider, spider warrior, spider healer, rook, bishop, ruins nightmare, knight, shadow thrall horns, shadow thrall hands, hound, malbatross mast, rope bridge, support pillar, oasis lake, farming soil moisture, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
+"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, broken clockwork, reeds, grass gekko, glommer, shadow leech, lunar grazer, carpentry station, bee, punching bag, frog, spider, spider warrior, spider healer, rook, bishop, ruins nightmare, knight, shadow thrall horns, shadow thrall hands, hound, malbatross mast, rope bridge, support pillar, oasis lake, farming soil moisture, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
 import argparse
 import runpy
 import zipfile
@@ -48,6 +48,8 @@ ASSETS = {
     'atrium_overgrowth': ['atrium_overgrowth.zip'],
     # atrium_rubble.lua: one archive holds the bank and the build.
     'atrium_rubble': ['atrium_rubble.zip'],
+    # chessjunk.lua: one archive holds the bank and the build of all three piles.
+    'chessjunk': ['chessmonster_ruins.zip'],
     # oceanvine_deco.lua: the vine_rainforest_border bank and its waterforest_vines build share one archive.
     'oceanvine_deco': ['waterforest_vines.zip'],
     # mast.lua malbatross_assets: the mast_malbatross bank's three archives and its build; the item's

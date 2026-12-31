@@ -42,6 +42,7 @@ const modules = [
  * setters to record by engine component; `ocean`, for open ocean instead of grass, on which a boat is a platform;
  * `cave`, for a cave with its quaker; `gravity`, the pull per second squared on what has a mass, which hangs in the air
  * without it; `worldEvents`, the events pushed on the world to record.
+ * without it; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on.
  */
 export const defineScene = (
   name,
@@ -61,6 +62,7 @@ export const defineScene = (
     cave,
     gravity,
     worldEvents,
+    nightmare,
   },
 ) => ({
   name,
@@ -75,9 +77,10 @@ export const defineScene = (
   clock,
   engineCalls,
   ocean,
-  cave,
+  cave: cave ?? (nightmare ? true : undefined),
   gravity,
   worldEvents,
+  nightmare,
   entities,
   steps,
 });

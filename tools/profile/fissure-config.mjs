@@ -15,6 +15,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { fissureScenes } from './nightmare-scenes.mjs';
 
 const instance = 'FissureInstance';
 const FISSURES = ['fissure', 'fissure_lower', 'fissure_grottowar'];
@@ -72,6 +73,7 @@ const profile = {
   prefabFiles: [FX_FILE],
   requires: ['strings', 'util', 'simutil', 'componentutil'],
   prefabConstants: ['MAX_LIGHT_ON_FRAME', 'MAX_LIGHT_OFF_FRAME'],
+  scenes: fissureScenes,
   scenarios: [
     ...FISSURES.map(prefab => ({
       name: prefab === 'fissure' ? 'client' : `${prefab}-client`,
