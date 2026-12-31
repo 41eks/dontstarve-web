@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'saltbox';
@@ -45,6 +46,24 @@ const master = (name, options = {}) => ({
 const profile = {
   file,
   requires: ['prefabutil'],
+  scenes: standardScenes('saltbox', {
+    chains: ['blast', 'sinking'],
+    contents: ['meat'],
+    prefabFiles: [
+      'prefabs/saltbox.lua',
+      'prefabs/saltrock.lua',
+      'prefabs/gem.lua',
+      'prefabs/cutstone.lua',
+      'prefabs/meats.lua',
+    ],
+    animations: {
+      saltbox: ['saltbox.zip'],
+      salt: ['salt.zip'],
+      gems: ['gems.zip'],
+      cutstone: ['cutstone.zip'],
+      meat: ['meat.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', prefab, master: false, seed: 42 },
     // prefabutil.lua MakePlacer("saltbox_placer", "saltbox", "saltbox", "closed").

@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'SupportPillarInstance';
@@ -44,6 +45,11 @@ const profile = {
     support_pillar_recipes:
       "CONSTRUCTION_PLANS = { support_pillar = { { type = 'rocks', amount = 40 } } } AllRecipes = { support_pillar_scaffold = { ingredients = { { type = 'cutstone', amount = 1 }, { type = 'boards', amount = 2 } } } }",
   },
+  scenes: standardScenes('support_pillar', {
+    chains: ['blast', 'sinking'],
+    prefabFiles: ['prefabs/support_pillar.lua', 'prefabs/inv_rocks.lua', 'prefabs/constructionsite_classified.lua'],
+    animations: { support_pillar: ['support_pillar.zip'], rocks: ['rocks.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     // The last one-shot task is DoTaskInTime(0, RegisterPathFinding); the save is of a pillar without material.
