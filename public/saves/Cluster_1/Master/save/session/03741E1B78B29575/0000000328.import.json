@@ -466,6 +466,8 @@
     "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
+    "punchingbag_lunar",
+    "punchingbag_shadow",
     "campfire",
     "nightlight",
     "magician_chest",
@@ -689,7 +691,9 @@
     "fruitdragon",
     "deer",
     "rook",
+    "rook_nightmare",
     "bishop",
+    "bishop_nightmare",
     "shadow_leech",
     "lavae",
     "friendlyfruitfly",
@@ -699,6 +703,7 @@
     "fruitfly",
     "ruinsnightmare",
     "knight",
+    "knight_nightmare",
     "shadowthrall_horns",
     "shadowthrall_hands",
     "hound",
@@ -715,6 +720,7 @@
     "beeguard",
     "dragonfly_spawner",
     "amulet",
+    "armor_bramble",
     "axe",
     "backpack",
     "bathbomb",
@@ -813,6 +819,7 @@
     "playbill_the_doll",
     "playing_card",
     "poop",
+    "pumpkin_bomb",
     "purplegem",
     "razor",
     "redgem",
@@ -1122,6 +1129,14 @@
       "imported": 2
     },
     "punchingbag": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag_lunar": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag_shadow": {
       "source": 0,
       "imported": 0
     },
@@ -2017,9 +2032,17 @@
       "source": 1,
       "imported": 1
     },
+    "rook_nightmare": {
+      "source": 0,
+      "imported": 0
+    },
     "bishop": {
       "source": 2,
       "imported": 2
+    },
+    "bishop_nightmare": {
+      "source": 0,
+      "imported": 0
     },
     "shadow_leech": {
       "source": 0,
@@ -2056,6 +2079,10 @@
     "knight": {
       "source": 1,
       "imported": 1
+    },
+    "knight_nightmare": {
+      "source": 0,
+      "imported": 0
     },
     "shadowthrall_horns": {
       "source": 0,
@@ -2120,6 +2147,10 @@
     "amulet": {
       "source": 2,
       "imported": 2
+    },
+    "armor_bramble": {
+      "source": 1,
+      "imported": 1
     },
     "axe": {
       "source": 1,
@@ -2512,6 +2543,10 @@
     "poop": {
       "source": 132,
       "imported": 132
+    },
+    "pumpkin_bomb": {
+      "source": 2,
+      "imported": 2
     },
     "purplegem": {
       "source": 3,
@@ -107487,6 +107522,18 @@
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
+      "id": "dst_03741E1B78B29575_armor_bramble_id_105355",
+      "prefab": "armor_bramble",
+      "sourceIndex": 1,
+      "sourceId": 105355,
+      "sourcePosition": [
+        397.04,
+        0,
+        -311.613
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
       "id": "dst_03741E1B78B29575_axe_id_114323",
       "prefab": "axe",
       "sourceIndex": 1,
@@ -122193,6 +122240,30 @@
       "sourceNode": "For a nice walk:6:DeepForest"
     },
     {
+      "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115662",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 1,
+      "sourceId": 115662,
+      "sourcePosition": [
+        426.306,
+        0,
+        -304.848
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115664",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 2,
+      "sourceId": 115664,
+      "sourcePosition": [
+        426.306,
+        0,
+        -306.564
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
       "id": "dst_03741E1B78B29575_purplegem_index_000001",
       "prefab": "purplegem",
       "sourceIndex": 1,
@@ -135735,6 +135806,13 @@
       "quantity": 2,
       "sourceComponents": []
     },
+    "armor_bramble": {
+      "entities": 1,
+      "quantity": 1,
+      "sourceComponents": [
+        "armor"
+      ]
+    },
     "axe": {
       "entities": 1,
       "quantity": 1,
@@ -136431,6 +136509,13 @@
         "stackable"
       ]
     },
+    "pumpkin_bomb": {
+      "entities": 2,
+      "quantity": 39,
+      "sourceComponents": [
+        "stackable"
+      ]
+    },
     "purplegem": {
       "entities": 3,
       "quantity": 3,
@@ -136960,11 +137045,6 @@
         "path": "treasurechest.id_102935.container.1",
         "prefab": "voidcloth",
         "reason": "no ground art"
-      },
-      {
-        "path": "treasurechest.id_102935.container.4",
-        "prefab": "pumpkin_bomb",
-        "reason": "unknown item"
       },
       {
         "path": "treasurechest.id_102935.container.5",

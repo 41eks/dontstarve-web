@@ -464,6 +464,8 @@
     "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
+    "punchingbag_lunar",
+    "punchingbag_shadow",
     "campfire",
     "nightlight",
     "magician_chest",
@@ -687,7 +689,9 @@
     "fruitdragon",
     "deer",
     "rook",
+    "rook_nightmare",
     "bishop",
+    "bishop_nightmare",
     "shadow_leech",
     "lavae",
     "friendlyfruitfly",
@@ -697,6 +701,7 @@
     "fruitfly",
     "ruinsnightmare",
     "knight",
+    "knight_nightmare",
     "shadowthrall_horns",
     "shadowthrall_hands",
     "hound",
@@ -714,6 +719,7 @@
     "dragonfly_spawner",
     "acorn",
     "amulet",
+    "armor_bramble",
     "axe",
     "backpack",
     "bathbomb",
@@ -813,6 +819,7 @@
     "playbill_the_doll",
     "playing_card",
     "poop",
+    "pumpkin_bomb",
     "pumpkin_seeds",
     "purplegem",
     "razor",
@@ -1123,6 +1130,14 @@
       "imported": 2
     },
     "punchingbag": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag_lunar": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag_shadow": {
       "source": 0,
       "imported": 0
     },
@@ -2018,9 +2033,17 @@
       "source": 1,
       "imported": 1
     },
+    "rook_nightmare": {
+      "source": 0,
+      "imported": 0
+    },
     "bishop": {
       "source": 2,
       "imported": 2
+    },
+    "bishop_nightmare": {
+      "source": 0,
+      "imported": 0
     },
     "shadow_leech": {
       "source": 0,
@@ -2057,6 +2080,10 @@
     "knight": {
       "source": 1,
       "imported": 1
+    },
+    "knight_nightmare": {
+      "source": 0,
+      "imported": 0
     },
     "shadowthrall_horns": {
       "source": 0,
@@ -2125,6 +2152,10 @@
     "amulet": {
       "source": 2,
       "imported": 2
+    },
+    "armor_bramble": {
+      "source": 1,
+      "imported": 1
     },
     "axe": {
       "source": 1,
@@ -2521,6 +2552,10 @@
     "poop": {
       "source": 144,
       "imported": 144
+    },
+    "pumpkin_bomb": {
+      "source": 3,
+      "imported": 3
     },
     "pumpkin_seeds": {
       "source": 1,
@@ -107871,6 +107906,18 @@
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
     {
+      "id": "dst_03741E1B78B29575_armor_bramble_id_105355",
+      "prefab": "armor_bramble",
+      "sourceIndex": 1,
+      "sourceId": 105355,
+      "sourcePosition": [
+        397.04,
+        0,
+        -311.613
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
       "id": "dst_03741E1B78B29575_axe_id_114323",
       "prefab": "axe",
       "sourceIndex": 1,
@@ -122966,6 +123013,42 @@
       "sourceNode": "For a nice walk:1:Forest"
     },
     {
+      "id": "dst_03741E1B78B29575_pumpkin_bomb_id_179200",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 1,
+      "sourceId": 179200,
+      "sourcePosition": [
+        -373.851,
+        0,
+        173.839
+      ],
+      "sourceNode": "Speak to the king:7:PigKingdom"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115662",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 2,
+      "sourceId": 115662,
+      "sourcePosition": [
+        426.306,
+        0,
+        -304.848
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115664",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 3,
+      "sourceId": 115664,
+      "sourcePosition": [
+        382.658,
+        0,
+        -304.424
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
       "id": "dst_03741E1B78B29575_pumpkin_seeds_id_193037",
       "prefab": "pumpkin_seeds",
       "sourceIndex": 1,
@@ -136809,6 +136892,13 @@
       "quantity": 2,
       "sourceComponents": []
     },
+    "armor_bramble": {
+      "entities": 1,
+      "quantity": 1,
+      "sourceComponents": [
+        "armor"
+      ]
+    },
     "axe": {
       "entities": 1,
       "quantity": 1,
@@ -137506,6 +137596,13 @@
       "quantity": 192,
       "sourceComponents": [
         "inventoryitemmoisture",
+        "stackable"
+      ]
+    },
+    "pumpkin_bomb": {
+      "entities": 3,
+      "quantity": 43,
+      "sourceComponents": [
         "stackable"
       ]
     },
@@ -138211,11 +138308,6 @@
         "path": "inventory.items.14",
         "prefab": "voidcloth_scythe",
         "reason": "no ground art"
-      },
-      {
-        "path": "inventory.equip.body.container.1",
-        "prefab": "pumpkin_bomb",
-        "reason": "unknown item"
       },
       {
         "path": "inventory.equip.body.container.5",
