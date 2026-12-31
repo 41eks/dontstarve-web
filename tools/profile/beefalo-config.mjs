@@ -1,3 +1,4 @@
+import { beefaloScenes } from './beefalo-scenes.mjs';
 import { clipCatalog } from './clip-scan.mjs';
 import {
   animAssets,
@@ -34,6 +35,7 @@ const master = (name, steps, options = {}) => ({
   master: true,
   seed: 42,
   stategraph: true,
+  uiStrings: true, // componentutil.lua reads UI labels
   componentFields: { domesticatable: { tendencies: {} } },
   queries: wild,
   steps,
@@ -67,16 +69,89 @@ const shave = shaver => ({ field: ['beard', 'canshavetest', 'self', shaver] });
 const bondedQueries = near => ({ ...wild, follower: { GetLeader: true, IsNearLeader: near } });
 const sleepTests = [{ field: ['sleeper', 'sleeptestfn', 'self'] }, { field: ['sleeper', 'waketestfn', 'self'] }];
 
+/** The clips of the adult's bank, over the archives that hold any. */
+const CLIP_ARCHIVES = ['beefalo_basic', 'beefalo_actions', 'beefalo_actions_domestic', 'beefalo_actions_quirky'].map(
+  name => `anim/${name}.zip`,
+);
+/** The clips whose length SGBeefalo asks for, to time the loop. */
+const LOOPS = ['walk_loop', 'run_loop', 'run2_loop'];
+const player = {
+  id: 'player',
+  position: [3, 0, 0],
+  tags: ['_combat', '_health', 'character', 'player'],
+  health: { dead: false },
+};
+/** herdmember:GetHerd() answers a herd in the mating season, `near` the beefalo or not. */
+const moody = near => ({
+  fixture:
+    'local inst, _, answer = ... ' +
+    // Its method is behind a metatable, so that a record of what the prefab returns holds no function of this chunk.
+    'local mood = setmetatable({}, { __index = { IsInMood = function() return true end } }) ' +
+    'local herd = { components = { mood = mood } } ' +
+    'answer(inst.components.herdmember, { GetHerd = function() return herd end }) ' +
+    `answer(inst, { IsNear = function() return ${near} end })`,
+});
+/** A replay of the fight of a wild beefalo: SGBeefalo, its brain and combat.lua's queries, on open ground. */
+const fight = (name, { setup = [], queries, spawn = [], entities = [player], instanceMethods, ...options }) =>
+  master(name, setup, {
+    ...(instanceMethods && { instanceMethods }),
+    sourceComponents: ['knownlocations'],
+    queries: {
+      ...wild,
+      rideable: { ...wild.rideable, IsSaddled: false },
+      freezable: { IsFrozen: false, IsThawing: false },
+      sleeper: { IsAsleep: false, IsInDeepSleep: false },
+      drownable: { GetFallingReason: 'nil' },
+      writeable: { IsBeingWritten: false },
+      ...queries,
+    },
+    // Nobody else to face: FaceEntity is the brain's own, below the fight.
+    players: [],
+    spawnStubs: ['electrocute_fx', ...spawn],
+    animationFrames: Object.fromEntries(
+      [...mergedClips(CLIP_ARCHIVES, 'beefalo').clips].map(([clip, { entries }]) => [clip, entries[0].frames]),
+    ),
+    replay: {
+      world: true,
+      scheduler: true,
+      combat: true,
+      hitRange: 3,
+      locomotorUpdates: true,
+      random: 0.5,
+      startTick: 300,
+      requires: ['componentutil', 'physics', 'mathutil', 'components/combat_replica'],
+      entities,
+      ...options,
+    },
+  });
+const attackedBy = () => ({ event: 'attacked', data: { attacker: 'player', damage: 34 }, dataTargets: ['attacker'] });
+const doattack = { event: 'doattack', data: { target: 'player' }, dataTargets: ['target'] };
+
 const profile = {
   file: 'prefabs/beefalo.lua',
-  requires: ['util', 'worldtiledefs'],
+  scenes: beefaloScenes,
+  brainConstants: { 'brains/beefalobrain.lua': ['MAX_CHASE_TIME'] },
+  requires: [
+    'class',
+    'componentutil',
+    'brain',
+    'behaviourtree',
+    'util',
+    'simutil',
+    'worldtiledefs',
+    'behaviours/follow',
+    'behaviours/faceentity',
+    'behaviours/standstill',
+    'behaviours/doaction',
+    'behaviours/attackwall',
+    'behaviours/chaseandattack',
+  ],
   stubs: {
-    'brains/beefalobrain': 'return {}',
     beefalo_globals:
       'net_string = function() return {} end DefaultSleepTest = function() return true end DefaultWakeTest = function() return false end TheWorld.components = {}',
   },
   scenarios: [
-    { name: 'client', master: false, seed: 42 },
+    { name: 'client', master: false, seed: 42, uiStrings: true },
     // The last one-shot task is DoTaskInTime(0, OnInit), which finds a wild beefalo.
     master('master', [{ task: true }, status, { save: true }, call('OnLoad', {}), call('OnLoadPostPass')], {
       tuning: [
@@ -198,13 +273,123 @@ const profile = {
       [holdBell, bonded, despawnFx, { event: ['despawn'] }, { event: ['stopfollowing', {}] }],
       bellMethods,
     ),
+    // The callbacks of combat, by a player: OnAttacked, Retarget and KeepTarget without a herd, OnNewTarget, OnHealthDelta
+    // and OnDeath.
+    master(
+      'master-combat',
+      [
+        { event: ['attacked', { attacker: 'tagged:player' }] },
+        { event: ['attacked', { attacker: 'doer' }] },
+        { event: ['newcombattarget', { target: 'tagged:player' }] },
+        run('combat', 'SetKeepTargetFunction', 'tagged:player'),
+        { event: ['healthdelta', { oldpercent: 0.5, newpercent: 0.1 }] },
+        { event: ['death', { cause: 'player' }] },
+      ],
+      {
+        tuning: [
+          'BEEFALO_TARGET_DIST',
+          'BEEFALO_CHASE_DIST',
+          'BEEFALO_DOMESTICATION_ATTACKED_BY_PLAYER_DOMESTICATION',
+          'BEEFALO_DOMESTICATION_ATTACKED_BY_PLAYER_OBEDIENCE',
+          // beefaloherd.lua's mood.
+          'BEEFALO_MATING_SEASON_LENGTH',
+          'BEEFALO_MATING_SEASON_WAIT',
+          'BEEFALO_MATING_ENABLED',
+        ],
+      },
+    ),
+    // The fight. SGBeefalo 45-68, 602-656, 878-951, 1001-1004: struck, it hits, and goes for its attacker.
+    fight('replay-attacked', {
+      steps: [
+        { advance: 2 },
+        { componentField: ['combat', 'lastwasattackedtime', 'now'] },
+        attackedBy(),
+        { advance: 1 },
+        // An attack is not interrupted by a blow.
+        { animationDone: 'animover' },
+        { advance: 60 },
+        attackedBy(),
+        { advance: 20 },
+        { animationDone: 'animqueueover' },
+        { advance: 5 },
+      ],
+    }),
+    fight('replay-attack', {
+      stategraphOnly: true,
+      steps: [{ advance: 2 }, doattack, { advance: 16 }, { animationDone: 'animqueueover' }, { advance: 2 }],
+    }),
+    fight('replay-chase', {
+      entities: [{ ...player, position: [12, 0, 0] }],
+      steps: [
+        { advance: 2 },
+        attackedBy(),
+        { advance: 1 },
+        { animationDone: 'animover' },
+        { advance: 6 },
+        { animationDone: 'animover' },
+        { advance: 40 },
+        { moveTarget: ['player', 2, 0, 0] },
+        { advance: 40 },
+        { animationDone: 'animqueueover' },
+        { moveTarget: ['player', 60, 0, 0] },
+        // MAX_CHASE_TIME, 6 s.
+        { advance: 200 },
+      ],
+    }),
+    // SGBeefalo 156-161, beefalo.lua 315-335: in the mating season it calls, goes for who is near, and lets go when the
+    // chase leaves the herd.
+    fight('replay-mood', {
+      stategraphOnly: true,
+      entities: [{ ...player, position: [40, 0, 0] }],
+      steps: [
+        moody(true),
+        { advance: 60 },
+        { animationDone: 'animover' },
+        { advance: 2 },
+        { moveTarget: ['player', 4, 0, 0] },
+        { advance: 40 },
+        moody(false),
+        { advance: 40 },
+      ],
+    }),
+    fight('replay-death', {
+      instanceMethods: ['StartThread'],
+      stategraphOnly: true,
+      steps: [{ advance: 2 }, { event: 'death', data: { cause: 'player' } }, { advance: 62 }],
+    }),
+    fight('replay-panic', {
+      steps: [{ advance: 2 }, { componentField: ['health', 'takingfiredamage', true] }, { advance: 40 }],
+    }),
+    fight('replay-electrocute', {
+      stategraphOnly: true,
+      queries: { freezable: { IsFrozen: false, IsThawing: false }, burnable: { IsBurning: false } },
+      steps: [
+        { advance: 2 },
+        { event: 'electrocute', data: { attacker: 'player' }, dataTargets: ['attacker'] },
+        { advance: 40 },
+      ],
+    }),
+    fight('replay-frozen', {
+      stategraphOnly: true,
+      steps: [
+        { advance: 2 },
+        { event: 'freeze' },
+        { advance: 3 },
+        { event: 'onthaw' },
+        { advance: 3 },
+        { event: 'unfreeze' },
+        { advance: 2 },
+      ],
+      queries: { freezable: { IsFrozen: true, IsThawing: false } },
+    }),
   ],
   replayAnimationSeconds: () =>
-    clipSeconds(new Map([['walk_loop', bankClips('anim/beefalo_basic.zip', 'beefalo').get('walk_loop')]]), 'beefalo'),
+    clipSeconds(new Map(LOOPS.map(loop => [loop, mergedClips(CLIP_ARCHIVES, 'beefalo').clips.get(loop)])), 'beefalo'),
   clipDomains: () => ({}),
   typeImports: [
     ['EntityPersistData', '../saveRecord'],
     [instance, '../beefalo'],
+    ['CombatInst', '../../../componets/src/combat'],
   ],
 };
 
@@ -251,6 +436,11 @@ function config(snapshot) {
   const [mass] = args(client, 'Physics', 'SetMass');
   const [radius] = args(client, 'Physics', 'SetCapsule');
   const { tuning } = master;
+  const fight = snapshot.recordings.find(({ scenario }) => (scenario.name ?? scenario) === 'master-combat');
+  const [, shareRange, , shareMax] = ops(fight, 'components.combat', 'ShareTarget')[0].args;
+  const [lootName] = args(master, 'components.lootdropper', 'SetChanceLootTable');
+  const burnFX = args(master, 'components.burnable', 'AddBurnFX');
+  const shatterFX = args(master, 'components.freezable', 'AddShatterFX');
   // beefalo_carry, the file's other prefab, is SetNoFaced.
   const plays = snapshot.clipPlays.filter(play => play.within !== 'beefalo_carry');
   return {
@@ -298,10 +488,40 @@ function config(snapshot) {
     sleepResistance: args(master, 'components.sleeper', 'SetResistance')[0],
     propagator: propagator([master, shaved], 'large'),
     pudgySanityAura: aura,
+    brain: args(master, 'inst', 'SetBrain')[0],
+    brainConstants: snapshot.declarations.brainConstants['brains/beefalobrain.lua'],
+    clipSeconds: clipSeconds(new Map(LOOPS.map(loop => [loop, banked.get(loop)])), snapshot.prefab),
+    combat: {
+      damage: ops(master, 'components.combat', 'SetDefaultDamage').at(-1).args[0],
+      hitEffectSymbol: written(master, 'components.combat', 'hiteffectsymbol'),
+      retargetPeriod: args(master, 'components.combat', 'SetRetargetFunction')[0],
+      shareTarget: { range: shareRange, max: shareMax },
+      targetDistance: fight.tuning.BEEFALO_TARGET_DIST,
+      chaseDistance: fight.tuning.BEEFALO_CHASE_DIST,
+    },
+    matingSeason: {
+      length: fight.tuning.BEEFALO_MATING_SEASON_LENGTH,
+      wait: fight.tuning.BEEFALO_MATING_SEASON_WAIT,
+      enabled: fight.tuning.BEEFALO_MATING_ENABLED,
+    },
+    lootTable: ops(master, 'global', 'SetSharedLootTable', { entity: 0 }).find(op => op.args[0] === lootName).args[1],
+    burnable: {
+      fxLevel: args(master, 'components.burnable', 'SetFXLevel')[0],
+      burnTime: args(master, 'components.burnable', 'SetBurnTime')[0],
+      fxSymbol: burnFX[2],
+      fxOffset: burnFX[1],
+    },
+    freezable: {
+      shatterFxLevel: args(master, 'components.freezable', 'SetShatterFXLevel')[0],
+      resistance: args(master, 'components.freezable', 'SetResistance')[0],
+      shatterSymbol: shatterFX[2],
+      shatterOffset: shatterFX[1],
+    },
   };
 }
 
 const callback = { parameters: [instance], returnType: 'void' };
+const targeting = { parameters: [instance], returnType: 'CombatInst | undefined' };
 function signatures(snapshot) {
   const write = (component, name, parameters, returnType = 'void') => ({
     target: `components.${component}`,
@@ -326,6 +546,14 @@ function signatures(snapshot) {
         name: 'SetSpawnTestFn',
         kind: 'call',
         parameters: [instance],
+        returnType: 'boolean',
+      },
+      { target: 'components.combat', name: 'SetRetargetFunction', kind: 'call', ...targeting },
+      {
+        target: 'components.combat',
+        name: 'SetKeepTargetFunction',
+        kind: 'call',
+        parameters: [instance, 'CombatInst'],
         returnType: 'boolean',
       },
       ...persistRegistrations(instance),

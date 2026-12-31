@@ -1440,6 +1440,7 @@ share. A scene declares:
 - `cave`: a world with the tag `cave`, one room without tags, and the original `quaker`; the step
   `caveIn: [prefab, x, z, density]` lets one thing fall on a place (`ms_miniquake`; a density of 0 keeps it, none leaves
   it to chance) and `quake: [seconds, debris per second]` starts a whole quake around the players (`ms_forcequake`).
+- `season`: the season of a world without `clock`, autumn if not given.
 - `gravity`: the pull on what has a mass, in units per second squared. What falls stops where it lands, without a
   bounce or a roll. The engine's own value is in no source: the cave scenes take 40, by which a fall from 35 lasts the less
   than 1.5 s that `quaker.lua` counts as the first bounce. Compare what is hit, not the tick of the landing.
@@ -5611,6 +5612,26 @@ passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl
 
 Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
 `WerepigKeepTargetFn` (combat's own update), and `prefabs/gargoyles.lua`, which has no profile.
+
+## Beefalo
+
+`beefalo` records the wild adult. Its brain is the original `beefalobrain.lua`; `beefalo_carry`, the file's other prefab, is
+not applicable. The fight of an undomesticated beefalo:
+
+| Scenario | Input | Recorded |
+| --- | --- | --- |
+| `master-combat` | `attacked` by a player and by another, `newcombattarget`, `healthdelta`, `death` | `DeltaDomestication(-0.3)` and `DeltaObedience(-1)` for a player only, `SetTarget`, `ShareTarget(30, 5)`; `NOCLICK` and `persists = false` |
+| `replay-attacked` | two blows | `hit`, then `attack`, whose frame 15 strikes |
+| `replay-attack`, `replay-chase` | `doattack`; a target that moves off | `atk_pre`, `atk`; `run_*` with a target, and the chase given up after `MAX_CHASE_TIME` |
+| `replay-mood` | a herd in the mating season | `tailswish` instead of grazing, `Retarget` within 5, `KeepTarget` |
+| `replay-death`, `replay-panic`, `replay-frozen`, `replay-electrocute` | their events | the shared states; `run2_*` without a target |
+
+Its scenes are in `tools/profile/beefalo-scenes.mjs`: the chain `combat`, `herd-mood` (Lua 315-335), `herd-calm` (349-372) and
+`torch-burns`. The last stands for the chain `fire`: `MakeLargeBurnableCharacter` takes no heat, so a dwarf star does not light
+a beefalo. `blast` and `sinking` do not apply, for want of `workable` and of `inventoryitem` or `structure`. A scene's `season`
+sets that of a world without `clock`; the original `mood` component of `beefaloherd` reads it.
+
+Domestication, riding, the bell's skins, the carrat of the Year of the Carrat and the contest are outside this scope.
 
 ## Hound and moonhound
 

@@ -523,6 +523,9 @@ return function(scene, read_source, clips)
     env.TheWorld = env.CreateEntity("TheWorld")
     env.TheWorld.entity:AddTransform()
     env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", cycles = 0, season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
+    if scene.season then
+        env.TheWorld.state.season, env.TheWorld.state["is" .. scene.season] = scene.season, true
+    end
     env.TheWorld.net = { components = {} }
     if scene.nightmare then
         -- A cave whose original worldstate follows the original nightmareclock, added with the quaker below.
@@ -612,9 +615,9 @@ return function(scene, read_source, clips)
         end
     end
 
-    -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.
     -- More original components of prefabs/forest.lua that the scene's prefabs ask.
     for _, name in ipairs(scene.worldComponents or {}) do env.TheWorld:AddComponent(name) end
+    -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.
     for _, event in ipairs(scene.worldEvents or {}) do
         env.TheWorld:ListenForEvent(event, function(_, data)
             operations[#operations + 1] = { tick = tick, kind = "world", name = event, args = { describe(data) } }
