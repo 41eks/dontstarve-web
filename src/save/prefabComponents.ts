@@ -1182,6 +1182,29 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
         members: array(herd.members, `${p}.members`, 36).map((id, i) => string(id, `${p}.members[${i}]`)),
       };
     }
+    // mood.lua OnSave: daysleft is divided by the world setting's multiplier, and is at most a season's length.
+    if (keys.includes('mood') && c.mood !== undefined) {
+      const p = `${path}.mood`,
+        mood = object(c.mood, p, ['inmood', 'daysleft', 'moodseasons', 'version']);
+      if (typeof mood.inmood !== 'boolean') {
+        fail(`${p}.inmood`, 'expected a boolean');
+      }
+      if (mood.version !== undefined && mood.version !== 2) {
+        fail(`${p}.version`, 'expected 2');
+      }
+      components.mood = {
+        inmood: mood.inmood,
+        daysleft: number(mood.daysleft, `${p}.daysleft`, -1, 20),
+        ...(mood.moodseasons === undefined
+          ? {}
+          : {
+              moodseasons: array(mood.moodseasons, `${p}.moodseasons`, 4).map((season, i) =>
+                choice(season, `${p}.moodseasons[${i}]`, ['autumn', 'winter', 'spring', 'summer']),
+              ),
+            }),
+        ...(mood.version === undefined ? {} : { version: mood.version }),
+      };
+    }
     // knownlocations.lua, periodicspawner.lua and beard.lua OnSave.
     if (keys.includes('knownlocations') && c.knownlocations !== undefined) {
       components.knownlocations = locations(c.knownlocations, `${path}.knownlocations`);

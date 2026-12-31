@@ -377305,7 +377305,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.25,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104948",
@@ -377317,7 +377326,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.25,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104949",
@@ -377329,7 +377347,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.25,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104950",
@@ -377341,7 +377368,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.25,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         }
       ],
       "rockyherd": [

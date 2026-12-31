@@ -210,7 +210,9 @@ export function registerPigmen(
 
 /** The herd prefabs, which herdmember makes and rockyherd breeds from. */
 export function registerHerds(target: ScenePrefabTarget) {
-  registerPrefabFamily(target, herdRegistration, {});
+  registerPrefabFamily(target, herdRegistration, {
+    secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
+  });
 }
 
 /** rocky.lua: SpawnPrefab, c_spawn, its herd and the save share its fn. */

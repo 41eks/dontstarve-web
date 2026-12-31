@@ -11,6 +11,7 @@ function member(x: number, herdLocation?: THREE.Vector3): HerdMemberEntity {
   knownlocations.RememberLocation('herd', herdLocation);
   const inst: HerdMemberEntity = {
     isValid: () => true,
+    PushEvent: vi.fn(),
     hasTag: tag => tag === 'herdmember' || tag === 'beefalo',
     getPosition: () => new THREE.Vector3(x, 0, 0),
     components: { knownlocations, herdmember: { SetHerd: vi.fn() } },
