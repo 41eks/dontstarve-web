@@ -16,6 +16,7 @@ import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs'
 const instance = 'DeerFxInstance';
 const file = 'prefabs/deer_fx.lua';
 const CIRCLES = ['deer_ice_circle', 'deer_fire_circle'];
+const CHARGES = ['deer_ice_charge', 'deer_fire_charge'];
 const EFFECTS = [...CIRCLES, 'deer_ice_fx', 'deer_ice_burst', 'deer_ice_flakes', 'deer_fire_burst', 'deer_fire_flakes'];
 
 const seconds = prefab => clipSeconds(bankClips(`anim/${prefab}.zip`, prefab), prefab);
@@ -34,15 +35,28 @@ const master = prefab => {
   };
 };
 
+/** SGdeer.lua ends a charge with its blast once the spell is cast, and with its pst when that is called off. */
+const blast = prefab => ({
+  ...master(prefab),
+  name: `${prefab}-blast`,
+  animationLength: seconds(prefab).blast,
+  runTasks: [0],
+  steps: [{ call: ['KillFX', 'blast'] }],
+});
+
 /**
- * deer_fx.lua registers nine effects on one MakeFX: the circles of Klaus's gemmed deer, what those spawn, and the two
- * charges, which only the gemmed deer spawn and which are not recorded. What the circles do to others is in the scenes.
+ * deer_fx.lua registers nine effects on one MakeFX: the circles of Klaus's gemmed deer, what those spawn, and the charges
+ * the deer hold while they cast. What the circles do to others is in the scenes.
  */
 const profile = {
   file,
   requires: ['class', 'util', 'simutil'],
   scenes: deerCircleScenes,
-  scenarios: [{ name: 'client', prefab: 'deer_ice_circle', master: false, seed: 42 }, ...EFFECTS.map(master)],
+  scenarios: [
+    { name: 'client', prefab: 'deer_ice_circle', master: false, seed: 42 },
+    ...[...EFFECTS, ...CHARGES].map(master),
+    ...CHARGES.map(blast),
+  ],
   typeImports: [
     [instance, '../deer_fx'],
     ['PrefabInstance', '../prefabInstance'],
@@ -87,7 +101,8 @@ function config(snapshot) {
         : null,
     };
   };
-  return { prefab: snapshot.prefab, effects: Object.fromEntries(EFFECTS.map(prefab => [prefab, effect(prefab)])) };
+  const effects = prefabs => Object.fromEntries(prefabs.map(prefab => [prefab, effect(prefab)]));
+  return { prefab: snapshot.prefab, effects: effects(EFFECTS), charges: effects(CHARGES) };
 }
 
 function signatures(snapshot) {
@@ -120,6 +135,9 @@ function signatures(snapshot) {
       deer_fire_circle_master_postinit: onEntity,
       OnKillFireCircle: onEntity,
       deer_fire_circle_onkillfx: kill,
+      deer_charge_common_postinit: onEntity,
+      deer_charge_master_postinit: contract(['boolean | undefined']),
+      deer_charge_onkillfx: kill,
     },
   });
 }
