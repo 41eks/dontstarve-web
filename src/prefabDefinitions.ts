@@ -2974,7 +2974,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   herds: describePrefabs(
     herdRegistration.families.herds,
-    componentParser({ keys: ['herd', 'periodicspawner'], periodicMax: ROCKY_CONFIG.tuning.ROCKY_SPAWN_DELAY }),
+    componentParser({ keys: ['herd', 'mood', 'periodicspawner'], periodicMax: ROCKY_CONFIG.tuning.ROCKY_SPAWN_DELAY }),
   ),
   // books.lua book_horticulture_spell_OnSave: the plants' entity IDs, of which the ones gone by then are skipped.
   bookHorticultureSpells: describePrefabs(

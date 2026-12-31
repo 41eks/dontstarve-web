@@ -859574,6 +859574,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117217",
                 "dst_03741E1B78B29575_beefalo_id_117315"
               ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -859603,6 +859611,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117319",
                 "dst_03741E1B78B29575_beefalo_id_117273"
               ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -859631,6 +859647,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117223",
                 "dst_03741E1B78B29575_beefalo_id_117285"
               ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -859655,6 +859679,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117337",
                 "dst_03741E1B78B29575_beefalo_id_117329",
                 "dst_03741E1B78B29575_beefalo_id_117321"
+              ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
               ]
             }
           }
@@ -859685,6 +859717,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117349",
                 "dst_03741E1B78B29575_beefalo_id_117225"
               ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -859698,7 +859738,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_03741E1B78B29575_beefaloherd_id_104573",
@@ -859725,6 +859774,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117259",
                 "dst_03741E1B78B29575_beefalo_id_117231",
                 "dst_03741E1B78B29575_beefalo_id_117233"
+              ]
+            },
+            "mood": {
+              "daysleft": 0.8,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
               ]
             }
           }

@@ -1,22 +1,20 @@
 import { Brain } from './brain';
-import { BT, PriorityNode } from '../../behaviours/src/behaviourtree';
-import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
+import { AttackWall } from '../../behaviours/src/attackwall';
+import { BT, IfNode, PriorityNode } from '../../behaviours/src/behaviourtree';
+import { ChaseAndAttack } from '../../behaviours/src/chaseandattack';
+import { FaceEntity } from '../../behaviours/src/faceentity';
 import { Follow, type FollowTarget } from '../../behaviours/src/follow';
-import type { BrainInst } from '../../behaviours/src/types';
 import { Wander } from '../../behaviours/src/wander';
 import { GetClosestInstWithTag } from '../../behaviours/src/simutil';
+import { luaFunction } from '../../componets/src/luaTrace';
+import type { BeefaloInstance as Inst } from '../../prefab/src/beefalo';
+import { BEEFALO_CONFIG } from '../../prefab/src/generated/beefalo.schema';
+import { ElectricFencePanicTrigger, IpecacsyrupPanicTrigger, PanicTrigger } from './braincommon';
 
 /** What the brain follows: the player who holds the bell, or the bell itself. */
 type BellOwner = FollowTarget & { IsOnValidGround(): boolean };
-export interface BeefaloBrainInst extends FaceEntityInst {
-  getPosition(): ReturnType<FollowTarget['getPosition']>;
-  GetCurrentPlatform(): unknown;
-  GetBeefBellOwner(): BellOwner | undefined;
-  readonly components: BrainInst['components'] & {
-    readonly follower: { GetLeader(): BellOwner | undefined };
-    readonly locomotor: NonNullable<BrainInst['components']['locomotor']>;
-  };
-}
+// Lua 24
+const { MAX_CHASE_TIME } = BEEFALO_CONFIG.brainConstants;
 
 // Lua 28-30
 const MIN_BUDDY_DIST = 0;
@@ -24,15 +22,15 @@ const TARGET_BUDDY_DIST = 4;
 const MAX_BUDDY_DIST = 18;
 
 // Lua 188-190
-function GetLeader(inst: BeefaloBrainInst): BellOwner | undefined {
-  return inst.components.follower.GetLeader();
+function GetLeader(inst: Inst): BellOwner | undefined {
+  return inst.components.follower.GetLeader() as BellOwner | undefined;
 }
 
-/** beefalobrain.lua's passive wild-adult branch; combat, domestication and salt are unported. */
+/** beefalobrain.lua's wild-adult branch; naming, hitching, domestication and salt are unported. */
 export class BeefaloBrain extends Brain {
-  private readonly beefalo: BeefaloBrainInst;
+  private readonly beefalo: Inst;
   private readonly scale: number;
-  constructor(inst: BeefaloBrainInst, worldScale = 1) {
+  constructor(inst: Inst, worldScale = 1) {
     super(inst);
     this.beefalo = inst;
     this.scale = worldScale;
@@ -45,11 +43,21 @@ export class BeefaloBrain extends Brain {
       inst,
       new PriorityNode(
         [
+          // Lua 203-208. Not ported (Lua 210-218): being named and hitched.
+          PanicTrigger(inst),
+          ElectricFencePanicTrigger(inst),
+          IpecacsyrupPanicTrigger(inst),
+          IfNode(
+            luaFunction('hastarget', () => inst.components.combat.target !== undefined),
+            'hastarget',
+            new AttackWall(inst),
+          ),
+          new ChaseAndAttack(inst, MAX_CHASE_TIME),
           // Lua 216-220. The second Follow (Lua 221-229) is for a leader without the bell tag, which none ported is.
           new Follow(
             inst,
             () => {
-              const bell_owner = inst.GetBeefBellOwner() ?? GetLeader(inst);
+              const bell_owner = (inst.GetBeefBellOwner() as BellOwner | undefined) ?? GetLeader(inst);
               return bell_owner?.IsOnValidGround() && !bell_owner.hasTag('pocketdimension_container')
                 ? bell_owner
                 : undefined;

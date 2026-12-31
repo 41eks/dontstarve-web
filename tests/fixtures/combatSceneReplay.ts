@@ -1,0 +1,380 @@
+import { readFile } from 'node:fs/promises';
+import * as CANNON from 'cannon-es';
+import * as THREE from 'three';
+import { expect, vi } from 'vitest';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { createSignal, scheduler, type WorldPhase, type WorldSeason } from '@dontstarve-web/signals';
+import { inventorySlotAddress } from '../../packages/inventory/src';
+import { Combat } from '../../packages/componets/src/combat';
+import { Freezable } from '../../packages/componets/src/freezable';
+import { Health } from '../../packages/componets/src/health';
+import { Leader } from '../../packages/componets/src/leader';
+import { GROUND_COLLISION_GROUP } from '../../packages/componets/src/physicsBinding';
+import { PhysicsWorld } from '../../packages/componets/src/physicsWorld';
+import { trackInWorld } from './entsFixture';
+import { ItemWorldFixture } from './itemWorldFixture';
+import { createPickupInventory } from './pickupFixture';
+import { createInventoryStore } from './testInventory';
+import { testPlayer } from './testPlayer';
+import { bindTestWorld } from './worldContentFixture';
+import { beefaloPrefabs } from '../../packages/prefab/src/beefalo';
+import { bishopPrefabs } from '../../packages/prefab/src/bishop';
+import { bunnymanPrefabs } from '../../packages/prefab/src/bunnyman';
+import { addComponent } from '../../packages/prefab/src/components';
+import { evergreenPrefabs } from '../../packages/prefab/src/evergreens';
+import { herdPrefabs } from '../../packages/prefab/src/herds';
+import { houndPrefabs } from '../../packages/prefab/src/hound';
+import { knightPrefabs } from '../../packages/prefab/src/knight';
+import { mermPrefabs } from '../../packages/prefab/src/merm';
+import { moonspiderSpikePrefabs } from '../../packages/prefab/src/moonspider_spike';
+import { pigmanPrefabs } from '../../packages/prefab/src/pigman';
+import type { ItemEntity } from '../../packages/inventory/src';
+import { createEmptyEntity, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { rockyPrefabs } from '../../packages/prefab/src/rocky';
+import { rookPrefabs } from '../../packages/prefab/src/rook';
+import { SpawnPrefab } from '../../packages/prefab/src/SpawnPrefab';
+import { staffProjectilePrefabs } from '../../packages/prefab/src/staff_projectile';
+import { Update } from '../../packages/prefab/src/update';
+import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
+
+type Position = [number, number, number];
+export interface Entity {
+  id: string;
+  prefab?: string;
+  position?: Position;
+  health: number;
+  damage: number;
+  radius?: number;
+  components?: string[];
+  tags?: string[];
+  player?: boolean;
+}
+export interface Operation {
+  tick: number;
+  entity: string;
+  kind: string;
+  name: string;
+  args?: unknown[];
+  data?: Record<string, unknown>;
+}
+export interface RecordedScene {
+  name: string;
+  entities: Entity[];
+  steps: Record<string, unknown>[];
+  operations: Operation[];
+  states: {
+    tick: number;
+    step: number;
+    entities: { entity: string; health: number; x?: number; y?: number; z?: number }[];
+  }[];
+}
+export type Fighter = PrefabInstance & { components: { combat: Combat; health: Health } };
+
+export const recorded = async (profile: string, scene: string): Promise<RecordedScene> => {
+  const file = new URL(`../../tools/profile/snapshots/${profile}.json`, import.meta.url);
+  const { scenes } = JSON.parse(await readFile(file, 'utf8')) as { scenes: RecordedScene[] };
+  return scenes.find(({ name }) => name === scene)!;
+};
+
+/** What an entity was told: the tick, the event, and who struck it for how much, or whom it targets. */
+export type Told = readonly [tick: number, event: string, by?: string, damage?: unknown];
+export const EVENTS = [
+  'attacked',
+  'makefriend',
+  'startfollowing',
+  'stopfollowing',
+  'worked',
+  'workfinished',
+  'newcombattarget',
+  'death',
+  'loot_prefab_spawned',
+  'freeze',
+  'onignite',
+  'onburnt',
+  'onextinguish',
+];
+/** A piece of loot by its prefab: the recorded IDs are `<prefab>#<n>`. */
+const loot = (value: unknown, id: (value: unknown) => string): string =>
+  (value as PrefabInstance).prefab ?? id(value).split('#')[0];
+/** Events whose data is the target. */
+const TARGETED = ['newcombattarget', 'droppedtarget', 'giveuptarget', 'doattack'];
+const summary = (
+  tick: number,
+  name: string,
+  data: Record<string, unknown> = {},
+  id: (value: unknown) => string,
+): Told =>
+  name === 'attacked'
+    ? [tick, name, id(data.attacker), data.damage]
+    : TARGETED.includes(name)
+      ? [tick, name, id(data.target)]
+      : name === 'onignite'
+        ? [tick, name, id(data.source)]
+        : name === 'startfollowing' || name === 'stopfollowing'
+          ? [tick, name, id(data.leader)]
+          : name === 'worked' || name === 'workfinished'
+            ? [tick, name, id(data.worker)]
+            : name === 'loot_prefab_spawned'
+              ? [tick, name, loot(data.loot, id)]
+              : [tick, name];
+
+export const luaTold = ({ operations }: RecordedScene, entity: string, events: readonly string[] = EVENTS): Told[] =>
+  operations
+    .filter(op => op.entity === entity && op.kind === 'event' && events.includes(op.name))
+    .map(({ tick, name, data }) => summary(tick, name, data, value => (value as { entity: string }).entity));
+
+/** Stubs what the scenes' worlds load with, for beforeEach. */
+export function stubSceneAssets(): void {
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
+  );
+}
+
+/** What the attacker may carry. */
+const ITEMS = ['firestaff', 'torch'];
+const DAY_SECONDS = 480;
+
+export interface ReplayOptions {
+  season?: WorldSeason;
+  /** The events `told` keeps. */
+  events?: readonly string[];
+  /** What each roll of the subject's chance loot gives. */
+  lootRoll?: number;
+  /** Draws a fixed sequence rather than one number, for creatures whose way must vary: one draw panics along one line. */
+  seed?: number;
+  /** Off, creatures pass through each other, as in the recorder. */
+  collide?: boolean;
+}
+
+/** combat:SetRetargetFunction(period, ...) of those that find the attacker before its blow: 3 for the clockworks. */
+const RETARGET_PERIODS: Record<string, number> = { spider_water: 2, beefalo: 1 };
+const CLOCKWORK_RETARGET_PERIOD = 3;
+/** The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick. */
+function lookedAt({ operations }: RecordedScene, entity: string): number | undefined {
+  const events = operations.filter(({ kind, name }) => kind === 'event' && EVENTS.includes(name));
+  const struck = events.findIndex(op => op.entity === 'subject' && (op.name === 'attacked' || op.name === 'onignite'));
+  const first = events.findIndex(op => op.entity === entity);
+  return first >= 0 && (struck < 0 || first < struck) && events[first].name === 'newcombattarget'
+    ? events[first].tick
+    : undefined;
+}
+
+/** propagator.lua OnUpdate: a player's fire burns with pvp_damagemod (0.5) of its heat each PROPAGATOR_DT (0.5 s). */
+const BURN_OF_HEAT = 0.5 * 0.5;
+/** What health:DoFireDamage was given for `entity`, each time. */
+export const burns = ({ operations }: RecordedScene, entity: string) =>
+  operations.filter(op => op.entity === entity && op.name === 'health:DoFireDamage').map(op => op.args![0] as number);
+
+/** What Math.random gives once all are spawned, 0.5 unless named here: at 0.1 one of the moon spider's spikes comes up under its target. */
+const DRAWS: Record<string, number> = { spider_moon: 0.1 };
+
+/** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
+export async function replay(
+  scene: RecordedScene,
+  { season = 'autumn', events = EVENTS, lootRoll, seed, collide = true }: ReplayOptions = {},
+) {
+  const { entities, steps, states } = scene;
+  const sources = bindTestWorld();
+  sources.season.set({ season, progress: 0.5 });
+  let drawn = seed ?? 0;
+  const roll = vi.spyOn(Math, 'random');
+  const draw = (value: number) =>
+    seed === undefined
+      ? roll.mockReturnValue(value)
+      : roll.mockImplementation(() => (drawn = (drawn * 48271) % 2147483647) / 2147483647);
+  draw(0.5);
+  const inventory = createPickupInventory();
+  const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+  const ground = new CANNON.Body({ mass: 0, shape: new CANNON.Plane(), material: new CANNON.Material('ground') });
+  ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+  ground.collisionFilterGroup = GROUND_COLLISION_GROUP;
+  physics.addBody(ground);
+  const world = new ItemWorldFixture(
+    new THREE.Scene(),
+    new THREE.PerspectiveCamera(),
+    undefined,
+    inventory,
+    '/dst/data/anim',
+    new THREE.Group(),
+    {},
+    {},
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    physics,
+  );
+  world.prefabs.register(pigmanPrefabs({ isInLight: () => true }));
+  world.prefabs.register(bunnymanPrefabs({}));
+  world.prefabs.register(houndPrefabs());
+  world.prefabs.register(knightPrefabs());
+  world.prefabs.register(rookPrefabs({ physics }));
+  world.prefabs.register(bishopPrefabs());
+  world.prefabs.register(staffProjectilePrefabs());
+  world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
+  const beefaloWorld = {
+    clock: createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
+    random: () => Math.random(),
+    secondsUntilNextDay: (now: number) => DAY_SECONDS - (now % DAY_SECONDS),
+    spawnPrize: vi.fn(),
+    spawnPoop: vi.fn(),
+  };
+  world.prefabs.register(beefaloPrefabs(beefaloWorld));
+  world.prefabs.register(herdPrefabs(beefaloWorld));
+  world.prefabs.register(moonspiderSpikePrefabs());
+  world.prefabs.register(rockyPrefabs());
+  world.prefabs.register(worldFxPrefabs());
+  world.prefabs.register(evergreenPrefabs({ camera: new THREE.PerspectiveCamera() }));
+
+  let tick = 0;
+  const insts = new Map<string, Fighter>();
+  const told: Record<string, Told[]> = {};
+  const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
+  const item = entities.find(({ prefab }) => prefab !== undefined && ITEMS.includes(prefab))?.prefab ?? 'firestaff';
+  const carried = createInventoryStore([{ slot_index: 0, id: item, num: 1 }]);
+  for (const {
+    id: name,
+    prefab,
+    position = [0, 0, 0],
+    health,
+    damage,
+    radius,
+    components,
+    tags,
+    player: isPlayer,
+  } of entities) {
+    if (prefab === item) {
+      insts.set(name, carried.getEntity(inventorySlotAddress(0)) as unknown as Fighter);
+      continue;
+    }
+    const at = new THREE.Vector3(...position.map(value => dstUnitsToWorld(value)));
+    let inst: Fighter;
+    if (name === 'gift') {
+      const gift = SpawnPrefab(prefab!) as ItemEntity;
+      inventory.GiveItem(gift);
+      inst = gift as unknown as Fighter;
+    } else if (prefab) {
+      // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
+      const look = lookedAt(scene, name);
+      if (look !== undefined) {
+        roll.mockReturnValue(((look - 0.5) / 30 / (RETARGET_PERIODS[prefab] ?? CLOCKWORK_RETARGET_PERIOD)) % 1);
+      }
+      inst = world.prefabs.spawn(prefab, at) as Fighter;
+      draw(0.5);
+      if (!collide) {
+        // The ground alone holds them.
+        inst.physicsBody!.collisionFilterMask = GROUND_COLLISION_GROUP;
+      }
+      // MakeSmallPropagator and MakeLargePropagator draw the heat of its fire.
+      const [burn] = burns(scene, name);
+      if (burn) {
+        inst.components.propagator!.heatoutput = burn / BURN_OF_HEAT;
+      }
+    } else {
+      const player = isPlayer
+        ? testPlayer({ tags, position: at, inventory: name === 'leader' ? inventory : carried })
+        : trackInWorld(createEmptyEntity(name).instance);
+      player.setPosition(at.x, at.y, at.z);
+      addComponent(player, 'health', Health, health);
+      addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
+      inst = player as unknown as Fighter;
+      inst.physicsRadiusOverride = radius;
+      if (components?.includes('freezable')) {
+        addComponent(inst, 'freezable', Freezable);
+      }
+      if (components?.includes('leader')) {
+        addComponent(inst, 'leader', Leader);
+      }
+    }
+    insts.set(name, inst);
+    told[name] = [];
+    const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
+    // Told before its own listeners are, as the recording has it.
+    vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
+      if (events.includes(event)) {
+        told[name].push(summary(tick, event, data as Record<string, unknown>, id));
+      }
+      PushEvent(event, data);
+    }) as never);
+  }
+  const steady = DRAWS[entities.find(({ id }) => id === 'subject')!.prefab!] ?? 0.5;
+  draw(steady);
+  const { lootdropper } = insts.get('subject')!.components;
+  if (lootdropper && lootRoll !== undefined) {
+    const DropLoot = lootdropper.DropLoot.bind(lootdropper);
+    vi.spyOn(lootdropper, 'DropLoot').mockImplementation(position => {
+      roll.mockReturnValue(lootRoll);
+      const dropped = DropLoot(position);
+      draw(steady);
+      return dropped;
+    });
+  }
+  /** Transform:SetPosition in DST units; a body goes along with it. */
+  const move = (name: string, ...to: [number, number, number]) => {
+    const inst = insts.get(name)!;
+    const [x, y, z] = to.map(value => dstUnitsToWorld(value));
+    inst.setPosition(x, y, z);
+    if (inst.physicsBody) {
+      inst.physics.Teleport();
+    }
+  };
+  const DoFireDamage = vi.spyOn(insts.get('subject')!.components.health, 'DoFireDamage');
+  const run: Record<string, (value: never) => void | Promise<void>> = {
+    async advance(ticks: number) {
+      for (let i = 0; i < ticks; i++) {
+        tick += 1;
+        scheduler.advance(1 / 30);
+        Update(1 / 30);
+        physics.step(1 / 30);
+        // The effects that take a change of physics to its body run in a microtask, as between two frames.
+        await Promise.resolve();
+      }
+    },
+    equip: ([item]: [string, string]) =>
+      void expect(carried.EquipFromInventory(insts.get(item) as unknown as ItemEntity)).toBe(true),
+    attack: ([from, to]: [string, string]) => void insts.get(from)!.components.combat.DoAttack(insts.get(to)),
+    health: ([name, value]: [string, number]) => insts.get(name)!.components.health.SetVal(value),
+    hit: ([name, by, damage]: [string, string, number]) =>
+      void insts.get(name)!.components.combat.GetAttacked(insts.get(by), damage),
+    give: ([item, taker, giver]: [string, string, string]) =>
+      void expect(
+        insts.get(taker)!.components.trader!.AcceptGift(insts.get(giver) as never, insts.get(item) as never),
+      ).toBe(true),
+    target: ([name, target]: [string, string]) => insts.get(name)!.components.combat.SetTarget(insts.get(target)),
+    moveTo: ([name, ...to]: [string, number, number, number]) => move(name, ...to),
+    stateTags: ([name, ...tags]: string[]) => {
+      const sg = {
+        hasStateTag: (tag: string) => tags.includes(tag),
+        hasAnyStateTag: (...any: string[]) => any.some(sg.hasStateTag),
+      };
+      (insts.get(name) as unknown as { sg?: typeof sg }).sg = tags.length > 0 ? sg : undefined;
+    },
+  };
+  for (const [index, step] of steps.entries()) {
+    // A scene that records positions has each step begin where its creatures had wandered to.
+    for (const { entity, x, y, z } of states.find(state => state.step === index)?.entities ?? []) {
+      if (x !== undefined) {
+        move(entity, x, y!, z!);
+      }
+    }
+    const [[kind, value]] = Object.entries(step);
+    await run[kind](value as never);
+  }
+  // The recorded one is gone on the last tick; the states here differ from the Lua's by up to one.
+  await run.advance(2 as never);
+  const valid = insts.get('subject')!.isValid();
+  const health = insts.get('subject')!.components.health.currenthealth;
+  const { x } = insts.get('subject')!.getPosition();
+  const burnt = DoFireDamage.mock.calls.map(([amount]) => amount);
+  world.dispose();
+  carried.dispose();
+  inventory.dispose();
+  sources.unbind();
+  return { told, valid, health, burnt, x };
+}

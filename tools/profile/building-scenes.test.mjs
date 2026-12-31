@@ -112,6 +112,45 @@ test('the suppressor puts a burning pot out once in range, and the pot is whole'
   assert.equal(spawned('suppressor-fire', 'snowball'), 1);
 });
 
+test('the snowball that puts a pot out freezes the pigman beside it, not the hound of fire, the player or who is far', () => {
+  const name = 'suppressor-freezes';
+  const [hit, ...more] = ticks(name, 'snowball#1', 'complexprojectile:Hit');
+  assert.deepEqual([more, spawned(name, 'snowball')], [[], 1]);
+  assert.deepEqual(ticks(name, 'pot', 'onextinguish'), [hit]);
+  const chill = entity =>
+    operations(name, entity, 'freezable:AddColdness')
+      .filter(({ args }) => args[0] > 0)
+      .map(({ tick, args }) => [tick, ...args]);
+  // FIRESUPPRESSOR_ADD_COLDNESS is 2; a pigman's resistance is 1, the hound's 4.
+  assert.deepEqual(['near', 'firehound', 'player', 'far'].map(chill), [[[hit, 2]], [[hit, 2]], [], []]);
+  // 10 s frozen, 10 s thawing.
+  assert.deepEqual(
+    ['freeze', 'onthaw', 'unfreeze'].map(event => ticks(name, 'near', event)),
+    [[hit], [hit + 300], [hit + 600]],
+  );
+  for (const entity of ['firehound', 'player', 'far']) {
+    assert.deepEqual(ticks(name, entity, 'freeze'), [], entity);
+  }
+});
+
+test('one snowball puts out the pigman a fire staff lit, running, and freezes it', () => {
+  const name = 'suppressor-burning-creature';
+  const [ignite] = ticks(name, 'subject', 'onignite');
+  const [shot] = ticks(name, 'suppressor', 'putoutfire');
+  const [hit] = ticks(name, 'snowball#1', 'complexprojectile:Hit');
+  assert.ok(ignite < shot && shot < hit);
+  assert.equal(spawned(name, 'snowball'), 1);
+  assert.deepEqual(
+    ['onextinguish', 'freeze', 'onthaw', 'unfreeze', 'onburnt'].map(event => ticks(name, 'subject', event)),
+    [[hit], [hit], [hit + 300], [hit + 600], []],
+  );
+  assert.deepEqual([...ticks(name, 'far', 'freeze'), ...ticks(name, 'attacker', 'freeze')], []);
+  const subject = scene(name)
+    .states.at(-1)
+    .entities.find(({ entity }) => entity === 'subject');
+  assert.ok(subject.valid && subject.health < 250);
+});
+
 for (const { prefab, profile } of [cookpot, firesuppressor]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,

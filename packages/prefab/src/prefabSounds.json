@@ -616,6 +616,9 @@
    "rifts4/beefalo_revive/player_debuff"
   ],
   "beefalo": [
+   "dontstarve/beefalo/yell",
+   "dontstarve/beefalo/angry",
+   "dontstarve/beefalo/tail_swish",
    "dontstarve/beefalo/curious",
    "dontstarve/beefalo/sleep",
    "dontstarve/beefalo/hairgrow_vocal",
@@ -624,6 +627,9 @@
    "turnoftides/creatures/together/carrat/reaction"
   ],
   "beefalo_carry": [
+   "dontstarve/beefalo/yell",
+   "dontstarve/beefalo/angry",
+   "dontstarve/beefalo/tail_swish",
    "dontstarve/beefalo/curious",
    "dontstarve/beefalo/sleep",
    "dontstarve/beefalo/hairgrow_vocal",

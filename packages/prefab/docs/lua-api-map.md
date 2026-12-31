@@ -306,6 +306,7 @@
 | `POINT.inventoryitem` → `ACTIONS.DROP` | `PlayerActionPicker` 左键收集光标槽的 DROP，`actionfns.ts` 在 `doshortaction` 的执行帧调用 `InventoryStore.DropItem` | 光标槽内的 `pinecone` | 走到目标点后丢整堆，提交时重验库存归属。 |
 | `tree:growfromseed()` | `EvergreenInstance.growfromseed()` | `pinecone_sapling.ts`、`evergreens.ts` | 设置第一阶段后播种子生长，再将随机 sway 加入队列。 |
 | `inst:WatchWorldState("isnight", fn)`（只在值变化时调用） | 世界 `Cycle` 信号上的 `createMemo` + `createEffect`，比较上一次的值再调用，`inst.onRemove` 里停止 | `fireflies.ts`（`WatchIsNight`） | |
+| `inst:WatchWorldState("season", fn)`（组件里） | `TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop))` + `createRenderEffect`，与上一个季节不同时 `untrack(fn)` | `mood.ts`、`herds.ts`（`rockyherd`） | 组件的 `cycles` 用到下一天边界的 `ComponentTimer`，不订阅 |
 | `inst:ListenForEvent(event, fn, source)`、`PushEvent`、`RemoveEventCallback` | 同名方法 | `mushroom_light.ts` | `fn(inst, data)`，`inst` 是推送事件的实体；`source` 监听别的实体，双方记账，任一方 Remove 时自动解除；`ListenForEvent` 另返回取消函数；`PushEvent` 先同步调用监听方，`inst.sg` 监听该事件时给它排队（到 tick 末尾才处理，推送后不能立刻读新状态），再转给 `inst.brain`，不要再手写转发；`PushEventImmediate` 让 `inst.sg` 当场处理；不用 `model` 事件 |
 | `TheWorld:PushEvent("atriumpowered", ispowered)` 与以 `TheWorld` 为 source 的 `ListenForEvent` | `TheWorld.PushEvent(event, data)`／`inst.onRemove(TheWorld.ListenForEvent(event, fn))`，随实例移除退订 | `atrium_gate.ts`、`atrium_fence.ts` | 大门的读档后阶段派发已供电事件。 |
 | `TheWorld.net` 上的 `ListenForEvent`（如 `warnquake`） | 同样用 `TheWorld.ListenForEvent`，事件登记在 `WorldEvents` | `monkeybarrel.ts` | 网络事件源不是实体，不能作为 `inst.ListenForEvent` 的 source |

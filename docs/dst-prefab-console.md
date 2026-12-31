@@ -72,7 +72,7 @@
 
 2026-12-13 补充农田 `slow_farmplot`／`fast_farmplot` 与作物 `plant_normal`。`prefabs/farmplot.lua` 用 `plot(2)`／`plot(3)` 注册两种农田，`recipes.lua` 只有它们的 `DeconstructRecipe`，原版不能制作，只能 `c_spawn`；`fn` 没有 `inventoryitem`，`c_give` 拒绝。`prefabs/plant_normal.lua` 的 `MakePlant("plant_normal", …)` 注册作物，`MakeFX` 注册 `plant_dug_small_fx`／`plant_dug_medium_fx`／`plant_dug_large_fx`，都没有 `inventoryitem`。项目接入这些 ID 的 `c_spawn`、农田与单独作物的 `c_save()` 与读档：农田存 `burnt`、`savedrotation` 和 `grower`（`crops` 为各作物的 `GetSaveRecord` 加 `x`／`z`，以及 `cycles_left`），作物存 `crop` 与 `witherable`；特效 `persists = false` 不入档。种子带 `plantable` 后可对农田 `PLANT`，成熟作物可 `HARVEST`。`plant_normal_ground`、`*_farmplot_placer` 未移植。
 
-2026-12-13 补充 `beefaloherd`、`lightninggoatherd`、`grassgekkoherd`：`prefabs/beefaloherd.lua`、`lightninggoatherd.lua`、`grassgekkoherd.lua` 的 `fn` 只建 Transform（非联网实体），带 `herd`、`NOBLOCK`、`NOCLICK` 标签和 `herd` 组件，没有 inventoryitem，原版可 `c_spawn`、不能 `c_give`。项目三者都接入 `c_spawn`（在鼠标位置生成空牧群，下一次更新收拢 40 码内的成员）、`c_save()` 与读档，`c_give` 拒绝。存档字段只有 `herd:OnSave` 的 `members`（成员 GUID，读档由 LoadPostPass 重新加入）；`beefaloherd` 的 `mood` 和 `lightninggoatherd` 的 `periodicspawner` 未移植，导入时丢弃。`Cluster_65` 地表快照 `0000000333` 导入 7 个牦牛群、2 个羊群、17 个草壁虎群，洞穴快照有 4 个没有成员的牦牛群。
+2026-12-13 补充 `beefaloherd`、`lightninggoatherd`、`grassgekkoherd`：`prefabs/beefaloherd.lua`、`lightninggoatherd.lua`、`grassgekkoherd.lua` 的 `fn` 只建 Transform（非联网实体），带 `herd`、`NOBLOCK`、`NOCLICK` 标签和 `herd` 组件，没有 inventoryitem，原版可 `c_spawn`、不能 `c_give`。项目三者都接入 `c_spawn`（在鼠标位置生成空牧群，下一次更新收拢 40 码内的成员）、`c_save()` 与读档，`c_give` 拒绝。存档字段只有 `herd:OnSave` 的 `members`（成员 GUID，读档由 LoadPostPass 重新加入）；`beefaloherd` 另存 `mood`（`inmood`、`daysleft`、`moodseasons`、`version`）；`lightninggoatherd` 的 `periodicspawner` 未移植，导入时丢弃。`Cluster_65` 地表快照 `0000000333` 导入 7 个牦牛群、2 个羊群、17 个草壁虎群，洞穴快照有 4 个没有成员的牦牛群。
 
 2026-12-12 补充 `tentacle`：`prefabs/tentacle.lua` 用 `Prefab("tentacle", fn, assets, prefabs)` 注册沼泽触手，`fn` 没有 `inventoryitem`，原版可 `c_spawn("tentacle")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，`c_give("tentacle")` 拒绝。`fn` 使用 `anim/tentacle.zip` 的 bank／build `tentacle`，构造时 `PlayAnimation("idle")`，由 `SGtentacle` 接管（唤醒／潜地循环、攻击、受击、死亡与冰冻状态）。存档字段：`tentacle.lua` 没有自己的 `OnSave`，只有 `health:OnSave` 的当前血量（源只有 `health`，项目 `Health` 写 `health`／`maxhealth`）。`Cluster_65` 最新地表快照 `0000000333` 有 120 条（血量 105～500），全部导入；洞穴没有。同文件的 `tentaclespike`、`tentaclespots`、`tentacle_arm` 等是独立 prefab，只有共用的资源审计，未在此扩展。
 
@@ -716,7 +716,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `magician_chest` | 已接入 `c_spawn("magician_chest")` | `c_give` 拒绝 | `prefabs/magician_chest.lua:198`。箱体保存外观、烧毁与月雹积层，储物内容随分片的 `shadow_container` 保存 |
 | `minotaurchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
 | `terrariumchest` | 可生成 | 不能入栏 | `prefabs/treasurechest.lua` |
-| `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛；驯养（含 PUDGY 的理智光环）、骑乘、战斗、死亡未移植 |
+| `beefalo` | 可生成 | 不能入栏 | `prefabs/beefalo.lua`：移植野生成年牦牛，含战斗、发情、死亡掉落、冰冻和电击；驯养（含 PUDGY 的理智光环）、骑乘未移植 |
 | `pigman` | 可生成 | 不能入栏 | `prefabs/pigman.lua:859`，支持世界存档与随机外观恢复；疯猪形态由 `SGwerepig` 和 `werepigbrain` 驱动 |
 | `bunnyman` | 可生成 | 不能入栏 | `prefabs/bunnyman.lua:521`，支持名字、生命、库存、强制噩梦计时器与外观的存档恢复 |
 | `merm` | 可生成 | 不能入栏 | `prefabs/merm.lua`、`stategraphs/SGmerm.lua` 与 `brains/mermbrain.lua`，技能树除外。没有 inventoryitem，`c_give` 拒绝。用 `c_spawn("merm")`、`c_save()` 验证世界恢复（ID、位置、名字、生命、携带物与帽子、计时器、`mermcandidate`、`wantstoteleport`、`mummy`） |
