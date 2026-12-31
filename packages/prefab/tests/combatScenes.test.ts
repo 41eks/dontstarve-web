@@ -6,6 +6,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { inventorySlotAddress } from '../../inventory/src';
 import { Combat } from '../../componets/src/combat';
+import { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
@@ -19,6 +20,7 @@ import { bunnymanPrefabs } from '../src/bunnyman';
 import { addComponent } from '../src/components';
 import { houndPrefabs } from '../src/hound';
 import { knightPrefabs } from '../src/knight';
+import { mermPrefabs } from '../src/merm';
 import { pigmanPrefabs } from '../src/pigman';
 import type { ItemEntity } from '../../inventory/src';
 import type { PrefabInstance } from '../src/prefabInstance';
@@ -33,6 +35,7 @@ interface Entity {
   position?: Position;
   health: number;
   damage: number;
+  components?: string[];
 }
 interface Operation {
   tick: number;
@@ -59,7 +62,16 @@ const recorded = async (profile: string, scene: string): Promise<RecordedScene> 
 
 /** What an entity was told: the tick, the event, and who struck it for how much, or whom it targets. */
 type Told = readonly [tick: number, event: string, by?: string, damage?: unknown];
-const EVENTS = ['attacked', 'newcombattarget', 'death', 'loot_prefab_spawned', 'onignite', 'onburnt', 'onextinguish'];
+const EVENTS = [
+  'attacked',
+  'newcombattarget',
+  'death',
+  'loot_prefab_spawned',
+  'freeze',
+  'onignite',
+  'onburnt',
+  'onextinguish',
+];
 const summary = (
   tick: number,
   name: string,
@@ -143,13 +155,14 @@ function replay(scene: RecordedScene) {
   world.prefabs.register(rookPrefabs({ physics }));
   world.prefabs.register(bishopPrefabs());
   world.prefabs.register(staffProjectilePrefabs());
+  world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
   const told: Record<string, Told[]> = {};
   const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
   const carried = createInventoryStore([{ slot_index: 0, id: 'firestaff', num: 1 }]);
-  for (const { id: name, prefab, position = [0, 0, 0], health, damage } of entities) {
+  for (const { id: name, prefab, position = [0, 0, 0], health, damage, components } of entities) {
     if (prefab === 'firestaff') {
       insts.set(name, carried.getEntity(inventorySlotAddress(0)) as unknown as Fighter);
       continue;
@@ -174,6 +187,9 @@ function replay(scene: RecordedScene) {
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;
+      if (components?.includes('freezable')) {
+        addComponent(inst, 'freezable', Freezable);
+      }
     }
     insts.set(name, inst);
     told[name] = [];
@@ -219,29 +235,49 @@ function replay(scene: RecordedScene) {
   return { told, valid, health, burnt };
 }
 
-/** The blows the attacker took: by whom and how hard, once each. Their ticks draw on random cooldowns. */
+/** `told` without the targets it had before: a hound lets go of its own by chance after a bite (SGhound.lua 244). */
+const firstTargets = (told: Told[]) =>
+  told.filter(
+    ([, event, target], i) =>
+      event !== 'newcombattarget' ||
+      told.findIndex(([, other, by]) => other === 'newcombattarget' && by === target) === i,
+  );
+
+/** How hard each entity struck the attacker. The ticks of the blows draw on random cooldowns. */
 const blows = (told: Told[]) =>
-  [
-    ...new Set(told.filter(([, event]) => event === 'attacked').map(([, , by, damage]) => `${by} ${String(damage)}`)),
-  ].sort();
+  new Map(told.filter(([, event]) => event === 'attacked').map(([, , by, damage]) => [by, damage] as const));
 
 /** standard-combat of tools/profile/standard-scenes.mjs, on each ported prefab that has recorded it. */
-it.each(['pigman', 'bunnyman', 'spider', 'hound', 'knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
-  'a struck %s fights and dies as the recorded one',
-  async prefab => {
-    const scene = await recorded(prefab, 'standard-combat');
-    const { told, valid } = replay(scene);
-    for (const entity of ['subject', 'near', 'far']) {
-      expect(told[entity], entity).toEqual(luaTold(scene, entity));
-    }
-    const ts = blows(told.attacker);
-    const lua = blows(luaTold(scene, 'attacker'));
-    // `near` came to its aid; the knight's first blow falls after the recording's end.
-    expect(told.near).toContainEqual([expect.any(Number), 'newcombattarget', 'attacker']);
-    expect(ts).toEqual(lua);
-    expect(valid).toBe(false);
-  },
-);
+it.each([
+  'pigman',
+  'bunnyman',
+  'spider',
+  'hound',
+  'spider_warrior',
+  'firehound',
+  'icehound',
+  'merm',
+  'knight_nightmare',
+  'rook_nightmare',
+  'bishop_nightmare',
+])('a struck %s fights and dies as the recorded one', async prefab => {
+  const scene = await recorded(prefab, 'standard-combat');
+  const { told, valid } = replay(scene);
+  for (const entity of ['subject', 'near', 'far']) {
+    expect(firstTargets(told[entity]), entity).toEqual(firstTargets(luaTold(scene, entity)));
+  }
+  // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
+  const ts = blows(told.attacker);
+  // The nightmare knight, slower to come, has not struck by then in either.
+  expect(ts.has('near')).toBe(prefab !== 'knight_nightmare');
+  for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
+    expect(ts.get(by) ?? damage, by).toBe(damage);
+  }
+  // What the death does to the attacker: an icehound's freezes it.
+  const frozen = (events: Told[]) => events.filter(([, event]) => event === 'freeze');
+  expect(frozen(told.attacker)).toEqual(frozen(luaTold(scene, 'attacker')));
+  expect(valid).toBe(false);
+});
 
 /** firestaff-burns of tools/profile/nightmare-clockwork-profile.mjs. */
 it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(

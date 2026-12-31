@@ -1662,7 +1662,6 @@ const rockIce =
     }
     return components;
   };
-/** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
 /**
  * childspawner.lua OnSave for nightmarelight / nightmarefissure: the children inside, the ids of the crawlingnightmares
  * outside, and the spawning state a light that releases children writes.
@@ -1694,10 +1693,15 @@ const nightmareChildren = (value: unknown, p: string, maxChildren: number) => {
   return state;
 };
 const nightmareLight: PrefabComponentParser = (value, path) => {
-  const { childspawner } = object(value, path, ['childspawner']);
-  return childspawner === undefined
-    ? {}
-    : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) };
+  const { childspawner, worldsettingstimer } = object(value, path, ['childspawner', 'worldsettingstimer']);
+  return {
+    ...(childspawner === undefined
+      ? {}
+      : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) }),
+    ...(worldsettingstimer === undefined
+      ? {}
+      : { worldsettingstimer: childSpawnerTimers(worldsettingstimer, `${path}.worldsettingstimer`) }),
+  };
 };
 /**
  * slurtlehole.lua saves health, childspawner and worldsettingstimer. The spawner's external timers write the same
