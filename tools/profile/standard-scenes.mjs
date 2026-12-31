@@ -8,6 +8,15 @@ const WORK_ACTIONS = ['CHOP', 'DIG', 'HAMMER', 'MINE'];
 const happened = (scene, entity, name, test = () => true) =>
   scene.operations.some(op => op.entity === entity && op.name === name && test(op));
 
+/** Whether one of `later` happened to the entity after one of `first` had. */
+function followed({ operations }, entity, first, later) {
+  const since = operations.findIndex(op => op.entity === entity && first.includes(op.name));
+  return since >= 0 && operations.slice(since + 1).some(op => op.entity === entity && later.includes(op.name));
+}
+
+/** The tag of those the circles of Klaus's deer leave alone: himself and the deer (deer_fx.lua). */
+const CIRCLE_PROOF = 'deergemresistance';
+
 /** Whom the entity followed in the scene, and since which operation: won over by a gift, or by what the leader wears. */
 function hired(scene, entity) {
   const since = scene.operations.findIndex(op => op.entity === entity && op.name === 'startfollowing');
@@ -48,6 +57,11 @@ export const STANDARD_CHAINS = {
     applies: ({ components }) => components.includes('burnable') && components.includes('propagator'),
     reached: (scene, entity) => happened(scene, entity, 'onburnt'),
   },
+  freeze: {
+    applies: ({ components, tags }) => components.includes('freezable') && !tags.includes(CIRCLE_PROOF),
+    // Frozen until it thawed or a blow broke the ice.
+    reached: (scene, entity) => followed(scene, entity, ['freeze'], ['unfreeze']),
+  },
   hiredCombat: {
     applies: canBeHired,
     // It strikes, as a follower, what struck its leader.
@@ -76,6 +90,13 @@ export const STANDARD_CHAINS = {
           hire !== undefined && index > hire.since && op.name === 'workfinished' && op.data?.worker?.entity === entity,
       );
     },
+  },
+  ignite: {
+    // What burns alive: a building or an item burns down, which is `fire`.
+    applies: ({ components, tags }) =>
+      components.includes('burnable') && components.includes('health') && !tags.includes(CIRCLE_PROOF),
+    // Until the fire went out, or it died of it.
+    reached: (scene, entity) => followed(scene, entity, ['onignite'], ['onburnt', 'onextinguish', 'death']),
   },
   sinking: {
     applies: ({ components, tags }) => components.includes('inventoryitem') || tags.includes('structure'),
@@ -254,6 +275,9 @@ const hiredFights = (
     calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget', 'SuggestTarget'], ...HIRED_CALLS, ...calls },
   });
 
+/** The banks of a circle of deer_fx.lua and of what it spawns. */
+const circleAnimations = names => Object.fromEntries(names.map(name => [`deer_${name}`, [`deer_${name}.zip`]]));
+
 const BUILDERS = {
   /**
    * A pumpkin bomb 1 away. `far` stands outside its 3.5. `prepare` are the steps that let `subject` be worked, if it
@@ -381,6 +405,88 @@ const BUILDERS = {
       ],
       animations: { ...animations, star_hot: ['star_hot.zip'], pumpkin_bomb: ['pumpkin_bomb.zip'] },
       calls: { ...calls, propagator: ['AddHeat'] },
+    }),
+  /**
+   * The ice circle of Klaus's blue deer, which chills each up to its own resistance. `subject` and `struck` are put into it
+   * once it freezes: the one thaws after it, a blow of `attacker` breaks the other's ice. `far` stands outside.
+   */
+  freeze: ({ prefab, contents: _contents, settle, prefabFiles = [], animations, calls, ...options }) =>
+    base('standard-freeze', {
+      ...options,
+      noEvent: true,
+      entities: [
+        { id: 'circle', prefab: 'deer_ice_circle', position: [0, 0, 0] },
+        { id: 'subject', prefab, position: [12, 0, 0] },
+        { id: 'struck', prefab, position: [12, 0, 3] },
+        { id: 'far', prefab, position: [16, 0, 0] },
+        {
+          id: 'attacker',
+          player: true,
+          tags: ['character'],
+          health: 1000,
+          damage: SPEAR_DAMAGE,
+          radius: 0.5,
+          position: [-12, 0, 0],
+        },
+      ],
+      steps: [
+        // It grows by 2% of what is left to its 3 each tick.
+        { advance: Math.max(settle, 60) },
+        { call: ['circle', 'TriggerFX'] },
+        { moveTo: ['subject', 0, 0, 0] },
+        { moveTo: ['struck', 0, 0, 1.5] },
+        { advance: 30 },
+        { call: ['circle', 'KillFX'] },
+        { advance: 10 },
+        { hit: ['struck', 'attacker', SPEAR_DAMAGE] },
+        // A second frozen and 10 thawing.
+        { advance: 360 },
+      ],
+      prefabFiles: [...prefabFiles, 'prefabs/deer_fx.lua', 'prefabs/shatter.lua'],
+      animations: {
+        ...animations,
+        ...circleAnimations(['ice_circle', 'ice_fx', 'ice_burst', 'ice_flakes']),
+        frozen_shatter: ['frozen_shatter.zip'],
+      },
+      calls,
+    }),
+  /**
+   * The fire circle of Klaus's red deer, which lights what has stood in it for a second; no star lights what is alive.
+   * `subject` is put into it, and burns until its fire is out. `far` stands outside.
+   */
+  ignite: ({ prefab, contents: _contents, settle, prefabFiles = [], animations, calls, ...options }) =>
+    base('standard-ignite', {
+      ...options,
+      noEvent: true,
+      entities: [
+        { id: 'circle', prefab: 'deer_fire_circle', position: [0, 0, 0] },
+        { id: 'subject', prefab, position: [12, 0, 0] },
+        { id: 'far', prefab, position: [16, 0, 0] },
+      ],
+      steps: [
+        { advance: Math.max(settle, 30) },
+        { moveTo: ['subject', 0, 0, 0] },
+        { advance: 40 },
+        { call: ['circle', 'KillFX'] },
+        // MakeLargeBurnableCharacter burns for 10 s.
+        { advance: 360 },
+      ],
+      prefabFiles: [
+        ...prefabFiles,
+        'prefabs/deer_fx.lua',
+        'prefabs/fire.lua',
+        'prefabs/character_fire.lua',
+        'prefabs/firefx_light.lua',
+        'prefabs/ash.lua',
+      ],
+      animations: {
+        ...animations,
+        ...circleAnimations(['fire_circle', 'fire_burst', 'fire_flakes']),
+        fire: ['fire.zip'],
+        fire_large_character: ['fire_large_character.zip'],
+        ashes: ['ash.zip'],
+      },
+      calls: { health: ['DoFireDamage'], ...calls },
     }),
   /**
    * Hired with `gift`, it goes for what strikes its leader, then for what its leader targets, and leaves the leader who

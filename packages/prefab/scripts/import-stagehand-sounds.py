@@ -36,6 +36,9 @@ EVENTS_BY_PREFAB = {
     'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
         'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
         'bodyfall_2'))),),
+    # deer_fx.lua: the loops of the circles and of the ice circle's steam.
+    'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (
+        'ice_circle_LP', 'fire_circle_LP', 'steam_LP'))),),
     # klaus_sack.lua onuseklauskey: the true key opens the lock, a wrong one rattles the chain.
     'klaus_sack': (('dontstarve', (
         'creatures/together/klaus/chain_foley', 'creatures/together/klaus/lock_break',

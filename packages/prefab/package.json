@@ -187,6 +187,7 @@
     "./moonspider_spike": "./src/moonspider_spike.ts",
     "./ruinsnightmare_horn_attack": "./src/ruinsnightmare_horn_attack.ts",
     "./spellbookcooldown": "./src/spellbookcooldown.ts",
+    "./deer_fx": "./src/deer_fx.ts",
     "./flamethrower_fx": "./src/flamethrower_fx.ts",
     "./warg_mutated_fx": "./src/warg_mutated_fx.ts",
     "./spider_mutators": "./src/spider_mutators.ts",

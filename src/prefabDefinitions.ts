@@ -95,6 +95,7 @@ import { spiderWebSpitRegistration } from '@dontstarve-web/prefab/spider_web_spi
 import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_spike';
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
+import { deerFxRegistration } from '@dontstarve-web/prefab/deer_fx';
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
 import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
@@ -4006,6 +4007,8 @@ const WORLD_PREFAB_DEFINITIONS = {
   spellbookcooldowns: describePrefabs(spellbookcooldownRegistration.families.spellbookcooldowns, empty),
   flamethrowerFx: describePrefabs(flamethrowerFxRegistration.families.flamethrowerFx, empty),
   wargMutatedFx: describePrefabs(wargMutatedFxRegistration.families.wargMutatedFx, empty),
+  // deer_fx.lua: inst.persists = false.
+  deerFx: describePrefabs(deerFxRegistration.families.deerFx, empty),
   // bramblefx.lua: inst.persists = false.
   brambleFx: describePrefabs(brambleFxRegistration.families.brambleFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.

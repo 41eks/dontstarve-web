@@ -117,6 +117,60 @@ test('the one next to the struck prefab comes to its aid, the one out of reach d
   }
 });
 
+test('freeze counts once the prefab froze and was free again, ignite once its fire was out', () => {
+  const pig = read('pigman');
+  const without = name => ({
+    ...pig,
+    scenes: pig.scenes.map(scene => ({ ...scene, operations: scene.operations.filter(op => op.name !== name) })),
+  });
+  const missing = snapshot => missingStandardScenes(snapshot).filter(chain => ['freeze', 'ignite'].includes(chain));
+  assert.deepEqual(missing(pig), []);
+  assert.deepEqual(missing(without('unfreeze')), ['freeze']);
+  assert.deepEqual(missing(without('onignite')), ['ignite']);
+  // A house burns down instead, a firehound does not burn, and the gems of Klaus's deer keep both circles off.
+  assert.deepEqual(missing({ ...read('pighouse'), scenes: [] }), []);
+  assert.deepEqual(missing({ ...read('firehound'), scenes: [] }), ['freeze']);
+  const gemmed = { recordings: [], traits: { components: ['burnable', 'freezable', 'health'] } };
+  assert.deepEqual(missing(gemmed), ['freeze', 'ignite']);
+  const own = name => ({ entity: 1, kind: 'call', name: 'AddTag', args: [name] });
+  const recordings = [{ scenario: { master: true }, entity: 1, operations: [own('deergemresistance')] }];
+  assert.deepEqual(missing({ ...gemmed, recordings }), []);
+});
+
+test('the ice circle freezes at once whatever the resistance, a blow breaks the ice, and the rest thaws', () => {
+  for (const { prefab } of [pigman, spider, hound, firehound]) {
+    const { operations } = read(prefab).scenes.find(({ name }) => name === 'standard-freeze');
+    const ticks = (entity, name) =>
+      operations.filter(op => op.entity === entity && op.name === name).map(op => op.tick);
+    // It takes effect at 60. Frozen for a second more after the circle, then 10 s thawing.
+    assert.deepEqual(
+      ['freeze', 'onthaw', 'unfreeze'].map(name => ticks('subject', name)),
+      [[61], [120], [420]],
+      prefab,
+    );
+    assert.deepEqual(
+      [ticks('struck', 'freeze'), ticks('struck', 'unfreeze')],
+      [[61], ticks('struck', 'attacked')],
+      prefab,
+    );
+    assert.deepEqual(ticks('far', 'freeze'), [], prefab);
+  }
+});
+
+test('the fire circle lights what stands in it for a second, which burns for 8 s and lives', () => {
+  for (const { prefab } of [pigman, spider, hound]) {
+    const { operations, states } = read(prefab).scenes.find(({ name }) => name === 'standard-ignite');
+    const ticks = (entity, name) =>
+      operations.filter(op => op.entity === entity && op.name === name).map(op => op.tick);
+    const [lit] = ticks('subject', 'onignite');
+    assert.equal(lit, 61, prefab);
+    // The circle keeps the fire going as long as it lasts, to 70 here.
+    assert.deepEqual(ticks('subject', 'onburnt'), [70 + 240], prefab);
+    assert.deepEqual(ticks('far', 'onignite'), [], prefab);
+    assert.ok(states.at(-1).entities.find(({ entity }) => entity === 'subject').health > 0, prefab);
+  }
+});
+
 test('hired counts once the prefab was won over, and fought or worked for its leader', () => {
   const pig = read('pigman');
   const without = (name, entity) => ({

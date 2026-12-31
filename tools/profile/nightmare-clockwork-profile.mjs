@@ -71,7 +71,7 @@ function clockworkScenes(prefab, prefabFile, { prefabFiles = [], animations }) {
     },
   };
   return [
-    ...standardScenes(prefab, { chains: ['combat'], ...options }),
+    ...standardScenes(prefab, { chains: ['combat', 'freeze'], ...options }),
     defineScene('firestaff-burns', 42, {
       noEvent: true,
       entities: [

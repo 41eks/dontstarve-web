@@ -1073,6 +1073,43 @@ const sounds = {
     pitchOctaves: 0.4166666567325592,
     layers: [{ bank: 'deerclops', streams: [33, 32, 34] }],
   },
+  // deer_fx.lua's loops: dontstarve.fev sounddefs 1857-1859, 2193, 2106 (ice), 2295, 2294, 2292, 2194, 2106 (fire), 1879.
+  'dontstarve/creatures/together/deer/fx/ice_circle_LP': {
+    bank: 'together',
+    streams: [721],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+    layers: [
+      { bank: 'together', streams: [720] },
+      { bank: 'together', streams: [719, 721, 720] },
+      { bank: 'common', streams: [186] },
+      { bank: 'together', streams: [1412] },
+    ],
+  },
+  'dontstarve/creatures/together/deer/fx/fire_circle_LP': {
+    bank: 'together',
+    streams: [1411],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+    layers: [
+      { bank: 'together', streams: [1410] },
+      { bank: 'together', streams: [1409] },
+      { bank: 'common', streams: [186] },
+      { bank: 'together', streams: [1412] },
+    ],
+  },
+  'dontstarve/creatures/together/deer/fx/steam_LP': {
+    bank: 'together',
+    streams: [1402],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+  },
   'dontstarve/creatures/together/deer/curious': {
     bank: 'together',
     streams: [1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375],
