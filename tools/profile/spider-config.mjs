@@ -80,7 +80,9 @@ const profile = {
   file: 'prefabs/spider.lua',
   scenes: [
     ...standardScenes('spider', {
-      chains: ['combat', 'freeze', 'hiredCombat', 'hiredByHat', 'ignite'],
+      chains: ['combat', 'freeze', 'hiredCombat', 'hiredByHat', 'ignite', 'setOnFire', 'sinking'],
+      // Until it has been washed ashore.
+      sinkFor: 400,
       // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
       gift: 'monstermeat',
       leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
