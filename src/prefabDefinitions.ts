@@ -62,7 +62,7 @@ import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab
 import { houndRegistration, HOUND_ART } from '@dontstarve-web/prefab/hound';
 import { LEIF_ART, leifRegistration } from '@dontstarve-web/prefab/leif';
 import { wargletRegistration, WARGLET_ART } from '@dontstarve-web/prefab/warglet';
-import { bishopRegistration, BISHOP_ART } from '@dontstarve-web/prefab/bishop';
+import { bishopRegistration, BISHOP_ART, BISHOP_NIGHTMARE_ART } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration, FRIENDLYFRUITFLY_ART } from '@dontstarve-web/prefab/friendlyfruitfly';
 import { lunarThrallPlantRegistration, LUNARTHRALL_PLANT_ART } from '@dontstarve-web/prefab/lunarthrall_plant';
 import { glommerRegistration, GLOMMER_ART, GLOMMER_FUEL_MAX_SECONDS } from '@dontstarve-web/prefab/glommer';
@@ -76,11 +76,11 @@ import { lavaeRegistration, LAVAE_ART } from '@dontstarve-web/prefab/lavae';
 import { lunarThrallVineRegistration, LUNARTHRALL_PLANT_VINE_ART } from '@dontstarve-web/prefab/lunarthrall_plant_vine';
 import { shadowtentacleRegistration, SHADOWTENTACLE_ART } from '@dontstarve-web/prefab/shadowtentacle';
 import { tornadoRegistration, TORNADO_ART } from '@dontstarve-web/prefab/tornado';
-import { knightRegistration, KNIGHT_ART } from '@dontstarve-web/prefab/knight';
+import { knightRegistration, KNIGHT_ART, KNIGHT_NIGHTMARE_ART } from '@dontstarve-web/prefab/knight';
 import { shadowThrallHandsRegistration, SHADOWTHRALL_HANDS_ART } from '@dontstarve-web/prefab/shadowthrall_hands';
 import { shadowThrallHornsRegistration, SHADOWTHRALL_HORNS_ART } from '@dontstarve-web/prefab/shadowthrall_horns';
 import { shadowLeechRegistration, SHADOW_LEECH_ART } from '@dontstarve-web/prefab/shadow_leech';
-import { rookRegistration, ROOK_ART } from '@dontstarve-web/prefab/rook';
+import { rookRegistration, ROOK_ART, ROOK_NIGHTMARE_ART } from '@dontstarve-web/prefab/rook';
 import { deerRegistration, DEER_ART } from '@dontstarve-web/prefab/deer';
 import { DEER_CONFIG } from '../packages/prefab/src/generated/deer.schema';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
@@ -3243,13 +3243,17 @@ const WORLD_PREFAB_DEFINITIONS = {
     [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
   ),
   // rook.lua: health, the home knownlocations remembers, and the player followermemory remembers.
-  rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, [
-    { animation: ROOK_ART.animationArchive, build: ROOK_ART.buildArchives[0] },
-  ]),
+  rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, {
+    rook: [{ animation: ROOK_ART.animationArchive, build: ROOK_ART.buildArchives[0] }],
+    rook_nightmare: [{ animation: ROOK_NIGHTMARE_ART.animationArchive, build: ROOK_NIGHTMARE_ART.buildArchives[0] }],
+  }),
   // bishop.lua: the same component saves as rook.lua.
-  bishops: describePrefabs(bishopRegistration.families.bishops, clockworkComponents, [
-    { animation: BISHOP_ART.animationArchive, build: BISHOP_ART.buildArchives[0] },
-  ]),
+  bishops: describePrefabs(bishopRegistration.families.bishops, clockworkComponents, {
+    bishop: [{ animation: BISHOP_ART.animationArchive, build: BISHOP_ART.buildArchives[0] }],
+    bishop_nightmare: [
+      { animation: BISHOP_NIGHTMARE_ART.animationArchive, build: BISHOP_NIGHTMARE_ART.buildArchives[0] },
+    ],
+  }),
   // lavae.lua: health, the selfdestruct timer and the mother entitytracker holds.
   lavaes: describePrefabs(
     lavaeRegistration.families.lavaes,
@@ -3370,9 +3374,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     [{ animation: SHADOW_LEECH_ART.animationArchive, build: SHADOW_LEECH_ART.buildArchives[0] }],
   ),
   // knight.lua: the same component saves as rook.lua.
-  knights: describePrefabs(knightRegistration.families.knights, clockworkComponents, [
-    { animation: KNIGHT_ART.animationArchive, build: KNIGHT_ART.buildArchives[0] },
-  ]),
+  knights: describePrefabs(knightRegistration.families.knights, clockworkComponents, {
+    knight: [{ animation: KNIGHT_ART.animationArchive, build: KNIGHT_ART.buildArchives[0] }],
+    knight_nightmare: [
+      { animation: KNIGHT_NIGHTMARE_ART.animationArchive, build: KNIGHT_NIGHTMARE_ART.buildArchives[0] },
+    ],
+  }),
   // leif.lua onsavefn (its scale, houndfriend and sleep) and health.
   leifs: describePrefabs(
     leifRegistration.families.leifs,

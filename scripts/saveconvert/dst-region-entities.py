@@ -1815,10 +1815,16 @@ ENTITIES = {
     'rook': entity({'health': health(900, shape='max', positive=True),
                     'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                    defaults={'health': {'health': 900}}),
+    'rook_nightmare': entity({'health': health(900, shape='max', positive=True),
+                              'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                             defaults={'health': {'health': 900}}),
     # bishop.lua, as rook.lua: health (TUNING.BISHOP_HEALTH), the home position and followermemory.lua's player.
     'bishop': entity({'health': health(900, shape='max', positive=True),
                       'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                      defaults={'health': {'health': 900}}),
+    'bishop_nightmare': entity({'health': health(900, shape='max', positive=True),
+                                'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                               defaults={'health': {'health': 900}}),
     # shadow_leech.lua has no OnSave: health (TUNING.SHADOW_LEECH_HEALTH) and the daywalker it tracks (daywalker.lua is
     # not ported).
     'shadow_leech': entity({'health': health(100, shape='max', positive=True),
@@ -1861,6 +1867,9 @@ ENTITIES = {
     'knight': entity({'health': health(900, shape='max', positive=True),
                       'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                      defaults={'health': {'health': 900}}),
+    'knight_nightmare': entity({'health': health(900, shape='max', positive=True),
+                                'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                               defaults={'health': {'health': 900}}),
     # shadowthrall_horns.lua has no OnSave: health (TUNING.SHADOWTHRALL_HORNS_HEALTH), the spawn point its brain wanders
     # around and the hands and wings of its team (shadowthrall_wings is not ported).
     'shadowthrall_horns': entity({'health': health(1200, shape='max', positive=True),

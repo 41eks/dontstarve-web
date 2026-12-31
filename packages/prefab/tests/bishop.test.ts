@@ -29,21 +29,23 @@ import { BindTileMapSize } from '../../componets/src/tileManager';
 import type { BishopStateName } from '../../stategraphs/src/SGbishop';
 import { addComponent } from '../src/components';
 import { BISHOP_CONFIG as CONFIG } from '../src/generated/bishop.schema';
+import { BISHOP_NIGHTMARE_CONFIG as NIGHTMARE } from '../src/generated/bishop_nightmare.schema';
 import { InstanceAnimState } from '../src/instanceAnimState';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { PostUpdate, Update } from '../src/update';
-import {
-  BISHOP_ID as ID,
-  BISHOP_SHOT_FX_ID,
-  BISHOP_TARGETING_FX_ID,
-  BishopInstance,
-  bishopPrefabs,
-} from '../src/bishop';
+import { BISHOP_SHOT_FX_ID, BISHOP_TARGETING_FX_ID, BishopInstance, bishopPrefabs } from '../src/bishop';
 import { BISHOP_CHARGE2_FX_ID } from '../src/bishop_charge';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 
 const position = new Vector3(3, 0, -6);
+/** What the postinits of the two prefabs of MakeBishop make of them. */
+const KINDS = {
+  [CONFIG.prefab]: { ...CONFIG, loot: CONFIG.lootTable },
+  [NIGHTMARE.prefab]: { ...NIGHTMARE, loot: NIGHTMARE.loot.entries },
+};
+type Kind = keyof typeof KINDS;
+const IDS = Object.keys(KINDS) as Kind[];
 const FX_IDS = [BISHOP_TARGETING_FX_ID, BISHOP_CHARGE2_FX_ID, BISHOP_SHOT_FX_ID];
 
 async function setup() {
@@ -84,7 +86,7 @@ async function setup() {
     registry,
     spawnLoot,
     bishop(id?: string) {
-      const inst = id ? prefabs.get(id) : prefabs.instances(ID).next().value;
+      const inst = id ? prefabs.get(id) : [...IDS.flatMap(prefab => [...prefabs.instances(prefab)])][0];
       if (!(inst instanceof BishopInstance)) {
         throw new Error('Expected a bishop in the shared manager');
       }
@@ -119,54 +121,59 @@ const saved: EntitySaveRecord = {
   },
 };
 
-it('loads a saved bishop idle with its tags and art, and is the same after its tile sleeps and wakes', async () => {
-  const context = await setup();
-  const archives = vi.spyOn(SpriteResources.prototype, 'archive');
-  try {
-    await context.registry.restoreAll({ [ID]: [saved] });
-    const bishop = context.bishop('saved:bishop');
-    const clip = () => bishop.sprite.sprite.value.clip;
-    expect(bishop.listTags()).toEqual(expect.arrayContaining([...CONFIG.tags]));
-    expect(bishop.sg.stateName).toBe('idle');
-    expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
-    const { blooms, symbolLightOverrides } = bishop.AnimState.json.value;
-    expect([...blooms]).toEqual([smallHash(CONFIG.symbolBloom)]);
-    expect(symbolLightOverrides).toEqual(
-      new Map(Object.entries(CONFIG.symbolLightOverride).map(([symbol, light]) => [smallHash(symbol), light])),
-    );
-    await vi.waitFor(() => expect(bishop.sprite.loaded).toBe(true));
-    expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          animationArchive: CONFIG.animationArchive,
-          buildArchives: expect.arrayContaining([CONFIG.buildArchive]),
-          bank: CONFIG.bank,
-        }),
-      ]),
-    );
-    expect(context.fetch.mock.calls.flat()).toEqual(
-      expect.arrayContaining(
-        [CONFIG.animationArchive, CONFIG.buildArchive].map(archive => `/dst/data/anim/${archive}`),
-      ),
-    );
+it.each(IDS)(
+  'loads a saved %s idle with its tags and art, and is the same after its tile sleeps and wakes',
+  async ID => {
+    const context = await setup();
+    const archives = vi.spyOn(SpriteResources.prototype, 'archive');
+    try {
+      await context.registry.restoreAll({ [ID]: [saved] });
+      const bishop = context.bishop('saved:bishop');
+      const clip = () => bishop.sprite.sprite.value.clip;
+      expect([...bishop.listTags()]).toEqual(expect.arrayContaining([...KINDS[ID].tags]));
+      expect(bishop.hasTag('shadow_aligned')).toBe(ID === NIGHTMARE.prefab);
+      expect(bishop.components.acidinfusible !== undefined).toBe(ID === NIGHTMARE.prefab);
+      expect(bishop.sg.stateName).toBe('idle');
+      expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
+      const { blooms, symbolLightOverrides } = bishop.AnimState.json.value;
+      expect([...blooms]).toEqual([smallHash(CONFIG.symbolBloom)]);
+      expect(symbolLightOverrides).toEqual(
+        new Map(Object.entries(CONFIG.symbolLightOverride).map(([symbol, light]) => [smallHash(symbol), light])),
+      );
+      await vi.waitFor(() => expect(bishop.sprite.loaded).toBe(true));
+      expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            animationArchive: CONFIG.animationArchive,
+            buildArchives: expect.arrayContaining([KINDS[ID].buildArchive]),
+            bank: CONFIG.bank,
+          }),
+        ]),
+      );
+      expect(context.fetch.mock.calls.flat()).toEqual(
+        expect.arrayContaining(
+          [CONFIG.animationArchive, KINDS[ID].buildArchive].map(archive => `/dst/data/anim/${archive}`),
+        ),
+      );
 
-    await context.area.visit(new Vector3(250, 0, 250));
-    await vi.waitFor(() => expect(bishop.status.value).toBe('asleep'));
-    scheduler.advance(1);
-    await context.area.visit(position);
-    await vi.waitFor(() => expect(bishop.status.value).toBe('active'));
-    expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
-    expect(bishop.components.health.currenthealth).toBe(700);
-    expect(bishop.components.knownlocations.GetLocation('home')).toMatchObject({ x: home.x, y: home.y, z: home.z });
-    expect(bishop.components.followermemory.IsRememberedLeader({ userid: 'KU_test', prefab: 'wilson' } as never)).toBe(
-      true,
-    );
-  } finally {
-    context.dispose();
-  }
-});
+      await context.area.visit(new Vector3(250, 0, 250));
+      await vi.waitFor(() => expect(bishop.status.value).toBe('asleep'));
+      scheduler.advance(1);
+      await context.area.visit(position);
+      await vi.waitFor(() => expect(bishop.status.value).toBe('active'));
+      expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
+      expect(bishop.components.health.currenthealth).toBe(700);
+      expect(bishop.components.knownlocations.GetLocation('home')).toMatchObject({ x: home.x, y: home.y, z: home.z });
+      expect(
+        bishop.components.followermemory.IsRememberedLeader({ userid: 'KU_test', prefab: 'wilson' } as never),
+      ).toBe(true);
+    } finally {
+      context.dispose();
+    }
+  },
+);
 
-it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was', async () => {
+it.each(IDS)('spawns %s with c_spawn, refuses c_give, and comes back through c_save as it was', async ID => {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const context = await setup();
   let entities: Record<string, readonly EntitySaveRecord[]> = {};
@@ -281,8 +288,12 @@ interface Recording {
   };
   replay?: { secondsPerTick: number; operations: Operation[] };
 }
-const lua: { recordings: Recording[] } = JSON.parse(
-  await readFile(new URL('../../../tools/profile/snapshots/bishop.json', import.meta.url), 'utf8'),
+const recordings = await Promise.all(
+  IDS.map(async prefab => {
+    const file = new URL(`../../../tools/profile/snapshots/${prefab}.json`, import.meta.url);
+    const lua: { recordings: Recording[] } = JSON.parse(await readFile(file, 'utf8'));
+    return lua.recordings.filter(r => r.replay).map(r => [prefab, r.scenario.name, r] as const);
+  }),
 );
 
 /** Called once each around the states and clips of an attack. */
@@ -305,7 +316,7 @@ type Actor = PrefabInstance & {
 };
 
 /** Drives the TS bishop with a scenario's steps; what it does is recorded per tick, as the Lua recording is. */
-async function replay(context: Context, { scenario, replay: recorded }: Recording) {
+async function replay(context: Context, ID: Kind, { scenario, replay: recorded }: Recording) {
   const input = scenario.replay!;
   const dt = recorded!.secondsPerTick;
   const targets = new Map<string, Actor>();
@@ -639,134 +650,131 @@ function expectAligned<T>(
   expect(next, `${label}: calls of Lua's matched`).toBe(expected.length);
 }
 
-it.each(lua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
-  'replays %s as the Lua recording does',
-  async (name, recording) => {
-    const context = await setup();
-    try {
-      const run = await replay(context, recording);
-      const { operations } = recording.replay!;
-      const self = operations.find(o => o.kind === 'transition')!.entity;
-      const own = operations.filter(o => o.entity === self);
-      const calls = (from: Operation[], target: string, ...names: string[]) =>
-        from.filter(o => o.kind === 'call' && o.target === target && names.includes(o.name));
-      // As in rook.test.ts: Lua compares float sums of dt with a frame's time, stategraph.ts uses an epsilon, so a frame
-      // comes on its tick here and on it or the next in Lua. The brain's first tick may also differ by one.
-      const near = (value: unknown, expected: unknown) => value === expected;
-      const luaStates = own.filter(o => o.kind === 'transition').map(o => [o.name, o.tick] as const);
-      expect(run.states.map(([state]) => state)).toEqual(luaStates.map(([state]) => state));
-      run.states.forEach(([state, at], i) =>
-        expect(Math.abs(at - luaStates[i][1]), `${state} at ${at}, Lua ${luaStates[i][1]}`).toBeLessThanOrEqual(1),
-      );
-      expect(run.animations).toEqual(
-        // attack pushes atk2_loop with no loop argument, whose default is the engine's; the port loops it.
-        calls(own, 'AnimState', 'PlayAnimation', 'PushAnimation').map(o => [
-          o.name,
-          o.args[0],
-          o.args[1] === true || (o.name === 'PushAnimation' && o.args.length === 1),
-        ]),
-      );
-      const boundaries = [...run.states.map(([, at]) => at), ...run.inputs, run.tick];
+it.each(recordings.flat())('replays %s in %s as the Lua recording does', async (ID, name, recording) => {
+  const context = await setup();
+  try {
+    const run = await replay(context, ID, recording);
+    const { operations } = recording.replay!;
+    const self = operations.find(o => o.kind === 'transition')!.entity;
+    const own = operations.filter(o => o.entity === self);
+    const calls = (from: Operation[], target: string, ...names: string[]) =>
+      from.filter(o => o.kind === 'call' && o.target === target && names.includes(o.name));
+    // As in rook.test.ts: Lua compares float sums of dt with a frame's time, stategraph.ts uses an epsilon, so a frame
+    // comes on its tick here and on it or the next in Lua. The brain's first tick may also differ by one.
+    const near = (value: unknown, expected: unknown) => value === expected;
+    const luaStates = own.filter(o => o.kind === 'transition').map(o => [o.name, o.tick] as const);
+    expect(run.states.map(([state]) => state)).toEqual(luaStates.map(([state]) => state));
+    run.states.forEach(([state, at], i) =>
+      expect(Math.abs(at - luaStates[i][1]), `${state} at ${at}, Lua ${luaStates[i][1]}`).toBeLessThanOrEqual(1),
+    );
+    expect(run.animations).toEqual(
+      // attack pushes atk2_loop with no loop argument, whose default is the engine's; the port loops it.
+      calls(own, 'AnimState', 'PlayAnimation', 'PushAnimation').map(o => [
+        o.name,
+        o.args[0],
+        o.args[1] === true || (o.name === 'PushAnimation' && o.args.length === 1),
+      ]),
+    );
+    const boundaries = [...run.states.map(([, at]) => at), ...run.inputs, run.tick];
+    expectAligned(
+      run.sounds,
+      calls(operations, 'SoundEmitter', 'PlaySound').map(o => [String(o.args[0]), o.tick] as const),
+      boundaries,
+      near,
+      'sound',
+    );
+    expect(run.attacks.map(([attack]) => attack.split(' ').slice(0, 2))).toEqual(
+      calls(operations, 'components.combat', 'DoAttack').map(o => [
+        (o.args[0] as { id?: string }).id ?? o.args[0],
+        o.args[3],
+      ]),
+    );
+    expect(run.tests).toEqual(
+      own.filter(o => o.kind === 'return' && o.target === 'components.sleeper').map(o => o.args[0]),
+    );
+
+    // Function-level: the order of an attack's calls among the state changes and clips, then each function's arguments
+    // and returns. The chase walks with the real physics, so its points are not the recording's.
+    expectAligned(
+      run.order,
+      operations.flatMap(o => {
+        const called = o.kind === 'functionCall' && ORDERED.has(o.function?.name ?? '') && o.function!.name;
+        const clip = o.kind === 'call' && o.entity === self && o.name === 'PlayAnimation' && String(o.args[0]);
+        const value = called || clip || (o.kind === 'transition' && o.entity === self && o.name);
+        return value ? [[value, o.tick] as const] : [];
+      }),
+      boundaries,
+      near,
+      'order',
+    );
+    // An attack's fx start with its timeline, up to a tick early, so they also end up to a tick early.
+    const fxEnds = run.calls
+      .filter(call => call.name === 'DoClearShotFx' || call.name === 'DisableHits')
+      .map(call => call.tick);
+    for (const fn of name === 'replay-chase' ? [] : COMPARED) {
       expectAligned(
-        run.sounds,
-        calls(operations, 'SoundEmitter', 'PlaySound').map(o => [String(o.args[0]), o.tick] as const),
-        boundaries,
-        near,
-        'sound',
+        run.calls.filter(call => call.name === fn).map(call => [luaTerms(run, call), call.tick] as const),
+        operations
+          .filter(o => o.kind === 'functionCall' && o.function?.name === fn)
+          .map(
+            o =>
+              [[recordedTerms(self, fn, o.args), recordedTerms(self, fn, o.returns ?? [])], o.tick] as unknown as [
+                [unknown[], unknown[]],
+                number,
+              ],
+          ),
+        [...boundaries, ...fxEnds],
+        ([args, returns], [luaArgs, luaReturns]) =>
+          luaArgs.every((arg, i) => matches(args[i], arg)) &&
+          (returns.length === 0 || luaReturns.every((value, i) => matches(returns[i], value))),
+        fn,
+        fxEnds,
       );
-      expect(run.attacks.map(([attack]) => attack.split(' ').slice(0, 2))).toEqual(
-        calls(operations, 'components.combat', 'DoAttack').map(o => [
-          (o.args[0] as { id?: string }).id ?? o.args[0],
-          o.args[3],
-        ]),
-      );
-      expect(run.tests).toEqual(
-        own.filter(o => o.kind === 'return' && o.target === 'components.sleeper').map(o => o.args[0]),
-      );
-
-      // Function-level: the order of an attack's calls among the state changes and clips, then each function's arguments
-      // and returns. The chase walks with the real physics, so its points are not the recording's.
-      expectAligned(
-        run.order,
-        operations.flatMap(o => {
-          const called = o.kind === 'functionCall' && ORDERED.has(o.function?.name ?? '') && o.function!.name;
-          const clip = o.kind === 'call' && o.entity === self && o.name === 'PlayAnimation' && String(o.args[0]);
-          const value = called || clip || (o.kind === 'transition' && o.entity === self && o.name);
-          return value ? [[value, o.tick] as const] : [];
-        }),
-        boundaries,
-        near,
-        'order',
-      );
-      // An attack's fx start with its timeline, up to a tick early, so they also end up to a tick early.
-      const fxEnds = run.calls
-        .filter(call => call.name === 'DoClearShotFx' || call.name === 'DisableHits')
-        .map(call => call.tick);
-      for (const fn of name === 'replay-chase' ? [] : COMPARED) {
-        expectAligned(
-          run.calls.filter(call => call.name === fn).map(call => [luaTerms(run, call), call.tick] as const),
-          operations
-            .filter(o => o.kind === 'functionCall' && o.function?.name === fn)
-            .map(
-              o =>
-                [[recordedTerms(self, fn, o.args), recordedTerms(self, fn, o.returns ?? [])], o.tick] as unknown as [
-                  [unknown[], unknown[]],
-                  number,
-                ],
-            ),
-          [...boundaries, ...fxEnds],
-          ([args, returns], [luaArgs, luaReturns]) =>
-            luaArgs.every((arg, i) => matches(args[i], arg)) &&
-            (returns.length === 0 || luaReturns.every((value, i) => matches(returns[i], value))),
-          fn,
-          fxEnds,
-        );
-      }
-
-      // What each segment of the beam draws its own random number for: its height, then each fading frame.
-      expect([...new Set(run.calls.filter(call => call.name === 'GetSavedRnd').map(call => call.args[1]))]).toEqual([
-        ...new Set(operations.filter(o => o.function?.name === 'GetSavedRnd').map(o => o.args[1])),
-      ]);
-
-      // Each decision's first target: simutil.lua AllPlayers are the replay's first entities, before the bishop.
-      const id = (value: unknown) => {
-        const entity = value as { id?: string; kind?: string; entity?: number } | undefined;
-        return entity?.kind === 'reference' ? `player${entity.entity! - 1}` : entity?.id;
-      };
-      const chosen = (values: (string | undefined)[]) => values.find(value => value !== undefined);
-      for (const fn of DECISIONS) {
-        expect(chosen(run.calls.filter(c => c.name === fn).map(c => run.idOf(c.returns))), fn).toBe(
-          chosen(own.filter(o => o.function?.name === fn).map(o => id(o.returns?.[0]))),
-        );
-      }
-
-      const { inst } = run;
-      const lost = () => 10000 - run.targets.get('player')!.components.health!.currenthealth;
-      if (name === 'replay-attack-casterless') {
-        // TUNING.ELECTRIC_DAMAGE_MULT on a dry target.
-        expect(lost()).toBe(CONFIG.combat.damage * 1.5);
-      } else if (name === 'replay-attack-notarget') {
-        // An insulated target takes TUNING.BISHOP_INSULATED_DAMAGE_MULT, and no electric multiplier.
-        expect(lost()).toBe(CONFIG.combat.damage * 0.5);
-        expect(inst.components.combat.defaultdamage).toBe(CONFIG.combat.damage);
-      } else if (name === 'replay-attacked-share') {
-        expect(inst.components.combat.target).toBe(run.targets.get('player'));
-      } else if (name === 'replay-befriend') {
-        const player = run.targets.get('player')!;
-        expect(inst.components.follower.GetLeader()).toBe(player);
-        expect(inst.components.combat.target).toBeUndefined();
-        expect(inst.components.followermemory.IsRememberedLeader(player)).toBe(true);
-        expect(inst.hasTag('befriendable_clockwork')).toBe(true);
-      } else if (name === 'replay-regen') {
-        // CLOCKWORK_HEALTH_REGEN_DELAY passed at 6 s; the new target cancelled the source before its first period.
-        expect(inst._regen).toBeUndefined();
-      } else if (name === 'replay-gohome') {
-        expect(inst.components.locomotor.bufferedaction).toMatchObject({ action: 'WALKTO' });
-      } else if (name === 'replay-death') {
-        expect(context.spawnLoot).toHaveBeenCalledTimes(CONFIG.lootTable.length);
-      }
-    } finally {
-      context.dispose();
     }
-  },
-);
+
+    // What each segment of the beam draws its own random number for: its height, then each fading frame.
+    expect([...new Set(run.calls.filter(call => call.name === 'GetSavedRnd').map(call => call.args[1]))]).toEqual([
+      ...new Set(operations.filter(o => o.function?.name === 'GetSavedRnd').map(o => o.args[1])),
+    ]);
+
+    // Each decision's first target: simutil.lua AllPlayers are the replay's first entities, before the bishop.
+    const id = (value: unknown) => {
+      const entity = value as { id?: string; kind?: string; entity?: number } | undefined;
+      return entity?.kind === 'reference' ? `player${entity.entity! - 1}` : entity?.id;
+    };
+    const chosen = (values: (string | undefined)[]) => values.find(value => value !== undefined);
+    for (const fn of DECISIONS) {
+      expect(chosen(run.calls.filter(c => c.name === fn).map(c => run.idOf(c.returns))), fn).toBe(
+        chosen(own.filter(o => o.function?.name === fn).map(o => id(o.returns?.[0]))),
+      );
+    }
+
+    const { inst } = run;
+    const lost = () => 10000 - run.targets.get('player')!.components.health!.currenthealth;
+    if (name === 'replay-attack-casterless') {
+      // TUNING.ELECTRIC_DAMAGE_MULT on a dry target.
+      expect(lost()).toBe(CONFIG.combat.damage * 1.5);
+    } else if (name === 'replay-attack-notarget') {
+      // An insulated target takes TUNING.BISHOP_INSULATED_DAMAGE_MULT, and no electric multiplier.
+      expect(lost()).toBe(CONFIG.combat.damage * 0.5);
+      expect(inst.components.combat.defaultdamage).toBe(CONFIG.combat.damage);
+    } else if (name === 'replay-attacked-share') {
+      expect(inst.components.combat.target).toBe(run.targets.get('player'));
+    } else if (name === 'replay-befriend') {
+      const player = run.targets.get('player')!;
+      expect(inst.components.follower.GetLeader()).toBe(player);
+      expect(inst.components.combat.target).toBeUndefined();
+      expect(inst.components.followermemory.IsRememberedLeader(player)).toBe(true);
+      expect(inst.hasTag('befriendable_clockwork')).toBe(true);
+    } else if (name === 'replay-regen') {
+      // CLOCKWORK_HEALTH_REGEN_DELAY passed at 6 s; the new target cancelled the source before its first period.
+      expect(inst._regen).toBeUndefined();
+    } else if (name === 'replay-gohome') {
+      expect(inst.components.locomotor.bufferedaction).toMatchObject({ action: 'WALKTO' });
+    } else if (name === 'replay-death') {
+      expect(context.spawnLoot).toHaveBeenCalledTimes(KINDS[ID].loot.length);
+    }
+  } finally {
+    context.dispose();
+  }
+});

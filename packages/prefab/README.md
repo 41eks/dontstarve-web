@@ -722,7 +722,9 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_spawn("rook")` 在鼠标位置生成一座发条战车（`rook.lua` 的 `MakeRook`），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/rook.zip`、`anim/rook_attacks.zip` 的 bank `rook` 和 build `rook_build`，四向朝向，缩放 0.66，按 SGrook 循环 `idle`。12 单位内有角色时先 `taunt`，再用 `atk_pre` → `paw_loop` 蓄力 1 秒，然后循环 `atk` 冲锋。冲锋以 16 单位／秒前进，命中身前目标（伤害 90，对玩家减半）后进入 `runningattack`；速度平方不低于 42 时撞上可工作的物体（捕虫网类除外），两帧后将其摧毁并播放 `collapse_small`。冲过头或急转弯时用 `atk_skid` 滑停。攻击冷却时远离目标，离家时走回 `home`，在家且 20 单位内无威胁时入睡。电击后进入眩晕（`shock_to_stun` → `stun_loop` → `stun_pst`）。脱战 6 秒后每 3 秒回复 15 点生命。死亡掉 2 个 `gears` 并淡出移除。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle`。默认 `Cluster_1` 最新 Master 快照含 1 座，Caves 为 0。未接入：用齿轮驯服（玩家没有 `leader` 组件，`TryBefriendChess` 因此总是返回 false）、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体、`rook_nightmare` 与 `ruinsrespawn` 状态。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle`。默认 `Cluster_1` 最新 Master 快照含 1 座，Caves 为 0。未接入：用齿轮驯服（`gears` 的 `useabletargeteditem` 未移植）、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体。
+
+`c_spawn("rook_nightmare")` 在鼠标位置生成一座损坏的发条战车（同一文件的 `nightmare_common_postinit`、`nightmare_master_postinit`），不接受额外参数，不支持 `c_give`。与 `rook` 共用 bank、状态图、行为树、战斗数值和存档字段，build 换成 `rook_nightmare`（`anim/rook_nightmare.zip`）；另加 `cavedweller`、`shadow_aligned` 标签和 `acidinfusible`（酸雨中强化）；掉落改为 `rook_nightmare` 掉落表。洞穴里的棋械残骸被锤出或用齿轮修复时生成它：前者攻击锤击者，后者跟随修理者。`c_save()` 导出后重载恢复 ID、位置、生命、`home` 和记住的领队，回到循环 `idle`。未接入：`ruinsrespawn` 状态与 `rook_nightmare_ruinsrespawner_inst`、`rook_nightmare_spawner`。
 
 ### 调试熔岩虫
 
@@ -797,13 +799,17 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_spawn("bishop")` 在鼠标位置生成一座发条主教（`bishop.lua` 的 `MakeBishop`），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/bishop.zip` 的 bank `bishop` 和 build `bishop_build`，平时四向朝向，`taunt` 期间改为六向，按 SGbishop 循环 `idle_loop`。12 单位内有角色时先 `taunt`，再走近并播放 `atk2_pre` → `atk2_loop` 蓄力：约 0.2 秒后在目标脚下出现准星 `bishop_targeting_fx`，跟随目标的速度逐渐变慢。约 1 秒后播放 `atk2_pst`，射出一道光束，落点生成 `bishop_charge2_fx`，0.6 秒内命中范围 2 单位内的目标各一次（伤害 40，带电：未绝缘目标乘 1.5 再加湿度，绝缘目标减半）。被电击后进入眩晕状态 `stun_*`，可再被打断。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle_loop`；准星、光束和落点特效不存档。默认 `Cluster_1` 最新 Master 快照含 2 座，Caves 为 0。未接入：用齿轮驯服（玩家没有 `leader` 组件）、玩家被电击的状态、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体、`bishop_nightmare` 与 `ruinsrespawn` 状态。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle_loop`；准星、光束和落点特效不存档。默认 `Cluster_1` 最新 Master 快照含 2 座，Caves 为 0。未接入：用齿轮驯服（`gears` 的 `useabletargeteditem` 未移植）、玩家被电击的状态、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体。
+
+`c_spawn("bishop_nightmare")` 在鼠标位置生成一座损坏的发条主教（同一文件的 `nightmare_common_postinit`、`nightmare_master_postinit`），不接受额外参数，不支持 `c_give`。与 `bishop` 共用 bank、状态图、行为树、战斗数值和存档字段，build 换成 `bishop_nightmare`（`anim/bishop_nightmare.zip`）；另加 `cavedweller`、`shadow_aligned` 标签和 `acidinfusible`（酸雨中强化）；掉落改为 `bishop_nightmare` 掉落表。洞穴里的棋械残骸被锤出或用齿轮修复时生成它：前者攻击锤击者，后者跟随修理者。`c_save()` 导出后重载恢复 ID、位置、生命、`home` 和记住的领队，回到循环 `idle_loop`。未接入：`ruinsrespawn` 状态与 `bishop_nightmare_ruinsrespawner_inst`、`bishop_nightmare_spawner`。
 
 ### 调试发条骑士
 
 `c_spawn("knight")` 在鼠标位置生成一座发条骑士（`knight.lua` 的 `MakeKnight`），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/knight.zip` 的 bank `knight` 和 build `knight_build`，平时四向朝向，`taunt` 期间改为六向，按 SGknight 循环 `idle_loop`。10 单位内有角色时先 `taunt`，再走近并播放 `atk`，第 14 帧近战命中（伤害 40，攻击间隔 2 秒，攻击距离 2.5、命中距离 2.75）。攻击冷却时远离目标，这期间受击的硬直间隔从 0.75 秒延长到 2 秒；不在闪避时，攻击冷却中的待机受击不受硬直间隔限制。离家时走回 `home`，在家且 20 单位内无威胁时入睡。被电击后进入眩晕状态 `stun_*`，受击 4 次后起身。脱战 6 秒后每 3 秒回复 15 点生命。死亡掉 2 个 `gears` 并淡出移除。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle_loop`。默认 `Cluster_1` 最新 Master 快照含 1 座，Caves 为 0。未接入：用齿轮驯服（玩家没有 `leader` 组件）、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体、`knight_nightmare` 与 `ruinsrespawn` 状态、`knight_yoth` 的冲锋（`joust_*`）和 `despawn`／`spawned` 状态。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle_loop`。默认 `Cluster_1` 最新 Master 快照含 1 座，Caves 为 0。未接入：用齿轮驯服（`gears` 的 `useabletargeteditem` 未移植）、`drownable` 与落水／坠入虚空／跳船状态、电击特效实体、`knight_yoth` 的冲锋（`joust_*`）和 `despawn`／`spawned` 状态。
+
+`c_spawn("knight_nightmare")` 在鼠标位置生成一座损坏的发条骑士（同一文件的 `nightmare_common_postinit`、`nightmare_master_postinit`），不接受额外参数，不支持 `c_give`。与 `knight` 共用 bank、状态图、行为树、战斗数值和存档字段，build 换成 `knight_nightmare`（`anim/knight_nightmare.zip`）；另加 `cavedweller`、`shadow_aligned` 标签和 `acidinfusible`（酸雨中强化）；掉落改为 `knight_nightmare` 掉落表。洞穴里的棋械残骸被锤出或用齿轮修复时生成它：前者攻击锤击者，后者跟随修理者。`c_save()` 导出后重载恢复 ID、位置、生命、`home` 和记住的领队，回到循环 `idle_loop`。未接入：`ruinsrespawn` 状态与 `knight_nightmare_ruinsrespawner_inst`、`knight_nightmare_spawner`。
 
 ### 调试墨荒之手（Jitters）
 

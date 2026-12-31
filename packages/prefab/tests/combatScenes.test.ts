@@ -4,26 +4,33 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
+import { inventorySlotAddress } from '../../inventory/src';
 import { Combat } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { bishopPrefabs } from '../src/bishop';
 import { bunnymanPrefabs } from '../src/bunnyman';
 import { addComponent } from '../src/components';
 import { houndPrefabs } from '../src/hound';
+import { knightPrefabs } from '../src/knight';
 import { pigmanPrefabs } from '../src/pigman';
+import type { ItemEntity } from '../../inventory/src';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { rookPrefabs } from '../src/rook';
+import { staffProjectilePrefabs } from '../src/staff_projectile';
 import { Update } from '../src/update';
 
 type Position = [number, number, number];
 interface Entity {
   id: string;
   prefab?: string;
-  position: Position;
+  position?: Position;
   health: number;
   damage: number;
 }
@@ -32,6 +39,7 @@ interface Operation {
   entity: string;
   kind: string;
   name: string;
+  args?: unknown[];
   data?: Record<string, unknown>;
 }
 interface RecordedScene {
@@ -39,18 +47,19 @@ interface RecordedScene {
   entities: Entity[];
   steps: Record<string, unknown>[];
   operations: Operation[];
+  states: { entities: { entity: string; health: number }[] }[];
 }
 type Fighter = PrefabInstance & { components: { combat: Combat; health: Health } };
 
-const recorded = async (profile: string): Promise<RecordedScene> => {
+const recorded = async (profile: string, scene: string): Promise<RecordedScene> => {
   const file = new URL(`../../../tools/profile/snapshots/${profile}.json`, import.meta.url);
   const { scenes } = JSON.parse(await readFile(file, 'utf8')) as { scenes: RecordedScene[] };
-  return scenes.find(({ name }) => name === 'standard-combat')!;
+  return scenes.find(({ name }) => name === scene)!;
 };
 
 /** What an entity was told: the tick, the event, and who struck it for how much, or whom it targets. */
 type Told = readonly [tick: number, event: string, by?: string, damage?: unknown];
-const EVENTS = ['attacked', 'newcombattarget', 'death', 'loot_prefab_spawned'];
+const EVENTS = ['attacked', 'newcombattarget', 'death', 'loot_prefab_spawned', 'onignite', 'onburnt', 'onextinguish'];
 const summary = (
   tick: number,
   name: string,
@@ -61,7 +70,9 @@ const summary = (
     ? [tick, name, id(data.attacker), data.damage]
     : name === 'newcombattarget'
       ? [tick, name, id(data.target)]
-      : [tick, name];
+      : name === 'onignite'
+        ? [tick, name, id(data.source)]
+        : [tick, name];
 
 const luaTold = ({ operations }: RecordedScene, entity: string): Told[] =>
   operations
@@ -80,8 +91,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** combat:SetRetargetFunction(3, ...) of the clockworks, the only ones that find the attacker before its blow. */
+const RETARGET_PERIOD = 3;
+/** The tick at which `entity` found a target by itself, before anything was done to `subject`. */
+function lookedAt(scene: RecordedScene, entity: string): number | undefined {
+  const [first] = luaTold(scene, entity);
+  const struck = luaTold(scene, 'subject').find(([, event]) => event === 'attacked' || event === 'onignite')![0];
+  return first?.[1] === 'newcombattarget' && first[0] < struck ? first[0] : undefined;
+}
+
+/** propagator.lua OnUpdate: a player's fire burns with pvp_damagemod (0.5) of its heat each PROPAGATOR_DT (0.5 s). */
+const BURN_OF_HEAT = 0.5 * 0.5;
+/** What health:DoFireDamage was given for `entity`, each time. */
+const burns = ({ operations }: RecordedScene, entity: string) =>
+  operations.filter(op => op.entity === entity && op.name === 'health:DoFireDamage').map(op => op.args![0] as number);
+
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
-function replay({ entities, steps }: RecordedScene) {
+function replay(scene: RecordedScene) {
+  const { entities, steps } = scene;
   const sources = bindTestWorld();
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   const inventory = createPickupInventory();
@@ -112,18 +139,38 @@ function replay({ entities, steps }: RecordedScene) {
   world.prefabs.register(pigmanPrefabs({ isInLight: () => true }));
   world.prefabs.register(bunnymanPrefabs({}));
   world.prefabs.register(houndPrefabs());
+  world.prefabs.register(knightPrefabs());
+  world.prefabs.register(rookPrefabs({ physics }));
+  world.prefabs.register(bishopPrefabs());
+  world.prefabs.register(staffProjectilePrefabs());
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
   const told: Record<string, Told[]> = {};
   const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
-  for (const { id: name, prefab, position, health, damage } of entities) {
+  const carried = createInventoryStore([{ slot_index: 0, id: 'firestaff', num: 1 }]);
+  for (const { id: name, prefab, position = [0, 0, 0], health, damage } of entities) {
+    if (prefab === 'firestaff') {
+      insts.set(name, carried.getEntity(inventorySlotAddress(0)) as unknown as Fighter);
+      continue;
+    }
     const at = new THREE.Vector3(...position.map(value => dstUnitsToWorld(value)));
     let inst: Fighter;
     if (prefab) {
+      // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
+      const look = lookedAt(scene, name);
+      if (look !== undefined) {
+        vi.mocked(Math.random).mockReturnValue((look - 0.5) / 30 / RETARGET_PERIOD);
+      }
       inst = world.prefabs.spawn(prefab, at) as Fighter;
+      vi.mocked(Math.random).mockReturnValue(0.5);
+      // MakeSmallPropagator and MakeLargePropagator draw the heat of its fire.
+      const [burn] = burns(scene, name);
+      if (burn) {
+        inst.components.propagator!.heatoutput = burn / BURN_OF_HEAT;
+      }
     } else {
-      const player = testPlayer({ tags: ['character'], position: at });
+      const player = testPlayer({ tags: ['character'], position: at, inventory: carried });
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;
@@ -139,6 +186,7 @@ function replay({ entities, steps }: RecordedScene) {
       PushEvent(event, data);
     }) as never);
   }
+  const DoFireDamage = vi.spyOn(insts.get('subject')!.components.health, 'DoFireDamage');
   const run: Record<string, (value: never) => void> = {
     advance(ticks: number) {
       for (let i = 0; i < ticks; i++) {
@@ -148,6 +196,8 @@ function replay({ entities, steps }: RecordedScene) {
         physics.step(1 / 30);
       }
     },
+    equip: ([item]: [string, string]) =>
+      void expect(carried.EquipFromInventory(insts.get(item) as unknown as ItemEntity)).toBe(true),
     attack: ([from, to]: [string, string]) => void insts.get(from)!.components.combat.DoAttack(insts.get(to)),
     health: ([name, value]: [string, number]) => insts.get(name)!.components.health.SetVal(value),
     hit: ([name, by, damage]: [string, string, number]) =>
@@ -160,10 +210,13 @@ function replay({ entities, steps }: RecordedScene) {
   // The recorded one is gone on the last tick; the states here differ from the Lua's by up to one.
   run.advance(2 as never);
   const valid = insts.get('subject')!.isValid();
+  const health = insts.get('subject')!.components.health.currenthealth;
+  const burnt = DoFireDamage.mock.calls.map(([amount]) => amount);
   world.dispose();
+  carried.dispose();
   inventory.dispose();
   sources.unbind();
-  return { told, valid };
+  return { told, valid, health, burnt };
 }
 
 /** The blows the attacker took: by whom and how hard, once each. Their ticks draw on random cooldowns. */
@@ -173,16 +226,39 @@ const blows = (told: Told[]) =>
   ].sort();
 
 /** standard-combat of tools/profile/standard-scenes.mjs, on each ported prefab that has recorded it. */
-it.each(['pigman', 'bunnyman', 'spider', 'hound'])('a struck %s fights and dies as the recorded one', async prefab => {
-  const scene = await recorded(prefab);
-  const { told, valid } = replay(scene);
-  for (const entity of ['subject', 'near', 'far']) {
-    expect(told[entity], entity).toEqual(luaTold(scene, entity));
-  }
-  // `near` came to its aid in both.
-  const ts = blows(told.attacker);
-  const lua = blows(luaTold(scene, 'attacker'));
-  expect(ts.some(blow => blow.startsWith('near '))).toBe(true);
-  expect(ts).toEqual(lua);
-  expect(valid).toBe(false);
-});
+it.each(['pigman', 'bunnyman', 'spider', 'hound', 'knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
+  'a struck %s fights and dies as the recorded one',
+  async prefab => {
+    const scene = await recorded(prefab, 'standard-combat');
+    const { told, valid } = replay(scene);
+    for (const entity of ['subject', 'near', 'far']) {
+      expect(told[entity], entity).toEqual(luaTold(scene, entity));
+    }
+    const ts = blows(told.attacker);
+    const lua = blows(luaTold(scene, 'attacker'));
+    // `near` came to its aid; the knight's first blow falls after the recording's end.
+    expect(told.near).toContainEqual([expect.any(Number), 'newcombattarget', 'attacker']);
+    expect(ts).toEqual(lua);
+    expect(valid).toBe(false);
+  },
+);
+
+/** firestaff-burns of tools/profile/nightmare-clockwork-profile.mjs. */
+it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
+  'a %s lit by a fire staff burns out as the recorded one, and lights no other',
+  async prefab => {
+    const scene = await recorded(prefab, 'firestaff-burns');
+    const { told, valid, health, burnt } = replay(scene);
+    for (const entity of ['subject', 'near', 'far']) {
+      expect(told[entity], entity).toEqual(luaTold(scene, entity));
+    }
+    expect(valid).toBe(true);
+    const lua = scene.states.at(-1)!.entities.find(({ entity }) => entity === 'subject')!;
+    const amounts = burns(scene, 'subject');
+    expect(burnt).toHaveLength(amounts.length);
+    burnt.forEach((amount, index) => expect(amount).toBeCloseTo(amounts[index]));
+    // The third burn falls fire_timestart (1 s) after the first, to the tick: whether it already hurts is rounding.
+    expect(health).toBeLessThan(900);
+    expect(Math.abs(health - lua.health)).toBeLessThan(amounts[0] * 1.01);
+  },
+);

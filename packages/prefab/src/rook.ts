@@ -1,8 +1,9 @@
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RookBrain } from '../../brains/src/rookbrain';
+import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
@@ -22,10 +23,12 @@ import { Sleeper } from '../../componets/src/sleeper';
 import type { Workable } from '../../componets/src/workable';
 import { RookStateGraph, type RookStateGraph as RookGraph } from '../../stategraphs/src/SGrook';
 import { FRAMES } from '../../stategraphs/src/stategraph';
+import { spawnAcidSmokeFx } from './acidsmoke_fx';
 import * as clockwork_common from './clockwork_common';
 import { ClockworkInstance } from './clockwork_common';
 import { addComponent } from './components';
 import { ROOK_CONFIG as CONFIG } from './generated/rook.schema';
+import { ROOK_NIGHTMARE_CONFIG as NIGHTMARE } from './generated/rook_nightmare.schema';
 import type * as Lua from './generated/rook.schema';
 import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -42,10 +45,11 @@ import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
- * prefabs/rook.lua: MakeRook with the normal postinits. Not ported: rook_nightmare (nightmare_common_postinit,
- * nightmare_master_postinit, Lua 262-279) and its ruinsrespawners (onruinsrespawn, Lua 283-287).
+ * prefabs/rook.lua: MakeRook with the normal and the nightmare postinits. Not ported: the ruinsrespawners of rook_nightmare
+ * (onruinsrespawn, Lua 286-290).
  */
 export const ROOK_ID = CONFIG.prefab;
+export const ROOK_NIGHTMARE_ID = NIGHTMARE.prefab;
 /** CreateGroundFx's entity, which has no prefab name in Lua; it is neither saved nor spawned by c_spawn. */
 export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
@@ -68,9 +72,11 @@ export const ROOK_ART = {
   buildArchives: [CONFIG.buildArchive, 'frozen.zip'],
   bank: CONFIG.bank,
 };
+export const ROOK_NIGHTMARE_ART = { ...ROOK_ART, buildArchives: [NIGHTMARE.buildArchive, 'frozen.zip'] };
 
 // Lua 38-42
 SetSharedLootTable(ROOK_ID, CONFIG.lootTable);
+SetSharedLootTable(NIGHTMARE.loot.table, NIGHTMARE.loot.entries);
 
 /** rook.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. */
 export class RookInstance extends ClockworkInstance {
@@ -85,6 +91,8 @@ export class RookInstance extends ClockworkInstance {
     propagator: Propagator;
     freezable: Freezable;
     hauntable: Hauntable;
+    /** Of the nightmare one. */
+    acidinfusible?: AcidInfusible;
   };
   declare sg: RookGraph;
   declare brain: RookBrain | undefined;
@@ -98,8 +106,8 @@ export class RookInstance extends ClockworkInstance {
   /** Where spawn_electrocute_fx would draw and how large; the electrocute fx is not ported. */
   override_combat_fx_size?: string;
   override_combat_fx_height?: string;
-  soundpath: typeof CONFIG.soundPath = CONFIG.soundPath;
-  effortsound: typeof CONFIG.effortSound = CONFIG.effortSound;
+  soundpath: typeof CONFIG.soundPath | typeof NIGHTMARE.soundpath = CONFIG.soundPath;
+  effortsound: typeof CONFIG.effortSound | typeof NIGHTMARE.effortsound = CONFIG.effortSound;
   /** GetTime() of the last charge hit on each entity. */
   readonly recentlycharged = new Map<object, number>();
   _shaketask?: EntityTask;
@@ -241,9 +249,45 @@ const normal_master_postinit: Lua.normal_master_postinit = luaFunction(
   },
 );
 
+// Lua 265-270. SetBuild is the definition's assets.
+const nightmare_common_postinit: Lua.nightmare_common_postinit = luaFunction(
+  'nightmare_common_postinit',
+  (inst: RookInstance): void => {
+    inst.addTag('cavedweller');
+    inst.addTag('shadow_aligned');
+  },
+);
+
+// Lua 272-282. Not ported (Lua 273): inst.kind, which nothing reads.
+const nightmare_master_postinit: Lua.nightmare_master_postinit = luaFunction(
+  'nightmare_master_postinit',
+  (inst: RookInstance): void => {
+    inst.soundpath = NIGHTMARE.soundpath;
+    inst.effortsound = NIGHTMARE.effortsound;
+
+    const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
+    acidinfusible.SetFXLevel(NIGHTMARE.acidinfusible.fxLevel);
+    acidinfusible.SetMultipliers(NIGHTMARE.acidinfusible.multipliers);
+
+    inst.components.lootdropper.SetChanceLootTable(NIGHTMARE.loot.table);
+  },
+);
+
+/** What MakeRook's callers pass it. */
+interface RookKind {
+  name: typeof ROOK_ID | typeof ROOK_NIGHTMARE_ID;
+  common_postinit(inst: RookInstance): void;
+  master_postinit(inst: RookInstance): void;
+}
+
 /** Lua 144-241: MakeRook's fn on the master sim, in its order. */
-function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): RookInstance {
-  const inst = new RookInstance(ROOK_ID, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
+function fn(
+  { name, common_postinit, master_postinit }: RookKind,
+  world: RookWorld,
+  position: ReadonlyVector3,
+  sprites: SpriteResources,
+): RookInstance {
+  const inst = new RookInstance(name, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({});
   inst.shakeCamera = world.shakeCamera;
@@ -255,8 +299,8 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.AddDynamicShadow().SetSize(3, 1.25);
   inst.SetFourFaced();
   inst.setScale(CONFIG.scale);
-  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
+  inst.animstate = new AnimPlayback(LENGTHS, event => inst.PushEvent(event), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
 
@@ -266,7 +310,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   }
 
   // Lua 168-170
-  normal_common_postinit(inst);
+  common_postinit(inst);
 
   // Lua 180-185. Not ported (Lua 181): inst.kind, which nothing reads.
   inst.override_combat_fx_size = CONFIG.combatFxSize;
@@ -333,7 +377,9 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.SpawnGroundFx = SpawnGroundFx;
 
   // Lua 236-238
-  normal_master_postinit(inst);
+  master_postinit(inst);
+  // acidinfusible.lua SpawnFX's SpawnChild("acidsmoke_fx").
+  inst.components.acidinfusible?.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
 
   // health.lua SetVal: a dead rook erodes away after two seconds.
   inst.erosion = new ErodeAway(
@@ -369,22 +415,48 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   return inst;
 }
 
-/** MakeRook("rook", ...), Lua 289, and the entity CreateGroundFx makes. */
+/** Lua 143-247: MakeRook(name, common_postinit, master_postinit, _assets). */
+function MakeRook(
+  kind: RookKind,
+  assets: PrefabEntityDefinition<RookInstance>['assets'],
+  world: RookWorld,
+): PrefabEntityDefinition<RookInstance> {
+  return {
+    fn: (position, sprites) => fn(kind, world, position, sprites),
+    assets,
+    physics: {
+      make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+      radius: CONFIG.physics.radius,
+      followBody: true,
+    },
+  };
+}
+
+/** MakeRook("rook", ...) and MakeRook("rook_nightmare", ...), Lua 292-293, and the entity CreateGroundFx makes. */
 export function rookPrefabs(
   world: RookWorld,
-): Record<typeof ROOK_ID, PrefabEntityDefinition<RookInstance>> &
+): Record<typeof ROOK_ID | typeof ROOK_NIGHTMARE_ID, PrefabEntityDefinition<RookInstance>> &
   Record<typeof ROOK_GROUND_FX_ID, PrefabEntityDefinition<PrefabInstance>> {
   const { groundFx } = CONFIG;
   return {
-    [ROOK_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
-      assets: ROOK_ART,
-      physics: {
-        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
-        radius: CONFIG.physics.radius,
-        followBody: true,
+    [ROOK_ID]: MakeRook(
+      {
+        name: ROOK_ID,
+        common_postinit: normal_common_postinit,
+        master_postinit: normal_master_postinit,
       },
-    },
+      ROOK_ART,
+      world,
+    ),
+    [ROOK_NIGHTMARE_ID]: MakeRook(
+      {
+        name: ROOK_NIGHTMARE_ID,
+        common_postinit: nightmare_common_postinit,
+        master_postinit: nightmare_master_postinit,
+      },
+      ROOK_NIGHTMARE_ART,
+      world,
+    ),
     [ROOK_GROUND_FX_ID]: {
       fn: CreateGroundFx,
       assets: { animationArchive: groundFx.archive, buildArchives: [groundFx.archive], bank: groundFx.bank },
@@ -395,5 +467,5 @@ export function rookPrefabs(
 
 export const rookRegistration = {
   create: rookPrefabs,
-  families: { rooks: definePrefabIds([ROOK_ID], true) },
+  families: { rooks: definePrefabIds([ROOK_ID, ROOK_NIGHTMARE_ID], true) },
 };
