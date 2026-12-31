@@ -613,7 +613,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 - `TheWorld:PushEvent("ms_setnightmarephase", "wild")`：设置梦魇阶段，第二个参数为 `calm`、`warn`、`wild` 或 `dawn`。
 - `TheWorld:PushEvent("ms_nextnightmarephase")`：进入下一个阶段。
 
-两条命令都只在洞穴有效，可用分号和其他命令连接；阶段锁定时不生效。阶段随 `c_save()` 保存。`atrium_statue` 与四种 `ruins_statue_*` 会跟着换外观：狂暴时播放 `_night` 动画，醒着的雕像在 0～2 秒内切换并带特效，远古雕像另有光照渐变。外观由阶段得出，不存档。可以先用 `c_spawn("ruins_statue_mage")` 或 `c_gonext("atrium_statue")` 找到雕像。
+两条命令都只在洞穴有效，可用分号和其他命令连接；阶段锁定时不生效。阶段随 `c_save()` 保存。`atrium_statue` 与四种 `ruins_statue_*` 会跟着换外观：狂暴时播放 `_night` 动画，醒着的雕像在 0～2 秒内切换并带特效，远古雕像另有光照渐变。外观由阶段得出，不存档。可以先用 `c_spawn("ruins_statue_mage")` 或 `c_gonext("atrium_statue")` 找到雕像。远古雕像挖尽后掉落铥矿和宝石（无宝石的雕像掉铥矿和噩梦燃料）；在 `wild` 阶段挖尽时有 30% 几率放出一只 `nightmarebeak` 或 `crawlingnightmare`，各占一半。
 
 ## 闪电与雷声调试命令
 
@@ -630,12 +630,14 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ## 梦魇灯和裂缝
 
+`c_spawn("nightmarelight")` 在鼠标位置生成一盏梦魇灯，无额外参数；`c_give` 会拒绝。外观、灯光和理智光环跟随梦魇阶段，之后的变化最多延迟 2 秒。`wild` 和 `dawn` 一开始就放出一只影怪，之后约每 30 秒补一只，外面最多 1～2 只：35% 抽稀有，其中 40%（暗影裂隙开启时 90%）为 `ruinsnightmare`，其余为 `nightmarebeak`；非稀有的是 `crawlingnightmare`。`calm` 时外面的影怪当场死亡且不掉落，灯每约 5 秒恢复一只。`c_save()` 保存里外的影怪和放出、恢复的计时。裂缝见上文 `c_spawn("fissure")`。
+
 
 
 
 ### 调试洞穴猴子
 
-`c_spawn("monkey", 1)` 在鼠标位置生成一只普通猴子，第二个参数是数量。`c_give("monkey")` 会被拒绝。用 `c_save()` 导出后重载可恢复位置、生命、梦魇状态及已保存的进食时间。
+`c_spawn("monkey", 1)` 在鼠标位置生成一只普通猴子，第二个参数是数量。`c_give("monkey")` 会被拒绝。用 `c_save()` 导出后重载可恢复位置、生命、梦魇状态及已保存的进食时间。猴子因梦魇阶段变身或变回时播放 `statue_transition` 特效；被强制变身的猴子变回时用 `shadow_despawn`。
 
 ### 调试猪人
 

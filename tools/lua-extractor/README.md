@@ -1510,6 +1510,10 @@ of their own, the other four only scenes:
 | `monkey` | `nightmare-rooms` | turned by the wild phase in the ruins, or on walking into them; back with the calm, not on leaving |
 | | `nightmare-forced` | forced for 2 s and back in the calm; forced for 6 s and kept by the wild phase, with its loot |
 
+`packages/prefab/tests/nightmareScenes.test.ts` replays them on the ported prefabs, step by step: clips, sounds, light,
+spawner, what is spawned, and the monkey's look, loot and multipliers. What the scenes draw (which creature, which gem, how
+long a phase takes to show) is not compared. `atrium_statue_facing` is not ported: `atrium_statue` stands in for it.
+
 No scene runs the `shadowthrallmanager` (the `controlled` fissure is in the scenarios of `fissure`), the grotto war, the
 Ancient Gateway and Charlie's cutscene, which only lock or set the phase, or `ambientsound` and `playervision`, which belong
 to the client.
