@@ -27,6 +27,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua dropperassets: the spider bank's archives (ds_spider_basic, the warrior_atk leap, parasite death). */
@@ -59,6 +60,18 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_dropper', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
+    animations: {
+      spider: ['ds_spider_basic.zip', 'ds_spider_warrior.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

@@ -28,6 +28,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua water_assets: the spider_water bank and build on land, spider_water_water in the ocean. */
@@ -83,6 +84,18 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_water', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
+    animations: {
+      spider_water: ['spider_water.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: [...spiderRequires, 'componentutil'],
   brainConstants: {
     'brains/spider_waterbrain.lua': [

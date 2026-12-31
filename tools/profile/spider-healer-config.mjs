@@ -28,6 +28,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua healer_assets: the spider bank in ds_spider_cannon (with heal; no ds_spider_basic) and parasite death. */
@@ -79,6 +80,25 @@ const healReplay = (name, seed, options) => ({
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_healer', {
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/spider.lua',
+      'prefabs/meats.lua',
+      'prefabs/silk.lua',
+      'prefabs/spidergland.lua',
+      'prefabs/fx.lua',
+    ],
+    animations: {
+      spider: ['ds_spider_basic.zip', 'ds_spider_cannon.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+      heal_fx: ['spider_heal_fx.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

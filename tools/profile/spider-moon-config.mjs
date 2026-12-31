@@ -27,6 +27,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua moon_assets: ds_spider_basic, the spider_moon bank and ds_spider_moon build, and its boat hop. */
@@ -61,6 +62,25 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_moon', {
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/spider.lua',
+      'prefabs/meats.lua',
+      'prefabs/silk.lua',
+      'prefabs/spidergland.lua',
+      'prefabs/moonspider_spike.lua',
+    ],
+    animations: {
+      spider_moon: ['ds_spider_basic.zip', 'ds_spider_moon.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+      spider_spike: ['spider_spike.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

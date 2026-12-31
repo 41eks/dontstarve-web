@@ -21,6 +21,7 @@ import { addComponent } from '../src/components';
 import { houndPrefabs } from '../src/hound';
 import { knightPrefabs } from '../src/knight';
 import { mermPrefabs } from '../src/merm';
+import { moonspiderSpikePrefabs } from '../src/moonspider_spike';
 import { pigmanPrefabs } from '../src/pigman';
 import type { ItemEntity } from '../../inventory/src';
 import type { PrefabInstance } from '../src/prefabInstance';
@@ -103,13 +104,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** combat:SetRetargetFunction(3, ...) of the clockworks, the only ones that find the attacker before its blow. */
-const RETARGET_PERIOD = 3;
-/** The tick at which `entity` found a target by itself, before anything was done to `subject`. */
-function lookedAt(scene: RecordedScene, entity: string): number | undefined {
-  const [first] = luaTold(scene, entity);
-  const struck = luaTold(scene, 'subject').find(([, event]) => event === 'attacked' || event === 'onignite')![0];
-  return first?.[1] === 'newcombattarget' && first[0] < struck ? first[0] : undefined;
+/** combat:SetRetargetFunction(period, ...) of those that find the attacker before its blow: 3 for the clockworks. */
+const RETARGET_PERIODS: Record<string, number> = { spider_water: 2 };
+const CLOCKWORK_RETARGET_PERIOD = 3;
+/** The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick. */
+function lookedAt({ operations }: RecordedScene, entity: string): number | undefined {
+  const events = operations.filter(({ kind, name }) => kind === 'event' && EVENTS.includes(name));
+  const struck = events.findIndex(op => op.entity === 'subject' && (op.name === 'attacked' || op.name === 'onignite'));
+  const first = events.findIndex(op => op.entity === entity);
+  return first >= 0 && first < struck && events[first].name === 'newcombattarget' ? events[first].tick : undefined;
 }
 
 /** propagator.lua OnUpdate: a player's fire burns with pvp_damagemod (0.5) of its heat each PROPAGATOR_DT (0.5 s). */
@@ -117,6 +120,9 @@ const BURN_OF_HEAT = 0.5 * 0.5;
 /** What health:DoFireDamage was given for `entity`, each time. */
 const burns = ({ operations }: RecordedScene, entity: string) =>
   operations.filter(op => op.entity === entity && op.name === 'health:DoFireDamage').map(op => op.args![0] as number);
+
+/** What Math.random gives once all are spawned, 0.5 unless named here: at 0.1 one of the moon spider's spikes comes up under its target. */
+const DRAWS: Record<string, number> = { spider_moon: 0.1 };
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
 function replay(scene: RecordedScene) {
@@ -156,6 +162,7 @@ function replay(scene: RecordedScene) {
   world.prefabs.register(bishopPrefabs());
   world.prefabs.register(staffProjectilePrefabs());
   world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
+  world.prefabs.register(moonspiderSpikePrefabs());
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
@@ -173,7 +180,9 @@ function replay(scene: RecordedScene) {
       // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
       const look = lookedAt(scene, name);
       if (look !== undefined) {
-        vi.mocked(Math.random).mockReturnValue((look - 0.5) / 30 / RETARGET_PERIOD);
+        vi.mocked(Math.random).mockReturnValue(
+          (look - 0.5) / 30 / (RETARGET_PERIODS[prefab] ?? CLOCKWORK_RETARGET_PERIOD),
+        );
       }
       inst = world.prefabs.spawn(prefab, at) as Fighter;
       vi.mocked(Math.random).mockReturnValue(0.5);
@@ -202,6 +211,7 @@ function replay(scene: RecordedScene) {
       PushEvent(event, data);
     }) as never);
   }
+  vi.mocked(Math.random).mockReturnValue(DRAWS[entities.find(({ id }) => id === 'subject')!.prefab!] ?? 0.5);
   const DoFireDamage = vi.spyOn(insts.get('subject')!.components.health, 'DoFireDamage');
   const run: Record<string, (value: never) => void> = {
     advance(ticks: number) {
@@ -257,6 +267,15 @@ it.each([
   'firehound',
   'icehound',
   'merm',
+  'moonpig',
+  'moonhound',
+  'mutatedhound',
+  'spider_dropper',
+  'spider_healer',
+  'spider_hider',
+  'spider_moon',
+  'spider_spitter',
+  'spider_water',
   'knight_nightmare',
   'rook_nightmare',
   'bishop_nightmare',
@@ -268,8 +287,8 @@ it.each([
   }
   // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
   const ts = blows(told.attacker);
-  // The nightmare knight, slower to come, has not struck by then in either.
-  expect(ts.has('near')).toBe(prefab !== 'knight_nightmare');
+  // These, slower to come, have not struck by then in either.
+  expect(ts.has('near')).toBe(!['knight_nightmare', 'spider_healer', 'spider_spitter'].includes(prefab));
   for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
     expect(ts.get(by) ?? damage, by).toBe(damage);
   }
