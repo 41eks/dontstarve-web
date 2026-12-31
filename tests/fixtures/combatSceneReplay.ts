@@ -6,6 +6,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createSignal, scheduler, type WorldPhase, type WorldSeason } from '@dontstarve-web/signals';
 import { inventorySlotAddress } from '../../packages/inventory/src';
 import { Combat } from '../../packages/componets/src/combat';
+import { Commander } from '../../packages/componets/src/commander';
 import { Freezable } from '../../packages/componets/src/freezable';
 import { Health } from '../../packages/componets/src/health';
 import { Leader } from '../../packages/componets/src/leader';
@@ -21,6 +22,7 @@ import { beefaloPrefabs } from '../../packages/prefab/src/beefalo';
 import { bishopPrefabs } from '../../packages/prefab/src/bishop';
 import { bunnymanPrefabs } from '../../packages/prefab/src/bunnyman';
 import { addComponent } from '../../packages/prefab/src/components';
+import { deerPrefabs } from '../../packages/prefab/src/deer';
 import { deerFxPrefabs } from '../../packages/prefab/src/deer_fx';
 import { evergreenPrefabs } from '../../packages/prefab/src/evergreens';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
@@ -34,6 +36,7 @@ import { createEmptyEntity, type PrefabInstance } from '../../packages/prefab/sr
 import { rockyPrefabs } from '../../packages/prefab/src/rocky';
 import { rookPrefabs } from '../../packages/prefab/src/rook';
 import { SpawnPrefab } from '../../packages/prefab/src/SpawnPrefab';
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { staffProjectilePrefabs } from '../../packages/prefab/src/staff_projectile';
 import { Update } from '../../packages/prefab/src/update';
 import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
@@ -70,6 +73,8 @@ export interface RecordedScene {
   }[];
 }
 export type Fighter = PrefabInstance & { components: { combat: Combat; health: Health } };
+
+type Keeper = Fighter & { components: { commander?: Commander } };
 
 export const recorded = async (profile: string, scene: string): Promise<RecordedScene> => {
   const file = new URL(`../../tools/profile/snapshots/${profile}.json`, import.meta.url);
@@ -245,6 +250,7 @@ export async function replay(
   world.prefabs.register(rockyPrefabs());
   world.prefabs.register(worldFxPrefabs());
   world.prefabs.register(deerFxPrefabs());
+  world.prefabs.register(deerPrefabs({ physics }));
   world.prefabs.register(evergreenPrefabs({ camera: new THREE.PerspectiveCamera() }));
 
   let tick = 0;
@@ -306,6 +312,11 @@ export async function replay(
       if (components?.includes('leader')) {
         addComponent(inst, 'leader', Leader);
       }
+      if (components?.includes('commander')) {
+        // entitytracker holds what has a GUID.
+        inst.entityId ??= name;
+        addComponent(inst as Keeper, 'commander', Commander);
+      }
     }
     insts.set(name, inst);
     told[name] = [];
@@ -318,6 +329,22 @@ export async function replay(
       PushEvent(event, data);
     }) as never);
   }
+  /** The states each creature's graph enters, and what is spawned, by the tick it is first there. */
+  const entered: Record<string, (readonly [tick: number, state: string])[]> = {};
+  for (const [name, { sg }] of insts) {
+    if (sg) {
+      const states: (typeof entered)[string] = (entered[name] = []);
+      const graph = sg as unknown as { enterState(state: string, params: unknown): void };
+      const enterState = graph.enterState.bind(graph);
+      graph.enterState = (state, params) => {
+        states.push([tick, state]);
+        enterState(state, params);
+      };
+    }
+  }
+  const spawned: (readonly [tick: number, prefab: string])[] = [];
+  const present = () => TheSim.FindEntities(0, 0, 0, dstUnitsToWorld(1000));
+  const known = new Set(present());
   const steady = DRAWS[entities.find(({ id }) => id === 'subject')!.prefab!] ?? 0.5;
   draw(steady);
   const { lootdropper } = insts.get('subject')!.components;
@@ -359,6 +386,12 @@ export async function replay(
             }
           }
         }
+        for (const inst of present()) {
+          if (!known.has(inst)) {
+            known.add(inst);
+            spawned.push([tick, inst.prefab]);
+          }
+        }
         // The effects that take a change of physics to its body run in a microtask, as between two frames.
         await Promise.resolve();
       }
@@ -366,6 +399,8 @@ export async function replay(
     equip: ([item]: [string, string]) =>
       void expect(carried.EquipFromInventory(insts.get(item) as unknown as ItemEntity)).toBe(true),
     attack: ([from, to]: [string, string]) => void insts.get(from)!.components.combat.DoAttack(insts.get(to)),
+    ignite: ([name, source]: [string, string]) =>
+      insts.get(name)!.components.burnable!.Ignite(undefined, insts.get(source)),
     health: ([name, value]: [string, number]) => insts.get(name)!.components.health.SetVal(value),
     hit: ([name, by, damage]: [string, string, number]) =>
       void insts.get(name)!.components.combat.GetAttacked(insts.get(by), damage),
@@ -374,6 +409,10 @@ export async function replay(
         insts.get(taker)!.components.trader!.AcceptGift(insts.get(giver) as never, insts.get(item) as never),
       ).toBe(true),
     target: ([name, target]: [string, string]) => insts.get(name)!.components.combat.SetTarget(insts.get(target)),
+    enlist: ([keeper, soldier]: [string, string]) =>
+      (insts.get(keeper) as Keeper).components.commander!.AddSoldier(insts.get(soldier)!),
+    push: ([name, event]: [string, string]) => insts.get(name)!.PushEvent(event as 'deercast', undefined),
+    remove: (name: string) => insts.get(name)!.remove(),
     moveTo: ([name, ...to]: [string, number, number, number]) => move(name, ...to),
     call: ([name, fn, ...args]: [string, string, ...unknown[]]) =>
       void (insts.get(name) as unknown as Record<string, (...args: unknown[]) => void>)[fn](...args),
@@ -398,6 +437,10 @@ export async function replay(
   // The recorded one is gone on the last tick; the states here differ from the Lua's by up to one.
   await run.advance(2 as never);
   const valid = insts.get('subject')!.isValid();
+  /** Where each still is, in DST units. */
+  const at = Object.fromEntries(
+    [...insts].map(([name, inst]) => [name, inst.getPosition().clone().divideScalar(dstUnitsToWorld(1))]),
+  );
   const health = insts.get('subject')!.components.health.currenthealth;
   const { x } = insts.get('subject')!.getPosition();
   const burnt = DoFireDamage.mock.calls.map(([amount]) => amount);
@@ -405,5 +448,5 @@ export async function replay(
   carried.dispose();
   inventory.dispose();
   sources.unbind();
-  return { told, valid, health, burnt, x };
+  return { told, entered, spawned, at, valid, health, burnt, x };
 }

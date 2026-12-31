@@ -690,6 +690,8 @@
     "mandrake_active",
     "fruitdragon",
     "deer",
+    "deer_red",
+    "deer_blue",
     "rook",
     "rook_nightmare",
     "bishop",
@@ -2038,6 +2040,14 @@
     "deer": {
       "source": 11,
       "imported": 11
+    },
+    "deer_red": {
+      "source": 0,
+      "imported": 0
+    },
+    "deer_blue": {
+      "source": 0,
+      "imported": 0
     },
     "rook": {
       "source": 1,

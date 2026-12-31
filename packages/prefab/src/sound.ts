@@ -1135,7 +1135,7 @@ const sounds = {
     pitchOctaves: 0.4166666567325592,
     layers: [{ bank: 'deerclops', streams: [33, 32, 34] }],
   },
-  // deer_fx.lua's loops: dontstarve.fev sounddefs 1857-1859, 2193, 2106 (ice), 2295, 2294, 2292, 2194, 2106 (fire), 1879.
+  // deer_fx.lua's loops: dontstarve.fev sounddefs 1857-1859, 2193, 2106 (ice), 2295, 2294, 2292, 2194, 2106 (fire), 1877 (charge), 1879.
   'dontstarve/creatures/together/deer/fx/ice_circle_LP': {
     bank: 'together',
     streams: [721],
@@ -1164,6 +1164,15 @@ const sounds = {
       { bank: 'together', streams: [1412] },
     ],
   },
+  'dontstarve/creatures/together/deer/fx/charge_LP': {
+    bank: 'together',
+    streams: [1395],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeIn: 0.2,
+    fadeOut: 0.5,
+  },
   'dontstarve/creatures/together/deer/fx/steam_LP': {
     bank: 'together',
     streams: [1402],
@@ -1190,6 +1199,20 @@ const sounds = {
     streams: [1380, 1381, 1382, 1383, 1384, 1385, 1386, 1387, 1388],
     loop: false,
     volume: 0.223872110247612,
+  },
+  'dontstarve/creatures/together/deer/grrr': {
+    bank: 'together',
+    streams: [1376, 1377, 1378, 1379],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/together/deer/scratch': {
+    bank: 'tallbird',
+    streams: [25, 26, 27],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.4166666567325592,
   },
   'dontstarve/creatures/together/deer/huff': {
     bank: 'together',
@@ -1230,6 +1253,13 @@ const sounds = {
     streams: [1353, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1354, 1355, 1356, 1357],
     loop: false,
     volume: 0.14791083335876465,
+  },
+  'dontstarve/creatures/together/deer/chain_idle': {
+    bank: 'together',
+    streams: [1353, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1354, 1355, 1356, 1357],
+    loop: false,
+    volume: 0.15310874581336975,
+    pitchOctaves: 0.1041666641831398,
   },
   // mushroom_light.lua sounds_1 and sounds_2.
   'dontstarve/common/together/mushroom_lamp/lantern_1_on': {

@@ -1,12 +1,17 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
+import { Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { DeerBrain } from '../../brains/src/deerbrain';
+import { DeerGemmedBrain } from '../../brains/src/deergemmedbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatInst } from '../../componets/src/combat';
+import type { Commander } from '../../componets/src/commander';
+import { Drownable } from '../../componets/src/drownable';
 import type { EventData } from '../../componets/src/entityEvents';
+import { EntityTracker } from '../../componets/src/entitytracker';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -19,13 +24,19 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import type { Propagator } from '../../componets/src/propagator';
 import { SaltLicker } from '../../componets/src/saltlicker';
 import { Sleeper } from '../../componets/src/sleeper';
+import { SpawnFader } from '../../componets/src/spawnfader';
 import { Timer } from '../../componets/src/timer';
 import type { Workable } from '../../componets/src/workable';
 import { DeerStateGraph, type DeerStateGraph as DeerGraph } from '../../stategraphs/src/SGdeer';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent } from './components';
+import type { DeerFxInstance } from './deer_fx';
 import { DEER_CONFIG as CONFIG } from './generated/deer.schema';
+import { DEER_BLUE_CONFIG } from './generated/deer_blue.schema';
+import { DEER_RED_CONFIG } from './generated/deer_red.schema';
 import type * as Lua from './generated/deer.schema';
+// deer_blue.schema.ts types the functions alike.
+import type * as GemLua from './generated/deer_red.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
@@ -43,11 +54,21 @@ import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
- * prefabs/deer.lua: common_fn without a gem, and growantler_fn. Not ported: deer_red and deer_blue with their spells
- * (Lua 176-380, 384-397 and the gem branches of common_fn), and unshackle_fn, whose fx only they leave.
+ * prefabs/deer.lua: the deer, Klaus's deer_red and deer_blue, and the fx of a growing antler and of broken chains. Not
+ * ported: what each has only at the Winter's Feast (the bells of Lua 369-371, 377-379 and 387-391, the symbols of 453-458,
+ * 635-639 and 659-662), as no special event is.
  */
 export const DEER_ID = CONFIG.prefab;
 export const DEER_GROWANTLER_FX_ID = CONFIG.growantlerFx.prefab;
+/** What common_fn(gem) has of its own by gem. What it has as the deer without one is in CONFIG. */
+const GEM_CONFIGS = { red: DEER_RED_CONFIG, blue: DEER_BLUE_CONFIG };
+export type DeerGem = keyof typeof GEM_CONFIGS;
+export const DEER_RED_ID = DEER_RED_CONFIG.prefab;
+export const DEER_BLUE_ID = DEER_BLUE_CONFIG.prefab;
+export type DeerId = typeof DEER_ID | typeof DEER_RED_ID | typeof DEER_BLUE_ID;
+/** Lua 620-668: the same fx for either gem. */
+const UNSHACKLE_FX = DEER_RED_CONFIG.unshackleFx;
+export const DEER_UNSHACKLE_FX_ID = UNSHACKLE_FX.prefab;
 
 /** The antler an inst grew: swap_antler1 to swap_antler3, and deer_antler1 to deer_antler3 once shed. */
 export type DeerAntler = 1 | 2 | 3;
@@ -59,6 +80,10 @@ declare module '../../componets/src/entityEvents' {
     /** deerherdspawner.lua, at each member as winter comes and as the herd leaves. */
     queuegrowantler: undefined;
     deerherdmigration: undefined;
+    /** deergemmedbrain.lua, at a gemmed deer without a keeper. */
+    unshackle: undefined;
+    /** SGklaus.lua command_pre, at the gemmed deer it picks. */
+    deercast: undefined;
   }
 }
 
@@ -95,14 +120,21 @@ export class DeerInstance extends PrefabInstance {
     lootdropper: LootDropper;
     inspectable: Inspectable;
     locomotor: LocoMotor;
-    burnable: Burnable;
-    propagator: Propagator;
-    freezable: Freezable;
+    drownable: Drownable;
     hauntable: Hauntable;
-    saltlicker: SaltLicker;
+    /** All but deer_red. */
+    burnable?: Burnable;
+    propagator?: Propagator;
+    /** All but deer_blue. */
+    freezable?: Freezable;
+    /** The deer without a gem. */
+    saltlicker?: SaltLicker;
+    /** The gemmed deer. */
+    spawnfader?: SpawnFader;
+    entitytracker?: EntityTracker<PrefabInstance>;
   };
   declare sg: DeerGraph;
-  declare brain: DeerBrain | undefined;
+  declare brain: DeerBrain | DeerGemmedBrain | undefined;
   declare SoundEmitter: SoundEmitter;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
@@ -116,6 +148,23 @@ export class DeerInstance extends PrefabInstance {
   migrationtask?: EntityTask;
   /** Lua 417: getstatus reads it, and nothing in the source sets it on a deer without a gem. */
   charged?: boolean;
+  /** inst:SetPrefabNameOverride. */
+  nameoverride?: string;
+  gem?: DeerGem;
+  /** Lua 316: undefined at instantiation; whether a gemmed deer fights, when deercast_cd runs. */
+  engaged?: boolean;
+  /** Set by a circle of the other gem it stands in (deer_fx.lua), until the brain reads it. */
+  shouldavoidmagic?: boolean;
+  castfx?: 'deer_fire_circle' | 'deer_ice_circle';
+  castduration?: number;
+  castcd?: number;
+  SetEngaged?: (inst: DeerInstance, engaged: boolean) => void;
+  FindCastTargets?: (inst: DeerInstance, target?: PrefabInstance) => PrefabInstance[] | undefined;
+  DoCast?: (inst: DeerInstance, targets: readonly PrefabInstance[] | undefined) => DeerFxInstance[] | undefined;
+  /** klaus.lua, as it grows. */
+  OnUpdateOffset?: (inst: DeerInstance, offset: ReadonlyVector3) => void;
+  /** SetEngaged's listener on newcombattarget, while it is there. */
+  stopNewTarget?: () => void;
   ShowAntler!: (inst: DeerInstance) => void;
   SetAntlered!: (inst: DeerInstance, antler: DeerAntler | undefined, animate?: boolean) => void;
   DoChainSound!: (volume?: number) => void;
@@ -143,6 +192,9 @@ export class DeerInstance extends PrefabInstance {
     return 0;
   }
 }
+
+/** What `_combat` and `_health` mark. */
+type Fighter = PrefabInstance & { readonly components: { readonly combat: Combat; readonly health: Health } };
 
 // Lua 55-57
 const KeepTargetFn = luaFunction(
@@ -312,15 +364,316 @@ const ondeerherdmigration: Lua.ondeerherdmigration = luaFunction('ondeerherdmigr
   SetMigrating(inst, true);
 });
 
-// Lua 356
+// Lua 181-183
+const GemmedShouldSleep: GemLua.GemmedShouldSleep = luaFunction(
+  'GemmedShouldSleep',
+  (_inst: DeerInstance): boolean => false,
+);
+
+// Lua 185-187
+const GemmedShouldWake: GemLua.GemmedShouldWake = luaFunction(
+  'GemmedShouldWake',
+  (_inst: DeerInstance): boolean => true,
+);
+
+// Lua 189-191, in DST units
+const SPELL_OVERLAP_MIN = 3;
+const SPELL_OVERLAP_MAX = 6;
+const NOSPELLOVERLAP_ONEOF_TAGS = ['deer_ice_circle', 'deer_fire_circle'];
+/** The casts of either gem are alike but for their fx, how long it lasts and castcd. */
+const CAST = DEER_RED_CONFIG.cast;
+
+// Lua 192-194: r is in DST units.
+const NoSpellOverlap: GemLua.NoSpellOverlap = luaFunction(
+  'NoSpellOverlap',
+  (x: number, _y: number, z: number, r?: number): boolean =>
+    TheSim.FindEntities(
+      x,
+      0,
+      z,
+      dstUnitsToWorld(r ?? SPELL_OVERLAP_MIN),
+      undefined,
+      undefined,
+      NOSPELLOVERLAP_ONEOF_TAGS,
+    ).length <= 0,
+);
+
+// Lua 196-199
+//Hard limit target list size since casting does multiple passes it
+const SPELL_MAX_TARGETS = 20;
+const SPELLTARGET_MUST_TAGS = ['_combat', '_health'];
+const SPELLTARGET_CANT_TAGS = ['INLIMBO', 'playerghost', 'deergemresistance', 'notarget'];
+// Lua 200-233
+const FindCastTargets: GemLua.FindCastTargets = luaFunction(
+  'FindCastTargets',
+  (inst: DeerInstance, target?: PrefabInstance): PrefabInstance[] | undefined => {
+    if (target !== undefined) {
+      //Single target for deer without keeper
+      const at = target.getPosition();
+      return target.components.health !== undefined &&
+        !(target.components.health.IsDead() || target.hasTag('playerghost') || target.hasTag('deergemresistance')) &&
+        target.IsNear(inst, dstUnitsToWorld(CAST.range)) &&
+        NoSpellOverlap(at.x, at.y, at.z, undefined)
+        ? [target]
+        : undefined;
+    }
+    //Multi-target when receiving commands from keeper
+    const { x, y, z } = inst.getPosition();
+    const targets: PrefabInstance[] = [];
+    let priorityindex = 0;
+    for (const v of TheSim.FindEntities<Fighter>(
+      x,
+      y,
+      z,
+      dstUnitsToWorld(CAST.range),
+      SPELLTARGET_MUST_TAGS,
+      SPELLTARGET_CANT_TAGS,
+    )) {
+      if (!v.components.health.IsDead()) {
+        if (v.hasTag('player')) {
+          targets.splice(priorityindex, 0, v);
+          if (targets.length >= SPELL_MAX_TARGETS) {
+            return targets;
+          }
+          priorityindex = priorityindex + 1;
+        } else if (v.components.combat.target?.hasTag('deergemresistance')) {
+          targets.push(v);
+          if (targets.length >= SPELL_MAX_TARGETS) {
+            return targets;
+          }
+        }
+      }
+    }
+    return targets.length > 0 ? targets : undefined;
+  },
+);
+
+// Lua 235-240
+const SpawnSpell: GemLua.SpawnSpell = luaFunction(
+  'SpawnSpell',
+  (inst: DeerInstance, x: number, z: number): DeerFxInstance => {
+    const spell = SpawnPrefab(inst.castfx!, new Vector3(x, 0, z)) as DeerFxInstance;
+    spell.DoTaskInTime(inst.castduration!, () => spell.KillFX());
+    return spell;
+  },
+);
+
+// Lua 242-277
+const SpawnSpells: GemLua.SpawnSpells = luaFunction(
+  'SpawnSpells',
+  (inst: DeerInstance, targets: readonly PrefabInstance[]): DeerFxInstance[] | undefined => {
+    const spells: DeerFxInstance[] = [];
+    const nextpass: { x: number; z: number }[] = [];
+    for (const v of targets) {
+      if (v.isValid() && v.IsNear(inst, dstUnitsToWorld(CAST.maxRange))) {
+        const { x, z } = v.getPosition();
+        if (NoSpellOverlap(x, 0, z, SPELL_OVERLAP_MAX)) {
+          spells.push(SpawnSpell(inst, x, z));
+          if (spells.length >= CAST.maxSpells) {
+            return spells;
+          }
+        } else {
+          nextpass.push({ x, z });
+        }
+      }
+    }
+    if (nextpass.length <= 0) {
+      // An empty list, not undefined, when every target has left its range: DoCast starts castcd all the same.
+      return spells;
+    }
+    for (let range = SPELL_OVERLAP_MAX - 1; range >= SPELL_OVERLAP_MIN; range--) {
+      let i = 0;
+      while (i < nextpass.length) {
+        const v = nextpass[i];
+        if (NoSpellOverlap(v.x, 0, v.z, range)) {
+          spells.push(SpawnSpell(inst, v.x, v.z));
+          if (spells.length >= CAST.maxSpells || nextpass.length <= 1) {
+            return spells;
+          }
+          nextpass.splice(i, 1);
+        } else {
+          i = i + 1;
+        }
+      }
+    }
+    return spells.length > 0 ? spells : undefined;
+  },
+);
+
+// Lua 279-284
+const DoCast: GemLua.DoCast = luaFunction(
+  'DoCast',
+  (inst: DeerInstance, targets: readonly PrefabInstance[] | undefined): DeerFxInstance[] | undefined => {
+    const spells = targets !== undefined ? SpawnSpells(inst, targets) : undefined;
+    inst.components.timer.StopTimer('deercast_cd');
+    inst.components.timer.StartTimer('deercast_cd', spells !== undefined ? inst.castcd! : CAST.firstCooldown);
+    return spells;
+  },
+);
+
+// Lua 286-290
+const OnNewTarget: GemLua.OnNewTarget = luaFunction(
+  'OnNewTarget',
+  (inst: DeerInstance, data: { readonly target?: unknown }): void => {
+    if (data.target !== undefined) {
+      inst.SetEngaged!(inst, true);
+    }
+  },
+);
+
+/** klaus.lua's inst, as its deer read it; it is not ported. */
+type Keeper = PrefabInstance & {
+  readonly IsUnchained?: () => boolean;
+  readonly components: PrefabInstance['components'] & {
+    readonly health?: Health;
+    readonly combat?: Combat;
+    readonly commander?: Commander;
+  };
+};
+const GetKeeper = (inst: DeerInstance) => inst.components.entitytracker!.GetEntity('keeper') as Keeper | undefined;
+
+// Lua 292-296
+const IsDeadKeeper: GemLua.IsDeadKeeper = luaFunction(
+  'IsDeadKeeper',
+  (keeper: Keeper): boolean =>
+    (keeper.IsUnchained === undefined || keeper.IsUnchained()) &&
+    keeper.components.health !== undefined &&
+    keeper.components.health.IsDead(),
+);
+
+// Lua 298-305
+const GemmedRetargetFn: GemLua.GemmedRetargetFn = luaFunction(
+  'GemmedRetargetFn',
+  (inst: DeerInstance): PrefabInstance | undefined => {
+    const keeper = GetKeeper(inst);
+    return keeper !== undefined && !IsDeadKeeper(keeper)
+      ? (keeper.components.combat?.target as unknown as PrefabInstance | undefined)
+      : undefined;
+  },
+);
+
+// Lua 307-313
+const GemmedOnAttacked: GemLua.GemmedOnAttacked = luaFunction(
+  'GemmedOnAttacked',
+  (inst: DeerInstance, data: EventData<'attacked'>): void => {
+    const keeper = GetKeeper(inst);
+    if (keeper === undefined || !IsDeadKeeper(keeper)) {
+      const { range, max } = DEER_RED_CONFIG.shareTarget;
+      const attacker = data.attacker as CombatInst | undefined;
+      inst.components.combat.SetTarget(attacker);
+      inst.components.combat.ShareTarget(
+        attacker,
+        dstUnitsToWorld(range),
+        dude => ShareTargetFn(dude as unknown as PrefabInstance),
+        max,
+      );
+    }
+  },
+);
+
+// Lua 315-327
+const SetEngaged = luaFunction('SetEngaged', (inst: DeerInstance, engaged: boolean): void => {
+  //NOTE: inst.engaged is nil at instantiation, and engaged must not be nil
+  if (inst.engaged !== engaged) {
+    inst.engaged = engaged;
+    inst.components.timer.StopTimer('deercast_cd');
+    if (engaged) {
+      inst.components.timer.StartTimer('deercast_cd', CAST.firstCooldown);
+      inst.stopNewTarget?.();
+      inst.stopNewTarget = undefined;
+    } else {
+      inst.stopNewTarget = inst.ListenForEvent('newcombattarget', (_, data) => OnNewTarget(inst, data));
+    }
+  }
+});
+
+// Lua 329-338
+const OnGotCommander: GemLua.OnGotCommander = luaFunction(
+  'OnGotCommander',
+  (inst: DeerInstance, data: EventData<'gotcommander'>): void => {
+    const keeper = GetKeeper(inst);
+    if (keeper !== data.commander) {
+      inst.components.entitytracker!.ForgetEntity('keeper');
+      inst.components.entitytracker!.TrackEntity('keeper', data.commander);
+
+      inst.components.knownlocations.RememberLocation(
+        'keeperoffset',
+        inst.getPosition().clone().sub(data.commander.getPosition()),
+        false,
+      );
+      inst.addTag('notaunt');
+    }
+  },
+);
+
+// Lua 340-347
+const OnLostCommander: GemLua.OnLostCommander = luaFunction(
+  'OnLostCommander',
+  (inst: DeerInstance, data: EventData<'lostcommander'>): void => {
+    const keeper = GetKeeper(inst);
+    if (keeper === data.commander) {
+      inst.components.entitytracker!.ForgetEntity('keeper');
+      inst.components.knownlocations.ForgetLocation('keeperoffset');
+      inst.removeTag('notaunt');
+    }
+  },
+);
+
+// Lua 349-354
+const GemmedOnLoadPostPass: GemLua.GemmedOnLoadPostPass = luaFunction(
+  'GemmedOnLoadPostPass',
+  (inst: DeerInstance): void => {
+    const keeper = GetKeeper(inst);
+    if (keeper !== undefined && keeper.components.commander !== undefined) {
+      keeper.components.commander.AddSoldier(inst);
+    }
+  },
+);
+
+// Lua 356-358
+const OnUpdateOffset: GemLua.OnUpdateOffset = luaFunction(
+  'OnUpdateOffset',
+  (inst: DeerInstance, offset: ReadonlyVector3): void => {
+    inst.components.knownlocations.RememberLocation('keeperoffset', offset);
+  },
+);
+
+// Lua 362-363
 const DoNothing: Lua.DoNothing = luaFunction('DoNothing', () => {});
 
-// Lua 381-398. Not ported (Lua 387-397): the gemmed deer's chain and bell sounds.
+/** Lua 365-379: the sounds are played on the fx of the broken chains as well. */
+type Sounding = PrefabInstance & { readonly SoundEmitter: SoundEmitter };
+
+// Lua 365-367
+const DoChainIdleSound = luaFunction('DoChainIdleSound', (inst: Sounding, volume?: number): void => {
+  inst.SoundEmitter.PlaySound('dontstarve/creatures/together/deer/chain_idle', undefined, volume);
+});
+
+// Not ported (Lua 369-371): DoBellIdleSound, of the Winter's Feast.
+//   inst.SoundEmitter:PlaySound("dontstarve/creatures/together/deer/bell_idle", nil, volume)
+
+// Lua 373-375
+const DoChainSound = luaFunction('DoChainSound', (inst: Sounding, volume?: number): void => {
+  inst.SoundEmitter.PlaySound('dontstarve/creatures/together/deer/chain', undefined, volume);
+});
+
+// Not ported (Lua 377-379): DoBellSound, of the Winter's Feast.
+//   inst.SoundEmitter:PlaySound("dontstarve/creatures/together/deer/bell", nil, volume)
+
+// Lua 381-398
 const SetupSounds = luaFunction('SetupSounds', (inst: DeerInstance): void => {
-  inst.DoChainSound = DoNothing;
-  inst.DoChainIdleSound = DoNothing;
-  inst.DoBellSound = DoNothing;
-  inst.DoBellIdleSound = DoNothing;
+  if (inst.gem === undefined) {
+    inst.DoChainSound = DoNothing;
+    inst.DoChainIdleSound = DoNothing;
+    inst.DoBellSound = DoNothing;
+    inst.DoBellIdleSound = DoNothing;
+    // Not ported (Lua 387-391): IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST), when the bells ring too.
+  } else {
+    inst.DoChainSound = volume => DoChainSound(inst, volume);
+    inst.DoChainIdleSound = volume => DoChainIdleSound(inst, volume);
+    inst.DoBellSound = DoNothing;
+    inst.DoBellIdleSound = DoNothing;
+  }
 });
 
 // Lua 402-405
@@ -378,9 +731,18 @@ function BindDeathFadeAndClock(inst: DeerInstance): void {
   );
 }
 
-/** Lua 430-606: common_fn(nil) on the master sim, in its order. */
-function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteResources): DeerInstance {
-  const inst = new DeerInstance(DEER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
+/** Lua 430-606: common_fn(gem) on the master sim, in its order. */
+function common_fn(
+  gem: DeerGem | undefined,
+  world: DeerWorld,
+  position: ReadonlyVector3,
+  sprites: SpriteResources,
+): DeerInstance {
+  const config = gem !== undefined ? GEM_CONFIGS[gem] : undefined;
+  const inst = new DeerInstance(
+    config?.prefab ?? DEER_ID,
+    new SpriteState({ name: CONFIG.initialClip, billboard: true }),
+  );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
     groundCreep: world.groundCreep,
@@ -398,19 +760,32 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.initialClip, true);
 
-  // Lua 464-466
-  for (const symbol of CONFIG.hiddenSymbols) {
-    inst.AnimState.Hide(symbol);
-  }
-  inst.AnimState.OverrideSymbol(...CONFIG.collar);
+  // Lua 449-470
+  if (config !== undefined) {
+    for (const symbol of config.symbols) {
+      inst.AnimState.OverrideSymbol(...symbol);
+    }
+    // Not ported (Lua 453-458): IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) and its wintersFeastSymbols.
+    inst.nameoverride = config.nameOverride;
 
-  // Lua 469-475
-  for (const tag of CONFIG.tags) {
+    addComponent(inst, 'spawnfader', SpawnFader);
+  } else {
+    for (const symbol of CONFIG.hiddenSymbols) {
+      inst.AnimState.Hide(symbol);
+    }
+    inst.AnimState.OverrideSymbol(...CONFIG.collar);
+  }
+
+  // Lua 459, 469-475
+  for (const tag of (config ?? CONFIG).tags) {
     inst.addTag(tag);
   }
 
-  // Lua 483. Not ported (Lua 489-494): the scrapbook fields.
+  // Lua 483. Not ported (Lua 485-494): the scrapbook fields.
   inst.override_combat_fx_height = CONFIG.combatFxHeight;
+
+  // Lua 496
+  inst.gem = gem;
 
   // Lua 500-501
   addComponent(inst, 'timer', Timer);
@@ -418,22 +793,36 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
 
   // Lua 505-507
   const health = addComponent(inst, 'health', Health, undefined);
-  health.SetMaxHealth(CONFIG.health);
-  health.fire_damage_scale = 1;
+  health.SetMaxHealth((config ?? CONFIG).health);
+  health.fire_damage_scale = config?.fireDamageScale ?? 1;
 
   // Lua 511-523
   const combat = addComponent(inst, 'combat', Combat);
-  combat.SetDefaultDamage(CONFIG.combat.damage);
+  combat.SetDefaultDamage(config?.damage ?? CONFIG.combat.damage);
   combat.hiteffectsymbol = CONFIG.combat.hitEffectSymbol;
   combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
   combat.SetAttackPeriod(CONFIG.combat.attackPeriod);
   combat.SetKeepTargetFunction((_, target) => KeepTargetFn(inst, target));
   combat.SetHurtSound(CONFIG.combat.hurtSound);
-  inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data));
+  if (config !== undefined) {
+    combat.SetRetargetFunction(config.retargetPeriod, () => GemmedRetargetFn(inst) as CombatInst | undefined);
+    inst.ListenForEvent('attacked', (_, data) => GemmedOnAttacked(inst, data));
+    // Lua 577, before its first use here: OnNewTarget calls it.
+    inst.SetEngaged = SetEngaged;
+    SetEngaged(inst, false);
+  } else {
+    inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data));
+  }
 
-  // Lua 526-527
+  // Lua 526-533
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
+  if (config !== undefined) {
+    sleeper.SetSleepTest(() => GemmedShouldSleep(inst));
+    sleeper.SetWakeTest(() => GemmedShouldWake(inst));
+    sleeper.diminishingreturns = config.sleeper.diminishingreturns;
+    sleeper.testperiod = config.sleeper.testperiod;
+  }
 
   // Lua 535-536
   addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable(DEER_ID);
@@ -441,42 +830,71 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   // Lua 538-539
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
-  // Lua 541-543. Not ported (Lua 545): drownable.
+  // Lua 541-545
   const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
   locomotor.runspeed = dstUnitsToWorld(CONFIG.runspeed);
+  addComponent(inst, 'drownable', Drownable);
 
   // Lua 547-557
-  MakeMediumBurnableCharacter(inst, CONFIG.burnable.symbol);
-  inst.components.burnable.SetBurnTime(CONFIG.burnable.burnTime);
-  MakeMediumFreezableCharacter(inst, CONFIG.freezable.symbol);
-  inst.components.freezable.SetResistance(CONFIG.freezable.resistance);
-  inst.components.freezable.SetDefaultWearOffTime(CONFIG.freezable.wearOffTime);
-  //NOTE: no diminishing returns
+  if (gem !== 'red') {
+    const [burnable] = MakeMediumBurnableCharacter(inst, CONFIG.burnable.symbol);
+    burnable.SetBurnTime(CONFIG.burnable.burnTime);
+  }
+  if (gem !== 'blue') {
+    const freezable = MakeMediumFreezableCharacter(inst, CONFIG.freezable.symbol);
+    freezable.SetResistance(CONFIG.freezable.resistance);
+    freezable.SetDefaultWearOffTime(CONFIG.freezable.wearOffTime);
+    //NOTE: no diminishing returns
+  }
   MakeHauntablePanic(inst);
 
-  // Lua 595-596, before the stategraph here: its first state may show the antler.
-  inst.ShowAntler = ShowAntler;
-  inst.SetAntlered = setantlered;
+  if (config !== undefined) {
+    // Lua 565, 578-579, before the stategraph here: its first state may cast.
+    addComponent(inst, 'entitytracker', EntityTracker<PrefabInstance>);
+    inst.FindCastTargets = FindCastTargets;
+    inst.DoCast = DoCast;
+  } else {
+    // Lua 595-596, before the stategraph here: its first state may show the antler.
+    inst.ShowAntler = ShowAntler;
+    inst.SetAntlered = setantlered;
+  }
 
   // Lua 561-562
   SetupSounds(inst);
   inst.SetStateGraph(entity => DeerStateGraph(entity));
 
-  // Lua 588-589
-  addComponent(inst, 'saltlicker', SaltLicker).SetUp(CONFIG.saltlickUses);
+  if (config !== undefined) {
+    // Lua 567-568
+    inst.ListenForEvent('gotcommander', (_, data) => OnGotCommander(inst, data));
+    inst.ListenForEvent('lostcommander', (_, data) => OnLostCommander(inst, data));
 
-  // Lua 591-593
-  inst.ListenForEvent('queuegrowantler', () => onqueuegrowantler(inst));
-  inst.ListenForEvent('timerdone', (_, data) => ontimerdone(inst, data));
-  inst.ListenForEvent('deerherdmigration', () => ondeerherdmigration(inst));
+    // Lua 570-578
+    inst.castfx = config.cast.fx;
+    inst.castduration = config.cast.duration;
+    inst.castcd = config.cast.cooldown;
 
-  // Lua 597-600. OnEntitySleep and OnEntityWake stay unset: SetMigrating owns them.
-  inst.OnSave = onsave;
-  inst.OnLoad = onload;
+    // Lua 580-586
+    inst.OnLoadPostPass = () => GemmedOnLoadPostPass(inst);
+    inst.OnUpdateOffset = OnUpdateOffset;
 
-  // Lua 602
-  inst.SetBrain(entity => new DeerBrain(entity));
+    inst.SetBrain(entity => new DeerGemmedBrain(entity));
+  } else {
+    // Lua 588-589
+    addComponent(inst, 'saltlicker', SaltLicker).SetUp(CONFIG.saltlickUses);
+
+    // Lua 591-593
+    inst.ListenForEvent('queuegrowantler', () => onqueuegrowantler(inst));
+    inst.ListenForEvent('timerdone', (_, data) => ontimerdone(inst, data));
+    inst.ListenForEvent('deerherdmigration', () => ondeerherdmigration(inst));
+
+    // Lua 597-600. OnEntitySleep and OnEntityWake stay unset: SetMigrating owns them.
+    inst.OnSave = onsave;
+    inst.OnLoad = onload;
+
+    // Lua 602
+    inst.SetBrain(entity => new DeerBrain(entity));
+  }
 
   BindDeathFadeAndClock(inst);
   return inst;
@@ -493,6 +911,41 @@ function erodeAway(inst: PrefabInstance): void {
   inst.onRemove(() => erosion.dispose());
   erosion.start();
 }
+
+/** Lua 620-668: unshackle_fn. SetBank and SetBuild are the definition's assets. */
+const unshackle_fn = (position: ReadonlyVector3): PrefabInstance => {
+  const fx = UNSHACKLE_FX;
+  const inst = new PrefabInstance(DEER_UNSHACKLE_FX_ID, new SpriteState({ name: fx.initialClip, billboard: true }));
+  inst.setPosition(position.x, 0, position.z);
+  inst.AddSoundEmitter();
+  inst.SetSixFaced();
+  inst.sprite.playOnce(fx.initialClip);
+  // Lua 633: SetFinalOffset(1) draws it over the deer it stands on.
+  inst.sprite.setDepthOffset(true);
+
+  // Lua 641-643. Not ported (Lua 635-639): IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST).
+  for (const symbol of fx.hidden) {
+    inst.AnimState.Hide(symbol);
+  }
+  inst.sprite.setAnimState(inst.AnimState.json);
+
+  // Lua 645-646
+  DoChainSound(inst as Sounding);
+  inst.SoundEmitter!.PlaySound('dontstarve/creatures/together/klaus/lock_break');
+
+  for (const tag of fx.tags) {
+    inst.addTag(tag);
+  }
+
+  inst.persists = false;
+
+  // Lua 657-664. Not ported (Lua 659-662): the bells of the Winter's Feast.
+  const [chain, erode] = fx.tasks;
+  inst.DoTaskInTime(chain, () => DoChainSound(inst as Sounding));
+  inst.DoTaskInTime(erode, () => erodeAway(inst));
+
+  return inst;
+};
 
 /** Lua 670-698: growantler_fn. SetBank and SetBuild are the definition's assets. */
 function growantler_fn(position: ReadonlyVector3): PrefabInstance {
@@ -515,21 +968,34 @@ function growantler_fn(position: ReadonlyVector3): PrefabInstance {
   return inst;
 }
 
-/** Lua 700-705: Prefab("deer", fn) and Prefab("deer_growantler_fx", growantler_fn). */
+/** Lua 700-705: Prefab("deer", fn), ("deer_red", redfn), ("deer_blue", bluefn) and the two fx. */
 export function deerPrefabs(
   world: DeerWorld,
-): Record<typeof DEER_ID, PrefabEntityDefinition<DeerInstance>> &
-  Record<typeof DEER_GROWANTLER_FX_ID, PrefabEntityDefinition<PrefabInstance>> {
+): Record<DeerId, PrefabEntityDefinition<DeerInstance>> &
+  Record<typeof DEER_GROWANTLER_FX_ID | typeof DEER_UNSHACKLE_FX_ID, PrefabEntityDefinition<PrefabInstance>> {
   const { growantlerFx } = CONFIG;
+  // Lua 608-618: fn, redfn and bluefn.
+  const deer = (gem?: DeerGem): PrefabEntityDefinition<DeerInstance> => ({
+    fn: (position, sprites) => common_fn(gem, world, position, sprites),
+    assets: DEER_ART,
+    physics: {
+      make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+      radius: CONFIG.physics.radius,
+      followBody: true,
+    },
+  });
   return {
-    [DEER_ID]: {
-      fn: (position, sprites) => common_fn(world, position, sprites),
-      assets: DEER_ART,
-      physics: {
-        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
-        radius: CONFIG.physics.radius,
-        followBody: true,
+    [DEER_ID]: deer(),
+    [DEER_RED_ID]: deer('red'),
+    [DEER_BLUE_ID]: deer('blue'),
+    [DEER_UNSHACKLE_FX_ID]: {
+      fn: unshackle_fn,
+      assets: {
+        animationArchive: UNSHACKLE_FX.archive,
+        buildArchives: [CONFIG.build],
+        bank: UNSHACKLE_FX.bank,
       },
+      loadsWithDependents: true,
     },
     [DEER_GROWANTLER_FX_ID]: {
       fn: growantler_fn,
@@ -545,5 +1011,8 @@ export function deerPrefabs(
 
 export const deerRegistration = {
   create: deerPrefabs,
-  families: { deer: definePrefabIds([DEER_ID], true) },
+  families: {
+    deer: definePrefabIds([DEER_ID], true),
+    gemDeer: definePrefabIds([DEER_RED_ID, DEER_BLUE_ID], true),
+  },
 };

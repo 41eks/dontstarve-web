@@ -2865,12 +2865,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_blue": [
    "dontstarve/creatures/together/klaus/lock_break",
@@ -2879,16 +2882,20 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_fire_burst": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2896,6 +2903,7 @@
   "deer_fire_charge": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2903,6 +2911,7 @@
   "deer_fire_circle": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2910,6 +2919,7 @@
   "deer_fire_flakes": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2921,16 +2931,20 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_ice_burst": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2938,6 +2952,7 @@
   "deer_ice_charge": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2945,6 +2960,7 @@
   "deer_ice_circle": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2952,6 +2968,7 @@
   "deer_ice_flakes": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2959,6 +2976,7 @@
   "deer_ice_fx": [
    "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
    "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
@@ -2970,12 +2988,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_unshackle_fx": [
    "dontstarve/creatures/together/klaus/lock_break",
@@ -2984,12 +3005,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deerclops": [
    "dontstarve/wilson/equip_item_gold",

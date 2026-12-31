@@ -31,17 +31,17 @@ EVENTS_BY_PREFAB = {
     # mushroom_light.lua sounds_1 and sounds_2.
     'mushroom_light': (('dontstarve', tuple(f'common/together/mushroom_lamp/{event}' for event in (
         'lantern_1_on', 'craft_1', 'lantern_2_on', 'change_colour', 'craft_2'))),),
-    # SGdeer.lua and deer.lua's hurt sound; the chain and bell sounds belong to the gemmed deer. common/deathpoof and the
-    # freeze sounds are common ones.
+    # SGdeer.lua, deer.lua's hurt sound, and the chains of the gemmed deer, whose bells ring at the Winter's Feast alone.
+    # common/deathpoof and the freeze sounds are common ones.
     'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
         'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
-        'bodyfall_2'))),),
+        'bodyfall_2', 'chain', 'chain_idle'))),),
     # firesuppressor.lua and SGfiresuppressor.lua; fx.lua splash_snow_fx plays the impact of its snowball.
     'firesuppressor': (('dontstarve_DLC001', ('common/machine_fuel', *(f'common/firesupressor_{event}' for event in (
         'on', 'off', 'idle', 'chuff', 'warningbell', 'spin', 'shoot', 'craft', 'impact')))),),
-    # deer_fx.lua: the loops of the circles and of the ice circle's steam.
+    # deer_fx.lua: the loops of the circles, of the ice circle's steam and of the charges.
     'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (
-        'ice_circle_LP', 'fire_circle_LP', 'steam_LP'))),),
+        'ice_circle_LP', 'fire_circle_LP', 'steam_LP', 'charge_LP'))),),
     # klaus_sack.lua onuseklauskey: the true key opens the lock, a wrong one rattles the chain.
     'klaus_sack': (('dontstarve', (
         'creatures/together/klaus/chain_foley', 'creatures/together/klaus/lock_break',

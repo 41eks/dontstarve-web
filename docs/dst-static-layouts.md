@@ -353,6 +353,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 `prefabs/deer.lua` 的 `onsave` 写 `hasantler`（1–3）和 `migrating`（只写 `true`）；组件字段为 `health`（上限 `DEER_HEALTH` 700，缺省为满血）、`knownlocations`（只限 `herdoffset`，它是相对鹿群位置的偏移，只随地图镜像和缩放，不加平移）和 `timer`（只限 `growantler`，至多两天）。未知字段报错。Cluster_1 最新 Master 源与导入均为 11，Caves 均为 0。
 
+`deer_red`、`deer_blue` 没有自己的 `OnSave`，组件字段为 `health`（上限 `DEER_GEMMED_HEALTH` 1500，缺省为满血）、`knownlocations`（只限 `keeperoffset`，同为偏移）、`timer`（只限 `deercast_cd`，至多 10 秒）和 `entitytracker`（只限 `keeper`，保留源 GUID；`klaus` 未导入，读档后没有主人）。未知字段报错。Cluster_1 的 Master 和 Caves 源与导入均为 0。
+
 森林的 `persistdata.deerherding` 与 `persistdata.deerherdspawner` 写入 `world.systems` 的同名字段：前者是 `herdlocation`、可选的 `herdhomelocation`（世界坐标）、`grazetimer` 和 `isgrazing`；后者是 `_prevherdsummonday`、可选的 `_timetospawn`、`_timetomigrate`（剩余秒数）和 `_activedeer`（成员的 GUID 换成导入后的实体 ID，未导入的丢弃）。最新 Master 的鹿群有 5 名成员，全部接上。
 
 ### rook
