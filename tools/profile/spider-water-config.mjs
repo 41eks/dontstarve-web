@@ -36,6 +36,7 @@ const sceneFiles = {
   prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
   animations: {
     spider_water: ['spider_water.zip'],
+    spider_water_water: ['spider_water_water.zip'],
     monstermeat: ['meat_monster.zip'],
     silk: ['silk.zip'],
     spider_gland: ['spider_gland.zip'],
@@ -97,7 +98,7 @@ const profile = {
   file: 'prefabs/spider.lua',
   scenes: [
     ...standardScenes('spider_water', {
-      chains: ['combat', 'hiredCombat'],
+      chains: ['combat', 'hiredCombat', 'setOnFire', 'sinking'],
       // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
       gift: 'monstermeat',
       leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],

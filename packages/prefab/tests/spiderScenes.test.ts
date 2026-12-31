@@ -57,6 +57,10 @@ const EVENTS = [
   'dropitem',
   'onremove',
   'ms_enterwater',
+  'onignite',
+  'onburnt',
+  'onextinguish',
+  'firedamage',
 ];
 const CLIPS = ['PlayAnimation', 'PushAnimation'] as const;
 /** `lines` with one stride of each walk. */
@@ -95,11 +99,11 @@ afterEach(() => {
 });
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what happened to each entity. */
-async function replay(scene: RecordedScene, draw: number) {
+async function replay(scene: RecordedScene, draw: () => number) {
   const { entities, steps, operations } = scene;
   const sources = bindTestWorld();
   sources.cycle.set('night');
-  vi.spyOn(Math, 'random').mockReturnValue(draw);
+  vi.spyOn(Math, 'random').mockImplementation(draw);
   const inventory = createPickupInventory();
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
   const ground = new CANNON.Body({ mass: 0, shape: new CANNON.Plane(), material: new CANNON.Material('ground') });
@@ -180,9 +184,12 @@ async function replay(scene: RecordedScene, draw: number) {
   const get = (id: string) => insts.get(id)!;
   /**
    * How long the spider takes to get somewhere is drawn. What is done to it on the recorded `tick` is done here once it is
-   * in the state it was in there, for as long.
+   * in the state it was in there, for as long. A scene without `spider` goes by the ticks.
    */
   const reached = (tick: number) => {
+    if (!traces.spider) {
+      return () => false;
+    }
     const before = operations.filter(op => op.entity === 'spider' && op.tick <= tick);
     const since = before.findLast(({ kind }) => kind === 'state')?.tick ?? 0;
     const count = states(luaTrace({ ...scene, operations: before }, 'spider')).length;
@@ -194,7 +201,7 @@ async function replay(scene: RecordedScene, draw: number) {
     async advance(ticks: number) {
       recordedTick += ticks;
       const done = reached(recordedTick);
-      for (let i = 0; i < 2 * ticks && !done(); i++) {
+      for (let i = 0; i < (traces.spider ? 2 : 1) * ticks && !done(); i++) {
         scheduler.advance(1 / 30);
         Update(1 / 30);
         physics.step(1 / 30);
@@ -211,6 +218,7 @@ async function replay(scene: RecordedScene, draw: number) {
       }
     },
     checkTrap: ([id, doer]: [string, string]) => (get(id) as ItemEntity).components.trap!.Harvest(get(doer) as never),
+    ignite: ([id, source]: [string, string]) => get(id).components.burnable!.Ignite(undefined, get(source)),
     target: ([id, target]: [string, string]) => void get(id).components.combat!.SetTarget(get(target)),
     hit: ([id, by, damage]: [string, string, number]) => void get(id).components.combat!.GetAttacked(get(by), damage),
     call: ([id, method]: [string, string]) => {
@@ -250,7 +258,7 @@ describe.each(['spider', 'spider_water'])('%s', prefab => {
     'spider-bombed',
   ])('goes through %s as the recorded one', async name => {
     const scene = await recorded(prefab, name);
-    const { traces, ends } = await replay(scene, DRAWS[`${prefab} ${name}`] ?? 0.5);
+    const { traces, ends } = await replay(scene, () => DRAWS[`${prefab} ${name}`] ?? 0.5);
     for (const { id } of scene.entities.filter(entity => !['player', 'bomb'].includes(entity.id))) {
       expect(traces[id], id).toEqual(luaTrace(scene, id));
     }
@@ -262,7 +270,50 @@ describe.each(['spider', 'spider_water'])('%s', prefab => {
 it('lets the water spider that is thrown into the water swim', async () => {
   const scene = await recorded('spider_water', 'spider-bombed');
   worldMap({ IsPassableAtPoint: x => x > dstUnitsToWorld(-1) });
-  const { traces } = await replay(scene, 0.5);
+  const { traces } = await replay(scene, () => 0.5);
   expect(states(traces.spider).slice(0, 2)).toEqual(['state knockback', 'state idle']);
   expect(traces.spider.filter(line => line.startsWith('ms_'))).toEqual(['ms_enterwater']);
+});
+
+/** Those that burn alike: MakeMediumBurnableCharacter, and the panic of their brain. */
+const SPIDERS = [
+  'spider',
+  'spider_dropper',
+  'spider_healer',
+  'spider_hider',
+  'spider_moon',
+  'spider_spitter',
+  'spider_warrior',
+  'spider_water',
+];
+
+/**
+ * How hot the fire gets, and where the burning one runs, is drawn: what is compared is what the fire does to it, in its
+ * order, and that it runs. Their `standard-sinking` is recorded but not replayed: there is no drownable, which sinks them and washes
+ * them ashore.
+ */
+it.each(SPIDERS)('burns %s, and lets it run, as the recorded one', async prefab => {
+  const scene = await recorded(prefab, 'standard-set-on-fire');
+  // Both panic, the burning one and the one its fire hurts: with the same draws they would run side by side.
+  // The seed is one with which none taunts first and the hider runs, as recorded: at times it hides in its shell, there too.
+  let seed = 8 * 7919;
+  const { traces, ends } = await replay(scene, () => (seed = (seed * 16807) % 2147483647) / 2147483647);
+  const burns = (lines: string[]) => lines.filter(line => /^(onignite|onburnt|onextinguish)$/.test(line));
+  const damage = (lines: string[]) => lines.filter(line => line === 'firedamage').length;
+  /** The states it goes through until the fire is out, however many strides it takes. */
+  const running = (lines: string[]) =>
+    lines
+      .slice(0, lines.indexOf('onburnt'))
+      .filter(line => line.startsWith('state '))
+      .filter((line, i, all) => line !== all[i - 1]);
+  const lua = (id: string) => luaTrace(scene, id);
+  expect(burns(traces.subject)).toEqual(burns(lua('subject')));
+  expect(running(traces.subject)).toEqual(running(lua('subject')));
+  // It hurts every half second, once it has for more than 1 s: whether the third is past that is a matter of rounding.
+  expect(Math.abs(damage(traces.subject) - damage(lua('subject')))).toBeLessThanOrEqual(1);
+  expect(damage(traces.near) > 0).toBe(damage(lua('near')) > 0);
+  expect(damage(traces.far)).toBe(0);
+  const health = Object.fromEntries(ends.map(end => [end.entity, end.health!]));
+  expect(health.subject).toBeLessThan(health.near);
+  expect(health.near).toBeLessThan(health.far);
 });
