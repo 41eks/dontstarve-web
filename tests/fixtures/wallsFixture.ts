@@ -18,11 +18,11 @@ export function wallsFixture(world: WorldContext) {
     ...buildings,
     async spawn(buildId: WallId, skinId?: string) {
       await buildings.spawn(buildId, skinId);
-      scheduler.advance(0);
+      scheduler.advance(1 / 30);
     },
     async spawnFromSave(buildId: WallId, record: EntitySaveRecord) {
       const model = buildings.spawnFromSave(buildId, record);
-      scheduler.advance(0);
+      scheduler.advance(1 / 30);
       return model;
     },
     exportRecords: records,

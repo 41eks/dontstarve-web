@@ -81,6 +81,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   book_horticulture: { burnTime: BOOK_HORTICULTURE_CONFIG.burnable.burnTime, tags: [] },
   book_rain: { burnTime: 30 * 0.5, tags: [] },
   book_moon: { burnTime: 30 * 0.5, tags: [] },
+  book_tentacles: { burnTime: 30 * 0.5, tags: [] },
   wateringcan: { burnTime: 30 * 0.25, tags: [] }, // wateringcan.lua MakeSmallBurnable(inst): SMALL_BURNTIME.
   // bedroll.lua common_fn: MakeSmallBurnable(inst, TUNING.LONG_BURNABLE), whose tuning is nil, so the default 10 seconds.
   bedroll_straw: {

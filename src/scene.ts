@@ -336,7 +336,8 @@ export async function startScene(
   };
   const cameraDepth = { position: new THREE.Vector3(), down: new THREE.Vector3() };
   const updateEntities = (dt: number, wallDt = dt) => {
-    WallUpdate(wallDt);
+    // Autopause stops the game's time and leaves the wall's.
+    WallUpdate(wallDt, dt === 0);
     groundDisplay.update(dt);
     // What was spawned or loaded between frames is aboard before its first tasks run, as mast.lua's reads its platform.
     TheWorld.components.walkableplatformmanager!.PostUpdate();

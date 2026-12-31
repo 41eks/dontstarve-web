@@ -20,6 +20,13 @@ export const DEPLOY_IGNORE_TAGS: readonly string[] = [
 ];
 /** map.lua TILLSOIL_IGNORE_TAGS. */
 export const TILLSOIL_IGNORE_TAGS: readonly string[] = [...DEPLOY_IGNORE_TAGS, 'soil', 'merm'];
+/** map.lua CAST_DEPLOY_IGNORE_TAGS. */
+export const CAST_DEPLOY_IGNORE_TAGS: readonly string[] = [
+  ...DEPLOY_IGNORE_TAGS,
+  'locomotor',
+  '_inventoryitem',
+  'allow_casting',
+];
 /** map.lua GetFarmTillSpacing: TUNING.FARM_TILL_SPACING, in world units. */
 export const FARM_TILL_SPACING = 1.25 * WORLD_SCALE;
 const BLOCKED_ONEOF_TAGS = ['groundtargetblocker', 'groundhole'];

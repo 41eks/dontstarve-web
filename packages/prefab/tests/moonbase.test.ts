@@ -317,7 +317,7 @@ it('charges through three source stages, restores the remaining timers and morph
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const original = testItem({
     entityId: 'charging_staff',
     itemId: 'yellowstaff',
@@ -375,7 +375,7 @@ it('charges through three source stages, restores the remaining timers and morph
   const raid = (prefabInstance(restored.model) as MoonbaseInstance).components.moonbeastspawner;
   const petrify = vi.spyOn(raid, 'ForcePetrify');
   try {
-    scheduler.advance(0);
+    scheduler.advance(1 / 30);
     // The beam entities are declared on the moonbase's sprite; its display attaches them in an effect.
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(next.charge.peek()).toBe('charging_2');
@@ -428,7 +428,7 @@ it('cancels charge on early retrieval or moonset, then starts fresh and releases
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);
-  scheduler.advance(0);
+  scheduler.advance(1 / 30);
   const staff = testItem({ itemId: 'yellowstaff', count: 1 });
   const { trader, pickable } = components(model);
   const state = getMoonbaseState(model);
@@ -565,7 +565,7 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     effects.showCold();
     advance(15.5);
     expect(clip('staffcoldlightfx')).toBe('appear');
-    advance(1);
+    advance(0.5);
     expect(['idle_loop', 'idle_loop2', 'idle_loop3']).toContain(clip('staffcoldlightfx'));
 
     // KillFX: lunar_*_pst (17 frames); its animover removes each beam.
@@ -576,7 +576,7 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     advance(16.5);
     expect(attached('positronbeam_back')).toHaveLength(1);
     expect(attached('positronbeam_front')).toHaveLength(1);
-    advance(1);
+    advance(0.5);
     expect(attached('positronbeam_back')).toHaveLength(0);
     expect(attached('positronbeam_front')).toHaveLength(0);
 
@@ -586,7 +586,7 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     expect(clip('positronpulse')).toBe('lunar_full_pst');
     advance(28.5);
     expect(attached('positronpulse')).toHaveLength(1);
-    advance(1);
+    advance(0.5);
     expect(attached('positronpulse')).toHaveLength(0);
   } finally {
     effects.dispose();

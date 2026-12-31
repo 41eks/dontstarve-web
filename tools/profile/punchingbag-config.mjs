@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { punchingbagScenes } from './punchingbag-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PunchingBagInstance';
@@ -25,12 +26,13 @@ const componentMethods = { debuffable: [], health: ['SetMinHealth'] };
 
 /**
  * prefabs/punchingbag.lua: basefn for `punchingbag` (defaultfn). punchingbag_lunar and punchingbag_shadow share basefn
- * with another build and tag and add planarentity; they are other prefabs and only basefn is checked here. The client
+ * with another build and tag and add planarentity; they are checked by the scenes, and only basefn here. The client
  * stops at SetPristine. The MasterSim scenarios run the hit, digit, equip, trade, hammer, burn and save callbacks.
  */
 const profile = {
   file: 'prefabs/punchingbag.lua',
   requires: ['util', 'prefabutil'],
+  scenes: punchingbagScenes,
   scenarios: [
     { name: 'client', prefab: 'punchingbag', master: false, seed: 42 },
     // prefabutil.lua MakePlacer("punchingbag_placer", "punchingbag", "punchingbag", "placer").

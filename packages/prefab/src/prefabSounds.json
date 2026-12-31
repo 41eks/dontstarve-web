@@ -1074,22 +1074,27 @@
   ],
   "book_bees": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_birds": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_brimstone": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fire": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fish": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_fx": [
@@ -1100,58 +1105,72 @@
   ],
   "book_gardening": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture_spell": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_horticulture_upgraded": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_light": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_light_upgraded": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_moon": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_rain": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_research_station": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_silviculture": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_sleep": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_temperature": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_tentacles": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "book_web": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "bookstation": [
@@ -2544,7 +2563,9 @@
    "dontstarve/common/destroy_pot"
   ],
   "claywarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "coldfire": [
    "dontstarve/common/fireAddFuel"
@@ -3157,6 +3178,12 @@
   "explosivehit": [
    "dontstarve/common/blackpowder_explo"
   ],
+  "eyeofterror_mini_grounded": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
+  "eyeofterror_mini_projectile": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
   "eyeturret": [
    "dontstarve/common/place_structure_stone"
   ],
@@ -3360,7 +3387,9 @@
    "dontstarve/impacts/lava_arena/fossilized_break"
   ],
   "flamethrower_fx": [
-   "dontstarve/common/fireAddFuel"
+   "dontstarve/common/fireAddFuel",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "flies": [
    "dontstarve/common/flies"
@@ -3584,10 +3613,12 @@
   ],
   "fx_fish_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_fish_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_grass_boat_fluff": [
@@ -3598,42 +3629,52 @@
   ],
   "fx_lightning_over_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_lightning_over_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_big_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_big_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_small_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_plants_small_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_roots_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_roots_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_tentacles_under_book": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "fx_tentacles_under_book_mount": [
    "wickerbottom_rework/book_spells/silviculture",
+   "wickerbottom_rework/book_spells/tentacles",
    "wickerbottom_rework/book_spells/sleep"
   ],
   "gargoyle_houndatk": [
@@ -3713,7 +3754,9 @@
    "dontstarve/common/together/packaged"
   ],
   "gingerbreadwarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "glass_fx": [
    "dontstarve/creatures/together/antlion/sfx/sand_to_glass"
@@ -4813,6 +4856,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",
@@ -5049,7 +5093,9 @@
    "dontstarve/common/destroy_pot"
   ],
   "mutatedwarg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "nightlight_flame": [
    "dontstarve/common/nightlight"
@@ -5326,48 +5372,56 @@
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite2": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite3": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelite4": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter1": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter2": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter3": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigelitefighter4": [
    "dontstarve/pig/attack",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep"
   ],
   "pigguard": [
@@ -5375,6 +5429,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",
@@ -5397,6 +5452,7 @@
    "dontstarve/pig/eat",
    "dontstarve/pig/grunt",
    "dontstarve/pig/oink",
+   "dontstarve/pig/scream",
    "dontstarve/pig/sleep",
    "dontstarve/creatures/werepig/attack",
    "dontstarve/creatures/werepig/grunt",
@@ -5645,10 +5701,14 @@
    "dontstarve/wilson/plant_seeds"
   ],
   "pumpkin_bomb": [
-   "dontstarve/common/blackpowder_explo"
+   "dontstarve/common/blackpowder_explo",
+   "hallowednights2025/pumpkin/throw",
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "pumpkin_bomb_explode_fx": [
-   "dontstarve/common/blackpowder_explo"
+   "dontstarve/common/blackpowder_explo",
+   "hallowednights2025/pumpkin/throw",
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "pumpkin_cooked": [
    "dontstarve/wilson/harvest_berries",
@@ -6460,6 +6520,12 @@
   ],
   "shovel": [
    "dontstarve/wilson/equip_item_gold"
+  ],
+  "shrouden": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
+  "shrouden_eye_fx": [
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "siestahut": [
    "dontstarve/common/tent_craft",
@@ -7405,7 +7471,9 @@
    "dontstarve/common/wardrobe_craft"
   ],
   "warg": [
-   "dontstarve/common/destroy_pot"
+   "dontstarve/common/destroy_pot",
+   "rifts3/mutated_varg/blast_lp",
+   "rifts3/mutated_varg/blast_pst"
   ],
   "warglet": [
    "dontstarve/creatures/hound/pant",

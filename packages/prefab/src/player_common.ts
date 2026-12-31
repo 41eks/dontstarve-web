@@ -281,6 +281,7 @@ export type PlayerCarryItem =
   | 'multitool_axe_pickaxe'
   | 'pickaxe_lunarplant'
   | 'bomb_lunarplant'
+  | 'pumpkin_bomb'
   | 'voidcloth_umbrella'
   | 'wateringcan'
   | 'reskin_tool'

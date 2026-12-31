@@ -1,0 +1,67 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/** main.lua's modules that entities, components, stategraphs and brains need, in its order. */
+const modules = [
+  'class',
+  'vector3',
+  'util',
+  'vecutil',
+  'vec3util',
+  'mathutil',
+  'math2d',
+  'strings',
+  'stringutil',
+  'constants',
+  'tuning',
+  'simutil',
+  'mainfunctions',
+  'stats',
+  'scheduler',
+  'stategraph',
+  'behaviourtree',
+  'brain',
+  'actions',
+  'entityscript',
+  'prefabs',
+  'netvars',
+  'update',
+  'physics',
+  'componentutil',
+  'standardcomponents',
+  'gamemodes',
+  'skinsutils',
+  'fonts',
+];
+
+/**
+ * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
+ * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it
+ * records besides the hits; `positions`, to keep where each entity stands after a step.
+ */
+export const defineScene = (
+  name,
+  seed,
+  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [], positions = false },
+) => ({
+  name,
+  seed,
+  modules: [...modules, ...extraModules],
+  prefabFiles: [...prefabFiles, 'prefabs/inventoryitem_classified.lua', 'prefabs/inventory_classified.lua'],
+  animations,
+  // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.
+  calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'], ...calls },
+  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover'],
+  positions,
+  entities,
+  steps,
+});
+
+/** The archives of the original pigman, whose stategraph waits for its clips. */
+export const pigmanAnimations = { pigman: ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip'] };
+
+/**
+ * Whether scenes can be recorded from `sourceRoot`: they read the clips of its prefabs from data/anim of the DST install,
+ * which the CI runners' package of Lua scripts does not have.
+ */
+export const hasSceneSource = sourceRoot => Boolean(sourceRoot) && existsSync(resolve(sourceRoot, '../../../anim'));

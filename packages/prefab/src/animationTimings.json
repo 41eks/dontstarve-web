@@ -7535,6 +7535,316 @@
       "frames": 37
     }
   ],
+  "warg_mutated_breath_fx.zip": [
+    {
+      "name": "flame1_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame1_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "flame1_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "flame2_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame2_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "flame2_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "flame3_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame3_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "flame3_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "flame1_tall_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame1_tall_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 20
+    },
+    {
+      "name": "flame1_tall_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "flame2_tall_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame2_tall_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 20
+    },
+    {
+      "name": "flame2_tall_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "flame3_tall_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "flame3_tall_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 20
+    },
+    {
+      "name": "flame3_tall_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "ember1_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "ember1_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "ember1_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "ember2_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "ember2_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "ember2_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "ember3_pre",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "ember3_loop",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "ember3_pst",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "ember1_ground",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 30
+    },
+    {
+      "name": "ember2_ground",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 30
+    },
+    {
+      "name": "ember3_ground",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 30
+    },
+    {
+      "name": "ember4_ground",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 29
+    },
+    {
+      "name": "ember1_float",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 53
+    },
+    {
+      "name": "ember2_float",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 53
+    },
+    {
+      "name": "smoke1_float",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 47
+    },
+    {
+      "name": "smoke2_float",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 47
+    },
+    {
+      "name": "flame_puff_tiny_low",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_tiny",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_tiny_high",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_small_low",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_small",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_small_high",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_med_low",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_med",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_med_high",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_large_low",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_large",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "flame_puff_large_high",
+      "bank": 2863178832,
+      "frameRate": 30.0,
+      "frames": 8
+    }
+  ],
+  "willow_embers.zip": [
+    {
+      "name": "idle_pre",
+      "bank": 149408177,
+      "frameRate": 30.0,
+      "frames": 20
+    },
+    {
+      "name": "idle_loop",
+      "bank": 149408177,
+      "frameRate": 30.0,
+      "frames": 40
+    },
+    {
+      "name": "idle_pst",
+      "bank": 149408177,
+      "frameRate": 30.0,
+      "frames": 30
+    },
+    {
+      "name": "disappear",
+      "bank": 149408177,
+      "frameRate": 30.0,
+      "frames": 31
+    }
+  ],
   "wave_shimmer.zip": [
     {
       "name": "idle",

@@ -2,6 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { FX_LUA_PREFABS } from './generated/fxDefinitions';
 import { SpriteState } from '@dontstarve-web/display';
 import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
+import { PUMPKIN_BOMB_EXPLODE_FX_ID, pumpkinBombExplodeFxPrefab } from './pumpkin_bomb';
 import { LIGHTNING_ID, lightningPrefab } from './lightning';
 import { THUNDER_CLOSE_ID, thunderClosePrefab } from './thunder_close';
 import { THUNDER_FAR_ID, thunderFarPrefab } from './thunder_far';
@@ -406,15 +407,16 @@ const FX_PREFABS = {
   chestupgrade_stacksize_taller_fx: { ...CHESTUPGRADE_STACKSIZE_FX, animScale: () => [1, 1.3] },
 } as const satisfies Record<string, FxDefinition>;
 /**
- * lightning.lua, thunder_close.lua, thunder_far.lua and bomb_lunarplant.lua have modules of their own (lightning.ts,
- * thunder_close.ts, thunder_far.ts, bomb_lunarplant.ts).
+ * lightning.lua, thunder_close.lua, thunder_far.lua, bomb_lunarplant.lua and pumpkin_bomb.lua have modules of their own
+ * (lightning.ts, thunder_close.ts, thunder_far.ts, bomb_lunarplant.ts, pumpkin_bomb.ts).
  */
 export type WorldFxPrefab =
   | keyof typeof FX_PREFABS
   | typeof LIGHTNING_ID
   | typeof THUNDER_CLOSE_ID
   | typeof THUNDER_FAR_ID
-  | typeof BOMB_LUNARPLANT_EXPLODE_FX_ID;
+  | typeof BOMB_LUNARPLANT_EXPLODE_FX_ID
+  | typeof PUMPKIN_BOMB_EXPLODE_FX_ID;
 
 /** structure_collapse_fx.lua: its sounds come from the material the spawner then sets. */
 const COLLAPSE = { archive: 'structure_collapse_fx.zip', bank: 'collapse', finalOffset: 3, tags: ['NOCLICK'] };
@@ -466,7 +468,8 @@ export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
     prefab === LIGHTNING_ID ||
     prefab === THUNDER_CLOSE_ID ||
     prefab === THUNDER_FAR_ID ||
-    prefab === BOMB_LUNARPLANT_EXPLODE_FX_ID
+    prefab === BOMB_LUNARPLANT_EXPLODE_FX_ID ||
+    prefab === PUMPKIN_BOMB_EXPLODE_FX_ID
   );
 }
 
@@ -619,6 +622,7 @@ export function worldFxPrefabs(): Readonly<
   prefabs[THUNDER_CLOSE_ID] = thunderClosePrefab();
   prefabs[THUNDER_FAR_ID] = thunderFarPrefab();
   prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();
+  prefabs[PUMPKIN_BOMB_EXPLODE_FX_ID] = pumpkinBombExplodeFxPrefab();
   return { ...prefabs, ...voidclothUmbrellaFxPrefabs(), ...electricChargedFxPrefabs(), ...sparksPrefabs() };
 }
 
