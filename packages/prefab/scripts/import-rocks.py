@@ -261,7 +261,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
-    parser.add_argument("--prefab", choices=['livingtree', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
+    parser.add_argument("--prefab", choices=['livingtree', 'chessjunk', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
