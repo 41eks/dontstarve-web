@@ -8,7 +8,7 @@
 
 - 开始前从最新的 `main` 为任务新建分支和独立的 git worktree，例如 `git worktree add ../dontstarve-web-<task> -b <task> main`，然后在 worktree 内执行 `pnpm install --offline --frozen-lockfile`。所有修改、导入脚本和测试都在该 worktree 内完成，不在主检出目录中改代码。
 - 浏览器测试使用本 worktree 自己启动的 vite 测试服务和未被占用的端口，不复用其他 worktree 或会话的服务；不终止不属于本任务的进程。
-- 本机只运行与改动相关的 vitest 文件和类型检查，不在本机跑全量测试。全量 vitest、静态检查和 `tools/` 测试由 `.github/workflows/test.yml` 在推送分支时于 GitHub runner 上运行，见 [测试文档](docs/testing.md)。仓库是公开的，推送任务分支会公开其中的全部提交，包括本地 `main` 上尚未推送的提交；推送前先用 `git log HEAD --not --remotes` 查看将新公开的提交，确认其中没有密钥等不应公开的内容。为了用 Actions 运行测试而推送任务分支或 `ci` 分支，无需用户确认。
+- 本机只运行与改动相关的 vitest 文件和类型检查，不在本机跑全量测试。全量 vitest、静态检查、`tools/` 测试和存档导入的 Python 测试由 `.github/workflows/test.yml` 在推送分支时于 GitHub runner 上运行，见 [测试文档](docs/testing.md)。仓库是公开的，推送任务分支会公开其中的全部提交，包括本地 `main` 上尚未推送的提交；推送前先用 `git log HEAD --not --remotes` 查看将新公开的提交，确认其中没有密钥等不应公开的内容。为了用 Actions 运行测试而推送任务分支或 `ci` 分支，无需用户确认。
 - 相关 vitest 测试和类型检查通过后，在任务分支上提交，把最新的 `main` 合并进来并推送任务分支，等该提交的 `Tests` 运行全部通过（改动影响启动或加载时，其中的浏览器 job 必须通过；影响性能时另跑相应的性能用例），再把任务分支合并到 `main`。
 - 等待 CI 期间 `main` 又有新提交时：有冲突，或两边涉及相同的 package、公共接口、登记表、生成文件或 `.github/workflows/test.yml`，则再次合并 `main`、推送并等一次 CI；否则直接合并，不重跑。
 - 合并到 `main` 后，用 `git push origin <合并后的 SHA>:refs/heads/ci` 对合并结果做兜底验证，不必等待结果，失败时优先修复。`ci` 分支只用于这种验证，新推送会取消旧的运行。这次推送同样先查看将公开的提交，无需用户确认。
