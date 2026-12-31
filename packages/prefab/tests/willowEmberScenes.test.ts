@@ -20,7 +20,6 @@ import type { PrefabInstance } from '../src/prefabInstance';
 import { punchingBagPrefabs } from '../src/punchingbag';
 import { spellbookcooldownPrefabs } from '../src/spellbookcooldown';
 import { TheSim } from '../src/TheSim';
-import { FireFxHost } from '../src/treeFire';
 import { Update, WallUpdate } from '../src/update';
 import { wargMutatedFxPrefabs } from '../src/warg_mutated_fx';
 import type { EmberCaster, WillowEmberInstance } from '../src/willow_ember';
@@ -93,9 +92,7 @@ function setup({ skills = ['willow_allegiance_lunar_fire'] } = {}) {
   prefabs.register(wargMutatedFxPrefabs());
   prefabs.register(spellbookcooldownPrefabs());
   prefabs.register(pigmanPrefabs({ isInLight: () => true }));
-  prefabs.register(
-    punchingBagPrefabs({ fire: FireFxHost.create(), sprites: items.world.sprites } as unknown as PrefabWorldContext),
-  );
+  prefabs.register(punchingBagPrefabs({ sprites: items.world.sprites } as unknown as PrefabWorldContext));
 
   const willow = testPlayer({
     inventory,
