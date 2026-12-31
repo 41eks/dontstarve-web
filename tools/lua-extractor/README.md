@@ -1495,6 +1495,7 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `suppressor-freezes` | the snowball that puts the pot out also adds 2 coldness within 4: the pigman beside it freezes, thaws 10 s later and is free after 20; the hound of fire (resistance 4) does not freeze, the player is not chilled, a pigman 8 away is out of reach |
 | | `suppressor-burning-creature` | a pigman lit by a fire staff is the target itself: one snowball puts it out and freezes it |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
+| `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
 | | `moon-day` | read by day: Wickerbottom's line and the filled moon dial, but `isfullmoon` and the werepig only once night falls |
 
@@ -1604,8 +1605,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   2026-12-31, with every profile that lacked them then. Do not add to it. When a task ports or
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
-`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. None replays
-`standard-freeze` or `standard-ignite` yet: `deer_ice_circle` and `deer_fire_circle` (`prefabs/deer_fx.lua`) are not ported. `combatScenes.test.ts`
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `deerCircleScenes.test.ts`
+replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 
 `tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and

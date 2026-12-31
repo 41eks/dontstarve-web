@@ -21,6 +21,7 @@ import { beefaloPrefabs } from '../../packages/prefab/src/beefalo';
 import { bishopPrefabs } from '../../packages/prefab/src/bishop';
 import { bunnymanPrefabs } from '../../packages/prefab/src/bunnyman';
 import { addComponent } from '../../packages/prefab/src/components';
+import { deerFxPrefabs } from '../../packages/prefab/src/deer_fx';
 import { evergreenPrefabs } from '../../packages/prefab/src/evergreens';
 import { herdPrefabs } from '../../packages/prefab/src/herds';
 import { houndPrefabs } from '../../packages/prefab/src/hound';
@@ -146,6 +147,8 @@ export interface ReplayOptions {
   seed?: number;
   /** Off, creatures pass through each other, as in the recorder. */
   collide?: boolean;
+  /** Keeps each creature where the scene last put it: for what is done to a place, which a drawn wander would leave. */
+  hold?: boolean;
 }
 
 /** combat:SetRetargetFunction(period, ...) of those that find the attacker before its blow: 3 for the clockworks. */
@@ -161,11 +164,22 @@ function lookedAt({ operations }: RecordedScene, entity: string): number | undef
     : undefined;
 }
 
-/** propagator.lua OnUpdate: a player's fire burns with pvp_damagemod (0.5) of its heat each PROPAGATOR_DT (0.5 s). */
-const BURN_OF_HEAT = 0.5 * 0.5;
+/** propagator.lua OnUpdate: a fire burns with its heat each PROPAGATOR_DT (0.5 s), a player's with pvp_damagemod (0.5) of it. */
+const PROPAGATOR_DT = 0.5;
+const PVP_DAMAGEMOD = 0.5;
+/** What a deer_fire_circle burns those in it with: the bare propagator's heatoutput. */
+const CIRCLE_BURN = 5 * PROPAGATOR_DT;
 /** What health:DoFireDamage was given for `entity`, each time. */
 export const burns = ({ operations }: RecordedScene, entity: string) =>
   operations.filter(op => op.entity === entity && op.name === 'health:DoFireDamage').map(op => op.args![0] as number);
+
+/** The heat of `entity`'s own fire in the recording, undefined if it did not burn. */
+function recordedHeat(scene: RecordedScene, entity: string): number | undefined {
+  const lit = luaTold(scene, entity, ['onignite'])[0]?.[2];
+  const byCircle = scene.entities.find(({ id }) => id === lit)?.prefab === 'deer_fire_circle';
+  const own = burns(scene, entity).find(burn => !byCircle || burn !== CIRCLE_BURN);
+  return own && own / PROPAGATOR_DT / (byCircle ? 1 : PVP_DAMAGEMOD);
+}
 
 /** What Math.random gives once all are spawned, 0.5 unless named here: at 0.1 one of the moon spider's spikes comes up under its target. */
 const DRAWS: Record<string, number> = { spider_moon: 0.1 };
@@ -173,7 +187,7 @@ const DRAWS: Record<string, number> = { spider_moon: 0.1 };
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
 export async function replay(
   scene: RecordedScene,
-  { season = 'autumn', events = EVENTS, lootRoll, seed, collide = true }: ReplayOptions = {},
+  { season = 'autumn', events = EVENTS, lootRoll, seed, collide = true, hold = false }: ReplayOptions = {},
 ) {
   const { entities, steps, states } = scene;
   const sources = bindTestWorld();
@@ -230,6 +244,7 @@ export async function replay(
   world.prefabs.register(moonspiderSpikePrefabs());
   world.prefabs.register(rockyPrefabs());
   world.prefabs.register(worldFxPrefabs());
+  world.prefabs.register(deerFxPrefabs());
   world.prefabs.register(evergreenPrefabs({ camera: new THREE.PerspectiveCamera() }));
 
   let tick = 0;
@@ -272,9 +287,9 @@ export async function replay(
         inst.physicsBody!.collisionFilterMask = GROUND_COLLISION_GROUP;
       }
       // MakeSmallPropagator and MakeLargePropagator draw the heat of its fire.
-      const [burn] = burns(scene, name);
-      if (burn) {
-        inst.components.propagator!.heatoutput = burn / BURN_OF_HEAT;
+      const heat = recordedHeat(scene, name);
+      if (heat) {
+        inst.components.propagator!.heatoutput = heat;
       }
     } else {
       const player = isPlayer
@@ -315,9 +330,14 @@ export async function replay(
       return dropped;
     });
   }
+  /** Where the scene last put each creature. */
+  const places = new Map(
+    entities.filter(({ prefab }) => prefab !== undefined).map(({ id, position = [0, 0, 0] }) => [id, position]),
+  );
   /** Transform:SetPosition in DST units; a body goes along with it. */
   const move = (name: string, ...to: [number, number, number]) => {
     const inst = insts.get(name)!;
+    places.set(name, to);
     const [x, y, z] = to.map(value => dstUnitsToWorld(value));
     inst.setPosition(x, y, z);
     if (inst.physicsBody) {
@@ -332,6 +352,13 @@ export async function replay(
         scheduler.advance(1 / 30);
         Update(1 / 30);
         physics.step(1 / 30);
+        if (hold) {
+          for (const [name, place] of places) {
+            if (insts.get(name)!.isValid()) {
+              move(name, ...place);
+            }
+          }
+        }
         // The effects that take a change of physics to its body run in a microtask, as between two frames.
         await Promise.resolve();
       }
@@ -348,6 +375,8 @@ export async function replay(
       ).toBe(true),
     target: ([name, target]: [string, string]) => insts.get(name)!.components.combat.SetTarget(insts.get(target)),
     moveTo: ([name, ...to]: [string, number, number, number]) => move(name, ...to),
+    call: ([name, fn, ...args]: [string, string, ...unknown[]]) =>
+      void (insts.get(name) as unknown as Record<string, (...args: unknown[]) => void>)[fn](...args),
     stateTags: ([name, ...tags]: string[]) => {
       const sg = {
         hasStateTag: (tag: string) => tags.includes(tag),

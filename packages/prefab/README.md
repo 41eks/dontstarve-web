@@ -730,6 +730,16 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_spawn("rook_nightmare")` 在鼠标位置生成一座损坏的发条战车（同一文件的 `nightmare_common_postinit`、`nightmare_master_postinit`），不接受额外参数，不支持 `c_give`。与 `rook` 共用 bank、状态图、行为树、战斗数值和存档字段，build 换成 `rook_nightmare`（`anim/rook_nightmare.zip`）；另加 `cavedweller`、`shadow_aligned` 标签和 `acidinfusible`（酸雨中强化）；掉落改为 `rook_nightmare` 掉落表。洞穴里的棋械残骸被锤出或用齿轮修复时生成它：前者攻击锤击者，后者跟随修理者。`c_save()` 导出后重载恢复 ID、位置、生命、`home` 和记住的领队，回到循环 `idle`。默认 `Cluster_1` 最新 Caves 快照含 17 座，Master 为 0。未接入：`ruinsrespawn` 状态与 `rook_nightmare_ruinsrespawner_inst`、`rook_nightmare_spawner`。
 
+### 调试冰圈与火圈
+
+`c_spawn("deer_ice_circle")` 和 `c_spawn("deer_fire_circle")` 在鼠标位置生成克劳斯的蓝鹿、红鹿施放的法阵（`deer_fx.lua` 的 `MakeFX`），不接受额外参数，不支持 `c_give`。
+
+- 冰圈约 3 秒长到半径 3：圈内减速到 0.4 倍、体温降到 -2、增加 0.1 困倦，并立即熄灭着火的生物。冻结要等施法者调用 `TriggerFX`，单独生成的冰圈不会冻住生物，只会让寒冷值累积到抗性的 70%。
+- 火圈半径 3.6：站满 30 帧后点燃有生命的可燃生物，解除冻结，体温升到 72，每半秒造成 2.5 点火焰伤害。冰圈 3 单位内的生物不受点燃、解冻和升温影响。
+- 带 `deergemresistance` 的生物不受两者影响。法阵由施法者调用 `KillFX` 结束，单独生成的一直存在到离开世界；`persists = false`，`c_save()` 不导出。
+
+它们生成的 `deer_ice_fx`、`deer_ice_flakes`、`deer_ice_burst`、`deer_fire_flakes`、`deer_fire_burst` 不开放 `c_spawn`。未移植：克劳斯、红蓝鹿，以及施法蓄力特效 `deer_ice_charge`、`deer_fire_charge`。
+
 ### 调试熔岩虫
 
 `c_spawn("lavae")` 在鼠标位置生成一只熔岩虫（`lavae.lua` 的 `fn`），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/lavae.zip` 的 bank `lavae` 和 build `lavae`，六向朝向，带橙色灯光，按 SGlavae 循环 `idle`。行走时每 3 帧留下一段 `lavae_move_fx` 拖尾。有目标时先走近，再用 `atk_pre` → `atk` → `atk_pst` 跳跃攻击（伤害 50，攻击间隔 4 秒，攻击距离 6、命中距离 3）；碰到没有 `fueled` 的可燃物会点燃它。30 秒后自毁。普通死亡掉 5 个 `houndfire`；冰冻后解冻即碎裂死亡，掉 2 个 `houndfire` 和 3 个 `rocks`。
