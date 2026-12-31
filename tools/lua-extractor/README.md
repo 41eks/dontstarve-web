@@ -1421,7 +1421,7 @@ share. A scene declares:
   What a skill's `onactivate` adds is given by hand: `damageBonus` (`damagetypebonus` by tag) and `planarDamage`.
 - `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
   `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
-  (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
+  (`combat:GetAttacked`), `ignite: [id, source]` (`burnable:Ignite`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
   `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
   (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
   `store: [item, container]` (`container:GiveItem`),
@@ -1588,7 +1588,10 @@ the ticks each of the two fights lasts. `seed` (42) is another draw for what str
 `prepare` are steps before the bomb of `blast`, for what cannot be worked from the start: the glass of a hot spring, the nitre of a cave pond, the
 dreadstone of a fissure. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
 entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
-the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it.
+A creature takes no heat, and walks away from the star of `fire`: `chains: ['setOnFire']` records `standard-set-on-fire` instead, where a
+player sets it on fire, one of its kind stands in the fire's reach and another out of it. `sinkFor` (240) are the ticks of `sinking` after the leak:
+with 400, one that can drown has been washed ashore. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
@@ -1611,7 +1614,8 @@ next to it does so for `standard-combat`, for `standard-hired-combat` and for th
 `tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and
 leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
 is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
-`spiderScenes.test.ts` replays them.
+`spiderScenes.test.ts` replays them, and the `standard-set-on-fire` of all eight. Their `standard-sinking` is recorded but not
+replayed: the port has no `drownable`, nor the common states that sink them and wash them ashore.
 
 ## Lua no scenario ran
 

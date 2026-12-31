@@ -339,6 +339,41 @@ const BUILDERS = {
       ],
       calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget'], ...calls },
     }),
+  /**
+   * For what takes no heat, as a creature: a player sets it on fire, and it burns until the fire is out. `near` stands
+   * where the fire hurts, `far` where it does not. No chain asks for this scene; it counts as `fire`.
+   */
+  setOnFire: ({ prefab, contents: _contents, settle, prepare = [], prefabFiles = [], animations, calls, ...options }) =>
+    base('standard-set-on-fire', {
+      ...options,
+      noEvent: true,
+      entities: [
+        { id: 'subject', prefab, position: [0, 0, 0] },
+        { id: 'near', prefab, position: [1.5, 0, 0] },
+        { id: 'far', prefab, position: [40, 0, 0] },
+        {
+          id: 'igniter',
+          player: true,
+          tags: ['character'],
+          health: 1000,
+          damage: SPEAR_DAMAGE,
+          radius: 0.5,
+          position: [80, 0, 0],
+          inventory: true,
+        },
+      ],
+      // A character burns for 8 s, a large one for 10.
+      steps: [{ advance: settle }, ...prepare, { ignite: ['subject', 'igniter'] }, { advance: 360 }],
+      prefabFiles: [
+        ...prefabFiles,
+        'prefabs/character_fire.lua',
+        'prefabs/fire.lua',
+        'prefabs/firefx_light.lua',
+        'prefabs/smoke_plant.lua',
+      ],
+      animations: { ...animations, fire_large_character: ['fire_large_character.zip'] },
+      calls: { ...calls, health: ['DoFireDamage'] },
+    }),
   /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. `prepare` as for `blast`. */
   fire: ({ prefab, contents, settle, prepare = [], prefabFiles = [], animations, calls, ...options }) =>
     base('standard-fire', {
@@ -543,8 +578,11 @@ const BUILDERS = {
       },
       calls: { workable: ['WorkedBy'], ...HIRED_CALLS, ...calls },
     }),
-  /** Aboard a boat whose last health a leak takes. */
-  sinking: ({ prefab, contents, prefabFiles = [], animations, settle: _settle, ...options }) =>
+  /**
+   * Aboard a boat whose last health a leak takes. `sinkFor` is how long it goes on: 4 s after it went under, a creature
+   * that can drown is washed ashore.
+   */
+  sinking: ({ prefab, contents, sinkFor = 240, prefabFiles = [], animations, settle: _settle, ...options }) =>
     base('standard-sinking', {
       ...options,
       ocean: true,
@@ -558,7 +596,7 @@ const BUILDERS = {
         { advance: 5 },
         { health: ['boat', 1] },
         { leak: ['boat', 'med_leak', -1, -1] },
-        { advance: 240 },
+        { advance: sinkFor },
       ],
       prefabFiles: [
         ...prefabFiles,
