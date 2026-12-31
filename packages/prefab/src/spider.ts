@@ -326,21 +326,50 @@ const OnGetItemFromPlayer: Lua.OnGetItemFromPlayer = (inst, giver, item) => {
     } else {
       GoToState(inst, 'eat', true);
     }
-    // Lua 131
-    // let playedfriendsfx = false;
+    let playedfriendsfx = false;
     if (inst.components.combat.target === giver) {
       inst.components.combat.SetTarget(undefined);
+    } else if (giver.components.leader !== undefined && inst.components.follower !== undefined) {
+      // Not ported (Lua 139): giver.components.minigame_participator; there are no minigames.
+      giver.PushEvent('makefriend');
+      giver.components.leader.AddFollower(inst);
+      playedfriendsfx = true;
     }
-    // Not ported (Lua 134-141, 144-178): giver.components.leader:AddFollower and the leader's other spiders. The
-    // project's leader component (leader.ts) has no AddFollower, and no giver has one.
-    // elseif giver.components.leader ~= nil and inst.components.follower ~= nil then
-    //     if giver.components.minigame_participator == nil then
-    //         giver:PushEvent("makefriend")
-    //         giver.components.leader:AddFollower(inst)
-    //         playedfriendsfx = true
-    //     end
-    // end
-    // if giver.components.leader ~= nil then ... GetOtherSpiders(inst, 15) ... end
+
+    if (giver.components.leader !== undefined) {
+      const spiders = GetOtherSpiders(inst, 15, undefined); //note: also returns the calling instance of the spider in the list
+      let maxSpiders: number = CONFIG.trader.followerCount;
+
+      for (const v of spiders) {
+        if (v !== inst) {
+          if (maxSpiders <= 0) {
+            break;
+          }
+
+          let effectdone = true;
+
+          if (v.components.combat!.target === giver) {
+            v.components.combat!.SetTarget(undefined);
+          } else if (v.components.follower !== undefined && v.components.follower.GetLeader() === undefined) {
+            if (!playedfriendsfx) {
+              giver.PushEvent('makefriend');
+              playedfriendsfx = true;
+            }
+            giver.components.leader.AddFollower(v);
+          } else {
+            effectdone = false;
+          }
+
+          if (effectdone) {
+            maxSpiders = maxSpiders - 1;
+
+            if (v.components.sleeper!.IsAsleep()) {
+              v.components.sleeper!.WakeUp();
+            }
+          }
+        }
+      }
+    }
     // I also wear hats
   } else if (item.components.equippable !== undefined && item.components.equippable.equipslot === 'head') {
     const current = inst.components.inventory.GetEquippedItem('head');
@@ -562,9 +591,8 @@ const OnStartLeashing: Lua.OnStartLeashing = (inst, data) => {
   void data;
   inst.SetHappyFace(inst, true);
   inst.components.inventoryitem.canbepickedup = true;
-  // Not ported (Lua 345-349): teaching the leader the warrior's mutator recipe. No spider gets a leader here
-  // (OnGetItemFromPlayer's leader:AddFollower is not ported), the project's Builder has no KnowsRecipe or
-  // UnlockRecipe by name, and mutator_warrior (recipes.lua 329, TECH.SPIDERCRAFT_ONE) is not in its recipes.
+  // Not ported (Lua 345-349): teaching the leader the warrior's mutator recipe. The project's Builder has no
+  // KnowsRecipe or UnlockRecipe by name, and mutator_warrior (recipes.lua 329, TECH.SPIDERCRAFT_ONE) is not in its recipes.
   // if inst.recipe then
   //     local leader = inst.components.follower and inst.components.follower:GetLeader()
   //     if leader.components.builder and not leader.components.builder:KnowsRecipe(inst.recipe) and leader.components.builder:CanLearn(inst.recipe) then

@@ -65,15 +65,24 @@ export function PigStateGraph(inst: PigmanInstance): PigmanGraph {
       onenter(inst) {
         inst.components.locomotor.StopMoving();
         inst.SoundEmitter.PlaySound('dontstarve/pig/oink');
-        // Not ported (Lua 69-74,81-82): leader loyalty and roll call.
-        inst.AnimState.PlayAnimation(
-          inst.cycle?.value === 'night'
-            ? clips.idle_scared.name
-            : inst.components.combat.target
-              ? clips.idle_angry.name
-              : clips.idle_creepy.name,
-          false,
-        );
+
+        const leader = inst.components.follower.GetLeader();
+        // Not ported (Lua 146, and `is_roll_called` of Lua 147 and 156): the leader has no roll call.
+        //   local is_roll_called = leader ~= nil and leader.components.leader ~= nil and leader.components.leader:IsRollCalling() or nil
+        if (leader !== undefined && inst.components.follower.GetLoyaltyPercent() < 0.05) {
+          inst.AnimState.PlayAnimation(clips.hungry.name);
+          inst.SoundEmitter.PlaySound('dontstarve/wilson/hungry');
+        } else if (inst.hasTag('guard')) {
+          inst.AnimState.PlayAnimation(clips.idle_angry.name);
+        } else if (inst.cycle?.value === 'night') {
+          inst.AnimState.PlayAnimation(clips.idle_scared.name);
+        } else if (inst.components.combat.HasTarget()) {
+          inst.AnimState.PlayAnimation(clips.idle_angry.name);
+        } else if (leader !== undefined && inst.components.follower.GetLoyaltyPercent() > 0.3) {
+          inst.AnimState.PlayAnimation(clips.idle_happy.name);
+        } else {
+          inst.AnimState.PlayAnimation(clips.idle_creepy.name);
+        }
       },
       events: [done],
     },

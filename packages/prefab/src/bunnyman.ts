@@ -247,8 +247,8 @@ function ShouldAcceptItem(inst: BunnymanInstance, item: ItemEntity): boolean {
   );
 }
 // Lua 161-206
-function OnGetItemFromPlayer(inst: BunnymanInstance, giver: unknown, item: ItemEntity) {
-  const { inventory, combat, sleeper } = inst.components;
+function OnGetItemFromPlayer(inst: BunnymanInstance, giver: PrefabInstance, item: ItemEntity) {
+  const { inventory, combat, follower, sleeper } = inst.components;
   if (item.components.edible) {
     // conventions-allow prefab-id-branch: carrot is the source loyalty food.
     if (
@@ -257,10 +257,18 @@ function OnGetItemFromPlayer(inst: BunnymanInstance, giver: unknown, item: ItemE
         (item.isRemoved &&
           inventory.GetItems().some(obj => obj.prefab === item.prefab && obj.components.stackable.stacksize > 1)))
     ) {
-      if (giver instanceof PrefabInstance && combat.TargetIs(giver)) {
+      if (combat.TargetIs(giver)) {
         combat.SetTarget(undefined);
+      } else if (giver.components.leader !== undefined) {
+        // Not ported (Lua 184): giver.components.minigame_participator; there are no minigames.
+        giver.PushEvent('makefriend');
+        giver.components.leader.AddFollower(inst);
+        follower.AddLoyaltyTime(
+          giver.hasTag('polite')
+            ? CONFIG.tuning.RABBIT_CARROT_LOYALTY + CONFIG.tuning.RABBIT_POLITENESS_LOYALTY_BONUS
+            : CONFIG.tuning.RABBIT_CARROT_LOYALTY,
+        );
       }
-      // Not ported (Lua 183-194): leader:AddFollower, minigame_participator and timed loyalty.
     }
     if (sleeper.IsAsleep()) {
       sleeper.WakeUp();
@@ -471,7 +479,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   trader.SetAcceptTest((_, item) => item instanceof ItemEntity && ShouldAcceptItem(inst, item));
   trader.SetOnAccept((_, giver, item) => {
     if (item instanceof ItemEntity) {
-      OnGetItemFromPlayer(inst, giver, item);
+      OnGetItemFromPlayer(inst, giver as PrefabInstance, item);
     }
   });
   trader.SetOnRefuse(() => OnRefuseItem(inst));

@@ -4,7 +4,7 @@ import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import type { BrainEntity } from '../../behaviours/src/types';
 import { FaceEntity } from '../../behaviours/src/faceentity';
 import { Brain } from './brain';
-import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { ElectricFencePanicTrigger, NodeAssistLeaderDoAction, PanicTrigger } from './braincommon';
 import { BT, PriorityNode, IfNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import { ChaseAndAttack } from '../../behaviours/src/chaseandattack';
 import { Wander } from '../../behaviours/src/wander';
@@ -112,7 +112,13 @@ const OnStart = luaFunction('PigBrain:OnStart', (self: PigBrain) => {
     new PriorityNode(
       [
         new DoAction(inst, () => FindFoodAction(inst)),
-        // Not ported (Lua 337-342): BrainCommon.NodeAssistLeaderDoAction CHOP target selection.
+        NodeAssistLeaderDoAction(self, {
+          action: 'CHOP', // Required.
+          finder_finddist: config.SEE_TREE_DIST * WORLD_SCALE,
+          keepgoing_leaderdist: config.KEEP_CHOPPING_DIST * WORLD_SCALE,
+          // Not ported (Lua 349): the pigman has no talker, as with the ChattyNodes below.
+          //   chatterstring = "PIG_TALK_HELP_CHOP_WOOD",
+        }),
         new Follow(
           inst,
           () => GetLeader(inst),

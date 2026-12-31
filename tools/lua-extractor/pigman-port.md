@@ -48,8 +48,8 @@ TS 使用 scheduler，显式完成信号按一帧内最后半帧注入。Lua 的
 - 已移植 `prefabs/pigman.lua:47-50 function GetPigToken: local function GetPigToken(inst)`
 - 未移植，缺 talker 剧本和咕哝音效 `prefabs/pigman.lua:52-54 function ontalk: local function ontalk(inst, script)`
 - 已移植 `prefabs/pigman.lua:56-60 function CalcSanityAura: local function CalcSanityAura(inst, observer)`
-- 部分移植，缺 follower.GetLoyaltyPercent `prefabs/pigman.lua:62-78 function ShouldAcceptItem: local function ShouldAcceptItem(inst, item)`
-- 部分移植，缺 leader.AddFollower 和忠诚时间 `prefabs/pigman.lua:80-127 function OnGetItemFromPlayer: local function OnGetItemFromPlayer(inst, giver, item)`
+- 已移植 `prefabs/pigman.lua:62-78 function ShouldAcceptItem: local function ShouldAcceptItem(inst, item)`
+- 已移植，缺 minigame_participator `prefabs/pigman.lua:80-127 function OnGetItemFromPlayer: local function OnGetItemFromPlayer(inst, giver, item)`
 - 已移植 `prefabs/pigman.lua:129-134 function OnRefuseItem: local function OnRefuseItem(inst, item)`
 - 已移植 `prefabs/pigman.lua:136-147 function OnEat: local function OnEat(inst, food)`
 - 未移植，缺 deciduous_root.owner `prefabs/pigman.lua:152-168 function OnAttackedByDecidRoot: local function OnAttackedByDecidRoot(inst, attacker)`
