@@ -12329,6 +12329,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:974"
@@ -12336,12 +12337,18 @@
         "destroyed": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:972"
         },
         "engineerid": {
+          "type": "string",
+          "examples": [
+            "winona"
+          ],
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:983"
@@ -12349,6 +12356,7 @@
         "heated": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:981"
@@ -12356,6 +12364,7 @@
         "lightdir": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:976"
@@ -12377,6 +12386,7 @@
         "ranged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:982"

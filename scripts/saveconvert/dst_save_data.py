@@ -3401,7 +3401,7 @@ WinonaRemoteSaveData = with_config(STRICT)(TypedDict("WinonaRemoteSaveData", {
 WinonaSpotlightSaveData = with_config(STRICT)(TypedDict("WinonaSpotlightSaveData", {
     "burnt": NotRequired[StrictBool],
     "destroyed": NotRequired[StrictBool],
-    "engineerid": NotRequired[JsonValue],
+    "engineerid": NotRequired[str],
     "heated": NotRequired[StrictBool],
     "lightdir": NotRequired[Number],
     "lightdist": NotRequired[Number],

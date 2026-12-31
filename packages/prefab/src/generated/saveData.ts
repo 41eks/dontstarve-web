@@ -3886,21 +3886,21 @@ export interface WinonaRemoteSaveData {
 
 /** winona_spotlight. */
 export interface WinonaSpotlightSaveData {
-  /** static. prefabs/winona_spotlight.lua:974. */
+  /** runtime, static. prefabs/winona_spotlight.lua:974. */
   burnt?: boolean;
-  /** static. prefabs/winona_spotlight.lua:972. */
+  /** runtime, static. prefabs/winona_spotlight.lua:972. */
   destroyed?: boolean;
-  /** static. prefabs/winona_spotlight.lua:983. */
-  engineerid?: unknown;
-  /** static. prefabs/winona_spotlight.lua:981. */
+  /** runtime, static. prefabs/winona_spotlight.lua:983. */
+  engineerid?: string;
+  /** runtime, static. prefabs/winona_spotlight.lua:981. */
   heated?: boolean;
-  /** static. prefabs/winona_spotlight.lua:976. */
+  /** runtime, static. prefabs/winona_spotlight.lua:976. */
   lightdir?: number;
   /** static. prefabs/winona_spotlight.lua:995. */
   lightdist?: number;
   /** static. prefabs/winona_spotlight.lua:992. */
   power?: number;
-  /** static. prefabs/winona_spotlight.lua:982. */
+  /** runtime, static. prefabs/winona_spotlight.lua:982. */
   ranged?: boolean;
 }
 
