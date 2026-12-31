@@ -263,6 +263,7 @@ function config(snapshot) {
     tags: tags(client, snapshot.file),
     hidden: symbols(ops(client, 'AnimState', 'Hide')),
     dummies: symbols(ops(client, 'AnimState', 'OverrideSymbol')),
+    physics: { radius: args(client, 'inst', 'SetPhysicsRadiusOverride')[0] },
     deployRadius: args(client, 'inst', 'SetDeploySmartRadius')[0],
     minimap: { icon: args(client, 'MiniMapEntity', 'SetIcon')[0] },
     range: plain,

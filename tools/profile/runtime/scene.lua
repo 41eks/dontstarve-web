@@ -764,6 +764,7 @@ return function(scene, read_source, clips)
             inst.components.health.nofadeout = true
             inst.ShakeCamera = function() end
             table.insert(env.AllPlayers, inst)
+            inst.OnRemoveEntity = function() env.table.removearrayvalue(env.AllPlayers, inst) end
         end
         if scene.cave and config.player then
             inst.ShakeCamera = function() end

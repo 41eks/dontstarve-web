@@ -1515,6 +1515,8 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `spotlight-skills` | only Winona unfolds it; with her skills it warms whoever it lights, in winter but not in summer, and is wider; it loses and regains them as she does |
 | | `spotlight-taken-down` | folded while wired and not, hit, and hammered into its loot, with what it saves |
 | | `spotlight-load` | what a save restores: shining for the power it had, turned but dark, burnt and destroyed |
+| `winona_battery_low` | `battery-built` | a generator just built is wired and burns fuel only once it has unfolded; one without fuel stays off |
+| | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -2124,6 +2126,16 @@ pnpm extract:lua --scene winona_spotlight --scaffold 'prefabs/winona_spotlight.l
 
 What neither a scenario nor a scene runs is the client's copy of a networked spotlight: `_DoEnableHeat_Client`,
 `OnUpdateLightClient`, `OnLightDistDirty` and `OnHeadEntityReplicated`.
+
+`winona_battery_low`, the generator that powers it, has its own profile: a client and MasterSim constructor, two scenes of its
+own and the standard ones, in the same file. The scenes cover its power, load, sounds, damage and fire. Its item, its skills,
+nightmare and horror fuel and its use as a battery for other items are not recorded; `--unexecuted` lists them.
+
+```sh
+pnpm extract:lua --prefab winona_battery_low
+pnpm extract:lua --scaffold prefabs/winona_battery_low.lua --state-drafts
+pnpm extract:lua --scene winona_battery_low --scaffold 'prefabs/winona_battery_low.lua#UpdateCircuitPower' --state-drafts
+```
 
 ## Stagehand
 

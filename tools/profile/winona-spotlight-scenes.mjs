@@ -287,3 +287,65 @@ export const winonaSpotlightItemScenes = standardScenes('winona_spotlight_item',
   frames: true,
   offsets: true,
 });
+
+/** With the fuel that is left. */
+const fuelled = {
+  ...fields,
+  winona_battery_low: [...fields.winona_battery_low, 'components.fueled.currentfuel'],
+};
+
+/**
+ * The generator by itself: put up, it powers its circuit once it has unfolded (winona_battery_low.lua DoBuiltOrDeployed),
+ * unless it is empty; and it burns fuel at the load of what it powers, shared with the others that power it.
+ */
+export const winonaBatteryLowScenes = [
+  scene('battery-built', {
+    ...dusk,
+    fields: fuelled,
+    entities: [battery('battery', 5), battery('empty', 40), spotlight('spotlight', 0), player('player', 0, 12)],
+    steps: [
+      { component: ['empty', 'fueled', 'SetPercent', 0] },
+      { nextPhase: true },
+      { advance: 5 },
+      { push: ['battery', 'onbuilt'] },
+      { push: ['empty', 'onbuilt'] },
+      { advance: 50 },
+      { advance: 50 },
+      { advance: 50 },
+    ],
+  }),
+  scene('battery-load', {
+    ...dusk,
+    fields: fuelled,
+    entities: [
+      battery('battery', 0),
+      battery('second', 4),
+      battery('idle', 60),
+      spotlight('one', 2, 2),
+      spotlight('two', -4),
+      player('player', 0, 12),
+    ],
+    steps: [
+      { advance: 30 },
+      { nextPhase: true },
+      { advance: 60 },
+      { component: ['battery', 'fueled', 'SetPercent', 0.5] },
+      { advance: 60 },
+      { component: ['second', 'fueled', 'SetPercent', 0] },
+      { advance: 60 },
+      { work: ['battery', 'player', 1] },
+      { advance: 60 },
+      { sleep: 'battery' },
+      { advance: 30 },
+      { wake: 'battery' },
+      { save: 'battery' },
+      { save: 'idle' },
+    ],
+  }),
+  ...standardScenes('winona_battery_low', {
+    chains: ['blast', 'fire', 'sinking'],
+    ...spotlightSources,
+    frames: true,
+    offsets: true,
+  }),
+];

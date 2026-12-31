@@ -6,11 +6,14 @@ import { test } from 'node:test';
 import { profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
 import { hasSceneSource } from './scene-definition.mjs';
+import battery from './winona-battery-low-config.mjs';
 import spotlight from './winona-spotlight-config.mjs';
 import folded from './winona-spotlight-item-config.mjs';
 
 const sourceRoot = process.env.DST_LUA_ROOT && resolve(process.env.DST_LUA_ROOT);
-const { scenes } = JSON.parse(readFileSync(profileSnapshotFile('winona_spotlight'), 'utf8'));
+const scenes = ['winona_spotlight', 'winona_battery_low'].flatMap(
+  prefab => JSON.parse(readFileSync(profileSnapshotFile(prefab), 'utf8')).scenes,
+);
 const scene = name => scenes.find(entry => entry.name === name);
 const calls = (name, entity, operation) =>
   scene(name).operations.filter(op => op.entity === entity && op.name === operation);
@@ -93,7 +96,21 @@ test('a saved spotlight shines on for the power it had, until it finds no batter
   assert.equal(last('spotlight-load', 'dark')['_headinst.Transform.GetRotation'], -135);
 });
 
-for (const { prefab, profile } of [spotlight, folded]) {
+const rates = (name, entity) => states(name, entity).map(row => row['components.fueled.rate']);
+
+test('a battery just built is wired once it has unfolded, and stays off without fuel', () => {
+  assert.deepEqual(rates('battery-built', 'battery'), [0.1, 0.1, 0.5, 0, 0, 0, 0.5, 0.5]);
+  assert.deepEqual([...new Set(rates('battery-built', 'empty'))], [0]);
+});
+
+test('two batteries share the load of a spotlight they both reach, until one runs dry', () => {
+  // One spotlight of its own and half of the shared one; then both.
+  assert.deepEqual([...new Set(rates('battery-load', 'battery'))], [0.1, 0.75, 1]);
+  assert.deepEqual([...new Set(rates('battery-load', 'second'))], [0.1, 0.25, 0]);
+  assert.deepEqual([...new Set(rates('battery-load', 'idle'))], [0.1]);
+});
+
+for (const { prefab, profile } of [spotlight, folded, battery]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,
     { skip: !hasSceneSource(sourceRoot) },
