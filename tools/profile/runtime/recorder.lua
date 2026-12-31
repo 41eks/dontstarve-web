@@ -312,7 +312,7 @@ create_entity = function()
     methods.PushEvent = function(_, name, data)
         record(entity, "inst", "call", "PushEvent", name, data) if scenario.dispatchEvents then for _, listener in ipairs((extra_listeners[entity] or {})[name] or {}) do listener(proxy_values[fields.entity].owner, data) end end -- dispatchEvents: with sourceComponents, the listeners the entity registered on itself run, as in entityscript.lua (stewer.lua hears container.lua).
     end
-    methods.GetSkinBuild = function() return item_skins[entity] end
+    methods.GetSkinBuild = methods.GetSkinBuild or function() return item_skins[entity] end -- instanceQueries answers first.
     methods.GetSkinName = methods.GetSkinBuild
     methods.ListenForEvent = function(_, name, callback, ...)
         record(entity, "inst", "call", "ListenForEvent", name, callback, ...)
@@ -653,7 +653,7 @@ create_entity = function()
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
             component_calls.AliveModes = { AliveOnly = "AliveOnly" }
         end
-        if name == "childspawner" or name == "sleepingbag" or name == "trap" or name == "amphibiouscreature" or name == "acidinfusible" or name == "fueled" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
+        if name == "childspawner" or name == "sleepingbag" or name == "trap" or name == "amphibiouscreature" or name == "acidinfusible" or name == "fueled" or name == "firedetector" or name == "hauntable" or name == "constructionsite" or name == "lootdropper"
             or name == "shelf" or name == "gestaltcapturable" or name == "trader" or name == "sleeper" or name == "plantresearchable"
             or name == "periodicspawner" or name == "preserver" or name == "halloweenmoonmutable" or name == "hunger" or name == "domesticatable" or name == "eater" or name == "combat" or name == "playerprox" or name == "burnable" or name == "unwrappable" or name == "bundlemaker" or name == "crop" or name == "finiteuses" or name == "spellcaster" or name == "forgerepairable" or name == "forgerepair" or name == "explosive" or name == "edible" or name == "cookable" or name == "inventoryitem" or name == "perishable" or name == "colouraddersync" or name == "drownable" or name == "frostybreather" or name == "follower" or (name == "container_proxy" and scenario.pocketDimensions) then
             for method, call in pairs(component_calls) do
@@ -691,7 +691,7 @@ create_entity = function()
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "AnimateWhilePaused", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
-            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle", "SetSymbolAddColour", "SetSymbolBloom", "SetErosionParams", "SetDeltaTimeMultiplier",
+            "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "OverrideMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle", "SetSymbolAddColour", "SetSymbolBloom", "SetErosionParams", "SetDeltaTimeMultiplier",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },
         PhysicsWaker = { "SetTimeBetweenWakeTests" },

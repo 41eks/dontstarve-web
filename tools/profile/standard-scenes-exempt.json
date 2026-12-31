@@ -23,7 +23,6 @@
   "driftwood_small1": ["blast", "fire"],
   "driftwood_small2": ["blast", "fire"],
   "driftwood_tall": ["blast", "fire"],
-  "firesuppressor": ["blast", "sinking"],
   "flower_evil": ["fire"],
   "fossil_stalker": ["blast", "sinking"],
   "friendlyfruitfly": ["combat", "fire", "freeze", "ignite"],
