@@ -4,6 +4,8 @@ import { TheSim } from '../../packages/prefab/src/TheSim';
 import * as CANNON from 'cannon-es';
 import { testInventoryStore } from '../fixtures/testInventory';
 import { wortox } from '../../packages/prefab/src/wortox';
+import { testEnts } from '../fixtures/entsFixture';
+import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { prefabManager } from '../fixtures/prefabManagerFixture';
 import { advancePlayer, facePlayer, registerPlayer } from '../fixtures/playerVisual';
@@ -19,6 +21,7 @@ import { GROUND_ITEM_DEFINITIONS } from '../../packages/prefab/src/groundItems';
 import type { LightStaffId } from '../../packages/prefab/src/staff';
 import { PlayerController } from '../../packages/stategraphs/src/playercontroller';
 import { staffLightPrefabs, DWARF_STAR_DURATION, POLAR_LIGHT_DURATION } from '../../packages/prefab/src/stafflight';
+import { STAFF_CASTINGLIGHT_ID, staffCastingLightPrefabs } from '../../packages/prefab/src/staff_castinglight';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { PrewarmSounds } from '../../packages/prefab/src/sound';
@@ -34,6 +37,8 @@ import { clockstate, seasonstate } from '@dontstarve-web/signals';
 const getDeclaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
 
 export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
+  // The star's propagator follows the season.
+  bindTestWorld();
   clockstate.set({ phase: 'night', timeinphase: 0 });
   seasonstate.set({ season: 'spring', progress: 0.5 });
   const duration = itemId === 'opalstaff' ? POLAR_LIGHT_DURATION : DWARF_STAR_DURATION;
@@ -82,6 +87,8 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
     return pixel[0] + pixel[1] + pixel[2];
   };
   const baseline = sample(30);
+  // The player's temperature looks for heaters in the world's Ents as it is made.
+  testEnts();
   const player = wortox('/dst/data/anim', new CANNON.World()).model;
   registerPlayer(player);
   await prefabDisplay(player).artLoaded();
@@ -128,6 +135,9 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const starDisplays = new PrefabDisplayGroup(scene);
   const prefabId = itemId === 'opalstaff' ? 'staffcoldlight' : 'stafflight';
   const stars = prefabManager(starDisplays, '/dst/data/anim', {}, staffLightPrefabs);
+  // The castspell state's own light, which it removes when the cast is interrupted.
+  const castingLights = prefabManager(starDisplays, undefined, {}, staffCastingLightPrefabs);
+  const cast: PrefabInstance[] = [];
   const advanceStars = (dt: number) => {
     scheduler.advance(dt);
     starDisplays.update(dt, camera.quaternion);
@@ -136,16 +146,22 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const entity = inventory.getEntity(equipmentSlotAddress('hand'))!;
   // The cast's SpawnPrefab creates the star at once; its display loads the art after the commit.
   const summoned: PrefabInstance[] = [];
-  TheSim.BindEnts({
+  const ents: Parameters<typeof TheSim.BindEnts>[0] = {
     FindEntities: () => [],
     FindFirstEntityWithTag: () => undefined,
-    has: () => true,
-    spawn: (_prefab, point) => {
+    has: prefab => prefab === prefabId || prefab === STAFF_CASTINGLIGHT_ID,
+    spawn: (prefab, point) => {
+      if (prefab === STAFF_CASTINGLIGHT_ID) {
+        const light = castingLights.spawn(STAFF_CASTINGLIGHT_ID, point);
+        cast.push(light);
+        return light;
+      }
       const star = stars.spawn(prefabId, point);
       summoned.push(star);
       return star;
     },
-  });
+  };
+  TheSim.BindEnts(ents);
   // The player inst as act.doer: spellcaster.lua reads its position, tags and sanity; the point is in CASTSPELL range.
   const doer = testPlayer({ model: player, inventory });
   // The player's own locomotor: the cast point is within reach, so the walk arrives at once.
@@ -240,6 +256,8 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   restoredStars.spawn(prefabId, new THREE.Vector3(...starSave.transform.position), starSave);
   const restoredStar = restoredStars.exportRecords()[0].record;
   restoredStars.dispose();
+  // The restored world bound its own entities: the staff's world runs again.
+  TheSim.BindEnts(ents);
   restoredInventory.dispose();
   tick(60);
   // The render entry is the star's own model; its display holds the drawn sprite's merged mesh.
@@ -264,7 +282,7 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const cancelled = !animation.sg.isPerformingAction('CASTSPELL') && stars.exportRecords().length === 1;
   // One cast's cost; the cancelled one costs nothing. Read now: the hours the stars burn below drain it over time.
   const sanity = animation.stats.sanity.current;
-  const noCastingLight = player.children.filter(child => getDeclaredLight(child)).length === 0;
+  const noCastingLight = cast.length === 2 && cast.every(light => light.isRemoved);
   click();
   await settle();
   const ignoredUnequipped = !animation.sg.isPerformingAction('CASTSPELL');

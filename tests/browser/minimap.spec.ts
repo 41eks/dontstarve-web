@@ -277,7 +277,7 @@ test('the fullscreen map opens, pauses the game, zooms, pans, follows terrain ch
   const section = map.locator('section.minimap');
   await expect(section).toBeHidden();
   const inspectImage = page.locator('dst-inventory-bar').locator('.inventory-bar__inspect img');
-  await expect(inspectImage).toHaveAttribute('src', /self_inspect_wortox\.tex\.png$/);
+  await expect(inspectImage).toHaveAttribute('src', /self_inspect_wilson\.tex\.png$/);
   await expect.poll(() => inspectImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(98);
 
   await page.evaluate(() => {
@@ -315,9 +315,9 @@ test('the fullscreen map opens, pauses the game, zooms, pans, follows terrain ch
         ownsPosition: playerInstance.position === player.position,
       };
     }, PLAYER_PATH),
-  ).toEqual({ icon: 'wortox.png', priority: 10, canUseCache: false, drawOverFogOfWar: true, ownsPosition: true });
+  ).toEqual({ icon: 'wilson.png', priority: 10, canUseCache: false, drawOverFogOfWar: true, ownsPosition: true });
   await expect
-    .poll(() => map.evaluate(async (element: any) => (await element.inspect()).icons.includes('wortox.png')))
+    .poll(() => map.evaluate(async (element: any) => (await element.inspect()).icons.includes('wilson.png')))
     .toBe(true);
 
   await page.evaluate(() => {

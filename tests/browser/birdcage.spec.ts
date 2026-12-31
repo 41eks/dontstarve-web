@@ -1,4 +1,5 @@
 import { readSaveDownload } from './save-download';
+import { pointAtGround } from './point-at-ground';
 import { minimalSave } from './inline-save';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -155,6 +156,7 @@ test('keeps a canary in the cage, starves it onto the shelf and saves every stat
   const errors: string[] = [];
   const { prepare, submit, saveGame, cage, clickCage, slot, approach, start } = await harness(page, errors);
   await start();
+  await pointAtGround(page);
   await submit('c_spawn("birdcage")');
   await expect
     .poll(cage)
@@ -305,6 +307,7 @@ test('feeds, wakes, releases and hammers an occupied cage', async ({ page }) => 
   const errors: string[] = [];
   const { submit, saveGame, cage, clickCage, slot, approach, start } = await harness(page, errors);
   await start();
+  await pointAtGround(page);
   await submit('c_spawn("birdcage")');
   await expect.poll(cage).toMatchObject({ state: '_empty' });
   await submit('c_give("canary")');

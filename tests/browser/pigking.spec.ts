@@ -1,3 +1,4 @@
+import { pointAtGround } from './point-at-ground';
 import { readSaveDownload } from './save-download';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -56,6 +57,7 @@ test('places the default_pigking layout: grass and woodfloor tiles around the ki
     });
   await expect.poll(layout, { timeout: 20_000 }).toEqual({ sanity: 4, insanity: 4, grass: true });
   // c_spawn adds a ninth obelisk and c_save keeps all identities.
+  await pointAtGround(page);
   await page.evaluate(() =>
     document
       .querySelector('dst-debug-console')!

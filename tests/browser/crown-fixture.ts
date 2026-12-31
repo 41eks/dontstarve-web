@@ -1,5 +1,6 @@
 import * as CANNON from 'cannon-es';
 import { wortox } from '../../packages/prefab/src/wortox';
+import { testEnts } from '../fixtures/entsFixture';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer, registerPlayer } from '../fixtures/playerVisual';
 import { prefabDisplay } from '../../packages/display/src';
@@ -11,6 +12,8 @@ import type { PrefabDisplay } from '../../packages/display/src';
 import { DstLocalLighting } from '@dontstarve-web/display';
 
 export async function checkCrown() {
+  // The player's temperature looks for heaters in the world's Ents as it is made.
+  testEnts();
   const player = wortox('/dst/data/anim', new CANNON.World()).model;
   registerPlayer(player);
   const sanity = playerInst(player).stats.sanity;

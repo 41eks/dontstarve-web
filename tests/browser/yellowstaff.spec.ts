@@ -31,7 +31,7 @@ for (const itemId of ['yellowstaff'] as const) {
       expect(result.restoredStaff).toMatchObject({ itemId: 'yellowstaff', count: 1, remainingUses: 19 });
       expect(result.savedSanity).toBe(80);
       expect(result.restoredStar).toEqual(result.starSave);
-      expect(result.skins).toBe(4);
+      expect(result.skins).toBe(5);
       expect(result).toMatchObject({
         unlitHand: true,
         ignoredLeft: true,
