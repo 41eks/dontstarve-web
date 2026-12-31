@@ -15488,7 +15488,9 @@
         "STOP_RUN_DIST": 5,
         "SEE_LIGHT_DIST": 20,
         "COMFORT_LIGHT_LEVEL": 0.3,
-        "SEE_FOOD_DIST": 10
+        "SEE_FOOD_DIST": 10,
+        "SEE_TREE_DIST": 15,
+        "KEEP_CHOPPING_DIST": 10
       },
       "brains/werepigbrain.lua": {
         "MAX_WANDER_DIST": 20,
@@ -28518,6 +28520,7 @@
           "PIG_TOKEN_CHANCE_YOTP",
           "SEG_TIME",
           "PIG_LOYALTY_MAXTIME",
+          "PIG_LOYALTY_POLITENESS_MAXTIME_BONUS",
           "HAUNT_CHANCE_OCCASIONAL",
           "TOTAL_DAY_TIME",
           "PIG_MAX_STUN_LOCKS"
@@ -30993,6 +30996,7 @@
         "PIG_FULL_LOYALTY_PERCENT": 0.9,
         "PIG_LOYALTY_MAXTIME": 1200,
         "PIG_LOYALTY_PER_HUNGER": 19.2,
+        "PIG_LOYALTY_POLITENESS_MAXTIME_BONUS": 240,
         "PIG_MAX_STUN_LOCKS": 2,
         "PIG_MIN_POOP_PERIOD": 15,
         "PIG_TARGET_DIST": 16,

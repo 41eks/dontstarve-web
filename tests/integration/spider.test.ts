@@ -21,6 +21,7 @@ import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { SpriteResources } from '../../packages/display/src';
 import { inventorySlotAddress, type ItemEntity } from '../../packages/inventory/src';
 import { addComponent } from '../../packages/prefab/src/components';
+import { SpawnPrefab } from '../../packages/prefab/src/SpawnPrefab';
 import { SPIDER_CONFIG as CONFIG } from '../../packages/prefab/src/generated/spider.schema';
 import { SPIDER_WARRIOR_CONFIG as WARRIOR } from '../../packages/prefab/src/generated/spider_warrior.schema';
 import { SPIDER_HEALER_CONFIG as HEALER } from '../../packages/prefab/src/generated/spider_healer.schema';
@@ -645,6 +646,33 @@ it.each(PREFABS)(
   },
 );
 
+it('follows Webber for his food with two of the spiders around, but not one that has a leader', async () => {
+  const context = await setup();
+  try {
+    for (let i = 0; i < 5; i++) {
+      await context.registry.spawn(CONFIG.prefab);
+    }
+    const spiders = [...context.world.prefabs.instances(CONFIG.prefab)] as SpiderInstance[];
+    const [spider, led, ...others] = spiders;
+    const tags = ['spiderwhisperer', 'monster'];
+    const at = position.clone().add(new Vector3(3, 0, 0));
+    const other = testPlayer({ tags, position: at });
+    addComponent(other as unknown as PrefabInstance, 'leader', Leader).AddFollower(led);
+    const webber = testPlayer({ tags, position: at, inventory: context.inventory });
+    const { followers } = addComponent(webber as unknown as PrefabInstance, 'leader', Leader);
+    const makefriend = vi.fn();
+    webber.ListenForEvent('makefriend', makefriend);
+    context.inventory.GiveItem(SpawnPrefab('monstermeat') as ItemEntity);
+    const food = context.inventory.getEntity(inventorySlotAddress(0))!;
+    expect(spider.components.trader.AcceptGift(webber as never, food)).toBe(true);
+    expect(followers.has(spider)).toBe(true);
+    expect(others.filter(v => followers.has(v))).toHaveLength(CONFIG.trader.followerCount);
+    expect([followers.size, led.components.follower.GetLeader()]).toEqual([1 + CONFIG.trader.followerCount, other]);
+    expect(makefriend).toHaveBeenCalledTimes(1);
+  } finally {
+    context.dispose();
+  }
+});
 it('wears the hat a player gives it, and keeps it on through c_save', async () => {
   const context = await setup();
   const restored = await setup();

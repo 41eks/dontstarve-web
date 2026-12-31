@@ -1596,8 +1596,7 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
-next to it does so for `standard-combat`. The hired scenes are not replayed yet: `pigman.ts` and `spider.ts`
-lack `leader:AddFollower`, and the pigman's brain `NodeAssistLeaderDoAction`.
+next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 
 ## Lua no scenario ran
 
