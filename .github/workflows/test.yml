@@ -17,13 +17,20 @@ concurrency:
 
 jobs:
   vitest:
-    name: Vitest ${{ matrix.shard }}/4
+    name: Vitest ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # The last group takes whatever the others do not name, so that a new package is tested without a change here.
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { name: prefab 1/3, args: packages/prefab/tests --shard=1/3 }
+          - { name: prefab 2/3, args: packages/prefab/tests --shard=2/3 }
+          - { name: prefab 3/3, args: packages/prefab/tests --shard=3/3 }
+          - { name: integration 1/2, args: tests/integration --shard=1/2 }
+          - { name: integration 2/2, args: tests/integration --shard=2/2 }
+          - { name: other packages, args: "--exclude 'packages/prefab/tests/**' --exclude 'tests/integration/**'" }
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,7 +43,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
+      - run: pnpm exec vitest run ${{ matrix.args }}
 
   static:
     name: Types, lint and conventions
@@ -70,13 +77,21 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
 
   tools:
-    name: Lua tool tests ${{ matrix.shard }}/4
+    name: Lua tool tests ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # replay.test.mjs alone takes as long as several shards, and the tests of one file run one after another: two jobs
+      # share it by the names of its tests, one running what the other skips. The shards take every other file.
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { name: 1/4, shard: 1/4, schema: true }
+          - { name: 2/4, shard: 2/4 }
+          - { name: 3/4, shard: 3/4 }
+          - { name: 4/4, shard: 4/4 }
+          - { name: replay spiders, replay: --test-name-pattern=/spider/i }
+          - { name: replay others, replay: --test-skip-pattern=/spider/i }
     permissions:
       contents: read
       packages: read
@@ -109,12 +124,25 @@ jobs:
           unzip -q "$dir/scripts.zip" -d "$dir"
           test -d "$dir/scripts/prefabs"
           echo "DST_LUA_ROOT=$dir/scripts" >> "$GITHUB_ENV"
-      - run: pnpm install --frozen-lockfile
+      - id: install
+        run: pnpm install --frozen-lockfile
+      # Once, with the first shard. lua-tools.yml has it too, but only for pushes to main and analysis.
+      - run: pnpm save:schema --check
+        if: ${{ matrix.schema }}
       # Two files at a time: some of these tests load the whole Lua source and the TypeScript program.
-      - shell: bash
-        run: >-
-          node --test --test-concurrency=2 --test-shard=${{ matrix.shard }}/4
-          tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-types/*.test.mjs
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          REPLAY: ${{ matrix.replay }}
+        run: |
+          if [ -n "$REPLAY" ]; then
+            node --test "$REPLAY" tools/profile/replay.test.mjs
+          else
+            GLOBIGNORE=tools/profile/replay.test.mjs
+            node --test --test-concurrency=2 "--test-shard=$SHARD" \
+              tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-types/*.test.mjs
+          fi
 
   saveconvert:
     name: Save import tests

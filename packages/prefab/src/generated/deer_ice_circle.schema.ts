@@ -73,14 +73,14 @@ export type OnKillFireCircle = (inst: DeerFxInstance) => void;
 /** deer_fire_circle_onkillfx from prefabs/deer_fx.lua:342. */
 export type deer_fire_circle_onkillfx = (inst: DeerFxInstance, anim: string | undefined) => void;
 
-/** deer_charge_common_postinit from prefabs/deer_fx.lua:350. No recorded scenario runs it. */
-export type deer_charge_common_postinit = (inst: unknown) => void;
+/** deer_charge_common_postinit from prefabs/deer_fx.lua:350. */
+export type deer_charge_common_postinit = (inst: DeerFxInstance) => void;
 
-/** deer_charge_master_postinit from prefabs/deer_fx.lua:354. No recorded scenario runs it. */
-export type deer_charge_master_postinit = (inst: unknown, init: unknown) => void;
+/** deer_charge_master_postinit from prefabs/deer_fx.lua:354. */
+export type deer_charge_master_postinit = (inst: DeerFxInstance, init: boolean | undefined) => void;
 
-/** deer_charge_onkillfx from prefabs/deer_fx.lua:363. No recorded scenario runs it. */
-export type deer_charge_onkillfx = (inst: unknown, anim: unknown) => void;
+/** deer_charge_onkillfx from prefabs/deer_fx.lua:363. */
+export type deer_charge_onkillfx = (inst: DeerFxInstance, anim: string | undefined) => void;
 
 /** MakeFX from prefabs/deer_fx.lua:372. */
 export type MakeFX = (name: unknown, data: unknown) => unknown;
@@ -216,6 +216,58 @@ export const DEER_ICE_CIRCLE_CONFIG = {
       ground: false,
       sound: null,
       light: null,
+    },
+  },
+  charges: {
+    deer_ice_charge: {
+      archive: 'deer_ice_charge.zip',
+      clip: 'pre',
+      looping: true,
+      seconds: {
+        pre: 0.5,
+        loop: 0.5,
+        pst: 0.5,
+        blast: 0.5,
+      },
+      tags: ['FX'],
+      lightOverride: 1,
+      bloom: true,
+      ground: false,
+      sound: 'dontstarve/creatures/together/deer/fx/charge_LP',
+      light: {
+        colour: [0.23529411764705882, 0.47058823529411764, 1],
+        frames: 15,
+        intensity: 0.8,
+        radius: 2,
+        falloff: 0.7,
+        inspeed: 3,
+        outspeed: 1,
+      },
+    },
+    deer_fire_charge: {
+      archive: 'deer_fire_charge.zip',
+      clip: 'pre',
+      looping: true,
+      seconds: {
+        pre: 0.5,
+        loop: 0.5,
+        pst: 0.5,
+        blast: 0.5,
+      },
+      tags: ['FX'],
+      lightOverride: 1,
+      bloom: true,
+      ground: false,
+      sound: 'dontstarve/creatures/together/deer/fx/charge_LP',
+      light: {
+        colour: [0.8627450980392157, 0.39215686274509803, 0],
+        frames: 15,
+        intensity: 0.8,
+        radius: 2,
+        falloff: 0.7,
+        inspeed: 3,
+        outspeed: 1,
+      },
     },
   },
 } as const;

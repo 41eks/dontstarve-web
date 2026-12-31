@@ -483,6 +483,8 @@ return function(scene, read_source, clips)
     })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
     env.TheCamera = engine_object(function() end, "TheCamera", {
+        -- What LaunchAt throws at nobody flies towards the camera.
+        GetDownVec = function() return env.Vector3(math.cos(math.rad(45)), 0, math.sin(math.rad(45))) end,
         -- followcamera.lua at its default heading of 45: a felled tree falls to its left or right.
         GetRightVec = function() return env.Vector3(math.cos(math.rad(135)), 0, math.sin(math.rad(135))) end,
     })
@@ -935,6 +937,12 @@ return function(scene, read_source, clips)
         for i = 4, #args do given[i - 3] = type(args[i]) == "string" and entities[args[i]] or args[i] end
         component[args[3]](component, table.unpack(given))
     end
+    -- What a boss does as it brings its soldiers: { commander, soldier }.
+    function handlers.enlist(names) entities[names[1]].components.commander:AddSoldier(entities[names[2]]) end
+    -- An event as a commander pushes one at its soldiers: { id, event }.
+    function handlers.push(args) entities[args[1]]:PushEvent(args[2]) end
+    -- { id }: it leaves the world at once.
+    function handlers.remove(name) entities[name]:Remove() end
     -- Sets a trap that lies on the ground, with what ACTIONS.BAIT puts in it, if anything: { trap, bait }.
     function handlers.setTrap(names)
         local trap = entities[names[1]].components.trap
