@@ -1438,6 +1438,8 @@ share. A scene declares:
   `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way, unless
   `light` says otherwise.
 - `light`: how light it is everywhere, 1 if not given. A spider cowers in the light at night, so its scenes take 0.
+  Given, it is also what `TheWorld.components.ambientlighting:GetVisualAmbientValue()` answers, as the moon fissure asks.
+  A `Light` answers `GetRadius`, `GetIntensity` and `GetFalloff` with what was last set, and 0 before that.
 - `ocean`: open ocean instead of the field, without a shore. The original `components/map.lua` tells which platform a
   point is on, and `walkableplatformmanager` who stands on it; the steps `health: [id, health]` and
   `leak: [boat, size, x, z]` damage a boat. A player on it needs the component `walkableplatformplayer`.
@@ -1609,7 +1611,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
   2026-12-31, with every profile that lacked them then. Do not add to it. When a task ports or
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
-`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `deerCircleScenes.test.ts`
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
+unless the port lacks what the scene needs, as `cavein_boulder`'s `standard-sinking` does: the port cannot be carried yet, so it has no `submersible`. `deerCircleScenes.test.ts`
 replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 

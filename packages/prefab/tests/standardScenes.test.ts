@@ -4,6 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { beeQueenHivePrefabs } from '../src/beequeenhivegrown';
+import { birdcagePrefabs } from '../src/birdcage';
+import { caveinBoulderPrefabs } from '../src/cavein_boulder';
+import { fossilStalkerPrefabs } from '../src/fossil_stalker';
+import { furnitureTablePrefabs } from '../src/furniture_tables';
+import { moonAltarPrefabs } from '../src/moon_altar';
+import { moondialPrefabs } from '../src/moondial';
+import { nightLightPrefabs } from '../src/nightlight';
+import { saltBoxPrefabs } from '../src/saltbox';
+import { supportPillarPrefabs } from '../src/support_pillar';
 import { boatPrefabs } from '../src/boat';
 import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
@@ -182,6 +191,15 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
     statueMarblePrefabs(),
     statueMaxwellPrefabs(),
     trapStarfishPrefabs(),
+    birdcagePrefabs(world),
+    caveinBoulderPrefabs(),
+    fossilStalkerPrefabs(),
+    furnitureTablePrefabs(world),
+    moonAltarPrefabs({}),
+    moondialPrefabs(world),
+    nightLightPrefabs(world),
+    saltBoxPrefabs(world),
+    supportPillarPrefabs(),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -366,6 +384,26 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['ocean_trawler_kit', 'standard-sinking', ['subject']],
   ['wereitem_goose', 'standard-fire', ['subject', 'far']],
   ['wereitem_goose', 'standard-sinking', ['subject']],
+  ['birdcage', 'standard-blast', ['subject', 'far']],
+  ['birdcage', 'standard-sinking', ['subject']],
+  ['cavein_boulder', 'standard-blast', ['subject', 'far']],
+  // Not its standard-sinking: cavein_boulder.ts is not the heavy item yet that `submersible` leaves under water.
+  ['fossil_stalker', 'standard-blast', ['subject', 'far']],
+  ['fossil_stalker', 'standard-sinking', ['subject']],
+  ['moon_altar', 'standard-blast', ['subject', 'far']],
+  ['moon_altar', 'standard-sinking', ['subject']],
+  ['moondial', 'standard-blast', ['subject', 'far']],
+  ['moondial', 'standard-sinking', ['subject']],
+  ['nightlight', 'standard-blast', ['subject', 'far']],
+  ['nightlight', 'standard-sinking', ['subject']],
+  ['saltbox', 'standard-blast', ['subject', 'far']],
+  ['saltbox', 'standard-sinking', ['subject']],
+  ['stone_table_round', 'standard-blast', ['subject', 'far']],
+  ['stone_table_round', 'standard-sinking', ['subject']],
+  ['stone_table_square', 'standard-blast', ['subject', 'far']],
+  ['stone_table_square', 'standard-sinking', ['subject']],
+  ['support_pillar', 'standard-blast', ['subject', 'far']],
+  ['support_pillar', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

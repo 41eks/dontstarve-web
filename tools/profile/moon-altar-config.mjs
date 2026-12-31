@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'moon_altar';
@@ -38,6 +39,17 @@ const profile = {
     'GetStageAnim(inst, "place")': ['place1'],
     'GetStageAnim(inst, "idle")': stages.map(stage => `idle${stage}`),
     'GetStageAnim(inst, "hit_inactive")': stages.map(stage => `hit_inactive${stage}`),
+  }),
+  scenes: standardScenes('moon_altar', {
+    chains: ['blast', 'sinking'],
+    clock: { phase: 'day' },
+    light: 1,
+    prefabFiles: ['prefabs/moon_altar.lua', 'prefabs/moon_altar_pieces.lua', 'prefabs/moon_fissure.lua'],
+    animations: {
+      moon_altar: ['moon_altar.zip'],
+      moon_fissure: ['moon_fissure.zip'],
+      moon_altar_pieces: ['moon_altar_pieces.zip'],
+    },
   }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
