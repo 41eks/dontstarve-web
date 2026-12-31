@@ -439,6 +439,7 @@ const playerSpawner = new PlayerSpawner(() => {
     screen.OnUpdate(unpausedDt);
   });
 });
+TheWorld.AddComponent('playerspawner', playerSpawner);
 let stopLobbyUpdates: (() => void) | undefined;
 disposalEvents.on('dispose', () => {
   playerSpawner.dispose();

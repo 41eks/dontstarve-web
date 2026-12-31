@@ -31,8 +31,7 @@ import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 /**
  * stategraphs/SGspider.lua, for the spider, the spider warrior, the spider dropper, the spider healer, the spider
  * spitter, the spider hider and the moon spider. Not ported: the parasite_revive state and its branches;
- * CommonHandlers.OnHop with AddHopStates (no common hop states), OnSink / OnFallInVoid with
- * AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable), OnCorpseChomped and the corpse prefab's states, and
+ * CommonHandlers.OnHop with AddHopStates (no common hop states), OnCorpseChomped and the corpse prefab's states, and
  * AddLunarPreRiftMutationStates (no lunar rift mutation).
  */
 export type SpiderStateName =
@@ -68,6 +67,10 @@ export type SpiderStateName =
   | 'electrocute_pst'
   | 'knockback'
   | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop'
   | 'corpse';
 type Name = SpiderStateName;
 
@@ -642,7 +645,10 @@ CommonStates.AddSleepStates(states, {
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
 CommonStates.AddKnockbackStates(states);
-// Not ported (Lua 704-706): AddHopStates, AddSinkAndWashAshoreStates and AddVoidFallStates.
+// Not ported (Lua 704): CommonStates.AddHopStates(states, true, { pre = "boat_jump_pre", ... }).
+// Lua 705-706
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
 // Lua 708
 CommonStates.AddCorpseStates(states, undefined, undefined, 'spidercorpse');
 
@@ -653,6 +659,8 @@ export function SpiderStateGraph(inst: SpiderInstance): SpiderGraph {
     CommonHandlers.OnSleep<Inst, Name>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnSink<Inst, Name>(),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),
     CommonHandlers.OnKnockback<Inst, Name>(),
   ]) {

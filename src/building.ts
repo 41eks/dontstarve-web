@@ -23,6 +23,7 @@ export const turfMap = new TurfMap(
 TheWorld.BindMap(turfMap);
 /** TheWorld.topology and the map's per-tile node IDs. */
 export const worldTopology = new WorldTopology(initialSave.world.map.topology);
+TheWorld.BindTopology(worldTopology);
 // The plane remains a pointer target; local maps draw only their saved land cells.
 ground.material.visible = turfMap.defaultTileId === WORLD_TILES.DECIDUOUS;
 /** The turf layers, cliffs and ocean turfMap declares; edits redraw only the chunks they reach. */

@@ -411,11 +411,16 @@ export function DeactivateInventoryItemBeforeLaunch(inst: {
   return false;
 }
 
-/** componentutil.lua 2154-2163. `_itemmult` only scales the inventoryitem branch, which is not ported. */
+/** componentutil.lua 2154-2163. */
 export function DoDeltaMoistureToEntity(
-  inst: { readonly components: { readonly moisture?: Pick<Moisture, 'DoDelta' | 'GetWaterproofness'> } },
+  inst: {
+    readonly components: {
+      readonly moisture?: Pick<Moisture, 'DoDelta' | 'GetWaterproofness'>;
+      readonly inventoryitem?: { AddMoisture?(delta: number): void };
+    };
+  },
   amount: number,
-  _itemmult?: number,
+  itemmult?: number,
   skipwaterproof?: boolean,
   no_announce?: boolean,
 ): boolean {
@@ -427,9 +432,10 @@ export function DoDeltaMoistureToEntity(
     moisture.DoDelta(amount * (1 - waterproofness), no_announce);
     return true;
   }
-  // Not ported (Lua 2159-2161): inventoryitem:AddMoisture.
-  // elseif inst.components.inventoryitem ~= nil then
-  //     inst.components.inventoryitem:AddMoisture(amount * (itemmult or 1))
-  //     return true
+  // Lua 2159-2161
+  if (inst.components.inventoryitem !== undefined) {
+    inst.components.inventoryitem.AddMoisture?.(amount * (itemmult ?? 1));
+    return true;
+  }
   return false;
 }

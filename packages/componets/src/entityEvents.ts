@@ -65,6 +65,16 @@ export interface EntityEventData {
     /** combat.lua DoAttack only: a direct attack. Not pushed by the port's combat yet. */
     readonly from_doattack?: boolean;
   };
+  /**
+   * drownable.lua CheckDrownable, without data, and walkableplatform.lua OnRemoveEntity: the boat, and the shore those
+   * aboard who can drown are washed to.
+   */
+  onsink: { readonly boat?: PrefabInstance; readonly shore_pt?: Vector3; readonly noanim?: boolean } | undefined;
+  /** drownable.lua CheckDrownable. */
+  onfallinvoid: { readonly teleport_pt?: Vector3; readonly noanim?: boolean } | undefined;
+  /** drownable.lua WashAshore and VoidArrive, 4 s later. */
+  on_washed_ashore: undefined;
+  on_void_arrive: undefined;
   /** follower.lua SetLeader and StopFollowing. */
   startfollowing: { readonly leader?: PrefabInstance };
   stopfollowing: { readonly leader?: PrefabInstance };

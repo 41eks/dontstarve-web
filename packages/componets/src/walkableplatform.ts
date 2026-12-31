@@ -1,5 +1,8 @@
+import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '../../animation/src/units';
+import { FindRandomPointOnShoreFromOcean } from '../../prefab/src/ocean_util';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import type { Drownable } from './drownable';
 import type { NetBool } from './netbool';
 import { COLLISION } from './physicsState';
 import type { WalkablePlatformPlayer } from './walkableplatformplayer';
@@ -305,16 +308,19 @@ export class WalkablePlatform {
     // Lua 26
     this.StopUpdating();
     // Not ported (Lua 27): self:DespawnPlayerCollision().
-    // Lua 30
+    // Lua 29-30
+    let shore_pt: Vector3 | undefined;
     for (const k of this.GetEntitiesOnPlatform()) {
-      // Not ported (Lua 31-35): no entity has drownable, so none is given a shore_pt.
-      // if k.components.drownable ~= nil then
-      //     if shore_pt == nil then
-      //         shore_pt = Vector3(FindRandomPointOnShoreFromOcean(self.inst.Transform:GetWorldPosition()))
-      //     end
-      //     k:PushEvent("onsink", {boat = self.inst, shore_pt = shore_pt})
-      // Lua 37
-      k.PushEvent('onsink', { boat: this.inst });
+      // Lua 31-38
+      if ((k.components as { readonly drownable?: Drownable }).drownable !== undefined) {
+        if (shore_pt === undefined) {
+          const { x, y, z } = this.inst.getPosition();
+          shore_pt = FindRandomPointOnShoreFromOcean(x, y, z) ?? new Vector3();
+        }
+        k.PushEvent('onsink', { boat: this.inst, shore_pt });
+      } else {
+        k.PushEvent('onsink', { boat: this.inst });
+      }
     }
     // Lua 40
     this.inst.PushEvent('onsink');

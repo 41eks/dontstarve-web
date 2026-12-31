@@ -65,6 +65,10 @@ export class OarInstance extends ItemEntity {
   override MakeMoistureAtLeast(min: number): void {
     this.components.inventoryitemmoisture.MakeMoistureAtLeast(min);
   }
+  // conventions-allow instance-method: as MakeMoistureAtLeast above.
+  override AddMoisture(delta: number): void {
+    this.components.inventoryitemmoisture.DoDelta(delta);
+  }
 }
 registerItemEntityClass(OAR_ID, (...item) => new OarInstance(...item));
 
