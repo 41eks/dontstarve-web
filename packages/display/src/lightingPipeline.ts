@@ -1,9 +1,21 @@
 import * as THREE from 'three';
 import { createRenderEffect } from '@dontstarve-web/signals';
+import { bloomedSprites } from '@dontstarve-web/animation/bloomedSprites';
 import { prewarmScenePasses, renderSceneWithPasses } from '@dontstarve-web/animation/sceneRenderPass';
 import { prewarmScene, yieldLoadingFrame } from '@dontstarve-web/animation/prewarmScene';
 import type { ColourCube, ColourCubeLayers } from './colourCube';
 import type { DstLocalLighting } from './localLighting';
+
+/** postprocesseffects.lua BuildBloomShader: the bloom buffer and both blurs are a quarter of the screen each way. */
+const BLOOM_SCALE = 0.25;
+
+/** A bloom buffer: display colour, stored as drawn. */
+function createBloomTarget(name: string): THREE.WebGLRenderTarget {
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  target.texture.name = name;
+  target.texture.colorSpace = THREE.NoColorSpace;
+  return target;
+}
 
 /** The canvas copy the post-process pass samples: display colour, read as stored. */
 function createSceneTexture(width: number, height: number): THREE.FramebufferTexture {
@@ -57,12 +69,53 @@ const BAKE_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+const BLOOM_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+// blurh.ksh / blurv.ksh: nine taps, whose weights sum to 0.98 in the source. The first pass also makes the bloom
+// buffer, which the engine draws the entities into: the frame's own colour where a bloomed sprite covers it.
+const BLUR_FRAGMENT_SHADER = /* glsl */ `
+  uniform sampler2D sourceTexture;
+  uniform vec2 pixelStep;
+  #ifdef BLOOM_MASK
+    uniform sampler2D maskTexture;
+  #endif
+
+  varying vec2 vUv;
+
+  vec3 tap(float offset) {
+    vec2 uv = vUv + offset * pixelStep;
+    vec3 colour = texture2D(sourceTexture, uv).rgb;
+    #ifdef BLOOM_MASK
+      colour *= texture2D(maskTexture, uv).a;
+    #endif
+    return colour;
+  }
+
+  void main() {
+    vec3 sum = tap(0.0) * 0.16;
+    sum += (tap(-1.0) + tap(1.0)) * 0.15;
+    sum += (tap(-2.0) + tap(2.0)) * 0.12;
+    sum += (tap(-3.0) + tap(3.0)) * 0.09;
+    sum += (tap(-4.0) + tap(4.0)) * 0.05;
+    gl_FragColor = vec4(sum, 1.0);
+  }
+`;
+
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D sceneTexture;
   uniform sampler2D colourCube;
   uniform float lutSize;
   uniform float distortionIntensity;
   uniform vec2 sceneTexelSize;
+  uniform sampler2D bloomTexture;
+  uniform bool bloomEnabled;
 
   varying vec2 vUv;
   varying vec2 vDistortedUv;
@@ -84,6 +137,10 @@ const FRAGMENT_SHADER = /* glsl */ `
     // The scene was drawn to the canvas in display colour (sRGB), as DST draws and blends; the colour cubes operate
     // there too.
     vec3 displayColour = sceneColour.rgb;
+    // postprocess_bloom.ksh, which precedes the distortion.
+    if (bloomEnabled) {
+      displayColour = min(displayColour + textureLod(bloomTexture, vUv, 0.0).rgb, 1.0);
+    }
     // postprocess_distort.ksh precedes colour grading. Its 0.00625 UV orbit
     // affects the edges while the centre stays steady (radii 0.5 / 0.685).
     if (distortionIntensity > 0.0) {
@@ -96,6 +153,9 @@ const FRAGMENT_SHADER = /* glsl */ `
       // Explicit LOD avoids implicit texture derivatives in this per-pixel
       // branch. The scene texture has exactly one mip level.
       vec3 distorted = textureLod(sceneTexture, distortedUv, 0.0).rgb;
+      if (bloomEnabled) {
+        distorted = min(distorted + textureLod(bloomTexture, distortedUv, 0.0).rgb, 1.0);
+      }
       displayColour = mix(displayColour, distorted, distortionWeight);
     }
     // World materials already apply ambient + local lighting before composition.
@@ -108,7 +168,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 
 /**
  * The world's frame: the local lightmap, the world drawn to the canvas, copied into a texture, then
- * postprocess_distort and postprocess_colourcube back to the canvas. The world is drawn to the canvas because three
+ * postprocess_bloom (while a bloomed sprite is drawn), postprocess_distort and postprocess_colourcube back to the canvas. The world is drawn to the canvas because three
  * writes display colour (sRGB) only there: DST blends translucent art (creep, particles, sprite edges) on display
  * colour, and a linear offscreen target would blend the same art on linear colour and lose its contrast. The combined cube is re-blended (combine_colour_cubes) by a render effect on
  * the ColourCube's layers, blend and insanity intensity, so only when one of them changes.
@@ -120,6 +180,13 @@ export class LightingPipeline {
   /** The canvas's world, copied before the post-process pass draws over it; rebuilt when the canvas resizes. */
   private sceneTexture: THREE.FramebufferTexture;
   private readonly bakeTarget: THREE.WebGLRenderTarget;
+  /** Its alpha is where the bloomed sprites are. */
+  private readonly bloomMask = createBloomTarget('DST bloom mask');
+  private readonly bloomBlurH = createBloomTarget('DST bloom horizontal blur');
+  private readonly bloomBlurV = createBloomTarget('DST bloom');
+  private readonly blurHMaterial: THREE.ShaderMaterial;
+  private readonly blurVMaterial: THREE.ShaderMaterial;
+  private readonly blurQuad: THREE.Mesh;
   private readonly postScene = new THREE.Scene();
   private readonly bakeScene = new THREE.Scene();
   private readonly postCamera = new THREE.Camera();
@@ -131,6 +198,7 @@ export class LightingPipeline {
   /** The sceneTexelSize uniform's value, written in place. */
   private readonly sceneTexelSize = new THREE.Vector2(1, 1);
   private readonly litBackground = new THREE.Color();
+  private readonly clearColour = new THREE.Color();
 
   constructor(renderer: THREE.WebGLRenderer, cube: ColourCube, local: DstLocalLighting, cubeSize: number) {
     this.renderer = renderer;
@@ -175,6 +243,8 @@ export class LightingPipeline {
         distortionIntensity: { value: 0 },
         distortionTime: { value: 0 },
         sceneTexelSize: { value: this.sceneTexelSize },
+        bloomTexture: { value: this.bloomBlurV.texture },
+        bloomEnabled: { value: false },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -188,6 +258,27 @@ export class LightingPipeline {
     const quad = new THREE.Mesh(this.geometry, this.material);
     quad.frustumCulled = false;
     this.postScene.add(quad);
+    const blurMaterial = (name: string, uniforms: Record<string, THREE.IUniform>, defines = {}) =>
+      new THREE.ShaderMaterial({
+        name,
+        defines,
+        uniforms: { pixelStep: { value: new THREE.Vector2() }, ...uniforms },
+        vertexShader: BLOOM_VERTEX_SHADER,
+        fragmentShader: BLUR_FRAGMENT_SHADER,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      });
+    this.blurHMaterial = blurMaterial(
+      'DST bloom horizontal blur',
+      { sourceTexture: { value: this.sceneTexture }, maskTexture: { value: this.bloomMask.texture } },
+      { BLOOM_MASK: '' },
+    );
+    this.blurVMaterial = blurMaterial('DST bloom vertical blur', {
+      sourceTexture: { value: this.bloomBlurH.texture },
+    });
+    this.blurQuad = new THREE.Mesh(this.geometry, this.blurHMaterial);
+    this.blurQuad.frustumCulled = false;
     const bakeQuad = new THREE.Mesh(this.geometry, this.bakeMaterial);
     bakeQuad.frustumCulled = false;
     this.bakeScene.add(bakeQuad);
@@ -206,6 +297,7 @@ export class LightingPipeline {
       this.sceneTexture.dispose();
       this.sceneTexture = createSceneTexture(this.drawingBufferSize.x, this.drawingBufferSize.y);
       this.material.uniforms.sceneTexture.value = this.sceneTexture;
+      this.blurHMaterial.uniforms.sourceTexture.value = this.sceneTexture;
       this.sceneTexelSize.set(1 / this.drawingBufferSize.x, 1 / this.drawingBufferSize.y);
     }
   }
@@ -225,6 +317,45 @@ export class LightingPipeline {
       this.renderer.render(this.bakeScene, this.postCamera);
     } finally {
       this.renderer.setRenderTarget(previousTarget);
+    }
+  }
+
+  /**
+   * The engine's bloom buffer and BlurH / BlurV: what the bloomed sprites show in the frame, blurred. Whatever stands in
+   * front of one is taken for a part of it, where the engine draws every other entity black (anim_bloom.ksh).
+   */
+  private renderBloom(sprites: readonly THREE.Object3D[], camera: THREE.Camera): void {
+    const { renderer } = this;
+    const width = Math.max(1, Math.round(this.drawingBufferSize.x * BLOOM_SCALE));
+    const height = Math.max(1, Math.round(this.drawingBufferSize.y * BLOOM_SCALE));
+    for (const target of [this.bloomMask, this.bloomBlurH, this.bloomBlurV]) {
+      target.setSize(width, height);
+    }
+    this.blurHMaterial.uniforms.pixelStep.value.set(1 / width, 0);
+    this.blurVMaterial.uniforms.pixelStep.value.set(0, 1 / height);
+    const { autoClear } = renderer;
+    const clearAlpha = renderer.getClearAlpha();
+    renderer.getClearColor(this.clearColour);
+    renderer.autoClear = false;
+    try {
+      renderer.setRenderTarget(this.bloomMask);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      for (const sprite of sprites) {
+        renderer.render(sprite, camera);
+      }
+      for (const [material, target] of [
+        [this.blurHMaterial, this.bloomBlurH],
+        [this.blurVMaterial, this.bloomBlurV],
+      ] as const) {
+        this.blurQuad.material = material;
+        renderer.setRenderTarget(target);
+        renderer.render(this.blurQuad, this.postCamera);
+      }
+    } finally {
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(this.clearColour, clearAlpha);
+      renderer.autoClear = autoClear;
     }
   }
 
@@ -271,6 +402,11 @@ export class LightingPipeline {
       scene.background = originalBackground;
     }
     this.renderer.copyFramebufferToTexture(this.sceneTexture);
+    const bloomed = bloomedSprites(scene);
+    this.material.uniforms.bloomEnabled.value = bloomed.length > 0;
+    if (bloomed.length > 0) {
+      this.renderBloom(bloomed, camera);
+    }
     this.renderer.render(this.postScene, this.postCamera);
   }
 
@@ -279,6 +415,9 @@ export class LightingPipeline {
     this.sceneTexture.dispose();
     this.bakeTarget.dispose();
     this.bakeMaterial.dispose();
+    for (const owned of [this.bloomMask, this.bloomBlurH, this.bloomBlurV, this.blurHMaterial, this.blurVMaterial]) {
+      owned.dispose();
+    }
     this.material.dispose();
     this.geometry.dispose();
     this.bakeScene.clear();

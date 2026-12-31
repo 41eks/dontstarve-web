@@ -137,8 +137,11 @@ function CreateBrainWorld(cycle: ReadonlySignal<WorldPhase>): BrainWorld {
 function DoShadowFx(inst: BunnymanInstance, isnightmare: boolean) {
   SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(1.2, 1.2, 1.2);
   if (!isnightmare) {
-    // Not ported (Lua 47-55): platform local-space attachment, platform lifecycle.
-    SpawnPrefab('shadow_despawn', inst.getPosition());
+    const fx = SpawnPrefab('shadow_despawn', inst.getPosition());
+    // Lua 58-65: entity:SetParent(platform) moves the fx with the platform, and it stays where it is once that is removed.
+    if (fx) {
+      inst.GetCurrentPlatform()?.AddPlatformFollower(fx);
+    }
   }
 }
 // Lua 61-68

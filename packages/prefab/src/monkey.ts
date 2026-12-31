@@ -255,8 +255,11 @@ function DoForceNightmareFx(inst: MonkeyInstance, isnightmare: boolean) {
   SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
 
   if (!isnightmare) {
-    // Not ported (Lua 250-257): on a platform the fx is its child until the platform is removed.
-    SpawnPrefab('shadow_despawn', inst.getPosition());
+    const fx = SpawnPrefab('shadow_despawn', inst.getPosition());
+    // Lua 250-257: entity:SetParent(platform) moves the fx with the platform, and it stays where it is once that is removed.
+    if (fx) {
+      inst.GetCurrentPlatform()?.AddPlatformFollower(fx);
+    }
   }
 }
 function SetNormalMonkey(inst: MonkeyInstance) {

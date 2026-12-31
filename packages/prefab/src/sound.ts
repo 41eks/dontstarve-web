@@ -3973,6 +3973,15 @@ const sounds = {
   },
   // statueruins.lua / atrium_statue.lua DoFx → dontstarve.fev sounddef 908 (ghost_spawn), common file_index 204 + 1.
   'dontstarve/common/ghost_spawn': { bank: 'common', streams: [205], loop: false, volume: 0.3162277638912201 },
+  // statueruins.lua OnEntityWake → dontstarve.fev sounddef 936 (telebase_hum_LP), common file_index 275 + 1.
+  'dontstarve/common/floating_statue_hum': {
+    bank: 'common',
+    streams: [276],
+    loop: true,
+    volume: 0.07943282276391983,
+    pitchOctaves: -0.25,
+    fadeIn: 0.1,
+  },
   // nightmarelight.lua / nightmarefissure.lua → dontstarve.fev sounddefs 984–988 and 1052–1054, cave_mem file_index 3–6 + 1.
   'dontstarve/cave/nightmare_spawner_close': {
     bank: 'cave_mem',

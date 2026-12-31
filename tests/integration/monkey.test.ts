@@ -9,13 +9,19 @@ import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
+import { PrefabDisplayGroup, prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { monkeyRegistration, MonkeyInstance } from '../../packages/prefab/src/monkey';
+import { boatPrefabs, type BoatInstance } from '../../packages/prefab/src/boat';
+import { WORLD_TILES } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import { WalkablePlatformManager } from '../../packages/componets/src/walkableplatform';
+import { mockFxSpawner } from '../fixtures/mockSpawnPrefab';
+import { worldMap } from '../fixtures/worldMap';
 import { MONKEY_CONFIG as CONFIG } from '../../packages/prefab/src/generated/monkey.schema';
-import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { PrefabEntityManager, PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { BufferedAction } from '../../packages/stategraphs/src/bufferedaction';
@@ -332,3 +338,38 @@ it('runs c_spawn, force nightmare and c_save through the real command and restor
     world.dispose();
   }
 }, 20_000);
+
+it('carries the effect of a monkey turning back along with the boat it stands on', () => {
+  const world = setup();
+  worldMap({ IsVisualGroundAtPoint: () => false, GetTileAtPoint: () => WORLD_TILES.OCEAN_ROUGH });
+  TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+  world.prefabs.register(boatPrefabs({}));
+  // An effect whose art is not loaded is over at once: these stay.
+  const effects = new Map<string, PrefabInstance>();
+  mockFxSpawner((prefab, position) => {
+    const fx = new PrefabInstance(prefab, new SpriteState({ name: 'idle' }));
+    fx.copyPosition(position);
+    effects.set(prefab, fx);
+    return fx;
+  });
+  try {
+    const boat = world.prefabs.spawn('boat', spawnPosition) as unknown as BoatInstance;
+    const inst = getMonkey(world.prefabs.spawn(ID, spawnPosition));
+    boat.AddPlatformFollower(inst);
+    inst.PushEvent('ms_forcenightmarestate', { duration: 1 });
+    expect(effects.has('shadow_despawn')).toBe(false);
+    // A busy monkey would put it off.
+    inst.sg.goToState('idle');
+    scheduler.advance(1.1);
+    const fx = effects.get('shadow_despawn')!;
+    const { x, z } = fx.getPosition();
+    boat.setPosition(boat.position.x + 2, 0, boat.position.z - 1);
+    expect(fx.getPosition().toArray()).toEqual([x + 2, 0, z - 1]);
+    // Once the boat is gone the effect plays on where it is.
+    boat.remove();
+    expect(fx.isValid()).toBe(true);
+    expect(fx.getPosition().toArray()).toEqual([x + 2, 0, z - 1]);
+  } finally {
+    world.dispose();
+  }
+});

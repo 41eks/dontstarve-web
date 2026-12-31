@@ -42,6 +42,7 @@ const SCENE_LIFECYCLE_ORDER = [
   PREFAB_DEFINITIONS.ruinsStatueHeads,
   PREFAB_DEFINITIONS.ruinsStatueHeadsNoGem,
   PREFAB_DEFINITIONS.atriumStatues,
+  PREFAB_DEFINITIONS.atriumStatuesFacing,
   PREFAB_DEFINITIONS.nightmareLights,
   PREFAB_DEFINITIONS.fissures,
   PREFAB_DEFINITIONS.atriumOvergrowths,

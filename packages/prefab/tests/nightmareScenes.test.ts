@@ -107,6 +107,8 @@ const CALLS: Readonly<Record<string, (args: readonly unknown[]) => string>> = {
   'AnimState:PlayAnimation': ([clip, loop]) => played('Play', clip, loop),
   'AnimState:PushAnimation': ([clip, loop]) => played('Push', clip, loop),
   'AnimState:SetBuild': ([build]) => `SetBuild ${String(build).replace(/\.zip$/, '')}`,
+  'AnimState:SetBloomEffectHandle': () => 'SetBloom',
+  'AnimState:ClearBloomEffectHandle': () => 'ClearBloom',
   'AnimState:SetMultColour': args => `SetMultColour ${text(args)}`,
   'SoundEmitter:PlaySound': ([path, name]) => `PlaySound ${path}${name ? ` ${name}` : ''}`,
   'SoundEmitter:KillSound': ([name]) => `KillSound ${name}`,
@@ -319,7 +321,14 @@ async function replay(scene: RecordedScene, ids: readonly string[], calls: reado
       return original.apply(this, args);
     } as never);
   };
-  for (const method of ['PlayAnimation', 'PushAnimation', 'SetBuild', 'SetMultColour'] as const) {
+  for (const method of [
+    'PlayAnimation',
+    'PushAnimation',
+    'SetBuild',
+    'SetMultColour',
+    'SetBloomEffectHandle',
+    'ClearBloomEffectHandle',
+  ] as const) {
     watch(InstanceAnimState.prototype, 'AnimState', method, (inst, self) => inst.AnimState === self);
   }
   for (const method of ['PlaySound', 'KillSound'] as const) {
@@ -368,8 +377,7 @@ async function replay(scene: RecordedScene, ids: readonly string[], calls: reado
       continue;
     }
     spawning = id;
-    // atrium_statue_facing, which only adds a saved rotation, is not ported.
-    const inst = SpawnPrefab(prefab.replace('_facing', ''), position);
+    const inst = SpawnPrefab(prefab, position);
     if (!inst) {
       throw new Error(`${prefab} is not registered`);
     }
@@ -453,6 +461,7 @@ async function replay(scene: RecordedScene, ids: readonly string[], calls: reado
 
 const CLIPS = ['AnimState:PlayAnimation', 'AnimState:PushAnimation'];
 const SOUNDS = ['SoundEmitter:PlaySound', 'SoundEmitter:KillSound'];
+const BLOOM = ['AnimState:SetBloomEffectHandle', 'AnimState:ClearBloomEffectHandle'];
 const SPAWNER = [
   ...CLIPS,
   ...SOUNDS,
@@ -479,7 +488,7 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
       scene => [id, scene, [id, 'fx'], SPAWNER] as [string, string, string[], string[]],
     ),
   ),
-  ['ruins_statue_mage', 'nightmare-cycle', ['statue', 'mined'], [...CLIPS, ...SOUNDS]],
+  ['ruins_statue_mage', 'nightmare-cycle', ['statue', 'mined'], [...CLIPS, ...SOUNDS, ...BLOOM]],
   ['atrium_statue', 'nightmare-cycle', ['statue'], [...CLIPS, ...SOUNDS]],
   ['nightmare_timepiece', 'nightmare-clock', ['timepiece'], TIMEPIECE],
   ['nightmare_timepiece', 'nightmare-locked', ['timepiece'], TIMEPIECE],

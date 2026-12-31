@@ -2,6 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
+import { SavedRotation } from '../../componets/src/savedrotation';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
@@ -12,6 +13,8 @@ import { MakeObstaclePhysics } from './standardcomponents';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const ATRIUM_STATUE_ID = 'atrium_statue' as const;
+export const ATRIUM_STATUE_FACING_ID = 'atrium_statue_facing' as const;
+export type AtriumStatueId = typeof ATRIUM_STATUE_ID | typeof ATRIUM_STATUE_FACING_ID;
 
 /** TUNING.MARBLEPILLAR_MINE */
 const MARBLEPILLAR_MINE = 10;
@@ -20,7 +23,10 @@ export class AtriumStatueInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
     inspectable: Inspectable;
     roseinspectable: RoseInspectable;
+    savedrotation?: SavedRotation;
   };
+  /** SetPrefabNameOverride("atrium_statue") of the facing one. */
+  readonly nameoverride?: string;
   /** inst._suffix: "_night" while the nightmare phase is wild. */
   declare _suffix: string;
   /** inst._phasetask: the delayed ShowPhaseState. */
@@ -29,9 +35,12 @@ export class AtriumStatueInstance extends PrefabInstance {
   _nightmarephase?: WorldContentSignal<WorldNightmarePhase>;
   declare SoundEmitter: SoundEmitter;
 
-  constructor() {
+  constructor(name: AtriumStatueId) {
     // SetBank / SetBuild("atrium_statue"), PlayAnimation("idle_full") without looping.
-    super(ATRIUM_STATUE_ID, new SpriteState({ name: 'idle_full', held: true, billboard: true }));
+    super(name, new SpriteState({ name: 'idle_full', held: true, billboard: true }));
+    if (name !== ATRIUM_STATUE_ID) {
+      this.nameoverride = ATRIUM_STATUE_ID;
+    }
   }
 }
 
@@ -76,14 +85,20 @@ function OnEntitySleep(inst: AtriumStatueInstance): void {
 }
 
 /**
- * atrium_statue.lua MakeStatue("atrium_statue", false). Its workable and lootdropper are commented out in the source,
- * so the statue cannot be mined; it adds no tags, has no skins and writes no OnSave data.
+ * atrium_statue.lua MakeStatue(name, rotate). Its workable and lootdropper are commented out in the source, so the
+ * statue cannot be mined; it adds no tags, has no skins and only the rotated one saves anything, its rotation.
  */
-function fn(): AtriumStatueInstance {
-  const inst = new AtriumStatueInstance();
+function fn(name: AtriumStatueId, rotate: boolean): AtriumStatueInstance {
+  const inst = new AtriumStatueInstance(name);
   inst.AddSoundEmitter();
   inst.minimap.SetIcon('atrium_statue.png');
+  if (rotate) {
+    inst.SetTwoFaced();
+  }
   addComponent(inst, 'inspectable', Inspectable);
+  if (rotate) {
+    addComponent(inst, 'savedrotation', SavedRotation);
+  }
   inst.OnEntitySleep = OnEntitySleep;
   inst._suffix = '';
   inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
@@ -92,21 +107,27 @@ function fn(): AtriumStatueInstance {
   return inst;
 }
 
-/** The Prefab atrium_statue.lua returns for atrium_statue; atrium_statue_facing (savedrotation) is not ported. */
-export function atriumStatuePrefabs(): Readonly<
-  Record<typeof ATRIUM_STATUE_ID, PrefabEntityDefinition<AtriumStatueInstance>>
-> {
+function MakeStatue(name: AtriumStatueId, rotate: boolean): PrefabEntityDefinition<AtriumStatueInstance> {
   return {
-    [ATRIUM_STATUE_ID]: {
-      fn: () => fn(),
-      assets: { animationArchive: 'atrium_statue.zip', buildArchives: ['atrium_statue.zip'], bank: 'atrium_statue' },
-      assetOptions: { instancedAnimations: 'all' },
-      physics: { make: MakeObstaclePhysics, radius: 0.45 },
-    },
+    fn: () => fn(name, rotate),
+    assets: { animationArchive: 'atrium_statue.zip', buildArchives: ['atrium_statue.zip'], bank: 'atrium_statue' },
+    assetOptions: { instancedAnimations: 'all' },
+    physics: { make: MakeObstaclePhysics, radius: 0.45 },
+  };
+}
+
+/** The Prefabs atrium_statue.lua returns. */
+export function atriumStatuePrefabs(): Readonly<Record<AtriumStatueId, PrefabEntityDefinition<AtriumStatueInstance>>> {
+  return {
+    [ATRIUM_STATUE_ID]: MakeStatue(ATRIUM_STATUE_ID, false),
+    [ATRIUM_STATUE_FACING_ID]: MakeStatue(ATRIUM_STATUE_FACING_ID, true),
   };
 }
 
 export const atriumStatueRegistration = {
   create: atriumStatuePrefabs,
-  families: { atriumStatues: definePrefabIds([ATRIUM_STATUE_ID], true) },
+  families: {
+    atriumStatues: definePrefabIds([ATRIUM_STATUE_ID], true),
+    atriumStatuesFacing: definePrefabIds([ATRIUM_STATUE_FACING_ID], true),
+  },
 };

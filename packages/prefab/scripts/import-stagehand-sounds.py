@@ -64,8 +64,8 @@ EVENTS_BY_PREFAB = {
     # walls.lua buildsound and onhit.
     'walls': (('dontstarve', tuple(f'common/{event}_{material}' for event in ('place_structure', 'destroy')
                                    for material in ('stone', 'straw', 'wood'))),),
-    # statueruins.lua and atrium_statue.lua DoFx.
-    'statueruins': (('dontstarve', ('common/ghost_spawn',)),),
+    # statueruins.lua and atrium_statue.lua DoFx, and the small statues' hum.
+    'statueruins': (('dontstarve', ('common/ghost_spawn', 'common/floating_statue_hum')),),
     # nightmarelight.lua and nightmarefissure.lua.
     'nightmarelight': (('dontstarve', tuple(
         f'cave/nightmare_{event}' for event in (
