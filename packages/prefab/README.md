@@ -732,13 +732,21 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ### 调试冰圈与火圈
 
+`c_spawn("deer_red")` 和 `c_spawn("deer_blue")` 在鼠标位置生成克劳斯的红鹿、蓝鹿（`deer.lua` 的 `common_fn(gem)`），不接受额外参数；`c_give` 会被拒绝。
+
+- 单独生成的鹿没有主人（`keeper`），0.5～2 秒后挣脱锁链：掉出 `redgem` 或 `bluegem`，原地换成一头 `deer`，并留下 `deer_unshackle_fx`。想看它施法，要在挣脱前攻击它。
+- 生命 1500、伤害 50。被攻击后追击攻击者，并让附近的宝石鹿锁定同一目标；开战 4 秒后对目标施法，红鹿放火圈（持续 4 秒，冷却 8 秒），蓝鹿放冰圈（持续 6 秒，冷却 10 秒），冷却期间用角攻击。脱战后挣脱锁链。
+- 有主人时留在它身边的固定位置，听 `deercast` 对附近所有敌人施法，每次最多 6 个圈。克劳斯未移植，游戏内目前没有主人。
+- 两者都带 `deergemresistance`；红鹿没有 `burnable`，蓝鹿没有 `freezable`。站进另一种宝石的圈里会跑出来。
+- `c_save()` 保留 ID、位置、生命、`deercast_cd`、`keeper` 和 `keeperoffset`。未移植：冬季盛宴的外观和铃铛声。
+
 `c_spawn("deer_ice_circle")` 和 `c_spawn("deer_fire_circle")` 在鼠标位置生成克劳斯的蓝鹿、红鹿施放的法阵（`deer_fx.lua` 的 `MakeFX`），不接受额外参数，不支持 `c_give`。
 
 - 冰圈约 3 秒长到半径 3：圈内减速到 0.4 倍、体温降到 -2、增加 0.1 困倦，并立即熄灭着火的生物。冻结要等施法者调用 `TriggerFX`，单独生成的冰圈不会冻住生物，只会让寒冷值累积到抗性的 70%。
 - 火圈半径 3.6：站满 30 帧后点燃有生命的可燃生物，解除冻结，体温升到 72，每半秒造成 2.5 点火焰伤害。冰圈 3 单位内的生物不受点燃、解冻和升温影响。
 - 带 `deergemresistance` 的生物不受两者影响。法阵由施法者调用 `KillFX` 结束，单独生成的一直存在到离开世界；`persists = false`，`c_save()` 不导出。
 
-它们生成的 `deer_ice_fx`、`deer_ice_flakes`、`deer_ice_burst`、`deer_fire_flakes`、`deer_fire_burst` 不开放 `c_spawn`。未移植：克劳斯、红蓝鹿，以及施法蓄力特效 `deer_ice_charge`、`deer_fire_charge`。
+它们生成的 `deer_ice_fx`、`deer_ice_flakes`、`deer_ice_burst`、`deer_fire_flakes`、`deer_fire_burst` 不开放 `c_spawn`。红蓝鹿施法时角上的蓄力特效 `deer_ice_charge`、`deer_fire_charge` 也不开放。未移植：克劳斯。
 
 ### 调试熔岩虫
 

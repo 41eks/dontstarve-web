@@ -18,6 +18,7 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { addComponent } from '../src/components';
 import { deerFxPrefabs, type DeerFxId, type DeerFxInstance } from '../src/deer_fx';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { SoundEmitter } from '../src/soundEmitter';
 import { TheSim } from '../src/TheSim';
 
 let manager: ReturnType<typeof setup>;
@@ -127,6 +128,44 @@ it('takes its effects along when it is removed at once', () => {
   circle.remove();
   expect(effects().length).toBe(0);
 });
+
+/** The recordings deer_<gem>_charge and deer_<gem>_charge-blast of tools/profile/snapshots/deer_ice_circle.json. */
+it.each(['deer_ice_charge', 'deer_fire_charge', 'deer_ice_charge-blast', 'deer_fire_charge-blast'])(
+  '%s sounds, plays its clips and goes as the recorded one',
+  async name => {
+    const { recordings } = JSON.parse(
+      await readFile(new URL('../../../tools/profile/snapshots/deer_ice_circle.json', import.meta.url), 'utf8'),
+    ) as {
+      recordings: { scenario: { name: string }; operations: { target?: string; name: string; args: unknown[] }[] }[];
+    };
+    const { operations } = recordings.find(({ scenario }) => scenario.name === name)!;
+    const of = (target: string, ...names: string[]) =>
+      operations.filter(op => op.target === target && names.includes(op.name)).map(op => [op.name, ...op.args]);
+    const calls: unknown[][] = [];
+    for (const method of ['PlaySound', 'KillSound', 'SetParameter'] as const) {
+      vi.spyOn(SoundEmitter.prototype, method).mockImplementation(
+        (...args: unknown[]) => void calls.push([method, ...args]),
+      );
+    }
+    const blast = name.endsWith('-blast');
+    const charge = spawn(name.replace('-blast', '') as DeerFxId);
+    const clip = () => charge.sprite.sprite.value.clip;
+    expect(clip()).toMatchObject({ name: 'pre' });
+    // Killed on the tick it is made, it does not sound at all.
+    if (blast) {
+      ticks(1);
+    }
+    charge.KillFX(blast ? 'blast' : undefined);
+    expect(clip()).toMatchObject({ name: of('AnimState', 'PlayAnimation').at(-1)![1] });
+    ticks(1);
+    expect(calls).toEqual(of('SoundEmitter', 'PlaySound', 'KillSound', 'SetParameter'));
+    // The last clip, 0.5 s, and .25.
+    ticks(20);
+    expect(charge.isValid()).toBe(true);
+    ticks(4);
+    expect(charge.isValid()).toBe(false);
+  },
+);
 
 it('c_spawn makes either circle, which no save holds', async () => {
   const registry = new EntityRegistry([], undefined, () => at(3));

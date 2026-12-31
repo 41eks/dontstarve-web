@@ -6940,7 +6940,7 @@ spawns them at 19.5 frames of `magic_pre`, loops three times and triggers them a
 | Scene | Entities | Result |
 | --- | --- | --- |
 | `standard-combat` | the standard chain | attacks, dies and drops 2 `meat` and its gem; the one left alone unshackles |
-| `standard-set-on-fire` (blue) | a torch's `Ignite`, as its propagator takes no heat | burns for 10 s and is not hurt (`fire_damage_scale` 0) |
+| `standard-set-on-fire` (blue) | a torch's `Ignite`, as its propagator takes no heat | burns for 10 s, is hurt by it (`fire_damage_scale` 1) and runs, then unshackles as the others have |
 | `lone-cast` | a player, a pigman beside them, one far off | attacks, one cast at the player, unshackles once they have gone |
 | `commanded` | a commander, three players in reach, one out of it | two circles, as two of the players stand together; unshackles without the commander |
 | `avoids-magic` | two deer, the circle of either gem | runs out of the other gem's circle, stays in its own |
@@ -6949,6 +6949,9 @@ spawns them at 19.5 frames of `magic_pre`, loops three times and triggers them a
 Standard chains that do not apply: `freeze` and `ignite` (`deergemresistance`), `fire` for `deer_red` (no `burnable`), `blast`
 (no `workable`) and `sinking` (no `inventoryitem`, no tag `structure`). Klaus commanding both deer is the scene `deer-circles`
 of the `deer` profile. What is thrown and how it lands is an approximation of the engine.
+
+`packages/prefab/tests/deer.test.ts` replays the scenarios on the port with those of `deer`, and `gemDeerScenes.test.ts` the
+scenes but `klaus-dead`, as `klaus.lua` is not ported; `standard-combat` is in `combatScenes.test.ts`.
 
 Not run (`--unexecuted`), besides the branches without a gem and of the other gem:
 

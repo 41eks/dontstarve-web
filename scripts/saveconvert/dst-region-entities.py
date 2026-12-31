@@ -1812,6 +1812,15 @@ ENTITIES = {
                     'timer': timers({'growantler': ordered(2 * 480)}, into='timer', write_empty=False),
                     'hasantler': integer(1, 3, 'hasantler'), 'migrating': flag('migrating')},
                    defaults={'health': {'health': 700}}),
+    # deer.lua redfn and bluefn have no OnSave: health (TUNING.DEER_GEMMED_HEALTH), the keeper (klaus.lua is not ported)
+    # with the place beside it, an offset, and the cooldown of the cast (TUNING.DEER_ICE_CAST_CD is the longer).
+    **dict.fromkeys(('deer_red', 'deer_blue'), entity({
+        'health': health(1500, shape='max', positive=True),
+        'knownlocations': known_locations(names=('keeperoffset',), unique=True, plus_zero=True,
+                                          relative=('keeperoffset',)),
+        'timer': timers({'deercast_cd': ordered(10)}, into='timer', write_empty=False),
+        'entitytracker': entity_tracker(('keeper',), keep=True)},
+        defaults={'health': {'health': 1500}})),
     # rook.lua has no OnSave of its own: health (TUNING.ROOK_HEALTH), the home position and followermemory.lua's player.
     'rook': entity({'health': health(900, shape='max', positive=True),
                     'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},

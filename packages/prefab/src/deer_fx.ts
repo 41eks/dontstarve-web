@@ -6,6 +6,7 @@ import { GetEntityTemperature, SetEntityTemperature } from '../../componets/src/
 import { Propagator } from '../../componets/src/propagator';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { addComponent } from './components';
+import type { DeerInstance } from './deer';
 import { DEER_ICE_CIRCLE_CONFIG as CONFIG } from './generated/deer_ice_circle.schema';
 import type * as Lua from './generated/deer_ice_circle.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -16,10 +17,11 @@ import { TheSim } from './TheSim';
 import { GetRandomMinMax, LuaMath } from './util';
 
 /**
- * prefabs/deer_fx.lua: the ice and fire circles of Klaus's gemmed deer and the effects they spawn. Not ported: the
- * charges deer_ice_charge and deer_fire_charge (Lua 350-368), which only the gemmed deer spawn.
+ * prefabs/deer_fx.lua: the ice and fire circles of Klaus's gemmed deer, the effects they spawn, and the charges the deer
+ * hold while they cast.
  */
-export type DeerFxId = keyof typeof CONFIG.effects;
+const EFFECT_CONFIGS = { ...CONFIG.effects, ...CONFIG.charges };
+export type DeerFxId = keyof typeof EFFECT_CONFIGS;
 
 // tuning.lua 698-706
 const DEER_ICE_SPEED_PENALTY = 0.4;
@@ -244,7 +246,9 @@ const OnUpdateIceCircle: Lua.OnUpdateIceCircle = (inst, x, z) => {
       const { freezable } = v.components;
       if (freezable !== undefined) {
         if (gemresist) {
-          // Not ported (Lua 158-160): v.shouldavoidmagic = true of a deer, which only the gemmed deer's brain reads.
+          if (v.hasTag('deer')) {
+            (v as DeerInstance).shouldavoidmagic = true;
+          }
         } else if (inst.fx !== undefined) {
           if (freezable.IsFrozen()) {
             inst._track2.set(v, DEER_ICE_FREEZE_LOCK_FRAMES);
@@ -367,7 +371,9 @@ const OnUpdateFireCircle: Lua.OnUpdateFireCircle = (inst, x, z) => {
         }
         if (burnable !== undefined && v.components.fueled === undefined && v.components.health !== undefined) {
           if (v.hasTag('deergemresistance')) {
-            // Not ported (Lua 294-296): v.shouldavoidmagic = true of a deer, which only the gemmed deer's brain reads.
+            if (v.hasTag('deer')) {
+              (v as DeerInstance).shouldavoidmagic = true;
+            }
           } else if (!burnable.IsBurning()) {
             const track = (inst._track1.get(v) ?? 0) + 1;
             inst._track2.set(v, track);
@@ -425,17 +431,46 @@ const deer_fire_circle_onkillfx: Lua.deer_fire_circle_onkillfx = inst => {
   inst.ListenForEvent('animover', OnKillFireCircle);
 };
 
+// Lua 350-352
+const deer_charge_common_postinit: Lua.deer_charge_common_postinit = inst => {
+  inst.SoundEmitter!.SetParameter('loop', 'intensity', 1);
+};
+
+// Lua 354-361
+const deer_charge_master_postinit: Lua.deer_charge_master_postinit = (inst, init) => {
+  if (!init) {
+    inst.DoTaskInTime(0, inst => deer_charge_master_postinit(inst, true));
+  } else if (!inst.killed) {
+    inst.SoundEmitter!.PlaySound('dontstarve/wilson/use_gemstaff');
+    inst.SoundEmitter!.PlaySound('dontstarve/common/together/moonbase/beam_stop_fail');
+  }
+};
+
+// Lua 363-368
+const deer_charge_onkillfx: Lua.deer_charge_onkillfx = (inst, anim) => {
+  inst.SoundEmitter!.KillSound('loop');
+  if (anim !== undefined) {
+    inst.SoundEmitter!.PlaySound('dontstarve/common/together/moonbase/beam_stop');
+  }
+};
+
 /** What MakeFX is given beside what the schema has recorded of each effect. */
 interface DeerFxData {
   readonly oneshot?: boolean;
   readonly fxprefabs?: readonly DeerFxId[];
   readonly burstprefab?: DeerFxId;
   readonly common_postinit?: (inst: DeerFxInstance) => void;
-  readonly master_postinit?: (inst: DeerFxInstance) => void;
+  readonly master_postinit?: (inst: DeerFxInstance, init: boolean | undefined) => void;
   readonly onkillfx?: OnKillFX;
 }
 
-// Lua 499-534
+const CHARGE: DeerFxData = {
+  common_postinit: deer_charge_common_postinit,
+  master_postinit: deer_charge_master_postinit,
+  onkillfx: deer_charge_onkillfx,
+};
+
+// Lua 499-552
 const EFFECTS: Readonly<Record<DeerFxId, DeerFxData>> = {
   deer_ice_circle: {
     fxprefabs: ['deer_ice_fx', 'deer_ice_flakes'],
@@ -447,6 +482,7 @@ const EFFECTS: Readonly<Record<DeerFxId, DeerFxData>> = {
   deer_ice_fx: { onkillfx: deer_ice_fx_onkillfx },
   deer_ice_burst: { oneshot: true },
   deer_ice_flakes: {},
+  deer_ice_charge: CHARGE,
   deer_fire_circle: {
     fxprefabs: ['deer_fire_flakes'],
     burstprefab: 'deer_fire_burst',
@@ -456,11 +492,12 @@ const EFFECTS: Readonly<Record<DeerFxId, DeerFxData>> = {
   },
   deer_fire_burst: { oneshot: true },
   deer_fire_flakes: {},
+  deer_fire_charge: CHARGE,
 };
 
 // Lua 388-494. SetBank / SetBuild are the definition's assets.
 function fn(name: DeerFxId, data: DeerFxData): DeerFxInstance {
-  const config = CONFIG.effects[name];
+  const config = EFFECT_CONFIGS[name];
   const inst = new DeerFxInstance(name, new SpriteState({ name: config.clip, billboard: !config.ground }));
   const playback = new AnimPlayback(new Map(Object.entries(config.seconds)), event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(playback);
@@ -537,7 +574,7 @@ function fn(name: DeerFxId, data: DeerFxData): DeerFxInstance {
   inst.OnKillFX = data.onkillfx;
 
   // Lua 491-493
-  data.master_postinit?.(inst);
+  data.master_postinit?.(inst, undefined);
 
   return inst;
 }
@@ -546,13 +583,15 @@ const DEER_FX_IDS = Object.keys(EFFECTS) as DeerFxId[];
 
 export function deerFxPrefabs(): Record<DeerFxId, PrefabEntityDefinition<DeerFxInstance>> {
   const MakeFX = (name: DeerFxId): PrefabEntityDefinition<DeerFxInstance> => {
-    const { archive } = CONFIG.effects[name];
+    const { archive } = EFFECT_CONFIGS[name];
     return {
       fn: () => fn(name, EFFECTS[name]),
       assets: { animationArchive: archive, buildArchives: [archive], bank: name },
       targetable: false,
       // A circle's flakes and bursts are drawn from the frame it spawns them.
       loadsWithDependents: true,
+      // A charge follows the antler of its parent, the deer: its own position is no place in the world to sleep by.
+      alwaysActive: name === 'deer_ice_charge' || name === 'deer_fire_charge',
     };
   };
   return Object.fromEntries(DEER_FX_IDS.map(name => [name, MakeFX(name)])) as ReturnType<typeof deerFxPrefabs>;
