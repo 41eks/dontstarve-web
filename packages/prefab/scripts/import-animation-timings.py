@@ -42,7 +42,7 @@ ARCHIVES = (
     'moon_altar_link_fx.zip', 'shock_fx.zip', 'elec_charged_fx.zip', 'elec_hit_fx.zip', 'elec_immune_fx.zip',
     'fire_large_character.zip', 'acidsmoke.zip', 'nitre_smoke_dense_fx.zip', 'researchlab3.zip', 'researchlab4.zip',
     'sculpture_knight.zip', 'punchingbag.zip', 'spider_spike.zip', 'wilsonstatue.zip',
-    'warg_mutated_breath_fx.zip', 'willow_embers.zip',
+    'warg_mutated_breath_fx.zip', 'willow_embers.zip', 'bramblefx.zip',
     'wave_shimmer.zip', 'wave_shimmer_med.zip', 'wave_shimmer_deep.zip', 'wave_shore.zip',
 )
 # Clips whose length differs by facing; the logical AnimState has one length per clip, so the first facing's is kept.

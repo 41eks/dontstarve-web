@@ -544,6 +544,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("punchingbag_lunar")`、`c_spawn("punchingbag_shadow")` 生成明亮拳击袋和暗影拳击袋（同文件的 `lunarfn`／`shadowfn`），无额外参数，`c_give` 同样被拒绝。它们与 `punchingbag` 共用 bank、组件、交互和存档字段，差别是各用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build 和同名小地图图标，带标签 `lunar_aligned`／`shadow_aligned`，并有 `planarentity`：普通伤害被削减（34 变为约 24.57，生成 `planar_resist_fx`），位面伤害全额计入。伤害数字仍取自 `punchingbag` 的 build。
 
+`c_spawn("armor_bramble")` 在鼠标位置生成荆棘外壳，`c_give("armor_bramble")` 放入物品栏，都无额外参数；皮肤 `armor_bramble_ancient`。装备在身体槽，耐久 525，吸收 80% 伤害，被 `beaver` 攻击时每次额外磨损 17。穿戴者受击或格挡后放出一圈荆棘（`bramblefx_armor`），约 3 单位内的目标各受 22.67 伤害，间隔至少 0.3 秒；穿着带 `bramble_resistant` 装备的目标和盟友不受伤，采摘仙人掌等也不再扎手。穿戴者自己打自己不触发。带 `plantkin` 标签并点了技能 `wormwood_armor_bramble` 的穿戴者每第三次攻击也会放出荆棘，目前没有这样的角色。可作燃料（180）、可燃。`c_save()` 保存磨损后的耐久。`bramblefx_*` 是不存档的特效，不能用 `c_spawn` 生成；`bramblefx_armor_upgrade` 和 `bramblefx_trap` 已移植，但生成它们的物品（亮茄荆棘外壳、荆棘陷阱）还没有。未接入：脚步的 `cactus_armor` 声音和泛光。
+
 矮星音频随施放它的法杖（`yellowstaff`）由 `LoadPrefabSounds` 一起解码：出现时播放 `dontstarve/common/staff_star_create`，
 每颗矮星独立循环 `dontstarve/common/staff_star_LP`，消失动画结束时停止；
 移除及 `dispose()` 会停止并断开所属矮星的音源。休眠不停声，由距离衰减静音；读档与 Lua 一样重新执行 `fn()`，出现声和 `appear` 也会重播。

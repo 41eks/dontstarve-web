@@ -1,3 +1,4 @@
+import { ApplyArmorDamage, type ArmorTagged } from './applyDamage';
 import { SpawnSaveRecord } from '../../prefab/src/SpawnSaveRecord';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { InventorySlot } from './slots';
@@ -69,9 +70,17 @@ export class CreatureInventory {
       }
     }
   }
-  /** inventory.lua ApplyDamage: no creature that wears armor is ported, so nothing absorbs. */
-  ApplyDamage(damage: number): number {
-    return damage;
+  /** inventory.lua ApplyDamage. */
+  ApplyDamage(damage: number, attacker?: ArmorTagged, weapon?: ArmorTagged): number {
+    return ApplyArmorDamage(this.equipslots.values(), damage, attacker, weapon);
+  }
+  /** inventory.lua IsWearingArmor: an equipped item has armor. */
+  IsWearingArmor(): boolean {
+    return this.GetEquippedItems().some(item => item.components.armor !== undefined);
+  }
+  /** inventory.lua ArmorHasTag: an equipped item with armor has the tag. */
+  ArmorHasTag(tag: string): boolean {
+    return this.GetEquippedItems().some(item => item.components.armor !== undefined && item.hasTag(tag));
   }
   // Lua 384-390
   EquipHasTag(tag: string): boolean | undefined {

@@ -66,6 +66,7 @@ import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/rui
 import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
+import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import {
   registerMolehills,
   registerLightFlierFlowers,
@@ -191,6 +192,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, spellbookcooldownRegistration);
   registerPrefabFamily(target, flamethrowerFxRegistration);
   registerPrefabFamily(target, wargMutatedFxRegistration);
+  registerPrefabFamily(target, brambleFxRegistration);
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);

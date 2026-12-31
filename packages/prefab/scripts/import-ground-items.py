@@ -565,6 +565,9 @@ def main():
     # SGwilson's shell states use the hideshell/hitshell clips from player_slurtle_armor.
     add('armorsnurtleshell', 'armor_slurtleshell', 'armor_slurtleshell', 'anim', 'armor_snurtleshell')
     assets.add('anim/player_slurtle_armor.zip')
+    # armor_bramble.lua: ground and worn swap_body art share one build; bramblefx.lua: the thorns it releases.
+    add('armor_bramble', 'armor_bramble', 'armor_bramble', 'anim', 'armor_bramble')
+    assets.add('anim/bramblefx.zip')
     # amulet.lua: the red amulet's ground pose is amulets/redamulet; worn art is torso_amulets' redamulet swap_body symbol.
     # SGwilson's amulet_rebirth overrides FX from player_amulet_resurrect.
     add('amulet', 'amulets', 'amulets', 'redamulet', 'amulet', icon_name='amulet')

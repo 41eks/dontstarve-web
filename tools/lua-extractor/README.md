@@ -3864,7 +3864,7 @@ listened events. `clipsNotInBank` and `dynamicClips` are empty. `do_digits` take
 `punchingbag` build even on the lunar and shadow builds.
 
 The scenes put the bag under real attacks, over the original combat, health, inventory, armor, equippable and trader.
-`armor_bramble` and `bramblefx` have no TS port yet: the scenes are what one can be checked against.
+`packages/prefab/tests/armorBrambleScenes.test.ts` checks the port of `armor_bramble` and `bramblefx` against them.
 
 | Scene | Input | Recorded |
 | --- | --- | --- |

@@ -26,6 +26,23 @@ export function IsEntityDead(inst: HealthEntity, require_health?: boolean): bool
   return health.IsDead();
 }
 
+/** What an "attacked" or "blocked" event tells a worn item's proc. */
+interface HitData {
+  readonly redirected?: unknown;
+  readonly attacker?: object;
+}
+
+/** componentutil.lua 109-122: whether a worn item answers the hit; not a redirected one, nor the owner's own. */
+export function ShouldProcOnAttackedOrBlocked(_inst: object, owner: object, data: HitData | undefined): boolean {
+  // Lua 115-121
+  if (data === undefined || data.redirected || data.attacker === undefined) {
+    return false;
+  }
+  const { inventoryitem } =
+    (data.attacker as { components?: { inventoryitem?: { GetGrandOwner(): object | null } } }).components ?? {};
+  return (inventoryitem?.GetGrandOwner() ?? data.attacker) !== owner;
+}
+
 /** componentutil.lua 15-20. */
 export function IsEntityDeadOrGhost(
   inst: HealthEntity & { hasTag(tag: string): boolean },
