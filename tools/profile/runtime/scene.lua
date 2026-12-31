@@ -505,7 +505,7 @@ return function(scene, read_source, clips)
     for _, name in ipairs(scene.modules) do env.require(name) end
 
     -- As in the scenarios, no event: constants.lua leaves that of the season, whose loot other scenes roll for.
-    if scene.nightmare then env.WORLD_SPECIAL_EVENT = env.SPECIAL_EVENTS.NONE end
+    if scene.nightmare or scene.noEvent then env.WORLD_SPECIAL_EVENT = env.SPECIAL_EVENTS.NONE end
     env.require("equipslotutil").Initialize() -- As gamelogic.lua 930 does before the world exists.
     -- So does it here, for a scene that defines the tiles: GetTileInfo answers from then on.
     if modules.tiledefs then env.require("worldtiledefs").Initialize() end
@@ -541,6 +541,8 @@ return function(scene, read_source, clips)
         -- The scene's world state never changes, so its watchers are never called.
         env.TheWorld.components.worldstate = { AddWatcher = function() end, RemoveWatcher = function() end }
     end
+    -- No rift is open, neither the lunar one that possesses corpses nor the shadow one.
+    env.TheWorld.components.riftspawner = { IsLunarPortalActive = function() return false end, IsShadowPortalActive = function() return false end }
     local map = {
         IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end,
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
@@ -554,6 +556,7 @@ return function(scene, read_source, clips)
         IsGroundTargetBlocked = function() return false end, CanCastAtPoint = function() return true end,
         IsLandTileAtPoint = function() return true end, IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
+        GetLunacyAreaModifier = function() return 0 end, -- No lunar ground, whose corpses mutate.
         IsXZWithThicknessInWagPunkArenaAndBarrierIsUp = function() return false end,
         -- What stands in the way is asked of the original component, which extends the engine's Map.
         IsDeployPointClear = function(self, ...)
