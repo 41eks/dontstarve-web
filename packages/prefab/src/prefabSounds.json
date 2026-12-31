@@ -3193,6 +3193,12 @@
   "explosivehit": [
    "dontstarve/common/blackpowder_explo"
   ],
+  "eyeofterror_mini_grounded": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
+  "eyeofterror_mini_projectile": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
   "eyeturret": [
    "dontstarve/common/place_structure_stone"
   ],
@@ -5716,10 +5722,14 @@
    "dontstarve/wilson/plant_seeds"
   ],
   "pumpkin_bomb": [
-   "dontstarve/common/blackpowder_explo"
+   "dontstarve/common/blackpowder_explo",
+   "hallowednights2025/pumpkin/throw",
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "pumpkin_bomb_explode_fx": [
-   "dontstarve/common/blackpowder_explo"
+   "dontstarve/common/blackpowder_explo",
+   "hallowednights2025/pumpkin/throw",
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "pumpkin_cooked": [
    "dontstarve/wilson/harvest_berries",
@@ -6531,6 +6541,12 @@
   ],
   "shovel": [
    "dontstarve/wilson/equip_item_gold"
+  ],
+  "shrouden": [
+   "terraria1/mini_eyeofterror/egg_crack"
+  ],
+  "shrouden_eye_fx": [
+   "terraria1/mini_eyeofterror/egg_crack"
   ],
   "siestahut": [
    "dontstarve/common/tent_craft",

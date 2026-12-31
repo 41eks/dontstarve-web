@@ -744,7 +744,7 @@ the coordinates of a position or numbers in scope; `x + 4`, whose length is in D
 
 `TheWorld.state.isnight` is `TheWorld.state.isnight.value`, as code and in drafts, with the same import. So are the other
 variables of worldstate.lua that `TheWorld.state` has as a signal (`WORLD_STATE_SIGNALS` of scaffold-js-api.mjs); one
-without a signal, such as `cycles`, keeps its hole and gets a hint that says so.
+without a signal, such as `remainingdaysinseason`, keeps its hole and gets a hint that says so.
 
 `TheSim:FindEntities(x, y, z, 4, { "_combat" })` drafts as the call of the global `TheSim` of `packages/prefab/src/TheSim.ts`,
 `TheSim.FindEntities(x, y, z, dstUnitsToWorld(4), ["_combat"])`, and `TheSim:CountEntities(...)` alike. The code keeps its hole, as its radius is a length.
@@ -1471,7 +1471,8 @@ pnpm extract:lua --scene punchingbag --scaffold 'components/combat.lua#Combat:Ge
 An unmarked branch or function is what the scenes needed: port it first, and write the marked ones the task does not
 need as `// Not ported`. A mark says that the scenes did not get there, not that the game does not. A scaffold of a whole
 file has each mark where the code stands; one of a single function lists them in its header as well. The snapshot's
-`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. The Lua must be the file
+`sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. Its `sceneClips` keeps the
+frames and rate of the clips by bank, which are read where there are only the scripts and no animation archives, as in CI. The Lua must be the file
 recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
 
 ## Lua no scenario ran

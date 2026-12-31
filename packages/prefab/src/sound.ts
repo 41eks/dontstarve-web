@@ -8112,6 +8112,22 @@ const sounds = {
     loop: false,
     volume: 0.5623413324356079,
   },
+  // pumpkin_bomb.lua
+  'hallowednights2025/pumpkin/throw': {
+    bank: 'hallowednights2025',
+    streams: [10, 11],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.7079457640647888,
+  },
+  'terraria1/mini_eyeofterror/egg_crack': {
+    bank: 'terraria1',
+    streams: [119, 120, 121],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3548133969306946,
+    layers: [{ bank: 'terraria1', streams: [68, 69, 70, 71, 72], playMode: 'randomNoRepeat' }],
+  },
   // flamethrower_fx.lua
   'rifts3/mutated_varg/blast_lp': {
     bank: 'rifts3',

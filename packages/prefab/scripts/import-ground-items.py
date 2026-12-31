@@ -551,6 +551,9 @@ def main():
     # bomb_lunarplant.lua: one build holds the ground idle, the thrown spin_loop / spin_idle, the held
     # swap_bomb_lunarplant and bomb_lunarplant_explode_fx's used clip, whose sleepcloud_pre comes from sleepcloud.
     add('bomb_lunarplant', 'bomb_lunarplant', 'bomb_lunarplant', 'idle', 'bomb_lunarplant')
+    # pumpkin_bomb.lua: one build holds the ground idle, the thrown spin_loop, the held swap_pumpkin_bomb and the used
+    # clip of pumpkin_bomb_explode_fx.
+    add('pumpkin_bomb', 'pumpkin_bomb', 'pumpkin_bomb', 'idle', 'pumpkin_bomb')
     # SGwilson's throw state uses throw_pre / throw from player_actions_boomerang.
     assets.update(['anim/sleepcloud.zip', 'anim/player_actions_boomerang.zip'])
     # SGwilson's use_beef_bell plays player_actions_cowbell's cowbell clip.

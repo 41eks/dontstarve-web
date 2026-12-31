@@ -42,9 +42,14 @@ test('a read of TheWorld.state drafts as its signal value', () => {
   assert.doesNotMatch(output, /EntityScript\.state/);
 });
 
+test('the day count is a number that a draft compares', () => {
+  const output = scaffold('  return TheWorld.state.cycles > 3 and inst:HasTag("awake")');
+  assert.match(output, /TheWorld\.state\.cycles\.value > 3/);
+});
+
 test('a state without a signal, or of a local TheWorld, has no draft', () => {
-  const missing = scaffold('  return TheWorld.state.cycles > 3 and inst.awake');
-  assert.match(missing, /TheWorld\.state\.cycles: number \(TheWorld\.state has no signal of it yet\)/);
-  assert.doesNotMatch(missing, /JS draft: return|cycles\.value/);
+  const missing = scaffold('  return TheWorld.state.remainingdaysinseason > 3 and inst.awake');
+  assert.match(missing, /TheWorld\.state\.remainingdaysinseason: number \(TheWorld\.state has no signal of it yet\)/);
+  assert.doesNotMatch(missing, /JS draft: return|remainingdaysinseason\.value/);
   assert.doesNotMatch(scaffold('  local TheWorld = inst.w\n  return TheWorld.state.isnight'), /isnight\.value/);
 });

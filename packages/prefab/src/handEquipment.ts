@@ -21,6 +21,7 @@ import { configureLanternEntity, createLanternHandLifecycle, LANTERN_FUEL, lante
 import { configureMultitoolAxePickaxeEntity, multitoolAxePickaxeVisual } from './multitool_axe_pickaxe';
 import { AddHandEquippable } from './handEquippable';
 import { bombLunarplantVisual, configureBombLunarplantEntity } from './bomb_lunarplant';
+import { configurePumpkinBombEntity, pumpkinBombVisual } from './pumpkin_bomb';
 import {
   configurePickaxeLunarplantEntity,
   createPickaxeLunarplantLifecycle,
@@ -230,6 +231,8 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
   },
   // bomb_lunarplant.lua: a stack in the hand (equipstack); its weapon and complexprojectile are configured at spawn.
   bomb_lunarplant: { visual: bombLunarplantVisual, configureEntity: configureBombLunarplantEntity },
+  // pumpkin_bomb.lua: as bomb_lunarplant.
+  pumpkin_bomb: { visual: pumpkinBombVisual, configureEntity: configurePumpkinBombEntity },
   // voidcloth_umbrella.lua: out of fuel it breaks and loses its equippable until it is repaired.
   voidcloth_umbrella: {
     visual: voidclothUmbrellaVisual,
