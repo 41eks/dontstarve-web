@@ -83,13 +83,15 @@ jobs:
     strategy:
       fail-fast: false
       # replay.test.mjs alone takes as long as several shards, and the tests of one file run one after another: two jobs
-      # share it by the names of its tests, one running what the other skips. The shards take every other file.
+      # share it by the names of its tests, one running what the other skips. The next slowest files have a job of their
+      # own, side by side, because shards count files and not their time. The shards take every other file.
       matrix:
         include:
           - { name: 1/4, shard: 1/4, schema: true }
           - { name: 2/4, shard: 2/4 }
           - { name: 3/4, shard: 3/4 }
           - { name: 4/4, shard: 4/4 }
+          - { name: slow files, files: tools/profile/spider-water.test.mjs tools/profile/merm.test.mjs }
           - { name: replay spiders, replay: --test-name-pattern=/spider/i }
           - { name: replay others, replay: --test-skip-pattern=/spider/i }
     permissions:
@@ -135,11 +137,14 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           REPLAY: ${{ matrix.replay }}
+          FILES: ${{ matrix.files }}
         run: |
           if [ -n "$REPLAY" ]; then
             node --test "$REPLAY" tools/profile/replay.test.mjs
+          elif [ -n "$FILES" ]; then
+            node --test --test-concurrency=2 $FILES
           else
-            GLOBIGNORE=tools/profile/replay.test.mjs
+            GLOBIGNORE=tools/profile/replay.test.mjs:tools/profile/spider-water.test.mjs:tools/profile/merm.test.mjs
             node --test --test-concurrency=2 "--test-shard=$SHARD" \
               tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-types/*.test.mjs
           fi
