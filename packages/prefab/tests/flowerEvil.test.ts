@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { FLOWER_EVIL_ANIMATIONS, FLOWER_EVIL_ID, flowerEvilPrefabs, FlowerEvilInstance } from '../src/flower_evil';
 import { FLOWER_EVIL_CONFIG as CONFIG } from '../src/generated/flower_evil.schema';
-import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import snapshot from '../../../tools/profile/snapshots/flower_evil.json' with { type: 'json' };
@@ -33,10 +32,9 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const fire = FireFxHost.create('/dst/data/anim');
   const spawnGroundItem = vi.fn();
   mockItemSpawner(spawnGroundItem);
-  const definitions = flowerEvilPrefabs({ fire });
+  const definitions = flowerEvilPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.evilFlowers);
@@ -50,7 +48,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   };
   return { scene, awake, prefabs, registry, definitions, spawnGroundItem, spawn, records, requested, dispose };
 }

@@ -23,7 +23,7 @@ import {
 import { definePrefabIds } from './prefabRegistration';
 import { POPULATING, PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { HeldEntityRecord } from './saveRecord';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const PLANT_NORMAL_ID = 'plant_normal' as const;
@@ -43,7 +43,6 @@ export type PlantNormalHarvester = CropHarvester<ItemEntity>;
  * down on, and the weather its witherable reads.
  */
 export interface PlantNormalWorld {
-  readonly fire: FireFxHost;
   getLocalTemperature?(position: ReadonlyVector3): number;
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
 }
@@ -234,16 +233,12 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
 
   // MakeSmallBurnable(inst) + MakeSmallPropagator(inst), SetOnBurntFn(onburnt), and the ignite and extinguish
   // handlers cleared "so we don't stomp our .persists flag".
-  const burn = new BurnableBinding(
-    inst,
-    {
-      burnTime: CONFIG.burnfx.burnTime,
-      fxLevel: CONFIG.burnfx.level,
-      propagator: CONFIG.propagator,
-      onBurnt: () => onburnt(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    burnTime: CONFIG.burnfx.burnTime,
+    fxLevel: CONFIG.burnfx.level,
+    propagator: CONFIG.propagator,
+    onBurnt: () => onburnt(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   // Lua 130-138: isground only.

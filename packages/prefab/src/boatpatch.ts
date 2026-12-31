@@ -47,9 +47,7 @@ function fn_kelp(inst: ItemEntity): void {
 export function boatpatchPrefabs(world: ItemPrefabWorld): Record<typeof BOATPATCH_KELP_ID, ItemPrefabDefinition> {
   return {
     // Lua 82-83, 115
-    [BOATPATCH_KELP_ID]: constructedItemPrefab(BOATPATCH_KELP_ID, world, fn_kelp, inst =>
-      bindBurnableItem(inst, world),
-    ),
+    [BOATPATCH_KELP_ID]: constructedItemPrefab(BOATPATCH_KELP_ID, world, fn_kelp, inst => bindBurnableItem(inst)),
   };
 }
 

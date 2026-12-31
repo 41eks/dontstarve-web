@@ -308,7 +308,7 @@ function hasTransform(target: object): target is PositionedEntity {
 }
 
 /** An entity whose events others listen for. */
-type EventEntity = PrefabInstance<ArchiveSpriteCommands, object>;
+export type EventEntity = PrefabInstance<ArchiveSpriteCommands, object>;
 /**
  * EntityScript:ListenForEvent's fn(inst, data): `inst` is the entity that pushed the event. Method-typed, as Lua does not
  * check it, so a listener written for a narrower inst can be registered.

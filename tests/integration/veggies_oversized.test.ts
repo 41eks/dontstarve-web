@@ -84,7 +84,7 @@ async function setup() {
     undefined,
     undefined,
   );
-  world.prefabs.register(lordFruitFlyPrefabs({}));
+  world.prefabs.register(lordFruitFlyPrefabs());
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lordFruitFlies);

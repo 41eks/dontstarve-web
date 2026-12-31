@@ -16,7 +16,6 @@ import { moonTreePrefabs, type MoonTreeInstance } from '../src/moontree';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
 import { flowerPrefabs } from '../src/flower';
 import { PrefabDisplayGroup } from '../../display/src';
-import { FireFxHost } from '../src/treeFire';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { Lighter } from '../../componets/src/lighter';
@@ -39,7 +38,7 @@ afterEach(() => area.dispose());
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop() {} })),
+  PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => true })),
 }));
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -88,10 +87,7 @@ const light = (target: ComponentActionTarget) => {
 };
 /** Presentation effects (fire art) run on the signal queue, after the synchronous domain change. */
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
-/**
- * The fires burning in `scene`: the fire effects its entities declare. fire.lua only plays clips, so each is drawn from
- * the fire's shared frames, with no model of its own in the scene.
- */
+/** The fires burning in `scene`: the fire effects its entities declare, a child entity each. */
 const fires = (scene: THREE.Object3D) => {
   let count = 0;
   scene.traverse(child => {
@@ -304,9 +300,8 @@ it('burns a planted flower to ash, leaving it out of the save while it burns', a
   const scene = new THREE.Scene(),
     spawnGroundItem = vi.fn();
   mockItemSpawner(spawnGroundItem);
-  const displays = new PrefabDisplayGroup(scene),
-    fire = FireFxHost.create('/dst/data/anim');
-  const flowers = prefabManager(displays, '/dst/data/anim', { fire }, flowerPrefabs);
+  const displays = new PrefabDisplayGroup(scene);
+  const flowers = prefabManager(displays, '/dst/data/anim', {}, flowerPrefabs);
   try {
     const instance = flowers.spawn('planted_flower', new THREE.Vector3(3, 0, 4));
     const model = instance.transform.model,
@@ -336,6 +331,5 @@ it('burns a planted flower to ash, leaving it out of the save while it burns', a
   } finally {
     flowers.dispose();
     displays.dispose();
-    fire.dispose();
   }
 });

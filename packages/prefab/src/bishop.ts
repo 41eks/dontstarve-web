@@ -47,7 +47,6 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /**
@@ -59,9 +58,6 @@ export const BISHOP_ID = CONFIG.prefab;
 export const BISHOP_TARGETING_FX_ID = 'bishop_targeting_fx';
 /** CreateShotSegFx's entity, which has no prefab name in Lua; it is neither saved nor spawned by c_spawn. */
 export const BISHOP_SHOT_FX_ID = 'bishop_shotfx';
-
-/** TheWorld and SpawnPrefab as bishop.lua, SGbishop.lua and bishopbrain.lua reach them. */
-export type BishopWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -390,12 +386,10 @@ const reticulefn: Lua.reticulefn = luaFunction('reticulefn', () => {
 });
 
 /** Lua 144-241: MakeBishop's fn on the master sim, in its order. */
-function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): BishopInstance {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): BishopInstance {
   const inst = new BishopInstance(BISHOP_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = CreateBrainWorld();
 
   inst.SpawnTargetingFx = at => SpawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
@@ -530,9 +524,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
 }
 
 /** MakeBishop("bishop", ...) and bishop_targeting_fx, Lua 440-443, the beam's segments and bishop_charge.lua's hit. */
-export function bishopPrefabs(
-  world: BishopWorld,
-): Record<typeof BISHOP_ID, PrefabEntityDefinition<BishopInstance>> &
+export function bishopPrefabs(): Record<typeof BISHOP_ID, PrefabEntityDefinition<BishopInstance>> &
   Record<typeof BISHOP_TARGETING_FX_ID, PrefabEntityDefinition<BishopTargetingFx>> &
   Record<typeof BISHOP_SHOT_FX_ID, PrefabEntityDefinition<BishopShotFx>> &
   Record<typeof BISHOP_CHARGE2_FX_ID, PrefabEntityDefinition<BishopCharge2FxInstance>> &
@@ -540,7 +532,7 @@ export function bishopPrefabs(
   const { shotFx, targetingFx } = CONFIG;
   return {
     [BISHOP_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: BISHOP_ART,
       physics: {
         make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),

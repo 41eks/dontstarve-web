@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -18,7 +19,6 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { SoundEmitter } from '../src/soundEmitter';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -50,7 +50,6 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    fire = FireFxHost.create(),
     inventory = createInventoryStore(),
     spawnGroundItem = vi.fn(),
     collapse = vi.fn();
@@ -65,7 +64,6 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     spawnGroundItem,
     weather: { preciptype: createSignal(rain ? 'rain' : 'none'), precipitationRate: createSignal(rain ?? 0) },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
@@ -73,6 +71,7 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.register(PREFAB_DEFINITIONS.buildings, {
@@ -118,7 +117,6 @@ function setup(playerPosition = new THREE.Vector3(), rain?: number) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };
@@ -339,10 +337,9 @@ it.each(recordings.filter(({ scenario }) => scenario.name !== 'client').map(r =>
 it('keeps its clip, fire and saved fuel across tile sleep, and the fire follows its status', async () => {
   const s = setup();
   try {
-    const spawnCampfire = vi.spyOn(FireFxHost.prototype, 'spawnCampfire');
     await s.registry.restoreAll({ [ID]: [record(100, true)] });
     const inst = s.light();
-    const fire = spawnCampfire.mock.results[0].value.instance;
+    const [fire] = inst.components.burnable!.fxchildren;
     s.awake.set(false);
     await settle();
     expect([inst.status.value, fire.status.value]).toEqual(['asleep', 'asleep']);

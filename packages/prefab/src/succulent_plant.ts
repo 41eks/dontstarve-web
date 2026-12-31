@@ -46,9 +46,7 @@ export function succulentPickedPrefabs(
   world: ItemPrefabWorld,
 ): Record<typeof SUCCULENT_PICKED_ID, ItemPrefabDefinition> {
   return {
-    [SUCCULENT_PICKED_ID]: constructedItemPrefab(SUCCULENT_PICKED_ID, world, invfn, inst =>
-      bindBurnableItem(inst, world),
-    ),
+    [SUCCULENT_PICKED_ID]: constructedItemPrefab(SUCCULENT_PICKED_ID, world, invfn, inst => bindBurnableItem(inst)),
   };
 }
 

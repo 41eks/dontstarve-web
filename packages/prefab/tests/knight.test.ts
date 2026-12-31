@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { addPlayer, setAllPlayers } from '../../../tests/fixtures/mockAllPlayers';
 import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
@@ -60,11 +61,8 @@ async function setup() {
     tickingarea: area.query,
     physics,
   });
-  prefabs.register(
-    knightPrefabs({
-      physics,
-    }),
-  );
+  prefabs.register(burnFxPrefabs());
+  prefabs.register(knightPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.knights);
   return {

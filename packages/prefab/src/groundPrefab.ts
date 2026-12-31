@@ -51,7 +51,6 @@ export interface ItemPrefabWorld extends Pick<PrefabWorldContext, 'topology' | '
   /** Sprite sources of the effects an item spawns as its children (fire, flies); the application disposes them. */
   sprites: SpriteResources;
   animationBaseUrl: string;
-  fire?: import('./treeFire').FireFxHost;
   /** TheSim:GetLightAtPoint: the light at a ground point, which EntityScript:IsLightGreaterThan compares. */
   getLightLevel?: (point: import('three').Vector3) => number;
   physics?: import('cannon-es').World;

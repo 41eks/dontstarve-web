@@ -301,7 +301,7 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 调度器上每秒一次的周期任务）。燃料段变化时 `onfuelchange` 点燃或熄灭，并以
 `Burnable:SetFXLevel(段, 段内比例)` 设置火焰等级；熄灭把燃料归零，燃到最高段后熄灭掉落 1 个木炭。
 `Burnable:AddBurnFX("campfirefire", (0, 25, 0), "firefx", true, nil, true)` 由 `SpawnFX` / `KillFX`
-通过世界注入的 `FireFxHost.spawnCampfire` 生成和移除 `campfirefire`（`campfirefire.ts`，`firefx` 构造时按 Lua 调用 `StartUpdatingComponent` 闪烁，`FX`、`HASHEATER`、`persists = false`，
+通过 `SpawnPrefab` 生成和移除 `campfirefire`（`campfirefire.ts`，`firefx` 构造时按 Lua 调用 `StartUpdatingComponent` 闪烁，`FX`、`HASHEATER`、`persists = false`，
 `anim/campfire_fire.zip`）：它以 `Follower.FollowSymbol`（`followlayered`）跟随火坑的 `firefx` 符号，偏移在符号空间内，
 帧合入火坑同一 `BufferGeometry` 的该符号层，画在符号自己的美术之后。`firefx` 组件（`packages/componets/src/firefx.ts`）按
 等级播放 `level1`–`level4`、调整 `firefx_light` 子实体的半径／亮度并按 `OnUpdate` 闪烁，管理
@@ -543,6 +543,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 `c_spawn("punchingbag")` 在鼠标位置生成拳击袋（`punchingbag.lua` 的 `defaultfn` → `basefn()`），无额外参数；`c_give("punchingbag")` 被拒绝（配方带 `placer` 的世界建筑都不能放入物品栏）。拳击袋用 `anim/punchingbag.zip` 的同名 bank／build，按 Lua 不循环 `idle`，一向朝向，`MakeSmallObstaclePhysics(inst, .25)`，`SetDeploySmartRadius(1)`，小地图 `punchingbag.png`；放置器 `punchingbag_placer` 循环 `placer`。标签 `blocker`、`structure`、`equipmentmodel`、`wooden`、`inspectable`、`trader`、`alltrader`、`canlight`、`HAMMER_workable`。`health` 最大 10009、最低 1（`SetMinHealth`），每 0.1 秒回满；每次受击由 `healthdelta` 把伤害（向下取整，最多 9999）写到 `column1`～`column4` 四个数字符号（`number<数字>_black`），被格挡显示 0000。受击（`attacked`）播 `hit` 后回到 `idle`，`hit` 的前 4 帧内再次受击不重播。拿着头部或身体装备左键点它是 `GIVE`，`on_get_item` 换下同槽旧装备（掉在地上）并穿上，画在拳击袋自己的 AnimState 上；手部装备等其他物品在执行时被拒绝。锤子受击播 `hit` 并掉落全部装备，6 次后按配方掉落、播 `collapse_big`（`wood`）并移除；建造（`onbuilt`）播 `place` 后回到 `idle`；可燃（medium），烧毁后循环 `burnt`，移除 `trader`／`combat`／`health` 和受击、建造、血量、装备监听，掉落全部装备。无皮肤。`c_save()` 保存 ID、位置、`building.burnt`（烧毁或燃烧中）、`health` 和 `inventory.equip`；默认 `Cluster_1` 不含拳击袋。未接入：`stageplay_set/mannequin/*` 与 `farming/common/farm/veggie_scale/place` 音效（`sound.ts` 没有映射）、`colouradder`／`bloomer`、熔炉模式的伤害统计（`ms_register_for_damage_tracking`）。
 
 `c_spawn("punchingbag_lunar")`、`c_spawn("punchingbag_shadow")` 生成明亮拳击袋和暗影拳击袋（同文件的 `lunarfn`／`shadowfn`），无额外参数，`c_give` 同样被拒绝。它们与 `punchingbag` 共用 bank、组件、交互和存档字段，差别是各用 `anim/punchingbag_lunar.zip`／`punchingbag_shadow.zip` 的 build 和同名小地图图标，带标签 `lunar_aligned`／`shadow_aligned`，并有 `planarentity`：普通伤害被削减（34 变为约 24.57，生成 `planar_resist_fx`），位面伤害全额计入。伤害数字仍取自 `punchingbag` 的 build。
+
+`c_spawn("armor_bramble")` 在鼠标位置生成荆棘外壳，`c_give("armor_bramble")` 放入物品栏，都无额外参数；皮肤 `armor_bramble_ancient`。装备在身体槽，耐久 525，吸收 80% 伤害，被 `beaver` 攻击时每次额外磨损 17。穿戴者受击或格挡后放出一圈荆棘（`bramblefx_armor`），约 3 单位内的目标各受 22.67 伤害，间隔至少 0.3 秒；穿着带 `bramble_resistant` 装备的目标和盟友不受伤，采摘仙人掌等也不再扎手。穿戴者自己打自己不触发。带 `plantkin` 标签并点了技能 `wormwood_armor_bramble` 的穿戴者每第三次攻击也会放出荆棘，目前没有这样的角色。可作燃料（180）、可燃。`c_save()` 保存磨损后的耐久。`bramblefx_*` 是不存档的特效，不能用 `c_spawn` 生成；`bramblefx_armor_upgrade` 和 `bramblefx_trap` 已移植，但生成它们的物品（亮茄荆棘外壳、荆棘陷阱）还没有。未接入：脚步的 `cactus_armor` 声音和泛光。
 
 矮星音频随施放它的法杖（`yellowstaff`）由 `LoadPrefabSounds` 一起解码：出现时播放 `dontstarve/common/staff_star_create`，
 每颗矮星独立循环 `dontstarve/common/staff_star_LP`，消失动画结束时停止；

@@ -307,18 +307,14 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
 
   // Lua 164-165, 169-170: MakeMediumBurnable and MakeSmallPropagator, then SetOnIgniteFn(tree_startburn) and
   // SetOnBurntFn(tree_burnt).
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 20,
-      fxLevel: 3,
-      onIgnite: () => tree_startburn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => tree_burnt(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 20,
+    fxLevel: 3,
+    onIgnite: () => tree_startburn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => tree_burnt(inst),
+  });
   inst.onRemove(() => burn.dispose());
   // Lua 166
   MakeNoGrowInWinter(inst);
@@ -411,18 +407,14 @@ function stump_fn(world: CaveBananaTreeWorld): CaveBananaStumpInstance {
 
   // Lua 239-242: MakeSmallBurnable and MakeSmallPropagator, then SetOnIgniteFn(stump_startburn) and
   // SetOnBurntFn(stump_burnt).
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 10,
-      fxLevel: 2,
-      onIgnite: () => stump_startburn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => stump_burnt(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 10,
+    fxLevel: 2,
+    onIgnite: () => stump_startburn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => stump_burnt(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   // Lua 244

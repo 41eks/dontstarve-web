@@ -92,6 +92,7 @@ import {
   ARMORSNURTLESHELL_ID,
   configureArmorSnurtleshellEntity,
 } from '@dontstarve-web/prefab/armorsnurtleshell';
+import { ARMORBRAMBLE, ARMOR_BRAMBLE_ID, configureArmorBrambleEntity } from '@dontstarve-web/prefab/armor_bramble';
 import { AMULET_ID, REDAMULET_USES, configureAmuletEntity } from '@dontstarve-web/prefab/amulet';
 import { configureIceEntity, ICE_ID } from '@dontstarve-web/prefab/ice';
 import { PERISHABLE_FOODS, configureFoodEntity } from '@dontstarve-web/prefab/food';
@@ -133,6 +134,9 @@ function withTradable(
     }
     if (itemId === OCEAN_TRAWLER_KIT_CONFIG.prefab) {
       configureOceanTrawlerKitEntity(entity);
+    }
+    if (itemId === ARMOR_BRAMBLE_ID) {
+      configureArmorBrambleEntity(entity);
     }
     if (itemId === ONEMANBAND_ID) {
       configureOneManBandEntity(entity);
@@ -265,6 +269,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
             ? { equippable: 'body', canGoInContainer: false, containerSlots: BACKPACK_SLOT_COUNT }
             : {}),
           ...(itemId === ARMORSNURTLESHELL_ID ? { equippable: 'body', maxArmor: ARMORSNURTLESHELL } : {}),
+          ...(itemId === ARMOR_BRAMBLE_ID ? { equippable: 'body', maxArmor: ARMORBRAMBLE } : {}),
           ...(isMoonAltarPiece(itemId) ? { equippable: 'body', canGoInContainer: false, savesSubmersible: true } : {}),
           ...(isOversizedVeggie(itemId) ? { equippable: 'body', canGoInContainer: false, savesSubmersible: true } : {}),
           ...(itemId === POTATO_OVERSIZED_CONFIG.prefab

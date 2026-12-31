@@ -368,13 +368,6 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
   };
 
   const fn: Fn = () => {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A rabbithouse needs the world's fire effects");
-    }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
-      fire,
-    };
     // AnimState:PlayAnimation("idle", true); SetBank / SetBuild come from the definition's assets.
     const inst = new RabbitHouseInstance(
       RABBITHOUSE_ID,
@@ -423,19 +416,15 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
 
     // MakeMediumBurnable(inst, nil, nil, true) and MakeLargePropagator. The structure's DefaultBurnFn /
     // DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
-    const burn = new BurnableBinding(
-      inst,
-      {
-        burnTime: CONFIG.burnable.burnTime,
-        fxLevel: CONFIG.burnable.fxLevel,
-        propagator: CONFIG.propagator,
-        onBurnt: () => {
-          DefaultBurntStructureFn(inst);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(inst, {
+      burnTime: CONFIG.burnable.burnTime,
+      fxLevel: CONFIG.burnable.fxLevel,
+      propagator: CONFIG.propagator,
+      onBurnt: () => {
+        DefaultBurntStructureFn(inst);
+        burn.dispose();
       },
-      burnEnvironment,
-    );
+    });
     inst.onRemove(() => burn.dispose());
     inst.ListenForEvent('burntup', () => onburntup(inst));
     inst.ListenForEvent('onignite', () => onignite(inst));

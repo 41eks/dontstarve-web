@@ -400,6 +400,14 @@ const sounds = {
     loop: false,
     volume: 0.37975195050239563,
   },
+  'dontstarve/common/together/armor/cactus': {
+    bank: 'sfx',
+    streams: [469, 472, 470, 471],
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'sfx', streams: [465, 468, 466, 467], playMode: 'randomNoRepeat' }],
+    loop: false,
+    volume: 0.3981071710586548,
+  },
   'dontstarve/pig/scream': {
     bank: 'sfx',
     streams: [815, 820, 816, 817, 818, 819],
@@ -3571,6 +3579,14 @@ const sounds = {
       { bank: 'common', streams: [153, 154, 155, 156] },
       { bank: 'common', streams: [158, 159, 160, 161] },
     ],
+  },
+  // character_fire.lua firelevels → dontstarve.fev sounddef 41 → common file_index 156 (+ 1).
+  'dontstarve/common/treefire': {
+    bank: 'common',
+    streams: [157],
+    playMode: 'randomNoRepeat',
+    loop: true,
+    volume: 0.3548133969306946,
   },
   // fire.lua firelevels 5–6 → dontstarve.fev sounddef 78 → common file_index 327 and 157–159 (+ 1).
   'dontstarve/common/forestfire': {

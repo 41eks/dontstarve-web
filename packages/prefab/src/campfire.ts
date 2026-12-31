@@ -193,10 +193,6 @@ const OnLoad: OnLoadFn = (inst, data) => {
  * spawned fire's Transform, which its Follower places; no offset is declared for it.
  */
 function fn(world: PrefabWorldContext, position: ReadonlyVector3): CampfireInstance {
-  const { fire } = world;
-  if (!fire) {
-    throw new Error("A campfire needs the world's fire effects");
-  }
   const inst = new CampfireInstance(
     CAMPFIRE_ID,
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
@@ -216,7 +212,6 @@ function fn(world: PrefabWorldContext, position: ReadonlyVector3): CampfireInsta
   const fueled = addComponent(inst, 'fueled', Fueled<CampfireInstance>);
   const burnable = addComponent(inst, 'burnable', Burnable);
   const [x, y, z] = CONFIG.burnable.offset;
-  burnable.SetFXSpawner(data => fire.spawnCampfire(inst, data));
   burnable.AddBurnFX(
     CONFIG.burnable.fxPrefab,
     { x, y, z },

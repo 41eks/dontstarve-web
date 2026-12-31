@@ -24,7 +24,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { SLURTLE_ID, SlurtleInstance, SNURTLE_ID } from './slurtle';
 import { WORLD_SCALE } from './tile';
-import type { FireFxHost } from './treeFire';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -50,8 +49,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  /** SpawnPrefab of the burning mound's fire effect. */
-  fire?: FireFxHost;
   /** math.random for the maximum child count and the rare-child chance. */
   random?: () => number;
 }
@@ -220,8 +217,6 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   burnable.SetBurnTime(CONFIG.burnable.time);
   const [x, y, z] = CONFIG.burnable.fxOffset;
   burnable.AddBurnFX(CONFIG.burnable.fxPrefab, { x, y, z });
-  burnable.SetFXSpawner(() => world.fire?.spawn(inst));
-  burnable.SetSmokeSpawner(data => world.fire?.spawnSmoke(inst, data));
   burnable.SetOnIgniteFn(() => OnIgniteFn(inst));
   burnable.SetOnExtinguishFn(() => OnExtinguishFn(inst));
   burnable.SetOnBurntFn(undefined);

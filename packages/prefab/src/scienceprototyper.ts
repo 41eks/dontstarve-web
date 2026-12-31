@@ -102,10 +102,6 @@ function createmachine(
   }
 
   function fn(world: PrefabWorldContext): PrefabInstance {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error(`A ${name} needs the world's fire effects`);
-    }
     const inst = new PrefabInstance(name, new SpriteState({ name: 'idle', billboard: true }));
     inst.BindWorld(world);
     inst.AddSoundEmitter();
@@ -129,22 +125,18 @@ function createmachine(
     workable.SetOnWorkCallback(onhit);
 
     // MakeLargeBurnable(inst, nil, nil, true) and MakeLargePropagator.
-    const burn = new BurnableBinding(
-      inst,
-      {
-        burnTime: 30,
-        fxLevel: 4,
-        propagator: 'large',
-        onExtinguish: () => {
-          PlaySound('dontstarve/common/fireOut', inst.position);
-        },
-        onBurnt: () => {
-          DefaultBurntStructureFn(inst);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(inst, {
+      burnTime: 30,
+      fxLevel: 4,
+      propagator: 'large',
+      onExtinguish: () => {
+        PlaySound('dontstarve/common/fireOut', inst.position);
       },
-      { fire },
-    );
+      onBurnt: () => {
+        DefaultBurntStructureFn(inst);
+        burn.dispose();
+      },
+    });
     inst.onRemove(() => burn.dispose());
 
     inst.OnSave = onsave;

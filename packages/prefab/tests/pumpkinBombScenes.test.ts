@@ -20,7 +20,6 @@ import type { PrefabInstance } from '../src/prefabInstance';
 import { PUMPKIN_BOMB_EXPLODE_FX_ID, PUMPKIN_BOMB_ID, PumpkinBombEntity } from '../src/pumpkin_bomb';
 import { punchingBagPrefabs } from '../src/punchingbag';
 import { TheSim } from '../src/TheSim';
-import { FireFxHost } from '../src/treeFire';
 import { Update } from '../src/update';
 import type { PrefabWorldContext } from '../src/worldContext';
 
@@ -129,9 +128,7 @@ function setup() {
   );
   const { prefabs } = items;
   prefabs.register(pigmanPrefabs({ isInLight: () => true }));
-  prefabs.register(
-    punchingBagPrefabs({ fire: FireFxHost.create(), sprites: items.world.sprites } as unknown as PrefabWorldContext),
-  );
+  prefabs.register(punchingBagPrefabs({ sprites: items.world.sprites } as unknown as PrefabWorldContext));
   const ids = new Map<unknown, string>();
   const effects: Effect[] = [];
   const states: { tick: number; entity: string; name: string }[] = [];

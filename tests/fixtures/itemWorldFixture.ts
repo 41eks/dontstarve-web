@@ -15,6 +15,7 @@ import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot
 import { GROUND_ART_DEFINITIONS, GroundItemAssets } from '../../packages/prefab/src/groundItems';
 import type { GroundItemDefinition, ItemPrefabWorld } from '../../packages/prefab/src/groundPrefab';
 import { flingLoot, itemPrefabs, type FlungLoot } from '../../packages/prefab/src/itemPrefabs';
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { ITEM_PREFAB_IDS } from '../../src/prefabDefinitions';
@@ -118,6 +119,7 @@ export class ItemWorldFixture {
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));
     const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
+    this.prefabs.register(burnFxPrefabs());
     this.prefabs.register(
       Object.fromEntries(Object.entries(itemPrefabs(this.world, noArtIds)).filter(([id]) => ids.has(id))),
     );

@@ -18,7 +18,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FlowerInstance, flowerPrefabs, type FlowerAnimation } from '../src/flower';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { FireFxHost } from '../src/treeFire';
 import { createDeployMap } from '../src/deployMap';
 import { deployActor, landTurf } from './deployActor';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
@@ -75,12 +74,10 @@ function setup(random = () => 0.5) {
     TheCamera: fixedCamera(0),
     renderer: { domElement: canvas } as unknown as THREE.WebGLRenderer,
   };
-  const fire = FireFxHost.create('/dst/data/anim'),
-    displays = new PrefabDisplayGroup(scene);
+  const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
   prefabs.register(
     flowerPrefabs({
-      fire,
       random,
     }),
   );
@@ -120,7 +117,6 @@ function setup(random = () => 0.5) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };
@@ -462,8 +458,7 @@ it('uses the live instance in source callbacks and declares type changes without
   const random = vi.fn(() => 0.5);
   const killed = vi.fn();
   TheWorld.ListenForEvent('plantkilled', killed);
-  const fire = FireFxHost.create('/dst/data/anim');
-  const flower = new FlowerInstance({ fire }, random);
+  const flower = new FlowerInstance(random);
   flower.setPosition(3, 0, 6);
   try {
     expect(flower.sprite.loaded).toBe(false);
@@ -513,7 +508,6 @@ it('uses the live instance in source callbacks and declares type changes without
     expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
   } finally {
     flower.remove();
-    fire.dispose();
   }
 });
 

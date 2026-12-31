@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
@@ -109,6 +110,7 @@ async function setup() {
     tickingarea: area.query,
     physics,
   });
+  prefabs.register(burnFxPrefabs());
   /** Whether the whole map is ocean, as the replays switch it, or where it is. */
   let ocean: (point: { x: number }) => boolean = () => false;
   const SummonSpawn = vi.fn<(pt: Vector3) => PrefabInstance | undefined>();
@@ -121,12 +123,9 @@ async function setup() {
     IsOceanAtPoint: x => ocean({ x }),
     GetTile: () => WORLD_TILES.IMPASSABLE,
   });
-  const houndWorld: Parameters<typeof houndPrefabs>[0] = {
-    physics,
-  };
   TheWorld.AddComponent('hounded', { SummonSpawn } as never);
-  prefabs.register(houndPrefabs(houndWorld));
-  prefabs.register(wargletPrefabs(houndWorld));
+  prefabs.register(houndPrefabs());
+  prefabs.register(wargletPrefabs());
   prefabs.register(pigmanPrefabs({ physics } as Parameters<typeof pigmanPrefabs>[0]));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.hounds);
@@ -809,7 +808,10 @@ async function replay(
   const sounds: [string, number][] = [];
   const playing = new Set<string>();
   vi.spyOn(SoundEmitter.prototype, 'PlaySound').mockImplementation(((path: string, name?: string) => {
-    sounds.push([path, tick]);
+    // Its flame's sounds are the flame's own.
+    if (name !== 'fire' && !/common\/fire(Burst|Out)/.test(path)) {
+      sounds.push([path, tick]);
+    }
     playing.add(name ?? path);
   }) as never);
   vi.spyOn(SoundEmitter.prototype, 'PlayingSound').mockImplementation(name => playing.has(name));

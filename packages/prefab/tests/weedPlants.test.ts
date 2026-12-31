@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal, GetTime, scheduler } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
@@ -19,7 +20,6 @@ import { WEED_FORGETMELOTS_CONFIG as CONFIG } from '../src/generated/weed_forget
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
 import { TILE_SIZE } from '../src/tile';
-import { FireFxHost } from '../src/treeFire';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { LuaMath } from '../src/util';
 import { WEED_FORGETMELOTS_ID, weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
@@ -48,7 +48,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const fire = FireFxHost.create('/dst/data/anim');
+  prefabs.register(burnFxPrefabs());
   const turf = new TurfMap(20 * TILE_SIZE, undefined, WORLD_TILES.DIRT as never);
   TheWorld.BindMap(turf);
   const map = createFarmMap({ turf, entities: prefabs });
@@ -60,9 +60,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   TheWorld.AddComponent('farming_manager', farming_manager as never);
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
   mockSpawnPrefab(spawnPrefab);
-  const world = {
-    fire,
-  } as unknown as WeedWorld;
+  const world = {} as unknown as WeedWorld;
   const definitions = weedPlantPrefabs(world);
   prefabs.register(farmPrefabs({}));
   prefabs.register(definitions);
@@ -80,7 +78,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     map.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   });
   return {
     scene,

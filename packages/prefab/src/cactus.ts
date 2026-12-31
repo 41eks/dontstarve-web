@@ -126,18 +126,14 @@ function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
   pickable.ontransplantfn = () => ontransplantfn(inst);
 
   // MakeLargeBurnable + MakeMediumPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'medium',
-      burnTime: 30,
-      fxLevel: 4,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'medium',
+    burnTime: 30,
+    fxLevel: 4,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   return inst;
 }

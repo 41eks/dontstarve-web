@@ -46,7 +46,7 @@ const gooseFloating = { floater: CONFIG.floater, effects: recordedFloatEffects(C
 function MakeWereItem(were_mode: WereMode, world: ItemPrefabWorld): ItemPrefabDefinition {
   const definition = groundItemPrefab(`wereitem_${were_mode}`, world, {
     // Lua 69-70: MakeSmallBurnable(inst) and MakeSmallPropagator(inst)
-    configure: inst => bindBurnableItem(inst, world),
+    configure: inst => bindBurnableItem(inst),
     ...(were_mode === CONFIG.wereMode ? { floating: gooseFloating } : {}),
   });
   return {

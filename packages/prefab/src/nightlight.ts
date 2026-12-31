@@ -119,10 +119,6 @@ const OnHaunt: OnHauntFn = inst => {
 
 /** nightlight.lua fn. The world's nightlightmanager (ms_registernightlight) is not ported. */
 function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightInstance {
-  const { fire } = world;
-  if (!fire) {
-    throw new Error("A nightlight needs the world's fire effects");
-  }
   const inst = new NightLightInstance(
     NIGHT_LIGHT_ID,
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
@@ -142,7 +138,6 @@ function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightIns
   const fueled = addComponent(inst, 'fueled', Fueled<NightLightInstance>);
   const burnable = addComponent(inst, 'burnable', Burnable);
   const [x, y, z] = CONFIG.burnable.offset;
-  burnable.SetFXSpawner(data => fire.spawnNightlightFlame(inst, data));
   burnable.AddBurnFX(
     CONFIG.burnable.fxPrefab,
     { x, y, z },

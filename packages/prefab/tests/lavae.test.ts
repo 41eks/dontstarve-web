@@ -60,7 +60,7 @@ async function setup() {
     physics: new PhysicsWorld(),
   });
   mockSpawnPrefab((prefab, at) => (prefab === 'houndfire' ? spawnLoot(prefab) : prefabs.spawn(prefab, at)));
-  prefabs.register(lavaePrefabs({}));
+  prefabs.register(lavaePrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaes);
   return {

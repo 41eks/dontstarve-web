@@ -16,7 +16,6 @@ import { WOOD_TABLE_SQUARE_CONFIG } from '../src/generated/wood_table_square.sch
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -38,7 +37,6 @@ function setup() {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    fire = FireFxHost.create(),
     inventory = createPickupInventory();
   const collapse = vi.fn();
   const items = new ItemWorldFixture(scene, null!, null, inventory, '/dst/data/anim', new THREE.Object3D(), {}, {
@@ -53,7 +51,6 @@ function setup() {
     cameraFacing: createSignal(8),
     cameraHeading: createSignal(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -91,7 +88,6 @@ function setup() {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };

@@ -18,7 +18,6 @@ import {
   findHiveHauntTarget,
   type HiveBody,
   type HiveChild,
-  type HiveWorld,
 } from './hive';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -113,7 +112,7 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
   );
 };
 
-function fn(world: HiveWorld): ReturnType<Lua.fn> {
+function fn(): ReturnType<Lua.fn> {
   const inst = new WasphiveInstance(
     WASPHIVE_ID,
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
@@ -155,7 +154,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
     spawner.childreninside = 0;
   }
   addComponent(inst, 'lootdropper', LootDropper).SetLoot([...CONFIG.loot]);
-  addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
+  addHiveBurnable(inst, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
 
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<WasphiveInstance, PrefabInstance>);
   const [near, far] = CONFIG.proximity;
@@ -180,12 +179,10 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   return inst;
 }
 
-export function wasphivePrefabs(
-  world: HiveWorld,
-): Readonly<Record<typeof WASPHIVE_ID, PrefabEntityDefinition<WasphiveInstance>>> {
+export function wasphivePrefabs(): Readonly<Record<typeof WASPHIVE_ID, PrefabEntityDefinition<WasphiveInstance>>> {
   return {
     [WASPHIVE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: WASPHIVE_ARCHIVES,

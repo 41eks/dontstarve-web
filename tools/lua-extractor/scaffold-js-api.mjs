@@ -103,7 +103,7 @@ export function mapQuery(node, argument, vector) {
 
 /** worldstate.lua's variables that `TheWorld.state` of TheWorld.ts has as a signal. The others have no source yet. */
 export const WORLD_STATE_SIGNALS = new Set(
-  `phase isday isdusk isnight moonphase iswaxingmoon isfullmoon isnewmoon cavephase iscaveday iscavedusk iscavenight
+  `cycles phase isday isdusk isnight moonphase iswaxingmoon isfullmoon isnewmoon cavephase iscaveday iscavedusk iscavenight
   cavemoonphase iscavewaxingmoon iscavefullmoon iscavenewmoon nightmarephase season isautumn iswinter isspring issummer
   precipitation israining issnowing isacidraining issnowcovered iswet temperature moisture moistureceil
   precipitationrate snowlevel wetness`.split(/\s+/),

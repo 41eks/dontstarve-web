@@ -28,7 +28,7 @@ import { canDoSceneAction } from '../../../tests/fixtures/sceneActions';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();

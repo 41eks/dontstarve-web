@@ -126,7 +126,7 @@ export function plantablePrefabs(world: ItemPrefabWorld): Record<string, ItemPre
       id,
       groundItemPrefab(id, world, {
         configure: inst => {
-          bindBurnableItem(inst, world);
+          bindBurnableItem(inst);
           MakeHauntableLaunchAndIgnite(inst);
         },
       }),

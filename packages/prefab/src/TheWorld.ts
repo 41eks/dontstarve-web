@@ -29,7 +29,7 @@ const CAVE_STATES = {
 
 /**
  * TheWorld.state: worldstate.lua's variables under their Lua names, each a signal of the bound world, read with `value`
- * or, in an effect or memo, `get()`. One the project publishes no source for, such as `cycles`, is not here.
+ * or, in an effect or memo, `get()`. One the project publishes no source for, such as `remainingdaysinseason`, is not here.
  */
 class WorldState {
   /** WatchWorldState over a source the world bound with bindWorldContent, as a signal of the caller's own. */
@@ -58,6 +58,9 @@ class WorldState {
   }
   get isnight(): WorldStates['isnight'] {
     return this.surface.isnight;
+  }
+  get cycles(): WorldStates['cycles'] {
+    return getWorldStates().cycles;
   }
   get moonphase(): WorldStates['moonphase'] {
     return this.surface.moonphase;

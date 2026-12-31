@@ -48,7 +48,7 @@ export function spiderMutatorPrefabs(world: ItemPrefabWorld): Record<string, Ite
     [MUTATOR_WATER_ID]: groundItemPrefab(MUTATOR_WATER_ID, world, {
       configure: inst => {
         MakeHauntableLaunch(inst);
-        bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
+        bindBurnableItem(inst);
       },
     }),
   };

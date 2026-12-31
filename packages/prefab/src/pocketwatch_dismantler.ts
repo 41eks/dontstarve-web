@@ -11,7 +11,7 @@ export const POCKETWATCH_DISMANTLER_ID = 'pocketwatch_dismantler' as const;
 export function pocketWatchDismantlerPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
   const definition = groundItemPrefab(POCKETWATCH_DISMANTLER_ID, world, {
     // Lua 43-44: MakeSmallBurnable(inst, TUNING.SMALL_BURNTIME) and MakeSmallPropagator(inst).
-    configure: inst => bindBurnableItem(inst, world),
+    configure: inst => bindBurnableItem(inst),
   });
   return {
     ...definition,

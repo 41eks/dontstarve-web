@@ -56,7 +56,7 @@ function fish_init(inst: ItemEntity): void {
 /** Lua 263-265. */
 export function spoiledfoodPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   // Lua 137-138
-  const burn = (inst: ItemEntity) => bindBurnableItem(inst, world);
+  const burn = (inst: ItemEntity) => bindBurnableItem(inst);
   return {
     spoiled_food: constructedItemPrefab('spoiled_food', world, inst => fn(inst, food_init), burn),
     spoiled_fish: constructedItemPrefab('spoiled_fish', world, inst => fn(inst, fish_init), burn),

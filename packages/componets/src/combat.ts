@@ -132,7 +132,7 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
       DropItem?(item: CombatWeapon, wholestack: boolean): object | undefined;
       /** inventory.ignorecombat: GetAttacked skips ApplyDamage. */
       readonly ignorecombat?: boolean;
-      /** inventory:ApplyDamage: equipped armor absorbs its share before health; creature inventories wear none. */
+      /** inventory:ApplyDamage: equipped armor absorbs its share before health. */
       ApplyDamage?(damage: number, attacker?: CombatActor, weapon?: CombatWeapon): number;
       /** inventory:GiveItem, as the work an attacker does gives it what it works loose. */
       GiveItem?(entity: unknown, source?: { x: number; y: number; z: number }): boolean;

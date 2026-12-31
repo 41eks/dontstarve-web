@@ -496,6 +496,21 @@
    "dontstarve/common/cookingpot_close",
    "dontstarve/common/cookingpot_finish"
   ],
+  "armor_bramble": [
+   "dontstarve/common/together/armor/cactus"
+  ],
+  "armor_lunarplant": [
+   "dontstarve/common/together/armor/cactus"
+  ],
+  "armor_lunarplant_glow_fx": [
+   "dontstarve/common/together/armor/cactus"
+  ],
+  "armor_lunarplant_husk": [
+   "dontstarve/common/together/armor/cactus"
+  ],
+  "armor_lunarplant_husk_glow_fx": [
+   "dontstarve/common/together/armor/cactus"
+  ],
   "armor_yoth_knight": [
    "dontstarve/wilson/hit_armour"
   ],
@@ -665,6 +680,12 @@
   ],
   "beetletaur_fossilized_break_fx_right": [
    "dontstarve/creatures/slurtle/shatter"
+  ],
+  "bernie_big": [
+   "dontstarve/common/treefire"
+  ],
+  "bernie_big_fire": [
+   "dontstarve/common/treefire"
   ],
   "berries": [
    "dontstarve/wilson/harvest_berries",
@@ -1406,9 +1427,11 @@
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "character_fire": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "character_fire_flicker": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "charlie_boss": [
@@ -4255,6 +4278,7 @@
    "dontstarve/creatures/together/lavae/sleep"
   ],
   "lavalight": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "leafpile_red_shatter_fx": [
@@ -4536,6 +4560,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4550,6 +4575,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4564,6 +4590,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4578,6 +4605,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4592,6 +4620,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4606,6 +4635,7 @@
    "dontstarve/characters/wurt/merm/warrior/yell",
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
+   "dontstarve/common/together/armor/cactus",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],

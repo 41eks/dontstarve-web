@@ -146,8 +146,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
     readonly preciptype: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
     readonly precipitationRate: import('@dontstarve-web/signals').ReadonlySignal<number>;
   };
-  /** SpawnPrefab("fire") for what burns; the world's shared fire art and firefx updates. */
-  fire?: import('./treeFire').FireFxHost;
   /** Seconds from `now` (scheduler time) to the next day boundary: the delay of a WatchWorldState("cycles") timer. */
   secondsUntilNextDay?: (now: number) => number;
   /** TheWorld.GroundCreep. */
@@ -161,13 +159,12 @@ const PLANT_WORLD_SERVICES = new WeakMap<PlantPrefabWorld, Readonly<Partial<Pref
 
 /**
  * TheWorld as the plant prefabs' callbacks and Make* helpers reach it: one frozen object per plant world, shared by all
- * its plants, with fire art and seasons.
+ * its plants, with seasons.
  */
 export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<PrefabWorldContext>> {
   let services = PLANT_WORLD_SERVICES.get(world);
   if (!services) {
     services = Object.freeze({
-      fire: world.fire,
       tickingarea: world.tickingarea,
       physics: world.physics,
     } satisfies Partial<PrefabWorldContext>);
@@ -177,7 +174,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
 }
 
 export interface PlantPrefabWorld {
-  readonly fire: import('./treeFire').FireFxHost;
   /** TheCamera heading in degrees, for two- and four-facing art. */
   readonly cameraHeading?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** Rain belongs to the injected world. */

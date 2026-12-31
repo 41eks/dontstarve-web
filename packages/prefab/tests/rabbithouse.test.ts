@@ -10,7 +10,6 @@ import { RABBITHOUSE_CONFIG } from '../src/generated/rabbithouse.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { RabbitHouseGlowFxInstance, RabbitHouseInstance } from '../src/rabbithouse';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -56,7 +55,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const world = {
     scene,
@@ -67,7 +65,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   // Tile keys need the world's map size; without it every position shares one key. Bound before any tracker exists.
@@ -102,7 +99,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
       unbindGrid?.();
     },

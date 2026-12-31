@@ -71,18 +71,14 @@ function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
   pickable.quickpick = true;
 
   // MakeSmallBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 10,
-      fxLevel: 2,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 10,
+    fxLevel: 2,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   inst.OnSave = (_inst, data) => onsave(inst, data);

@@ -282,13 +282,6 @@ export const on_load: OnLoadFn = (inst, data) => {
 function MakePunchingBag(world: PrefabWorldContext, sprites: SpriteResources): Record<PunchingBagId, DefaultFn> {
   /** Lua 160-266. */
   const basefn: BaseFn = (build, tags) => {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A punchingbag needs the world's fire effects");
-    }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
-      fire,
-    };
     // Lua 161
     build = build ?? CONFIG.build;
     // Lua 163-170, 183-185: the transform, AnimState (SetBank / SetBuild come from the definition's assets) and
@@ -367,19 +360,15 @@ function MakePunchingBag(world: PrefabWorldContext, sprites: SpriteResources): R
     MakeHauntable(inst);
     // Lua 245-247: MakeMediumBurnable(inst, nil, nil, true), SetOnBurntFn(on_burnt) and MakeMediumPropagator. The
     // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
-    const burn = new BurnableBinding(
-      inst,
-      {
-        burnTime: CONFIG.burnfx.burnTime,
-        fxLevel: CONFIG.burnfx.level,
-        propagator: CONFIG.propagator,
-        onBurnt: () => {
-          on_burnt(inst);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(inst, {
+      burnTime: CONFIG.burnfx.burnTime,
+      fxLevel: CONFIG.burnfx.level,
+      propagator: CONFIG.propagator,
+      onBurnt: () => {
+        on_burnt(inst);
+        burn.dispose();
       },
-      burnEnvironment,
-    );
+    });
     inst.onRemove(() => burn.dispose());
 
     // Lua 250-254

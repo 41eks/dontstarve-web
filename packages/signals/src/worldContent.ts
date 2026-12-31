@@ -15,6 +15,7 @@ import type { Quaternion, Vector3 } from 'three';
 /** Named world inputs; compatible with erasableSyntaxOnly. */
 export const WorldContentKey = {
   Cycle: 'cycle',
+  Cycles: 'cycles',
   NightmarePhase: 'nightmarephase',
   Moon: 'moon',
   Season: 'season',
@@ -42,6 +43,8 @@ export type WorldContentKey = (typeof WorldContentKey)[keyof typeof WorldContent
 
 export interface WorldContentValues {
   cycle: WorldPhase;
+  /** worldstate.lua cycles: the whole days the clock has run, 0 on the first. */
+  cycles: number;
   nightmarephase: WorldNightmarePhase;
   moon: WorldMoonState;
   season: SeasonState;

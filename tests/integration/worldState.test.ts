@@ -215,6 +215,7 @@ describe('session world temperature', () => {
     const cycleChanges = vi.fn(),
       stopCycle = onSignalChange(state.cycle, cycleChanges);
     expect(state.cycle.value).toBe('night');
+    expect(TheWorld.state.cycles.value).toBe(9);
     const nightChanges = vi.fn(),
       stopNight = onSignalChange(state.isNight, nightChanges);
     expect(state.isNight.value).toBe(true);
@@ -247,6 +248,7 @@ describe('session world temperature', () => {
     expect(localTemperature.value).toBe(state.temperature.value);
     expect(state.clock.value.phase).toBe('day');
     expect(cycleChanges).toHaveBeenCalledExactlyOnceWith('day', 'night');
+    expect(TheWorld.state.cycles.value).toBe(10);
     expect(state.isNight.value).toBe(false);
     expect(nightChanges).toHaveBeenCalledExactlyOnceWith(false, true);
     expect(state.moonPhase.value).toBe('full');

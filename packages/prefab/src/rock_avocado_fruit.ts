@@ -161,7 +161,7 @@ export function rockAvocadoFruitPrefabs(world: ItemPrefabWorld): Record<string, 
   return {
     rock_avocado_fruit_ripe: groundItemPrefab('rock_avocado_fruit_ripe', world, {
       configure: inst => {
-        bindBurnableItem(inst, world);
+        bindBurnableItem(inst);
         // Lua 227: MakeHauntableLaunchAndPerish(inst)
         MakeHauntableLaunchAndPerish(inst);
         inst.ListenForEvent('split_open', () =>

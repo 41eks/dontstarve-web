@@ -5,7 +5,6 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
 import { grassPrefabs, GRASS_REGROW_TIME } from '../src/grass';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
-import { FireFxHost } from '../src/treeFire';
 import type { PlantPrefabWorld } from '../src/worldContext';
 import type { SpriteResources, SpriteState } from '@dontstarve-web/display';
 import type { PrefabEntityDefinition, PrefabInstance } from '../src/prefabInstance';
@@ -23,11 +22,10 @@ function setup() {
     throw new Error('Logical plants must not load art');
   });
   vi.stubGlobal('fetch', fetch);
-  const fire = FireFxHost.create('/dst/data/anim');
   const { season, unbind } = bindTestWorld();
   const spawnGroundItem = vi.fn();
   mockItemSpawner(spawnGroundItem);
-  const world: PlantPrefabWorld = { fire };
+  const world: PlantPrefabWorld = {};
   const position = new Vector3(3, 0, 6);
   /** The prefab's fn, then SpawnPrefab's SetPosition, without a manager or display. */
   const spawn = <T extends PrefabInstance<SpriteState, object>>(definition: PrefabEntityDefinition<T>): T => {
@@ -42,7 +40,6 @@ function setup() {
     fetch,
     spawnGroundItem,
     dispose: () => {
-      fire.dispose();
       unbind();
     },
   };

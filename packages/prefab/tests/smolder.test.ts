@@ -6,10 +6,11 @@ import { InventoryItem } from '../../componets/src/inventoryitem';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { Propagator } from '../../componets/src/propagator';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
+import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
+import { PrefabDisplayGroup } from '../../display/src/prefabDisplayGroup';
 import { addComponent } from '../src/components';
 import { createEmptyEntity, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { PlaySound } from '../src/sound';
-import { FireFxHost } from '../src/treeFire';
 
 const stop = vi.hoisted(() => vi.fn());
 vi.mock('../src/sound', () => ({
@@ -18,10 +19,9 @@ vi.mock('../src/sound', () => ({
 }));
 
 function setup() {
-  const fire = FireFxHost.create();
+  prefabManager(new PrefabDisplayGroup(new THREE.Scene()), undefined, {}, () => ({}));
   const inst = prefabInstance(withEntity(new THREE.Group(), 'treasurechest')) as PrefabInstance;
   const burnable = addComponent(inst, 'burnable', Burnable);
-  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
   const propagator = addComponent(inst, 'propagator', Propagator, 'small');
   const heat = () => {
     for (let i = 0; i < 400 && !burnable.IsSmoldering(); i++) {
@@ -29,11 +29,11 @@ function setup() {
       scheduler.advance(0.5);
     }
   };
-  return { fire, inst, burnable, propagator, heat };
+  return { inst, burnable, propagator, heat };
 }
 
 it('smokes audibly while smoldering, until it ignites', () => {
-  const { fire, inst, burnable, propagator, heat } = setup();
+  const { inst, burnable, propagator, heat } = setup();
   const attach = vi.spyOn(inst.sprite, 'attachFx'),
     detach = vi.spyOn(inst.sprite, 'detachFx');
   heat();
@@ -47,11 +47,10 @@ it('smokes audibly while smoldering, until it ignites', () => {
   expect(detach).toHaveBeenCalledExactlyOnceWith(attach.mock.calls[0][0]);
   expect(stop).toHaveBeenCalledOnce();
   inst.remove();
-  fire.dispose();
 });
 
 it('starts below zero heat after being smothered, then can smolder again', () => {
-  const { fire, inst, burnable, propagator, heat } = setup();
+  const { inst, burnable, propagator, heat } = setup();
   heat();
   burnable.SmotherSmolder();
   expect(inst.hasTag('smolder')).toBe(false);
@@ -65,11 +64,10 @@ it('starts below zero heat after being smothered, then can smolder again', () =>
   const detach = vi.spyOn(inst.sprite, 'detachFx');
   inst.remove();
   expect(detach).toHaveBeenCalledOnce();
-  fire.dispose();
 });
 
 it('burns whoever picks up a smoldering item, and holds off heat for 5 s once it is dropped', () => {
-  const { fire, inst, burnable, propagator, heat } = setup();
+  const { inst, burnable, propagator, heat } = setup();
   const item = new InventoryItem(inst);
   const player = createEmptyEntity('wilson').instance;
   const health = addComponent(player, 'health', Health, 100);
@@ -99,5 +97,4 @@ it('burns whoever picks up a smoldering item, and holds off heat for 5 s once it
   item.dispose();
   inst.remove();
   player.remove();
-  fire.dispose();
 });

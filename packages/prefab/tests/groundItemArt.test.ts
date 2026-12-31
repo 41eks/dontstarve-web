@@ -188,24 +188,24 @@ it("spawns a burning item's fire on ignition, turns it with the world camera and
     const log = world.spawn('log', 'log');
     const { sprite } = prefabInstance(log)!;
     // Burnable:SpawnFX: an item that is not burning has no fire entity.
-    expect(sprite.fx.value.has('fire')).toBe(false);
+    expect(sprite.fx.value.size).toBe(0);
     const burnable = world.manager.entities.get('log')!.components.burnable!;
     burnable.Ignite();
-    // fire.lua only plays its level's clip: the log draws it as a shared-batch instance, turned to the camera in the
-    // batches' shader, with no display or model of its own.
-    expect(sprite.fx.value.get('fire')!.display).toBeUndefined();
-    const display = prefabDisplay(log)!;
-    await display.artLoaded();
-    expect(display.batchedEffects).toHaveLength(1);
-    expect(log.children.some(child => child.name === 'fire')).toBe(false);
+    // The fire is a prefab of its own under the log's model, a shared-batch instance turned to the camera in the shader.
+    const [fire] = burnable.fxchildren;
+    const flame = prefabDisplay(fire.transform.model) as PrefabDisplay;
+    await Promise.all([(prefabDisplay(log) as PrefabDisplay).artLoaded(), flame.artLoaded()]);
+    expect(sprite.fx.value.size).toBe(1);
+    expect(flame.model.parent).toBe(log);
     const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3);
     camera.turn(rotation);
     prepareSpritePick(log);
-    expect(log.children[0].getWorldQuaternion(new THREE.Quaternion()).angleTo(rotation)).toBeLessThan(1e-7);
+    const [node] = log.children.filter(child => child !== flame.model);
+    expect(node.getWorldQuaternion(new THREE.Quaternion()).angleTo(rotation)).toBeLessThan(1e-7);
     // Burnable:KillFX.
     burnable.Extinguish();
-    expect(sprite.fx.value.has('fire')).toBe(false);
-    expect(display.batchedEffects).toEqual([]);
+    expect(sprite.fx.value.size).toBe(0);
+    expect(flame.model.parent).not.toBe(log);
   } finally {
     world.dispose();
     camera.unbind();

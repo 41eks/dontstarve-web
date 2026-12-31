@@ -32,7 +32,6 @@ import {
   SetHoundArt,
   sounds,
   WatchDay,
-  type HoundWorld,
 } from './hound';
 import type { PrefabEntityDefinition, PrefabInstance } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -301,15 +300,11 @@ const NumHoundsToSpawn: Lua.NumHoundsToSpawn = luaFunction('NumHoundsToSpawn', (
 });
 
 /** Lua 235-366: fncommon on the master sim, in its order. */
-function fncommon(
-  world: HoundWorld,
-  position: ReadonlyVector3,
-  sprites: { readonly archives: unknown },
-): WargletInstance {
+function fncommon(position: ReadonlyVector3, sprites: { readonly archives: unknown }): WargletInstance {
   const { clips } = CONFIG;
   const inst = new WargletInstance(WARGLET_ID, new SpriteState({ name: clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  BindHoundWorld(inst, world);
+  BindHoundWorld(inst);
 
   // Lua 244-249. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -448,10 +443,10 @@ function fncommon(
 }
 
 /** Lua 368. */
-export function wargletPrefabs(world: HoundWorld): Record<typeof WARGLET_ID, PrefabEntityDefinition<WargletInstance>> {
+export function wargletPrefabs(): Record<typeof WARGLET_ID, PrefabEntityDefinition<WargletInstance>> {
   return {
     [WARGLET_ID]: {
-      fn: (position, sprites) => fncommon(world, position, sprites),
+      fn: (position, sprites) => fncommon(position, sprites),
       assets: WARGLET_ART,
       ...houndDefinition,
     },
