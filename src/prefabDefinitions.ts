@@ -83,6 +83,7 @@ import { shadowLeechRegistration, SHADOW_LEECH_ART } from '@dontstarve-web/prefa
 import { rookRegistration, ROOK_ART, ROOK_NIGHTMARE_ART } from '@dontstarve-web/prefab/rook';
 import { deerRegistration, DEER_ART } from '@dontstarve-web/prefab/deer';
 import { DEER_CONFIG } from '../packages/prefab/src/generated/deer.schema';
+import { DEER_BLUE_CONFIG } from '../packages/prefab/src/generated/deer_blue.schema';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
@@ -3247,6 +3248,24 @@ const WORLD_PREFAB_DEFINITIONS = {
           fail(`${path}.migrating`, 'expected true');
         }
         components.migrating = true;
+      }
+      return components;
+    },
+    [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
+  ),
+  // deer.lua redfn and bluefn have no OnSave: health, the keeper with the place beside it, and the cooldown of the cast.
+  gemDeer: describePrefabs(
+    deerRegistration.families.gemDeer,
+    (value, path, context) => {
+      const { entitytracker, ...rest } = object(value, path, ['health', 'knownlocations', 'timer', 'entitytracker']);
+      const components = componentParser({
+        keys: ['health', 'knownlocations', 'timer'],
+        componentHealth: true,
+        // The longer of the two casts' cooldowns.
+        timers: { deercast_cd: DEER_BLUE_CONFIG.cast.cooldown },
+      })(rest, path, context);
+      if (entitytracker !== undefined) {
+        components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['keeper']);
       }
       return components;
     },

@@ -352,7 +352,7 @@ export function createDeerHerd(
   };
 }
 
-/** deer and the fx of its growing antler on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+/** deer, deer_red, deer_blue and the fx of the first's growing antler and the others' broken chains on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerDeer(
   target: ScenePrefabTarget,
   { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,

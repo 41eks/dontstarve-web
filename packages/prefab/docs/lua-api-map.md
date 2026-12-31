@@ -132,7 +132,7 @@
 | `Physics:SetMotorVelOverride(x, y, z)`、`Physics:ClearMotorVelOverride()` | `inst.physics.SetMotorVelOverride(dstUnitsToWorld(x), y, z)`、`inst.physics.ClearMotorVelOverride()`（`PhysicsState`） | `SGspider.ts`（`warrior_attack`）、`SGrook.ts`（`run_stop`） | 覆盖值在清除前代替电机驱动刚体，`SetMotorVel`／`Stop` 只改其下的电机；`GetMotorVel` 仍返回电机。电机速度按实体的 `Transform` 缩放放大（`rocky.lua`、`fruitfly.lua` 因此除以 scale），`warglet` 的速度也除以 1.5 |
 | `locomotor:EnableGroundSpeedMultiplier(enable)` | `LocoMotor.EnableGroundSpeedMultiplier(enable)` | `SGspider.ts`（`warrior_attack`） | 记录 `enablegroundspeedmultiplier` 并清除临时倍率；蛛网和地皮的减速未移植 |
 | `locomotor:PushTempGroundSpeedMultiplier(mult, tile)` | `LocoMotor.PushTempGroundSpeedMultiplier(mult)`，`TempGroundSpeedMultiplier()` 读取 | `honey_trail.ts` | 推入后有效一个 tick；玩家经 `player_common.ts` 的 `GetSpeedMultiplier` 读取。`tile` 和 `modifytempgroundspeedmultiplier` 未移植 |
-| `commander`、`epicscare` 组件 | `componets/src/commander.ts`、`epicscare.ts` | `beequeen.ts` | 距离为世界单位 |
+| `commander`、`epicscare` 组件 | `componets/src/commander.ts`、`epicscare.ts` | `beequeen.ts`；士兵一侧的 `gotcommander`、`lostcommander` 见 `deer.ts` | 距离为世界单位 |
 | 带刚体的飞行生物升空、降落 | 定义的 `physics` 写 `followBody: true, followHeight: true`，实体随刚体的三个轴移动；`SetMotorVel(x, y, z)`／`SetMotorVelOverride` 用世界单位 | `dragonfly.ts`、`SGdragonfly.ts`（`flyaway`、`land`） | `z` 是右向分量；离地 0.1 以内按 `y = 0` |
 | `GroundPounder`、`RampingSpawner`、`Stunnable` | `packages/componets/src` 的同名类 | `dragonfly.ts` | `GroundPounder` 只移植环形模式，长度字段用 DST 单位；`RampingSpawner` 的第二个构造参数是 `SpawnPrefab` |
 | `Physics:SetMotorVel(x, y, z)` 带竖直分量、`Physics:Stop`、落地 `Teleport(x, 0, z)` | 实例的 `motor`（源单位，前／上／右）由逐帧更新积分到位置，`GetHeight()` 返回源单位高度 | `birds.ts` | 不绑定刚体；只有飞离和下落的鸟会离开地面 |
@@ -414,8 +414,8 @@
 | `TileGroupManager:IsShallowOceanTile(tile)`、`IsTemporaryTile(tile)` | `isShallowOceanTile`、`isTemporaryTile`（`turfMap.ts`） | `drownable.ts`、`ocean_util.ts` | 临时地皮按 tiledefs.lua 的 `istemptile`；`LUNAR_MARSH`、`SHADOW_MARSH`、`CHARLIE_VINE` 没有定义，未列入 |
 | `TheWorld.topology.nodes`、`TheSim:WorldPointInPoly(x, z, node.poly)` | `TheWorld.topology`（`BindTopology` 绑定）的 `nodes`、`GetNodeIdAtPoint(point)` | `ocean_util.ts`（`FindRandomPointOnShoreFromOcean`） | 存档导入不含多边形，改为比较该点所在格的节点 ID |
 | `TheWorld.components.playerspawner:GetAnySpawnPoint()` | 同名方法（`playerspawner.ts`） | `ocean_util.ts` | 出生点未导入，返回原版没有登记出生点时的 (0, 0, 0) |
-| `inst.components.drownable` | `Drownable`（`componets/src/drownable.ts`） | `spider.ts` | 只有生物的部分；`OnFallInOcean`、`OnFallInVoid` 接收 `Vector3`。玩家的镜头、鼠标上的物品、`DropInventory` 和湿度以外的伤害未移植 |
-| `CommonStates.AddSinkAndWashAshoreStates`、`AddVoidFallStates`，`CommonHandlers.OnSink`、`OnFallInVoid` | `commonstates.ts` 的同名函数 | `SGspider.ts` | `washashore_puddle_fx` 和 `fallingswish_lines` 所在图层没有对应渲染，未生成 |
+| `inst.components.drownable` | `Drownable`（`componets/src/drownable.ts`） | `spider.ts`、`deer.ts` | 只有生物的部分；`OnFallInOcean`、`OnFallInVoid` 接收 `Vector3`。玩家的镜头、鼠标上的物品、`DropInventory` 和湿度以外的伤害未移植 |
+| `CommonStates.AddSinkAndWashAshoreStates`、`AddVoidFallStates`，`CommonHandlers.OnSink`、`OnFallInVoid` | `commonstates.ts` 的同名函数 | `SGspider.ts`、`SGdeer.ts`（只有落水） | `washashore_puddle_fx` 和 `fallingswish_lines` 所在图层没有对应渲染，未生成 |
 | `TheWorld.Map:GetTileAtPoint(x, y, z)`、`GetTile(tx, ty)`、`GetTileCoordsAtPoint(x, y, z)`、`GetTileCenterPoint(x, y, z)`、`SetTile(tx, ty, tile)` | `TheWorld.Map` 的同名方法（`TheWorld.ts`、`turfMap.ts`） | `weed_plants.ts`、`wave_shore.ts` | 坐标是场景单位；格子坐标带符号，以世界原点为 0，与原版从地图角起算不同；多返回值是元组；`GetTileCenterPoint(tx, ty)` 的格子写法未移植 |
 | `TheWorld.Map:IsVisualGroundAtPoint(x, y, z)`、`inst:IsOnValidGround()` | `TheWorld.Map.IsVisualGroundAtPoint(x, y, z)` | `lunarthrall_plant.ts` | 按引擎反汇编实现 |
 | `inst:IsOnValidGround()`（entityscript.lua 1814） | `PrefabInstance.IsOnValidGround()` | `pollinator.ts`（`CreateFlower`） | 读 `TheWorld.Map.IsVisualGroundAtPoint` |
