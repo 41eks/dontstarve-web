@@ -363,7 +363,7 @@ return function(scene, read_source, clips)
             AddSoundEmitter = add("SoundEmitter", sound_emitter),
             AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
             AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = plain("Light", { GetDisableOnSceneRemoval = function() return true end }),
-            AddLightWatcher = plain("LightWatcher", { IsInLight = function() return true end, GetLightValue = function() return 1 end }),
+            AddLightWatcher = plain("LightWatcher", { IsInLight = function() return scene.light ~= 0 end, GetLightValue = function() return scene.light or 1 end }),
             AddFollower = plain("Follower"), AddPhysicsWaker = plain("PhysicsWaker"),
             Hide = function() visible = false end, Show = function() visible = true end,
             IsVisible = function() return visible and not limbo end,
@@ -467,7 +467,7 @@ return function(scene, read_source, clips)
         FindEntities_Registered = function(self, x, y, z, radius, tags)
             return find_entities(self, x, y, z, radius, tags.must, tags.cannot, tags.one_of)
         end,
-        GetLightAtPoint = function() return 1 end, -- Daylight.
+        GetLightAtPoint = function() return scene.light or 1 end, -- Daylight.
     })
     env.Entity = { AddNetwork = function(self) self:AttachNetwork() end } -- entityscript.lua wraps it to add the action replica.
     env.TheNet = engine_object(function() end, "TheNet", {
@@ -926,6 +926,14 @@ return function(scene, read_source, clips)
         local inst = entities[args[1]]
         inst[args[2]](inst, args[3] and entities[args[3]] or nil)
     end
+    -- Sets a trap that lies on the ground, with what ACTIONS.BAIT puts in it, if anything: { trap, bait }.
+    function handlers.setTrap(names)
+        local trap = entities[names[1]].components.trap
+        trap:Set()
+        if names[2] then trap:SetBait(entities[names[2]]) end
+    end
+    -- What ACTIONS.CHECKTRAP does: { trap, doer }.
+    function handlers.checkTrap(names) entities[names[1]].components.trap:Harvest(entities[names[2]]) end
     -- { id, data }: as a save restores what the prefab and its components kept.
     function handlers.load(args) entities[args[1]]:SetPersistData(args[2]) end
     function handlers.stackSize(args) entities[args[1]].components.stackable:SetStackSize(args[2]) end

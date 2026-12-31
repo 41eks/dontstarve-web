@@ -22,6 +22,7 @@ export interface AmphibiousCreatureInst {
   getPosition(): Vector3;
   addTag(tag: string): void;
   removeTag(tag: string): void;
+  PushEventImmediate(event: 'ms_enterwater' | 'ms_exitwater'): unknown;
   IsAsleep(): boolean;
   StartUpdatingComponent(cmp: UpdatingComponent): void;
   StopUpdatingComponent(cmp: UpdatingComponent): void;
@@ -118,33 +119,37 @@ export class AmphibiousCreature implements UpdatingComponent {
     return this.transitiondistance;
   }
 
-  /** Lua 52-65. */
+  /** Lua 55-67. */
+  CheckSwimming(): void {
+    // Not ported (Lua 56-58): no_ocean, of a world without has_ocean.
+    // Lua 59: local is_on_land = TheWorld.Map:IsPassableAtPoint(self.inst.Transform:GetWorldPosition())
+    const is_on_land = this.map.IsPassableAtPoint(this.inst.getPosition());
+    if (
+      // Lua 60: self.in_water == is_on_land
+      this.in_water === is_on_land
+    ) {
+      if (
+        // Lua 61: is_on_land
+        is_on_land
+      ) {
+        // Lua 62: self:OnExitOcean()
+        this.OnExitOcean();
+      } else {
+        // Lua 64: self:OnEnterOcean()
+        this.OnEnterOcean();
+      }
+    }
+  }
+
+  /** Lua 69-73. */
   OnUpdate(dt: number): void {
     void dt;
     if (
-      // Lua 53: self.inst.sg == nil or not self.inst.sg:HasStateTag("jumping")
-      this.inst.sg === undefined ||
-      !this.inst.sg.hasStateTag('jumping')
+      // Lua 70: not (self.inst.sg and self.inst.sg:HasStateTag("jumping"))
+      !this.inst.sg?.hasStateTag('jumping')
     ) {
-      // Lua 54: local x, y, z = self.inst.Transform:GetWorldPosition()
-      const position = this.inst.getPosition();
-      // Lua 55: local is_on_land = TheWorld.Map:IsPassableAtPoint(x, y, z)
-      const is_on_land = this.map.IsPassableAtPoint(position);
-      if (
-        // Lua 57: self.in_water == is_on_land
-        this.in_water === is_on_land
-      ) {
-        if (
-          // Lua 58: is_on_land
-          is_on_land
-        ) {
-          // Lua 59: self:OnExitOcean()
-          this.OnExitOcean();
-        } else {
-          // Lua 61: self:OnEnterOcean()
-          this.OnEnterOcean();
-        }
-      }
+      // Lua 71: self:CheckSwimming()
+      this.CheckSwimming();
     }
   }
 
@@ -186,6 +191,8 @@ export class AmphibiousCreature implements UpdatingComponent {
         // Lua 83: self.enterwaterfn(self.inst)
         this.enterwaterfn(this.inst);
       }
+      // self.inst:PushEventImmediate("ms_enterwater")
+      this.inst.PushEventImmediate('ms_enterwater');
     }
   }
 
@@ -213,6 +220,8 @@ export class AmphibiousCreature implements UpdatingComponent {
         // Lua 96: self.exitwaterfn(self.inst)
         this.exitwaterfn(this.inst);
       }
+      // self.inst:PushEventImmediate("ms_exitwater")
+      this.inst.PushEventImmediate('ms_exitwater');
     }
   }
 
