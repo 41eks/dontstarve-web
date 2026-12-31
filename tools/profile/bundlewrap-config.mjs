@@ -16,6 +16,7 @@ import {
 import { BUNDLE_FILE, BUNDLE_TUNING, flashpointOverride, inventoryPhysics, itemSkins } from './bundle-config.mjs';
 import { launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/bundle.lua's `MakeWrap("bundle", "bundle_container", nil, false)` (line 679): the `bundlewrap` item, which
 // shares the `bundle` bank and build. Its bundlemaker names `bundle_container` as the bundling container and `bundle`
@@ -23,6 +24,11 @@ import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs'
 // `bundlemaker:OnStartBundling(doer)`, whose callback `OnStartBundling` takes one wrap off the stack and removes it.
 const profile = {
   file: BUNDLE_FILE,
+  scenes: standardScenes('bundlewrap', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/bundle.lua', 'prefabs/ash.lua'],
+    animations: { bundle: ['bundle.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

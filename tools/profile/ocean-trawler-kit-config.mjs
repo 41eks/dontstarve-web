@@ -4,6 +4,7 @@ import { animAssets, archiveName, args, facings, ops, snapshotClips, tags, writt
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabutil.lua's MakeDeployableKitItem("ocean_trawler_kit", "ocean_trawler", ...): no stategraph and no brain. What
 // it deploys, ocean_trawler, has its own profile (ocean-trawler-config.mjs).
@@ -13,6 +14,11 @@ const deploy = { field: ['deployable', 'ondeploy', 'self', 'point:3,0,7', 'doer'
 
 const profile = {
   file: 'prefabs/ocean_trawler.lua',
+  scenes: standardScenes('ocean_trawler_kit', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/ocean_trawler.lua', 'prefabs/ash.lua'],
+    animations: { ocean_trawler: ['ocean_trawler.zip'], ashes: ['ash.zip'] },
+  }),
   requires: ['prefabutil'],
   scenarios: [
     { name: 'client', master: false, seed: 42 },

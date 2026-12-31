@@ -16,6 +16,7 @@ import {
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'WereItemInstance';
 const file = 'prefabs/wereitems.lua';
@@ -30,6 +31,11 @@ const componentMethods = { edible: getters, bait: [] };
  */
 const profile = {
   file,
+  scenes: standardScenes('wereitem_goose', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/wereitems.lua', 'prefabs/ash.lua'],
+    animations: { wereitems: ['wereitems.zip'], ashes: ['ash.zip'] },
+  }),
   // physics.lua's Launch throws the item; only that it was thrown, and how fast, is of interest here.
   stubs: {
     'wereitem_goose/engine':

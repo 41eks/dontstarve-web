@@ -1,4 +1,5 @@
 import { shadowTrapScenes } from './waxwelljournal-scenes.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * prefabs/waxwelljournal.lua: the Codex Umbra, for the shadow trap its third spell sets (prefabs/shadow_trap.lua). There is
@@ -7,7 +8,14 @@ import { shadowTrapScenes } from './waxwelljournal-scenes.mjs';
  */
 const profile = {
   file: 'prefabs/waxwelljournal.lua',
-  scenes: shadowTrapScenes,
+  scenes: [
+    ...shadowTrapScenes,
+    ...standardScenes('waxwelljournal', {
+      chains: ['fire', 'sinking'],
+      prefabFiles: ['prefabs/waxwelljournal.lua', 'prefabs/ash.lua'],
+      animations: { book_maxwell: ['book_maxwell.zip'], ashes: ['ash.zip'] },
+    }),
+  ],
   scenarios: [],
 };
 

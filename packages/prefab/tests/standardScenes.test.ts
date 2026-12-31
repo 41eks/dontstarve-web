@@ -291,7 +291,8 @@ function replay(profile: string, { entities, steps, operations }: RecordedScene)
 /**
  * The scenes of tools/profile/standard-scenes.mjs's chains, and the entities of each that the chain is about. Those of
  * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet. Nor are those of
- * armor_lunarplant_husk, dead_sea_bones, lunar_forge_kit and wx78module_taser, which are not ported.
+ * armor_lunarplant_husk, dead_sea_bones, decor_portraitframe, lunar_forge_kit, waxwelljournal and wx78module_taser, which
+ * are not ported.
  */
 const SCENES: readonly [profile: string, scene: string, entities: readonly string[]][] = [
   ['chessjunk1', 'standard-blast', ['subject', 'far']],
@@ -343,6 +344,28 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['voidcloth_umbrella', 'standard-sinking', ['subject']],
   ['willow_ember', 'standard-sinking', ['subject']],
   ['wormlight_lesser', 'standard-sinking', ['subject']],
+  ['bedroll_straw', 'standard-fire', ['subject', 'far']],
+  ['bedroll_straw', 'standard-sinking', ['subject']],
+  ['book_horticulture', 'standard-fire', ['subject', 'far']],
+  ['book_horticulture', 'standard-sinking', ['subject']],
+  ['book_moon', 'standard-fire', ['subject', 'far']],
+  ['book_moon', 'standard-sinking', ['subject']],
+  ['book_tentacles', 'standard-fire', ['subject', 'far']],
+  ['book_tentacles', 'standard-sinking', ['subject']],
+  ['bundle', 'standard-fire', ['subject', 'far']],
+  ['bundle', 'standard-sinking', ['subject']],
+  ['bundlewrap', 'standard-fire', ['subject', 'far']],
+  ['bundlewrap', 'standard-sinking', ['subject']],
+  ['fruitflyfruit', 'standard-fire', ['subject', 'far']],
+  ['fruitflyfruit', 'standard-sinking', ['subject']],
+  ['mandrake', 'standard-fire', ['subject', 'far']],
+  ['mandrake', 'standard-sinking', ['subject']],
+  ['oar', 'standard-fire', ['subject', 'far']],
+  ['oar', 'standard-sinking', ['subject']],
+  ['ocean_trawler_kit', 'standard-fire', ['subject', 'far']],
+  ['ocean_trawler_kit', 'standard-sinking', ['subject']],
+  ['wereitem_goose', 'standard-fire', ['subject', 'far']],
+  ['wereitem_goose', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

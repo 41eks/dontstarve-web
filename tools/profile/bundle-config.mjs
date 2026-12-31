@@ -15,6 +15,7 @@ import {
 } from './config-helpers.mjs';
 import { launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/bundle.lua's `MakeBundle("bundle", 3, nil, { "waxpaper" }, nil, bundle)` (line 678): three sizes, no
 // variations (so OnSave / OnPreLoad are nil and no jiggle), waxpaper loot, no toss, and the `bundle` setupdata (line
@@ -26,6 +27,11 @@ export const BUNDLE_TUNING = ['SMALL_BURNTIME', 'LAUNCH_SPEED_SMALL', 'HAUNT_CHA
 
 const profile = {
   file: BUNDLE_FILE,
+  scenes: standardScenes('bundle', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/bundle.lua', 'prefabs/ash.lua'],
+    animations: { bundle: ['bundle.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

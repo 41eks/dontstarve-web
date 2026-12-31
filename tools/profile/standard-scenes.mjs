@@ -315,8 +315,8 @@ const BUILDERS = {
       ],
       calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget'], ...calls },
     }),
-  /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. */
-  fire: ({ prefab, contents, settle, prefabFiles = [], animations, calls, ...options }) =>
+  /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. `prepare` as for `blast`. */
+  fire: ({ prefab, contents, settle, prepare = [], prefabFiles = [], animations, calls, ...options }) =>
     base('standard-fire', {
       ...options,
       entities: [
@@ -329,6 +329,7 @@ const BUILDERS = {
       steps: [
         ...contents.map(item => ({ store: [item, 'subject'] })),
         { advance: settle },
+        ...prepare,
         // Smoldering takes up to 45 s here, the fire of a building 20 s more.
         { advance: 2400 },
         { moveTo: ['bomb', 3, 0, 0] },

@@ -13,9 +13,15 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const profile = {
   file: 'prefabs/oar.lua',
+  scenes: standardScenes('oar', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/oar.lua', 'prefabs/ash.lua'],
+    animations: { oar: ['oar.zip'], ashes: ['ash.zip'] },
+  }),
   requires: ['oar-actions'],
   stubs: {
     'oar-actions': `

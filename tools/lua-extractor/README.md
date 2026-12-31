@@ -1578,7 +1578,7 @@ and `settle` the ticks its init tasks take; the hired chains need `gift`, the it
 player it follows only with a tag (Webber's, for `spider`), `nearAt`, for a gift that wins over those around too, and `fight`,
 the ticks each of the two fights lasts. `seed` (42) is another draw for what strikes by chance, as the moon spider's spikes do.
 `prepare` are steps before the bomb of `blast`, for what cannot be worked from the start: the glass of a hot spring, the nitre of a cave pond, the
-dreadstone of a fissure. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
+dreadstone of a fissure. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
 entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
 the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
