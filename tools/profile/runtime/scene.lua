@@ -456,6 +456,7 @@ return function(scene, read_source, clips)
     env.TileGroupManager = engine_object(function() end, "TileGroupManager", {
         IsLandTile = function() return not scene.ocean end, IsOceanTile = function() return scene.ocean == true end,
         IsInvalidTile = function() return false end, IsImpassableTile = function() return false end,
+        IsShallowOceanTile = function() return false end, -- The ocean of a scene is OCEAN_ROUGH.
     })
     env.TheInventory = engine_object(function() end, "TheInventory", {})
     env.TheCamera = engine_object(function() end, "TheCamera", {})
@@ -553,6 +554,9 @@ return function(scene, read_source, clips)
         map.GetTileAtPoint = function() return env.WORLD_TILES.OCEAN_ROUGH end
         map.GetTile = map.GetTileAtPoint
         env.TheWorld:AddComponent("walkableplatformmanager")
+        -- No room has a shore, so the drowned wash up where a player would spawn: far off, and on the same ocean.
+        env.TheWorld.topology = { nodes = {} }
+        env.TheWorld.components.playerspawner = { GetAnySpawnPoint = function() return 100, 0, 0 end }
     end
     if scene.cave then map.GetNodeIdAtPoint, map.CanPointHaveQuaker = function() return 1 end, function() return true end end
     env.TheWorld.Map = engine_object(function() end, "Map", map)
@@ -611,6 +615,16 @@ return function(scene, read_source, clips)
         record(self.inst, "state", name, { from = self.currentstate and self.currentstate.name })
         return go_to(self, name, params)
     end
+    -- What scene.traits, the profile's prefab, puts on its inst.
+    local traits
+    local function note_traits(name, inst)
+        if name ~= scene.traits or traits ~= nil then return end
+        local components = {}
+        for component in next, inst.components do components[#components + 1] = component end
+        table.sort(components)
+        local action = inst.components.workable and inst.components.workable.action
+        traits = { components = components, structure = inst:HasTag("structure"), workAction = action and action.id or nil }
+    end
     local spawn = env.SpawnPrefab
     env.SpawnPrefab = function(name, ...)
         -- The constructor runs first, so a spawn is recorded once the entity has its name.
@@ -621,6 +635,7 @@ return function(scene, read_source, clips)
             asleep[#asleep + 1] = inst
             record(inst, "call", "SpawnPrefab")
         end
+        if inst ~= nil then note_traits(name, inst) end
         return inst
     end
 
@@ -719,6 +734,7 @@ return function(scene, read_source, clips)
         local inst = config.prefab and assert(spawn(config.prefab), config.prefab) or fighter(config)
         inst.Transform:SetPosition(table.unpack(config.position or { 0, 0, 0 }))
         name_entity(inst, config.id)
+        if config.prefab then note_traits(config.prefab, inst) end
         env.OnEntityWake(inst.GUID) -- The engine wakes an entity near a player, which starts its brain.
     end
     local handlers = {}
@@ -821,5 +837,5 @@ return function(scene, read_source, clips)
         local file = source:match("^@(.+)$")
         if file and file ~= "scene.lua" then covered[file] = { lines = joined(sets.lines), entered = joined(sets.entered) } end
     end
-    return { name = scene.name, operations = operations, states = states, coverage = covered }
+    return { name = scene.name, operations = operations, states = states, coverage = covered, traits = traits }
 end

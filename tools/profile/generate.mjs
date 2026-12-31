@@ -5,6 +5,7 @@ import { format } from 'prettier';
 import { emitStickHeadSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
+import { standardScenesProblem } from './standard-scenes.mjs';
 import { stickHeadConfig } from './stickhead-config.mjs';
 
 function* differences(previous, current, path) {
@@ -123,6 +124,12 @@ export async function generateProfile(sourceRoot, prefab, generated, { check, in
   if (includeCallbackSource) {
     process.stdout.write(json);
     return;
+  }
+
+  const problem = standardScenesProblem({ ...snapshot, prefab }, profile.standardSceneReferences);
+  if (problem) {
+    console.error(problem);
+    process.exitCode = 1;
   }
 
   // A profile without a config has no port: its snapshot is all there is.

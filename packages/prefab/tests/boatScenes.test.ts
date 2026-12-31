@@ -10,7 +10,6 @@ import type { PrefabInstance } from '../src/prefabInstance';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheSim } from '../src/TheSim';
 import { TheWorld } from '../src/TheWorld';
-import { FireFxHost } from '../src/treeFire';
 import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { worldFxPrefabs } from '../src/world_fx';
@@ -88,7 +87,6 @@ function setup() {
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   const inventory = createPickupInventory();
   const items = inventoryItemWorld(inventory);
-  const fire = FireFxHost.create();
   const { prefabs } = items;
   prefabs.register(boatPrefabs({}));
   prefabs.register(worldFxPrefabs());
@@ -97,7 +95,6 @@ function setup() {
       scene: new Scene(),
       camera: new PerspectiveCamera(),
       ground: new Group(),
-      fire,
       registerContainer: inventory.registerContainer.bind(inventory),
       unregisterContainer: inventory.unregisterContainer.bind(inventory),
     } as unknown as WorldContext),
@@ -179,7 +176,6 @@ function setup() {
     dispose() {
       items.dispose();
       inventory.dispose();
-      fire.dispose();
     },
   };
 }

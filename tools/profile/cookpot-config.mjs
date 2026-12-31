@@ -152,6 +152,7 @@ const profile = {
     'screens/redux/riftconfirmscreen': 'return {}',
   },
   scenes: cookpotScenes,
+  standardSceneReferences: { sinking: 'boat' },
   scenarios: [
     { name: 'client', prefab, master: false, seed: 42, sortDependencies: true, sortAssets: true },
     // prefabutil.lua MakePlacer("cookpot_placer", "cook_pot", "cook_pot", "idle_empty").

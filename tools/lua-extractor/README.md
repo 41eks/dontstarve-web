@@ -1412,8 +1412,8 @@ share. A scene declares:
 - `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
   the `*_classified` ones the replicas need.
 - `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
-  length of its clips. An archive that is not there is read from `public/dst/data/anim`; the tests that record the
-  scenes again skip those with an archive in neither place, as on the CI runner, so run them where the game is installed.
+  length of its clips. The CI runner has only the scripts: its tests skip recording the scenes again, so run them where
+  the game is installed.
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
   (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
   `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
@@ -1507,6 +1507,31 @@ file has each mark where the code stands; one of a single function lists them in
 `sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. Its `sceneClips` keeps the
 frames and rate of the clips by bank, which are read where there are only the scripts and no animation archives, as in CI. The Lua must be the file
 recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
+
+### Standard scenes
+
+Some chains reach any prefab with the right components. `tools/profile/standard-scenes.mjs` picks them by what the prefab
+puts on its inst, not by judgement:
+
+| Chain | Applies to | The scene |
+| --- | --- | --- |
+| `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
+| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach |
+| `sinking` | `inventoryitem`, or the tag `structure` | `standard-sinking`: aboard a boat that leaks to its last health |
+
+`scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
+and `settle` the ticks its init tasks take. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+
+Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
+counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `onburnt`, `onsink`. So a scene of its
+own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
+
+- `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
+  or of one that shares all its callbacks.
+- `standard-scenes-exempt.json` lists what the profiles older than this check lack. Do not add to it. When a task ports or
+  changes one of them, record its scenes; the check fails until the entry is taken out.
+
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded.
 
 ## Lua no scenario ran
 

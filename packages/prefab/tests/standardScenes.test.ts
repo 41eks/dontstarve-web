@@ -1,0 +1,228 @@
+import { readFile } from 'node:fs/promises';
+import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { scheduler } from '@dontstarve-web/signals';
+import { boatPrefabs } from '../src/boat';
+import { cookPotPrefabs } from '../src/cook_pot';
+import { iceBoxPrefabs } from '../src/icebox';
+import { InstanceAnimState } from '../src/instanceAnimState';
+import type { PrefabInstance } from '../src/prefabInstance';
+import type { PumpkinBombEntity } from '../src/pumpkin_bomb';
+import { SpawnPrefab } from '../src/SpawnPrefab';
+import { staffLightPrefabs } from '../src/stafflight';
+import { TheWorld } from '../src/TheWorld';
+import { WORLD_TILES } from '../src/turfMap';
+import { Update } from '../src/update';
+import { worldFxPrefabs } from '../src/world_fx';
+import type { WorldContext } from '../src/worldContext';
+import { LootDropper } from '../../componets/src/lootdropper';
+import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
+import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import '../../../tests/fixtures/resetAnimationAssets';
+import { worldMap } from '../../../tests/fixtures/worldMap';
+
+interface Operation {
+  data?: { loot?: { entity: string } };
+  tick: number;
+  entity: string;
+  kind: string;
+  name: string;
+  args?: unknown[];
+}
+interface RecordedScene {
+  name: string;
+  entities: { id: string; prefab: string; position?: [number, number, number] }[];
+  steps: Record<string, unknown>[];
+  operations: Operation[];
+  states: { entities: { entity: string; valid: boolean }[] }[];
+}
+
+const recorded = async (profile: string, name: string): Promise<RecordedScene> => {
+  const file = new URL(`../../../tools/profile/snapshots/${profile}.json`, import.meta.url);
+  const { scenes } = JSON.parse(await readFile(file, 'utf8')) as { scenes: RecordedScene[] };
+  return scenes.find(scene => scene.name === name)!;
+};
+
+const LOOT = 'loot_prefab_spawned';
+/** What happens to an entity that the scenes compare, in order. Ticks are left out: smoldering draws how long it takes. */
+const EVENTS = [
+  'worked',
+  'workfinished',
+  'onignite',
+  'onburnt',
+  'burntup',
+  'onextinguish',
+  'abandon_ship',
+  'onsink',
+  'dropitem',
+  LOOT,
+  'onremove',
+];
+const CLIPS = ['PlayAnimation', 'PushAnimation'];
+
+const luaTrace = ({ operations }: RecordedScene, id: string): string[] =>
+  operations.flatMap(({ entity, kind, name, args = [], data }) => {
+    if (entity !== id) {
+      return [];
+    }
+    const [target, method] = name.split(':');
+    if (target === 'AnimState' && CLIPS.includes(method)) {
+      return [`${method} ${String(args[0])}${args[1] === true ? ' loop' : ''}`];
+    }
+    if (kind !== 'event' || !EVENTS.includes(name)) {
+      return [];
+    }
+    // The recording numbers what is spawned: cutstone#1.
+    return [name === LOOT ? `${name} ${data!.loot!.entity.split('#')[0]}` : name];
+  });
+
+beforeEach(() => {
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal('document', {
+    createElement: () => ({ setAttribute: vi.fn(), style: {} }),
+    body: { appendChild: vi.fn() },
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
+  );
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+/** Runs the recorded scene's entities and steps on the ported prefabs, and returns what happened to each entity. */
+function replay({ entities, steps, operations }: RecordedScene) {
+  const ocean = entities.some(({ prefab }) => prefab === 'boat');
+  worldMap(ocean ? { IsVisualGroundAtPoint: () => false, GetTileAtPoint: () => WORLD_TILES.OCEAN_ROUGH } : {});
+  const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
+  const inventory = createPickupInventory();
+  const items = inventoryItemWorld(inventory);
+  const world = {
+    scene: new Scene(),
+    camera: new PerspectiveCamera(),
+    ground: new Group(),
+    sprites: items.world.sprites,
+    registerContainer: inventory.registerContainer.bind(inventory),
+    unregisterContainer: inventory.unregisterContainer.bind(inventory),
+  } as unknown as WorldContext;
+  for (const definitions of [
+    boatPrefabs({}),
+    worldFxPrefabs(),
+    staffLightPrefabs(),
+    cookPotPrefabs(world),
+    iceBoxPrefabs(world),
+  ]) {
+    items.prefabs.register(definitions as never);
+  }
+
+  const insts = new Map<string, PrefabInstance>();
+  const traces: Record<string, string[]> = {};
+  for (const { id, prefab, position: [x, , z] = [0, 0, 0] } of entities) {
+    const inst = SpawnPrefab(prefab, new Vector3(dstUnitsToWorld(x), 0, dstUnitsToWorld(z)));
+    if (!inst) {
+      throw new Error(`${prefab} is not registered`);
+    }
+    insts.set(id, inst);
+    const trace: string[] = (traces[id] = []);
+    const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
+    vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
+      if (EVENTS.includes(event)) {
+        trace.push(event === LOOT ? `${event} ${(data as { loot: PrefabInstance }).loot.prefab}` : event);
+      }
+      PushEvent(event, data);
+    }) as never);
+  }
+  for (const method of CLIPS as ('PlayAnimation' | 'PushAnimation')[]) {
+    const original = InstanceAnimState.prototype[method];
+    vi.spyOn(InstanceAnimState.prototype, method).mockImplementation(function (this: InstanceAnimState, clip, loop) {
+      for (const [id, inst] of insts) {
+        if (inst.AnimState === this) {
+          traces[id].push(`${method} ${clip}${loop === true ? ' loop' : ''}`);
+        }
+      }
+      original.call(this, clip, loop);
+    });
+  }
+
+  // Smoldering draws how long it takes: the same in each run. A ruin drops one more charcoal by chance (lootdropper.lua
+  // 252): as the recorded one of the entity did.
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  const { GenerateLoot } = LootDropper.prototype;
+  vi.spyOn(LootDropper.prototype, 'GenerateLoot').mockImplementation(function (this: LootDropper) {
+    const id = [...insts].find(([, inst]) => inst.components.lootdropper === (this as unknown))?.[0];
+    const drops = operations.filter(({ entity, name }) => entity === id && name === LOOT).length;
+    const without = GenerateLoot.call(this);
+    if (without.length >= drops) {
+      return without;
+    }
+    random.mockReturnValue(0);
+    const loot = GenerateLoot.call(this);
+    random.mockReturnValue(0.5);
+    return loot;
+  });
+
+  let tick = 0;
+  const advance = (ticks: number) => {
+    // hullhealth's leaks are not ported: the boat dies in the tick the recorded one does.
+    const death = operations.find(({ entity, name }) => entity === 'boat' && name === 'death')?.tick;
+    for (let i = 0; i < ticks; i++) {
+      tick += 1;
+      if (tick === death) {
+        (insts.get('boat')!.components as { health: { Kill(): void } }).health.Kill();
+      }
+      scheduler.advance(1 / 30);
+      Update(1 / 30);
+      platforms.PostUpdate();
+    }
+  };
+  const run: Record<string, (value: never) => void> = {
+    advance,
+    store: ([item, container]: [string, string]) =>
+      void insts.get(container)!.components.container!.GiveItem(insts.get(item) as never),
+    call: ([id, method]: [string, 'ExplodeOnChew']) => {
+      const bomb = insts.get(id) as unknown as PumpkinBombEntity;
+      bomb[method](bomb);
+    },
+    moveTo: ([id, x, y, z]: [string, number, number, number]) =>
+      insts.get(id)!.setPosition(dstUnitsToWorld(x), dstUnitsToWorld(y), dstUnitsToWorld(z)),
+    // The leak's, above.
+    health: () => {},
+    leak: () => {},
+  };
+  for (const step of steps) {
+    const [[kind, value]] = Object.entries(step);
+    run[kind](value as never);
+  }
+  const valid = Object.fromEntries([...insts].map(([id, inst]) => [id, inst.isValid()]));
+  // Disposing the world removes what is left of it.
+  const happened = structuredClone(traces);
+  items.dispose();
+  inventory.dispose();
+  return { traces: happened, valid };
+}
+
+/**
+ * The scenes of tools/profile/standard-scenes.mjs's chains, and the entities of each that the chain is about. Those of
+ * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet.
+ */
+const SCENES: readonly [profile: string, scene: string, entities: readonly string[]][] = [
+  ['cookpot', 'bomb-buildings', ['pot', 'near', 'far']],
+  ['cookpot', 'star-burns', ['a', 'b', 'c']],
+  ['icebox', 'standard-blast', ['subject', 'far']],
+  ['icebox', 'standard-sinking', ['subject']],
+];
+
+describe.each(SCENES)('%s in %s', (profile, name, ids) => {
+  it('goes through what the recorded one does, in its order', async () => {
+    const scene = await recorded(profile, name);
+    const { traces, valid } = replay(scene);
+    for (const id of ids) {
+      expect(traces[id], id).toEqual(luaTrace(scene, id));
+    }
+    expect(valid).toEqual(Object.fromEntries(scene.states.at(-1)!.entities.map(row => [row.entity, row.valid])));
+  });
+});
