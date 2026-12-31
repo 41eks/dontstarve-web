@@ -114,10 +114,12 @@ return function(scene, read_source, clips)
             if ids[value] then return { entity = ids[value] } end
             if rawget(value, "GUID") then return { entity = value.prefab or "unnamed" } end
             if (depth or 0) >= 2 then return { kind = "table" } end
-            local copy, count = {}, 0
+            local copy, count, listed = {}, 0, 0
+            for _ in next, value do count = count + 1 end
+            while value[listed + 1] ~= nil do listed = listed + 1 end
+            -- A list keeps its numbers: under the strings "1", "2" it was handed over now as a list, now as an object.
             for key, item in env.pairs(value) do
-                copy[tostring(key)] = describe(item, (depth or 0) + 1)
-                count = count + 1
+                copy[listed == count and key or tostring(key)] = describe(item, (depth or 0) + 1)
             end
             return count > 0 and copy or { kind = "table" }
         end
@@ -291,6 +293,19 @@ return function(scene, read_source, clips)
 
     local animated, moving, scripts = {}, {}, {}
     local asleep = {} -- Spawned since the last tick.
+    local offscreen = {} -- By GUID, what the step `sleep` put to sleep.
+    -- The loops under a name that play, for a scene of the nightmare cycle, whose prefabs start one only when it does not.
+    local function sound_emitter(owner)
+        local playing = {}
+        return engine_object(owner, "SoundEmitter", {
+            PlaySound = function(_, _, name) if name ~= nil then playing[name] = true end end,
+            KillSound = function(_, name)
+                if playing[name] and scene.nightmare then record(owner(), "call", "SoundEmitter:KillSound", { args = { name } }) end
+                playing[name] = nil
+            end,
+            PlayingSound = function(_, name) return scene.nightmare ~= nil and playing[name] == true end,
+        }, { PlaySound = true })
+    end
     local function engine_entity()
         guid = guid + 1
         local id, tags, visible, valid, limbo = guid, {}, true, true, false
@@ -337,7 +352,7 @@ return function(scene, read_source, clips)
             AddTransform = add("Transform", transform),
             AddAnimState = add("AnimState", anim_state),
             AddPhysics = add("Physics", physics),
-            AddSoundEmitter = plain("SoundEmitter", { PlayingSound = function() return false end }, { PlaySound = true }),
+            AddSoundEmitter = add("SoundEmitter", sound_emitter),
             AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
             AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = plain("Light", { GetDisableOnSceneRemoval = function() return true end }),
             AddLightWatcher = plain("LightWatcher", { IsInLight = function() return true end, GetLightValue = function() return 1 end }),
@@ -345,7 +360,7 @@ return function(scene, read_source, clips)
             Hide = function() visible = false end, Show = function() visible = true end,
             IsVisible = function() return visible and not limbo end,
             IsValid = function() return valid end,
-            IsAwake = function() return true end,
+            IsAwake = function() return not offscreen[id] end,
             SetInLimbo = function(_, value) limbo = value end,
             SetParent = function(_, parent) owner().parent = parent and scripts[parent:GetGUID()] or nil end,
             GetParent = function() return owner().parent end,
@@ -489,6 +504,8 @@ return function(scene, read_source, clips)
     debug.sethook(cover, "cl")
     for _, name in ipairs(scene.modules) do env.require(name) end
 
+    -- As in the scenarios, no event: constants.lua leaves that of the season, whose loot other scenes roll for.
+    if scene.nightmare then env.WORLD_SPECIAL_EVENT = env.SPECIAL_EVENTS.NONE end
     env.require("equipslotutil").Initialize() -- As gamelogic.lua 930 does before the world exists.
     -- So does it here, for a scene that defines the tiles: GetTileInfo answers from then on.
     if modules.tiledefs then env.require("worldtiledefs").Initialize() end
@@ -504,7 +521,15 @@ return function(scene, read_source, clips)
     env.TheWorld.entity:AddTransform()
     env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
     env.TheWorld.net = { components = {} }
-    if scene.clock then
+    if scene.nightmare then
+        -- A cave whose original worldstate follows the original nightmareclock, added with the quaker below.
+        env.TheWorld:AddTag("cave")
+        env.TheWorld:ListenForEvent("nightmarephasechanged", function(_, phase)
+            operations[#operations + 1] = { tick = tick, kind = "world", name = "nightmarephase", args = { phase } }
+        end)
+        env.TheWorld:AddComponent("worldstate")
+        env.TheWorld.state = env.TheWorld.components.worldstate.data
+    elseif scene.clock then
         -- The original worldstate and clock, as prefabs/world.lua and world_network.lua add them: { phase }, from a new moon on.
         env.TheWorld.ismastershard = true
         env.TheWorld:AddComponent("worldstate")
@@ -559,6 +584,12 @@ return function(scene, read_source, clips)
         env.TheWorld.components.playerspawner = { GetAnySpawnPoint = function() return 100, 0, 0 end }
     end
     if scene.cave then map.GetNodeIdAtPoint, map.CanPointHaveQuaker = function() return 1 end, function() return true end end
+    if scene.nightmare then
+        map.FindVisualNodeAtPoint = function(_, x)
+            local index = x < 50 and 1 or 2
+            return env.TheWorld.topology.nodes[index], index
+        end
+    end
     env.TheWorld.Map = engine_object(function() end, "Map", map)
 
     if scene.cave then
@@ -567,6 +598,12 @@ return function(scene, read_source, clips)
         env.TheWorld.topology = { nodes = { { tags = {} } } }
         env.TheWorld.net = env.CreateEntity("cave_network")
         env.TheWorld.net:AddComponent("quaker")
+        if scene.nightmare then
+            -- Two rooms: the ruins, and from x = 50 on one the nightmare does not reach.
+            env.TheWorld.topology = { ids = { "ruins", "cave" }, nodes = { { tags = { "Nightmare" } }, { tags = {} } } }
+            env.TheWorld.net:AddComponent("nightmareclock")
+            env.TheWorld:PushEvent("ms_setnightmarephase", scene.nightmare.phase or "calm")
+        end
     end
 
     -- The shard's count of players, which sanity asks for ghosts.
@@ -658,7 +695,7 @@ return function(scene, read_source, clips)
         if config.inventory then inst:AddComponent("inventory") end
         for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
         -- walkableplatformmanager looks for the platform of every player of the world.
-        if inst.components.walkableplatformplayer then table.insert(env.AllPlayers, inst) end
+        if inst.components.walkableplatformplayer or scene.nightmare and config.player then table.insert(env.AllPlayers, inst) end
         if scene.cave and config.player then
             inst.ShakeCamera = function() end
             env.TheWorld:PushEvent("ms_playerjoined", inst)
@@ -798,6 +835,32 @@ return function(scene, read_source, clips)
     end
     -- To the next of day, dusk and night, as the clock gets there itself.
     function handlers.nextPhase() env.TheWorld:PushEvent("ms_nextphase") end
+    -- To the next of calm, warn, wild and dawn, as the nightmare clock gets there itself.
+    function handlers.nextNightmare() env.TheWorld:PushEvent("ms_nextnightmarephase") end
+    -- Straight to a phase, as the grotto war starts one.
+    function handlers.setNightmare(phase) env.TheWorld:PushEvent("ms_setnightmarephase", phase) end
+    -- Holds a phase, as the Ancient Gateway does; false lets go of it.
+    function handlers.lockNightmare(phase) env.TheWorld:PushEvent("ms_locknightmarephase", phase or nil) end
+    -- What the shadow trap does to a creature: { id, seconds }.
+    function handlers.forceNightmare(args) entities[args[1]]:PushEvent("ms_forcenightmarestate", { duration = args[2] }) end
+    -- An entity leaves the reach of every player, and comes back.
+    function handlers.sleep(name)
+        local id = entities[name].GUID
+        offscreen[id] = true
+        env.OnEntitySleep(id)
+    end
+    function handlers.wake(name)
+        local id = entities[name].GUID
+        offscreen[id] = nil
+        env.OnEntityWake(id)
+    end
+    -- { id, worker, work }.
+    function handlers.work(args) entities[args[1]].components.workable:WorkedBy(entities[args[2]], args[3]) end
+    -- What its description is picked by: { id, viewer }.
+    function handlers.inspect(names)
+        local status = entities[names[1]].components.inspectable:GetStatus(entities[names[2]])
+        record(entities[names[1]], "status", tostring(status))
+    end
     function handlers.stopChannel(name) assert(entities[name].components.channelcaster:StopChanneling()) end
     function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
     -- What the action TOSS does with an item of one: { item, thrower, x, z }.
@@ -821,8 +884,10 @@ return function(scene, read_source, clips)
         local rows = {}
         for _, config in ipairs(scene.entities) do rows[#rows + 1] = state_of(config.id) end
         local world = env.TheWorld.state
+        local seen = scene.nightmare and { nightmarephase = world.nightmarephase }
+            or scene.clock and { phase = world.phase, moonphase = world.moonphase, isfullmoon = world.isfullmoon }
         states[#states + 1] = { step = index, tick = tick, entities = rows,
-            world = scene.clock and { phase = world.phase, moonphase = world.moonphase, isfullmoon = world.isfullmoon } or nil }
+            world = seen or nil }
     end
     debug.sethook()
     -- Joined into text: a table of every line is slow to hand over.

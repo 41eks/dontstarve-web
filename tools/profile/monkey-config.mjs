@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { monkeyScenes } from './nightmare-scenes.mjs';
 const instance = 'MonkeyInstance';
 const master = (name, seed, options = {}) => ({
   name,
@@ -73,6 +74,7 @@ const profile = {
     'brains/nightmaremonkeybrain.lua': ['MAX_WANDER_DIST', 'MAX_CHASE_DIST', 'MAX_CHASE_TIME'],
   },
   file: 'prefabs/monkey.lua',
+  scenes: monkeyScenes,
   requires: ['class', 'brain', 'behaviourtree', 'util', 'behaviours/faceentity', 'behaviours/follow'],
   typeImports: [
     ['PrefabInstance', '../prefabInstance'],

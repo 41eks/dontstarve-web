@@ -1440,6 +1440,13 @@ share. A scene declares:
 - `gravity`: the pull on what has a mass, in units per second squared. What falls stops where it lands, without a
   bounce or a roll. The engine's own value is in no source: the cave scenes take 40, by which a fall from 35 lasts the less
   than 1.5 s that `quaker.lua` counts as the first bounce. Compare what is hit, not the tick of the landing.
+- `nightmare: { phase }`: a cave under the original `nightmareclock` and `worldstate`, from the start of a phase (the calm
+  by default). Each change is an operation of kind `world`, and each state keeps the `world`'s `nightmarephase`. A room
+  tagged `Nightmare` reaches to x = 50, and one without the tag lies beyond. Players are in `AllPlayers`, the loops under a
+  name play until killed (`SoundEmitter:KillSound` is recorded when it stops one), and no seasonal event is on. Steps:
+  `nextNightmare: true`, `setNightmare: phase`, `lockNightmare: phase` (false lets go), `forceNightmare: [id, seconds]` (the
+  shadow trap's `ms_forcenightmarestate`), `sleep: id` and `wake: id` (out of the reach of every player and back),
+  `work: [id, worker, work]` and `inspect: [id, viewer]`, whose status is recorded.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
@@ -1483,6 +1490,26 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | `cavein_boulder` | `quake-rocks` | a rock falling on a pigman, 20 damage, and one on a pot, unharmed; a third breaks the rock it lands on, then itself |
 | | `quake-boulder` | the boulder within 2: 30 damage to a pigman, a pot destroyed with its contents dropped, meat launched; it stays, and a pot 5 away is whole |
 | | `quake-pillar` | a whole quake: `idle_quake` of the support pillar as the first debris is due, and no debris within 40 of it |
+
+The nightmare cycle of the ruins (`tools/profile/nightmare-scenes.mjs`). `fissure` and `monkey` have a port and scenarios
+of their own, the other four only scenes:
+
+| Profile | Scene | Records |
+| --- | --- | --- |
+| `fissure`, `nightmarelight` | `nightmare-cycle` | the four phases, each shown up to 2 s after the clock's, with light, loops and spawner; the creature of the wild phase dies within 60 s of dawn, without loot |
+| | `nightmare-cut-short` | from wild straight to calm: the spawner kills what is outside, in the middle of a fight |
+| | `nightmare-asleep` | asleep, a pending change is shown at once, as are later ones, and the creature waits for the waking |
+| `ruins_statue_mage` | `nightmare-cycle` | a whole and a half mined statue: `_night` clips, bloom, light and the transition in and out of the wild phase |
+| | `nightmare-mined` | six statues mined out in the wild phase, of which two let a creature out, and six at dawn, of which none does |
+| `atrium_statue` | `nightmare-cycle` | the `_night` clips, with the transition awake and without it asleep |
+| `nightmare_timepiece` | `nightmare-clock` | the clock running by itself from warn to calm; clip, inventory image and all statuses but `DAWN` and `NOMAGIC` |
+| | `nightmare-locked` | `ms_locknightmarephase`: the wild phase held against time, `next` and `set`, then dawn |
+| `monkey` | `nightmare-rooms` | turned by the wild phase in the ruins, or on walking into them; back with the calm, not on leaving |
+| | `nightmare-forced` | forced for 2 s and back in the calm; forced for 6 s and kept by the wild phase, with its loot |
+
+No scene runs the `shadowthrallmanager` (the `controlled` fissure is in the scenarios of `fissure`), the grotto war, the
+Ancient Gateway and Charlie's cutscene, which only lock or set the phase, or `ambientsound` and `playervision`, which belong
+to the client.
 
 `cookpot` has a port and scenarios of its own; its scenes add what several buildings do to each other:
 
