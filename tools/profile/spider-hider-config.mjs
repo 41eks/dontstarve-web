@@ -64,7 +64,13 @@ const attacker = { ...player, position: [20, 0, 0] };
 const profile = {
   file: 'prefabs/spider.lua',
   scenes: standardScenes('spider_hider', {
-    chains: ['combat'],
+    chains: ['combat', 'hiredCombat'],
+    // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+    gift: 'monstermeat',
+    leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+    nearAt: [-16, 0, 0],
+    // Three bites of 20, up to 7 s apart.
+    fight: 720,
     prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
     animations: {
       spider_hider: ['ds_spider_basic.zip', 'ds_spider_caves.zip'],

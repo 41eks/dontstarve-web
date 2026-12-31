@@ -185,8 +185,11 @@ const HIRED_CALLS = { trader: ['AcceptGift'], follower: ['SetLeader', 'AddLoyalt
 
 const LOOT = ['boards', 'charcoal', 'cutstone', 'twigs'];
 
-function base(name, { prefabFiles = [], animations = {}, extraModules = [], calls = {}, quiet = [], ...rest }) {
-  return defineScene(name, 42, {
+function base(
+  name,
+  { seed = 42, prefabFiles = [], animations = {}, extraModules = [], calls = {}, quiet = [], ...rest },
+) {
+  return defineScene(name, seed, {
     ...rest,
     // The loot of a building is that of its recipe, and cooking.lua reads the tiles that fish live in.
     extraModules: ['tiledefs', 'recipes', 'ocean_util', 'prefabutil', ...extraModules],
@@ -467,7 +470,7 @@ const BUILDERS = {
  * The standard scenes of `prefab` for `chains`: `subject` is the prefab, `contents` the items it holds, and `settle` the
  * ticks before anything happens to it, for what its init tasks do. `gift` is the item that hires it, from a player with
  * `leaderTags` besides the usual, and `hat` the one that does so for `hiredByHat`; `fight`
- * is how long it has to kill 60 health. `prefabFiles`, `animations` and the rest are
+ * is how long it has to kill 60 health. `seed` is for what strikes by chance. `prefabFiles`, `animations` and the rest are
  * defineScene's: the prefab's own file and bank, and those of its contents, loot and children.
  */
 export const standardScenes = (prefab, { chains, contents = [], settle = 5, ...options }) =>

@@ -81,7 +81,13 @@ const healReplay = (name, seed, options) => ({
 const profile = {
   file: 'prefabs/spider.lua',
   scenes: standardScenes('spider_healer', {
-    chains: ['combat'],
+    chains: ['combat', 'hiredCombat'],
+    // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+    gift: 'monstermeat',
+    leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+    nearAt: [-16, 0, 0],
+    // Six bites of 10, 3 s apart.
+    fight: 720,
     prefabFiles: [
       'prefabs/spider.lua',
       'prefabs/meats.lua',
