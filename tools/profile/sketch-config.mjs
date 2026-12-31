@@ -14,6 +14,7 @@ import {
 import { inventoryPhysics } from './bundle-config.mjs';
 import { launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/sketch.lua makes `sketch` with fn and one `<item>_sketch` per row of its SKETCHES table with
 // MakeSketchPrefab. SetPrefabName names every one of them `sketch`: a saved one is spawned as the first row's, and its
@@ -43,6 +44,11 @@ const loads = (name, ...steps) => ({
 
 const profile = {
   file: 'prefabs/sketch.lua',
+  scenes: standardScenes('sketch', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/sketch.lua'],
+    animations: { blueprint_sketch: ['blueprint_sketch.zip'] },
+  }),
   requires: ['class', 'strings', 'stringutil', 'simutil'],
   scenarios: [
     { name: 'client', master: false, ...base },

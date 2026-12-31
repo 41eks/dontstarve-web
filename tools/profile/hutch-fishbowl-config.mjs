@@ -11,6 +11,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'HutchFishbowlInstance';
 const hutch = 'HutchInstance';
@@ -32,6 +33,11 @@ const hutchStub = {
  */
 const profile = {
   file: 'prefabs/hutch_fishbowl.lua',
+  scenes: standardScenes('hutch_fishbowl', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/hutch_fishbowl.lua'],
+    animations: { fishbowl: ['hutch_fishbowl.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning, skins: true, skinNames: true },

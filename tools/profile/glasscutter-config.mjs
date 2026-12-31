@@ -1,9 +1,15 @@
 import { args, firstArgs, ops } from './config-helpers.mjs';
 import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const profile = {
   file: 'prefabs/glasscutter.lua',
+  scenes: standardScenes('glasscutter', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/glasscutter.lua'],
+    animations: { glasscutter: ['glasscutter.zip'] },
+  }),
   requires: ['componentutil'],
   stubs: {
     'components/raindome': 'return true',

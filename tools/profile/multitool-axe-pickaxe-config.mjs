@@ -3,9 +3,15 @@ import { isDeepStrictEqual } from 'node:util';
 import { args, ops } from './config-helpers.mjs';
 import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const profile = {
   file: 'prefabs/axe_pickaxe.lua',
+  scenes: standardScenes('multitool_axe_pickaxe', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/axe_pickaxe.lua'],
+    animations: { multitool_axe_pickaxe: ['multitool_axe_pickaxe.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

@@ -12,6 +12,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BeefBellInstance';
 const COMPONENTS = ['leader', 'useabletargeteditem', 'migrationpetowner'];
@@ -74,6 +75,11 @@ const master = (name, steps = [], options = {}) => ({
 
 const profile = {
   file: 'prefabs/beef_bell.lua',
+  scenes: standardScenes('beef_bell', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/beef_bell.lua'],
+    animations: { cowbell: ['cowbell.zip'] },
+  }),
   stubs: {
     // leader.lua reports a player's followers to the achievements.
     beef_bell_globals:

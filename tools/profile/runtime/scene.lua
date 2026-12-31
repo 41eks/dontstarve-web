@@ -522,6 +522,8 @@ return function(scene, read_source, clips)
     for _, file in ipairs(scene.prefabFiles) do register(file) end
     env.TheWorld = env.CreateEntity("TheWorld")
     env.TheWorld.entity:AddTransform()
+    -- world.lua: a cave without an ocean keeps what flies inside.
+    env.TheWorld.CanFlyingCrossBarriers = function() return not scene.cave end
     env.TheWorld.ismastersim, env.TheWorld.state = true, { isday = true, phase = "day", cycles = 0, season = "autumn", israining = false, iswet = false, temperature = 25, snowlevel = 0, wetness = 0 }
     if scene.season then
         env.TheWorld.state.season, env.TheWorld.state["is" .. scene.season] = scene.season, true
@@ -581,7 +583,7 @@ return function(scene, read_source, clips)
         env.Map = { SetTile = function() end }
         env.require("components/map")
         for _, name in ipairs({ "IsPassableAtPoint", "IsPassableAtPointWithPlatformRadiusBias", "IsAboveGroundAtPoint", "IsLandTileAtPoint",
-            "IsOceanTileAtPoint", "IsOceanAtPoint", "GetPlatformAtPoint", "GetNearestPlatformInDirection" }) do
+            "IsOceanTileAtPoint", "IsOceanAtPoint", "GetPlatformAtPoint", "GetNearestPlatformInDirection", "IsSurroundedByWater" }) do
             map[name] = assert(env.Map[name], name)
         end
         map.IsVisualGroundAtPoint = function() return false end

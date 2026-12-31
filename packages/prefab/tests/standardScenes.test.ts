@@ -18,6 +18,7 @@ import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { worldFxPrefabs } from '../src/world_fx';
 import type { WorldContext } from '../src/worldContext';
+import { Floater } from '../../componets/src/floater';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
 import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
@@ -64,6 +65,10 @@ const EVENTS = [
   'onremove',
 ];
 const CLIPS = ['PlayAnimation', 'PushAnimation'];
+
+/** What draws when it flops or flies about: its clips are not the recorded ones. */
+const DRAWN_CLIPS = ['pondfish', 'moonstorm_spark'];
+const isClip = (line: string) => CLIPS.some(method => line.startsWith(`${method} `));
 
 /** Which gem a statue holds is drawn: the recorded one is not the replayed one. */
 const drawn = (prefab: string) => prefab.replace(/^(red|blue|green|yellow|orange|purple)gem$/, 'gem');
@@ -144,11 +149,21 @@ function replay({ entities, steps, operations }: RecordedScene) {
       PushEvent(event, data);
     }) as never);
   }
+  // The recording has a floater's SetBankAndPlayAnimation under its own name, and not among the clips.
+  let swapping = false;
+  for (const method of ['SwitchToFloatAnim', 'SwitchToDefaultAnim'] as const) {
+    const original = Floater.prototype[method];
+    vi.spyOn(Floater.prototype, method).mockImplementation(function (this: Floater, force_switch) {
+      swapping = true;
+      original.call(this, force_switch);
+      swapping = false;
+    });
+  }
   for (const method of CLIPS as ('PlayAnimation' | 'PushAnimation')[]) {
     const original = InstanceAnimState.prototype[method];
     vi.spyOn(InstanceAnimState.prototype, method).mockImplementation(function (this: InstanceAnimState, clip, loop) {
       for (const [id, inst] of insts) {
-        if (inst.AnimState === this) {
+        if (inst.AnimState === this && !swapping) {
           traces[id].push(`${method} ${clip}${loop === true ? ' loop' : ''}`);
         }
       }
@@ -211,7 +226,8 @@ function replay({ entities, steps, operations }: RecordedScene) {
 
 /**
  * The scenes of tools/profile/standard-scenes.mjs's chains, and the entities of each that the chain is about. Those of
- * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet.
+ * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet. Nor are those of
+ * armor_lunarplant_husk, lunar_forge_kit and wx78module_taser, which are not ported.
  */
 const SCENES: readonly [profile: string, scene: string, entities: readonly string[]][] = [
   ['chessjunk1', 'standard-blast', ['subject', 'far']],
@@ -222,6 +238,32 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['ruins_statue_mage', 'standard-blast', ['subject', 'far']],
   ['ruins_statue_mage', 'standard-sinking', ['subject']],
   ['nightmare_timepiece', 'standard-sinking', ['subject']],
+  ['beef_bell', 'standard-sinking', ['subject']],
+  ['bomb_lunarplant', 'standard-sinking', ['subject']],
+  ['bundlewrap_blueprint', 'standard-sinking', ['subject']],
+  ['chester_eyebone', 'standard-sinking', ['subject']],
+  ['eyebrellahat', 'standard-sinking', ['subject']],
+  ['fossil_piece', 'standard-sinking', ['subject']],
+  ['glasscutter', 'standard-sinking', ['subject']],
+  ['hambat', 'standard-sinking', ['subject']],
+  ['hutch_fishbowl', 'standard-sinking', ['subject']],
+  ['lunarplant_kit', 'standard-sinking', ['subject']],
+  ['molehat', 'standard-sinking', ['subject']],
+  ['moon_altar_crown', 'standard-sinking', ['subject']],
+  ['moonstorm_spark', 'standard-sinking', ['subject']],
+  ['multitool_axe_pickaxe', 'standard-sinking', ['subject']],
+  ['mutator_water', 'standard-sinking', ['subject']],
+  ['pickaxe_lunarplant', 'standard-sinking', ['subject']],
+  ['pondfish', 'standard-sinking', ['subject']],
+  ['pumpkin_bomb', 'standard-sinking', ['subject']],
+  ['ruins_bat', 'standard-sinking', ['subject']],
+  ['ruinshat', 'standard-sinking', ['subject']],
+  ['sketch', 'standard-sinking', ['subject']],
+  ['staff_tornado', 'standard-sinking', ['subject']],
+  ['trap', 'standard-sinking', ['subject']],
+  ['voidcloth_umbrella', 'standard-sinking', ['subject']],
+  ['willow_ember', 'standard-sinking', ['subject']],
+  ['wormlight_lesser', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {
@@ -229,7 +271,8 @@ describe.each(SCENES)('%s in %s', (profile, name, ids) => {
     const scene = await recorded(profile, name);
     const { traces, valid } = replay(scene);
     for (const id of ids) {
-      expect(traces[id], id).toEqual(luaTrace(scene, id));
+      const kept = (line: string) => !DRAWN_CLIPS.includes(profile) || !isClip(line);
+      expect(traces[id].filter(kept), id).toEqual(luaTrace(scene, id).filter(kept));
     }
     expect(valid).toEqual(Object.fromEntries(scene.states.at(-1)!.entities.map(row => [row.entity, row.valid])));
   });

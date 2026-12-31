@@ -10,11 +10,17 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/moon_altar_pieces.lua makepiece("crown", "moon_altar_cosmic"): a heavy altar piece the player carries in
 // the body slot. No stategraph or brain is set; the carrying states are SGwilson's.
 const profile = {
   file: 'prefabs/moon_altar_pieces.lua',
+  scenes: standardScenes('moon_altar_crown', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/moon_altar_pieces.lua', 'prefabs/underwater_salvageable.lua'],
+    animations: { moon_altar_pieces: ['moon_altar_pieces.zip'], flotsam_heavy: ['flotsam.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

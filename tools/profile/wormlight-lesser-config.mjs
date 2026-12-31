@@ -1,6 +1,7 @@
 import { animAssets, archiveName, args, facings, prefabContract, snapshotClips, tags } from './config-helpers.mjs';
 import { floatingEffects } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'ItemEntity';
 const tuning = ['PERISH_MED', 'STACK_SIZE_LARGEITEM', 'HEALING_SMALL', 'CALORIES_SMALL', 'SANITY_SMALL', 'MED_FUEL'];
@@ -20,6 +21,11 @@ const master = (name, seed, options = {}) => ({
  */
 const profile = {
   file: 'prefabs/wormlight.lua',
+  scenes: standardScenes('wormlight_lesser', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/wormlight.lua'],
+    animations: { worm_light_lesser: ['worm_light_lesser.zip'] },
+  }),
   requires: ['util'],
   scenarios: [
     { name: 'client', master: false, seed: 42, prefab: 'wormlight_lesser' },

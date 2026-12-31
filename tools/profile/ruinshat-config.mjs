@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { args, animAssets, bankClips, firstArgs, ops, tags } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const tuning = [
   'ARMOR_RUINSHAT',
@@ -27,6 +28,11 @@ const componentMethods = {
 
 const profile = {
   file: 'prefabs/hats.lua',
+  scenes: standardScenes('ruinshat', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/hats.lua'],
+    animations: { ruinshat: ['hat_ruins.zip'] },
+  }),
   // componentutil.lua defines TryLuckRoll and LuckFormulas; it reads STRINGS while it loads.
   requires: ['strings', 'componentutil'],
   prefabFiles: ['prefabs/forcefieldfx.lua'],

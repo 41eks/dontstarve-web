@@ -10,6 +10,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'ChesterEyeboneInstance';
 const STATES = ['NORMAL', 'SNOW', 'SHADOW'];
@@ -23,6 +24,11 @@ const tuning = ['CHESTER_RESPAWN_TIME'];
  */
 const profile = {
   file: 'prefabs/chester_eyebone.lua',
+  scenes: standardScenes('chester_eyebone', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/chester_eyebone.lua'],
+    animations: { eyebone: ['chester_eyebone.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning },

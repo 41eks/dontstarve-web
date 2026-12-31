@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { animAssets, archiveName, args, facings, firstArgs, ops, snapshotClips, tags } from './config-helpers.mjs';
 import { floatingConfig, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const FX = 'voidcloth_umbrella_fx';
 
@@ -104,6 +105,11 @@ const save = [capture('fueled', 'OnSave'), capture('machine', 'OnSave')];
 
 const profile = {
   file: 'prefabs/voidcloth_umbrella.lua',
+  scenes: standardScenes('voidcloth_umbrella', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/voidcloth_umbrella.lua'],
+    animations: { umbrella_voidcloth: ['umbrella_voidcloth.zip'] },
+  }),
   requires: ['class', 'util'],
   scenarios: [
     scenario('client', false, {

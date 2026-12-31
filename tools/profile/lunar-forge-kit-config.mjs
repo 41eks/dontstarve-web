@@ -4,6 +4,7 @@ import { animAssets, archiveName, args, facings, ops, snapshotClips, tags, writt
 import { launchHaunt } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabutil.lua's MakeDeployableKitItem("lunar_forge_kit", "lunar_forge", ...) and MakePlacer("lunar_forge_kit_placer",
 // ...): no stategraph and no brain. The lunar_forge the kit deploys is another prefab without a profile yet.
@@ -13,6 +14,11 @@ const deploy = { field: ['deployable', 'ondeploy', 'self', 'point:3,0,7', 'doer'
 
 const profile = {
   file: 'prefabs/lunar_forge.lua',
+  scenes: standardScenes('lunar_forge_kit', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/lunar_forge.lua'],
+    animations: { lunar_forge: ['lunar_forge.zip'] },
+  }),
   requires: ['prefabutil'],
   scenarios: [
     { name: 'client', master: false, seed: 42 },

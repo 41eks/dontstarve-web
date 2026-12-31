@@ -11,6 +11,7 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/spider_mutators.lua registers mutator_<target> for seven spider kinds, each MakeMutatorFn(target,
 // mutator_extra_data[target]). Only "water" has extra data: the spider_water_mutator bank and build instead of the shared
@@ -20,6 +21,11 @@ const spider = { prefab: 'spider' };
 const sourceComponents = ['spidermutator'];
 const profile = {
   file: 'prefabs/spider_mutators.lua',
+  scenes: standardScenes('mutator_water', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/spider_mutators.lua'],
+    animations: { spider_water_mutator: ['spider_water_mutator.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

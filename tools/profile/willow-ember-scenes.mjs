@@ -1,4 +1,5 @@
 import { defineScene, pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * Willow as far as the ember asks: a player who channels and has the skill, with what its `onactivate` adds
@@ -50,6 +51,11 @@ const scene = (name, seed, { entities, steps }) =>
   });
 
 export const lunarFlameScenes = [
+  ...standardScenes('willow_ember', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/willow_ember.lua'],
+    animations: { willow_embers: ['willow_embers.zip'] },
+  }),
   // Pigmen in front of the flame, beside it and behind Willow, for the 5 s it lasts.
   scene('flame-pigmen', 42, {
     entities: [
