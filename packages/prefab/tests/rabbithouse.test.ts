@@ -138,10 +138,14 @@ it('loads the imported house with its Lua clip, tags, components and art, and a 
     expect(inst.glow_fx).toBeUndefined();
     expect(inst.components.inspectable.GetStatus?.(undefined)).not.toBe('BURNT');
 
-    // oninit at 0 finds no child to spawn (bunnyman is not ported), and SpawnCheckCaveDay at math.random() clears
-    // inittask.
-    scheduler.advance(0);
+    // oninit on the first tick finds no child to spawn (bunnyman is not ported), and SpawnCheckCaveDay at
+    // math.random() clears inittask. The draw is the largest: up to a second and the tick it is rounded up to.
+    const started = inst.inittask;
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    scheduler.advance(1 / 30);
+    random.mockRestore();
     expect(inst.inittask).toBeDefined();
+    expect(inst.inittask).not.toBe(started);
     scheduler.advance(1);
     expect(inst.inittask).toBeUndefined();
     expect(inst.components.spawner.child).toBeUndefined();
