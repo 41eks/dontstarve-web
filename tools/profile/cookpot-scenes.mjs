@@ -4,7 +4,7 @@ import { defineScene } from './scene-definition.mjs';
 export const defineBuildingScene = (
   name,
   seed,
-  { prefabFiles = [], animations = {}, calls = {}, extraModules = [], ...rest },
+  { prefabFiles = [], animations = {}, calls = {}, extraModules = [], quiet = [], ...rest },
 ) =>
   defineScene(name, seed, {
     ...rest,
@@ -40,7 +40,7 @@ export const defineBuildingScene = (
       lootdropper: ['DropLoot'],
       ...calls,
     },
-    quiet: ['perishchange', 'percentusedchange'],
+    quiet: ['perishchange', 'percentusedchange', ...quiet],
   });
 
 export const pot = (id, x) => ({ id, prefab: 'cookpot', position: [x, 0, 0] });

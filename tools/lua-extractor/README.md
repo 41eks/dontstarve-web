@@ -1432,7 +1432,10 @@ share. A scene declares:
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
   ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
-  (`trap:Harvest`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
+  (`trap:Harvest`), `deploy: [item, deployer, x, z, id]` (`deployable:Deploy`, which must place an entity then named `id`, or
+  must refuse if no `id` is given), `skills: [id, event, skill, ...]` (the skills on from here, and the event
+  `skilltree_<character>.lua` pushes on `TheWorld`), `season: name` (of a world with a `clock`), `save: id` (records
+  `GetPersistData`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
   it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
@@ -1460,6 +1463,9 @@ share. A scene declares:
   shadow trap's `ms_forcenightmarestate`), `sleep: id` and `wake: id` (out of the reach of every player and back),
   `work: [id, worker, work]` and `inspect: [id, viewer]`, whose status is recorded.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
+- `fields`: by prefab, paths of what the state after each step keeps of the entity, as `_target` or
+  `_lightinst.Light.IsEnabled`; a name that is a method is called. `frames`: `AnimState:SetFrame` skips into the clip.
+  `offsets`: a child stands where its own position puts it beside its parent, instead of on it.
 - `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
@@ -1502,6 +1508,13 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `suppressor-fuel` | out of fuel it leaves a fire alone and watches nothing; nitre switches it on again |
 | | `suppressor-asleep` | asleep, it puts a fire out 1 to 2 s after it found it, without a snowball |
 | | `suppressor-plants` | a snowball for the grass that can wither, protected for 60 s, and one for the withered grass, which grows again; the grass out of its range is left alone |
+| `winona_spotlight` | `spotlight-night` | Winona's spotlight on a generator finds the player at nightfall, turns after them no nearer than 5.4, goes out when they are out of reach and by day; one without a generator stays dark |
+| | `spotlight-players` | two spotlights light a player each, share one while the other is out of reach, and leave the dead for the living |
+| | `spotlight-power` | the generator runs dry, is fuelled with nitre and is hammered down: out, on again, and without its wire; a second generator is out of the circuit's range |
+| | `spotlight-asleep` | asleep it is unlit and at a load of 0.05; awake it searches again |
+| | `spotlight-skills` | only Winona unfolds it; with her skills it warms whoever it lights, in winter but not in summer, and is wider; it loses and regains them as she does |
+| | `spotlight-taken-down` | folded while wired and not, hit, and hammered into its loot, with what it saves |
+| | `spotlight-load` | what a save restores: shining for the power it had, turned but dark, burnt and destroyed |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -2088,6 +2101,29 @@ What no scenario runs is run by a scene (`SpreadProtectionAtPoint` and the sleep
 the fade of the light) or cannot run: the prefab has no `burnable`, so `onhammered`, `onsave` and `onload` never meet a burnt or
 burning one, nothing passes `instant` to `TurnOn` or `TurnOff`, so `idle_on` is never told of an emergency, and no code enters
 `place`.
+
+## Winona's Spotlight (`winona_spotlight`, `winona_spotlight_item`)
+
+`winona_spotlight` records its client and MasterSim constructors, its head (`winona_spotlight_head`) and the placer of its
+item. The `master-*` scenarios keep stand-ins of the components and run the callbacks by themselves; what the light does over
+time runs with the original components and `winona_battery_low` in `winona-spotlight-scenes.mjs`. `winona_spotlight_item`
+records the folded item, with its own fire and sinking. There is no stategraph and no brain.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight --base-only
+pnpm extract:lua --prefab winona_spotlight
+pnpm extract:lua --prefab winona_spotlight_item
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight
+pnpm extract:lua --scaffold prefabs/winona_spotlight.lua --state-drafts
+pnpm extract:lua --scaffold components/circuitnode.lua --state-drafts
+pnpm extract:lua --scaffold components/powerload.lua --state-drafts
+pnpm extract:lua --scaffold components/portablestructure.lua --state-drafts
+# One function, with what its scenes did not run marked.
+pnpm extract:lua --scene winona_spotlight --scaffold 'prefabs/winona_spotlight.lua#UpdateTarget' --state-drafts
+```
+
+What neither a scenario nor a scene runs is the client's copy of a networked spotlight: `_DoEnableHeat_Client`,
+`OnUpdateLightClient`, `OnLightDistDirty` and `OnHeadEntityReplicated`.
 
 ## Stagehand
 

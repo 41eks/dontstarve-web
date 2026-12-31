@@ -184,8 +184,13 @@ return function(scene, read_source, clips)
             SetPosition = function(_, nx, ny, nz) x, y, z = nx, ny, nz end,
             GetWorldPosition = function()
                 local parent = owner().parent
-                if parent ~= nil then return parent.Transform:GetWorldPosition() end
-                return x, y, z
+                if parent == nil then return x, y, z end
+                if not scene.offsets then return parent.Transform:GetWorldPosition() end
+                -- Its position is one beside its parent, turned with it.
+                local px, py, pz = parent.Transform:GetWorldPosition()
+                local angle = math.rad(parent.Transform:GetRotation())
+                local cos, sin = math.cos(angle), math.sin(angle)
+                return px + x * cos + z * sin, py + y, pz + z * cos - x * sin
             end,
             GetLocalPosition = function() return x, y, z end,
             SetRotation = function(_, degrees) rotation = degrees end,
@@ -219,7 +224,9 @@ return function(scene, read_source, clips)
             PushAnimation = function(_, clip, loop)
                 if state.clip == nil or state.over and #state.queue == 0 then play(clip, loop) else state.queue[#state.queue + 1] = { clip, loop } end
             end,
+            SetFrame = function(_, frame) if scene.frames then state.start = tick - math.floor(frame * 30 / clip_of(state).rate + 0.5) end end,
             IsCurrentAnimation = function(_, clip) return state.clip == clip end,
+            GetCurrentClip = function() return state.clip end, -- The engine's has no such: for `fields`.
             GetCurrentAnimationFrame = function() return math.floor(elapsed() * 30 + 1e-6) end,
             GetCurrentAnimationLength = seconds,
             GetCurrentAnimationTime = elapsed,
@@ -338,7 +345,11 @@ return function(scene, read_source, clips)
         end
         -- What a light was last set to; 0 before that, as no source tells the engine's own.
         local function light()
-            local methods = { GetDisableOnSceneRemoval = function() return true end }
+            local enabled = true
+            local methods = {
+                GetDisableOnSceneRemoval = function() return true end,
+                Enable = function(_, to) enabled = to end, IsEnabled = function() return enabled end,
+            }
             for _, name in ipairs({ "Radius", "Intensity", "Falloff" }) do
                 local value = 0
                 methods["Set" .. name] = function(_, to) value = to end
@@ -586,8 +597,10 @@ return function(scene, read_source, clips)
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
         GetLunacyAreaModifier = function() return 0 end, -- No lunar ground, whose corpses mutate.
         IsXZWithThicknessInWagPunkArenaAndBarrierIsUp = function() return false end,
-        -- What stands in the way is asked of the original component, which extends the engine's Map.
-        IsDeployPointClear = function(self, ...)
+    }
+    -- What stands in the way is asked of the original component, which extends the engine's Map.
+    for _, question in ipairs({ "IsDeployPointClear", "CanDeployAtPoint" }) do
+        map[question] = function(self, ...)
             if rawget(env, "Map") == nil then
                 env.Map = { SetTile = function() end }
                 -- Its tables name every tile, which tiledefs.lua numbers; the scene has none but grass.
@@ -595,9 +608,9 @@ return function(scene, read_source, clips)
                 env.require("components/map")
                 setmetatable(env.WORLD_TILES, nil)
             end
-            return env.Map.IsDeployPointClear(self, ...)
-        end,
-    }
+            return env.Map[question](self, ...)
+        end
+    end
     if scene.ocean then
         -- Open ocean without a shore: the engine answers for the tile, and the original component for the platforms on it.
         env.Map = { SetTile = function() end }
@@ -807,6 +820,22 @@ return function(scene, read_source, clips)
             engine_update(animated)
         end
     end
+    -- A field of an entity by its path, as "_lightinst.Light.GetIntensity": a method on the way there is asked, a net variable
+    -- read, and an entity named.
+    local function field_of(inst, path)
+        local value, holder = inst, nil
+        for name in path:gmatch("[^.]+") do
+            holder, value = value, value[name]
+            if type(value) == "function" then
+                local answers = table.pack(value(holder))
+                value = answers.n > 1 and answers or answers[1]
+                if answers.n > 1 then answers.n = nil end
+            end
+            if type(value) == "table" and rawget(value, "set_local") then value = value.value() end
+            if value == nil then return nil end
+        end
+        return describe(value)
+    end
     local function state_of(id)
         local inst = entities[id]
         local components = inst.components
@@ -819,6 +848,10 @@ return function(scene, read_source, clips)
             row.x, row.y, row.z = inst.Transform:GetWorldPosition()
             row.rotation = inst.Transform:GetRotation()
         end
+        for _, path in ipairs(scene.fields and row.valid and scene.fields[inst.prefab] or {}) do
+            row.fields = row.fields or {}
+            row.fields[path] = field_of(inst, path)
+        end
         return row
     end
 
@@ -830,6 +863,7 @@ return function(scene, read_source, clips)
         if config.prefab then note_traits(config.prefab, inst) end
         env.OnEntityWake(inst.GUID) -- The engine wakes an entity near a player, which starts its brain.
     end
+    local watched = {} -- What a step named, whose state is kept too.
     local handlers = {}
     function handlers.advance(ticks) advance(ticks) end
     -- trader:AcceptGift, as ACTIONS.GIVE runs it for an item its test accepts.
@@ -958,6 +992,33 @@ return function(scene, read_source, clips)
     end
     -- What a boss does as it brings its soldiers: { commander, soldier }.
     function handlers.enlist(names) entities[names[1]].components.commander:AddSoldier(entities[names[2]]) end
+    -- What ACTIONS.DEPLOY does: { item, deployer, x, z, id }, whose id names what was put there, or no id if it is refused.
+    function handlers.deploy(args)
+        local item, deployer, point = entities[args[1]], entities[args[2]], env.Vector3(args[3], 0, args[4])
+        local prefab, before = item.prefab, {}
+        for guid in env.pairs(env.Ents) do before[guid] = true end
+        assert(item.components.deployable:Deploy(point, deployer, 0) == (args[5] ~= nil), prefab .. " deployed: " .. tostring(args[5] == nil))
+        for guid, inst in env.pairs(env.Ents) do
+            if args[5] and not before[guid] and inst.prefab ~= nil and inst.prefab .. "_item" == prefab then
+                entities[ids[inst]], ids[inst] = nil, nil
+                name_entity(inst, args[5])
+                watched[#watched + 1] = args[5]
+            end
+        end
+    end
+    -- The skills of a player from here on, and what skilltree_<character>.lua tells the world: { id, event, skill, ... }.
+    function handlers.skills(args)
+        local active = {}
+        for i = 3, #args do active[args[i]] = true end
+        entities[args[1]].components.skilltreeupdater = { IsActivated = function(_, skill) return active[skill] == true end }
+        env.TheWorld:PushEvent(args[2], entities[args[1]])
+    end
+    -- To another season of a world with a clock, as the seasons tell its worldstate.
+    function handlers.season(name)
+        env.TheWorld:PushEvent("seasontick", { season = name, progress = 0.5, elapseddaysinseason = 5, remainingdaysinseason = 5 })
+    end
+    -- What a save keeps of it.
+    function handlers.save(name) record(entities[name], "save", "GetPersistData", { value = describe((entities[name]:GetPersistData())) }) end
     -- An event as a commander pushes one at its soldiers: { id, event }.
     function handlers.push(args) entities[args[1]]:PushEvent(args[2]) end
     -- { id }: it leaves the world at once.
@@ -983,6 +1044,7 @@ return function(scene, read_source, clips)
         assert(handlers[kind], kind)(value)
         local rows = {}
         for _, config in ipairs(scene.entities) do rows[#rows + 1] = state_of(config.id) end
+        for _, id in ipairs(watched) do rows[#rows + 1] = state_of(id) end
         local world = env.TheWorld.state
         local seen = scene.nightmare and { nightmarephase = world.nightmarephase }
             or scene.clock and { phase = world.phase, moonphase = world.moonphase, isfullmoon = world.isfullmoon }

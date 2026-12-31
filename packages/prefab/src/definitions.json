@@ -339,6 +339,16 @@
     }
   },
   "animatedBuildings": {
+    "winona_spotlight": {
+      "archive": "winona_spotlight.zip",
+      "buildLabel": "薇诺娜的聚光灯",
+      "idleAnimation": "idle",
+      "name": "WinonaSpotlight",
+      "skinArchives": {
+        "winona_spotlight_fancy": "dynamic/winona_spotlight_fancy.zip",
+        "winona_spotlight_spike": "dynamic/winona_spotlight_spike.zip"
+      }
+    },
     "firesuppressor": {
       "archive": "firefighter.zip",
       "buildLabel": "雪球发射器",

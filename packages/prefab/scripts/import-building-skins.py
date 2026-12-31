@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["campfire", "cookpot", "firepit", "pighouse", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox", "hambat", "firesuppressor"]
+SKINNED_PREFABS = ["campfire", "cookpot", "firepit", "pighouse", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox", "icebox", "hambat", "firesuppressor", "winona_spotlight"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -41,6 +41,8 @@ BASE_ARCHIVES = {
     "siestahut": ["anim/siesta_canopy.zip"],
     # firesuppressor.lua Asset("ANIM", "anim/firefighter.zip"): bank and build in one archive.
     "firesuppressor": ["anim/firefighter.zip"],
+    # winona_spotlight.lua Asset("ANIM", "anim/winona_spotlight.zip"): bank and build of the base, the head and the item.
+    "winona_spotlight": ["anim/winona_spotlight.zip"],
 }
 # What a skin's fx_prefab draws with, by the skinned prefab.
 SKIN_FX_ARCHIVES = {
@@ -57,6 +59,8 @@ EXTRA_ARCHIVES = {
         "anim/firefighter_meter.zip", "anim/firefighter_glow.zip", "anim/firefighter_placement.zip",
         "anim/firefighter_projectile.zip",
     ],
+    # winona_spotlight.lua's two range rings.
+    "winona_spotlight": ["anim/winona_spotlight_placement.zip", "anim/winona_battery_placement.zip"],
     "hutch": [
         "anim/hutch.zip", "anim/hutch_build.zip", "anim/hutch_musicbox_build.zip",
         "anim/hutch_pufferfish_build.zip", "anim/hutch_lightfx_base.zip",
