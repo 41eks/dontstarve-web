@@ -22,6 +22,8 @@ const isItem = (prefab: string) =>
   RENAMED_ITEM_IDS.includes(prefab) ||
   // The blueprints without art yet are items too.
   prefab.endsWith('_blueprint');
+/** What Burnable spawns (burnFx.ts), which the test's manager spawns beside a mock that answers other prefabs. */
+const BURN_FX = new Set(['fire', 'character_fire', 'campfirefire', 'nightlight_flame', 'smoke_plant']);
 const isFx = (prefab: string) => prefab.startsWith('collapse_') || isWorldFx(prefab);
 
 /** Puts one mock on TheSim, which resetTheWorld.ts takes away before the next test. */
@@ -33,7 +35,12 @@ function answer(given: typeof answers): void {
   real = TheSim.SpawnPrefab.bind(TheSim);
   const current = (answers = { ...given });
   vi.spyOn(TheSim, 'SpawnPrefab').mockImplementation(((prefab: string, position: Vector3, skinId?: string) => {
-    const spawn = (isFx(prefab) && current.fx) || (isItem(prefab) && current.items) || current.spawn || real;
+    const spawn =
+      (BURN_FX.has(prefab) && real) ||
+      (isFx(prefab) && current.fx) ||
+      (isItem(prefab) && current.items) ||
+      current.spawn ||
+      real;
     // The arguments the caller leaves out are left out.
     return skinId === undefined ? spawn(prefab, position) : spawn(prefab, position, skinId);
   }) as never);

@@ -6,13 +6,12 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { prefabDisplay, PrefabDisplayGroup } from '../../display/src';
+import { prefabDisplay, PrefabDisplayGroup, type PrefabDisplay } from '../../display/src';
 import { Update } from '../../prefab/src/update';
 import { FireFX } from '../../componets/src/firefx';
 import { marshPlantPrefabs, MARSH_PLANT_ID, type MarshPlantInstance } from '../src/marsh_plant';
 import { pondPrefabs, POND_ID, type PondInstance } from '../src/pond';
 import { WORLD_SCALE } from '../src/tile';
-import { FireFxHost } from '../src/treeFire';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -39,15 +38,14 @@ afterEach(() => {
 });
 
 function setup() {
-  const scene = new THREE.Scene(),
-    fire = FireFxHost.create('/dst/data/anim');
+  const scene = new THREE.Scene();
   const snow = createSignal(0),
     spawnGroundItem = vi.fn();
   mockItemSpawner(spawnGroundItem);
   bindWorldContent({ ...createTestWorldSources(), snowLevel: snow });
   const plantDisplays = new PrefabDisplayGroup(scene),
     pondDisplays = new PrefabDisplayGroup(scene);
-  const plants = prefabManager(plantDisplays, '/dst/data/anim', { fire }, marshPlantPrefabs);
+  const plants = prefabManager(plantDisplays, '/dst/data/anim', {}, marshPlantPrefabs);
   const spawned: MarshPlantInstance[] = [];
   mockSpawnPrefab((_prefab, position) => {
     const plant = plants.spawn(MARSH_PLANT_ID, position);
@@ -61,7 +59,6 @@ function setup() {
     plants.dispose();
     pondDisplays.dispose();
     plantDisplays.dispose();
-    fire.dispose();
   });
   return { plantDisplays, scene, snow, plants, ponds, spawned, spawnGroundItem, world };
 }
@@ -163,12 +160,11 @@ it('burns to ash where it stands; a burnt plant stays gone from the world but no
 });
 
 it('haunting fails with the source cooldown, and c_spawn plants save and reload on their own', async () => {
-  const position = new THREE.Vector3(6, 0, 9),
-    fire = FireFxHost.create('/dst/data/anim');
+  const position = new THREE.Vector3(6, 0, 9);
   const createRegistry = () => {
     const registry = new EntityRegistry([], undefined, () => position),
       displays = new PrefabDisplayGroup(new THREE.Scene());
-    const plants = prefabManager(displays, '/dst/data/anim', { fire }, marshPlantPrefabs);
+    const plants = prefabManager(displays, '/dst/data/anim', {}, marshPlantPrefabs);
     registry.register(PREFAB_DEFINITIONS.marshPlants, {
       restore: (id, record) => plants.restore(id, record),
       debugSpawn: (id, at) => plants.spawn(id, at.clone()),
@@ -187,7 +183,6 @@ it('haunting fails with the source cooldown, and c_spawn plants save and reload 
     registry.dispose();
     restored.dispose();
     inventory.dispose();
-    fire.dispose();
   });
   expect((await executeDebugCommand('c_spawn("marsh_plant")', inventory, prefab => registry.spawn(prefab))).ok).toBe(
     true,
@@ -245,10 +240,13 @@ it('keeps the burning plant in the shared batches, its fire ordered after it on 
   // fire.lua SetFinalOffset(FINALOFFSET_MAX): sort layer 2 on the plant's foot, after the plant whichever way each is
   // drawn, so the plant stays batched while it burns.
   const display = prefabDisplay(plant.transform.model)!;
-  // The fire only plays and queues clips: it is a shared-batch instance on the plant's foot, with no model of its own.
   expect(fire.sprite.sprite.value).toMatchObject({ clip: { name: 'level3', loop: true } });
-  expect(fire.display).toBeUndefined();
-  expect(display.batchedEffects).toHaveLength(1);
+  // The fire is a shared-batch instance too, from its own display under the plant's model.
+  const flame = fire.display as PrefabDisplay;
+  await flame.artLoaded();
+  plantDisplays.update(1 / 30);
+  expect(flame.model.parent).toBe(plant.transform.model);
+  expect(flame.drawnInstanced).toBe(true);
   expect(display.drawnInstanced).toBe(true);
   expect(scene.children).toContain(plant.transform.model);
 });

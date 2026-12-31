@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prefabDisplay, PrefabDisplayGroup } from '../../display/src';
 import { createSignal } from '../../signals/src';
-import { FireFxHost } from '../src/treeFire';
 import { disposePlacingPlayers, placingPlayer } from '../../../tests/fixtures/placingPlayer';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { WORLD_SCALE } from '../src/tile';
@@ -49,8 +48,7 @@ function setup() {
   const canvas = new EventTarget(),
     scene = new THREE.Scene(),
     physics = new CANNON.World(),
-    displays = new PrefabDisplayGroup(scene),
-    fire = FireFxHost.create();
+    displays = new PrefabDisplayGroup(scene);
   const world = {
     physics,
     scene,
@@ -62,7 +60,6 @@ function setup() {
     TheCamera: fixedCamera(45),
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    fire,
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   const consume = vi.fn(() => true),
@@ -78,7 +75,6 @@ function setup() {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   });
   // A left click is the player's BUILD: it walks to the placer and builds on the hit frame.
   const player = placingPlayer(world, placement, (id, point, skin) =>

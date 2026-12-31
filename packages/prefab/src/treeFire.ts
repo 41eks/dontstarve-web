@@ -1,95 +1,13 @@
 import type * as THREE from 'three';
 import { prefabInstance, PrefabInstance } from './prefabInstance';
-import { SpriteResources, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import { addComponent, removeComponent } from './components';
-import { Burnable, type BurnableInst, type BurnFXData, type BurnSmoke } from '../../componets/src/burnable';
+import { Burnable, type BurnableInst } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
-import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
-import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
-import { SMOKE_PLANT_ART, spawnSmokePlant } from './smoke_plant';
-import { addPropagator, bindBurnableFire, type PropagatorSize } from './standardcomponents';
+import { FIRE_ID } from './fire';
+import { addPropagator, type PropagatorSize } from './standardcomponents';
 
 /** tuning.lua TREE_BURN_TIME. */
 export const TREE_BURN_TIME = 45;
-
-/** Owner of fire.lua's and campfirefire.lua's shared art; the world injects one to whatever burns. */
-export class FireFxHost {
-  readonly source: ArchiveSpriteSource;
-  private readonly campfireSource: ArchiveSpriteSource;
-  private readonly nightlightSource: ArchiveSpriteSource;
-  private readonly smokeSource: ArchiveSpriteSource;
-  private readonly fires = new Set<Fire | CampfireFire>();
-  private readonly resources: SpriteResources;
-  private disposed = false;
-  private constructor(assetBaseUrl?: string) {
-    this.resources = new SpriteResources(assetBaseUrl);
-    this.source = this.resources.archive(FIRE_ART, FIRE_ART_OPTIONS);
-    this.campfireSource = this.resources.archive(CAMPFIREFIRE_ART);
-    this.nightlightSource = this.resources.archive(NIGHTLIGHT_FLAME_ART);
-    this.smokeSource = this.resources.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
-  }
-
-  /** Each fire is spawned at once; its display draws it when the shared art has loaded. */
-  static create(assetBaseUrl?: string): FireFxHost {
-    return new FireFxHost(assetBaseUrl);
-  }
-
-  /** SpawnPrefab("fire") for a Burnable:SpawnFX on `owner`. */
-  spawn(owner: PrefabInstance): Fire {
-    if (this.disposed) {
-      throw new Error('Fire effects have been disposed');
-    }
-    return this.add(new Fire(this.source, owner));
-  }
-
-  /** SpawnPrefab("campfirefire") for a Burnable:SpawnFX on `owner`. */
-  spawnCampfire(owner: PrefabInstance, data: BurnFXData): CampfireFire {
-    if (this.disposed) {
-      throw new Error('Fire effects have been disposed');
-    }
-    return this.add(new CampfireFire(this.campfireSource, owner, data));
-  }
-
-  /** SpawnPrefab("nightlight_flame") for a Burnable:SpawnFX on `owner`. */
-  spawnNightlightFlame(owner: PrefabInstance, data: BurnFXData): CampfireFire {
-    if (this.disposed) {
-      throw new Error('Fire effects have been disposed');
-    }
-    return this.add(new CampfireFire(this.nightlightSource, owner, data, NIGHTLIGHT_FLAME));
-  }
-
-  /** SpawnPrefab("smoke_plant") for a Burnable:StartWildfire on `owner`. */
-  spawnSmoke(owner: PrefabInstance, data?: BurnFXData): BurnSmoke | undefined {
-    return this.disposed ? undefined : spawnSmokePlant(this.smokeSource, owner, data);
-  }
-
-  private add<Effect extends Fire | CampfireFire>(fire: Effect): Effect {
-    for (const other of this.fires) {
-      if (other.instance.status.value === 'removed') {
-        this.fires.delete(other);
-      }
-    }
-    this.fires.add(fire);
-    return fire;
-  }
-
-  dispose(): void {
-    if (this.disposed) {
-      return;
-    }
-    this.disposed = true;
-    for (const fire of this.fires) {
-      fire.Remove();
-    }
-    this.fires.clear();
-    this.resources.dispose();
-  }
-}
-
-export interface BurnEnvironment {
-  readonly fire: FireFxHost;
-}
 
 export interface BurnSpec {
   /** The Make*Propagator called by this prefab. */
@@ -110,7 +28,7 @@ export class BurnableBinding {
   private readonly inst: PrefabInstance;
   private disposed = false;
 
-  constructor(inst: BurnableInst, spec: BurnSpec, env: BurnEnvironment) {
+  constructor(inst: BurnableInst, spec: BurnSpec) {
     const owner = inst instanceof PrefabInstance ? inst : prefabInstance((inst as { model?: THREE.Object3D }).model);
     if (!owner) {
       throw new Error('Burnable fire effects need a logical prefab owner');
@@ -119,18 +37,12 @@ export class BurnableBinding {
     this.burnable = addComponent(owner, 'burnable', Burnable);
     this.burnable.SetFXLevel(spec.fxLevel);
     this.burnable.SetBurnTime(spec.burnTime);
-    bindBurnableFire(owner, this.burnable, env.fire);
     const { prefab, offset } = spec.fx ?? { prefab: FIRE_ID, offset: { x: 0, y: 0, z: 0 } };
     this.burnable.AddBurnFX(prefab, offset);
     this.burnable.SetOnIgniteFn(spec.onIgnite ? () => spec.onIgnite!() : undefined);
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
     this.burnable.SetOnBurntFn(() => spec.onBurnt());
     this.propagator = addPropagator(owner, spec.propagator, spec.propagatorValues);
-  }
-
-  /** StartUpdatingComponent of the fire's firefx: its light flickers each frame. */
-  update(dt: number): void {
-    this.burnable.UpdateFX(dt);
   }
 
   /** RemoveComponent("burnable") / RemoveComponent("propagator"): extinguishes, without the extinguish callback. */

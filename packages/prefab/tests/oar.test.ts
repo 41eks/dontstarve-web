@@ -21,7 +21,6 @@ import { itemPrefabs } from '../src/itemPrefabs';
 import { OAR_ID, OarInstance } from '../src/oar';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { FireFxHost } from '../src/treeFire';
 
 const idle = { name: 'idle', loop: false };
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -35,7 +34,6 @@ function setup(position: Vector3, ocean = false) {
   const awake = createSignal(true);
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
-  const fire = FireFxHost.create('/dst/data/anim');
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
@@ -58,7 +56,6 @@ function setup(position: Vector3, ocean = false) {
       sprites,
       animationBaseUrl: '/dst/data/anim',
       firefliesWorld: {},
-      fire,
     },
     [],
   )[OAR_ID];
@@ -94,7 +91,6 @@ function setup(position: Vector3, ocean = false) {
       inventory.dispose();
       displays.dispose();
       sprites.dispose();
-      fire.dispose();
     },
   };
 }

@@ -89,7 +89,7 @@ function cookedfn(inst: ItemEntity): void {
 /** Lua 170-171. */
 export function moonMushroomPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   // Lua 86-87, 148-149
-  const burn = (inst: ItemEntity) => bindBurnableItem(inst, world);
+  const burn = (inst: ItemEntity) => bindBurnableItem(inst);
   return {
     moon_cap: constructedItemPrefab('moon_cap', world, capfn, burn),
     moon_cap_cooked: constructedItemPrefab('moon_cap_cooked', world, cookedfn, burn),

@@ -19,7 +19,7 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
 vi.mock('../src/sound', async importOriginal => ({
   ...(await importOriginal<typeof import('../src/sound')>()),
-  PlaySound: vi.fn(() => ({ stop: vi.fn(), setVolume: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();

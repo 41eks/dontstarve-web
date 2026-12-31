@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { addPlayer } from '../fixtures/mockAllPlayers';
 import { mockWorldFx } from '../fixtures/mockSpawnPrefab';
@@ -40,7 +41,6 @@ import {
   slurtleRegistration,
   SNURTLE_ID,
   type SlurtleId,
-  type SlurtleWorld,
 } from '../../packages/prefab/src/slurtle';
 import type { EntitySaveRecord, HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
@@ -89,14 +89,14 @@ function setup() {
     physics: new World(),
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
+  prefabs.register(burnFxPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {} as unknown as SlurtleWorld;
-  registerPrefabFamily({ prefabs, registry }, slurtleRegistration, world);
+  registerPrefabFamily({ prefabs, registry }, slurtleRegistration);
   return {
     active,
     bag,
@@ -104,7 +104,6 @@ function setup() {
     prefabs,
     registry,
     sources,
-    world,
     slurtle(id: string): SlurtleInstance {
       const inst = prefabs.get(id) ?? prefabs.instances(id).next().value;
       if (!(inst instanceof SlurtleInstance)) {

@@ -16,7 +16,7 @@ import type { EntityPersistData } from './saveRecord';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { MakeObstaclePhysics, RemovePhysicsColliders, WORLD_SCALE } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
+import { BurnableBinding, TREE_BURN_TIME } from './treeFire';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -60,7 +60,6 @@ const FRAMES = 1 / 30;
 SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 
 export interface DeciduousWorld extends LeafWorld {
-  readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
 }
 
@@ -240,7 +239,6 @@ function bindFire(inst: DeciduousInstance): void {
     inst.hasTag('stump')
       ? { propagator: 'small', burnTime: 10, fxLevel: 2, onBurnt: () => burnStump(inst) }
       : { propagator: 'medium', burnTime: TREE_BURN_TIME, fxLevel: 5, onBurnt: () => tree_burnt(inst) },
-    inst.world,
   );
 }
 

@@ -7,7 +7,6 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { FACING } from '@dontstarve-web/animation/facing';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
-import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import {
@@ -39,10 +38,8 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const fire = FireFxHost.create('/dst/data/anim');
   const cameraHeading = createSignal(0);
   const definitions = wormlightPlantPrefabs({
-    fire,
     cameraHeading,
   });
   prefabs.register(definitions);
@@ -58,7 +55,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   };
   return { scene, awake, prefabs, registry, definitions, spawn, records, requested, cameraHeading, dispose };
 }

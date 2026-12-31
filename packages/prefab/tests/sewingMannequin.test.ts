@@ -16,7 +16,6 @@ import { SEWING_MANNEQUIN_CONFIG } from '../src/generated/sewing_mannequin.schem
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SewingMannequinInstance } from '../src/sewing_mannequin';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -52,7 +51,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    fire = FireFxHost.create(),
     // The player's inventory, which also makes every item inst of this world (SpawnPrefab / SpawnSaveRecord).
     inventory = createInventoryStore();
   const player = {
@@ -73,7 +71,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
   } as unknown as WorldContext;
@@ -107,7 +104,6 @@ function setup(playerPosition = new THREE.Vector3()) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };

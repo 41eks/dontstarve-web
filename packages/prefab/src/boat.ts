@@ -496,7 +496,7 @@ export function boatItemPrefabs(world: ItemPrefabWorld): Record<typeof BOAT_ITEM
   return {
     [BOAT_ITEM_ID]: groundItemPrefab(BOAT_ITEM_ID, world, {
       configure: inst => {
-        bindBurnableItem(inst, world);
+        bindBurnableItem(inst);
         MakeHauntableLaunch(inst);
       },
     }),

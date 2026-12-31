@@ -35,7 +35,7 @@ import { scheduler } from '@dontstarve-web/signals';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 afterEach(() => {
   vi.restoreAllMocks();
@@ -102,14 +102,12 @@ it('burns dropped live grass/log stacks to prepared ash, notifies signals and im
         false,
       );
     }
-    // Burnable:SpawnFX's fire is the burning item's effect. It only plays its level's clip, so the item draws it as a
-    // shared-batch instance after itself on its foot, with no display or model of its own.
+    // Burnable:SpawnFX's fire is the burning item's effect: a prefab of its own, drawn under the item's model.
     const fires = () =>
-      models.flatMap(model => (prefabDisplay(model) as PrefabDisplay | undefined)?.batchedEffects ?? []);
+      models.flatMap(model => [...(prefabInstance<ItemEntity>(model)?.sprite.fx.value.values() ?? [])]);
     await Promise.all(models.map(model => (prefabDisplay(model) as PrefabDisplay).artLoaded()));
     expect(fires()).toHaveLength(2);
-    expect(models.every(model => !model.children.some(child => child.name === 'fire'))).toBe(true);
-    expect(manager.renderEntities.filter(entry => entry.object.name === 'fire')).toEqual([]);
+    expect([...manager.prefabs.instances('fire')]).toHaveLength(2);
     const save = () =>
       serializeSave(
         deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),

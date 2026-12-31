@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
@@ -16,7 +17,6 @@ import { LIVINGTREE_CONFIG as CONFIG } from '../src/generated/livingtree.schema'
 import { livingTreePrefabs, LivingTreeInstance, LIVINGTREE_ART, LIVINGTREE_ID as ID } from '../src/livingtree';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
-import { FireFxHost } from '../src/treeFire';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -40,17 +40,15 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const fire = FireFxHost.create('/dst/data/anim');
-  const spawnFire = vi.spyOn(fire, 'spawn');
   const spawnGroundItem = vi.fn<(prefab: string) => undefined>(() => undefined);
   mockItemSpawner(spawnGroundItem);
   const shakeCamera = vi.fn();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   prefabs.register(
     livingTreePrefabs({
-      fire,
       TheCamera: fixedCamera(90),
       supportsOfflineSkins: false,
       shakeCamera,
@@ -70,13 +68,11 @@ function setup() {
     tree,
     awake,
     fetch,
-    spawnFire,
     spawnGroundItem,
     shakeCamera,
     dispose() {
       registry.dispose();
       prefabs.dispose();
-      fire.dispose();
       displays.dispose();
       unbindGrid();
     },
@@ -197,7 +193,7 @@ it('keeps the declared look and persisted buildup across tile sleep and wakes it
     expect(propagator!.heatoutput).toBeLessThanOrEqual(8.5);
 
     burnable!.Ignite(true);
-    const fire = context.spawnFire.mock.results[0].value.instance as PrefabInstance;
+    const [fire] = burnable!.fxchildren;
     const display = prefabDisplay(inst.transform.model)!;
     await display.artLoaded();
     expect(fire.entityParent).toBe(inst);

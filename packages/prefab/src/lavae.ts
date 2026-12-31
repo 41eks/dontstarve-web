@@ -31,15 +31,11 @@ import { GetClosest } from './simutil';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeHauntablePanic, MakeLargeFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/lavae.lua. lavae_pet (prefabs/lavae_pet.lua) shares only SGlavae and its art. */
 export const LAVAE_ID = CONFIG.prefab;
-
-/** TheWorld and SpawnPrefab as lavae.lua, SGlavae.lua and lavaebrain.lua reach them. */
-export type LavaeWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -179,12 +175,10 @@ const OnTimerDone: Lua.OnTimerDone = luaFunction('OnTimerDone', (inst: LavaeInst
 });
 
 /** Lua 85-181: fn on the master sim, in its order. */
-function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): LavaeInstance {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): LavaeInstance {
   const inst = new LavaeInstance(LAVAE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = CreateBrainWorld();
   inst.snowlevel = TheWorld.state.watch(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   inst.wetness = TheWorld.state.watch(WorldContentKey.Wetness, stop => inst.onRemove(stop));
@@ -298,13 +292,12 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
 }
 
 /** Prefab("lavae", fn, assets, prefabs), Lua 183, and the trail it lists. */
-export function lavaePrefabs(
-  world: LavaeWorld,
-): Record<typeof LAVAE_ID, PrefabEntityDefinition<LavaeInstance>> & ReturnType<typeof lavaeMoveFxPrefabs> {
+export function lavaePrefabs(): Record<typeof LAVAE_ID, PrefabEntityDefinition<LavaeInstance>> &
+  ReturnType<typeof lavaeMoveFxPrefabs> {
   const { physics } = CONFIG;
   return {
     [LAVAE_ID]: {
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: LAVAE_ART,
       physics: {
         // Lua 98-112: MakeCharacterPhysics without COLLISION.GIANTS.

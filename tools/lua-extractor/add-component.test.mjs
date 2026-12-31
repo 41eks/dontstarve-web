@@ -97,8 +97,8 @@ test('the limit of a stack is a field of the component, on an item only', () => 
 });
 
 test('a component without a class, or that the entity does not fit, keeps its hole', () => {
-  // An armor takes an item, and a FireFX an entity of a kind that a PrefabInstance is not.
-  const output = scaffold('inst:AddComponent("notported") inst:AddComponent("armor") inst:AddComponent("firefx")');
+  // An armor takes an item, which a PrefabInstance is not.
+  const output = scaffold('inst:AddComponent("notported") inst:AddComponent("armor")');
   assert.doesNotMatch(output, /addComponent\(/);
   // A tool takes any PrefabInstance.
   assert.match(scaffold('inst:AddComponent("tool")'), /addComponent\(inst, "tool", Tool\);/);

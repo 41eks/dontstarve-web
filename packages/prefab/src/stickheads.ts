@@ -171,10 +171,6 @@ function create_common(
   position: ReadonlyVector3,
   sprites: SpriteResources,
 ): void {
-  const { fire } = world;
-  if (!fire) {
-    throw new Error("A stick head needs the world's fire effects");
-  }
   const config = STICK_HEAD_CONFIG[inst.prefab];
   inst.BindWorld(world);
   inst.setPosition(position.x, 0, position.z);
@@ -194,19 +190,15 @@ function create_common(
   workable.SetOnWorkCallback(OnWorked);
   workable.SetOnFinishCallback(OnFinish);
 
-  const burn = new BurnableBinding(
-    inst,
-    {
-      ...config.burnable,
-      propagator: 'small',
-      onExtinguish: () => PlaySound('dontstarve/common/fireOut', inst.position),
-      onBurnt: () => {
-        DefaultBurntStructureFn(inst);
-        burn.dispose();
-      },
+  const burn = new BurnableBinding(inst, {
+    ...config.burnable,
+    propagator: 'small',
+    onExtinguish: () => PlaySound('dontstarve/common/fireOut', inst.position),
+    onBurnt: () => {
+      DefaultBurntStructureFn(inst);
+      burn.dispose();
     },
-    { fire },
-  );
+  });
 
   inst.OnSave = onsave;
   inst.OnLoad = onload;

@@ -115,7 +115,7 @@ function cookedcommonfn(inst: ItemEntity, data: MushroomData): void {
 /** Lua 417-445: MakeMushroom's cap and cooked cap, for each mushroom. */
 export function mushroomPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   // Lua 336-337, 394-395
-  const burn = (inst: ItemEntity) => bindBurnableItem(inst, world);
+  const burn = (inst: ItemEntity) => bindBurnableItem(inst);
   return Object.fromEntries(
     data.flatMap(v => {
       const cooked = `${v.pickloot}_cooked`;

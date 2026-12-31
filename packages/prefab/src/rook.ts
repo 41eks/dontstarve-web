@@ -50,11 +50,10 @@ export const ROOK_ID = CONFIG.prefab;
 export const ROOK_GROUND_FX_ID = 'rook_groundfx';
 
 /** TheWorld, SpawnPrefab and TheCamera as rook.lua, SGrook.lua and rookbrain.lua reach them. */
-export type RookWorld = Pick<PrefabWorldContext, 'physics'> &
-  Pick<PrefabWorldContext, 'fire'> & {
-    /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
-    shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
-  };
+export type RookWorld = Pick<PrefabWorldContext, 'physics'> & {
+  /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
+  shakeCamera?(position: ReadonlyVector3, duration: number, speed: number, scale: number, maxDist: number): void;
+};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate: its frames over its seconds. */
@@ -246,9 +245,7 @@ const normal_master_postinit: Lua.normal_master_postinit = luaFunction(
 function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }): RookInstance {
   const inst = new RookInstance(ROOK_ID, new SpriteState({ name: CONFIG.clips.idle.name, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld();
 

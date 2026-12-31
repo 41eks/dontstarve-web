@@ -119,9 +119,9 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
   readonly [MAGICIAN_CHEST_ID]: PrefabEntityDefinition<MagicianChestInstance>;
 } {
   const fn: Lua.fn = () => {
-    const { fire, getShadowContainer } = world;
-    if (!fire || !getShadowContainer) {
-      throw new Error("A magician chest needs the world's fire effects and shadow storage");
+    const { getShadowContainer } = world;
+    if (!getShadowContainer) {
+      throw new Error("A magician chest needs the world's shadow storage");
     }
     const inst = new MagicianChestInstance(getShadowContainer);
     inst.BindWorld(world);
@@ -151,19 +151,15 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
     workable.SetOnFinishCallback(OnHammered);
     workable.SetOnWorkCallback(OnHit);
 
-    new BurnableBinding(
-      inst,
-      {
-        burnTime: CONFIG.burnable.time,
-        fxLevel: CONFIG.burnable.fxLevel,
-        propagator: CONFIG.propagator,
-        onBurnt() {
-          DefaultBurntStructureFn(inst, CLIPS.burnt.name, CONFIG.burntWorkLeft);
-          removeComponent(inst, 'burnable');
-        },
+    new BurnableBinding(inst, {
+      burnTime: CONFIG.burnable.time,
+      fxLevel: CONFIG.burnable.fxLevel,
+      propagator: CONFIG.propagator,
+      onBurnt() {
+        DefaultBurntStructureFn(inst, CLIPS.burnt.name, CONFIG.burntWorkLeft);
+        removeComponent(inst, 'burnable');
       },
-      { fire },
-    );
+    });
 
     addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntValue);
     inst.ListenForEvent('onbuilt', () => OnBuilt(inst));

@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { mockWorldFx, mockDropLoot } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -7,7 +8,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prefabDisplay, PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { findActionEntity } from '../src/actionEntity';
 import { CAMPFIRE_ID } from '../src/campfire';
-import { FireFxHost } from '../src/treeFire';
 import { NIGHT_LIGHT_ID } from '../src/nightlight';
 import { PIG_HOUSE_ID } from '../src/pighouse';
 import { PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
@@ -60,8 +60,7 @@ function setup() {
     physics = new CANNON.World(),
     displays = new PrefabDisplayGroup(scene);
   const collapse = vi.fn(),
-    dropLoot = vi.fn(),
-    fire = FireFxHost.create();
+    dropLoot = vi.fn();
   mockWorldFx({ collapse });
   const world = {
     physics,
@@ -73,15 +72,14 @@ function setup() {
     cameraHeading: createSignal(45),
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
-    fire,
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
+  prefabs.register(burnFxPrefabs());
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);
   cleanups.push(() => {
     placement.dispose();
     prefabs.dispose();
     displays.dispose();
-    fire.dispose();
   });
   return { world, canvas, scene, physics, displays, prefabs, placement, collapse, dropLoot };
 }

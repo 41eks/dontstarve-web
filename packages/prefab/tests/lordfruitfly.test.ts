@@ -80,7 +80,7 @@ async function setup() {
     return inst;
   });
   mockSpawnPrefab(spawnPrefab);
-  prefabs.register(lordFruitFlyPrefabs({}));
+  prefabs.register(lordFruitFlyPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lordFruitFlies);
   return {

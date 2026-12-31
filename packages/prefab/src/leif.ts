@@ -36,7 +36,6 @@ import {
   MakeLargeBurnableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 
 /** prefabs/leif.lua: the treeguard of the evergreens, and of the lumpy ones. */
 export const LEIF_ID = CONFIG.prefab;
@@ -44,9 +43,6 @@ export const LEIF_SPARSE_ID = LEIF_SPARSE_CONFIG.prefab;
 export const LEIF_IDS = [LEIF_ID, LEIF_SPARSE_ID] as const;
 export type LeifId = (typeof LEIF_IDS)[number];
 const { tuning } = CONFIG;
-
-/** TheWorld and SpawnPrefab as leif.lua, SGLeif.lua and leifbrain.lua reach them. */
-export type LeifWorld = Pick<PrefabWorldContext, 'physics'> & Pick<PrefabWorldContext, 'fire'> & {};
 
 const LENGTHS = new Map<string, number>(Object.entries(CONFIG.clipSeconds));
 /** Each clip's anim.bin frame rate; the clips whose sides differ in length count the first facing's frames. */
@@ -236,18 +232,11 @@ function BindDeathFadeAndClock(inst: LeifInstance): void {
 }
 
 /** Lua 92-205: common_fn on the master sim, in its order; the build is the definition's assets. */
-function common_fn(
-  prefab: LeifId,
-  world: LeifWorld,
-  position: ReadonlyVector3,
-  sprites: SpriteResources,
-): LeifInstance {
+function common_fn(prefab: LeifId, position: ReadonlyVector3, sprites: SpriteResources): LeifInstance {
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new LeifInstance(prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = CreateBrainWorld();
 
   // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics.
@@ -344,12 +333,12 @@ function common_fn(
   return inst;
 }
 
-export function leifPrefabs(world: LeifWorld): Record<LeifId, PrefabEntityDefinition<LeifInstance>> {
+export function leifPrefabs(): Record<LeifId, PrefabEntityDefinition<LeifInstance>> {
   const definition = (prefab: LeifId): PrefabEntityDefinition<LeifInstance> => ({
     assets: LEIF_ART[prefab],
     // Each leif draws in its own grey, and health.lua's erosion fades a dead one alone.
     assetOptions: { colour: [1, 1, 1], opacity: 1 },
-    fn: (position, sprites) => common_fn(prefab, world, position, sprites),
+    fn: (position, sprites) => common_fn(prefab, position, sprites),
     physics: {
       make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
       radius: CONFIG.physics.radius,

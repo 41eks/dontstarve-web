@@ -68,7 +68,7 @@ function fn(inst: ItemEntity): void {
 /** Lua 194. */
 export function forgetmelotsItemPrefabs(world: ItemPrefabWorld): Record<'forgetmelots', ItemPrefabDefinition> {
   // Lua 62-63
-  return { forgetmelots: constructedItemPrefab('forgetmelots', world, fn, inst => bindBurnableItem(inst, world)) };
+  return { forgetmelots: constructedItemPrefab('forgetmelots', world, fn, inst => bindBurnableItem(inst)) };
 }
 
 /** Lua 73-75. */

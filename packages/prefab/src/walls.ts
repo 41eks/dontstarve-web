@@ -240,33 +240,22 @@ function onburnt(inst: WallInstance): void {
 }
 
 /** MakeMediumBurnable + MakeLargePropagator, with DefaultBurnFn / DefaultExtinguishFn / DefaultBurntFn. */
-function makeBurnable(
-  inst: WallInstance,
-  spec: Extract<WallData, { readonly burnable: unknown }>['burnable'],
-  { fire }: PrefabWorldContext,
-): void {
-  if (!fire) {
-    throw new Error(`${inst.prefab} needs the world's fire effects`);
-  }
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: spec.propagator,
-      ...('flashpoint' in spec
-        ? { propagatorValues: { flashpoint: spec.flashpoint.base + Math.random() * spec.flashpoint.random } }
-        : {}),
-      burnTime: spec.burnTime,
-      fxLevel: spec.fxLevel,
-      onIgnite: () => {
-        inst.persists = false;
-      },
-      onExtinguish: () => {
-        inst.persists = true;
-      },
-      onBurnt: () => onburnt(inst),
+function makeBurnable(inst: WallInstance, spec: Extract<WallData, { readonly burnable: unknown }>['burnable']): void {
+  const burn = new BurnableBinding(inst, {
+    propagator: spec.propagator,
+    ...('flashpoint' in spec
+      ? { propagatorValues: { flashpoint: spec.flashpoint.base + Math.random() * spec.flashpoint.random } }
+      : {}),
+    burnTime: spec.burnTime,
+    fxLevel: spec.fxLevel,
+    onIgnite: () => {
+      inst.persists = false;
     },
-    { fire },
-  );
+    onExtinguish: () => {
+      inst.persists = true;
+    },
+    onBurnt: () => onburnt(inst),
+  });
   burn.burnable.flammability = spec.flammability;
   inst.onRemove(() => burn.dispose());
 }
@@ -329,7 +318,7 @@ function MakeWallType(
       health.SetAbsorptionAmountFromPlayer(data.playerAbsorption);
     }
     if ('burnable' in data) {
-      makeBurnable(inst, data.burnable, world);
+      makeBurnable(inst, data.burnable);
     } else {
       health.fire_damage_scale = 0;
     }
@@ -441,7 +430,7 @@ export function wallItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPref
       const data: WallItemData = CONFIG.items[id];
       const configure = (inst: ItemEntity) => {
         if ('burnable' in data) {
-          bindBurnableItem(inst, world);
+          bindBurnableItem(inst);
         }
         MakeHauntableLaunch(inst);
       };

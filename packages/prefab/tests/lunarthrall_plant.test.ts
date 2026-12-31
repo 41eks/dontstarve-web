@@ -69,17 +69,9 @@ async function setup() {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
   });
-  prefabs.register(
-    lunarThrallPlantPrefabs({
-      fire: { spawn: vi.fn() } as never,
-    }),
-  );
+  prefabs.register(lunarThrallPlantPrefabs({}));
   // The plants to infest.
-  prefabs.register(
-    grassPrefabs({
-      fire: { spawn: vi.fn() } as never,
-    }),
-  );
+  prefabs.register(grassPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lunarThrallPlants);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grasses);

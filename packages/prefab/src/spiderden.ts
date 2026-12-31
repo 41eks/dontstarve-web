@@ -42,7 +42,6 @@ import {
   RemovePhysicsColliders,
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
-import type { FireFxHost } from './treeFire';
 import {
   WorldSettings_ChildSpawner_PreLoad,
   WorldSettings_ChildSpawner_RegenPeriod,
@@ -74,7 +73,6 @@ type SpiderdenStage = 1 | 2 | 3;
 export interface SpiderdenWorld {
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
-  fire?: FireFxHost;
   /**
    * SpawnPrefab("spiderqueen") (Lua 247). Only a world that has the prefab gives it; a den without it runs with
    * TUNING.SPAWN_SPIDERQUEEN false, the source's own branch for worlds without queens (Lua 269-272).
@@ -832,9 +830,7 @@ const MakeSpiderDenFn =
   (world: SpiderdenWorld): ReturnType<ReturnType<Lua.MakeSpiderDenFn>> => {
     const inst = new SpiderdenInstance(SPIDERDEN_ID, new SpriteState({ name: CONFIG.idleAnimation, billboard: true }));
     inst.den = world;
-    inst.BindWorld({
-      fire: world.fire,
-    });
+    inst.BindWorld({});
     // Lua 693-696
     if (world.groundCreep) {
       const creep = new GroundCreepEntity(inst, world.groundCreep);

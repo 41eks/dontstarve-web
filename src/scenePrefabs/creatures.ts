@@ -21,7 +21,7 @@ import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
 import { mandrakeActiveRegistration } from '@dontstarve-web/prefab/mandrake_active';
 import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
-import { houndRegistration, type HoundWorld } from '@dontstarve-web/prefab/hound';
+import { houndRegistration } from '@dontstarve-web/prefab/hound';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { mermRegistration } from '@dontstarve-web/prefab/merm';
 import { rockyRegistration } from '@dontstarve-web/prefab/rocky';
@@ -39,7 +39,7 @@ import { UpdatingEnts, type UpdatingEntity } from '../../packages/prefab/src/upd
 import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration } from '@dontstarve-web/prefab/friendlyfruitfly';
-import { lordFruitFlyRegistration, type LordFruitFlyWorld } from '@dontstarve-web/prefab/lordfruitfly';
+import { lordFruitFlyRegistration } from '@dontstarve-web/prefab/lordfruitfly';
 import { glommerRegistration } from '@dontstarve-web/prefab/glommer';
 import { lavaeRegistration } from '@dontstarve-web/prefab/lavae';
 import { lunarThrallPlantRegistration, type LunarThrallPlantWorld } from '@dontstarve-web/prefab/lunarthrall_plant';
@@ -111,10 +111,9 @@ export function registerBeeQueenHives(target: ScenePrefabTarget) {
 /** beequeen.lua, beeguard.lua and honey_trail.lua: the queen, whom a hive or c_spawn calls, and what she spawns. */
 export function registerBeeQueens(
   target: ScenePrefabTarget,
-  { world, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'followCamera' | 'prefabFire'>,
+  { world, followCamera }: ScenePrefabInputs<'world' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, beeQueenRegistration, {
-    fire: prefabFire,
     physics: world,
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
@@ -123,10 +122,9 @@ export function registerBeeQueens(
 
 export function registerDragonflies(
   target: ScenePrefabTarget,
-  { world, turfMap, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera' | 'prefabFire'>,
+  { world, turfMap, followCamera }: ScenePrefabInputs<'world' | 'turfMap' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, dragonflyRegistration, {
-    fire: prefabFire,
     physics: world,
     isSurroundedByWater: (position, radius) => IsSurroundedByWater(turfMap, position.x, position.z, radius),
     shakeCamera: (position, duration, speed, scale, radius) =>
@@ -184,10 +182,9 @@ export function registerLightningGoats(target: ScenePrefabTarget, { worldState }
 
 export function registerStagehand(
   target: ScenePrefabTarget,
-  { world, prefabFire, dstLighting }: ScenePrefabInputs<'world' | 'prefabFire' | 'dstLighting'>,
+  { world, dstLighting }: ScenePrefabInputs<'world' | 'dstLighting'>,
 ) {
   registerPrefabFamily(target, stagehandRegistration, {
-    fire: prefabFire,
     physics: world,
     getLightLevel: position => dstLighting.sampleLightLevel(position),
   });
@@ -222,14 +219,8 @@ export function registerRockies(target: ScenePrefabTarget) {
 }
 
 /** slurtle.lua's slurtle and snurtle: SpawnPrefab, c_spawn, their mound and the save share their fn. */
-export function registerSlurtles(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  registerPrefabFamily(target, slurtleRegistration, {
-    physics: world,
-    fire: prefabFire,
-  });
+export function registerSlurtles(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, slurtleRegistration);
 }
 
 /** worm.lua's worm: SpawnPrefab, c_spawn, a warglet's howl in the caves and the save share its fn. */
@@ -240,19 +231,16 @@ export function registerWorms(target: ScenePrefabTarget) {
 /** spiderden.lua: the den's childspawner spawns the registered spiders. */
 export function registerSpiderDens(
   target: ScenePrefabTarget,
-  services: ScenePrefabInputs<'worldState' | 'groundCreep' | 'prefabFire'>,
+  services: ScenePrefabInputs<'worldState' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, spiderdenRegistration, {
     groundCreep: services.groundCreep,
-    fire: services.prefabFire,
   });
 }
 
 /** slurtlehole.lua: the mound's childspawner spawns the registered slurtles. */
-export function registerSlurtleholes(target: ScenePrefabTarget, { prefabFire }: ScenePrefabInputs<'prefabFire'>) {
-  registerPrefabFamily(target, slurtleholeRegistration, {
-    fire: prefabFire,
-  });
+export function registerSlurtleholes(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, slurtleholeRegistration, {});
 }
 
 export function registerBunnymen(
@@ -365,10 +353,9 @@ export function createDeerHerd(
 /** deer and the fx of its growing antler on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerDeer(
   target: ScenePrefabTarget,
-  { world, groundCreep, prefabFire }: ScenePrefabInputs<'world' | 'groundCreep' | 'prefabFire'>,
+  { world, groundCreep }: ScenePrefabInputs<'world' | 'groundCreep'>,
 ) {
   registerPrefabFamily(target, deerRegistration, {
-    fire: prefabFire,
     physics: world,
     groundCreep,
   });
@@ -377,10 +364,9 @@ export function registerDeer(
 /** rook on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
 export function registerRooks(
   target: ScenePrefabTarget,
-  { world, followCamera, prefabFire }: ScenePrefabInputs<'world' | 'followCamera' | 'prefabFire'>,
+  { world, followCamera }: ScenePrefabInputs<'world' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, rookRegistration, {
-    fire: prefabFire,
     physics: world,
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
@@ -388,41 +374,22 @@ export function registerRooks(
 }
 
 /** bishop on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
-export function registerBishops(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  registerPrefabFamily(target, bishopRegistration, {
-    fire: prefabFire,
-    physics: world,
-  });
+export function registerBishops(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, bishopRegistration);
 }
 
 /** lavae and its trail on the shared manager: SpawnPrefab, c_spawn and the save share the lavae's fn. */
-export function registerLavaes(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  registerPrefabFamily(target, lavaeRegistration, {
-    fire: prefabFire,
-    physics: world,
-  });
+export function registerLavaes(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, lavaeRegistration);
 }
 
 /**
  * fruitfly.lua's flies on the shared manager: the farming_manager, a lordfruitfly's buzz, a dug up weed, c_spawn and the
  * save share their fn.
  */
-export function registerFruitFlies(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  const fruitFlyWorld = {
-    fire: prefabFire,
-    physics: world,
-  } satisfies LordFruitFlyWorld;
-  registerPrefabFamily(target, friendlyFruitFlyRegistration, fruitFlyWorld);
-  registerPrefabFamily(target, lordFruitFlyRegistration, fruitFlyWorld);
+export function registerFruitFlies(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, friendlyFruitFlyRegistration);
+  registerPrefabFamily(target, lordFruitFlyRegistration);
 }
 
 /** glommer.lua on the shared manager: the glommerflower's statue, c_spawn and the save share its fn. */
@@ -431,12 +398,8 @@ export function registerGlommers(target: ScenePrefabTarget) {
 }
 
 /** lunarthrall_plant.lua on the shared manager: c_spawn and the save share its fn. */
-export function registerLunarThrallPlants(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
+export function registerLunarThrallPlants(target: ScenePrefabTarget, { world }: ScenePrefabInputs<'world'>) {
   const context = {
-    fire: prefabFire,
     physics: world,
   } satisfies LunarThrallPlantWorld & LunarThrallVineWorld;
   registerPrefabFamily(target, lunarThrallPlantRegistration, context);
@@ -454,25 +417,13 @@ export function registerTornadoes(target: ScenePrefabTarget) {
 }
 
 /** leif.lua's leif and leif_sparse: a tree woken by a chop, SpawnPrefab, c_spawn and the save share their fn. */
-export function registerLeifs(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  registerPrefabFamily(target, leifRegistration, {
-    fire: prefabFire,
-    physics: world,
-  });
+export function registerLeifs(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, leifRegistration);
 }
 
 /** knight on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
-export function registerKnights(
-  target: ScenePrefabTarget,
-  { world, prefabFire }: ScenePrefabInputs<'world' | 'prefabFire'>,
-) {
-  registerPrefabFamily(target, knightRegistration, {
-    fire: prefabFire,
-    physics: world,
-  });
+export function registerKnights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, knightRegistration);
 }
 
 /** shadowthrall_horns on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
@@ -503,10 +454,7 @@ export function registerShadowLeeches(target: ScenePrefabTarget) {
  * hound, firehound, icehound, moonhound, mutatedhound, houndfire and warglet on the shared manager: SpawnPrefab,
  * c_spawn, the moon base, a warglet's howl and the save share their fn.
  */
-export function registerHounds(
-  target: ScenePrefabTarget,
-  { worldState, world, prefabFire }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire'>,
-) {
+export function registerHounds(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   const hounded = TheWorld.AddComponent(
     'hounded',
     new Hounded({
@@ -519,12 +467,8 @@ export function registerHounds(
     // prefabs/cave.lua 509-511: a howl in the caves summons worms.
     hounded.SetSpawnData(WORM_SPAWN);
   }
-  const houndWorld: HoundWorld = {
-    fire: prefabFire,
-    physics: world,
-  };
-  registerPrefabFamily(target, houndRegistration, houndWorld);
-  registerPrefabFamily(target, wargletRegistration, houndWorld);
+  registerPrefabFamily(target, houndRegistration);
+  registerPrefabFamily(target, wargletRegistration);
 }
 
 /** crawlinghorror and terrorbeak on the shared manager: SpawnPrefab and c_spawn; they never persist. */

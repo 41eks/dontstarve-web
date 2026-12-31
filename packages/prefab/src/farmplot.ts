@@ -30,7 +30,7 @@ import {
 } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, WORLD_SCALE } from './standardcomponents';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
@@ -53,9 +53,7 @@ export const FARMPLOT_ARCHIVES = [
 ] as const;
 
 /** What a farm plot reaches in its world. */
-export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
-  readonly fire: FireFxHost;
-}
+export interface FarmPlotWorld extends Partial<PrefabWorldContext> {}
 
 /** farm_decor.lua makefn's inst: a non-networked piece of the plot's decor. */
 export class FarmDecorInstance extends PrefabInstance {}
@@ -220,19 +218,15 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
 
   // MakeLargeBurnable(inst, nil, nil, true) + MakeMediumPropagator(inst): DefaultBurntStructureFn, whose burntup runs
   // OnBurnt; the structure's DefaultBurnFn / DefaultExtinguishFn change nothing here.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      burnTime: CONFIG.burnfx.burnTime,
-      fxLevel: CONFIG.burnfx.level,
-      propagator: CONFIG.propagator,
-      onBurnt: () => {
-        DefaultBurntStructureFn(inst);
-        burn.dispose();
-      },
+  const burn = new BurnableBinding(inst, {
+    burnTime: CONFIG.burnfx.burnTime,
+    fxLevel: CONFIG.burnfx.level,
+    propagator: CONFIG.propagator,
+    onBurnt: () => {
+      DefaultBurntStructureFn(inst);
+      burn.dispose();
     },
-    world,
-  );
+  });
   inst.onRemove(() => burn.dispose());
 
   inst.OnSave = onsave;

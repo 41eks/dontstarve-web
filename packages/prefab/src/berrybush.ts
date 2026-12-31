@@ -182,18 +182,14 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
   );
 
   // MakeLargeBurnable + MakeMediumPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'medium',
-      burnTime: 30,
-      fxLevel: 4,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'medium',
+    burnTime: 30,
+    fxLevel: 4,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
 
   addComponent(inst, 'lootdropper', LootDropper);

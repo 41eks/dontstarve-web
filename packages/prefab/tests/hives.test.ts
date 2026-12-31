@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockSpawnPrefab, mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { bindWorldContent } from '@dontstarve-web/signals';
@@ -20,7 +21,6 @@ import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
-import type { HiveWorld } from '../src/hive';
 import { addComponent } from '../src/components';
 import { Health } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
@@ -46,11 +46,11 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: (prefab: strin
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   const sources = createTestWorldSources();
   sources.cycle.set('dusk');
   bindWorldContent(sources);
-  const world: HiveWorld = {};
-  const definitions = { ...beehivePrefabs(world), ...wasphivePrefabs(world) };
+  const definitions = { ...beehivePrefabs(), ...wasphivePrefabs() };
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beehives);

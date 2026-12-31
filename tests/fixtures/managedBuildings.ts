@@ -1,7 +1,7 @@
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
 import type { Vector3 } from 'three';
 import { fixedCamera } from '../../packages/prefab/src/followcamera';
 import { PrefabDisplayGroup } from '../../packages/display/src';
-import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
 import { createSignal, scheduler } from '../../packages/signals/src';
@@ -18,19 +18,18 @@ export function managedBuildings(
     onInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   } = {},
 ) {
-  const fire = world.fire ?? FireFxHost.create();
   const displays = new PrefabDisplayGroup(world.scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: world.tickingarea,
     physics: world.physics,
   });
+  prefabs.register(burnFxPrefabs());
   const placement = new PlaceableBuildingPlacement(
     {
       ...world,
       cameraFacing: world.cameraFacing ?? createSignal(8),
       cameraHeading: world.cameraHeading ?? createSignal(45),
       TheCamera: world.TheCamera ?? fixedCamera(45),
-      fire,
     },
     () => true,
     onInteraction,
@@ -74,7 +73,6 @@ export function managedBuildings(
       placement.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
     },
   };
 }

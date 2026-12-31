@@ -25,7 +25,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, WORLD_SCALE } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import { TheSim } from './TheSim';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -33,9 +33,7 @@ const clip = CONFIG.clips[CONFIG.initialClip].name;
 export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
 export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
-export interface PineconeSaplingWorld {
-  fire: FireFxHost;
-}
+export interface PineconeSaplingWorld {}
 
 export class PineconeSaplingInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -173,16 +171,12 @@ export function pineconeSaplingPrefabs(
     workable.SetOnFinishCallback(digup);
     workable.SetWorkLeft(CONFIG.workable.workLeft);
 
-    new BurnableBinding(
-      inst,
-      {
-        ...CONFIG.burnable,
-        onIgnite: () => DefaultBurnFn(inst),
-        onExtinguish: () => DefaultExtinguishFn(inst),
-        onBurnt: () => DefaultBurntFn(inst),
-      },
-      world,
-    );
+    new BurnableBinding(inst, {
+      ...CONFIG.burnable,
+      onIgnite: () => DefaultBurnFn(inst),
+      onExtinguish: () => DefaultExtinguishFn(inst),
+      onBurnt: () => DefaultBurntFn(inst),
+    });
     inst.ListenForEvent(CONFIG.burnable.onIgnite, stopgrowing);
     inst.ListenForEvent(CONFIG.burnable.onExtinguish, startgrowing);
 

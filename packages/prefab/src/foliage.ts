@@ -44,7 +44,7 @@ function fn(inst: ItemEntity): void {
 
 export function foliagePrefabs(world: ItemPrefabWorld): Record<typeof FOLIAGE_ID, ItemPrefabDefinition> {
   return {
-    [FOLIAGE_ID]: constructedItemPrefab(FOLIAGE_ID, world, fn, inst => bindBurnableItem(inst, world)),
+    [FOLIAGE_ID]: constructedItemPrefab(FOLIAGE_ID, world, fn, inst => bindBurnableItem(inst)),
   };
 }
 

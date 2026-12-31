@@ -15,7 +15,6 @@ import { BindTileMapSize, DisposeTileStates, GetTileStateAtPoint } from '../../c
 import { createMemo, createSignal, type TileStateQuery } from '../../signals/src';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { mushtreePrefabs, MushtreeInstance, type MushtreeSpawnId } from '../src/mushtree';
-import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistRecord } from '../src/saveRecord';
 import { performToolWork } from '../../stategraphs/src/componentactions';
@@ -34,7 +33,7 @@ import { TheWorld } from '../src/TheWorld';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop: vi.fn() })),
+  PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })),
 }));
 beforeEach(() => {
   vi.stubGlobal(
@@ -56,15 +55,13 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
   const ash: THREE.Vector3[] = [],
     drops: { itemId: string; count: number }[] = [];
   const scene = new THREE.Scene(),
-    displays = new PrefabDisplayGroup(scene),
-    fire = FireFxHost.create('/dst/data/anim');
+    displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
   TheWorld.ListenForEvent('spawnAsh', position => ash.push(position));
   const dropLoot = (items: readonly { itemId: string; count: number }[]) => void drops.push(...items);
   mockDropLoot(dropLoot);
   prefabs.register(
     mushtreePrefabs({
-      fire,
       tickingarea,
       sprites: new SpriteResources('/dst/data/anim'),
     }),
@@ -102,7 +99,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
       bound.unbind();
     },

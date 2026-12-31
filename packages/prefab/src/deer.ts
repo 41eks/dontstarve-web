@@ -63,7 +63,7 @@ declare module '../../componets/src/entityEvents' {
 }
 
 /** TheWorld and SpawnPrefab as deer.lua, SGdeer.lua and deerbrain.lua reach them. */
-export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+export type DeerWorld = Pick<PrefabWorldContext, 'physics'> & {
   groundCreep?: PrefabWorldContext['groundCreep'];
 };
 
@@ -383,7 +383,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   const inst = new DeerInstance(DEER_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    fire: world.fire,
     groundCreep: world.groundCreep,
   });
   inst.world = CreateBrainWorld();

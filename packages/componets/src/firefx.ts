@@ -1,5 +1,10 @@
 import type { UpdatingComponent } from '../../prefab/src/update';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { spawnLightEntity, type LightEntity, type LightParent } from '../../prefab/src/localLight';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
+import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
+
 /** One entry of a fire prefab's firefx.levels; radius is in DST units. */
 export interface FireFXLevel {
   readonly anim: string;
@@ -17,26 +22,11 @@ export interface FireFXLevel {
   readonly colour: readonly [number, number, number];
 }
 
-/** The firefx_light entity's inst.Light; `null` is Light:Enable(false). */
-export interface FireFXLight {
-  set(
-    light: { radius: number; intensity: number; falloff: number; colour: readonly [number, number, number] } | null,
-  ): void;
-  /** entity:SetParent(target.entity). */
-  SetParent(target: unknown): void;
-  Remove(): void;
-}
-
-/** What the component drives on its fx entity: AnimState, the "fire" SoundEmitter slot and SpawnPrefab("firefx_light"). */
+/** What the component drives on its fx entity. */
 export interface FireFXInst {
-  PlayAnimation(name: string, loop?: boolean): void;
-  PushAnimation(name: string, loop?: boolean): void;
-  PlaySound(path: SoundEventPath, name?: string): void;
-  KillSound(name: string): void;
-  PlayingSound(name: string): boolean;
-  SetSoundParameter(name: string, parameter: string, value: number): void;
+  readonly AnimState: Pick<InstanceAnimState, 'PlayAnimation' | 'PushAnimation'>;
+  readonly SoundEmitter?: SoundEmitter;
   IsAsleep(): boolean;
-  SpawnLight(): FireFXLight;
   /** EntityScript:StartUpdatingComponent. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
 }
@@ -53,7 +43,8 @@ export class FireFX {
   lightsound?: SoundEventPath;
   extinguishsound?: SoundEventPath;
   current_radius = 1;
-  readonly light: FireFXLight;
+  /** SpawnPrefab("firefx_light"). */
+  readonly light: LightEntity;
   private playingsound?: SoundEventPath;
   private playingsoundintensity?: number;
   private lightState?: {
@@ -68,19 +59,19 @@ export class FireFX {
 
   constructor(inst: FireFXInst) {
     this.inst = inst;
-    this.light = inst.SpawnLight();
-    this.light.SetParent(inst);
+    this.light = spawnLightEntity('firefx_light');
+    this.AttachLightTo(inst);
     // Lua 24: inst:StartUpdatingComponent(self)
     inst.StartUpdatingComponent(this);
   }
 
   /** The light goes with the fx entity. */
   OnRemoveEntity(): void {
-    this.light.Remove();
+    this.light.remove();
   }
 
   AttachLightTo(target: unknown): void {
-    this.light.SetParent(target);
+    this.light.setParent(target as LightParent);
   }
 
   /** StartUpdatingComponent: the radius flickers around current_radius each frame. */
@@ -120,7 +111,7 @@ export class FireFX {
       return;
     }
     if (this.playignitesound && (this.level === undefined || lev > this.level || stopcontrolled)) {
-      this.inst.PlaySound(
+      this.inst.SoundEmitter!.PlaySound(
         this.lightsound ??
           (lev >= this.bigignitesoundthresh ? 'dontstarve/common/fireBurstLarge' : 'dontstarve/common/fireBurstSmall'),
       );
@@ -133,10 +124,10 @@ export class FireFX {
     // Lua 103-108
     const anim = (controlled_burn && params.anim_controlled_burn) ?? params.anim;
     if (immediate || params.pre === undefined) {
-      this.inst.PlayAnimation(anim, true);
+      this.inst.AnimState.PlayAnimation(anim, true);
     } else {
-      this.inst.PlayAnimation((controlled_burn && params.pre_controlled_burn) ?? params.pre);
-      this.inst.PushAnimation(anim, true);
+      this.inst.AnimState.PlayAnimation((controlled_burn && params.pre_controlled_burn) ?? params.pre);
+      this.inst.AnimState.PushAnimation(anim, true);
     }
     this.current_radius = this.GetLevelRadius(this.level);
     this.lightState = {
@@ -145,34 +136,37 @@ export class FireFX {
       falloff: params.falloff,
       colour: params.colour,
     };
-    this.light.set(this.lightState);
+    this.setLight({});
     if (this.playingsound !== params.sound) {
       if (this.playingsound !== undefined) {
-        this.inst.KillSound('fire');
+        this.inst.SoundEmitter!.KillSound('fire');
       }
       this.playingsound = params.sound;
       this.playingsoundintensity = undefined;
       if (params.sound !== undefined && !this.inst.IsAsleep()) {
-        this.inst.PlaySound(params.sound, 'fire');
+        this.inst.SoundEmitter!.PlaySound(params.sound, 'fire');
       }
     }
     if (this.playingsoundintensity !== params.soundintensity && params.sound !== undefined) {
       this.playingsoundintensity = params.soundintensity;
-      if (params.soundintensity !== undefined && this.inst.PlayingSound('fire')) {
-        this.inst.SetSoundParameter('fire', 'intensity', params.soundintensity);
+      if (params.soundintensity !== undefined && this.inst.SoundEmitter!.PlayingSound('fire')) {
+        this.inst.SoundEmitter!.SetParameter('fire', 'intensity', params.soundintensity);
       }
     }
   }
 
-  /** Kills the fx; true when a going-out animation plays and the entity should be removed after it. */
-  /** Lua 139-155. */
+  /**
+   * Lua 139-155. Kills the fx; true when a going-out animation plays and the entity should be removed after it.
+   *
+   * Not ported: extinguishsoundtest, which fire.lua sets.
+   */
   Extinguish(fast = false): boolean {
     if (this.playingsound !== undefined) {
-      this.inst.KillSound('fire');
+      this.inst.SoundEmitter!.KillSound('fire');
       this.playingsound = undefined;
       this.playingsoundintensity = undefined;
     }
-    this.inst.PlaySound(this.extinguishsound ?? 'dontstarve/common/fireOut');
+    this.inst.SoundEmitter!.PlaySound(this.extinguishsound ?? 'dontstarve/common/fireOut');
     const leveldata = this.level === undefined ? undefined : this.levels[this.level - 1];
     const pst =
       (fast ? leveldata?.pst_fast : undefined) ??
@@ -181,21 +175,21 @@ export class FireFX {
     if (pst === undefined) {
       return false;
     }
-    this.inst.PlayAnimation(pst);
+    this.inst.AnimState.PlayAnimation(pst);
     return true;
   }
 
   OnEntitySleep(): void {
-    this.inst.KillSound('fire');
+    this.inst.SoundEmitter!.KillSound('fire');
   }
 
   OnEntityWake(): void {
-    if (this.playingsound === undefined || this.inst.PlayingSound('fire')) {
+    if (this.playingsound === undefined || this.inst.SoundEmitter!.PlayingSound('fire')) {
       return;
     }
-    this.inst.PlaySound(this.playingsound, 'fire');
+    this.inst.SoundEmitter!.PlaySound(this.playingsound, 'fire');
     if (this.playingsoundintensity !== undefined) {
-      this.inst.SetSoundParameter('fire', 'intensity', this.playingsoundintensity);
+      this.inst.SoundEmitter!.SetParameter('fire', 'intensity', this.playingsoundintensity);
     }
   }
 
@@ -204,6 +198,6 @@ export class FireFX {
       return;
     }
     this.lightState = { ...this.lightState, ...patch };
-    this.light.set(this.lightState);
+    this.light.instance.light.set({ ...this.lightState, radius: dstUnitsToWorld(this.lightState.radius) });
   }
 }

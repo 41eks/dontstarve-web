@@ -6,7 +6,6 @@ import type { WorkInst } from './workable';
 import type { DerivedTags } from './derivedTags';
 import { ComponentTimer } from './timer';
 import type { Propagator } from './propagator';
-import type { FireFX } from './firefx';
 import {
   peekWorldContent,
   WorldContentKey,
@@ -17,6 +16,11 @@ import {
   type ReadonlySignal,
 } from '../../signals/src';
 import { TheWorld } from '../../prefab/src/TheWorld';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { dstUnitsToWorld } from '../../animation/src/units';
+
+const FRAMES = 1 / 30;
 
 const SMOLDER_TICK_TIME = 2;
 // tuning.lua: MIN_SMOLDER_TIME = .5*seg_time, MAX_SMOLDER_TIME = seg_time.
@@ -87,23 +91,6 @@ export interface BurnFXData {
   readonly followaschild?: boolean;
   readonly followlayered?: boolean;
   readonly scale: number;
-}
-
-/** An fx child SpawnFX made: SpawnPrefab(v.prefab), followed or parented as `data` says. */
-export interface BurnFX {
-  readonly components: { firefx?: FireFX; heater?: { IsEndothermic(): boolean; IsExothermic(): boolean } };
-  SetBuild?(build: string): void;
-  SetFinalOffset?(offs: number): void;
-  readonly prefab?: string;
-  FollowSymbol?(inst: BurnableInst, symbol: string, x: number, y: number, z: number, layered?: boolean): void;
-  Remove(): void;
-  /** fx:ListenForEvent("animover", fx.Remove) after a going-out animation. */
-  RemoveOnAnimOver(): void;
-}
-
-/** The smoke_plant StartWildfire spawns; StopSmoldering kills its sound and removes it. */
-export interface BurnSmoke {
-  Remove(): void;
 }
 
 /** The tags of a burnable that nothing set alight, which most are. */
@@ -233,7 +220,7 @@ export class Burnable implements DerivedTags {
   flammability: number;
   private readonly fxdata: BurnFXData[];
   private fxlevel: number;
-  private readonly fxchildren: BurnFX[];
+  readonly fxchildren: PrefabInstance[];
   private fxoffset?: { x: number; y: number; z: number };
   private readonly burningState = createSignal(false);
   /** Lua `self.burning`. */
@@ -250,11 +237,7 @@ export class Burnable implements DerivedTags {
   private readonly canlightState = createSignal(true);
   private readonly ignorefuelState = createSignal(false);
   lightningimmune: boolean;
-  private smoke?: BurnSmoke;
-  /** SpawnPrefab for this inst's burn fx; the owning prefab supplies it with its AddBurnFX entries. */
-  private spawnfx?: (data: BurnFXData) => BurnFX | undefined;
-  /** SpawnPrefab("smoke_plant"); `data` is the only burn fx entry when that one follows a symbol, as the smoke then does. */
-  private spawnsmoke?: (data?: BurnFXData) => BurnSmoke | undefined;
+  private smoke?: PrefabInstance;
   /** Lua `self.task`: DoneBurning after the burn time. */
   private readonly task: ComponentTimer;
   /** Lua `self.smolder_task`: the next SmolderUpdate. */
@@ -443,23 +426,14 @@ export class Burnable implements DerivedTags {
     });
   }
 
-  /** SpawnPrefab for the fx SpawnFX spawns, from the owning prefab: it places each fx as its data says. */
-  SetFXSpawner(spawn: Burnable['spawnfx']): void {
-    this.spawnfx = spawn;
-  }
-
-  /** SpawnPrefab("smoke_plant") for StartWildfire, from the owning prefab. */
-  SetSmokeSpawner(spawn: Burnable['spawnsmoke']): void {
-    this.spawnsmoke = spawn;
-  }
-
   /** Lua 139-147. */
   OverrideBurnFXBuild(build: string): void {
     for (const v of this.fxdata) {
       v.build = build;
     }
     for (const v of this.fxchildren) {
-      v.SetBuild?.(build);
+      v.AnimState.SetBank(build);
+      v.AnimState.SetBuild(`${build}.zip`);
     }
   }
 
@@ -469,7 +443,7 @@ export class Burnable implements DerivedTags {
       v.finaloffset = offs;
     }
     for (const v of this.fxchildren) {
-      v.SetFinalOffset?.(offs);
+      v.sprite.setDepthOffset(offs > 0);
     }
   }
 
@@ -575,16 +549,43 @@ export class Burnable implements DerivedTags {
       this.smolderingState.set(true);
       // Lua 254-256
       this.onsmoldering?.(this.inst);
-      // Lua 258-277: self.smoke = SpawnPrefab("smoke_plant"), following the only burn fx's symbol (with fxoffset) when
-      // it has one and otherwise a child at the origin. The smoke spawner places it from that entry.
-      // Lua 260: local fxdata1 = #self.fxdata == 1 and self.fxdata[1] or nil
-      const fxdata1 = this.fxdata.length === 1 ? this.fxdata[0] : undefined;
-      const fxoffset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
-      this.smoke = this.spawnsmoke?.(
-        fxdata1?.follow === undefined
-          ? undefined
-          : { ...fxdata1, x: fxdata1.x + fxoffset.x, y: fxdata1.y + fxoffset.y, z: fxdata1.z + fxoffset.z },
-      );
+      // Lua 258: self.smoke = SpawnPrefab("smoke_plant")
+      this.smoke = SpawnPrefab('smoke_plant', this.inst.getPosition());
+      if (
+        // Lua 259: self.smoke ~= nil
+        this.smoke !== undefined
+      ) {
+        const inst = this.inst as unknown as PrefabInstance;
+        // Lua 260: local fxdata1 = #self.fxdata == 1 and self.fxdata[1] or nil
+        const fxdata1 = this.fxdata.length === 1 ? this.fxdata[0] : undefined;
+        if (
+          // Lua 261: fxdata1 ~= nil and fxdata1.follow ~= nil
+          fxdata1?.follow !== undefined
+        ) {
+          // Lua 262-264
+          if (fxdata1.followaschild) {
+            inst.AddChild(this.smoke);
+          }
+          // Lua 266-271
+          const fxoffset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
+          // Lua 265, 272: self.smoke.entity:AddFollower():FollowSymbol(...). Its Transform:SetPosition(0, 0, 0) of Lua
+          // 276 is the follower's to write.
+          this.smoke
+            .AddFollower()
+            .FollowSymbol(
+              inst,
+              fxdata1.follow,
+              fxdata1.x + fxoffset.x,
+              fxdata1.y + fxoffset.y,
+              fxdata1.z + fxoffset.z,
+              fxdata1.followlayered,
+            );
+        } else {
+          // Lua 274, 276
+          inst.AddChild(this.smoke);
+          this.smoke.setPosition(0, 0, 0);
+        }
+      }
       // Lua 279-282: self.smoldertimeremaining = self.inst.components.propagator ~= nil and self.inst.components.propagator.flashpoint or math.random(TUNING.MIN_SMOLDER_TIME, TUNING.MAX_SMOLDER_TIME)
       this.smoldertimeremaining =
         this.inst.components.propagator !== undefined
@@ -733,7 +734,8 @@ export class Burnable implements DerivedTags {
         this.smoke !== undefined
       ) {
         // Lua 434-435: self.smoke.SoundEmitter:KillSound("smolder"); self.smoke:Remove()
-        this.smoke.Remove();
+        this.smoke.SoundEmitter!.KillSound('smolder');
+        this.smoke.remove();
         this.smoke = undefined;
       }
       // Lua 437: self.smoldering = false
@@ -830,16 +832,48 @@ export class Burnable implements DerivedTags {
     // Lua 503: local fxoffset = self.fxoffset or Vector3(0, 0, 0)
     const fxoffset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
     // Lua 504: for k, v in pairs(self.fxdata) do
+    const inst = this.inst as unknown as PrefabInstance;
     for (const v of this.fxdata) {
-      // Lua 505-532: local fx = v.prefab ~= nil and SpawnPrefab(v.prefab) or nil, scaled by v.scale and parented or
-      // following v.follow at the offset. The fx spawner places it from the entry with fxoffset added.
-      // Lua 507-515: the spawner receives the build, offset and scale.
-      const fx = this.spawnfx?.({ ...v, x: v.x + fxoffset.x, y: v.y + fxoffset.y, z: v.z + fxoffset.z });
+      // Lua 505: local fx = v.prefab ~= nil and SpawnPrefab(v.prefab) or nil. What it plays in its fn is heard here.
+      const fx = SpawnPrefab(v.prefab, this.inst.getPosition());
       if (
         // Lua 506: fx ~= nil
         fx !== undefined
       ) {
-        // Lua 533: fx.persists = false (the spawner's fx are not saved)
+        // Lua 507-510
+        if (v.build !== undefined) {
+          fx.AnimState.SetBank(v.build);
+          fx.AnimState.SetBuild(`${v.build}.zip`);
+        }
+        // Lua 511-513: fx.AnimState:SetFinalOffset(v.finaloffset)
+        if (v.finaloffset !== undefined) {
+          fx.sprite.setDepthOffset(v.finaloffset > 0);
+        }
+        // Lua 515-520: the entity is drawn under this inst's root, which gives it self.inst.Transform:GetScale().
+        fx.setScale(v.scale);
+        // Lua 522
+        const xoffs = v.x + fxoffset.x;
+        const yoffs = v.y + fxoffset.y;
+        const zoffs = v.z + fxoffset.z;
+        if (
+          // Lua 523: v.follow ~= nil
+          v.follow !== undefined
+        ) {
+          // Lua 524-526
+          if (v.followaschild) {
+            inst.AddChild(fx);
+            // The Lua spawned it at the origin, which is now its place under inst until the Follower moves it.
+            fx.setPosition(0, 0, 0);
+          }
+          // Lua 527-528
+          fx.AddFollower().FollowSymbol(inst, v.follow, xoffs, yoffs, zoffs, v.followlayered);
+        } else {
+          // Lua 530-531
+          inst.AddChild(fx);
+          fx.setPosition(dstUnitsToWorld(xoffs), dstUnitsToWorld(yoffs), dstUnitsToWorld(zoffs));
+        }
+        // Lua 533
+        fx.persists = false;
         // Lua 534: table.insert(self.fxchildren, fx)
         this.fxchildren.push(fx);
         if (
@@ -861,10 +895,17 @@ export class Burnable implements DerivedTags {
   FixFX(): void {
     const fxoffset = this.fxoffset ?? { x: 0, y: 0, z: 0 };
     for (const fx of this.fxchildren) {
-      if (fx.FollowSymbol) {
+      if (fx.Follower !== undefined) {
         for (const v of this.fxdata) {
           if (v.prefab === fx.prefab && v.follow !== undefined) {
-            fx.FollowSymbol(this.inst, v.follow, v.x + fxoffset.x, v.y + fxoffset.y, v.z + fxoffset.z, v.followlayered);
+            fx.Follower.FollowSymbol(
+              this.inst as unknown as PrefabInstance,
+              v.follow,
+              v.x + fxoffset.x,
+              v.y + fxoffset.y,
+              v.z + fxoffset.z,
+              v.followlayered,
+            );
             break;
           }
         }
@@ -883,12 +924,12 @@ export class Burnable implements DerivedTags {
         fx.components.firefx !== undefined &&
         fx.components.firefx.Extinguish(this.fastextinguish)
       ) {
-        // Lua 566-567: remove once the pst animation has finished (fx:ListenForEvent("animover", fx.Remove)), with
-        // a timed fallback in case it goes asleep.
-        fx.RemoveOnAnimOver();
+        // Lua 564-567: remove once the pst animation has finished; schedule it as well in case it goes asleep.
+        fx.ListenForEvent('animover', () => fx.remove());
+        fx.DoTaskInTime(fx.AnimState.GetCurrentAnimationLength() + FRAMES, () => fx.remove());
       } else {
         // Lua 569: fx:Remove()
-        fx.Remove();
+        fx.remove();
       }
       // Lua 571: table.remove(self.fxchildren, i)
       this.fxchildren.splice(i, 1);
@@ -933,14 +974,7 @@ export class Burnable implements DerivedTags {
     this.OnRemoveFromEntity();
   }
 
-  /** StartUpdatingComponent of each fx child's firefx. */
-  UpdateFX(dt: number): void {
-    for (const fx of this.fxchildren) {
-      fx.components.firefx?.OnUpdate(dt);
-    }
-  }
-
-  /** Stops the timers and releases the spawners and the memos. */
+  /** Stops the timers and releases the memos. */
   private release(): void {
     if (this.removedState.value) {
       return;
@@ -951,8 +985,6 @@ export class Burnable implements DerivedTags {
     this.erosion.stop();
     this.task.stop();
     this.smolder_task.stop();
-    this.spawnfx = undefined;
-    this.spawnsmoke = undefined;
     this.phaseMemo.dispose();
     this.derivedTagsMemo.dispose();
   }
