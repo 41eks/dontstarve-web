@@ -9,6 +9,7 @@ import { iceBoxPrefabs } from '../src/icebox';
 import { InstanceAnimState } from '../src/instanceAnimState';
 import type { PrefabInstance } from '../src/prefabInstance';
 import type { PumpkinBombEntity } from '../src/pumpkin_bomb';
+import { ruinsStatuePrefabs } from '../src/ruins_statue_mage';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { staffLightPrefabs } from '../src/stafflight';
 import { TheWorld } from '../src/TheWorld';
@@ -62,6 +63,9 @@ const EVENTS = [
 ];
 const CLIPS = ['PlayAnimation', 'PushAnimation'];
 
+/** Which gem a statue holds is drawn: the recorded one is not the replayed one. */
+const drawn = (prefab: string) => prefab.replace(/^(red|blue|green|yellow|orange|purple)gem$/, 'gem');
+
 const luaTrace = ({ operations }: RecordedScene, id: string): string[] =>
   operations.flatMap(({ entity, kind, name, args = [], data }) => {
     if (entity !== id) {
@@ -75,7 +79,7 @@ const luaTrace = ({ operations }: RecordedScene, id: string): string[] =>
       return [];
     }
     // The recording numbers what is spawned: cutstone#1.
-    return [name === LOOT ? `${name} ${data!.loot!.entity.split('#')[0]}` : name];
+    return [name === LOOT ? `${name} ${drawn(data!.loot!.entity.split('#')[0])}` : name];
   });
 
 beforeEach(() => {
@@ -115,6 +119,7 @@ function replay({ entities, steps, operations }: RecordedScene) {
     staffLightPrefabs(),
     cookPotPrefabs(world),
     iceBoxPrefabs(world),
+    ruinsStatuePrefabs(),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -131,7 +136,7 @@ function replay({ entities, steps, operations }: RecordedScene) {
     const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
     vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
       if (EVENTS.includes(event)) {
-        trace.push(event === LOOT ? `${event} ${(data as { loot: PrefabInstance }).loot.prefab}` : event);
+        trace.push(event === LOOT ? `${event} ${drawn((data as { loot: PrefabInstance }).loot.prefab)}` : event);
       }
       PushEvent(event, data);
     }) as never);
@@ -214,6 +219,9 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['cookpot', 'star-burns', ['a', 'b', 'c']],
   ['icebox', 'standard-blast', ['subject', 'far']],
   ['icebox', 'standard-sinking', ['subject']],
+  ['ruins_statue_mage', 'standard-blast', ['subject', 'far']],
+  ['ruins_statue_mage', 'standard-sinking', ['subject']],
+  ['nightmare_timepiece', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

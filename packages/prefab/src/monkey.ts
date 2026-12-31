@@ -243,6 +243,22 @@ function retargetfn(inst: MonkeyInstance) {
 function shouldKeepTarget() {
   return true;
 }
+/** Lua 221-235. */
+function DoFx(inst: MonkeyInstance) {
+  inst.SoundEmitter.PlaySound('dontstarve/common/ghost_spawn');
+
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+  SpawnPrefab('statue_transition', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+}
+/** Lua 237-262: shadow_despawn has its own sound, and shadow_trap spawns it itself when it forces the nightmare state. */
+function DoForceNightmareFx(inst: MonkeyInstance, isnightmare: boolean) {
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+
+  if (!isnightmare) {
+    // Not ported (Lua 250-257): on a platform the fx is its child until the platform is removed.
+    SpawnPrefab('shadow_despawn', inst.getPosition());
+  }
+}
 function SetNormalMonkey(inst: MonkeyInstance) {
   for (const tag of CONFIG.nightmareTags) {
     inst.removeTag(tag);
@@ -287,9 +303,12 @@ function OnTimerDone(inst: MonkeyInstance, data: { name: string }) {
     if (IsWorldNightmare(inst, inst.phase?.value ?? 'none') && inst.hasTag('nightmare')) {
       SetNightmareMonkeyLoot(inst, false);
     } else {
-      if (inst.status.value === 'active' && inst.sg.hasStateTag('busy') && !inst.sg.hasStateTag('sleeping')) {
-        inst.components.timer.StartTimer('forcenightmare', 1);
-        return;
+      if (inst.status.value === 'active') {
+        if (inst.sg.hasStateTag('busy') && !inst.sg.hasStateTag('sleeping')) {
+          inst.components.timer.StartTimer('forcenightmare', 1);
+          return;
+        }
+        DoForceNightmareFx(inst, false);
       }
       SetNormalMonkey(inst);
     }
@@ -313,6 +332,7 @@ function OnForceNightmareState(inst: MonkeyInstance, data: { duration?: number }
     timer.StartTimer('forcenightmare', data.duration);
     inst.stopTimerListener = inst.ListenForEvent('timerdone', OnTimerDone);
     if (!inst.hasTag('nightmare')) {
+      DoForceNightmareFx(inst, true);
       SetNightmareMonkey(inst);
     }
     SetNightmareMonkeyLoot(inst, true);
@@ -322,10 +342,12 @@ function TestNightmarePhase(inst: MonkeyInstance, phase: WorldNightmarePhase) {
   if (!IsForcedNightmare(inst)) {
     if (IsWorldNightmare(inst, phase)) {
       if (inst.components.areaaware.CurrentlyInTag('Nightmare') && !inst.hasTag('nightmare')) {
+        DoFx(inst);
         SetNightmareMonkey(inst);
         SetNightmareMonkeyLoot(inst, false);
       }
     } else if (inst.hasTag('nightmare')) {
+      DoFx(inst);
       SetNormalMonkey(inst);
     }
   }
