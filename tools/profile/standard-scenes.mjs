@@ -22,6 +22,18 @@ export const STANDARD_CHAINS = {
         return worker?.prefab === 'pumpkin_bomb';
       }),
   },
+  combat: {
+    applies: ({ components }) => components.includes('combat') && components.includes('health'),
+    // Struck by another entity, and killed unless a minimum of health keeps it alive.
+    reached: (scene, entity, { immortal }) =>
+      happened(
+        scene,
+        entity,
+        'attacked',
+        ({ data }) => data?.attacker?.entity !== undefined && data.attacker.entity !== entity,
+      ) &&
+      (immortal || happened(scene, entity, 'death')),
+  },
   fire: {
     applies: ({ components }) => components.includes('burnable') && components.includes('propagator'),
     reached: (scene, entity) => happened(scene, entity, 'onburnt'),
@@ -47,16 +59,17 @@ export function prefabTraits({ prefab, recordings = [], traits }) {
         ...(traits?.workAction ? [traits.workAction] : []),
       ]),
     ],
+    immortal: names('SetMinHealth').some(health => health > 0),
   };
 }
 
-const reaches = (chain, scenes = [], prefab) =>
+const reaches = (chain, traits, scenes = [], prefab) =>
   scenes.some(scene =>
     scene.entities.some(
       entity =>
         entity.prefab !== undefined &&
         (prefab === undefined || entity.prefab === prefab) &&
-        STANDARD_CHAINS[chain].reached(scene, entity.id),
+        STANDARD_CHAINS[chain].reached(scene, entity.id, traits),
     ),
   );
 
@@ -70,7 +83,7 @@ export function missingStandardScenes(snapshot, references = {}, read = readSnap
     if (!STANDARD_CHAINS[chain]?.applies(traits)) {
       throw new Error(`${snapshot.prefab} refers to ${profile} for "${chain}", which does not apply to it`);
     }
-    if (!reaches(chain, read(profile).scenes)) {
+    if (!reaches(chain, traits, read(profile).scenes)) {
       throw new Error(`${snapshot.prefab} refers to ${profile} for "${chain}", which no scene of it reaches`);
     }
   }
@@ -78,7 +91,7 @@ export function missingStandardScenes(snapshot, references = {}, read = readSnap
     chain =>
       STANDARD_CHAINS[chain].applies(traits) &&
       !Object.hasOwn(references, chain) &&
-      !reaches(chain, snapshot.scenes, snapshot.prefab),
+      !reaches(chain, traits, snapshot.scenes, snapshot.prefab),
   );
 }
 
@@ -103,6 +116,9 @@ export function standardScenesProblem(snapshot, references, exempt = readExempt(
     ? `${snapshot.prefab} no longer lacks ${stale.join(', ')}: take it out of standard-scenes-exempt.json`
     : undefined;
 }
+
+/** TUNING.SPEAR_DAMAGE. */
+const SPEAR_DAMAGE = 34;
 
 const LOOT = ['boards', 'charcoal', 'cutstone', 'twigs'];
 
@@ -151,6 +167,41 @@ const BUILDERS = {
       ],
       prefabFiles: [...prefabFiles, 'prefabs/pumpkin_bomb.lua'],
       animations: { ...animations, pumpkin_bomb: ['pumpkin_bomb.zip'] },
+    }),
+  /**
+   * A player with a spear's damage strikes it, and 3 s later kills it. `near` stands where it can come to its aid, `far`
+   * beyond any call for help. The blow that kills is given wherever the fight has taken `subject`.
+   */
+  combat: ({ prefab, contents, settle, calls, ...options }) =>
+    base('standard-combat', {
+      ...options,
+      noEvent: true,
+      entities: [
+        { id: 'subject', prefab, position: [0, 0, 0] },
+        { id: 'near', prefab, position: [-6, 0, 0] },
+        { id: 'far', prefab, position: [80, 0, 0] },
+        ...contents.map(item => ({ id: item, prefab: item })),
+        {
+          id: 'attacker',
+          player: true,
+          tags: ['character'],
+          health: 1000,
+          damage: SPEAR_DAMAGE,
+          radius: 0.5,
+          position: [1.5, 0, 0],
+          inventory: true,
+        },
+      ],
+      steps: [
+        ...contents.map(item => ({ store: [item, 'subject'] })),
+        { advance: settle },
+        { attack: ['attacker', 'subject'] },
+        { advance: 90 },
+        { health: ['subject', 1] },
+        { hit: ['subject', 'attacker', SPEAR_DAMAGE] },
+        { advance: 90 },
+      ],
+      calls: { combat: ['DoAttack', 'GetAttacked_Internal', 'ShareTarget'], ...calls },
     }),
   /** A dwarf star 2 away burns it down, then a bomb takes what is left. `far` stands out of reach of star and fire. */
   fire: ({ prefab, contents, settle, prefabFiles = [], animations, calls, ...options }) =>

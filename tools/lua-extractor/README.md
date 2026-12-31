@@ -1555,6 +1555,7 @@ puts on its inst, not by judgement:
 | Chain | Applies to | The scene |
 | --- | --- | --- |
 | `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
+| `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
 | `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach |
 | `sinking` | `inventoryitem`, or the tag `structure` | `standard-sinking`: aboard a boat that leaks to its last health |
 
@@ -1562,7 +1563,8 @@ puts on its inst, not by judgement:
 and `settle` the ticks its init tasks take. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
-counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `onburnt`, `onsink`. So a scene of its
+counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
+(without the latter for what has a minimum of health), `onburnt`, `onsink`. So a scene of its
 own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
 
 - `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
@@ -1570,7 +1572,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
 - `standard-scenes-exempt.json` lists what the profiles older than this check lack. Do not add to it. When a task ports or
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
-`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded.
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
+next to it does so for `standard-combat`.
 
 ## Lua no scenario ran
 

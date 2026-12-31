@@ -30,6 +30,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /**
@@ -59,6 +60,18 @@ const { master, replay } = spiderScenarios('spider', archives);
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
+    animations: {
+      spider: ['ds_spider_basic.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [
