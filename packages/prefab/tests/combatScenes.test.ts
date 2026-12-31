@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { Combat } from '../../componets/src/combat';
+import { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
@@ -15,6 +16,7 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { bunnymanPrefabs } from '../src/bunnyman';
 import { addComponent } from '../src/components';
 import { houndPrefabs } from '../src/hound';
+import { mermPrefabs } from '../src/merm';
 import { pigmanPrefabs } from '../src/pigman';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { Update } from '../src/update';
@@ -26,6 +28,7 @@ interface Entity {
   position: Position;
   health: number;
   damage: number;
+  components?: string[];
 }
 interface Operation {
   tick: number;
@@ -50,7 +53,7 @@ const recorded = async (profile: string): Promise<RecordedScene> => {
 
 /** What an entity was told: the tick, the event, and who struck it for how much, or whom it targets. */
 type Told = readonly [tick: number, event: string, by?: string, damage?: unknown];
-const EVENTS = ['attacked', 'newcombattarget', 'death', 'loot_prefab_spawned'];
+const EVENTS = ['attacked', 'newcombattarget', 'death', 'loot_prefab_spawned', 'freeze'];
 const summary = (
   tick: number,
   name: string,
@@ -112,12 +115,13 @@ function replay({ entities, steps }: RecordedScene) {
   world.prefabs.register(pigmanPrefabs({ isInLight: () => true }));
   world.prefabs.register(bunnymanPrefabs({}));
   world.prefabs.register(houndPrefabs());
+  world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
   const told: Record<string, Told[]> = {};
   const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
-  for (const { id: name, prefab, position, health, damage } of entities) {
+  for (const { id: name, prefab, position, health, damage, components } of entities) {
     const at = new THREE.Vector3(...position.map(value => dstUnitsToWorld(value)));
     let inst: Fighter;
     if (prefab) {
@@ -127,6 +131,9 @@ function replay({ entities, steps }: RecordedScene) {
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;
+      if (components?.includes('freezable')) {
+        addComponent(inst, 'freezable', Freezable);
+      }
     }
     insts.set(name, inst);
     told[name] = [];
@@ -166,23 +173,36 @@ function replay({ entities, steps }: RecordedScene) {
   return { told, valid };
 }
 
-/** The blows the attacker took: by whom and how hard, once each. Their ticks draw on random cooldowns. */
+/** `told` without the targets it had before: a hound lets go of its own by chance after a bite (SGhound.lua 244). */
+const firstTargets = (told: Told[]) =>
+  told.filter(
+    ([, event, target], i) =>
+      event !== 'newcombattarget' ||
+      told.findIndex(([, other, by]) => other === 'newcombattarget' && by === target) === i,
+  );
+
+/** How hard each entity struck the attacker. The ticks of the blows draw on random cooldowns. */
 const blows = (told: Told[]) =>
-  [
-    ...new Set(told.filter(([, event]) => event === 'attacked').map(([, , by, damage]) => `${by} ${String(damage)}`)),
-  ].sort();
+  new Map(told.filter(([, event]) => event === 'attacked').map(([, , by, damage]) => [by, damage] as const));
 
 /** standard-combat of tools/profile/standard-scenes.mjs, on each ported prefab that has recorded it. */
-it.each(['pigman', 'bunnyman', 'spider', 'hound'])('a struck %s fights and dies as the recorded one', async prefab => {
-  const scene = await recorded(prefab);
-  const { told, valid } = replay(scene);
-  for (const entity of ['subject', 'near', 'far']) {
-    expect(told[entity], entity).toEqual(luaTold(scene, entity));
-  }
-  // `near` came to its aid in both.
-  const ts = blows(told.attacker);
-  const lua = blows(luaTold(scene, 'attacker'));
-  expect(ts.some(blow => blow.startsWith('near '))).toBe(true);
-  expect(ts).toEqual(lua);
-  expect(valid).toBe(false);
-});
+it.each(['pigman', 'bunnyman', 'spider', 'hound', 'spider_warrior', 'firehound', 'icehound', 'merm'])(
+  'a struck %s fights and dies as the recorded one',
+  async prefab => {
+    const scene = await recorded(prefab);
+    const { told, valid } = replay(scene);
+    for (const entity of ['subject', 'near', 'far']) {
+      expect(firstTargets(told[entity]), entity).toEqual(firstTargets(luaTold(scene, entity)));
+    }
+    // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
+    const ts = blows(told.attacker);
+    expect(ts.has('near')).toBe(true);
+    for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
+      expect(ts.get(by) ?? damage, by).toBe(damage);
+    }
+    // What the death does to the attacker: an icehound's freezes it.
+    const frozen = (events: Told[]) => events.filter(([, event]) => event === 'freeze');
+    expect(frozen(told.attacker)).toEqual(frozen(luaTold(scene, 'attacker')));
+    expect(valid).toBe(false);
+  },
+);

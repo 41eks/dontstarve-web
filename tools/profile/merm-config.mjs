@@ -16,6 +16,8 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 import { byName, entered, player, plays } from './spider-profile.mjs';
+import { pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'MermInstance';
 /** merm.lua's assets that hold clips of the pigman bank. */
@@ -250,6 +252,19 @@ const tuning = [
 
 const profile = {
   file: 'prefabs/merm.lua',
+  scenes: standardScenes('merm', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/merm.lua', 'prefabs/froglegs.lua', 'prefabs/pondfish.lua'],
+    animations: { ...pigmanAnimations, frog_legs: ['frog_legs.zip'], fish: ['fish.zip'] },
+    worldComponents: ['mermkingmanager'],
+    extraModules: [
+      'behaviours/chattynode',
+      'behaviours/faceentity',
+      'behaviours/leash',
+      'behaviours/chaseandattack',
+      'components/lootdropper',
+    ],
+  }),
   requires: [
     'class',
     'brain',
