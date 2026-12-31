@@ -25,6 +25,7 @@ import { moonspiderSpikePrefabs } from '../src/moonspider_spike';
 import { pigmanPrefabs } from '../src/pigman';
 import type { ItemEntity } from '../../inventory/src';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { rockyPrefabs } from '../src/rocky';
 import { rookPrefabs } from '../src/rook';
 import { staffProjectilePrefabs } from '../src/staff_projectile';
 import { Update } from '../src/update';
@@ -36,6 +37,7 @@ interface Entity {
   position?: Position;
   health: number;
   damage: number;
+  radius?: number;
   components?: string[];
 }
 interface Operation {
@@ -51,7 +53,7 @@ interface RecordedScene {
   entities: Entity[];
   steps: Record<string, unknown>[];
   operations: Operation[];
-  states: { entities: { entity: string; health: number }[] }[];
+  states: { tick: number; entities: { entity: string; health: number }[] }[];
 }
 type Fighter = PrefabInstance & { components: { combat: Combat; health: Health } };
 
@@ -125,7 +127,7 @@ const burns = ({ operations }: RecordedScene, entity: string) =>
 const DRAWS: Record<string, number> = { spider_moon: 0.1 };
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
-function replay(scene: RecordedScene) {
+async function replay(scene: RecordedScene) {
   const { entities, steps } = scene;
   const sources = bindTestWorld();
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -163,13 +165,14 @@ function replay(scene: RecordedScene) {
   world.prefabs.register(staffProjectilePrefabs());
   world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
   world.prefabs.register(moonspiderSpikePrefabs());
+  world.prefabs.register(rockyPrefabs());
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
   const told: Record<string, Told[]> = {};
   const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
   const carried = createInventoryStore([{ slot_index: 0, id: 'firestaff', num: 1 }]);
-  for (const { id: name, prefab, position = [0, 0, 0], health, damage, components } of entities) {
+  for (const { id: name, prefab, position = [0, 0, 0], health, damage, radius, components } of entities) {
     if (prefab === 'firestaff') {
       insts.set(name, carried.getEntity(inventorySlotAddress(0)) as unknown as Fighter);
       continue;
@@ -196,6 +199,7 @@ function replay(scene: RecordedScene) {
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;
+      inst.physicsRadiusOverride = radius;
       if (components?.includes('freezable')) {
         addComponent(inst, 'freezable', Freezable);
       }
@@ -213,13 +217,15 @@ function replay(scene: RecordedScene) {
   }
   vi.mocked(Math.random).mockReturnValue(DRAWS[entities.find(({ id }) => id === 'subject')!.prefab!] ?? 0.5);
   const DoFireDamage = vi.spyOn(insts.get('subject')!.components.health, 'DoFireDamage');
-  const run: Record<string, (value: never) => void> = {
-    advance(ticks: number) {
+  const run: Record<string, (value: never) => void | Promise<void>> = {
+    async advance(ticks: number) {
       for (let i = 0; i < ticks; i++) {
         tick += 1;
         scheduler.advance(1 / 30);
         Update(1 / 30);
         physics.step(1 / 30);
+        // The effects that take a change of physics to its body run in a microtask, as between two frames.
+        await Promise.resolve();
       }
     },
     equip: ([item]: [string, string]) =>
@@ -231,10 +237,10 @@ function replay(scene: RecordedScene) {
   };
   for (const step of steps) {
     const [[kind, value]] = Object.entries(step);
-    run[kind](value as never);
+    await run[kind](value as never);
   }
   // The recorded one is gone on the last tick; the states here differ from the Lua's by up to one.
-  run.advance(2 as never);
+  await run.advance(2 as never);
   const valid = insts.get('subject')!.isValid();
   const health = insts.get('subject')!.components.health.currenthealth;
   const burnt = DoFireDamage.mock.calls.map(([amount]) => amount);
@@ -276,17 +282,19 @@ it.each([
   'spider_moon',
   'spider_spitter',
   'spider_water',
+  'rocky',
   'knight_nightmare',
   'rook_nightmare',
   'bishop_nightmare',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
-  const { told, valid } = replay(scene);
+  const { told, valid } = await replay(scene);
   for (const entity of ['subject', 'near', 'far']) {
     expect(firstTargets(told[entity]), entity).toEqual(firstTargets(luaTold(scene, entity)));
   }
   // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
-  const ts = blows(told.attacker);
+  const end = scene.states.at(-1)!.tick;
+  const ts = blows(told.attacker.filter(([tick]) => tick <= end));
   // These, slower to come, have not struck by then in either.
   expect(ts.has('near')).toBe(!['knight_nightmare', 'spider_healer', 'spider_spitter'].includes(prefab));
   for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
@@ -303,7 +311,7 @@ it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
   'a %s lit by a fire staff burns out as the recorded one, and lights no other',
   async prefab => {
     const scene = await recorded(prefab, 'firestaff-burns');
-    const { told, valid, health, burnt } = replay(scene);
+    const { told, valid, health, burnt } = await replay(scene);
     for (const entity of ['subject', 'near', 'far']) {
       expect(told[entity], entity).toEqual(luaTold(scene, entity));
     }

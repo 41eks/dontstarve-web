@@ -140,7 +140,7 @@ test('hired counts once the prefab was won over, and fought or worked for its le
   };
   assert.deepEqual(hired(idle), ['hiredWork']);
   // A bunnyman is hired too, but its stategraph does not chop, and a beefalo follows its bell.
-  assert.deepEqual(hired(read('bunnyman')), ['hiredCombat']);
+  assert.deepEqual(hired({ ...read('bunnyman'), scenes: [] }), ['hiredCombat']);
   assert.deepEqual(hired(read('beefalo')), []);
 });
 

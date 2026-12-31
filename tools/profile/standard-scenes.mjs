@@ -384,6 +384,7 @@ const BUILDERS = {
     prefab,
     gift,
     leaderTags,
+    nearAt = [-8, 0, 0],
     contents: _contents,
     settle,
     calls,
@@ -397,7 +398,7 @@ const BUILDERS = {
       positions: true,
       entities: [
         { id: 'subject', prefab, position: [0, 0, 0] },
-        { id: 'near', prefab, position: [-8, 0, 0] },
+        { id: 'near', prefab, position: nearAt },
         leader([3, 0, 0], leaderTags),
         { id: 'gift', prefab: gift },
         { id: 'tree', prefab: 'evergreen_short', position: [3, 0, 4] },

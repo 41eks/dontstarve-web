@@ -253,9 +253,18 @@ const tuning = [
 const profile = {
   file: 'prefabs/merm.lua',
   scenes: standardScenes('merm', {
-    chains: ['combat'],
-    prefabFiles: ['prefabs/merm.lua', 'prefabs/froglegs.lua', 'prefabs/pondfish.lua'],
-    animations: { ...pigmanAnimations, frog_legs: ['frog_legs.zip'], fish: ['fish.zip'] },
+    chains: ['combat', 'hiredCombat', 'hiredWork'],
+    // Wurt's tags (prefabs/wurt.lua). Her gift wins over the merms around as well.
+    gift: 'carrot',
+    leaderTags: ['playermerm', 'merm', 'mermguard', 'mermfluent', 'merm_builder', 'wet'],
+    nearAt: [-20, 0, 0],
+    prefabFiles: ['prefabs/merm.lua', 'prefabs/froglegs.lua', 'prefabs/pondfish.lua', 'prefabs/veggies.lua'],
+    animations: {
+      pigman: [...pigmanAnimations.pigman, 'merm_actions.zip'],
+      carrot: ['carrot.zip'],
+      frog_legs: ['frog_legs.zip'],
+      fish: ['fish.zip'],
+    },
     worldComponents: ['mermkingmanager'],
     extraModules: [
       'behaviours/chattynode',
