@@ -827,6 +827,8 @@ return function(scene, read_source, clips)
         assert(combat.target == target, names[1] .. " refused the target " .. names[2])
     end
     -- What SetTarget does once it accepts a target. combat:ShouldAggro lets no NPC target a bag, which cannot be killed.
+    -- Sets it on fire, as a torch does: { id, source }.
+    function handlers.ignite(names) entities[names[1]].components.burnable:Ignite(nil, names[2] and entities[names[2]] or nil) end
     function handlers.engage(names) entities[names[1]].components.combat:EngageTarget(entities[names[2]]) end
     -- Plugs a wx78 module in and charges its owner: { module, owner, charge }.
     function handlers.module(args)
