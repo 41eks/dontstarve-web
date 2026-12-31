@@ -354,7 +354,7 @@ it.each(GEMS)('draws the charge and the gem of %s wherever it stands', async pre
     const deer = context.prefabs.spawn(prefab, far) as DeerInstance;
     deer.StopBrain('test');
     await vi.waitFor(() => expect(deer.sprite.loaded).toBe(true));
-    deer.sg.goToState('magic_pre' as never, [deer] as never);
+    deer.sg.goToState('magic_pre', [deer]);
     const charge = prefab === DEER_RED_ID ? 'deer_fire_charge' : 'deer_ice_charge';
     const fx = [...context.prefabs.instances(charge)][0];
     // Its Follower writes where the antler is from the deer, which is no place in the world.
@@ -363,7 +363,7 @@ it.each(GEMS)('draws the charge and the gem of %s wherever it stands', async pre
     await Promise.resolve();
     expect(fx.status.value).toBe('active');
 
-    deer.sg.goToState('unshackle' as never);
+    deer.sg.goToState('unshackle');
     for (let i = 0; i < 300 && !deer.isRemoved; i++) {
       scheduler.advance(1 / 30);
       Update(1 / 30);
