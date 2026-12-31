@@ -8,8 +8,10 @@ import { inventorySlotAddress } from '../../inventory/src';
 import { Combat } from '../../componets/src/combat';
 import { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
+import { Leader } from '../../componets/src/leader';
 import { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
+import { trackInWorld } from '../../../tests/fixtures/entsFixture';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
@@ -18,17 +20,20 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { bishopPrefabs } from '../src/bishop';
 import { bunnymanPrefabs } from '../src/bunnyman';
 import { addComponent } from '../src/components';
+import { evergreenPrefabs } from '../src/evergreens';
 import { houndPrefabs } from '../src/hound';
 import { knightPrefabs } from '../src/knight';
 import { mermPrefabs } from '../src/merm';
 import { moonspiderSpikePrefabs } from '../src/moonspider_spike';
 import { pigmanPrefabs } from '../src/pigman';
 import type { ItemEntity } from '../../inventory/src';
-import type { PrefabInstance } from '../src/prefabInstance';
+import { createEmptyEntity, type PrefabInstance } from '../src/prefabInstance';
 import { rockyPrefabs } from '../src/rocky';
 import { rookPrefabs } from '../src/rook';
+import { SpawnPrefab } from '../src/SpawnPrefab';
 import { staffProjectilePrefabs } from '../src/staff_projectile';
 import { Update } from '../src/update';
+import { worldFxPrefabs } from '../src/world_fx';
 
 type Position = [number, number, number];
 interface Entity {
@@ -39,6 +44,8 @@ interface Entity {
   damage: number;
   radius?: number;
   components?: string[];
+  tags?: string[];
+  player?: boolean;
 }
 interface Operation {
   tick: number;
@@ -67,6 +74,11 @@ const recorded = async (profile: string, scene: string): Promise<RecordedScene> 
 type Told = readonly [tick: number, event: string, by?: string, damage?: unknown];
 const EVENTS = [
   'attacked',
+  'makefriend',
+  'startfollowing',
+  'stopfollowing',
+  'worked',
+  'workfinished',
   'newcombattarget',
   'death',
   'loot_prefab_spawned',
@@ -87,7 +99,11 @@ const summary = (
       ? [tick, name, id(data.target)]
       : name === 'onignite'
         ? [tick, name, id(data.source)]
-        : [tick, name];
+        : name === 'startfollowing' || name === 'stopfollowing'
+          ? [tick, name, id(data.leader)]
+          : name === 'worked' || name === 'workfinished'
+            ? [tick, name, id(data.worker)]
+            : [tick, name];
 
 const luaTold = ({ operations }: RecordedScene, entity: string): Told[] =>
   operations
@@ -166,20 +182,36 @@ async function replay(scene: RecordedScene) {
   world.prefabs.register(mermPrefabs({ groundCreep: undefined }));
   world.prefabs.register(moonspiderSpikePrefabs());
   world.prefabs.register(rockyPrefabs());
+  world.prefabs.register(worldFxPrefabs());
+  world.prefabs.register(evergreenPrefabs({ camera: new THREE.PerspectiveCamera() }));
 
   let tick = 0;
   const insts = new Map<string, Fighter>();
   const told: Record<string, Told[]> = {};
   const id = (value: unknown) => [...insts].find(([, inst]) => inst === value)?.[0] ?? String(value);
   const carried = createInventoryStore([{ slot_index: 0, id: 'firestaff', num: 1 }]);
-  for (const { id: name, prefab, position = [0, 0, 0], health, damage, radius, components } of entities) {
+  for (const {
+    id: name,
+    prefab,
+    position = [0, 0, 0],
+    health,
+    damage,
+    radius,
+    components,
+    tags,
+    player: isPlayer,
+  } of entities) {
     if (prefab === 'firestaff') {
       insts.set(name, carried.getEntity(inventorySlotAddress(0)) as unknown as Fighter);
       continue;
     }
     const at = new THREE.Vector3(...position.map(value => dstUnitsToWorld(value)));
     let inst: Fighter;
-    if (prefab) {
+    if (name === 'gift') {
+      const gift = SpawnPrefab(prefab!) as ItemEntity;
+      inventory.GiveItem(gift);
+      inst = gift as unknown as Fighter;
+    } else if (prefab) {
       // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
       const look = lookedAt(scene, name);
       if (look !== undefined) {
@@ -195,13 +227,19 @@ async function replay(scene: RecordedScene) {
         inst.components.propagator!.heatoutput = burn / BURN_OF_HEAT;
       }
     } else {
-      const player = testPlayer({ tags: ['character'], position: at, inventory: carried });
+      const player = isPlayer
+        ? testPlayer({ tags, position: at, inventory: name === 'leader' ? inventory : carried })
+        : trackInWorld(createEmptyEntity(name).instance);
+      player.setPosition(at.x, at.y, at.z);
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;
       inst.physicsRadiusOverride = radius;
       if (components?.includes('freezable')) {
         addComponent(inst, 'freezable', Freezable);
+      }
+      if (components?.includes('leader')) {
+        addComponent(inst, 'leader', Leader);
       }
     }
     insts.set(name, inst);
@@ -234,6 +272,22 @@ async function replay(scene: RecordedScene) {
     health: ([name, value]: [string, number]) => insts.get(name)!.components.health.SetVal(value),
     hit: ([name, by, damage]: [string, string, number]) =>
       void insts.get(name)!.components.combat.GetAttacked(insts.get(by), damage),
+    give: ([item, taker, giver]: [string, string, string]) =>
+      void expect(
+        insts.get(taker)!.components.trader!.AcceptGift(insts.get(giver) as never, insts.get(item) as never),
+      ).toBe(true),
+    target: ([name, target]: [string, string]) => insts.get(name)!.components.combat.SetTarget(insts.get(target)),
+    moveTo: ([name, ...to]: [string, number, number, number]) => {
+      const [x, y, z] = to.map(value => dstUnitsToWorld(value));
+      insts.get(name)!.setPosition(x, y, z);
+    },
+    stateTags: ([name, ...tags]: string[]) => {
+      const sg = {
+        hasStateTag: (tag: string) => tags.includes(tag),
+        hasAnyStateTag: (...any: string[]) => any.some(sg.hasStateTag),
+      };
+      (insts.get(name) as unknown as { sg?: typeof sg }).sg = tags.length > 0 ? sg : undefined;
+    },
   };
   for (const step of steps) {
     const [[kind, value]] = Object.entries(step);
@@ -243,12 +297,13 @@ async function replay(scene: RecordedScene) {
   await run.advance(2 as never);
   const valid = insts.get('subject')!.isValid();
   const health = insts.get('subject')!.components.health.currenthealth;
+  const { x } = insts.get('subject')!.getPosition();
   const burnt = DoFireDamage.mock.calls.map(([amount]) => amount);
   world.dispose();
   carried.dispose();
   inventory.dispose();
   sources.unbind();
-  return { told, valid, health, burnt };
+  return { told, valid, health, burnt, x };
 }
 
 /** `told` without the targets it had before: a hound lets go of its own by chance after a bite (SGhound.lua 244). */
@@ -325,3 +380,48 @@ it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
     expect(Math.abs(health - lua.health)).toBeLessThan(amounts[0] * 1.01);
   },
 );
+
+/** What a player is told by a scene's steps, and what its followers do for it, without the ticks drawn at random. */
+const events = (told: Told[], ...names: string[]) => told.filter(([, event]) => names.includes(event));
+const untimed = (told: Told[]) => told.map(([, ...rest]) => rest);
+
+/** standard-hired-combat of tools/profile/standard-scenes.mjs, on each ported prefab that a gift wins over. */
+it.each(['pigman', 'bunnyman', 'spider', 'merm', 'rocky'])(
+  'a hired %s fights for its leader, and leaves when struck by them',
+  async prefab => {
+    const scene = await recorded(prefab, 'standard-hired-combat');
+    // Drawn all alike, the steps of its wander lead `near` off in a line: it is put back before its call for help.
+    const { position = [0, 0, 0] } = scene.entities.find(({ id }) => id === 'near')!;
+    const steps = scene.steps.flatMap(step => ('hit' in step ? [{ moveTo: ['near', ...position] }, step] : [step]));
+    const { told } = await replay({ ...scene, steps });
+    const joins = ['startfollowing', 'stopfollowing', 'newcombattarget'];
+    for (const entity of ['subject', 'near']) {
+      expect(firstTargets(events(told[entity], ...joins)), entity).toEqual(
+        firstTargets(events(luaTold(scene, entity), ...joins)),
+      );
+    }
+    expect(events(told.leader, 'makefriend')).toEqual(events(luaTold(scene, 'leader'), 'makefriend'));
+    for (const entity of ['foe', 'prey']) {
+      expect(events(told[entity], 'death'), entity).toHaveLength(1);
+      // Which of two bunnymen strikes it, or strikes last, is a matter of ticks; none strikes harder or softer.
+      const lua = [...blows(luaTold(scene, entity)).values()];
+      for (const damage of blows(told[entity]).values()) {
+        expect(lua, entity).toContain(damage);
+      }
+    }
+  },
+);
+
+/** standard-hired-work of tools/profile/standard-scenes.mjs. */
+it('a hired pigman chops on once its leader has, and leaves the tree to follow them away', async () => {
+  const scene = await recorded('pigman', 'standard-hired-work');
+  const { told, x } = await replay(scene);
+  for (const tree of ['tree', 'next']) {
+    expect(untimed(events(told[tree], 'worked', 'workfinished')), tree).toEqual(
+      untimed(events(luaTold(scene, tree), 'worked', 'workfinished')),
+    );
+  }
+  expect(events(told.last, 'worked').length).toBeGreaterThan(0);
+  expect(events(told.last, 'workfinished')).toEqual([]);
+  expect(x).toBeLessThan(0);
+});

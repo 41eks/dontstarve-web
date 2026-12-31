@@ -444,8 +444,8 @@
 | `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟，未绑定时抛错 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
 | `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
 | `Leader:IsFollower(guy)`、`IsTargetedByFollowers(target)` | `Leader`（`componets/src/leader.ts`）的同名方法，`followers`／`itemfollowers` 为 `Set` | `IsTargetedByFollowers` 照 Lua 读 `follower.combat`（实体没有该字段），故不会返回 true |
-| `leader:AddFollower`／`RemoveFollower`／`CountFollowers`、`follower:SetLeader` | `Leader`、`Follower`（`componets/src/leader.ts`、`follower.ts`）的同名方法；`leader` 存档为跟随者 ID，`LoadPostPass` 恢复 | `warglet.ts`、`chester_eyebone.ts`、`rocky.ts`；玩家也有 `leader` 组件。领队没有该组件时由 `follower` 自己推送 `startfollowing`／`stopfollowing`。跟随传送、`petleash` 未移植 |
-| `follower:AddLoyaltyTime(time)`、`CancelLoyaltyTask()` | `Follower` 的同名方法，上限为 `maxfollowtime` | `rocky.ts`；忠诚时间和玩家领队不存档 |
+| `leader:AddFollower`／`RemoveFollower`／`CountFollowers`、`follower:SetLeader` | `Leader`、`Follower`（`componets/src/leader.ts`、`follower.ts`）的同名方法；`leader` 存档为跟随者 ID，`LoadPostPass` 恢复 | `warglet.ts`、`chester_eyebone.ts`、`rocky.ts`；送礼雇佣见 `pigman.ts`、`bunnyman.ts`、`merm.ts`、`spider.ts` 的 `OnGetItemFromPlayer`；玩家也有 `leader` 组件。领队没有该组件时由 `follower` 自己推送 `startfollowing`／`stopfollowing`。跟随传送、`petleash` 未移植 |
+| `follower:AddLoyaltyTime(time)`、`CancelLoyaltyTask()` | `Follower` 的同名方法，上限为 `maxfollowtime`，未设时为 0，会在下一 tick 解除跟随 | `rocky.ts`、`pigman.ts`；忠诚时间和玩家领队不存档 |
 | `AddComponent("scaler")`、`scaler:SetScale`、`scaler.OnApplyScale` | `Scaler`（`componets/src/scaler.ts`） | `rocky.ts`；体型由组件存档 |
 | `periodicspawner:SetOnlySpawnOffscreen(true)`、`SetSpawnTestFn(fn)` | `PeriodicSpawner` 的同名方法，读宿主的 `IsAsleep()` | `herds.ts`（`rockyherd`）；宿主不能设 `alwaysActive` |
 | `periodicspawner:SetPrefab(prefab)`、`SetOnSpawnFn(fn)`、`basetime`／`randtime` | `PeriodicSpawner` 的 `prefab`、`SetOnSpawnFn`、公开的 `basetime`／`randtime`；宿主的 `trySpawn(prefab)` 生成实体并返回 `{ spawned, ent }`，`TrySpawn` 随后以 `onspawn(inst, ent)` 回调 | `glommer.ts`（`OnSpawnFuel`） | `SetGetSpawnPointFn`、`flotsamgenerator` 未移植 |
