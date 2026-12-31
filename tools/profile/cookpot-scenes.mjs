@@ -1,11 +1,15 @@
 import { defineScene } from './scene-definition.mjs';
 
 /** A scene around a crock pot: with the dwarf star that lights it, the fire, and the loot of a pot blown up. */
-export const defineBuildingScene = (name, seed, { prefabFiles = [], animations = {}, calls = {}, ...rest }) =>
+export const defineBuildingScene = (
+  name,
+  seed,
+  { prefabFiles = [], animations = {}, calls = {}, extraModules = [], ...rest },
+) =>
   defineScene(name, seed, {
     ...rest,
     // cooking.lua reads the tiles that fish live in; the loot of a building is that of its recipe.
-    extraModules: ['tiledefs', 'recipes', 'ocean_util'],
+    extraModules: ['tiledefs', 'recipes', 'ocean_util', ...extraModules],
     prefabFiles: [
       'prefabs/cookpot.lua',
       'prefabs/container_classified.lua',

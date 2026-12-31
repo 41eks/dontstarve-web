@@ -1489,6 +1489,8 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
 | `firesuppressor` | `suppressor-smolder` | the Ice Flingomatic shooting a pot that only smolders, again each time a dwarf star has heated it anew |
 | | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
+| | `suppressor-freezes` | the snowball that puts the pot out also adds 2 coldness within 4: the pigman beside it freezes, thaws 10 s later and is free after 20; the hound of fire (resistance 4) does not freeze, the player is not chilled, a pigman 8 away is out of reach |
+| | `suppressor-burning-creature` | a pigman lit by a fire staff is the target itself: one snowball puts it out and freezes it |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
 | | `moon-day` | read by day: Wickerbottom's line and the filled moon dial, but `isfullmoon` and the werepig only once night falls |
 
