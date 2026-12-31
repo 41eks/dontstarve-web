@@ -102,12 +102,25 @@ export class FollowerMemory {
     }
   }
 
-  // Not ported (Lua 42-54): RememberLeaderDetails; only the clockwork's gears repair (chessjunk) calls it.
-  // RememberLeaderDetails(id, prefab): void {
-  //   // Lua 43: local leader = self.inst.components.follower and self.inst.components.follower:GetLeader()
-  //   // Lua 44-50: without a leader, SetLeaderMem(id, prefab) and start or stop watching
-  //   // Lua 51-52: the current leader with that id and prefab is remembered
-  // }
+  /** Lua 42-54. For a leader who is not there to follow; one already followed is only remembered if it is them. */
+  RememberLeaderDetails(id: string, prefab: string | undefined): void {
+    // Lua 43
+    const leader = this.follower()?.GetLeader();
+    // Lua 44
+    if (leader === undefined) {
+      // Lua 45
+      this.SetLeaderMem(id, prefab);
+      // Lua 46-50
+      if (this.leaderid) {
+        this.StartWatchingForLeader();
+      } else {
+        this.StopWatchingForLeader();
+      }
+      // Lua 51-52
+    } else if (userid(leader) === id && leader.prefab === prefab) {
+      this.SetLeaderMem(id, prefab);
+    }
+  }
 
   /** Lua 56-59. */
   ForgetLeader(): void {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
 import { boatPrefabs } from '../src/boat';
+import { chessJunkPrefabs } from '../src/chessjunk';
 import { cookPotPrefabs } from '../src/cook_pot';
 import { iceBoxPrefabs } from '../src/icebox';
 import { InstanceAnimState } from '../src/instanceAnimState';
@@ -21,6 +22,7 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
 import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { generateRecordedLoot } from '../../../tests/fixtures/recordedLoot';
 import '../../../tests/fixtures/resetAnimationAssets';
 import { worldMap } from '../../../tests/fixtures/worldMap';
 
@@ -120,6 +122,7 @@ function replay({ entities, steps, operations }: RecordedScene) {
     cookPotPrefabs(world),
     iceBoxPrefabs(world),
     ruinsStatuePrefabs(),
+    chessJunkPrefabs(),
   ]) {
     items.prefabs.register(definitions as never);
   }
@@ -153,21 +156,17 @@ function replay({ entities, steps, operations }: RecordedScene) {
     });
   }
 
-  // Smoldering draws how long it takes: the same in each run. A ruin drops one more charcoal by chance (lootdropper.lua
-  // 252): as the recorded one of the entity did.
-  const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  // Smoldering draws how long it takes: the same in each run. The chances of the loot fall as the recorded ones did.
+  vi.spyOn(Math, 'random').mockImplementation(() => 0.5);
   const { GenerateLoot } = LootDropper.prototype;
   vi.spyOn(LootDropper.prototype, 'GenerateLoot').mockImplementation(function (this: LootDropper) {
     const id = [...insts].find(([, inst]) => inst.components.lootdropper === (this as unknown))?.[0];
-    const drops = operations.filter(({ entity, name }) => entity === id && name === LOOT).length;
-    const without = GenerateLoot.call(this);
-    if (without.length >= drops) {
-      return without;
-    }
-    random.mockReturnValue(0);
-    const loot = GenerateLoot.call(this);
-    random.mockReturnValue(0.5);
-    return loot;
+    const drops = operations.filter(({ entity, name }) => entity === id && name === LOOT);
+    return generateRecordedLoot(
+      this,
+      GenerateLoot,
+      drops.map(({ data }) => data!.loot!.entity.split('#')[0]),
+    );
   });
 
   let tick = 0;
@@ -215,6 +214,7 @@ function replay({ entities, steps, operations }: RecordedScene) {
  * pighouse are recorded but not here: pighouse.ts has no burnable, spawner or lights yet.
  */
 const SCENES: readonly [profile: string, scene: string, entities: readonly string[]][] = [
+  ['chessjunk1', 'standard-blast', ['subject', 'far']],
   ['cookpot', 'bomb-buildings', ['pot', 'near', 'far']],
   ['cookpot', 'star-burns', ['a', 'b', 'c']],
   ['icebox', 'standard-blast', ['subject', 'far']],

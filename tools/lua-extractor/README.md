@@ -7209,3 +7209,8 @@ or `propagator`), nor `sinking` (no `inventoryitem` or tag `structure`). The sce
 `RandomJunkFn` and `onruinsrespawn`, which only `chessjunk`, `chessjunk_ruinsrespawner_inst` and `chessjunk_spawner` run; for style 3 also the pouch (145-159, 201-203). 64-65 is the
 `break` once a player is befriended: Lua folds it into the jump of its `if`, so no line of it is ever counted, but
 `repair-doer-dead` takes it.
+
+The port is `packages/prefab/src/chessjunk.ts`. `chessjunkReplay.test.ts` runs every scenario with steps but `master-yoth`
+(there are no special events), and `chessjunkScenes.test.ts` the scenes of its own up to the scion: `bishop_nightmare`
+(`bishop.lua` 312-329), `knight_nightmare` (`knight.lua` 191-208) and `rook_nightmare` (`rook.lua` 265-283) are not ported, so
+whom it targets, follows or remembers is not compared. `standardScenes.test.ts` has the blast.
