@@ -444,7 +444,7 @@ return function(scene, read_source, clips)
     end
     env.TheSim = engine_object(function() end, "TheSim", {
         GetTick = function() return tick end, GetStaticTick = function() return tick end,
-        GetTickTime = function() return 1 / 30 end,
+        GetTickTime = function() return 1 / 30 end, GetTimeScale = function() return 1 end,
         ProfilerPush = function() end, ProfilerPop = function() end,
         CreateEntity = engine_entity,
         SpawnPrefab = function(_, name)

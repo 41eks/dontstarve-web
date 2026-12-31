@@ -665,4 +665,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'rook', profile, config, signatures };
+export default { prefab: 'rook', profile, config, signatures, clips };
