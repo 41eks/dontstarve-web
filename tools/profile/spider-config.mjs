@@ -61,12 +61,26 @@ const { master, replay } = spiderScenarios('spider', archives);
 const profile = {
   file: 'prefabs/spider.lua',
   scenes: standardScenes('spider', {
-    chains: ['combat'],
-    prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
+    chains: ['combat', 'hiredCombat', 'hiredByHat'],
+    // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+    gift: 'monstermeat',
+    leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+    nearAt: [-16, 0, 0],
+    // Three bites of 20, 3 s apart.
+    fight: 360,
+    hat: 'spiderhat',
+    prefabFiles: [
+      'prefabs/spider.lua',
+      'prefabs/meats.lua',
+      'prefabs/silk.lua',
+      'prefabs/spidergland.lua',
+      'prefabs/hats.lua',
+    ],
     animations: {
       spider: ['ds_spider_basic.zip'],
       monstermeat: ['meat_monster.zip'],
       silk: ['silk.zip'],
+      spiderhat: ['hat_spider.zip'],
       spider_gland: ['spider_gland.zip'],
     },
     // Its brain uses behaviours that other brains load.

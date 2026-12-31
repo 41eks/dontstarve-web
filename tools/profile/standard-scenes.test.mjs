@@ -117,6 +117,72 @@ test('the one next to the struck prefab comes to its aid, the one out of reach d
   }
 });
 
+test('hired counts once the prefab was won over, and fought or worked for its leader', () => {
+  const pig = read('pigman');
+  const without = (name, entity) => ({
+    ...pig,
+    scenes: pig.scenes.map(scene => ({
+      ...scene,
+      operations: scene.operations.filter(op => op.name !== name || op.entity !== entity),
+    })),
+  });
+  assert.deepEqual(prefabTraits(pig).graphActions.includes('CHOP'), true);
+  const hired = snapshot => missingStandardScenes(snapshot).filter(chain => chain.startsWith('hired'));
+  assert.deepEqual(hired(pig), []);
+  assert.deepEqual(hired(without('startfollowing', 'subject')), ['hiredCombat', 'hiredWork']);
+  assert.deepEqual(hired(without('attacked', 'leader')), ['hiredCombat']);
+  const idle = {
+    ...pig,
+    scenes: pig.scenes.map(scene => ({
+      ...scene,
+      operations: scene.operations.filter(op => op.name !== 'workfinished'),
+    })),
+  };
+  assert.deepEqual(hired(idle), ['hiredWork']);
+  // A bunnyman is hired too, but its stategraph does not chop, and a beefalo follows its bell.
+  assert.deepEqual(hired(read('bunnyman')), ['hiredCombat']);
+  assert.deepEqual(hired(read('beefalo')), []);
+});
+
+test('a hired pigman fights and works for its leader until struck or left behind, the other one does not', () => {
+  const { scenes } = read('pigman');
+  const fight = scenes.find(({ name }) => name === 'standard-hired-combat').operations;
+  const targets = entity =>
+    fight.filter(op => op.entity === entity && op.name === 'newcombattarget').map(op => op.data.target.entity);
+  assert.deepEqual(targets('subject'), ['foe', 'prey', 'leader']);
+  assert.deepEqual(targets('near'), ['leader']);
+  assert.ok(fight.some(op => op.entity === 'subject' && op.name === 'stopfollowing'));
+
+  const { operations, states } = scenes.find(({ name }) => name === 'standard-hired-work');
+  const worked = operations.filter(op => op.name === 'worked');
+  assert.ok(worked.every(op => op.data.worker.entity === 'subject'));
+  const felled = operations.filter(op => op.name === 'workfinished').map(op => op.entity);
+  assert.deepEqual(felled, ['tree', 'next']);
+  assert.ok(worked.at(-1).entity === 'last' && worked.at(-1).data.workleft > 0);
+  // Its leader is at x = -25 by then, and the trees at 3 to 9.
+  assert.ok(states.at(-1).entities.find(({ entity }) => entity === 'subject').x < 0);
+});
+
+test('a spider follows Webber for a gift and the wearer of a spider hat for the hat, and turns on either', () => {
+  const { scenes } = read('spider');
+  const scene = wanted => scenes.find(({ name }) => name === wanted).operations;
+  const of = (operations, entity, name) => operations.filter(op => op.entity === entity && op.name === name);
+  const targets = (operations, entity) => of(operations, entity, 'newcombattarget').map(op => op.data.target.entity);
+  for (const [name, near] of [
+    ['standard-hired-combat', ['leader']],
+    ['standard-hired-by-hat', []],
+  ]) {
+    const operations = scene(name);
+    assert.deepEqual(targets(operations, 'subject'), ['foe', 'prey', 'leader'], name);
+    assert.deepEqual(targets(operations, 'near'), near, name);
+    assert.deepEqual(of(operations, 'near', 'startfollowing'), [], name);
+    assert.ok(of(operations, 'foe', 'death').length && of(operations, 'prey', 'death').length, name);
+    assert.equal(of(operations, 'subject', 'stopfollowing').length, 1, name);
+  }
+  assert.equal(of(scene('standard-hired-combat'), 'subject', 'trade').length, 1);
+  assert.equal(of(scene('standard-hired-by-hat'), 'subject', 'trade').length, 0);
+});
+
 for (const { prefab, profile } of [icebox, pighouse, ...fighters]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,
