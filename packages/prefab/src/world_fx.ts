@@ -125,6 +125,15 @@ const WEREGOOSE_SPLASH = {
 const FX_PREFABS = {
   // fx.lua entries the generator maps field by field (generated/fxDefinitions.ts); the ones below win.
   ...FX_LUA_PREFABS,
+  // shadowwaxwell.lua despawn_fx_fn: statue_transition's clip with a sound of its own (DoDespawnFxSound).
+  shadow_despawn: {
+    archive: 'statue_ruins_fx.zip',
+    bank: 'statue_ruins_fx',
+    anim: 'transform_nightmare',
+    sound: 'dontstarve/maxwell/shadowmax_despawn',
+    opacity: 0.5,
+    tags: ['NOCLICK'],
+  },
   // wortox_portal_fx.lua: wilson bank, wortox_portal build, animover + 2 FRAMES.
   wortox_portal_jumpin_fx: {
     archive: 'wortox_portal.zip',
