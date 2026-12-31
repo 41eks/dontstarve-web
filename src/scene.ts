@@ -24,7 +24,6 @@ import { bindDugTurf, type ScenePrefabServices } from './scenePrefabs/services';
 import { createFarmingManager } from './scenePrefabs/plants';
 import { createShardLink, registerRopeBridges } from './scenePrefabs/terrain';
 import { PREFAB_BASE_URL, prefabDisplays, prefabs } from './prefabWorld';
-import { FireFxHost } from '@dontstarve-web/prefab/treeFire';
 import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
@@ -184,8 +183,6 @@ export async function startScene(
   TheWorld.AddComponent('klaussackloot', new KlausSackLoot()).OnLoad(initialSave.world.systems.klaussackloot);
   let deerHerd: ReturnType<typeof createDeerHerd> | undefined;
   try {
-    const prefabFire = FireFxHost.create(PREFAB_BASE_URL);
-    sharedPrefabDisposers.push(() => prefabFire.dispose());
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
@@ -249,7 +246,6 @@ export async function startScene(
       world,
       worldState,
       inventory,
-      prefabFire,
       itemSprites,
       prefabBaseUrl: PREFAB_BASE_URL,
       dynamicMusic,

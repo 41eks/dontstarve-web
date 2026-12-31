@@ -41,7 +41,6 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
-import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
 /** prefabs/slurtle.lua: the slurtle and the snurtle, makeslurtle and makesnurtle over commonfn. */
@@ -49,8 +48,6 @@ export const SLURTLE_ID = SLURTLE_CONFIG.prefab;
 export const SNURTLE_ID = SNURTLE_CONFIG.prefab;
 export type SlurtleId = typeof SLURTLE_ID | typeof SNURTLE_ID;
 type Config = typeof SLURTLE_CONFIG | typeof SNURTLE_CONFIG;
-
-export type SlurtleWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {};
 
 // Lua 17-22
 SetSharedLootTable(SLURTLE_CONFIG.chanceLootTable, [
@@ -264,7 +261,6 @@ function BindDeathFadeAndClock(inst: SlurtleInstance): void {
 
 // Lua 109-191, on the master sim.
 function commonfn(
-  world: SlurtleWorld,
   position: ReadonlyVector3,
   sprites: SpriteResources,
   CONFIG: Config,
@@ -274,9 +270,7 @@ function commonfn(
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new SlurtleInstance(CONFIG.prefab, new SpriteState({ name: clip, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
 
   // Lua 112-122. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
@@ -386,9 +380,9 @@ function startGraph(inst: SlurtleInstance): void {
 }
 
 // Lua 193-223. Not ported (Lua 196): scrapbook_removedeps.
-function makeslurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: SpriteResources): SlurtleInstance {
+function makeslurtle(position: ReadonlyVector3, sprites: SpriteResources): SlurtleInstance {
   const CONFIG = SLURTLE_CONFIG;
-  const inst = commonfn(world, position, sprites, CONFIG, 'slurtle');
+  const inst = commonfn(position, sprites, CONFIG, 'slurtle');
 
   addCombatAndHealth(inst, CONFIG);
   startGraph(inst);
@@ -420,9 +414,9 @@ const snurtle_common_postinit: Lua.snurtle_common_postinit = luaFunction(
 );
 
 // Lua 232-259. Not ported (Lua 235): scrapbook_removedeps.
-function makesnurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: SpriteResources): SlurtleInstance {
+function makesnurtle(position: ReadonlyVector3, sprites: SpriteResources): SlurtleInstance {
   const CONFIG = SNURTLE_CONFIG;
-  const inst = commonfn(world, position, sprites, CONFIG, 'snurtle', snurtle_common_postinit);
+  const inst = commonfn(position, sprites, CONFIG, 'snurtle', snurtle_common_postinit);
 
   addCombatAndHealth(inst, CONFIG);
   startGraph(inst);
@@ -441,12 +435,12 @@ function makesnurtle(world: SlurtleWorld, position: ReadonlyVector3, sprites: Sp
   return inst;
 }
 
-export function slurtlePrefabs(world: SlurtleWorld): Record<SlurtleId, PrefabEntityDefinition<SlurtleInstance>> {
+export function slurtlePrefabs(): Record<SlurtleId, PrefabEntityDefinition<SlurtleInstance>> {
   const definition = (CONFIG: Config, make: typeof makeslurtle): PrefabEntityDefinition<SlurtleInstance> => ({
     assets: SLURTLE_ART,
     // health.lua's erosion of the dead slurtle fades it alone.
     assetOptions: { colour: [1, 1, 1], opacity: 1 },
-    fn: (position, sprites) => make(world, position, sprites),
+    fn: (position, sprites) => make(position, sprites),
     physics: {
       make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
       radius: CONFIG.physics.radius,

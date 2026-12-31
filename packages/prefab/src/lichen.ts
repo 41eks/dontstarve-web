@@ -62,18 +62,14 @@ function fn(world: PlantPrefabWorld): LichenInstance {
   pickable.makeemptyfn = () => makeemptyfn(inst);
 
   // MakeSmallBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'small',
-      burnTime: 10,
-      fxLevel: 2,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: 'small',
+    burnTime: 10,
+    fxLevel: 2,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   MakeNoGrowInWinter(inst);
   return inst;

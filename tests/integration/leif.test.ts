@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
 import { addPlayer } from '../fixtures/mockAllPlayers';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
@@ -27,7 +28,6 @@ import {
   LEIF_SPARSE_ID,
   LeifInstance,
   leifRegistration,
-  type LeifWorld,
 } from '../../packages/prefab/src/leif';
 import {
   configurePineconeEntity,
@@ -81,14 +81,14 @@ function setup() {
     physics: new World(),
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
+  prefabs.register(burnFxPrefabs());
   const registry = new EntityRegistry([], prefabs, () => position);
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
   addPlayer(player);
   player.setPosition(900, 0, 900);
   prefabs.track(player);
-  const world = {} as unknown as LeifWorld;
-  registerPrefabFamily({ prefabs, registry }, leifRegistration, world);
+  registerPrefabFamily({ prefabs, registry }, leifRegistration);
   return {
     active,
     bag,
@@ -96,7 +96,6 @@ function setup() {
     prefabs,
     registry,
     sources,
-    world,
     leif(id: string): LeifInstance {
       const inst = prefabs.get(id) ?? prefabs.instances(id).next().value;
       if (!(inst instanceof LeifInstance)) {

@@ -75,10 +75,6 @@ export class WinterometerInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext, position: ReadonlyVector3) {
     super(WINTEROMETER_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A winterometer needs the world's fire effects");
-    }
     this.BindWorld(world);
     // The first reading in fn is taken where the meter stands.
     this.setPosition(position.x, 0, position.z);
@@ -99,22 +95,18 @@ export class WinterometerInstance extends PrefabInstance {
     this.ListenForEvent('burntup', StopCheckTemp);
     this.ListenForEvent('onbuilt', () => onbuilt(this));
     // MakeSmallBurnable(inst, nil, nil, true): SMALL_BURNTIME, fire level 2, small propagator, burnt structure.
-    const burn = new BurnableBinding(
-      this,
-      {
-        burnTime: 10,
-        fxLevel: 2,
-        propagator: 'small',
-        onExtinguish: () => {
-          PlaySound('dontstarve/common/fireOut', this.position);
-        },
-        onBurnt: () => {
-          DefaultBurntStructureFn(this);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(this, {
+      burnTime: 10,
+      fxLevel: 2,
+      propagator: 'small',
+      onExtinguish: () => {
+        PlaySound('dontstarve/common/fireOut', this.position);
       },
-      { fire },
-    );
+      onBurnt: () => {
+        DefaultBurntStructureFn(this);
+        burn.dispose();
+      },
+    });
     this.onRemove(() => burn.dispose());
     DoCheckTemp(this);
     StartCheckTemp(this);

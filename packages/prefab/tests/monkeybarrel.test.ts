@@ -35,9 +35,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   const spawnGroundItem = vi.fn((_prefab: string) => undefined);
   mockItemSpawner(spawnGroundItem);
   mockSpawnPrefab(() => undefined);
-  const definitions = monkeybarrelPrefabs({
-    fire: { spawn: () => undefined, spawnSmoke: () => undefined } as never,
-  });
+  const definitions = monkeybarrelPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.monkeybarrels);

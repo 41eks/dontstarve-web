@@ -379,7 +379,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       shard: world.shard,
       physics: world.physics,
       reskinEffects: world.reskinEffects,
-      fire: world.fire,
     } satisfies Partial<PrefabWorldContext>);
     ITEM_WORLD_SERVICES.set(world, services);
   }

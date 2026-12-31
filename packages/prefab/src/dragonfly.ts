@@ -70,7 +70,7 @@ export const DRAGONFLY_ID = CONFIG.prefab;
 const { tuning: TUNING } = CONFIG;
 
 /** TheWorld, SpawnPrefab and TheCamera as dragonfly.lua, SGdragonfly.lua and dragonflybrain.lua reach them. */
-export type DragonflyWorld = Pick<PrefabWorldContext, 'physics' | 'fire'> & {
+export type DragonflyWorld = Pick<PrefabWorldContext, 'physics'> & {
   /** Map:IsSurroundedByWater, with the radius in DST units. */
   isSurroundedByWater(position: ReadonlyVector3, radius: number): boolean;
   /** ShakeAllCameras(mode, duration, speed, scale, inst, maxDist), in world units. */
@@ -573,9 +573,7 @@ function fn(
 ): DragonflyInstance {
   const inst = new DragonflyInstance(DRAGONFLY_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.world = CreateBrainWorld();
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;

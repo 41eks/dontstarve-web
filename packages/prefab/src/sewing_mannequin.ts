@@ -214,13 +214,6 @@ const get_activate_verb: GetActivateVerbFn = () => 'EQUIPMENTSWAP';
 /** `sprites` is the manager's shared resource cache: the worn items' builds load into its archives. */
 function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { fn: Fn } {
   const fn: Fn = () => {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A sewing_mannequin needs the world's fire effects");
-    }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
-      fire,
-    };
     // AnimState:PlayAnimation("idle"), not looping; SetBank / SetBuild come from the definition's assets.
     const inst = new SewingMannequinInstance(
       SEWING_MANNEQUIN_ID,
@@ -284,19 +277,15 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
 
     // MakeMediumBurnable(inst, nil, nil, true) with SetOnBurntFn(mannequin_onburnt), and MakeMediumPropagator. The
     // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
-    const burn = new BurnableBinding(
-      inst,
-      {
-        burnTime: CONFIG.burnfx.burnTime,
-        fxLevel: CONFIG.burnfx.level,
-        propagator: CONFIG.propagator,
-        onBurnt: () => {
-          mannequin_onburnt(inst);
-          burn.dispose();
-        },
+    const burn = new BurnableBinding(inst, {
+      burnTime: CONFIG.burnfx.burnTime,
+      fxLevel: CONFIG.burnfx.level,
+      propagator: CONFIG.propagator,
+      onBurnt: () => {
+        mannequin_onburnt(inst);
+        burn.dispose();
       },
-      burnEnvironment,
-    );
+    });
     inst.onRemove(() => burn.dispose());
 
     // MakeHauntable(inst): DefaultOnHauntFn, cooldown HAUNT_COOLDOWN_SMALL and haunt value HAUNT_TINY.

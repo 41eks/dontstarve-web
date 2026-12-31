@@ -40,7 +40,7 @@ ARCHIVES = (
     'portal_moonrock.zip', 'moonrock_idol.zip', 'wortox_soul_ball.zip', 'player_channel.zip', 'pillar_monkey.zip', 'star_hot.zip', 'star_cold.zip',
     'moonbase_fx.zip', 'moondial.zip', 'teleporter_worm.zip', 'blocker_sanity.zip', 'pig_king.zip', 'dragonfly_furnace.zip',
     'moon_altar_link_fx.zip', 'shock_fx.zip', 'elec_charged_fx.zip', 'elec_hit_fx.zip', 'elec_immune_fx.zip',
-    'acidsmoke.zip', 'nitre_smoke_dense_fx.zip', 'researchlab3.zip', 'researchlab4.zip',
+    'fire_large_character.zip', 'acidsmoke.zip', 'nitre_smoke_dense_fx.zip', 'researchlab3.zip', 'researchlab4.zip',
     'sculpture_knight.zip', 'punchingbag.zip', 'spider_spike.zip', 'wilsonstatue.zip',
     'warg_mutated_breath_fx.zip', 'willow_embers.zip', 'bramblefx.zip',
     'wave_shimmer.zip', 'wave_shimmer_med.zip', 'wave_shimmer_deep.zip', 'wave_shore.zip',

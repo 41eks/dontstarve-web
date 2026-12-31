@@ -68,7 +68,7 @@ export function preparedFoodPrefabs(world: ItemPrefabWorld): Record<string, Item
         name,
         world,
         inst => fn(inst, data),
-        inst => bindBurnableItem(inst, world),
+        inst => bindBurnableItem(inst),
       ),
     ]),
   );

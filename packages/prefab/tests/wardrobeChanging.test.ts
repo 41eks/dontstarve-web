@@ -12,7 +12,6 @@ import { addComponent } from '../src/components';
 import { Update } from '../src/update';
 import { PrefabDisplayGroup } from '../../display/src';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
-import { FireFxHost } from '../src/treeFire';
 import { WARDROBE_ID, wardrobePrefabs, type WardrobeInstance } from '../src/wardrobe';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { WORLD_SCALE } from '../src/tile';
@@ -42,9 +41,8 @@ async function setup() {
   player.setPosition(0, 0, 0);
   // networking.lua SpawnNewPlayerOnServerFromSim gives a new player its default base.
   player.components.skinner!.SetSkinName('wortox_none');
-  const fire = FireFxHost.create(),
-    displays = new PrefabDisplayGroup(new THREE.Scene());
-  const world = { fire } as unknown as PrefabWorldContext;
+  const displays = new PrefabDisplayGroup(new THREE.Scene());
+  const world = {} as unknown as PrefabWorldContext;
   // playerInteraction.ts gives the application's player its talker.
   addComponent(player, 'talker', Talker);
   const entities = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -64,7 +62,6 @@ async function setup() {
     player.remove();
     entities.dispose();
     displays.dispose();
-    fire.dispose();
   });
   const advance = (seconds: number) => {
     for (let t = 0; t < seconds - 1e-6; t += FRAMES) {

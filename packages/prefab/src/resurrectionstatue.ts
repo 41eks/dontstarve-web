@@ -1,3 +1,4 @@
+import { Burnable } from '../../componets/src/burnable';
 // Scaffold from prefabs/resurrectionstatue.lua.
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -27,7 +28,6 @@ import type { PlayerInstance } from './player_common';
 import { PrefabInstance } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import {
-  addBurnable,
   DefaultBurntStructureFn,
   MakeLargePropagator,
   MakeSnowCovered,
@@ -212,7 +212,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): ResurrectionSt
   workable.SetOnWorkCallback(worker => onhit(inst, worker));
   inst.ListenForEvent('onbuilt', (_inst, data) => onbuilt(inst, data as Parameters<OnBuiltFn>[1]));
   // Lua 158-162
-  const burnable = addBurnable(inst);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   const [x, y, z] = CONFIG.burnable.offset;
   burnable.SetFXLevel(CONFIG.burnable.level);
   burnable.SetBurnTime(CONFIG.burnable.burnTime);

@@ -24,7 +24,6 @@ import {
   findHiveHauntTarget,
   type HiveBody,
   type HiveChild,
-  type HiveWorld,
 } from './hive';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -46,7 +45,6 @@ import {
 } from './worldsettingsutil';
 import { TheWorld } from './TheWorld';
 
-export type { HiveWorld } from './hive';
 export const BEEHIVE_ID = 'beehive' as const;
 export const BEEHIVE_ARCHIVES = [CONFIG.archive, `${CONFIG.snow.build}.zip`, `${CONFIG.frozen.build}.zip`];
 export const BEEHIVE_MAX_BEES = Math.ceil(CONFIG.childSpawner.maxChildren * CONFIG.tuning.SPRING_COMBAT_MOD);
@@ -204,14 +202,12 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
   WorldSettings_ChildSpawner_PreLoad(inst, data, CONFIG.tuning.BEEHIVE_RELEASE_TIME, CONFIG.tuning.BEEHIVE_REGEN_TIME);
 };
 
-function fn(world: HiveWorld): ReturnType<Lua.fn> {
+function fn(): ReturnType<Lua.fn> {
   const inst = new BeehiveInstance(
     BEEHIVE_ID,
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
-  inst.BindWorld({
-    fire: world.fire,
-  });
+  inst.BindWorld({});
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
   for (const tag of CONFIG.tags) {
@@ -260,7 +256,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   inst.DoTaskInTime(0, OnInit);
 
   addComponent(inst, 'lootdropper', LootDropper).SetLoot([...CONFIG.loot]);
-  addHiveBurnable(inst, world, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
+  addHiveBurnable(inst, CONFIG.burnable).SetOnIgniteFn(() => OnIgnite(inst));
   MakeMediumFreezableCharacter(inst);
   inst.ListenForEvent('freeze', OnFreeze);
   inst.ListenForEvent('onthaw', OnThaw);
@@ -284,12 +280,10 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   return inst;
 }
 
-export function beehivePrefabs(
-  world: HiveWorld,
-): Readonly<Record<typeof BEEHIVE_ID, PrefabEntityDefinition<BeehiveInstance>>> {
+export function beehivePrefabs(): Readonly<Record<typeof BEEHIVE_ID, PrefabEntityDefinition<BeehiveInstance>>> {
   return {
     [BEEHIVE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: BEEHIVE_ARCHIVES,

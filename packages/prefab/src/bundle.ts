@@ -218,7 +218,7 @@ export function bundlePrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
     onSpawned(inst) {
       // SetPersistData follows fn: the wrapped items load once the item is configured.
       world.configureItem(inst);
-      bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
+      bindBurnableItem(inst);
       const burnable = asBundle(inst).components.burnable!;
       burnable.SetOnBurntFn(() => onburnt(inst));
       burnable.SetOnIgniteFn(() => onignite(inst));
@@ -284,7 +284,7 @@ export function bundlewrapPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
     skins: WRAP_CONFIG.skins,
     onSpawned(inst) {
       world.configureItem(inst);
-      bindBurnableItem(inst, world, WRAP_CONFIG.burnable.fxLevel);
+      bindBurnableItem(inst);
       // Lua 385: MakeHauntableLaunchAndIgnite(inst)
       MakeHauntableLaunchAndIgnite(inst);
     },

@@ -26,7 +26,7 @@ import { GetTaskRemaining, PrefabInstance, type EntityTask, type PrefabEntityDef
 import { Timer } from '../../componets/src/timer';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
-import { BurnableBinding, type FireFxHost, type BurnSpec } from './treeFire';
+import { BurnableBinding, type BurnSpec } from './treeFire';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { animationTiming } from './animationTimings';
@@ -144,8 +144,6 @@ export function isMushtreeSpawnId(value: string): value is MushtreeSpawnId {
 
 export interface MushtreeWorld {
   handEquipment?: ReadonlySignal<HandEquipment | null>;
-  /** The world's fire art owner; it updates the fires it spawns. */
-  fire: FireFxHost;
   tickingarea?: TileStateQuery;
   /** The art of the client-side acidsmoke_endless; without it no acid smoke is drawn. */
   sprites?: SpriteResources;
@@ -312,7 +310,7 @@ export class MushtreeInstance extends PrefabInstance {
     const spec: BurnSpec = this.stump
       ? { propagator: 'small', burnTime: 10, fxLevel: 2, onBurnt: () => this.stumpBurnt() }
       : { propagator: 'medium', burnTime: 30, fxLevel: 5, onBurnt: () => this.treeBurnt() };
-    this.burn = new BurnableBinding(this, spec, this.world);
+    this.burn = new BurnableBinding(this, spec);
   }
 
   /** tree_burnt. */

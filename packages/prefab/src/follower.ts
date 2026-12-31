@@ -10,9 +10,9 @@ import type { PrefabInstance } from './prefabInstance';
 import type { ReadonlyVector3 } from './transform';
 
 /** What the Follower reads of its own entity and of the one it follows. */
-type FollowerEntity = Pick<
+export type FollowerEntity = Pick<
   PrefabInstance<ArchiveSpriteCommands, object>,
-  'prefab' | 'transform' | 'sprite' | 'onRemove' | 'entityParent' | 'setPosition'
+  'prefab' | 'transform' | 'sprite' | 'status' | 'onRemove' | 'entityParent' | 'setPosition'
 >;
 
 let nextId = 0;
@@ -65,6 +65,9 @@ export class Follower {
     readonly symbol: Signal<FollowedSymbol>;
     stop(): void;
   };
+
+  /** Told the entity it follows from now on, or that it follows none. */
+  onFollowing?: (target: FollowerEntity | undefined) => void;
 
   constructor(inst: FollowerEntity) {
     this.inst = inst;
@@ -130,6 +133,7 @@ export class Follower {
         active.dispose();
       },
     };
+    this.onFollowing?.(target);
     this.updatePosition();
   }
 
@@ -194,5 +198,8 @@ export class Follower {
     const { following } = this;
     this.following = undefined;
     following?.stop();
+    if (following) {
+      this.onFollowing?.(undefined);
+    }
   }
 }

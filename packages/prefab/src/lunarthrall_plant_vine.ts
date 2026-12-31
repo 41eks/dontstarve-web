@@ -38,7 +38,7 @@ export const LUNARTHRALL_PLANT_VINE_END_ID = CONFIG.prefab;
 export const LUNARTHRALL_PLANT_VINE_ID = CONFIG.nub.prefab;
 
 /** TheWorld as the vines and SGlunarthrall_plant_vine.lua reach it. */
-export type LunarThrallVineWorld = Partial<PrefabWorldContext> & Required<Pick<PrefabWorldContext, 'fire'>>;
+export type LunarThrallVineWorld = Partial<PrefabWorldContext>;
 
 /** Lua 10-14, and frozen.zip for the swap_frozen symbol the stategraph overrides. */
 export const LUNARTHRALL_PLANT_VINE_ART = {

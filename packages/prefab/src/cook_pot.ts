@@ -414,9 +414,6 @@ function MakeCookPot(world: PrefabWorldContext, name: CookPotId, common_postinit
   // Lua 357
   return {
     ...buildingPrefab(declaration, CONFIG.bank, CONFIG.physics.radius, (_position, sprites) => {
-      if (!world.fire) {
-        throw new Error("A cookpot needs the world's fire effects");
-      }
       return fn(world, sprites, name, common_postinit);
     }),
     // MakeSnowCoveredPristine's OverrideSymbol("snow", "snow", "snow") is snow.zip.

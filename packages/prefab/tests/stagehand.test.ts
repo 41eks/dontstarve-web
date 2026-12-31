@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
@@ -17,7 +18,6 @@ import { STAGEHAND_CONFIG as CONFIG } from '../src/generated/stagehand.schema';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { stagehandPrefabs, StagehandInstance, STAGEHAND_ART, STAGEHAND_ID as ID } from '../src/stagehand';
 import { WORLD_SCALE } from '../src/tile';
-import { FireFxHost } from '../src/treeFire';
 import { importedSave } from '../../../tests/fixtures/importedSave';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -39,16 +39,14 @@ function setup(position: Vector3, getLightLevel = () => 1) {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
   const world = bindTestWorld();
-  const fire = FireFxHost.create('/dst/data/anim');
-  const spawnCampfire = vi.spyOn(fire, 'spawnCampfire');
   const spawnLoot = vi.fn(() => undefined);
   mockItemSpawner(spawnLoot);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   prefabs.register(
     stagehandPrefabs({
-      fire,
       getLightLevel,
     }),
   );
@@ -72,13 +70,11 @@ function setup(position: Vector3, getLightLevel = () => 1) {
     },
     stagehand,
     awake,
-    spawnCampfire,
     spawnLoot,
     fetch,
     dispose() {
       registry.dispose();
       prefabs.dispose();
-      fire.dispose();
       displays.dispose();
       world.unbind();
       unbindGrid();
@@ -165,12 +161,13 @@ it('keeps the extinguish clip and appearance across tile sleep while its burn FX
     expect(lunarhailbuildup.timer.value.status).toBe('scheduled');
 
     burnable.Ignite(true);
-    const fx = context.spawnCampfire.mock.results[0].value.instance as PrefabInstance;
+    const [fx] = burnable.fxchildren;
     const display = prefabDisplay(inst.transform.model)!;
     await display.artLoaded();
     scheduler.advance(1 / 30);
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.extinguish.name, loop: false });
-    expect(fx.entityParent).toBe(inst);
+    // It follows swap_fire without being a child, as stagehand.lua's AddBurnFX has it.
+    expect(inst.sprite.fx.value.size).toBe(1);
     expect(fx.status.value).toBe('active');
     expect(fx.persists).toBe(false);
     const appearance = inst.sprite.sprite.value.appearance;

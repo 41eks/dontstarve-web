@@ -48,6 +48,6 @@ function fn(inst: ItemEntity): void {
 
 export function petalsEvilPrefabs(world: ItemPrefabWorld): Record<typeof PETALS_EVIL_ID, ItemPrefabDefinition> {
   return {
-    [PETALS_EVIL_ID]: constructedItemPrefab(PETALS_EVIL_ID, world, fn, inst => bindBurnableItem(inst, world)),
+    [PETALS_EVIL_ID]: constructedItemPrefab(PETALS_EVIL_ID, world, fn, inst => bindBurnableItem(inst)),
   };
 }

@@ -74,7 +74,7 @@ export function bedrollStrawPrefab(world: ItemPrefabWorld): ItemPrefabDefinition
     assetOptions: { instancedAnimations: 'all' },
     onSpawned(inst) {
       world.configureItem(inst);
-      bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
+      bindBurnableItem(inst);
       // Lua 80: MakeHauntableLaunchAndIgnite(inst)
       MakeHauntableLaunchAndIgnite(inst);
     },

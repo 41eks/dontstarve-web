@@ -413,9 +413,6 @@ export function tentPrefabs(world: PrefabWorldContext) {
     const { archive, bank, physics, snow } = CONFIGS[id];
     return {
       ...buildingPrefab(DECLARATIONS[id], bank, physics.radius, (_position, sprites) => {
-        if (!world.fire) {
-          throw new Error(`A ${id} needs the world's fire effects`);
-        }
         return fn(world, sprites);
       }),
       // MakeSnowCoveredPristine's OverrideSymbol("snow", "snow", "snow") is snow.zip.

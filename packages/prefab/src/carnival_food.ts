@@ -35,5 +35,5 @@ function fn(inst: ItemEntity): void {
 
 export function carnivalFoodPrefabs(world: ItemPrefabWorld): Record<typeof CORNTEA_ID, ItemPrefabDefinition> {
   // Lua 65-66
-  return { [CORNTEA_ID]: constructedItemPrefab(CORNTEA_ID, world, fn, inst => bindBurnableItem(inst, world)) };
+  return { [CORNTEA_ID]: constructedItemPrefab(CORNTEA_ID, world, fn, inst => bindBurnableItem(inst)) };
 }

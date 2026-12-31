@@ -269,18 +269,14 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: CONFIG.propagator,
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: CONFIG.propagator,
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   inst.ListenForEvent('onignite', () => OnIgniteFn(inst));
 

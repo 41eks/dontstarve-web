@@ -1,3 +1,4 @@
+import { burnFxPrefabs } from '../src/burnFx';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -11,7 +12,6 @@ import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance'
 import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
 import { WORLD_SCALE } from '../src/standardcomponents';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -39,7 +39,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const world = {
     scene,
@@ -50,12 +49,12 @@ function setup(playerPosition = new THREE.Vector3()) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
+  prefabs.register(burnFxPrefabs());
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.register(PREFAB_DEFINITIONS.buildings, {
@@ -99,7 +98,6 @@ function setup(playerPosition = new THREE.Vector3()) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };
@@ -158,10 +156,9 @@ it('loads with its Lua clip, tags, components, flame, aura and art, and goes out
 it('keeps its clip, flame and saved fuel across tile sleep, and the flame follows its status', async () => {
   const s = setup();
   try {
-    const spawnFlame = vi.spyOn(FireFxHost.prototype, 'spawnNightlightFlame');
     await s.registry.restoreAll({ [ID]: [record(300)] });
     const inst = s.light();
-    const flame = spawnFlame.mock.results[0].value.instance;
+    const [flame] = inst.components.burnable!.fxchildren;
     s.awake.set(false);
     await settle();
     expect([inst.status.value, flame.status.value]).toEqual(['asleep', 'asleep']);

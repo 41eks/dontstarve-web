@@ -211,26 +211,18 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   health.nofadeout = true;
   inst.ListenForEvent('death', onhammered);
   // MakeMediumBurnable + MakeMediumPropagator, with DefaultBurnFn / DefaultExtinguishFn / DefaultBurntFn.
-  const { fire } = world;
-  if (!fire) {
-    throw new Error("A fence needs the world's fire effects");
-  }
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: 'medium',
-      burnTime: FENCE_BURN_TIME,
-      fxLevel: FENCE_FX_LEVEL,
-      onIgnite: () => {
-        inst.persists = false;
-      },
-      onExtinguish: () => {
-        inst.persists = true;
-      },
-      onBurnt: () => onburnt(inst),
+  const burn = new BurnableBinding(inst, {
+    propagator: 'medium',
+    burnTime: FENCE_BURN_TIME,
+    fxLevel: FENCE_FX_LEVEL,
+    onIgnite: () => {
+      inst.persists = false;
     },
-    { fire },
-  );
+    onExtinguish: () => {
+      inst.persists = true;
+    },
+    onBurnt: () => onburnt(inst),
+  });
   inst.onRemove(() => {
     burn.dispose();
     combat.onhitfn = undefined;

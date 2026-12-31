@@ -17,7 +17,6 @@ import {
   FruitFlyEntity,
   PlayInitialAnimation,
   type FruitFlySounds,
-  type FruitFlyWorld,
 } from './fruitfly_common';
 import { FRIENDLYFRUITFLY_CONFIG as CONFIG } from './generated/friendlyfruitfly.schema';
 import type * as Lua from './generated/friendlyfruitfly.schema';
@@ -28,9 +27,6 @@ import type { ReadonlyVector3 } from './transform';
 
 /** prefabs/fruitfly.lua friendlyfruitfly. lordfruitfly.ts has its lordfruitfly and fruitfly, fruitflyfruit.ts its leader. */
 export const FRIENDLYFRUITFLY_ID = CONFIG.prefab;
-
-/** TheWorld as friendlyfn, SGfruitfly.lua and friendlyfruitflybrain.lua reach it. */
-export type FriendlyFruitFlyWorld = FruitFlyWorld;
 
 /** Lua 396-400, and frozen.zip for the frozen states' swap_frozen symbol. */
 export const FRIENDLYFRUITFLY_ART = {
@@ -87,12 +83,8 @@ const OnStartFollowing: Lua.OnStartFollowing = luaFunction('OnStartFollowing', (
 });
 
 /** Lua 402-463: friendlyfn on the master sim, in its order. */
-function friendlyfn(
-  world: FriendlyFruitFlyWorld,
-  position: ReadonlyVector3,
-  sprites: { readonly archives: unknown },
-): FriendlyFruitFlyInstance {
-  const inst = common(sprite => new FriendlyFruitFlyInstance(FRIENDLYFRUITFLY_ID, sprite), world, position);
+function friendlyfn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): FriendlyFruitFlyInstance {
+  const inst = common(sprite => new FriendlyFruitFlyInstance(FRIENDLYFRUITFLY_ID, sprite), position);
   // Lua 405
   inst.AddDynamicShadow().SetSize(1 * 0.75, 0.375 * 0.75);
 
@@ -157,12 +149,13 @@ function friendlyfn(
 }
 
 /** Prefab("friendlyfruitfly", friendlyfn, friendlyassets). */
-export function friendlyFruitFlyPrefabs(
-  world: FriendlyFruitFlyWorld,
-): Record<typeof FRIENDLYFRUITFLY_ID, PrefabEntityDefinition<FriendlyFruitFlyInstance>> {
+export function friendlyFruitFlyPrefabs(): Record<
+  typeof FRIENDLYFRUITFLY_ID,
+  PrefabEntityDefinition<FriendlyFruitFlyInstance>
+> {
   return {
     [FRIENDLYFRUITFLY_ID]: {
-      fn: (position, sprites) => friendlyfn(world, position, sprites),
+      fn: (position, sprites) => friendlyfn(position, sprites),
       assets: FRIENDLYFRUITFLY_ART,
       minimapIcon: CONFIG.minimap.icon,
       ...FRUITFLY_DEFINITION,

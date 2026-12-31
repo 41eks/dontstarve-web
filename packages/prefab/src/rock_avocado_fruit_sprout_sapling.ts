@@ -9,7 +9,7 @@ import { PlaySound } from './sound';
 import { DefaultBurntFn } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import { SpawnPrefab } from './SpawnPrefab';
 
 export const ROCK_AVOCADO_SAPLING_ID = 'rock_avocado_fruit_sprout_sapling' as const;
@@ -21,10 +21,7 @@ const SEED_GROWTH_SECONDS = 23 / 30;
 const BURN_TIME = 7.5;
 const BURN_FX_LEVEL = 2;
 
-export interface RockAvocadoSaplingWorld {
-  /** The fire art's owner, injected and disposed by the application. */
-  fire: FireFxHost;
-}
+export interface RockAvocadoSaplingWorld {}
 
 /** rock_avocado_fruit.lua rock_avocado_fruit_sprout_sapling: a buried sprout on a named growth timer. */
 export class RockAvocadoSaplingInstance extends PrefabInstance {
@@ -48,18 +45,14 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
     const timer = addComponent(this, 'timer', Timer, ['grow']);
     this.ListenForEvent('timerdone', (_inst, data) => on_grow_timer_done(this, data.name));
     // MakeSmallBurnable + MakeSmallPropagator; DefaultBurnFn and DefaultExtinguishFn give way to these callbacks.
-    const burn = new BurnableBinding(
-      this,
-      {
-        propagator: 'small',
-        burnTime: BURN_TIME,
-        fxLevel: BURN_FX_LEVEL,
-        onIgnite: () => stop_sprout_growing(this),
-        onExtinguish: () => start_sprout_growing(this),
-        onBurnt: () => DefaultBurntFn(this),
-      },
-      world,
-    );
+    const burn = new BurnableBinding(this, {
+      propagator: 'small',
+      burnTime: BURN_TIME,
+      fxLevel: BURN_FX_LEVEL,
+      onIgnite: () => stop_sprout_growing(this),
+      onExtinguish: () => start_sprout_growing(this),
+      onBurnt: () => DefaultBurntFn(this),
+    });
     this.onRemove(() => burn.dispose());
     start_sprout_growing(this);
     this.OnSave = (_inst, data) => {

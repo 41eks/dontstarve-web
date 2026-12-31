@@ -7237,6 +7237,140 @@
       "frames": 13
     }
   ],
+  "fire_large_character.zip": [
+    {
+      "name": "pre_large",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 48
+    },
+    {
+      "name": "loop_large",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 59
+    },
+    {
+      "name": "post_large",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 49
+    },
+    {
+      "name": "pre_med",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 48
+    },
+    {
+      "name": "loop_med",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 59
+    },
+    {
+      "name": "post_med",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 49
+    },
+    {
+      "name": "pre_small",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 48
+    },
+    {
+      "name": "loop_small",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 59
+    },
+    {
+      "name": "post_small",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 49
+    },
+    {
+      "name": "loop_fire_flicker",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "post_large_fast",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "post_med_fast",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "post_small_fast",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "pre_small_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "loop_small_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "post_small_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "pre_med_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "loop_med_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "post_med_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "pre_large_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "loop_large_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "post_large_controlled_burn",
+      "bank": 1615148572,
+      "frameRate": 30.0,
+      "frames": 17
+    }
+  ],
   "acidsmoke.zip": [
     {
       "name": "idle_1",

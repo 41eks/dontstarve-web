@@ -301,7 +301,7 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 调度器上每秒一次的周期任务）。燃料段变化时 `onfuelchange` 点燃或熄灭，并以
 `Burnable:SetFXLevel(段, 段内比例)` 设置火焰等级；熄灭把燃料归零，燃到最高段后熄灭掉落 1 个木炭。
 `Burnable:AddBurnFX("campfirefire", (0, 25, 0), "firefx", true, nil, true)` 由 `SpawnFX` / `KillFX`
-通过世界注入的 `FireFxHost.spawnCampfire` 生成和移除 `campfirefire`（`campfirefire.ts`，`firefx` 构造时按 Lua 调用 `StartUpdatingComponent` 闪烁，`FX`、`HASHEATER`、`persists = false`，
+通过 `SpawnPrefab` 生成和移除 `campfirefire`（`campfirefire.ts`，`firefx` 构造时按 Lua 调用 `StartUpdatingComponent` 闪烁，`FX`、`HASHEATER`、`persists = false`，
 `anim/campfire_fire.zip`）：它以 `Follower.FollowSymbol`（`followlayered`）跟随火坑的 `firefx` 符号，偏移在符号空间内，
 帧合入火坑同一 `BufferGeometry` 的该符号层，画在符号自己的美术之后。`firefx` 组件（`packages/componets/src/firefx.ts`）按
 等级播放 `level1`–`level4`、调整 `firefx_light` 子实体的半径／亮度并按 `OnUpdate` 闪烁，管理

@@ -22,7 +22,6 @@ import {
   FruitFlyEntity,
   PlayInitialAnimation,
   type FruitFlySounds,
-  type FruitFlyWorld,
 } from './fruitfly_common';
 import { LORDFRUITFLY_CONFIG as CONFIG } from './generated/lordfruitfly.schema';
 import type * as Lua from './generated/lordfruitfly.schema';
@@ -37,9 +36,6 @@ import { TheWorld } from './TheWorld';
 
 export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
-
-/** TheWorld as fn, minifn, SGfruitfly.lua and fruitflybrain.lua reach it. */
-export type LordFruitFlyWorld = FruitFlyWorld;
 
 /** What OnLoad reads. No save has it: OnSave returns its table, which entityscript.lua takes for entity references. */
 export interface FruitFlySaveData {
@@ -69,7 +65,6 @@ export class LordFruitFlyInstance extends FruitFlyEntity {
   /** sounds, Lua 4-14. */
   readonly sounds: FruitFlySounds = CONFIG.lord.sounds;
   season!: ReadonlySignal<{ readonly season: string }>;
-  TheWorld!: LordFruitFlyWorld;
   declare NumFruitFliesToSpawn: () => number;
   IsTargetedByOther!: (self: unknown, target: unknown) => boolean;
 }
@@ -206,16 +201,11 @@ const IsTargetedByOther: Lua.IsTargetedByOther = luaFunction('IsTargetedByOther'
 });
 
 /** Lua 197-270: fn on the master sim, in its order. */
-function fn(
-  world: LordFruitFlyWorld,
-  position: ReadonlyVector3,
-  sprites: { readonly archives: unknown },
-): LordFruitFlyInstance {
+function fn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): LordFruitFlyInstance {
   const { lord } = CONFIG;
-  const inst = common(sprite => new LordFruitFlyInstance(LORDFRUITFLY_ID, sprite), world, position);
+  const inst = common(sprite => new LordFruitFlyInstance(LORDFRUITFLY_ID, sprite), position);
   // Lua 200
   inst.AddDynamicShadow().SetSize(1 * 2, 0.375 * 2);
-  inst.TheWorld = world;
   inst.season = TheWorld.state.watch(WorldContentKey.Season, stop => inst.onRemove(stop));
 
   // Lua 200. Not ported: DynamicShadow:SetSize(1 * 2, 0.375 * 2).
@@ -330,13 +320,9 @@ const LootSetupFunction: Lua.LootSetupFunction = luaFunction('LootSetupFunction'
 });
 
 /** Lua 301-367: minifn on the master sim, in its order. */
-function minifn(
-  world: LordFruitFlyWorld,
-  position: ReadonlyVector3,
-  sprites: { readonly archives: unknown },
-): FruitFlyInstance {
+function minifn(position: ReadonlyVector3, sprites: { readonly archives: unknown }): FruitFlyInstance {
   const { minion } = CONFIG;
-  const inst = common(sprite => new FruitFlyInstance(FRUITFLY_ID, sprite), world, position);
+  const inst = common(sprite => new FruitFlyInstance(FRUITFLY_ID, sprite), position);
   // Lua 304
   inst.AddDynamicShadow().SetSize(1 * 0.5, 0.375 * 0.5);
 
@@ -415,19 +401,17 @@ const DEFINITION = {
 };
 
 /** Prefab("lordfruitfly", fn, assets, prefabs) and Prefab("fruitfly", minifn, miniassets), Lua 567-568. */
-export function lordFruitFlyPrefabs(
-  world: LordFruitFlyWorld,
-): Record<typeof LORDFRUITFLY_ID, PrefabEntityDefinition<LordFruitFlyInstance>> &
+export function lordFruitFlyPrefabs(): Record<typeof LORDFRUITFLY_ID, PrefabEntityDefinition<LordFruitFlyInstance>> &
   Record<typeof FRUITFLY_ID, PrefabEntityDefinition<FruitFlyInstance>> {
   return {
     [LORDFRUITFLY_ID]: {
       ...DEFINITION,
-      fn: (position, sprites) => fn(world, position, sprites),
+      fn: (position, sprites) => fn(position, sprites),
       assets: LORDFRUITFLY_ART,
     },
     [FRUITFLY_ID]: {
       ...DEFINITION,
-      fn: (position, sprites) => minifn(world, position, sprites),
+      fn: (position, sprites) => minifn(position, sprites),
       assets: FRUITFLY_ART,
     },
   };

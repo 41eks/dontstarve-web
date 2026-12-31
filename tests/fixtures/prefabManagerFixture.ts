@@ -7,6 +7,8 @@ import {
   type PrefabEntityDefinition,
 } from '../../packages/prefab/src/prefabInstance';
 
+import { burnFxPrefabs } from '../../packages/prefab/src/burnFx';
+
 const displayGroups = new WeakMap<object, PrefabDisplayGroup>();
 
 /** Tests advance their world's injected display owner directly. */
@@ -21,7 +23,7 @@ export function prefabDisplays(manager: object): PrefabDisplayGroup {
 /** What the manager itself reads of a test world; the prefabs read the rest. */
 type ManagerWorld = { tickingarea?: TileStateQuery; physics?: World; loadSounds?: (prefab: string) => void };
 
-/** An isolated world in a test owns one generic manager, populated with source prefab declarations. */
+/** An isolated world in a test owns one generic manager, populated with source prefab declarations and what burning ones spawn. */
 export function prefabManager<Environment extends object, Id extends string, Instance extends PrefabInstance>(
   displays: PrefabDisplayGroup,
   baseUrl: string | undefined,
@@ -33,7 +35,7 @@ export function prefabManager<Environment extends object, Id extends string, Ins
     displays,
     baseUrl,
     { tickingarea, physics, loadSounds },
-    define(world),
+    { ...burnFxPrefabs(), ...define(world) },
   );
   displayGroups.set(manager, displays);
   return manager;

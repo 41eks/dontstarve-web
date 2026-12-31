@@ -31,7 +31,7 @@ import {
 } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { DefaultBurntStructureFn, onloadBurnt, onsaveBurnt, WORLD_SCALE } from './standardcomponents';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import type { PrefabWorldContext } from './worldContext';
 import { SpawnPrefab } from './SpawnPrefab';
 
@@ -209,11 +209,6 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
   };
 
   const fn: Fn = () => {
-    const { fire } = world;
-    if (!fire) {
-      throw new Error("A wood_chair needs the world's fire effects");
-    }
-    const burnEnvironment: { fire: FireFxHost } = { fire };
     // AnimState:PlayAnimation("idle"), not looping; SetBank / SetBuild come from the definition's assets.
     const inst = new WoodChairInstance(
       WOOD_CHAIR_ID,
@@ -275,19 +270,15 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
     if (CONFIG.burnable) {
       // MakeSmallBurnable(inst, nil, nil, true) with SetOnBurntFn(OnChairBurnt), and MakeSmallPropagator. The
       // structure's DefaultBurnFn / DefaultExtinguishFn change nothing; RemoveComponent("burnable") is the binding's.
-      const burn = new BurnableBinding(
-        inst,
-        {
-          burnTime: CONFIG.burnfx.burnTime,
-          fxLevel: CONFIG.burnfx.level,
-          propagator: CONFIG.propagator,
-          onBurnt: () => {
-            OnChairBurnt(inst);
-            burn.dispose();
-          },
+      const burn = new BurnableBinding(inst, {
+        burnTime: CONFIG.burnfx.burnTime,
+        fxLevel: CONFIG.burnfx.level,
+        propagator: CONFIG.propagator,
+        onBurnt: () => {
+          OnChairBurnt(inst);
+          burn.dispose();
         },
-        burnEnvironment,
-      );
+      });
       inst.onRemove(() => burn.dispose());
     }
 

@@ -681,6 +681,12 @@
   "beetletaur_fossilized_break_fx_right": [
    "dontstarve/creatures/slurtle/shatter"
   ],
+  "bernie_big": [
+   "dontstarve/common/treefire"
+  ],
+  "bernie_big_fire": [
+   "dontstarve/common/treefire"
+  ],
   "berries": [
    "dontstarve/wilson/harvest_berries",
    "dontstarve/wilson/plant_seeds"
@@ -1421,9 +1427,11 @@
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "character_fire": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "character_fire_flicker": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "charlie_boss": [
@@ -4270,6 +4278,7 @@
    "dontstarve/creatures/together/lavae/sleep"
   ],
   "lavalight": [
+   "dontstarve/common/treefire",
    "dontstarve/common/forestfire"
   ],
   "leafpile_red_shatter_fx": [

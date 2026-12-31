@@ -1,52 +1,40 @@
-import { createSignal } from '@dontstarve-web/signals';
-import { SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
-import type { BurnFXData, BurnSmoke } from '../../componets/src/burnable';
-import { PrefabInstance } from './prefabInstance';
-import { TILE_SIZE } from './tile';
+import { SpriteState } from '@dontstarve-web/display';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { FIRE_ART_OPTIONS, FIRE_DEFINITION } from './fire';
+import { FireInstance } from './fireInstance';
+import type { PrefabEntityDefinition } from './prefabInstance';
+import type { ReadonlyVector3 } from './transform';
 
 export const SMOKE_PLANT_ID = 'smoke_plant';
 const ARCHIVE = 'smoke_plants.zip';
-/** smoke_plant.lua SetBank("smoke_out"), SetBuild("smoke_plants"). */
-export const SMOKE_PLANT_ART = { animationArchive: ARCHIVE, buildArchives: [ARCHIVE], bank: 'smoke_out' };
 
-// A child is shown for as long as it exists; its removal takes the declaration away.
-const SHOWN = createSignal(true);
-let nextId = 0;
-
-/**
- * smoke_plant.lua, as Burnable:StartWildfire spawns it: the owner's child at its origin, or a follower of the symbol its
- * only burn fx follows (`data`). SetFinalOffset(2) orders it after its owner.
- */
-export function spawnSmokePlant(source: ArchiveSpriteSource, owner: PrefabInstance, data?: BurnFXData): BurnSmoke {
-  const key = `${SMOKE_PLANT_ID}:${nextId++}`;
-  const instance = new PrefabInstance(
-    SMOKE_PLANT_ID,
-    new SpriteState({ name: 'smoke_loop', billboard: true, plainClips: source }),
-    undefined,
-    owner.status,
-  );
-  instance.sprite.start('smoke_loop');
-  instance.addTag('FX');
-  instance.persists = false;
-  instance.light.set({
+/** smoke_plant.lua `local function fn`, which Burnable:StartWildfire spawns. */
+function fn(position: ReadonlyVector3): FireInstance {
+  const inst = new FireInstance(SMOKE_PLANT_ID, new SpriteState({ name: 'smoke_loop', billboard: true }));
+  inst.setPosition(position.x, position.y, position.z);
+  inst.AddSoundEmitter();
+  inst.light.set({
     colour: [235 / 255, 165 / 255, 12 / 255],
-    radius: 0.6 * (TILE_SIZE / 4),
+    radius: dstUnitsToWorld(0.6),
     intensity: 0.5,
     falloff: 1,
   });
-  owner.AddChild(instance);
-  // The child stands at its owner's position, where its looping sound is heard.
-  instance.setPosition(owner.position.x, owner.position.y, owner.position.z);
-  instance.AddSoundEmitter().PlaySound('dontstarve_DLC001/summer/smolder', 'smolder');
-  owner.light.declare(key, instance.light.json);
-  if (data?.follow === undefined) {
-    owner.sprite.attachFx(key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
-  } else {
-    instance.AddFollower().FollowSymbol(owner, data.follow, data.x, data.y, data.z, data.followlayered);
-  }
-  instance.onRemove(() => {
-    owner.sprite.detachFx(key);
-    owner.light.declare(key, undefined);
-  });
-  return { Remove: () => instance.remove() };
+  inst.AnimState.PlayAnimation('smoke_loop', true);
+  // SetFinalOffset(2)
+  inst.sprite.setDepthOffset(true);
+  inst.addTag('FX');
+  inst.SoundEmitter!.PlaySound('dontstarve_DLC001/summer/smolder', 'smolder');
+  inst.persists = false;
+  return inst;
+}
+
+export function smokePlantPrefabs(): Readonly<Record<typeof SMOKE_PLANT_ID, PrefabEntityDefinition<FireInstance>>> {
+  return {
+    [SMOKE_PLANT_ID]: {
+      fn,
+      assets: { animationArchive: ARCHIVE, buildArchives: [ARCHIVE], bank: 'smoke_out' },
+      assetOptions: FIRE_ART_OPTIONS,
+      ...FIRE_DEFINITION,
+    },
+  };
 }

@@ -8,13 +8,11 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { BurnableBinding, type FireFxHost } from './treeFire';
+import { BurnableBinding } from './treeFire';
 import { TheWorld } from './TheWorld';
 
 /** What the scene injects into every flower. */
 export interface FlowerWorld {
-  /** The fire art's owner, injected and disposed by the application. */
-  fire: FireFxHost;
   random?: () => number;
 }
 
@@ -99,7 +97,7 @@ export class FlowerInstance extends PrefabInstance {
   DoRoseBounceAnim?: () => void;
   readonly random: () => number;
 
-  constructor(world: FlowerWorld, random = Math.random) {
+  constructor(random = Math.random) {
     super('flower', new SpriteState({ name: 'f1', none: true, billboard: true }));
     this.random = random;
     this.deploySmartRadius = 0.375 * (TILE_SIZE / 4);
@@ -114,18 +112,14 @@ export class FlowerInstance extends PrefabInstance {
     pickable.quickpick = true;
     pickable.wildfirestarter = true;
     // MakeSmallBurnable(inst) + MakeSmallPropagator(inst).
-    const burn = new BurnableBinding(
-      this,
-      {
-        propagator: 'small',
-        burnTime: 10,
-        fxLevel: 2,
-        onIgnite: () => DefaultBurnFn(this),
-        onExtinguish: () => DefaultExtinguishFn(this),
-        onBurnt: () => DefaultBurntFn(this),
-      },
-      world,
-    );
+    const burn = new BurnableBinding(this, {
+      propagator: 'small',
+      burnTime: 10,
+      fxLevel: 2,
+      onIgnite: () => DefaultBurnFn(this),
+      onExtinguish: () => DefaultExtinguishFn(this),
+      onBurnt: () => DefaultBurntFn(this),
+    });
     this.onRemove(() => burn.dispose());
     this.OnSave = onsave;
     this.OnLoad = onload;
@@ -149,7 +143,7 @@ export function flowerPrefabs(
   const random = world.random ?? Math.random;
   const definition = (postinit?: (inst: FlowerInstance) => void): PrefabEntityDefinition<FlowerInstance> => ({
     fn: () => {
-      const inst = new FlowerInstance(world, random);
+      const inst = new FlowerInstance(random);
       postinit?.(inst);
       return inst;
     },

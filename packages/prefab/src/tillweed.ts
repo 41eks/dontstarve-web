@@ -44,6 +44,6 @@ function fn(inst: ItemEntity): void {
 
 export function tillweedPrefabs(world: ItemPrefabWorld): Record<typeof TILLWEED_ID, ItemPrefabDefinition> {
   return {
-    [TILLWEED_ID]: constructedItemPrefab(TILLWEED_ID, world, fn, inst => bindBurnableItem(inst, world)),
+    [TILLWEED_ID]: constructedItemPrefab(TILLWEED_ID, world, fn, inst => bindBurnableItem(inst)),
   };
 }

@@ -312,7 +312,7 @@ export function blueprintPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
       world.configureItem(inst);
       // Lua 153-155: MakeSmallBurnable and MakeSmallPropagator; a rare blueprint does not burn.
       if (!(inst as BlueprintInstance).is_rare) {
-        bindBurnableItem(inst, world, CONFIG.burnable.fxLevel);
+        bindBurnableItem(inst);
       }
     },
   });

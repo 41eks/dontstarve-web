@@ -17,7 +17,6 @@ import { fixedCamera } from '../src/followcamera';
 import { PUNCHINGBAG_CONFIG as CONFIG } from '../src/generated/punchingbag.schema';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { PunchingBagInstance } from '../src/punchingbag';
-import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -56,7 +55,6 @@ function setup() {
   const playerPosition = new THREE.Vector3(3, 0, -6);
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
-    fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const player = {
     components: { inventory },
@@ -76,7 +74,6 @@ function setup() {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
   } as unknown as WorldContext;
@@ -107,7 +104,6 @@ function setup() {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      fire.dispose();
       inventory.dispose();
     },
   };

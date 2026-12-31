@@ -42,7 +42,7 @@ import { SpawnPrefab } from './SpawnPrefab';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics'> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'physics'> & {
   getLightLevel(position: Vector3): number;
 };
 
@@ -146,11 +146,6 @@ function OnUpdate(inst: StagehandInstance): void {
 
 /** The factory receives the world and position from the shared manager. */
 function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<StagehandConstructor> {
-  const { fire } = world;
-  if (!fire) {
-    throw new Error('Stagehand needs the world fire effects');
-  }
-
   const inst = new StagehandInstance(
     STAGEHAND_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
@@ -191,8 +186,6 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   burnable.SetFXLevel(CONFIG.burnable.fxLevel);
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
   burnable.AddBurnFX(CONFIG.burnable.fxPrefab, CONFIG.burnable.offset, CONFIG.burnable.followSymbol);
-  burnable.SetFXSpawner(data => fire.spawnCampfire(inst, data));
-  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
 
   const workable = addComponent(inst, 'workable', Workable<StagehandInstance>);
   workable.SetWorkAction(CONFIG.workable.action);

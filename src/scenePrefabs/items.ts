@@ -18,7 +18,6 @@ type ItemWorldInputs = ScenePrefabInputs<
   | 'inventory'
   | 'itemSprites'
   | 'prefabBaseUrl'
-  | 'prefabFire'
   | 'turfMap'
   | 'shardLink'
   | 'topology'
@@ -73,17 +72,7 @@ export function registerBundleContainer(
 
 /** TheWorld as the item prefabs reach it. */
 function createItemWorld(
-  {
-    worldState,
-    world,
-    inventory,
-    itemSprites,
-    prefabBaseUrl,
-    prefabFire,
-    shardLink,
-    topology,
-    dstLighting,
-  }: ItemWorldInputs,
+  { worldState, world, inventory, itemSprites, prefabBaseUrl, shardLink, topology, dstLighting }: ItemWorldInputs,
   companions: ItemCompanionWorlds,
   reskinEffects: PrefabWorldContext['reskinEffects'],
 ): ItemPrefabWorld {
@@ -102,7 +91,6 @@ function createItemWorld(
     },
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
-    fire: prefabFire,
     getLightLevel: point => dstLighting.sampleLightLevel(point),
     topology,
     shard: shardLink,

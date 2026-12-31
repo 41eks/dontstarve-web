@@ -11,7 +11,6 @@ import { deconstructionLoot } from '../src/staff';
 import { INVENTORY_ITEM_SPECS } from '../../../src/inventoryItems';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { TreasureChestInstance } from '../src/treasurechest';
-import { FireFxHost } from '../src/treeFire';
 import { buildingContainerId } from '../src/containers';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { createInventoryStore, testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
@@ -95,10 +94,8 @@ describe('greenstaff source deconstruction', () => {
       '/dst/data/anim',
       new Group(),
     );
-    const fire = FireFxHost.create();
     const chest = new TreasureChestInstance({
       scheduler: scheduler,
-      fire,
       registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
         inventory.registerContainer(...args),
       unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -160,7 +157,6 @@ describe('greenstaff source deconstruction', () => {
     } finally {
       inventory.dispose();
       chest.remove();
-      fire.dispose();
       items.dispose();
     }
   });

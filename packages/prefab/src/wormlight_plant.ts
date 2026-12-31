@@ -102,18 +102,14 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
   addComponent(inst, 'inspectable', Inspectable);
 
   // MakeMediumBurnable + MakeSmallPropagator.
-  const burn = new BurnableBinding(
-    inst,
-    {
-      propagator: CONFIG.propagator,
-      burnTime: CONFIG.burnable.burnTime,
-      fxLevel: CONFIG.burnable.fxLevel,
-      onIgnite: () => DefaultBurnFn(inst),
-      onExtinguish: () => DefaultExtinguishFn(inst),
-      onBurnt: () => DefaultBurntFn(inst),
-    },
-    world,
-  );
+  const burn = new BurnableBinding(inst, {
+    propagator: CONFIG.propagator,
+    burnTime: CONFIG.burnable.burnTime,
+    fxLevel: CONFIG.burnable.fxLevel,
+    onIgnite: () => DefaultBurnFn(inst),
+    onExtinguish: () => DefaultExtinguishFn(inst),
+    onBurnt: () => DefaultBurntFn(inst),
+  });
   inst.onRemove(() => burn.dispose());
   // MakeHauntableIgnite(inst), without SetOnHauntFn (a released no-op that returns false).
   addComponent(inst, 'hauntable', Hauntable).SetCooldown(CONFIG.hauntable.cooldown);
