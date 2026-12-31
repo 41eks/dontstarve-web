@@ -336,6 +336,16 @@ return function(scene, read_source, clips)
         local function plain(name, methods, recorded)
             return add(name, function() return engine_object(owner, name, methods or {}, recorded) end)
         end
+        -- What a light was last set to; 0 before that, as no source tells the engine's own.
+        local function light()
+            local methods = { GetDisableOnSceneRemoval = function() return true end }
+            for _, name in ipairs({ "Radius", "Intensity", "Falloff" }) do
+                local value = 0
+                methods["Set" .. name] = function(_, to) value = to end
+                methods["Get" .. name] = function() return value end
+            end
+            return engine_object(owner, "Light", methods)
+        end
         -- A point beside the entity, turned with it.
         local function to_world(_, dx, dy, dz)
             local x, y, z = owner().Transform:GetWorldPosition()
@@ -362,7 +372,7 @@ return function(scene, read_source, clips)
             AddPhysics = add("Physics", physics),
             AddSoundEmitter = add("SoundEmitter", sound_emitter),
             AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
-            AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = plain("Light", { GetDisableOnSceneRemoval = function() return true end }),
+            AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = add("Light", light),
             AddLightWatcher = plain("LightWatcher", { IsInLight = function() return scene.light ~= 0 end, GetLightValue = function() return scene.light or 1 end }),
             AddFollower = plain("Follower"), AddPhysicsWaker = plain("PhysicsWaker"),
             Hide = function() visible = false end, Show = function() visible = true end,
@@ -629,6 +639,8 @@ return function(scene, read_source, clips)
 
     -- More original components of prefabs/forest.lua that the scene's prefabs ask.
     for _, name in ipairs(scene.worldComponents or {}) do env.TheWorld:AddComponent(name) end
+    -- components/ambientlighting.lua sets the engine's light, of which the scene gives the value.
+    if scene.light then env.TheWorld.components.ambientlighting = { GetVisualAmbientValue = function() return scene.light end } end
     -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.
     for _, event in ipairs(scene.worldEvents or {}) do
         env.TheWorld:ListenForEvent(event, function(_, data)

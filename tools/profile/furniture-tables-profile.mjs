@@ -15,6 +15,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const file = 'prefabs/furniture_tables.lua';
@@ -275,7 +276,21 @@ const signatures = snapshot =>
 export const furnitureTableProfile = (prefab, burnable) => ({
   prefab,
   // util.lua's helpers and prefabutil.lua's MakePlacer run while the file builds its list.
-  profile: { file, requires: ['util', 'prefabutil'], scenarios: tableScenarios(prefab, burnable) },
+  profile: {
+    file,
+    requires: ['util', 'prefabutil'],
+    // The wooden ones are in standard-scenes-exempt.json.
+    ...(burnable
+      ? {}
+      : {
+          scenes: standardScenes(prefab, {
+            chains: ['blast', 'sinking'],
+            prefabFiles: [file, 'prefabs/cutstone.lua', 'prefabs/rope.lua'],
+            animations: { wood_table: ['wood_table.zip'], cutstone: ['cutstone.zip'], rope: ['rope.zip'] },
+          }),
+        }),
+    scenarios: tableScenarios(prefab, burnable),
+  },
   config,
   signatures,
   // The skin import, save converter and building placer read the catalog's row: its art and recorded skins.

@@ -12,6 +12,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const file = 'prefabs/fossil_mound.lua';
@@ -31,6 +32,11 @@ const load = data => ({ call: ['OnLoad', data] });
 const profile = {
   file,
   requires: ['util', 'mathutil'],
+  scenes: standardScenes('fossil_stalker', {
+    chains: ['blast', 'sinking'],
+    prefabFiles: ['prefabs/fossil_mound.lua', 'prefabs/fossil_piece.lua'],
+    animations: { fossil_stalker: ['fossil_stalker.zip'], fossil_piece: ['fossil_piece.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     ...[42, 50, 11, 9].map(seed => ({

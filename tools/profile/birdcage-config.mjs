@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'BirdcageInstance';
@@ -47,6 +48,16 @@ const profile = {
     birdcage_globals:
       'Prefabs = { carrot_seeds = true } DefaultSleepTest = function() return true end DefaultWakeTest = function() return false end TryLuckRoll = function(_, chance) return math.random() <= chance end',
   },
+  scenes: standardScenes('birdcage', {
+    chains: ['blast', 'sinking'],
+    prefabFiles: ['prefabs/birdcage.lua', 'prefabs/papyrus.lua', 'prefabs/goldnugget.lua', 'prefabs/seeds.lua'],
+    animations: {
+      birdcage: ['bird_cage.zip'],
+      papyrus: ['papyrus.zip'],
+      goldnugget: ['gold_nugget.zip'],
+      seeds: ['seeds.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     master(
