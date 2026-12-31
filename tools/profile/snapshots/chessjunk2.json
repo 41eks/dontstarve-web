@@ -1,0 +1,7489 @@
+{
+  "version": 1,
+  "prefab": "chessjunk2",
+  "file": "prefabs/chessjunk.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
+    },
+    {
+      "path": "components/raindome.lua",
+      "sha256": "3acc87333544e222229b5ad78d904267b3db2f2ecd4a66c8fbe9325c6775a451"
+    },
+    {
+      "path": "components/temperatureoverrider.lua",
+      "sha256": "271c286a7c08b787e0e2ceffd6ff2f213d2b37f448d17986e7056655d91a2ca8"
+    },
+    {
+      "path": "componentutil.lua",
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
+    },
+    {
+      "path": "prefabs/chessjunk.lua",
+      "sha256": "9a1d7e419dd10616d3184d0748ae52889bae884b2d8260a4d74ccdbd1320dcc1"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/ruinsrespawner.lua",
+      "sha256": "56020e929270804541d71821931ef2eed2bfcc3fa867912ba89ece47fc00eb5a"
+    },
+    {
+      "path": "prefabs/trap_fumarole_util.lua",
+      "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
+    },
+    {
+      "path": "simutil.lua",
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
+    },
+    {
+      "path": "skin_strings.lua",
+      "sha256": "30225cc5746739ad2e3e74db994c11cb7c32d438f544c570cb62a4f08193f5e4"
+    },
+    {
+      "path": "speech_walter.lua",
+      "sha256": "6563edb338fbc3858a37e09f546b970c6c70d57177c35d7308529508b374f9ef"
+    },
+    {
+      "path": "speech_wanda.lua",
+      "sha256": "011064d37cec8c19fad1f0b96635e0d50c0653094f5d214d26a24677dac1ba46"
+    },
+    {
+      "path": "speech_warly.lua",
+      "sha256": "b1d0d12327bf4ebe79014093bed57f71c3d0d2de1e9cd45fc37cdf3fcc06b044"
+    },
+    {
+      "path": "speech_wathgrithr.lua",
+      "sha256": "da885301ad26c9278028db70ec9e0f81c83a53440b9886578fb25acdf70ecb2b"
+    },
+    {
+      "path": "speech_waxwell.lua",
+      "sha256": "32cc804a2a42fcd47e1e8eb09c3cb68b1265c9514eb90f7af745f126ba2ccd6e"
+    },
+    {
+      "path": "speech_webber.lua",
+      "sha256": "7b84ee0a8ccb862f3bfb8ebe3214d554c13b5209278882172099e9e144de0ef4"
+    },
+    {
+      "path": "speech_wendy.lua",
+      "sha256": "f389ded6d22c7883a6d8a21def0a35c395114d52d2206ba6d83111c57995a1f2"
+    },
+    {
+      "path": "speech_wickerbottom.lua",
+      "sha256": "dac71842fa60213aec0d3829bdd7e6011d69c24ab5a98d5f6243692726222b0d"
+    },
+    {
+      "path": "speech_willow.lua",
+      "sha256": "971188babfb0b159131bd0172c936753974da493c78c056d5290ffbc8ea21cb0"
+    },
+    {
+      "path": "speech_wilson.lua",
+      "sha256": "7237f692fbd844b992c2cce3b112db3b3064956fb317ac6f5fe82f44441ae5ff"
+    },
+    {
+      "path": "speech_winona.lua",
+      "sha256": "d544b10f9de62c5e9490e060908a7886c38ca913a2137d8c8642fa98a79a8759"
+    },
+    {
+      "path": "speech_wolfgang.lua",
+      "sha256": "b42de5ad14cced75933cd2936770360977743c4716670ecbe5704411bb410833"
+    },
+    {
+      "path": "speech_woodie.lua",
+      "sha256": "fb73cd0d9076c5dd5f2bab7cede9e6bb2cb56b2e5b44b580e8356b4276404aba"
+    },
+    {
+      "path": "speech_wormwood.lua",
+      "sha256": "7ad106af344b4758155df7122f275b7c95e4e13b7329a569f3ce3720a5036d1b"
+    },
+    {
+      "path": "speech_wortox.lua",
+      "sha256": "71965bfee05a8be3aa4bd2f71b24daf3e536a00e12e1b442b45c82c5366fe052"
+    },
+    {
+      "path": "speech_wurt.lua",
+      "sha256": "ccf7fa1b53dcb23d051472a046a7d0390d8bf5965febe43b08ccb9a3d2fd865c"
+    },
+    {
+      "path": "speech_wx78.lua",
+      "sha256": "f7930d9b242b54a3cc32a38c2bdbf9aa878aadcb2769606a4b5c509ce5e8d19d"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "strings.lua",
+      "sha256": "ac54c4b1ced970119a33cf581c8b6d10be923bcd8afa72e1e4a0662b3e6d54c7"
+    },
+    {
+      "path": "strings_stageactor.lua",
+      "sha256": "7e66f9fc176a71309c346d1cb7740d270ad42adc13e5a44be4acd0639d6be71d"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    },
+    {
+      "path": "versioning.lua",
+      "sha256": "7f62e0da63946b3f41821b467c1ddd57f04a0c7956371fa97f34ca8fba504f43"
+    },
+    {
+      "path": "versioning_prefabs.lua",
+      "sha256": "e4c2b467e53a9018151484f3f58d00a51d155e9efd4fa385417635176c0077c8"
+    },
+    {
+      "path": "versioning_skins.lua",
+      "sha256": "ebcbd8c57c9d2ae284a3bc477d7fb71595e1267d9218e5cd92246ccaa8add9b5"
+    },
+    {
+      "path": "worldtiledefs.lua",
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "SpawnScionAtXZ",
+      "parameters": [
+        "x",
+        "z",
+        "friendly",
+        "style",
+        "player",
+        "repairerid",
+        "repairerchar"
+      ],
+      "startLine": 46,
+      "endLine": 78,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnPlayerRepaired",
+      "parameters": [
+        "inst",
+        "player"
+      ],
+      "startLine": 80,
+      "endLine": 87,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 97
+        }
+      ]
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnRepaired",
+      "parameters": [
+        "inst",
+        "doer"
+      ],
+      "startLine": 89,
+      "endLine": 104,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnHammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 106,
+      "endLine": 120,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnHit",
+      "parameters": [
+        "inst",
+        "worker",
+        "workLeft"
+      ],
+      "startLine": 122,
+      "endLine": 126,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 128,
+      "endLine": 134,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 136,
+      "endLine": 143,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "YOTH_OnLootPrefabSpawned",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 145,
+      "endLine": 159,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "BasePile",
+      "parameters": [
+        "style"
+      ],
+      "startLine": 161,
+      "endLine": 223,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "Junk",
+      "parameters": [
+        "style"
+      ],
+      "startLine": 225,
+      "endLine": 229,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "RandomJunkFn",
+      "parameters": [],
+      "startLine": 231,
+      "endLine": 235,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 248
+        }
+      ]
+    },
+    {
+      "file": "prefabs/chessjunk.lua",
+      "name": "onruinsrespawn",
+      "parameters": [
+        "inst",
+        "respawner"
+      ],
+      "startLine": 237,
+      "endLine": 246,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "SpawnScionAtXZ",
+      "startLine": 64,
+      "endLine": 65,
+      "text": "if scion:TryBefriendChess(v) then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "BasePile",
+      "startLine": 191,
+      "endLine": 194,
+      "text": "if CREATING_SCRAPBOOK_DATA then"
+    },
+    {
+      "kind": "function",
+      "name": "RandomJunkFn",
+      "startLine": 231,
+      "endLine": 235,
+      "text": "local function RandomJunkFn()"
+    },
+    {
+      "kind": "function",
+      "name": "onruinsrespawn",
+      "startLine": 237,
+      "endLine": 246,
+      "text": "local function onruinsrespawn(inst, respawner)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "hit2",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 92,
+      "within": "OnRepaired",
+      "ran": true
+    },
+    {
+      "clip": "idle2",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 93,
+      "within": "OnRepaired",
+      "ran": true
+    },
+    {
+      "clip": "hit2",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 95,
+      "within": "OnRepaired",
+      "ran": true
+    },
+    {
+      "clip": "hit2",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 123,
+      "within": "OnHit",
+      "ran": true
+    },
+    {
+      "clip": "idle2",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 124,
+      "within": "OnHit",
+      "ran": true
+    },
+    {
+      "clip": "idle2",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 181,
+      "within": "BasePile",
+      "ran": true
+    },
+    {
+      "clip": "hit2",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 239,
+      "within": "onruinsrespawn",
+      "ran": false
+    },
+    {
+      "clip": "idle2",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/chessjunk.lua",
+      "line": 240,
+      "within": "onruinsrespawn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "chessjunk2",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 43
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-hammer",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "maxwell_smoke",
+          "collapse_small",
+          "bishop_nightmare",
+          "knight_nightmare",
+          "rook_nightmare"
+        ],
+        "spawnStubMethods": [
+          "TryBefriendChess"
+        ],
+        "spawnComponents": {
+          "bishop_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "knight_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "rook_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ]
+        },
+        "componentMethods": {
+          "followermemory": [
+            "RememberLeaderDetails"
+          ]
+        },
+        "queries": {
+          "follower": {
+            "GetLeader": "nil"
+          },
+          "combat": {
+            "CanTarget": true
+          }
+        },
+        "tuning": [
+          "CHESSJUNK_SPAWNSCION_CHANCE"
+        ],
+        "steps": [
+          {
+            "work": [
+              "SetOnWorkCallback",
+              2,
+              1
+            ]
+          },
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ],
+            "worker": "entity:player:",
+            "random": 0.99
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 123
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 124
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/common/lightningrod"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 125
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "player"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 107
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 110
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 116
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 117
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "metal"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 118
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ],
+      "tuning": {
+        "CHESSJUNK_SPAWNSCION_CHANCE": 0.1
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-hammer-scion",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "maxwell_smoke",
+          "collapse_small",
+          "bishop_nightmare",
+          "knight_nightmare",
+          "rook_nightmare"
+        ],
+        "spawnStubMethods": [
+          "TryBefriendChess"
+        ],
+        "spawnComponents": {
+          "bishop_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "knight_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "rook_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ]
+        },
+        "componentMethods": {
+          "followermemory": [
+            "RememberLeaderDetails"
+          ]
+        },
+        "queries": {
+          "follower": {
+            "GetLeader": "nil"
+          },
+          "combat": {
+            "CanTarget": true
+          }
+        },
+        "tuning": [
+          "CHESSJUNK_SPAWNSCION_CHANCE"
+        ],
+        "steps": [
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ],
+            "worker": "entity:player:",
+            "random": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "player"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 107
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 110
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ms_sendlightningstrike",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 113
+          },
+          "target": "TheWorld"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "maxwell_smoke",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "follower"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "followermemory"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "rook_nightmare",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 49
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 56
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetTarget",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 75
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "newcombattarget",
+            {
+              "target": {
+                "entity": 2,
+                "kind": "reference",
+                "target": "inst"
+              }
+            }
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 435
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ],
+      "tuning": {
+        "CHESSJUNK_SPAWNSCION_CHANCE": 0.1
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-hammer-untargetable",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "maxwell_smoke",
+          "collapse_small",
+          "bishop_nightmare",
+          "knight_nightmare",
+          "rook_nightmare"
+        ],
+        "spawnStubMethods": [
+          "TryBefriendChess"
+        ],
+        "spawnComponents": {
+          "bishop_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "knight_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "rook_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ]
+        },
+        "componentMethods": {
+          "followermemory": [
+            "RememberLeaderDetails"
+          ]
+        },
+        "queries": {
+          "follower": {
+            "GetLeader": "nil"
+          },
+          "combat": {
+            "CanTarget": false
+          }
+        },
+        "tuning": [
+          "CHESSJUNK_SPAWNSCION_CHANCE"
+        ],
+        "steps": [
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ],
+            "worker": "entity:player:",
+            "random": 0.1
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "player"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 107
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 110
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ms_sendlightningstrike",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 113
+          },
+          "target": "TheWorld"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "maxwell_smoke",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "follower"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "followermemory"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "rook_nightmare",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 49
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 56
+          },
+          "target": "Transform"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ],
+      "tuning": {
+        "CHESSJUNK_SPAWNSCION_CHANCE": 0.1
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-repair",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "maxwell_smoke",
+          "collapse_small",
+          "bishop_nightmare",
+          "knight_nightmare",
+          "rook_nightmare"
+        ],
+        "spawnStubMethods": [
+          "TryBefriendChess"
+        ],
+        "spawnComponents": {
+          "bishop_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "knight_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "rook_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ]
+        },
+        "componentMethods": {
+          "followermemory": [
+            "RememberLeaderDetails"
+          ]
+        },
+        "queries": {
+          "follower": {
+            "GetLeader": "nil"
+          },
+          "combat": {
+            "CanTarget": true
+          }
+        },
+        "tuning": [
+          "CHESSJUNK_SPAWNSCION_CHANCE"
+        ],
+        "players": [
+          {
+            "id": "friend",
+            "tags": [
+              "player"
+            ],
+            "position": [
+              3,
+              0,
+              0
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "fixture": "local inst, argument = ...\nlocal doer = argument(\"entity:player,repairer:\")\n\ninst.components.workable.workleft = 4\ninst.components.repairable.onrepaired(inst, doer)"
+          },
+          {
+            "save": true
+          },
+          {
+            "fixture": "local inst, argument = ...\nlocal doer = argument(\"entity:player,repairer:\")\ndoer.userid = \"KU_test\" doer.prefab = \"wilson\"\ninst.components.workable.workleft = 6\ninst.components.repairable.onrepaired(inst, doer)"
+          },
+          {
+            "save": true
+          },
+          {
+            "taskAt": 0.7
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 2,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "player"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "repairer"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dontstarve/common/chesspile_repair"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 91
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "hit2"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 92
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2",
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 93
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 2,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 128
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit2",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 95
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/common/chesspile_ressurect"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 96
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            0.7,
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnPlayerRepaired",
+              "parameters": [
+                "inst",
+                "player"
+              ],
+              "startColumn": 0,
+              "startLine": 80
+            },
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "repaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "KU_test"
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "repairerid",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 100
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wilson"
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "repairerchar",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "repaired": true,
+              "repairerchar": "wilson",
+              "repairerid": "KU_test"
+            }
+          ],
+          "entity": 2,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 128
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears",
+            0.1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddChanceLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 81
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 82
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 85
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "maxwell_smoke",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 47
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [],
+          "entity": 5,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "follower"
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "followermemory"
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "knight_nightmare",
+            {
+              "entity": 5,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 49
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 56
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "TryBefriendChess",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "TryBefriendChess",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 64
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "KU_test",
+            "wilson"
+          ],
+          "entity": 5,
+          "kind": "call",
+          "name": "RememberLeaderDetails",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 72
+          },
+          "target": "components.followermemory"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ],
+      "tuning": {
+        "CHESSJUNK_SPAWNSCION_CHANCE": 0.1
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-load",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "maxwell_smoke",
+          "collapse_small",
+          "bishop_nightmare",
+          "knight_nightmare",
+          "rook_nightmare"
+        ],
+        "spawnStubMethods": [
+          "TryBefriendChess"
+        ],
+        "spawnComponents": {
+          "bishop_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "knight_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ],
+          "rook_nightmare": [
+            "combat",
+            "follower",
+            "followermemory"
+          ]
+        },
+        "componentMethods": {
+          "followermemory": [
+            "RememberLeaderDetails"
+          ]
+        },
+        "queries": {
+          "follower": {
+            "GetLeader": "nil"
+          },
+          "combat": {
+            "CanTarget": true
+          }
+        },
+        "tuning": [
+          "CHESSJUNK_SPAWNSCION_CHANCE"
+        ],
+        "steps": [
+          {
+            "call": [
+              "OnLoad"
+            ]
+          },
+          {
+            "set": [
+              "workable",
+              "workleft",
+              6
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "repaired": true,
+                "repairerid": "KU_test",
+                "repairerchar": "wendy"
+              }
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 138
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hit2",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 95
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/common/chesspile_ressurect"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 96
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            0.7,
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnPlayerRepaired",
+              "parameters": [
+                "inst",
+                "player"
+              ],
+              "startColumn": 0,
+              "startLine": 80
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "KU_test"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairerid",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 140
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wendy"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairerchar",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 141
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "repaired": true,
+              "repairerchar": "wendy",
+              "repairerid": "KU_test"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 128
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ],
+      "tuning": {
+        "CHESSJUNK_SPAWNSCION_CHANCE": 0.1
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-yoth",
+        "prefab": "chessjunk2",
+        "master": true,
+        "seed": 42,
+        "specialEvent": "year_of_the_knight",
+        "spawnStubs": [
+          "lucky_goldnugget"
+        ],
+        "componentMethods": {
+          "unwrappable": [
+            "WrapItems"
+          ]
+        },
+        "steps": [
+          {
+            "fixture": "local _, argument = ... argument(\"entity::unwrappable\").prefab = \"redpouch_yoth\""
+          },
+          {
+            "event": [
+              "loot_prefab_spawned",
+              {
+                "loot": "entity::unwrappable"
+              }
+            ]
+          },
+          {
+            "fixture": "local _, argument = ... argument(\"entity::unwrappable\").prefab = \"gears\""
+          },
+          {
+            "event": [
+              "loot_prefab_spawned",
+              {
+                "loot": "entity::unwrappable"
+              }
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chessmonster_ruins.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chessjunk",
+          "type": "MINIMAP_IMAGE"
+        },
+        {
+          "path": "scripts/prefabs/ruinsrespawner.lua",
+          "type": "SCRIPT"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "chess_junk",
+            [
+              [
+                "trinket_6",
+                1
+              ],
+              [
+                "trinket_6",
+                0.55
+              ],
+              [
+                "trinket_1",
+                0.25
+              ],
+              [
+                "gears",
+                0.25
+              ],
+              [
+                "redgem",
+                0.25
+              ],
+              [
+                "greengem",
+                0.05
+              ],
+              [
+                "yellowgem",
+                0.05
+              ],
+              [
+                "purplegem",
+                0.05
+              ],
+              [
+                "orangegem",
+                0.05
+              ],
+              [
+                "thulecite",
+                0.01
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 30
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 164
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 659
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 661
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 662
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 663
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1.2,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 668
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chess"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "mech"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessjunk.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 175
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "style",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 179
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessmonster_ruins"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 180
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 181
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chessjunk"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_proxy",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 185
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 199
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chess_junk"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 200
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "redpouch_yoth",
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddChanceLoot",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 202
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "loot_prefab_spawned",
+            {
+              "endColumn": 3,
+              "endLine": 159,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "YOTH_OnLootPrefabSpawned",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 145
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 203
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 206
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxWork",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 120,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 106
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 210
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 126,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnHit",
+              "parameters": [
+                "inst",
+                "worker",
+                "workLeft"
+              ],
+              "startColumn": 0,
+              "startLine": 122
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 211
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "repairable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 213
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "gears"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "repairmaterial",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 214
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnRepaired",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 89
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onrepaired",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 215
+          },
+          "target": "components.repairable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1106
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1062,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "_hauntempty",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 1060
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1107
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 134,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 128
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 219
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 143,
+              "file": "prefabs/chessjunk.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 136
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "unwrappable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "lucky_goldnugget",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 149
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            [
+              {
+                "entity": 3,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ]
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "WrapItems",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 151
+          },
+          "target": "components.unwrappable"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/chessjunk.lua",
+            "line": 154
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bishop_nightmare",
+        "rook_nightmare",
+        "knight_nightmare",
+        "gears",
+        "redgem",
+        "greengem",
+        "yellowgem",
+        "purplegem",
+        "orangegem",
+        "collapse_small",
+        "maxwell_smoke",
+        "chessjunk_ruinsrespawner_inst",
+        "redpouch_yoth"
+      ]
+    }
+  ]
+}

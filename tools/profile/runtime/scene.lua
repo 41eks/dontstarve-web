@@ -569,6 +569,13 @@ return function(scene, read_source, clips)
         env.TheWorld.net:AddComponent("quaker")
     end
 
+    -- What a prefab asks of the world's own components, which are not there, such as a lightning strike.
+    for _, event in ipairs(scene.worldEvents or {}) do
+        env.TheWorld:ListenForEvent(event, function(_, data)
+            operations[#operations + 1] = { tick = tick, kind = "world", name = event, args = { describe(data) } }
+        end)
+    end
+
     -- The shard's count of players, which sanity asks for ghosts.
     env.TheWorld.shard = { components = { shard_players = {
         GetNumPlayers = function() return #env.AllPlayers end, GetNumGhosts = function() return 0 end,
@@ -659,6 +666,13 @@ return function(scene, read_source, clips)
         for _, name in ipairs(config.components or {}) do inst:AddComponent(name) end
         -- walkableplatformmanager looks for the platform of every player of the world.
         if inst.components.walkableplatformplayer then table.insert(env.AllPlayers, inst) end
+        if config.userid then
+            -- A player of the world whom a follower can remember. As player_common.lua has it, its body stays when it dies.
+            inst.userid = config.userid
+            inst.components.health.nofadeout = true
+            inst.ShakeCamera = function() end
+            table.insert(env.AllPlayers, inst)
+        end
         if scene.cave and config.player then
             inst.ShakeCamera = function() end
             env.TheWorld:PushEvent("ms_playerjoined", inst)
@@ -798,6 +812,13 @@ return function(scene, read_source, clips)
     end
     -- To the next of day, dusk and night, as the clock gets there itself.
     function handlers.nextPhase() env.TheWorld:PushEvent("ms_nextphase") end
+    -- { id, worker, work }.
+    function handlers.work(args) entities[args[1]].components.workable:WorkedBy(entities[args[2]], args[3]) end
+    -- What ACTIONS.REPAIR does: { item, target, doer }.
+    function handlers.repair(names)
+        local item, target, doer = entities[names[1]], entities[names[2]], entities[names[3]]
+        assert(target.components.repairable:Repair(doer, item), names[2] .. " refused " .. names[1])
+    end
     function handlers.stopChannel(name) assert(entities[name].components.channelcaster:StopChanneling()) end
     function handlers.timeLeft(args) entities[args[1]].components.timer:SetTimeLeft(args[2], args[3]) end
     -- What the action TOSS does with an item of one: { item, thrower, x, z }.
