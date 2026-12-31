@@ -109,9 +109,14 @@ jobs:
           unzip -q "$dir/scripts.zip" -d "$dir"
           test -d "$dir/scripts/prefabs"
           echo "DST_LUA_ROOT=$dir/scripts" >> "$GITHUB_ENV"
-      - run: pnpm install --frozen-lockfile
+      - id: install
+        run: pnpm install --frozen-lockfile
+      # Once, on the first shard. lua-tools.yml has it too, but only for pushes to main and analysis.
+      - run: pnpm save:schema --check
+        if: ${{ matrix.shard == 1 }}
       # Two files at a time: some of these tests load the whole Lua source and the TypeScript program.
-      - shell: bash
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: bash
         run: >-
           node --test --test-concurrency=2 --test-shard=${{ matrix.shard }}/4
           tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-types/*.test.mjs
