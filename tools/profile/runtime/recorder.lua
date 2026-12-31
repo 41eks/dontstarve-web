@@ -41,7 +41,7 @@ local function capture(value)
         end; if scenario.replay and (scenario.replay.mutableContainer or scenario.replay.entityIds) and rawget(value, "replayId") ~= nil then return { kind = "entity", id = value.replayId } end -- entityIds: a replay target written to a field is its replay ID (SGspider_water's _fishtarget).
         local copy = {}
         for key, member in pairs(value) do
-            copy[type(key) == "table" and (proxies[key] and proxies[key].kind .. ":" .. proxies[key].entity or "table") or key] = capture(member) -- A table as a key (SourceModifierList's source) has no name but its address, which differs in each run.
+            copy[type(key) == "table" and tostring(key):find("^table: ") and (proxies[key] and proxies[key].kind .. ":" .. proxies[key].entity or "table") or key] = capture(member) -- A table as a key (SourceModifierList's source) is named after its entity: without a __tostring it has only its address, which differs in each run.
         end
         return copy
     end
