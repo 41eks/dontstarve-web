@@ -1575,8 +1575,10 @@ puts on its inst, not by judgement:
 | `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
 | `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
 | `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach |
+| `freeze` | `freezable`, without the tag `deergemresistance` | `standard-freeze`: the ice circle of Klaus's blue deer freezes two of the prefab whatever their resistance; a blow breaks the ice of one, the other thaws, and a third is out of reach |
 | `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
 | `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |
+| `ignite` | `burnable` with `health`, without the tag `deergemresistance` | `standard-ignite`: the fire circle of Klaus's red deer lights it after a second, and it burns until the fire is out; a second one is out of reach |
 | `sinking` | `inventoryitem`, or the tag `structure` | `standard-sinking`: aboard a boat that leaks to its last health |
 
 `scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
@@ -1590,16 +1592,20 @@ the wearer of a spider hat, which wins it over without a gift, and it goes for t
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
-(without the latter for what has a minimum of health), `onburnt`, `onsink`; for the hired chains, after
-`startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. So a scene of its
+(without the latter for what has a minimum of health), `onburnt`, `onsink`, `freeze` and then `unfreeze`,
+`onignite` and then `onburnt`, `onextinguish` or `death`; for the hired chains, after
+`startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. What burns alive may meet
+`fire` and `ignite` with one scene, as both see its `onburnt`. So a scene of its
 own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
 
 - `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
   or of one that shares all its callbacks.
-- `standard-scenes-exempt.json` lists what the profiles older than this check lack. Do not add to it. When a task ports or
+- `standard-scenes-exempt.json` lists what the profiles older than a chain lack: `freeze` and `ignite` were added on
+  2026-12-31, with every profile that lacked them then. Do not add to it. When a task ports or
   changes one of them, record its scenes; the check fails until the entry is taken out.
 
-`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. `combatScenes.test.ts`
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded. None replays
+`standard-freeze` or `standard-ignite` yet: `deer_ice_circle` and `deer_fire_circle` (`prefabs/deer_fx.lua`) are not ported. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
 
 `tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and

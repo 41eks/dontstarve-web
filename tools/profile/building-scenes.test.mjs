@@ -121,7 +121,7 @@ test('the snowball that puts a pot out freezes the pigman beside it, not the hou
     operations(name, entity, 'freezable:AddColdness')
       .filter(({ args }) => args[0] > 0)
       .map(({ tick, args }) => [tick, ...args]);
-  // FIRESUPPRESSOR_ADD_COLDNESS is 2; a pigman's resistance is 1, the hound's 4.
+  // FIRESUPPRESSOR_ADD_COLDNESS is 2; a pigman's resistance is 2, the hound's 4.
   assert.deepEqual(['near', 'firehound', 'player', 'far'].map(chill), [[[hit, 2]], [[hit, 2]], [], []]);
   // 10 s frozen, 10 s thawing.
   assert.deepEqual(
