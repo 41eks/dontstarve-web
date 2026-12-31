@@ -292,7 +292,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `wagpunk_bits` | 可生成 | 可入栏 | `prefabs/wagpunk_bits.lua:34` |
 | `flint` | 可生成 | 可入栏 | `prefabs/flint.lua:52` |
 | `goldnugget` | 可生成 | 可入栏 | `prefabs/goldnugget.lua:62` |
-| `gears` | 可生成 | 可入栏 | `prefabs/gears.lua:77` |
+| `gears` | 可生成 | 可入栏 | `prefabs/gears.lua:77`（可修复发条残骸；食用和结交发条生物未接入） |
 | `charcoal` | 可生成 | 可入栏 | `prefabs/charcoal.lua:55` |
 | `pigskin` | 可生成 | 可入栏 | `prefabs/pigskin.lua:39` |
 | `silk` | 可生成 | 可入栏 | `prefabs/silk.lua:39` |
@@ -777,7 +777,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `wasphive` | 可生成 | 不能入栏 | `prefabs/wasphive.lua` |
 | `slurtlehole` | 可生成 | 不能入栏 | `prefabs/slurtlehole.lua`：障碍、可燃、爆炸、350 生命、出怪；`c_save()` 保留生命、出怪组件与两个世界设置计时器。子实体 `slurtle`、稀有子实体 `snurtle` 与爆炸特效已接入 |
 | `catcoonden` | 可生成 | 不能入栏 | `prefabs/catcoonden.lua`：障碍、可燃、锤击 4 次、9 条命、20 格缓存物品栏、出怪；`c_save()` 保留命数或修复延迟、缓存槽位年龄、出怪组件、世界设置计时器与物品栏。`catcoon` 子代和 `collapse_small` 特效未移植 |
-| `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua` |
+| `chessjunk1`、`chessjunk2`、`chessjunk3` | 可生成 | 不能入栏 | `prefabs/chessjunk.lua`（用 `c_give("gears", 3)` 的齿轮右键修复；唤醒的三种 `*_nightmare` 发条生物未移植） |
 | `chesspiece_malbatross_marble` | 可生成 | 不能入栏 | `prefabs/chesspieces.lua`（存档组名 `chesspiece_malbatross`；其他材质和其他雕像未接入） |
 | `archive_centipede_husk` | 可生成 | 不能入栏 | `prefabs/archive_centipede.lua`（仅残骸；活体 `archive_centipede` 未接入） |
 | `chester` | 可生成，已接入 `c_spawn("chester")` | 不能入栏，`c_give` 拒绝 | `prefabs/chester.lua`，存档保留形态、皮肤、生命与储物；暗影储物空间单独保存 |

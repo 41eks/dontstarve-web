@@ -73,6 +73,7 @@ import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import { PONDFISH_ID } from '../packages/prefab/src/pondfish';
 import { isMoonAltarPiece } from '../packages/prefab/src/moon_altar_pieces';
 import { isOversizedVeggie, POTATO_OVERSIZED_CONFIG } from '../packages/prefab/src/veggies_oversized';
+import { configureGearsEntity, GEARS_ID } from '../packages/prefab/src/gears';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
 import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve-web/prefab/heatrock';
 import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
@@ -252,12 +253,14 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                         ? configureLunarplantKitEntity
                                                         : itemId === GUNPOWDER_ID
                                                           ? configureGunpowderEntity
-                                                          : handEquipment
-                                                            ? configureEquipmentEntity
-                                                            : itemId !== BLUEPRINT_ID && // Its prefab decides whether it burns.
-                                                                Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                              ? configureBurnableItemEntity
-                                                              : undefined,
+                                                          : itemId === GEARS_ID
+                                                            ? configureGearsEntity
+                                                            : handEquipment
+                                                              ? configureEquipmentEntity
+                                                              : itemId !== BLUEPRINT_ID && // Its prefab decides whether it burns.
+                                                                  Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                                ? configureBurnableItemEntity
+                                                                : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === TRAP_ID ? { maxUses: TRAP_CONFIG.maxUses } : {}),
