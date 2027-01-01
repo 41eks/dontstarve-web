@@ -140,7 +140,8 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
   private readonly batches = new InstancedSpriteBatches(this);
   /** The bloomed instances alone, a batch a page, for the bloom buffer: the same sprites `batches` draws in their order. */
   private readonly bloomBatches = new InstancedSpriteBatches(this);
-  private readonly bloomScene = new THREE.Scene();
+  /** Made once something blooms. */
+  private bloomScene?: THREE.Scene;
   private readonly view = new SpriteCameraView();
   /** Every retained instance, for atlas invalidation, prewarming and disposal; drawing walks the display's members. */
   private readonly retained = new Set<Entry>();
@@ -527,6 +528,10 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
         });
       }
     }
+    if (!this.bloomScene && batched.size === 0) {
+      return;
+    }
+    this.bloomScene ??= new THREE.Scene();
     this.bloomBatches.submit(this.bloomScene, batched);
     setBloomBatch(this.bloomScene, batched.size > 0 ? scene : undefined);
   }
@@ -597,7 +602,9 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
     }
     this.batches.dispose();
     this.bloomBatches.dispose();
-    setBloomBatch(this.bloomScene, undefined);
+    if (this.bloomScene) {
+      setBloomBatch(this.bloomScene, undefined);
+    }
     this.draws.clear();
     this.atlases.dispose();
   }
