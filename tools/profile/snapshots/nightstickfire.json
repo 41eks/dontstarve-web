@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "prefab": "nightstickfire",
+  "file": "prefabs/nightstickfire.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/nightstickfire.lua",
+      "sha256": "69fd444f33bab37c90e02af5bb60286be8212a3559f5700eb902ddcb6473e353"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/nightstickfire.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 1,
+      "endLine": 25,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 27
+        }
+      ]
+    }
+  ],
+  "unexecuted": [],
+  "clipPlays": [],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 4
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 5
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 6
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 10
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.9882352941176471,
+            0.984313725490196,
+            0.9294117647058824
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 11
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 12
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 13
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 14
+          },
+          "target": "Light"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 16
+          },
+          "target": "entity"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 4
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 5
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 6
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 10
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.9882352941176471,
+            0.984313725490196,
+            0.9294117647058824
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 11
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 12
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 13
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 14
+          },
+          "target": "Light"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/nightstickfire.lua",
+            "line": 22
+          },
+          "target": "inst"
+        }
+      ]
+    }
+  ]
+}

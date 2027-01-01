@@ -1519,6 +1519,10 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
 | | `battery-folded` | folded up, a generator keeps its fuel and takes more; only a handyperson unfolds it, with what it had, empty or with the nightmare fuel a save left in it |
 | | `battery-charges` | a morning star draws what it lacks or what is left, a plain `batteryuser` (WX-78) a whole charge as long as the bars look like one |
+| `nightstick` | `star-held` | a morning star taken in the hand burns its fuel and lights its wearer; out of the hand, dropped or in a pocket it does neither; taken up again, used, turning it on costs half a second of fuel |
+| | `star-strikes` | electric hits: 43.35 on the dry, 72.25 on the wet, 28.9 and the other sparks on one in a raincoat, and a pigman electrocuted |
+| | `star-runs-out` | used up in the hand it leaves it, is gone, and its wearer hears `itemranout` |
+| | `star-emptied` | used up on the ground it is gone without one |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -1783,6 +1787,21 @@ The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchive
 The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
 
 The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `ground` to their `equipment` row: the archive and swap archive, bank, idle clip, loop, tags and floater, from `held-item.mjs`'s `heldItemGround`. `groundItems.ts` applies every row that has one over the catalog's ground art, so the next recorded item needs only its profile's catalog row. Its module passes its schema to `recordedFloatingArt` for `bindItemWorld`'s floating art.
+
+
+### `nightstick`, `nightstickfire`
+
+The morning star is a held item (`held-item.mjs`) whose scenarios record the setters, the skinned and unskinned equip
+callbacks, the float and the mannequin. What `--unexecuted` lists runs in scenes: `onpocket`, `onremovefire`,
+`OnRemoveEntity`, `onfuelchange` and `onattack` in its own (`nightstick-scenes.mjs`), `CalcBatteryChargeMult` and
+`OnBatteryUsed` in `battery-charges` of `winona_battery_low`. Of the standard scenes `sinking` applies; it has no
+`workable`, `propagator` or `health`. `nightstickfire` is the light it puts on its wearer, a prefab without art.
+
+```bash
+pnpm extract:lua --prefab nightstick --scaffold onequip --state-drafts   # or any function of the schema
+pnpm extract:lua --prefab nightstickfire --scaffold fn --state-drafts
+pnpm extract:lua --scene nightstick --scaffold 'prefabs/nightstick.lua#onfuelchange' --state-drafts
+```
 
 
 ## Multitool axe-pickaxe
