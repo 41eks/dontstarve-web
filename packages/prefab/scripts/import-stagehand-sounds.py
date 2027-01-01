@@ -151,6 +151,11 @@ EVENTS_BY_PREFAB = {
     # SGlavae.lua: the lavae's own sounds; its freeze sounds are common ones.
     'lavae': (('dontstarve', tuple(f'creatures/together/lavae/{event}' for event in (
         'jump', 'attack', 'land', 'taunt', 'move', 'sizzle_snow', 'death', 'frozen', 'shatter', 'sleep'))),),
+    # lightninggoat.lua and SGlightninggoat.lua: creatures/lightninggoat, of lightninggoat.fsb, and headbutt of stuff.fsb.
+    'lightninggoat': (('dontstarve_DLC001', tuple(
+        f'creatures/lightninggoat/{event}' for event in (
+            'bleet', 'jump', 'chew', 'death', 'headbutt', 'hoof', 'hurt', 'jacobshorn', 'shocked_bleet',
+            'shocked_electric', 'sleep', 'taunt'))),),
     # dragonfly.lua and SGdragonfly.lua: dontstarve_DLC001.fev creatures/dragonfly, of dragonfly.fsb.
     'dragonfly': (('dontstarve_DLC001', tuple(f'creatures/dragonfly/{event}' for event in (
         'angry', 'blink', 'buttstomp', 'buttstomp_voice', 'death', 'firedup', 'fly', 'hurt', 'land', 'punchimpact',

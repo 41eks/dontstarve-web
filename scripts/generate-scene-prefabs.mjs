@@ -107,7 +107,7 @@ const steps = [
   step('creatures', 'registerHerds', { args: 'target' }),
   step('creatures', 'registerBeefalos'),
   step('creatures', 'registerChestCompanions'),
-  step('creatures', 'registerLightningGoats'),
+  step('creatures', 'registerLightningGoats', { args: 'target' }),
   step('creatures', 'registerStagehand'),
   step('creatures', 'registerPigmen'),
   step('creatures', 'registerBunnymen'),

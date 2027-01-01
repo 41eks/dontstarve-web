@@ -33,8 +33,8 @@ const DEFAULT_SHARE_TARGET_MUST_TAGS = ['_combat'];
 //   local AREAATTACK_MUST_TAGS = { "_combat" }
 
 // tuning.lua 657-658
-const ELECTRIC_WET_DAMAGE_MULT = 1;
-const ELECTRIC_DAMAGE_MULT = 1.5;
+export const ELECTRIC_WET_DAMAGE_MULT = 1;
+export const ELECTRIC_DAMAGE_MULT = 1.5;
 
 /** An entity combat attacks with, as combat.lua's `weapon`: the equipped item, or a projectile's launcher. */
 export interface CombatWeapon {

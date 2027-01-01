@@ -4610,7 +4610,7 @@ const sounds = {
     pitchOctaves: 0.0,
   },
   // SGlightninggoat.lua / lightninggoat.lua → dontstarve_DLC001.fev creatures/lightninggoat sounddefs 25–37, lightninggoat.fsb
-  // file_index + 1. headbutt (sounddef 67, bank stuff) belongs to the unported attack timeline.
+  // file_index + 1, and headbutt, sounddef 67 of stuff.fsb, by import-stagehand-sounds.py --prefab lightninggoat.
   'dontstarve_DLC001/creatures/lightninggoat/bleet': {
     bank: 'lightninggoat',
     streams: [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -4638,6 +4638,13 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
     pitchOctaves: 0.0,
+  },
+  'dontstarve_DLC001/creatures/lightninggoat/headbutt': {
+    bank: 'stuff',
+    streams: [15, 16, 17, 18],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.125,
   },
   'dontstarve_DLC001/creatures/lightninggoat/hoof': {
     bank: 'lightninggoat',

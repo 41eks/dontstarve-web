@@ -56,7 +56,7 @@ import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
 import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
 import { beefaloRegistration, type BeefaloWorld } from '@dontstarve-web/prefab/beefalo';
-import { lightningGoatRegistration, type LightningGoatWorld } from '@dontstarve-web/prefab/lightninggoat';
+import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
@@ -164,20 +164,8 @@ export function registerBeefalos(
   });
 }
 
-export function registerLightningGoats(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  const { prefabs, registry } = target;
-  const goatWorld: LightningGoatWorld = {
-    // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
-    secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
-    clock: worldState.clock,
-  };
-  prefabs.register(lightningGoatRegistration.create(goatWorld));
-  registry.register(PREFAB_DEFINITIONS.lightningGoats, {
-    restore: (id, record) => prefabs.restore(id, record),
-    debugSpawn: (id, position) => prefabs.spawn(id, position),
-    exportRecords: () => [],
-    dispose: () => {},
-  });
+export function registerLightningGoats(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, lightningGoatRegistration);
 }
 
 export function registerStagehand(

@@ -1804,6 +1804,9 @@ stands for `fire`; `blast` and `sinking` do not apply. Nothing enters `taunt` in
 `SGlightninggoat.lua` never runs, as `AddSleepStates` reads `starttimeline`, not `startsleeptimeline`. The salt lick
 (`AnchorToSaltlick`) and the corpse states are not reached: no scene has a salt lick or a rift.
 
+`lightninggoatReplay.test.ts` and `lightninggoatScenes.test.ts` in `packages/prefab/tests` hold the port to them. The
+raincoat is not ported: who wears it there wears an `eyebrellahat`, which insulates as well.
+
 ```sh
 pnpm extract:lua --prefab lightninggoat --scaffold setcharged --state-drafts   # or any function of the schema
 pnpm extract:lua --scene lightninggoat --scaffold 'prefabs/lightninggoat.lua#OnAttacked' --state-drafts

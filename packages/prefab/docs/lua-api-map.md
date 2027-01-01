@@ -447,6 +447,8 @@
 | `eater:AddDebuff(name, "buff_attack")` 等 `foodbuffs.lua` 增益 | `AddDebuff(eater, name, 'buff_attack')`（`debuffs.ts`），增益由 `foodbuffs.ts` 的 `MakeBuff` 生成 | `preparedfoods.ts` 的 `shroomcake` | 增益名与 prefab 名不同时，在 `FOOD_DEBUFF_NAMES` 登记，存档解析按它核对 |
 | `target:PushEvent("foodbuffattached", { buff, priority })` | `target.PushEvent('foodbuffattached', { buff, priority })`，由玩家的 `Wisecracker` 在下一次 `OnUpdate` 说出 | `foodbuffs.ts` | `Wisecracker` 只移植了增益台词；台词键在 `import-speech.py` 的 `FOOD_BUFFS` 登记 |
 | `inst:AddComponent("electricattacks")`、`AddSource`、`RemoveSource` | `addComponent(inst, 'electricattacks', ElectricAttacks)` 及同名方法；最后一个来源移除时组件自行移除 | `lightninggoat.ts`、`foodbuffs.ts` | `Combat.DoAttack` 据此把攻击当作 `electric` |
+| `IsRangedWeapon(weapon)`（`componentutil.lua`） | `IsRangedWeapon(weapon)`（`packages/componets/src/componentutil.ts`） | `lightninggoat.ts` | 有 `projectile` 组件、`weapon:CanRangedAttack()` 或带 `pseudorangedweapon` 标签的武器；带电的羊不电击用它们的攻击者 |
+| `inst:WatchWorldState(var, fn)`（影响业务状态，可重复登记） | `WatchWorldState(inst, TheWorld.state.<var>, fn)`（`watchWorldState.ts`） | `lightninggoat.ts`、`winona_spotlight.ts` | 值变化时同步调用；每次调用各登记一个监听，返回停止函数，实体移除时自动停止 |
 | `weapon:SetElectric(damage_mult, wet_damage_mult)`、`SetOverrideStimuliFn(fn)` | `inst.components.weapon` 的同名方法 | `nightstick.ts` | 不传倍率时用 `TUNING` 的 1.5 和 1；`Combat.DoAttack`、`attack_can_electrocute` 和带电食物据此判断 |
 | `equippable:SetOnPocket(fn)` | `inst.components.equippable.SetOnPocket(fn)` | `nightstick.ts` | 玩家或生物的物品栏收下物品时调用；放进容器时不调用，与 Lua 一致 |
 | 手持物品的光源 `SpawnPrefab("nightstickfire")` 加 `entity:SetParent(owner.entity)` | `spawnLightEntity(fn())` 传入自建实例，再 `setParent(lightParent)` | `nightstick.ts` | 光源的字段和监听写在返回值的 `instance` 上 |

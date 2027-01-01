@@ -1,12 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import {
-  createEffect,
-  createRenderEffect,
-  createSignal,
-  readonlySignal,
-  type ReadonlySignal,
-} from '@dontstarve-web/signals';
+import { createRenderEffect, createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { WatchWorldState } from './watchWorldState';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { CircuitNode } from '../../componets/src/circuitnode';
@@ -154,20 +149,6 @@ export class WinonaSpotlightInstance extends PrefabInstance {
   AddBatteryPower(power: number): void {
     AddBatteryPower(this, power);
   }
-}
-
-/** inst:WatchWorldState(var, fn): `fn` runs when the value changes, until the returned stop or the entity's removal. */
-function WatchWorldState<T>(inst: PrefabInstance, state: ReadonlySignal<T>, fn: (value: T) => void): () => void {
-  let last = state.value;
-  const stop = createEffect(() => {
-    const value = state.get();
-    if (value !== last) {
-      last = value;
-      fn(value);
-    }
-  });
-  inst.onRemove(stop);
-  return stop;
 }
 
 //--------------------------------------------------------------------------

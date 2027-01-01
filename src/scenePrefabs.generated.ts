@@ -271,7 +271,7 @@ export function registerScenePrefabs(
   registerHerds(target);
   registerBeefalos(target, services);
   registerChestCompanions(target, services);
-  registerLightningGoats(target, services);
+  registerLightningGoats(target);
   registerStagehand(target, services);
   registerPigmen(target, services);
   registerBunnymen(target, services);

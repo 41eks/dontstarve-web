@@ -43,15 +43,22 @@ async function compare(
 }
 
 /** standard-freeze of tools/profile/standard-scenes.mjs, on each ported prefab that has recorded it. */
-it.each(['pigman', 'spider', 'hound', 'firehound', 'knight_nightmare', 'rook_nightmare', 'bishop_nightmare', 'carrat'])(
-  'the ice circle freezes a %s until it thaws or is struck, as the recorded one',
-  async prefab => {
-    await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
-  },
-);
+it.each([
+  'pigman',
+  'spider',
+  'hound',
+  'firehound',
+  'knight_nightmare',
+  'rook_nightmare',
+  'bishop_nightmare',
+  'carrat',
+  'lightninggoat',
+])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
+  await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
+});
 
 /** standard-ignite of the same. */
-it.each(['pigman', 'spider', 'hound', 'carrat', 'punchingbag'])(
+it.each(['pigman', 'spider', 'hound', 'carrat', 'punchingbag', 'lightninggoat'])(
   'the fire circle lights a %s, which burns out as the recorded one',
   async prefab => {
     // The fire takes all but the last of a carrat's health: whether it dies of it turns on when the burns begin.
