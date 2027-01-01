@@ -32,6 +32,8 @@ prefab 如何声明 `AnimState` 与使用插槽见 [prefab 显示声明](../pref
 - 显示高度（如抛物中的掉落物）由 `instance.sprite.setVisualHeight()` 声明，display 应用到 visual 并跨卸载保留；实体 transform 留在地面。调用方不通过 `model.children[...]` 直接写 visual。
 - 相机世界旋转到根节点局部旋转的换算由 `PrefabDisplay.alignVisual()` 负责：相机变化时换算；逐帧只比较根节点及其祖先的旋转，有变化才换算，不为此更新或分解矩阵。
 - 由共享批次绘制的 billboard（engine 的 `facesCameraInBatch` 为真）由批次在顶点着色器里朝向相机，display 不再订阅相机；只有带符号跟随者时仍跟随相机。拾取前由 `registerPickPreparation` 登记的回调按当前相机补一次 CPU 朝向，不为此恢复逐帧订阅。
+- json 只在 `PrefabDisplay.applySprite` 一处应用，顺序固定：美术 → 皮肤 → clip → 队列与帧 → 外观（`spriteLook.ts` 的 `SPRITE_LOOK`）→ 具名外观（`appearance`）→ AnimState。新建的 sprite 由同一遍流程（`fresh`）取得全部声明，不另写一份重放。新增外观字段时在 `SPRITE_LOOK` 加一行，写明依赖的全部字段和清除后的值；换皮肤后 sprite 换用新材质，外观表会整张重放。
+- sprite 是否留在共享批次只由 `packages/animation` 的 `spriteDrawing()` 决定，`display.drawing` 给出画法和离开批次的原因；不在各 setter 里另加判断。
 - 朝向不在 sprite json 中：实体的 `transform.facing`（`FacingState`）持有朝向数和旋转角，`PrefabDisplay.followFacing` 是唯一把它与相机换算成 `FACING` 位并应用的地方，结果为 `drawnFacing`；选 clip 和镜像由 `archiveSprite` 决定。跟随符号的 FX 取宿主的 `drawnFacing`，`SetNoFaced` 或 `ownFacing` 的除外。prefab 不为选帧订阅相机（平放美术的 `eightFaced.ts` 除外）。
 
 ## HUD widgets

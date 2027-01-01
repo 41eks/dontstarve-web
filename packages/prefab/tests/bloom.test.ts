@@ -131,6 +131,7 @@ it('blooms the glowing items on the ground, in their shared batch and not while 
     await display.artLoaded();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(display.drawnInstanced).toBe(true);
+    expect(display.drawing).toEqual({ by: 'batch' });
     const bloomed = bloomedSprites(s.scene).length;
     expect(bloomed).toBeGreaterThan(0);
     expect(inventory.GiveItem(lightbulb)).toBe(true);

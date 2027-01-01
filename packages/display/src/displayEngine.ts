@@ -1,3 +1,4 @@
+import type { SpriteDrawing } from '@dontstarve-web/animation/spriteDrawing';
 import type * as THREE from 'three';
 import { createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ArchiveSprite, SharedArchiveFrames } from '@dontstarve-web/animation/archiveSprite';
@@ -70,6 +71,8 @@ export interface DisplayEngine {
   setDepthOffset?(enabled: boolean): void;
   /** Archive sprites: whether the shared batches drew the last frame. */
   readonly drawnInstanced?: boolean;
+  /** Archive sprites: how the drawn sprite's frames are drawn, and what keeps them out of the shared batches. */
+  readonly drawing?: SpriteDrawing;
   /**
    * Archive sprites: the drawn sprite is a billboard the shared batches turn to the camera themselves; the rotation
    * `faceCamera` gives it then only serves picking and symbol positions.
@@ -180,6 +183,9 @@ export class ArchiveEngine implements DisplayEngine {
   }
   setDepthOffset(enabled: boolean): void {
     this.resident.setDepthOffset(enabled);
+  }
+  get drawing(): SpriteDrawing | undefined {
+    return this.resident.drawing;
   }
   get drawnInstanced(): boolean {
     return this.resident.drawnInstanced;
