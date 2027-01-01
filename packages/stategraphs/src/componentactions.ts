@@ -132,6 +132,8 @@ export interface ComponentActionEntity extends WorkInst {
       'CanOccupy' | 'Occupy' | 'IsOccupied' | 'Harvest'
     >;
     machine?: import('../../componets/src/machine').Machine;
+    battery?: import('../../componets/src/batteryuser').ChargeTarget['components']['battery'];
+    batteryuser?: Pick<import('../../componets/src/batteryuser').BatteryUser, 'ChargeFrom'>;
     portablestructure?: Pick<import('../../componets/src/portablestructure').PortableStructure, 'Dismantle'>;
     oceantrawler?: Pick<import('../../componets/src/oceantrawler').OceanTrawler, 'inst' | 'Lower' | 'Raise' | 'Fix'>;
     shelf?: import('../../componets/src/shelf').Shelf<ItemEntity>;
@@ -211,6 +213,7 @@ export type SceneAction =
   | 'ACTIVATE'
   | 'TURNOFF'
   | 'DISMANTLE'
+  | 'CHARGE_FROM'
   | 'OCEAN_TRAWLER_LOWER'
   | 'OCEAN_TRAWLER_RAISE'
   | 'OCEAN_TRAWLER_FIX'
@@ -264,7 +267,8 @@ export type EquippedAction =
   | 'DEPLOY_TILEARRIVE'
   | 'FILL'
   | 'POUR_WATER'
-  | 'POUR_WATER_GROUNDTILE';
+  | 'POUR_WATER_GROUNDTILE'
+  | 'CHARGE_FROM';
 export type UseItemAction =
   | 'BAIT'
   | 'GIVE'
@@ -279,6 +283,7 @@ export type UseItemAction =
   | 'PLANTSOIL'
   | 'FERTILIZE'
   | 'BATHBOMB'
+  | 'CHARGE_FROM'
   | 'USEKLAUSSACKKEY'
   | 'USEITEMON'
   | 'CAST_POCKETWATCH'
@@ -501,6 +506,12 @@ export const COMPONENT_ACTIONS: {
         actions.push('BATHBOMB');
       }
     },
+    // Lua 1067-1071.
+    batteryuser: (inst, _doer, target, actions, right) => {
+      if (right && inst.hasTag('batteryuser') && target.hasTag('battery')) {
+        actions.push('CHARGE_FROM');
+      }
+    },
     // Lua 1322-1326.
     furnituredecor: (_inst, _doer, target, actions) => {
       if (target.hasTag('furnituredecortaker')) {
@@ -718,6 +729,12 @@ export const COMPONENT_ACTIONS: {
           doer.sg.hasStateTag('channeling'))
       ) {
         actions.push('LOOKAT');
+      }
+    },
+    // Lua 179-183.
+    battery: (inst, doer, actions) => {
+      if (inst.hasTag('battery') && doer.hasTag('batteryuser')) {
+        actions.push('CHARGE_FROM');
       }
     },
     // componentactions.lua 168-173
@@ -955,6 +972,12 @@ export const COMPONENT_ACTIONS: {
     },
   },
   EQUIPPED: {
+    // Lua 2250-2254.
+    batteryuser: (inst, _doer, target, actions, right) => {
+      if (right && inst.hasTag('batteryuser') && target.hasTag('battery')) {
+        actions.push('CHARGE_FROM');
+      }
+    },
     /**
      * Lua 2234-2255: so that an entity under the pointer does not block the toss. Not ported: a client controller,
      * CanTossInWorld and ShouldPreventUnequipping.

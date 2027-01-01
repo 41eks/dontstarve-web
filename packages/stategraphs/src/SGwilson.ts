@@ -4948,6 +4948,8 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
   ActionHandler('TURNOFF', 'give'),
   // Lua 1530-1536. Not ported (Lua 1532, 1534): dohungrybuild and dolongestaction, whose states and tags nothing has.
   ActionHandler('DISMANTLE', inst => (inst.hasTag('fastbuilder') ? 'domediumaction' : 'dolongaction')),
+  // Lua 1688-1690
+  ActionHandler('CHARGE_FROM', (_inst, action) => (action.invobject ? 'catchonfire' : 'doshortaction')),
   ActionHandler('TURNON', 'give'),
   ActionHandler('OCEAN_TRAWLER_LOWER', 'doshortaction'),
   ActionHandler('OCEAN_TRAWLER_RAISE', 'doshortaction'),

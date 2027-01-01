@@ -44,6 +44,7 @@ export interface PlayerActionDoer extends PickupDoer {
       'CanStartBundling' | 'StartBundling' | 'IsBundling' | 'FinishBundling'
     >;
     talker?: { Say(script: string): void };
+    batteryuser?: Pick<import('../../componets/src/batteryuser').BatteryUser, 'ChargeFrom'>;
   };
   CanSoulhop?(): boolean;
   CanBlinkTo?(pos: Vector3): boolean;
@@ -661,6 +662,22 @@ export const ACTION_FNS = {
       // Lua 4598-4599
       portablestructure.Dismantle(act.doer);
       return true;
+    },
+  },
+  // Lua 5866-5882.
+  CHARGE_FROM: {
+    fn: act => {
+      const { target } = act;
+      if (!target || components(act).battery === undefined) {
+        return false;
+      }
+      // Lua 5871-5879: the item, else the doer itself.
+      const batteryuser = act.invobject?.components.batteryuser ?? act.doer?.components.batteryuser;
+      if (batteryuser === undefined) {
+        return false;
+      }
+      const [success, reason] = batteryuser.ChargeFrom(target);
+      return { success, reason };
     },
   },
   // Lua 5097-5117.

@@ -3,14 +3,17 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { scheduler } from '@dontstarve-web/signals';
+import { Battery } from '../../componets/src/battery';
+import { BatteryUser } from '../../componets/src/batteryuser';
 import { CircuitNode } from '../../componets/src/circuitnode';
+import { Fueled } from '../../componets/src/fueled';
 import { Health } from '../../componets/src/health';
 import { PowerLoad } from '../../componets/src/powerload';
 import { Temperature } from '../../componets/src/temperature';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { addComponent } from '../src/components';
 import { InstanceAnimState } from '../src/instanceAnimState';
-import type { PrefabInstance } from '../src/prefabInstance';
+import { createEmptyEntity, type PrefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
 import { SoundEmitter } from '../src/soundEmitter';
 import { SpawnPrefab } from '../src/SpawnPrefab';
@@ -152,6 +155,26 @@ function fieldsOf(inst: PrefabInstance, names: readonly string[], idOf: (inst: u
   return Object.fromEntries(names.map(name => [name, name in read ? read[name]() : (inst as unknown as Fields)[name]]));
 }
 
+/** What nightstick.lua gives its batteryuser, on its fuel. */
+function chargeable(at: THREE.Vector3): PrefabInstance {
+  const { instance: inst } = createEmptyEntity('nightstick');
+  inst.setPosition(at.x, at.y, at.z);
+  const fueled = addComponent(inst, 'fueled', Fueled);
+  // TUNING.NIGHTSTICK_FUEL
+  fueled.InitializeFuelLevel(360);
+  const batteryuser = addComponent(inst, 'batteryuser', BatteryUser);
+  batteryuser.SetChargeMultFn(() => 1 - fueled.GetPercent());
+  batteryuser.SetOnBatteryUsedFn((_inst, _battery, mult) => {
+    if (mult! <= 0 || fueled.IsFull()) {
+      return [false, 'CHARGE_FULL'];
+    }
+    fueled.SetPercent(Math.min(fueled.GetPercent() + mult!, 1));
+    return [true];
+  });
+  batteryuser.SetAllowPartialCharge(true);
+  return inst as PrefabInstance;
+}
+
 /** Runs the recorded scene's entities and steps on the ported prefabs. */
 async function replay(scene: RecordedScene) {
   const { name, steps } = scene;
@@ -219,6 +242,23 @@ async function replay(scene: RecordedScene) {
   spy(PowerLoad.prototype, ['SetLoad'], 'powerload', self =>
     [...insts.values()].find(({ components }) => components.powerload === (self as unknown)),
   );
+  const charges: unknown[][] = [];
+  const spyCharges = (prototype: object, component: string, methods: readonly string[]) => {
+    for (const method of methods) {
+      const target = prototype as Record<string, (...args: unknown[]) => unknown>;
+      const original = target[method];
+      vi.spyOn(target, method).mockImplementation(function (this: unknown, ...args) {
+        const called = [idOf((this as { inst: unknown }).inst), `${component}:${method}`];
+        const given = args.filter(arg => arg !== undefined).map(arg => idOf(arg) ?? arg);
+        charges.push(['call', ...called, ...given]);
+        const answer = original.apply(this, args);
+        charges.push(['return', ...called, ...[answer].flat().filter(value => value !== undefined)]);
+        return answer;
+      });
+    }
+  };
+  spyCharges(Battery.prototype, 'battery', ['CanBeUsed', 'ResolvePartialChargeMult', 'OnUsed']);
+  spyCharges(BatteryUser.prototype, 'batteryuser', ['ChargeFrom']);
   let heads = 0;
   /** What a deployed generator was called until its step gave it its id, by that id. */
   const aliases = new Map<string, string>();
@@ -240,6 +280,10 @@ async function replay(scene: RecordedScene) {
   const active = new Map<string, readonly string[]>();
   for (const { id, prefab, position = [0, 0, 0], health, tags, components, player, userid, skills } of entities) {
     const at = new THREE.Vector3(...position.map(value => value * UNIT));
+    if (prefab === 'nightstick') {
+      add(id, chargeable(at));
+      continue;
+    }
     if (!player) {
       add(id, SpawnPrefab(prefab!, at)!);
       continue;
@@ -249,6 +293,9 @@ async function replay(scene: RecordedScene) {
     addComponent(inst, 'health', Health, health);
     if (components?.includes('temperature')) {
       addComponent(Object.assign(inst, { GetIsWet: () => false }), 'temperature', Temperature);
+    }
+    if (components?.includes('batteryuser')) {
+      addComponent(inst, 'batteryuser', BatteryUser);
     }
     active.set(id, skills ?? []);
     inst.components.skilltreeupdater = { IsActivated: skill => active.get(id)!.includes(skill) };
@@ -272,7 +319,6 @@ async function replay(scene: RecordedScene) {
     insts.get(id)!.components[component as 'fueled'] as unknown as Record<string, (...args: unknown[]) => unknown>;
   const settle = () => Promise.resolve();
   const saves: Record<string, unknown>[] = [];
-  const answered: [method: string, answer: unknown][] = [];
   let phase = 'dusk';
   const run: Record<string, (value: never) => unknown> = {
     async advance(ticks: number) {
@@ -290,7 +336,7 @@ async function replay(scene: RecordedScene) {
     season: (season: 'winter') => testWorld.season.set({ season, progress: 0.5 }),
     moveTo: ([id, x, y, z]: [string, number, number, number]) => insts.get(id)!.setPosition(x * UNIT, y, z * UNIT),
     component: ([id, name, method, ...args]: [string, string, string, ...unknown[]]) =>
-      answered.push([method, component(id, name)[method](...args.map(arg => insts.get(arg as string) ?? arg))]),
+      component(id, name)[method](...args.map(arg => insts.get(arg as string) ?? arg)),
     work: ([id, worker, amount]: [string, string, number]) =>
       component(id, 'workable').WorkedBy(insts.get(worker), amount),
     health: ([id, percent]: [string, number]) => insts.get(id)!.components.health!.SetPercent(percent, true),
@@ -351,7 +397,7 @@ async function replay(scene: RecordedScene) {
     await settle();
     look(states[index], index);
   }
-  return { traces: structuredClone(traces), aliases, seen, saves, answered };
+  return { traces: structuredClone(traces), aliases, seen, saves, charges };
 }
 
 interface SaveOperation {
@@ -419,51 +465,35 @@ it.each([
 });
 
 /**
- * nightstick, WX-78 and components/batteryuser.lua are not ported: the calls they made in the recording are made here
- * on the ported generator, which has to answer and pay as the original did.
+ * wx is the recorded player with a bare batteryuser. nightstick is not ported: `star` is an entity with its fuel and the
+ * callbacks it gives its batteryuser (nightstick.lua 107-123), so this compares the components, not the prefab.
  */
-it('winona_battery_low: what battery-charges asks of the battery', async () => {
+it('winona_battery_low: battery-charges, as batteryuser draws from the battery', async () => {
   const scene = await recorded('winona_battery_low', 'battery-charges');
-  const { operations, states, steps } = scene as unknown as {
-    steps: Record<string, unknown>[];
+  const { operations, states } = scene as unknown as {
     states: SceneState[];
-    operations: { kind: string; name: string; entity?: string; args?: unknown[] }[];
+    operations: { kind: string; name: string; entity: string; args?: unknown[] }[];
   };
-  // The steps that are not the unported users' own, with the battery calls of the others in their place.
-  const calls: Record<string, unknown>[][] = [];
-  const answers: unknown[] = [];
-  for (const { kind, name, entity, args = [] } of operations) {
-    if (kind === 'step') {
-      calls.push([]);
-    } else if (name.startsWith('battery:') && kind === 'call') {
-      calls.at(-1)!.push({ component: [entity, 'battery', name.slice('battery:'.length), 'wx', ...args.slice(1)] });
-    } else if (name.startsWith('battery:') && kind === 'return') {
-      answers.push(name === 'battery:OnUsed' ? undefined : name === 'battery:CanBeUsed' ? args : args[0]);
-    }
-  }
-  expect(calls).toHaveLength(steps.length);
-  const ofUser = (step: Record<string, unknown>) => (step.component as string[] | undefined)?.[0] === 'star';
-  const played = steps.map((step, i) => (calls[i].length ? calls[i] : ofUser(step) ? [] : [step]));
-  const isCharge = (step: Record<string, unknown>) => (step.component as string[] | undefined)?.[2] === 'ChargeFrom';
-  expect(steps.filter(isCharge)).toHaveLength(9);
-  const entities = scene.entities.filter(({ id }) => id !== 'star');
-  const { traces, seen, answered } = await replay({
-    ...scene,
-    entities,
-    steps: played.flat(),
-    states: played.flatMap((steps, i) => steps.map(() => states[i])),
-  } as never);
-  expect(answered.filter(([method]) => method !== 'SetPercent').map(([, answer]) => answer)).toEqual(
-    answers.map(answer =>
-      Array.isArray(answer) ? answer : typeof answer === 'number' ? expect.closeTo(answer, 4) : answer,
-    ),
+  const { traces, seen, charges } = await replay(scene);
+  const near = (value: unknown) => (typeof value === 'number' ? expect.closeTo(value, 3) : value);
+  expect(charges).toEqual(
+    operations
+      .filter(({ kind, name }) => ['call', 'return'].includes(kind) && /^battery(user)?:/.test(name))
+      .map(({ kind, name, entity, args = [] }) => [
+        kind,
+        entity,
+        name,
+        ...args.map(arg => near((arg as { entity?: string }).entity ?? arg)),
+      ]),
   );
+  expect(charges.filter(([kind, , name]) => kind === 'call' && name === 'batteryuser:ChargeFrom')).toHaveLength(9);
   for (const id of ['battery', 'other']) {
     expectNear(traces[id], luaTrace(scene, [id]), 1);
-    const last = states.at(-1)!.entities.find(({ entity }) => entity === id)!.fields!;
-    const fields = seen.findLast(({ entity }) => entity === id)!.fields;
-    for (const [field, value] of Object.entries(last)) {
-      expectClose(fields[field], value, `${field} of ${id}`, TOLERANCES[field]);
+  }
+  for (const { step, entity, fields } of seen) {
+    const row = states[step].entities.find(row => row.entity === entity)!;
+    for (const [field, value] of Object.entries(row.fields ?? {})) {
+      expectClose(fields[field], value, `${field} of ${entity} after step ${step}`, TOLERANCES[field]);
     }
   }
 });
