@@ -111,11 +111,11 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
     expect(rose.planted).toBeUndefined();
     rose.components.burnable!.Ignite();
     await settle();
-    // The fire has a display of its own under the rose's model, drawn from the shared batches once its frames load.
+    // The fire has a display of its own under the rose's model, drawn by itself for the bloom pass.
     const [fire] = rose.components.burnable!.fxchildren;
     await drawn(fire.transform.model);
     expect(fire.transform.model.parent).toBe(model);
-    expect(prefabDisplay(fire.transform.model)!.drawnInstanced).toBe(true);
+    expect(prefabDisplay(fire.transform.model)!.drawnInstanced).toBe(false);
     env.awake.set(false);
     await settle();
     expect(displays.renderEntities).toEqual([]);
