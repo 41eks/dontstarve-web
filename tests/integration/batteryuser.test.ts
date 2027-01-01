@@ -69,7 +69,7 @@ function setup() {
 
 it('an item charges at the 13th frame with a right click, and its failure is explained', () => {
   const s = setup();
-  // No ported item has one: this is the component and the action alone.
+  // The component and the action alone: nightstick.test.ts charges the real morning star.
   const item = createEmptyEntity('nightstick').instance as unknown as ItemEntity;
   const batteryuser = addComponent(item, 'batteryuser', BatteryUser<ItemEntity>);
   let full = false;

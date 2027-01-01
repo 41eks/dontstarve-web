@@ -274,6 +274,7 @@ export type PlayerCarryItem =
   | 'bugnet'
   | 'fishingrod'
   | 'hammer'
+  | 'nightstick'
   | 'nightsword'
   | 'pocketwatch_weapon'
   | 'lucy'

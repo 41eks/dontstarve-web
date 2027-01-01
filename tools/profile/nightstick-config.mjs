@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { args, firstArgs, ops, written } from './config-helpers.mjs';
-import { floatingConfig, heldItemArt, launchHaunt } from './held-item.mjs';
+import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { nightstickScenes } from './nightstick-scenes.mjs';
 import { byName } from './spider-profile.mjs';
@@ -174,4 +174,8 @@ export default {
   profile,
   config,
   signatures,
+  catalogSection: 'equipment',
+  catalog: config => ({
+    [config.prefab]: { skinArchives: config.skins, maxFuel: config.fueled.maxFuel, ground: heldItemGround(config) },
+  }),
 };

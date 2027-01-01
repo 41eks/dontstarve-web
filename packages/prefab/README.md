@@ -300,7 +300,7 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 薇诺娜的聚光灯（`winona_spotlight.ts`、`winona_spotlight_item.ts`）和发电机（`winona_battery_low.ts`、`winona_battery_low_item.ts`）的配置、clip 和皮肤来自各自的
 `generated/*.schema.ts`。发电机给 5 单位内的聚光灯供电（`circuitnode`、`powerload`）；聚光灯在夜里找附近的玩家，灯头转向并照着他们，
 几盏灯会分配玩家。发电机燃料上限 180，只接受 `nitre`；空载和带负载时消耗不同，烧完即断电。折叠成物品后燃料保留，在地上或物品栏里都能加 `nitre`，展开后继续用。
-其他物品可以向它充电（`battery`），每次 160 秒电量，充电的组件 `batteryuser` 和动作 `CHARGE_FROM` 已有，但用它的晨星和 WX-78 还没有移植；暗影燃料要有技能才能添加。
+其他物品可以向它充电（`battery`），每次 160 秒电量：拿着晨星锤 `nightstick` 右键点发电机即可（`CHARGE_FROM`），WX-78 还没有移植；暗影燃料要有技能才能添加。
 `c_spawn("winona_spotlight")`、`c_spawn("winona_battery_low")` 无额外参数，不能 `c_give`；折叠的聚光灯和发电机用 `c_give("winona_spotlight_item")`、
 `c_give("winona_battery_low_item")` 或 `c_spawn` 取得，但只有带 `handyperson` 标签的角色能展开、带 `portableengineer` 标签的能拆除，目前没有可选角色带这两个标签。
 灯头、光源和范围圈不入档。
@@ -477,6 +477,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 `c_spawn("beef_bell")` 在鼠标位置生成皮弗娄牛铃，`c_give("beef_bell", count)` 放入物品栏（不堆叠）。拿着铃铛对野生皮弗娄牛使用 `USEITEMON`（建立联系），摇铃第 15 帧时绑定：牛跟随持铃者，铃铛换成 `idle2` 动画与 `beef_bell_linked` 图标，并带 `nobundling` 标签。已绑定的铃铛在物品栏右键 `STOPUSINGITEM`（断开联系）。牛已有主人、牛已死亡或身上另有已绑定的铃铛时不能绑定；捡起第二个已绑定的铃铛会丢下先前那个。`c_save()` 把绑定的牛存进铃铛的 `beef_record`（世界实体列表中不再单独出现），读档后重新生成并绑定。皮肤 `cowbell_round`。命名、骑乘、驯化和牛的服饰没有移植。
 
 `c_spawn("voidcloth_umbrella")` 在鼠标位置生成暗影伞。`c_give("voidcloth_umbrella", count)` 给予指定数量的独立暗影伞，默认一把。它装备在手部，`MAGIC` 燃料 7200 秒，佩戴时每秒消耗 1（酸雨时改为恢复 1），防水 1，佩戴者阴影变为 2.2×1.4，并带手持特效 `voidcloth_umbrella_fx`（随装备生成，不能单独 `c_spawn`）。放在地上可开关（`TURNON`／`TURNOFF`，冷却 0.5 秒）：打开时形成半径 16 的雨罩，罩内免雨，燃料每秒消耗 1.5，附近玩家掉理智，且不能捡起；放入物品栏或漂在水上时自动关闭。燃料耗尽后不消失，变为损坏形态并失去 `equippable`，手持时先放回物品栏再发 `umbrellaranout`；`forgerepairable` 只接受虚空布料修补套件 `voidcloth_kit`，该套件未移植。`c_save()` 保存剩余燃料（满燃料不写）、雨罩开关和湿度，读档后打开的雨罩直接处于展开状态。没有原版皮肤。
+
+`c_spawn("nightstick")` 在鼠标位置生成晨星锤（`nightstick.ts`，光源在 `nightstickfire.ts`）。`c_give("nightstick", count)` 给予指定数量的独立晨星锤，默认一把。装备在手部，伤害 28.9，攻击带电：干燥目标 1.5 倍，潮湿目标最多 2.5 倍，绝缘目标 1 倍，命中时有电火花，能让可触电的生物触电。只有拿在手里才发光并消耗燃料（360 秒），不能添加燃料，只能拿着它右键点发电机 `winona_battery_low` 充电（`CHARGE_FROM`，电量不足时充一部分）；耗尽后消失。皮肤 `nightstick_swamp`。`c_save()` 保存 ID、位置、皮肤、燃料和湿度。
 
 `c_spawn("lunarplant_kit")` 在鼠标位置生成亮茄修补套件。`c_give("lunarplant_kit", count)` 给予指定数量，默认一个，每堆最多 10 个。把它拖到耐久不满的亮茄装备（当前只有 `pickaxe_lunarplant`）上右键执行 `REPAIR`（长动作）：目标耐久回满，损坏形态随之恢复，套件消耗一个，玩家收到 `repair` 事件。目标在水面漂浮或玩家搬运重物时不提供该动作；耐久已满时动作失败，不消耗套件。配方需要月亮锻造台，未移植，只能用调试命令获得。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
 

@@ -6510,6 +6510,38 @@
       },
       "sinks": true
     },
+    "nightstick": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/nightstick.lua",
+      "name": "晨星锤",
+      "icon": "nightstick.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "nightstick.zip",
+      "buildArchives": [
+        "nightstick.zip",
+        "swap_nightstick.zip"
+      ],
+      "bank": "nightstick",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "nightstick_swamp": "dynamic/nightstick_swamp.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.1,
+          0.4,
+          1.1
+        ],
+        "bankSwap": {
+          "floatIndex": -19.0,
+          "build": "swap_nightstick",
+          "symbol": "swap_nightstick"
+        }
+      }
+    },
     "reskin_tool": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/reskin_tool.lua",
       "name": "清洁扫把",
@@ -14482,6 +14514,12 @@
       "itemId": "multitool_axe_pickaxe",
       "name": "镐斧",
       "icon": "multitool_axe_pickaxe_pickaxeaxe.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "nightstick_swamp": {
+      "itemId": "nightstick",
+      "name": "原始晨星锤",
+      "icon": "nightstick_swamp.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "nightsword_cotl": {

@@ -520,8 +520,9 @@ def main():
                    'anim/dynamic/tornado_crow.zip', 'anim/dynamic/tornado_crow.dyn'])
     # ruins_bat.lua: the ground bank ruins_bat is drawn with the held build swap_ruins_bat.
     add('ruins_bat', 'ruins_bat', 'swap_ruins_bat', 'idle', 'ruins_bat', animation_archive='ruins_bat.zip')
-    # nightstick.lua: separate ground and swap builds. Its item is not ported yet.
-    assets.update(['anim/nightstick.zip', 'anim/swap_nightstick.zip'])
+    # nightstick.lua: overlaid with the Lua-recorded configuration at runtime.
+    add('nightstick', 'nightstick', 'nightstick', 'idle', 'nightstick')
+    assets.add('anim/swap_nightstick.zip')
     # reskin_tool.lua uses its idle ground pose and a separate held build.
     add('reskin_tool', 'reskin_tool', 'reskin_tool', 'idle', 'reskin_tool')
     assets.add('anim/swap_reskin_tool.zip')

@@ -129,10 +129,10 @@ function electric_attach(inst: FoodBuffInstance, target: FoodBuffTarget): void {
             return;
           }
         }
-        // Not ported (Lua 79-82): weapons with an electric stimuli, which do their own FX; no ported weapon has one.
-        //   if data.weapon.components.weapon ~= nil and data.weapon.components.weapon.stimuli == "electric" then
-        //     return
-        //   end
+        // Lua 79-82: --weapon already has electric stimuli, so probably does its own FX
+        if (data.weapon.components.weapon?.stimuli === 'electric') {
+          return;
+        }
       }
       // Lua 85
       const projectile = data.projectile as PrefabInstance | undefined;

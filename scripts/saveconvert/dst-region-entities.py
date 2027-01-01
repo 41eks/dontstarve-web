@@ -226,6 +226,14 @@ def campfire_fuel(value, context):
     context.write('fueled', {'fuel': value['fuel']})
 
 
+def nightstick_fuel(value, context):
+    """fueled.lua OnSave: the fuel below TUNING.NIGHTSTICK_FUEL; out of it the morning star is removed."""
+    if (not isinstance(value, dict) or set(value) != {'fuel'} or value['fuel'] == 0
+            or not in_range(value['fuel'], 0, EQUIPMENT['nightstick']['maxFuel'])):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
 def voidcloth_umbrella_fuel(value, context):
     """fueled.lua OnSave: the fuel below TUNING.VOIDCLOTH_UMBRELLA_PERISHTIME (7200), 0 when broken."""
     if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 7200):
@@ -996,6 +1004,9 @@ ENTITIES = {
     'staff_tornado': equipment_entity('staff_tornado'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
     'pickaxe_lunarplant': equipment_entity('pickaxe_lunarplant'),
+    # nightstick.lua has no OnSave: the fuel while it is not full, and the moisture. burnable and batteryuser save nothing.
+    'nightstick': entity({'fueled': nightstick_fuel, 'inventoryitemmoisture': inventory_item_moisture('clamped')},
+                         empty=True, skins=set(EQUIPMENT['nightstick']['skinArchives']), height='raised'),
     # voidcloth_umbrella.lua has no OnSave: the MAGIC fuel while it is not full, the dome's switch and the moisture.
     'voidcloth_umbrella': entity({'fueled': voidcloth_umbrella_fuel, 'machine': machine_switch,
                                   'inventoryitemmoisture': inventory_item_moisture('source')},

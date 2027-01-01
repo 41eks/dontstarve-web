@@ -447,6 +447,7 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['eyebrellahat', 'standard-sinking', ['subject']],
   ['fossil_piece', 'standard-sinking', ['subject']],
   ['glasscutter', 'standard-sinking', ['subject']],
+  ['nightstick', 'standard-sinking', ['subject']],
   ['hambat', 'standard-sinking', ['subject']],
   ['hutch_fishbowl', 'standard-sinking', ['subject']],
   ['lunarplant_kit', 'standard-sinking', ['subject']],

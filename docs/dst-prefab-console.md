@@ -712,7 +712,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `firesuppressor` | 可生成 | 不能入栏 | `prefabs/firesuppressor.lua`：建成即开机，搜索 15 单位内的火、冒烟和枯萎植物并发射 `snowball`；关机后监视紧急情况；燃料 2400（可烧的燃料和 `nitre`）；项目存档 `fueled.fuel`（满燃料时省略）与 `machine.ison` |
 | `winona_spotlight` | 可生成 | 不能入栏 | `prefabs/winona_spotlight.lua`：由 5 单位内的 `winona_battery_low` 供电，夜里转向附近的玩家照明；可拆成 `winona_spotlight_item`；项目存档 `winonaSpotlight`（朝向、距离、剩余电力、技能） |
 | `winona_spotlight_item` | 可生成 | 可入栏 | `prefabs/winona_spotlight.lua`：带 `handyperson` 标签的玩家才能展开 |
-| `winona_battery_low` | 可生成 | 不能入栏 | `prefabs/winona_battery_low.lua`：硝石燃料 180，给 5 单位内的电路供电；可拆成 `winona_battery_low_item`；添加暗影燃料需要技能，带 `batteryuser` 的晨星和 WX-78 未移植，所以还没有东西向它充电；项目存档 `fueled.fuel`、`winonaBatteryLow` |
+| `winona_battery_low` | 可生成 | 不能入栏 | `prefabs/winona_battery_low.lua`：硝石燃料 180，给 5 单位内的电路供电；可拆成 `winona_battery_low_item`；添加暗影燃料需要技能，可给晨星锤 `nightstick` 充电，WX-78 未移植；项目存档 `fueled.fuel`、`winonaBatteryLow` |
+| `nightstick` | 可生成 | 可入栏，不堆叠 | `prefabs/nightstick.lua`：手部带电武器，拿着时发光并消耗燃料 360，从发电机充电（`batteryuser`），耗尽后移除；光源 `nightstickfire` 随装备生成，不入档；人偶装备 `onequiptomodel` 未移植；项目存档 `fueled.fuel`、湿度和皮肤 `nightstick_swamp` |
 | `winona_battery_low_item` | 可生成 | 可入栏 | `prefabs/winona_battery_low.lua`：可加硝石，带 `handyperson` 标签的玩家才能展开；项目存档 `fueled.fuel`、`winonaBatteryLow`（暗影燃料） |
 | `mushroom_light` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |
 | `mushroom_light2` | 可生成 | 不能入栏 | `prefabs/mushroom_light.lua`：4 格发光物品点灯，`preserver` 0.25 倍腐坏；存档 `container.items`、`building.burnt`、`lunarhailbuildup` |

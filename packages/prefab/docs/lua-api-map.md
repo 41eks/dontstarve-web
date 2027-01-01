@@ -215,7 +215,7 @@
 | `inst:AddComponent("circuitnode")` 及 `SetRange`／`SetFootprint`／`ConnectTo(tag)`／`ForEachNode` | `addComponent(inst, 'circuitnode', CircuitNode)` 的同名方法（`componets/src/circuitnode.ts`） | `winona_battery_low.ts`、`winona_spotlight.ts` | 距离为 DST 单位，不换算，查询时才换算；先换算会让恰好 5 单位的两台连不上 |
 | `inst:AddComponent("powerload")`、`SetLoad(load, idle)` | `addComponent(inst, 'powerload', PowerLoad)` 的同名方法 | `winona_spotlight.ts` | |
 | `inst:AddComponent("battery")`、`SetCanBeUsedFn`／`SetOnUsedFn`／`SetResolvePartialChargeMultFn` | `addComponent(inst, 'battery', Battery)` 的同名方法；`CanBeUsed` 返回 `[success, reason]` | `winona_battery_low.ts`、`lightning_rod.ts` | 部分充电的结果 0 是有效值，不退回 `mult` |
-| `inst:AddComponent("batteryuser")`、`SetChargeMultFn`／`SetOnBatteryUsedFn`／`SetAllowPartialCharge`／`ChargeFrom` | `addComponent(inst, 'batteryuser', BatteryUser)` 的同名方法；动作 `CHARGE_FROM`（物品用右键，角色自己充电走 SCENE） | 还没有 prefab 使用 | `SetOnBatteryUsedFn` 的回调和 `ChargeFrom` 返回 `[success, reason]` |
+| `inst:AddComponent("batteryuser")`、`SetChargeMultFn`／`SetOnBatteryUsedFn`／`SetAllowPartialCharge`／`ChargeFrom` | `addComponent(inst, 'batteryuser', BatteryUser)` 的同名方法；动作 `CHARGE_FROM`（物品用右键，角色自己充电走 SCENE） | `nightstick.ts` | `SetOnBatteryUsedFn` 的回调和 `ChargeFrom` 返回 `[success, reason]` |
 | `inst:AddComponent("portablestructure")`、`SetOnDismantleFn` | `addComponent(inst, 'portablestructure', PortableStructure)` 的同名方法；右键动作 `DISMANTLE` | `winona_spotlight.ts` | 容器和睡袋的检查未移植 |
 | `fueled:SetCanTakeFuelItemFn`／`SetTakeFuelItemFn`／`SetMultiplierFn` | `inst.components.fueled` 的同名方法 | `winona_battery_low.ts` | `SetTakeFuelItemFn` 在物品移除前调用，`SetTakeFuelFn` 在移除后 |
 | `AnimState:GetVisualBB()` 的高度 | `GetVisualHeight(inst)`（`visualBounds.ts`），DST 单位 | `lunarthrall_plant.ts` | 高度来自 `scripts/import-visual-bounds.py` 导入的 anim.bin 帧框，不等待美术；归档要先加入该脚本，未加入时抛错 |
@@ -447,6 +447,9 @@
 | `eater:AddDebuff(name, "buff_attack")` 等 `foodbuffs.lua` 增益 | `AddDebuff(eater, name, 'buff_attack')`（`debuffs.ts`），增益由 `foodbuffs.ts` 的 `MakeBuff` 生成 | `preparedfoods.ts` 的 `shroomcake` | 增益名与 prefab 名不同时，在 `FOOD_DEBUFF_NAMES` 登记，存档解析按它核对 |
 | `target:PushEvent("foodbuffattached", { buff, priority })` | `target.PushEvent('foodbuffattached', { buff, priority })`，由玩家的 `Wisecracker` 在下一次 `OnUpdate` 说出 | `foodbuffs.ts` | `Wisecracker` 只移植了增益台词；台词键在 `import-speech.py` 的 `FOOD_BUFFS` 登记 |
 | `inst:AddComponent("electricattacks")`、`AddSource`、`RemoveSource` | `addComponent(inst, 'electricattacks', ElectricAttacks)` 及同名方法；最后一个来源移除时组件自行移除 | `lightninggoat.ts`、`foodbuffs.ts` | `Combat.DoAttack` 据此把攻击当作 `electric` |
+| `weapon:SetElectric(damage_mult, wet_damage_mult)`、`SetOverrideStimuliFn(fn)` | `inst.components.weapon` 的同名方法 | `nightstick.ts` | 不传倍率时用 `TUNING` 的 1.5 和 1；`Combat.DoAttack`、`attack_can_electrocute` 和带电食物据此判断 |
+| `equippable:SetOnPocket(fn)` | `inst.components.equippable.SetOnPocket(fn)` | `nightstick.ts` | 玩家或生物的物品栏收下物品时调用；放进容器时不调用，与 Lua 一致 |
+| 手持物品的光源 `SpawnPrefab("nightstickfire")` 加 `entity:SetParent(owner.entity)` | `spawnLightEntity(fn())` 传入自建实例，再 `setParent(lightParent)` | `nightstick.ts` | 光源的字段和监听写在返回值的 `instance` 上 |
 | `SpawnElectricHitSparks(inst, target, flash)` | `componentutil.ts` 的同名函数 | `foodbuffs.ts` | |
 | `CommonHandlers.HitRecoveryDelay(inst, delay, max_hitreacts, skip_cooldown_fn)` | 同名函数（`commonstates.ts`） | `SGLeif.ts` | `SGLeif` 的 `attacked` 自己判断硬直间隔 |
 | `combat:SetHurtSound(path)` | `Combat.SetHurtSound(path)` | `grassgekko.ts` | `GetAttacked` 在格挡分支和扣血后通过 `inst.SoundEmitter` 播放 |

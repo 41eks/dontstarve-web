@@ -1700,7 +1700,12 @@ export class InventoryStore {
     for (const [key, address] of changed) {
       const entity = this.getEntity(address);
       if (entity && entity !== previous.get(key)) {
-        entity.components.inventoryitem.OnPutInInventory(this.holderOf(address.containerId));
+        const holder = this.holderOf(address.containerId);
+        entity.components.inventoryitem.OnPutInInventory(holder);
+        // inventory.lua GiveItem and SetActiveItem, Lua 1023 and 1155; container.lua has none.
+        if (holder === this.actor && address.containerId !== PLAYER_EQUIPMENT_CONTAINER_ID) {
+          entity.components.equippable?.ToPocket();
+        }
       }
     }
     this.notify([...changed.values()], changedEquipmentKinds([...changed.values()]));

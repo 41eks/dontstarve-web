@@ -39,6 +39,8 @@ EVENTS_BY_PREFAB = {
     # firesuppressor.lua and SGfiresuppressor.lua; fx.lua splash_snow_fx plays the impact of its snowball.
     'firesuppressor': (('dontstarve_DLC001', ('common/machine_fuel', *(f'common/firesupressor_{event}' for event in (
         'on', 'off', 'idle', 'chuff', 'warningbell', 'spin', 'shoot', 'craft', 'impact')))),),
+    # nightstick.lua: its loop while it is held.
+    'nightstick': (('dontstarve_DLC001', ('common/morningstar',)),),
     # winona_spotlight.lua, winona_battery_low.lua and SGwilson.lua's dismantling; the hit is the catapult's.
     'winona_spotlight': (
         ('dontstarve', ('common/together/catapult/hit', *(f'common/together/spot_light/{event}' for event in (

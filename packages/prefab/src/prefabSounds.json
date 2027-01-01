@@ -5489,6 +5489,9 @@
    "dontstarve/cave/nightmare_spawner_open_LP",
    "dontstarve/cave/nightmare_spawner_open"
   ],
+  "nightstick": [
+   "dontstarve_DLC001/common/morningstar"
+  ],
   "ocean_trawler": [
    "monkeyisland/trawlingpole/open",
    "monkeyisland/trawlingpole/close",

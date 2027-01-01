@@ -2145,6 +2145,13 @@ const sounds = {
     loop: false,
     volume: 0.4466835856437683,
   },
+  // nightstick.lua onequip -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab nightstick.
+  'dontstarve_DLC001/common/morningstar': {
+    bank: 'stuff',
+    streams: [26],
+    loop: true,
+    volume: 0.07943282276391983,
+  },
   // staff_tornado.lua -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab tornado.
   'dontstarve_DLC001/common/tornado': {
     bank: 'buzzard',

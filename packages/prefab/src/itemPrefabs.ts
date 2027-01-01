@@ -124,6 +124,7 @@ import { RUINS_RELIC_ITEM_IDS } from './ruinsrelic';
 import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
 import { rockAvocadoFruitPrefabs } from './rock_avocado_fruit';
+import { NIGHTSTICK_ID, nightstickPrefab } from './nightstick';
 import { ruinsBatPrefab, RUINS_BAT_CONFIG } from './ruins_bat';
 import { staffTornadoPrefab, STAFF_TORNADO_CONFIG } from './staff_tornado';
 import { torchPrefabs } from './torch';
@@ -152,6 +153,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       moonrockidol: moonrockidolPrefab(world),
       [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
+      [NIGHTSTICK_ID]: nightstickPrefab(world),
       [RUINS_BAT_CONFIG.prefab]: ruinsBatPrefab(world),
       [STAFF_TORNADO_CONFIG.prefab]: staffTornadoPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
@@ -421,6 +423,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'telestaff',
       'orangestaff',
       'icestaff',
+      NIGHTSTICK_ID,
       'ruins_bat',
       'staff_tornado',
       'trident',

@@ -6,14 +6,13 @@ import { scheduler } from '@dontstarve-web/signals';
 import { Battery } from '../../componets/src/battery';
 import { BatteryUser } from '../../componets/src/batteryuser';
 import { CircuitNode } from '../../componets/src/circuitnode';
-import { Fueled } from '../../componets/src/fueled';
 import { Health } from '../../componets/src/health';
 import { PowerLoad } from '../../componets/src/powerload';
 import { Temperature } from '../../componets/src/temperature';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { addComponent } from '../src/components';
 import { InstanceAnimState } from '../src/instanceAnimState';
-import { createEmptyEntity, type PrefabInstance } from '../src/prefabInstance';
+import type { PrefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
 import { SoundEmitter } from '../src/soundEmitter';
 import { SpawnPrefab } from '../src/SpawnPrefab';
@@ -155,26 +154,6 @@ function fieldsOf(inst: PrefabInstance, names: readonly string[], idOf: (inst: u
   return Object.fromEntries(names.map(name => [name, name in read ? read[name]() : (inst as unknown as Fields)[name]]));
 }
 
-/** What nightstick.lua gives its batteryuser, on its fuel. */
-function chargeable(at: THREE.Vector3): PrefabInstance {
-  const { instance: inst } = createEmptyEntity('nightstick');
-  inst.setPosition(at.x, at.y, at.z);
-  const fueled = addComponent(inst, 'fueled', Fueled);
-  // TUNING.NIGHTSTICK_FUEL
-  fueled.InitializeFuelLevel(360);
-  const batteryuser = addComponent(inst, 'batteryuser', BatteryUser);
-  batteryuser.SetChargeMultFn(() => 1 - fueled.GetPercent());
-  batteryuser.SetOnBatteryUsedFn((_inst, _battery, mult) => {
-    if (mult! <= 0 || fueled.IsFull()) {
-      return [false, 'CHARGE_FULL'];
-    }
-    fueled.SetPercent(Math.min(fueled.GetPercent() + mult!, 1));
-    return [true];
-  });
-  batteryuser.SetAllowPartialCharge(true);
-  return inst as PrefabInstance;
-}
-
 /** Runs the recorded scene's entities and steps on the ported prefabs. */
 async function replay(scene: RecordedScene) {
   const { name, steps } = scene;
@@ -280,10 +259,6 @@ async function replay(scene: RecordedScene) {
   const active = new Map<string, readonly string[]>();
   for (const { id, prefab, position = [0, 0, 0], health, tags, components, player, userid, skills } of entities) {
     const at = new THREE.Vector3(...position.map(value => value * UNIT));
-    if (prefab === 'nightstick') {
-      add(id, chargeable(at));
-      continue;
-    }
     if (!player) {
       add(id, SpawnPrefab(prefab!, at)!);
       continue;
@@ -464,10 +439,7 @@ it.each([
   });
 });
 
-/**
- * wx is the recorded player with a bare batteryuser. nightstick is not ported: `star` is an entity with its fuel and the
- * callbacks it gives its batteryuser (nightstick.lua 107-123), so this compares the components, not the prefab.
- */
+/** wx is the recorded player with a bare batteryuser. */
 it('winona_battery_low: battery-charges, as batteryuser draws from the battery', async () => {
   const scene = await recorded('winona_battery_low', 'battery-charges');
   const { operations, states } = scene as unknown as {

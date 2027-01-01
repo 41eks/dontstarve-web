@@ -45,6 +45,41 @@
     }
   },
   "equipment": {
+    "nightstick": {
+      "skinArchives": {
+        "nightstick_swamp": "dynamic/nightstick_swamp.zip"
+      },
+      "maxFuel": 360,
+      "ground": {
+        "animationArchive": "nightstick.zip",
+        "buildArchives": [
+          "nightstick.zip",
+          "swap_nightstick.zip"
+        ],
+        "bank": "nightstick",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "wildfireprotected",
+          "batteryuser",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            1.1,
+            0.4,
+            1.1
+          ],
+          "bankSwap": {
+            "floatIndex": -19,
+            "build": "swap_nightstick",
+            "symbol": "swap_nightstick"
+          }
+        }
+      }
+    },
     "hambat": {
       "skinArchives": {
         "hambat_dessert": "dynamic/hambat_dessert.zip",

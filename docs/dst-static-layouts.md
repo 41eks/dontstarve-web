@@ -251,6 +251,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 铥矿棒 `ruins_bat` 按同一规则导入：`finiteuses.uses`（1～200 的整数，省略时按满耐久 200）、可选的 `inventoryitemmoisture` 和皮肤 `ruins_bat_an`／`ruins_bat_arcane`／`ruins_bat_heavy`。`weapon` 和 `shadowlevel` 没有 `OnSave`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。`shadowtentacle` 的 `persists = false`，源档不含它。
 
+晨星锤 `nightstick` 按同一规则导入：`fueled.fuel`（0～360，省略时按满燃料 360）、可选的 `inventoryitemmoisture` 和皮肤 `nightstick_swamp`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。光源 `nightstickfire` 的 `persists = false`，源档不含它。
+
 天气风向标 `staff_tornado` 按同一规则导入：`finiteuses.uses`（1～15 的整数，省略时按满耐久 15）、可选的 `inventoryitemmoisture` 和皮肤 `tornado_stick_crow`。`spellcaster` 没有 `OnSave`。最新 `Cluster_65` 的地表 0/0 把、洞穴 1/1 把已导入。`tornado` 的 `persists = false`，源档不含它。
 
 浇水壶 `wateringcan` 的地面记录必须带 `finiteuses.uses`（0～40 的整数），原版 `SetDoesNotStartFull` 会写入每个壶的用量，包括空壶的 0。另外可带湿度和 `wateringcan_cactus`／`wateringcan_rustic` 皮肤。最新 Master 快照中的 1 个已导入，用量 40；Caves 中没有。`premiumwateringcan` 尚未移植，仍不导入。
