@@ -28,6 +28,7 @@
     "./bitmapFont": "./src/bitmapFont.ts",
     "./atlasImage": "./src/atlasImage.ts",
     "./animState": "./src/animState.ts",
+    "./spriteDrawing": "./src/spriteDrawing.ts",
     "./transformRoot": "./src/transformRoot.ts",
     "./units": "./src/units.ts",
     "./oceanShading": "./src/oceanShading.ts",

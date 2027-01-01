@@ -1,3 +1,4 @@
+import type { SpriteDrawing } from './spriteDrawing';
 import type { ReadonlyVector3 } from './transformRoot';
 import { NO_OCEAN_SHADING, type SpriteOceanShading } from './oceanShading';
 import * as THREE from 'three';
@@ -503,6 +504,9 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   }
   setDepthOffset(enabled: boolean): void {
     this.sprite?.setDepthOffset(enabled);
+  }
+  get drawing(): SpriteDrawing | undefined {
+    return this.sprite?.drawing;
   }
   get drawnInstanced(): boolean {
     return this.sprite?.drawnInstanced ?? false;
