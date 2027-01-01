@@ -1,5 +1,11 @@
 {
  "global": [
+  "meta4/winona_battery/battery_level_1_f19",
+  "meta4/winona_battery/battery_level_2_f19",
+  "meta4/winona_battery/battery_level_3_f19",
+  "meta4/winona_battery/battery_level_4_f19",
+  "meta4/winona_battery/battery_level_5_f19",
+  "meta4/winona_battery/battery_level_6_f19",
   "dontstarve_DLC001/common/iceboulder_hit",
   "dontstarve/beefalo/chew",
   "dontstarve/creatures/monkey/throw",
@@ -8170,6 +8176,8 @@
   ],
   "winona_battery_low": [
    "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
    "dontstarve/common/together/battery/place",
    "dontstarve/common/together/battery/up",
    "dontstarve/common/together/battery/down",
@@ -8178,6 +8186,8 @@
   ],
   "winona_battery_low_item": [
    "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
    "dontstarve/common/together/battery/place",
    "dontstarve/common/together/battery/up",
    "dontstarve/common/together/battery/down",
@@ -8186,6 +8196,8 @@
   ],
   "winona_battery_low_item_placer": [
    "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
    "dontstarve/common/together/battery/place",
    "dontstarve/common/together/battery/up",
    "dontstarve/common/together/battery/down",
