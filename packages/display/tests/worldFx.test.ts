@@ -1,4 +1,5 @@
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
+import { bloomDraws } from '@dontstarve-web/animation/bloomedSprites';
 import { bindTestCamera } from '../../../tests/fixtures/worldContentFixture';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { readFile } from 'node:fs/promises';
@@ -193,6 +194,18 @@ it('draws the source tint, alpha and final offset in the batches, and is release
       expect(prefabDisplay(model)!.drawnInstanced).toBe(true);
     }
     const batches = await renderBatches(scene);
+    // Of them only the lightning blooms, and the bloom buffer draws only its instances.
+    const bloomed = () => {
+      let count = 0;
+      for (const draw of bloomDraws(scene)) {
+        draw.traverse(object => {
+          count += object instanceof THREE.InstancedMesh ? object.count : 0;
+        });
+      }
+      return count;
+    };
+    expect(bloomed()).toBeGreaterThan(0);
+    expect(bloomed()).toBeLessThan(batches.reduce((count, mesh) => count + mesh.count, 0));
     // die_fx's brown SetMultColour is its build's material colour, which the batch of that build draws with.
     expect(batches.some(mesh => Math.abs(mesh.material.color.r - 90 / 255) < 1e-6)).toBe(true);
     // sanity_raise's tintalpha is its instance's opacity.
@@ -207,6 +220,11 @@ it('draws the source tint, alpha and final offset in the batches, and is release
     expect(portal.instance.sprite.sprite.value.depthOffset).toBe(true);
     expect(portal.instance.persists).toBe(false);
     expect(portal.instance.hasTag('FX')).toBe(true);
+    lightning.instance.AnimState.ClearBloomEffectHandle();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await renderBatches(scene);
+    expect(bloomed()).toBe(0);
+    expect(prefabDisplay(lightning.model)!.drawnInstanced).toBe(true);
     fx.dispose();
     for (const { instance } of [sanity, smoke, lightning, portal]) {
       expect(instance.isRemoved).toBe(true);

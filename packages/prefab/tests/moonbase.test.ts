@@ -6,6 +6,7 @@ import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { findActionEntity } from '../src/actionEntity';
 import { prefabInstance } from '../src/prefabInstance';
+import { AnimState } from '@dontstarve-web/animation/animState';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -554,7 +555,11 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     'fetch',
     vi.fn(() => new Promise<Response>(() => {})),
   );
-  const owner = new PrefabInstance('moonbase', new SpriteState({ name: 'idle_full', billboard: true }));
+  class Moonbase extends PrefabInstance {
+    readonly staffAnimState = new AnimState();
+  }
+  const owner = new Moonbase('moonbase', new SpriteState({ name: 'idle_full', billboard: true }));
+  const blooms = () => owner.staffAnimState.json.value.bloom === true;
   const effects = new MoonbaseEffects(owner, new SpriteResources('/dst/data/anim'));
   const attached = (prefab: string) =>
     [...owner.sprite.fx.value.entries()].filter(([key]) => key.startsWith(`${prefab}:`)).map(([, fx]) => fx.sprite);
@@ -562,7 +567,9 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
   const advance = (frames: number) => scheduler.advance(frames * FRAMES);
   try {
     // staffcoldlightfx: appear (16 frames), then a random idle on its animover.
+    expect(blooms()).toBe(false);
     effects.showCold();
+    expect(blooms()).toBe(true);
     advance(15.5);
     expect(clip('staffcoldlightfx')).toBe('appear');
     advance(0.5);
@@ -579,6 +586,22 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     advance(0.5);
     expect(attached('positronbeam_back')).toHaveLength(0);
     expect(attached('positronbeam_front')).toHaveLength(0);
+
+    // StopLight leaves the base blooming under its star; without one, StartLight and StopLight switch it.
+    advance(9);
+    expect(blooms()).toBe(true);
+    effects.hideCold();
+    expect(blooms()).toBe(false);
+    effects.start(1);
+    advance(2.5);
+    expect(blooms()).toBe(false);
+    advance(1);
+    expect(blooms()).toBe(true);
+    effects.stop();
+    advance(8);
+    expect(blooms()).toBe(true);
+    advance(1.5);
+    expect(blooms()).toBe(false);
 
     // FinishFX: lunar_full_pst (27 frames), removed GetCurrentAnimationLength() + 2 frames later.
     effects.start(3);

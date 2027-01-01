@@ -108,8 +108,8 @@
 | `lootdropper:SetChanceLootTable(nil)`、读 `lootdropper.chanceloottable` | `SetChanceLootTable(undefined)`、只读 `chanceloottable` | `sculptures.ts` | 清除共享表后 `GenerateLoot` 不再按表掉落 |
 | `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
-| 整个实体的 `SetBloomEffectHandle("shaders/anim.ksh")`、`ClearBloomEffectHandle()` | `inst.AnimState.SetBloomEffectHandle()`、`ClearBloomEffectHandle()`，并在 `fn` 里 `inst.sprite.setAnimState(inst.AnimState.json)` | `ruins_statue_mage.ts`、`lightninggoat.ts` | `LightingPipeline` 的泛光通道（`postprocess_bloom.ksh`）绘制；挡在前面的实体会被当成它的一部分。泛光的实体离开合批单独绘制。`fx.lua` 的 `bloom` 是 `FxDefinition.bloom`。地面和手持的物品（`lightbulb`、`wormlight`、`moonglass_charged` 等）数量多，离开合批的代价大，尚未接上 |
-| `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |
+| 整个实体的 `SetBloomEffectHandle("shaders/anim.ksh")`、`ClearBloomEffectHandle()` | `inst.AnimState.SetBloomEffectHandle()`、`ClearBloomEffectHandle()`，并在 `fn` 里 `inst.sprite.setAnimState(inst.AnimState.json)` | `ruins_statue_mage.ts`、`lightninggoat.ts` | `LightingPipeline` 的泛光通道（`postprocess_bloom.ksh`）绘制；挡在前面的实体会被当成它的一部分。泛光的实体仍留在合批里，泛光通道另用自己的批次只画它们（`bloomDraws`）。`fx.lua` 的 `bloom` 是 `FxDefinition.bloom`。物品在 `constructedItemPrefab` 的构造函数或 `configure` 里声明 |
+| `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `winona_battery_low.ts` | 局部光晕近似 |
 | `ClearSymbolBloom` | `AnimState.ClearSymbolBloom(symbol)` | `SGbishop.ts`（`attack_shoot`） | |
 | `AnimState:GetSymbolPosition(symbol, 0, 0, 0)` | `GetSymbolPosition(inst, symbol, target)`（`follower.ts`） | `bishop.ts`（`UpdateShotFx`） | 写入世界坐标；当前帧没有该符号或美术未绘制时返回 `false` |
 | `SetOrientation(OnGround)` | `sprite.setGround(order)` | `atrium_gate.ts` | |

@@ -43,6 +43,8 @@ export class MonkeyPillarInstance extends PrefabInstance {
       falloff: 0.8,
       colour: [125 / 255, 125 / 255, 125 / 255],
     });
+    this.sprite.setAnimState(this.AnimState.json);
+    this.AnimState.SetBloomEffectHandle();
     this.sprite.setLightOverride(0.25);
 
     // Constructor-only dependencies: inspectable's tag is its source constructor's.

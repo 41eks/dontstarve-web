@@ -1,4 +1,5 @@
 import type { PrefabDisplay, SpriteResources, SpriteState } from '@dontstarve-web/display';
+import type { AnimState } from '@dontstarve-web/animation/animState';
 import { createArchiveEntity, type EntityTask, type PrefabInstance } from './prefabInstance';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
@@ -6,6 +7,9 @@ import { PlaySound, type SoundHandle } from './sound';
 import { polarLight } from './stafflight';
 import { SPRITE_SCALE } from '@dontstarve-web/animation/units';
 import { createSignal, readonlySignal, GetTime } from '@dontstarve-web/signals';
+
+/** The moonbase, by the AnimState it declares to its display. */
+type MoonbaseOwner = PrefabInstance & { readonly staffAnimState: AnimState };
 
 interface Fx {
   readonly key: string;
@@ -55,10 +59,10 @@ export class MoonbaseEffects {
   private readonly oneShots = new Set<SoundHandle>();
   private lightstarttask?: EntityTask;
   private lightstoptask?: EntityTask;
-  private readonly owner: PrefabInstance;
+  private readonly owner: MoonbaseOwner;
   /** The world's shared sources: moonbase_fx for the beam and pulse, star_cold for the staff's cold light. */
   private readonly sprites: SpriteResources;
-  constructor(owner: PrefabInstance, sprites: SpriteResources) {
+  constructor(owner: MoonbaseOwner, sprites: SpriteResources) {
     this.owner = owner;
     this.sprites = sprites;
   }
@@ -72,6 +76,9 @@ export class MoonbaseEffects {
       entity => {
         entity.persists = false;
         entity.addTag(cold ? 'HASHEATER' : 'FX');
+        // positronbeam.lua 38 and 103, stafflight.lua 108
+        entity.sprite.setAnimState(entity.AnimState.json);
+        entity.AnimState.SetBloomEffectHandle();
         entity.sprite.setLightOverride(1);
       },
       this.owner.status,
@@ -104,13 +111,23 @@ export class MoonbaseEffects {
   }
   private startLight(): void {
     this.cancelLight();
-    this.lightstarttask = this.owner.DoTaskInTime(3 / 30, owner =>
-      owner.light.set({ radius: 6, intensity: 0.75, falloff: 0.75, colour: [128 / 255, 128 / 255, 1] }),
-    );
+    this.lightstarttask = this.owner.DoTaskInTime(3 / 30, owner => {
+      owner.light.set({ radius: 6, intensity: 0.75, falloff: 0.75, colour: [128 / 255, 128 / 255, 1] });
+      // moonbase.lua 77-79
+      if (!this.cold) {
+        this.owner.staffAnimState.SetBloomEffectHandle();
+      }
+    });
   }
   private stopLight(): void {
     this.cancelLight();
-    this.lightstoptask = this.owner.DoTaskInTime(9 / 30, owner => owner.light.set(null));
+    this.lightstoptask = this.owner.DoTaskInTime(9 / 30, owner => {
+      owner.light.set(null);
+      // moonbase.lua 44-46
+      if (!this.cold) {
+        this.owner.staffAnimState.ClearBloomEffectHandle();
+      }
+    });
   }
   private cancelLight(): void {
     this.lightstarttask?.Cancel();
@@ -219,6 +236,10 @@ export class MoonbaseEffects {
       return;
     }
     const cold = (this.cold = this.create('staffcoldlightfx', 'appear', 1, true));
+    // moonbase.lua 165-167
+    if (!this.owner.light.peek()) {
+      this.owner.staffAnimState.SetBloomEffectHandle();
+    }
     // PlayAnimation("appear"), then ListenForEvent("animover", PlayRandomStarIdle).
     cold.instance.AnimState.PlayAnimation('appear');
     cold.instance.ListenForEvent('animover', () =>
@@ -232,6 +253,10 @@ export class MoonbaseEffects {
     if (this.cold) {
       this.remove(this.cold);
       this.cold = undefined;
+      // moonbase.lua 175-177
+      if (!this.owner.light.peek()) {
+        this.owner.staffAnimState.ClearBloomEffectHandle();
+      }
     }
     this.coldSound?.stop();
     this.coldSound = undefined;

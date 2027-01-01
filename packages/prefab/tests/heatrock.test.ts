@@ -102,6 +102,7 @@ it('derives range from temperature signals, updates icons in effects and preserv
   const image = () => entity.components.inventoryitem.image.value!.icon;
   try {
     expect(rock.range.value).toBe(5);
+    expect(entity.AnimState.json.value.bloom).toBe(true);
     expect(image()).toBe('heat_rock5.tex');
     // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
     Update(0);
@@ -116,6 +117,7 @@ it('derives range from temperature signals, updates icons in effects and preserv
     expect(entity.highTemp).toBeUndefined();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(image()).toBe('heat_rock3.tex');
+    expect(entity.AnimState.json.value.bloom).not.toBe(true);
     // Ambient-only changes also derive a new range; the exact +30 boundary stays in range 4.
     ambient.set(13);
     Update(0);

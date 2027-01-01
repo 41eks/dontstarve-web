@@ -275,9 +275,8 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 `persists = false`），各自 `OnActivated(owner, is_front)`：`Hide("back" / "front")`，
 以 `Follower.FollowSymbol` 跟随玩家的 `hair`（非 layered，只取位置），声明 `SetFinalOffset(±1)` 与 `SetNoFaced()`，
 并播放自己的 `activate_pre` → `activate_loop`。两者由各自的 display 绘制，分别排在玩家之前与之后。实体的 AnimState 声明 `SetSymbolLightOverride("flame_swap", 0.5)`；
-有皮肤时 `SetSkin` 覆盖 `p4_piece` / `fx_glow`。用源冠冕贴图的局部模糊加色光晕近似原版
-`SetBloomEffectHandle`；模糊限制在图集元素边界内。原版只给 `flame_swap` 设光照覆盖，
-`fx_glow` 与光晕在夜间由冠冕自身光源照亮。理智下降时 `OnDeactivated` 播放 `activate_pst`，
+有皮肤时 `SetSkin` 覆盖 `p4_piece` / `fx_glow`。整层以 `SetBloomEffectHandle` 进入泛光通道。
+原版只给 `flame_swap` 设光照覆盖，`fx_glow` 在夜间由冠冕自身光源照亮。理智下降时 `OnDeactivated` 播放 `activate_pst`，
 动画结束移除实体及其跟随声明；卸下帽子立即移除。种子火焰（`SetFlameLevel`）及其雪量回调仍待移植；
 `flame_swap` 的符号颜色已声明为原版的 RGBA (1, 1, 1, 0.2)。独立的光源子节点使用原版半径 4（本场景 12）、强度 0.8、衰减 0.5 和空容器
 的黄绿色光。创建玩家时通过 `options.sanityPercent` 注入拥有者的只读理智比例 signal，
@@ -391,8 +390,8 @@ inventory.Unequip('hand'); // 收回背包；mininglantern 的规则决定何时
 
 萤火虫的 prefab 声明 `fireflies.zip` 和 `instancedAnimations: ['swarm_loop']`，由管理器的共享资源绘制：`swarm_loop` 预合成完整帧后实例化，`swarm_pre` / `swarm_pst`
 仍使用共享帧几何。虫群的播放和完成回调独立；休眠释放实体视觉并退出实例批次，唤醒时
-重新绑定当前逻辑动画，异步创建的过期结果立即释放。源 bloom 效果沿用共享 lightmap 中的
-`lightOverride`，实例属性传递各实体的覆盖值，发光半径和淡入淡出仍由原控制器负责。
+重新绑定当前逻辑动画，异步创建的过期结果立即释放。虫群以 `SetBloomEffectHandle` 泛光，并设
+`lightOverride` 使夜间不变暗，实例属性传递各实体的覆盖值，发光半径和淡入淡出仍由原控制器负责。
 昼夜与位置监听在休眠时保持门控；`tickingarea` 恢复为 true 后，显隐 effect 先检查同步后的昼夜，
 白天立即清除旧光照、淡变与延迟任务并隐藏虫群、禁用 NET。活动区进入白天或白天丢弃也立即隐藏。
 萤火虫声明 `inst.CanMouseThrough`：悬停时向玩家的动作选取器询问它的左右键动作，只有手持 `bugnet`
@@ -424,7 +423,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 应用支持 `c_give("lightbulb")` 获取荧光果，Shift+右键丢一颗到地面发光；
 点击拾回背包后该地面光源消失，失败的拾取会保持发光。存档恢复的荧光果也会发光。
 图标从真实 inventory atlas 读取，地面模型使用原始动画，不使用图标回退。
-本次提供局部照明，尚未接入原版 Bloom 后处理、腐坏和食用效果。
+地面的荧光果按原版泛光。
 
 用 `c_give("firestaff")` 获取火杖，装备后右键地面上的树枝（`twigs`）、牛毛（`beefalowool`）或木炭（`charcoal`）。火球命中后点燃物品，每次命中消耗 1 点耐久和 1 点理智。树枝燃烧 7.5 游戏秒，牛毛和木炭燃烧 15 游戏秒，烧完在原处留下灰烬。
 
@@ -586,7 +585,7 @@ prefab、装备回调和动作状态图只调用 `PlaySound()`；它们不预加
 
 
 当前实现手持、施法动作、临时施法照明和矮星局部照明；尚未接入魔杖耐久、
-理智消耗、矮星加热／引燃、独立施法特效和 Bloom 后处理。热的矮星挂有 `cooker`，可在上面烹饪生食。
+理智消耗、矮星加热／引燃和独立施法特效。热的矮星挂有 `cooker`，可在上面烹饪生食。
 
 清洁扫把的 `ReskinActionController` 由 `@dontstarve-web/stategraphs/reskin_tool` 导出，
 `ReskinEffects` 和装备资源由 `@dontstarve-web/prefab/reskin_tool` 导出。玩家手持时右键有已导入皮肤的建筑或地面物品，
@@ -602,7 +601,7 @@ prefab、装备回调和动作状态图只调用 `PlaySound()`；它们不预加
 不持久化属性及 sprite 的符号覆盖、照明和单次动画；`packages/display` 的 `PrefabDisplayGroup` /
 `PrefabDisplay` 负责模型创建、场景挂载、朝向、绘制与释放，通过 `preloadSharedArchiveSprite()`
 共享资源和帧几何。烟雾生成后独立存在，不跟随目标位置。每帧部件合入一个 Mesh，按真实目标脚点排序，
-第 16 帧移除特效；不保存临时特效。当前渲染器不提供原版 Bloom 后处理。
+第 16 帧移除特效；不保存临时特效。
 声音经共享 `PlaySound()` 播放：开始时 `dontstarve/wilson/attack_weapon`，提交时
 `dontstarve/common/together/reskin_tool`，幽灵画笔改用 `terraria1/skins/spectrepaintbrush`。
 FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。

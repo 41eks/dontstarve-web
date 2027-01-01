@@ -65,8 +65,16 @@ export class HeatRock {
     // Evaluate restored temperature without spending a charge; fresh stones remain neutral.
     this.TemperatureChange(false);
     // UpdateImages: PlayAnimation(range, true) on the inst's own AnimState, on the ground, in a container or equipped.
+    // The hottest range blooms.
+    entity.sprite.setAnimState(entity.AnimState.json);
     this.stopAnimation = createEffect(() => {
-      entity.sprite.start(String(this.rangeMemo.get()));
+      const range = this.rangeMemo.get();
+      entity.sprite.start(String(range));
+      if (range === 5) {
+        entity.AnimState.SetBloomEffectHandle();
+      } else {
+        entity.AnimState.ClearBloomEffectHandle();
+      }
     });
     // ChangeImageName(skinname..range): the inventory image is a pure function of the sprite json's skin and range
     // clip. Catalog entries are constant, so sprite writes that keep the image do not reach the item tile.

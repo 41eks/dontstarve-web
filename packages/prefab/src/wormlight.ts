@@ -55,7 +55,14 @@ function itemfn(inst: ItemEntity): void {
 }
 
 export function wormlightPrefabs(world: ItemPrefabWorld): Record<typeof WORMLIGHT_ID, ItemPrefabDefinition> {
-  return { [WORMLIGHT_ID]: constructedItemPrefab(WORMLIGHT_ID, world, itemfn, inst => inst.light.set(LIGHT)) };
+  return {
+    [WORMLIGHT_ID]: constructedItemPrefab(WORMLIGHT_ID, world, itemfn, inst => {
+      // Lua 71
+      inst.sprite.setAnimState(inst.AnimState.json);
+      inst.AnimState.SetBloomEffectHandle();
+      inst.light.set(LIGHT);
+    }),
+  };
 }
 
 // Not ported: the functions below, as their scaffold gives them.

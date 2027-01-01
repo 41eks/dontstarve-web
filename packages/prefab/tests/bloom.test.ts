@@ -2,8 +2,10 @@ import { bloomedSprites } from '@dontstarve-web/animation/bloomedSprites';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { scheduler } from '@dontstarve-web/signals';
 import { readFile } from 'node:fs/promises';
-import { Scene, Vector3 } from 'three';
+import { Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
+import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { bishopPrefabs } from '../src/bishop';
 import { bishopChargePrefabs } from '../src/bishop_charge';
 import { brambleFxPrefabs } from '../src/bramblefx';
@@ -11,10 +13,12 @@ import { campfirefirePrefabs } from '../src/campfirefire';
 import { characterFirePrefabs } from '../src/character_fire';
 import { electricChargedFxPrefabs } from '../src/electric_charged_fx';
 import { firePrefabs } from '../src/fire';
+import { monkeyPillarPrefabs } from '../src/monkeypillar';
 import { nightlightFlamePrefabs } from '../src/nightlight_flame';
 import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from '../src/prefabInstance';
 import { shadowtentaclePrefabs } from '../src/shadowtentacle';
 import { sparksPrefabs } from '../src/sparks';
+import { staffLightPrefabs } from '../src/stafflight';
 import { staffProjectilePrefabs } from '../src/staff_projectile';
 import { tentaclePrefabs } from '../src/tentacle';
 import { wargMutatedFxPrefabs } from '../src/warg_mutated_fx';
@@ -40,6 +44,8 @@ const PREFABS = {
   ...bishopPrefabs(),
   ...bishopChargePrefabs(),
   ...worldFxPrefabs(),
+  ...staffLightPrefabs(),
+  ...monkeyPillarPrefabs(),
   ...tentaclePrefabs(),
   ...shadowtentaclePrefabs(),
 } as unknown as Record<string, PrefabEntityDefinition<PrefabInstance>>;
@@ -80,6 +86,9 @@ it.each([
   ['bramblefx_armor_upgrade', true],
   ['warg_mutated_breath_fx', true],
   ['bishop_charge2_fx', true],
+  ['stafflight', true],
+  ['staffcoldlight', true],
+  ['monkeypillar', true],
   // fx.lua's `bloom`, from the generated table and from the entries written by hand.
   ['firesplash_fx', true],
   ['halloween_moonpuff', true],
@@ -93,6 +102,43 @@ it.each([
   try {
     expect(declared(s.spawn(prefab)).some(state => state.bloom)).toBe(bloom);
   } finally {
+    s.dispose();
+  }
+});
+
+it('blooms the glowing items on the ground, in their shared batch and not while held', async () => {
+  const s = setup();
+  const inventory = createPickupInventory();
+  const world = new ItemWorldFixture(
+    s.scene,
+    new PerspectiveCamera(),
+    undefined,
+    inventory,
+    '/dst/data/anim',
+    new Object3D(),
+  );
+  const at = new Vector3(5, 0, -7);
+  try {
+    const glowing = ['lightbulb', 'wormlight', 'wormlight_lesser', 'moonglass_charged', 'fireflies'];
+    const items = glowing.map(itemId => world.spawnGroundItem({ itemId, count: 1 }, at));
+    const plain = world.spawnGroundItem({ itemId: 'moonglass', count: 1 }, at);
+    for (const inst of items) {
+      expect([inst.prefab, declared(inst).some(state => state.bloom)]).toEqual([inst.prefab, true]);
+    }
+    expect(declared(plain).some(state => state.bloom)).toBe(false);
+    const [lightbulb] = items;
+    const display = prefabDisplay(lightbulb.transform.model)!;
+    await display.artLoaded();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(display.drawnInstanced).toBe(true);
+    const bloomed = bloomedSprites(s.scene).length;
+    expect(bloomed).toBeGreaterThan(0);
+    expect(inventory.GiveItem(lightbulb)).toBe(true);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(bloomedSprites(s.scene)).toHaveLength(bloomed - 1);
+  } finally {
+    world.dispose();
+    inventory.dispose();
     s.dispose();
   }
 });
