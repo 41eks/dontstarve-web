@@ -491,6 +491,7 @@
     "staff_tornado",
     "multitool_axe_pickaxe",
     "pickaxe_lunarplant",
+    "nightstick",
     "voidcloth_umbrella",
     "bomb_lunarplant",
     "hutch_fishbowl",
@@ -904,6 +905,10 @@
       "imported": 2
     },
     "pickaxe_lunarplant": {
+      "source": 0,
+      "imported": 0
+    },
+    "nightstick": {
       "source": 0,
       "imported": 0
     },
