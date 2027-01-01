@@ -163,9 +163,9 @@ it('restores a skinned snow Chester and round-trips a world spawn through debug 
     expect(chester.sprite.sprite.value).toMatchObject({
       clip: { name: CONFIG.initialClip, loop: false },
       skinId: 'chester_horn',
-      facingMode: 4,
       source: { bank: CONFIG.bank, buildArchive: CONFIG.variants.NORMAL.build },
     });
+    expect(chester.transform.facing.peek()).toMatchObject({ faces: 4 });
     await prefabDisplay(chester.transform.model)!.artLoaded();
     expect(context.fetch.mock.calls.flat()).toEqual(
       expect.arrayContaining([

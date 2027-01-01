@@ -85,7 +85,8 @@ it('loads a saved mast with the clips, tags, bank and component values mast.lua 
     // knot_tie is requested before the art loads, so it settles (display AGENTS.md residency) into the queued loop.
     expect(clip(inst)).toMatchObject({ name: 'open_loop', loop: true });
     expect(queue(inst)).toEqual([]);
-    expect(inst.sprite.sprite.value).toMatchObject({ billboard: true, facingRotation: 0, facingMode: 8 });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 8, rotation: 0 });
+    expect(inst.sprite.sprite.value.billboard).toBe(true);
     expect(definitions.mast_malbatross).toMatchObject({
       assets: {
         animationArchive: 'boat_mast_malbatross_wip.zip',
@@ -158,7 +159,8 @@ it('rebuilds the declared clip and appearance after tile sleep', async () => {
     // The knot_tie transition settles while asleep; the queued open_loop is what comes back.
     expect(inst.sprite.currentAnimation).toBe('open_loop');
     expect(clip(inst)).toMatchObject({ name: 'open_loop', loop: true });
-    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 8, billboard: true });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 8, rotation: 0 });
+    expect(inst.sprite.sprite.value.billboard).toBe(true);
     expect(inst.sprite.sprite.value.appearance).toEqual(before.appearance);
     expect(records()).toEqual([saved]);
   } finally {
@@ -227,7 +229,10 @@ it('keeps a c_spawn mast through c_save and a reload, and rejects c_give', async
     };
     await second.registry.restoreAll({ mast_malbatross: [skinned] });
     const restored = second.prefabs.get('skinned-mast')!;
-    expect([restored.skinId, restored.sprite.sprite.value.facingRotation]).toEqual(['mast_malbatross_wagstaff', 135]);
+    expect([restored.skinId, restored.transform.facing.peek()]).toEqual([
+      'mast_malbatross_wagstaff',
+      { faces: 8, rotation: 135 },
+    ]);
     expect(second.records().find(record => record.id === 'skinned-mast')).toEqual(skinned);
   } finally {
     first.dispose();

@@ -294,7 +294,7 @@ describe('PlayerController', () => {
       s.player.position.x = 10 - 1.9;
       s.locomotor.update(16, 1 / 30);
       expect(s.animation.sg.pushBufferedAction).toHaveBeenCalledOnce();
-      expect(s.playerInstance.sprite.sprite.value.facingRotation).toBeCloseTo(0);
+      expect(s.playerInstance.transform.facing.peek()).toMatchObject({ rotation: expect.closeTo(0) });
       expect(s.locomotor.bufferedAction).toBeUndefined();
       expect(s.equipped.entity.components.finiteuses.remaining).toBeUndefined();
       expect(s.animation.hit()).toBe(true);

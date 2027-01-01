@@ -94,8 +94,10 @@ class FxInst implements WilsonFx {
 
   /** Transform:SetFourFaced: the art has one view for every facing, mirrored with the reader's, who holds still. */
   private face(): void {
-    const { facing = 8, mirrored } = this.owner.instance.sprite.sprite.value;
-    this.instance.sprite.setFacing(facing, mirrored);
+    const facing = this.owner.instance.transform.facing.peek();
+    if (facing) {
+      this.instance.transform.facing.declare(facing);
+    }
   }
 
   private play(name: string): void {

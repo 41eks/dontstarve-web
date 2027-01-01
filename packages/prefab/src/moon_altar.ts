@@ -264,7 +264,7 @@ function spawnShock(inst: MoonAltarInstance): void {
     shock => {
       shock.persists = false;
       shock.addTag('FX');
-      shock.sprite.setFacingRotation(inst.transform.rotation);
+      shock.transform.facing.declare({ faces: 8, rotation: inst.transform.rotation });
       shock.AnimState.PlayAnimation(SHOCK_CLIP, false);
       shock.AddSoundEmitter();
     },

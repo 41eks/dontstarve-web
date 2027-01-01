@@ -22,7 +22,6 @@ import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { EntitySaveRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import type { BeeGraph, BeeStateName } from '../../packages/stategraphs/src/SGbee';
-import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -76,7 +75,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    { cameraHeading: createSignal(0) },
     () => light.level,
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);

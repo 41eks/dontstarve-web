@@ -73,7 +73,6 @@ import { winonaBatterySparksRegistration } from '@dontstarve-web/prefab/winona_b
 import {
   registerMolehills,
   registerLightFlierFlowers,
-  createRabbitWorld,
   registerBeeQueenHives,
   registerBeeQueens,
   registerDragonflies,
@@ -199,11 +198,10 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, deerFxRegistration);
   registerPrefabFamily(target, waterProjectileRegistration);
   registerPrefabFamily(target, winonaBatterySparksRegistration);
-  const moleWorld = registerMolehills(target, services);
+  const moleWorld = registerMolehills(target);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
-  const rabbitWorld = createRabbitWorld(services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld }, reskinEffects);
+  registerItems(target, services, { moleWorld, lightflierWorld }, reskinEffects);
   registerBundleContainer(target, services);
   registerStaffLights(target);
   registerStaffCastingLights(target);
@@ -318,7 +316,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, bullkelpPlantRegistration, {});
   registerPrefabFamily(target, oceanVineRegistration);
   registerPrefabFamily(target, reedsRegistration, {});
-  registerPrefabFamily(target, wormlightPlantRegistration, { cameraHeading: services.view.cameraHeading });
+  registerPrefabFamily(target, wormlightPlantRegistration, {});
   registerPrefabFamily(target, catcoondenRegistration, {});
   registerPrefabFamily(target, tentacleRegistration);
   registerMastMalbatross(target);

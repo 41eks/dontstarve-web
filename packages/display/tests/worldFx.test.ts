@@ -311,9 +311,9 @@ it('turns a faced fx.lua effect with its rotation, and leaves a nofaced one a bi
     await Promise.all([manager.preloadArt('shock_arc_fx'), manager.preloadArt('honey_splash')]);
     TurnFx(SpawnPrefab('shock_arc_fx', new THREE.Vector3(1, 0, 2))!, 90);
     TurnFx(SpawnPrefab('honey_splash', new THREE.Vector3(1, 0, 2))!, 90);
-    const [arc, splash] = manager.renderEntities.map(({ object }) => prefabInstance(object)!.sprite.sprite.get());
-    expect([arc.facingRotation, arc.facingMode]).toEqual([90, 8]);
-    expect(splash.facingRotation).toBeUndefined();
+    const [arc, splash] = manager.renderEntities.map(({ object }) => prefabInstance(object)!.transform.facing.peek());
+    expect(arc).toEqual({ faces: 8, rotation: 90 });
+    expect(splash).toBeUndefined();
   } finally {
     manager.dispose();
     displays.dispose();

@@ -178,8 +178,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
 }
 
 export interface PlantPrefabWorld {
-  /** TheCamera heading in degrees, for two- and four-facing art. */
-  readonly cameraHeading?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** Rain belongs to the injected world. */
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
   /** Without it every plant is active. */

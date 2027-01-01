@@ -1,5 +1,6 @@
 import { Group, MathUtils, type Vector3Like } from 'three';
 import { markTransformDirty, TransformRoot, type ReadonlyVector3 } from '@dontstarve-web/animation/transformRoot';
+import { FacingState } from '@dontstarve-web/display';
 import type { Memo, TileStateQuery } from '@dontstarve-web/signals';
 import { TileTracker } from '../../componets/src/tileManager';
 
@@ -12,6 +13,8 @@ export class Transform {
   readonly #model: Group;
   readonly #onDirty: TransformDirtyHandler;
   #tracker?: TileTracker;
+  /** Transform:Set*Faced and the heading its views are of; the display picks the view of it from the camera. */
+  readonly facing = new FacingState();
   /** No map until the first getTileActivity with a query. */
   #areas?: Map<TileStateQuery, { area: Memo<boolean> | undefined; owners: number }>;
   readonly #syncTile = () => {
@@ -84,12 +87,14 @@ export class Transform {
 
   setRotation(degrees: number): void {
     this.#model.rotation.y = MathUtils.degToRad(degrees);
+    this.facing.turn(degrees);
     this.markDirty();
   }
 
   /** A save record's heading, which it holds in radians: no round trip through degrees, so a reload saves it unchanged. */
   setSavedRotation(radians: number): void {
     this.#model.rotation.y = radians;
+    this.facing.turn(this.rotation);
     this.markDirty();
   }
 

@@ -114,7 +114,8 @@ it('loads imported gekkos with their clip, tags, hidden tail and the bank and bu
     for (const inst of [first, second]) {
       expect(inst.status.value).toBe('active');
       expect(inst.sg.stateName).toBe('idle');
-      expect(inst.sprite.sprite.value).toMatchObject({ clip: IDLE, facingMode: CONFIG.facings });
+      expect(inst.sprite.sprite.value).toMatchObject({ clip: IDLE });
+      expect(inst.transform.facing.peek()).toMatchObject({ faces: CONFIG.facings });
       expect(inst.sprite.sprite.value.appearance.get('anim-state')).toMatchObject({ kind: 'anim-state' });
       expect([...inst.listTags()]).toEqual(expect.arrayContaining([...CONFIG.tags]));
       expect(inst.physics.json.value).toMatchObject({ mass: CONFIG.physics.mass });

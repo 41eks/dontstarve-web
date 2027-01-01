@@ -8,7 +8,6 @@ import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch
 import { chesterRegistration, getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
-import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
@@ -62,9 +61,8 @@ import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
-export function registerMolehills(target: ScenePrefabTarget, { view }: ScenePrefabInputs<'view'>) {
+export function registerMolehills(target: ScenePrefabTarget) {
   const habitat = createMoleHabitat({
-    cameraHeading: view.cameraHeading,
     // The spawned mole is set down where it comes out, as SpawnPrefab and Transform:SetPosition do.
     showMole: (entity, position) => {
       entity.setPosition(position.x, 0, position.z);
@@ -74,23 +72,15 @@ export function registerMolehills(target: ScenePrefabTarget, { view }: ScenePref
   return habitat;
 }
 
-/** The rabbits' world, which the birds share: the camera heading the art follows. */
-export function createRabbitWorld({ view }: ScenePrefabInputs<'view'>): RabbitWorld {
-  return {
-    cameraHeading: view.cameraHeading,
-  };
-}
-
 /** lightflier_flower on the shared manager, and the lightfliers' world: their formations and SpawnPrefab("lightflier"). */
 export function registerLightFlierFlowers(
   target: ScenePrefabTarget,
-  { view, dstLighting }: ScenePrefabInputs<'view' | 'dstLighting'>,
+  { dstLighting }: ScenePrefabInputs<'dstLighting'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
   const habitat = new LightFlierHabitat({
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
-    cameraHeading: view.cameraHeading,
     getHomes: () =>
       prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<
         import('@dontstarve-web/prefab/lightflier_flower').LightFlierFlowerInstance

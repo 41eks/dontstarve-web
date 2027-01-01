@@ -46,13 +46,7 @@ import {
   type AnimStateArt,
   type AnimStateJson,
 } from '@dontstarve-web/animation/animState';
-import {
-  facingFromRotation,
-  fourFacingFromRotation,
-  sixFacingFromRotation,
-  twoFacingFromRotation,
-  selectsFacing,
-} from '@dontstarve-web/animation/facing';
+import { resolveFacing, type FacingState } from './facingState';
 
 const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
@@ -82,6 +76,8 @@ export interface PrefabDisplayOptions {
   readonly sprite: SpriteState;
   /** The entity's inst.Light declaration, listed for the renderer while the entity is active. */
   readonly light?: LightState;
+  /** The facings of the entity's Transform, followed once it declares them. */
+  readonly facing?: FacingState;
 }
 
 const displaysByModel = new WeakMap<THREE.Object3D, PrefabDisplay>();
@@ -118,6 +114,7 @@ export class PrefabDisplay {
   /** This display in the display layer's sprite list: its drawn instance and its sprite json. */
   private readonly listed: DisplaySprite;
   private readonly state: SpriteState;
+  private readonly facings?: FacingState;
   private readonly json: ReturnType<typeof watchSignal<SpriteJson>>;
   readonly status: ReadonlySignal<PrefabStatus>;
   private readonly cleanups: (() => void)[] = [];
@@ -158,7 +155,6 @@ export class PrefabDisplay {
   private facing: THREE.Quaternion | undefined;
   /** The root's world rotation that the visual was last turned against. */
   private readonly alignedRoot = new THREE.Quaternion();
-  private readonly cameraDirection = new THREE.Vector3();
   private asleep = false;
   private lastOpacity?: number;
   private home: THREE.Object3D | undefined;
@@ -174,10 +170,6 @@ export class PrefabDisplay {
     queue: number;
     frame?: SpriteJson['frame'];
     transient?: SpriteJson['transient'];
-    facing?: number;
-    facingRotation?: number;
-    facingMode?: SpriteJson['facingMode'];
-    mirrored?: boolean;
     colour?: readonly number[];
     opacity?: number;
     distanceFade?: SpriteJson['distanceFade'];
@@ -229,6 +221,7 @@ export class PrefabDisplay {
   constructor(options: PrefabDisplayOptions) {
     const { art: drawWith, sprite: state } = options;
     this.state = state;
+    this.facings = options.facing;
     this.empty = 'empty' in drawWith;
     const first = state.sprite.value;
     const held = first.clip.finished && !first.clip.loop;
@@ -287,7 +280,7 @@ export class PrefabDisplay {
       update: dt => {
         this.alignVisual(false);
         controller.update(dt);
-        this.fx?.update(dt, this.json.value);
+        this.fx?.update(dt);
         if (this.fx?.hasComposites) {
           controller.setComposites?.(this.fx.compositeFrames());
         }
@@ -374,6 +367,7 @@ export class PrefabDisplay {
         const fx = (this.fx = new FxAttachments(
           this.model,
           () => this.engine.setComposites?.(fx.compositeFrames()),
+          this.drawnFacing,
           (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
         ));
         this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
@@ -390,6 +384,19 @@ export class PrefabDisplay {
       }),
     );
     this.followWorldPresentation(first);
+    // Only a billboard turns to the camera, whose world is the one bound now.
+    const world = first.billboard ? getBoundWatchWorldContent() : undefined;
+    let followed = false;
+    const followFacing = () => {
+      if (!followed && !this.disposed) {
+        followed = true;
+        this.followFacing(world);
+      }
+    };
+    this.cleanups.push(this.ownerFacing.whenDeclared(followFacing));
+    if (options.facing) {
+      this.cleanups.push(options.facing.whenDeclared(followFacing));
+    }
     // mushtree.lua CLIENT_OnSmokeNumberDirty / CLIENT_OnBloomedDirty's other half: the globs the smoke follows.
     const globs = first.acidGlobs;
     if (globs) {
@@ -529,14 +536,8 @@ export class PrefabDisplay {
     watchWorldContent: NonNullable<ReturnType<typeof getBoundWatchWorldContent>>,
   ): void {
     const batched = this.engine.facesCameraInBatch;
-    const readsTurn = createMemo(() => {
-      return this.json.get().facingRotation !== undefined;
-    });
-    const following = createMemo(() => active.get() && (!batched?.get() || readsTurn.get()));
-    this.cleanups.push(
-      () => readsTurn.dispose(),
-      () => following.dispose(),
-    );
+    const following = createMemo(() => active.get() && !batched?.get());
+    this.cleanups.push(() => following.dispose());
     const camera = watchWorldContent(WorldContentKey.CameraRotation, stop => this.cleanups.push(stop), {
       active: following,
     });
@@ -587,7 +588,6 @@ export class PrefabDisplay {
     }
     (this.facing ??= new THREE.Quaternion()).copy(rotation);
     this.alignVisual(true);
-    this.applyFacing(this.json.value);
   }
 
   /**
@@ -609,35 +609,53 @@ export class PrefabDisplay {
     this.engine.faceCamera(localFacing.copy(rootRotation).invert().multiply(this.facing));
   }
 
-  private applyFacing(json: SpriteJson): void {
-    if (json.facingRotation !== undefined && this.facing) {
-      const direction = this.cameraDirection.set(0, 0, -1).applyQuaternion(this.facing);
-      const character = json.facingMode !== undefined && json.facingMode !== 8;
-      const heading = THREE.MathUtils.radToDeg(Math.atan2(-direction.z, -direction.x));
-      const facing = (
-        json.facingMode === 2
-          ? twoFacingFromRotation
-          : json.facingMode === 4
-            ? fourFacingFromRotation
-            : json.facingMode === 6
-              ? sixFacingFromRotation
-              : facingFromRotation
-      )(json.facingRotation, heading);
-      const source = this.resolveSource(json.source);
-      const clips = source?.animations.animations.filter(
-        clip => clip.name === json.clip.name && clip.bankHash === source.bank,
-      );
-      const clip =
-        clips?.find(clip => clip.facing === facing) ?? clips?.find(clip => selectsFacing(clip.facing, facing).matches);
-      this.engine.setFacing(
-        facing,
-        clip
-          ? selectsFacing(clip.facing, facing).flipped
-          : character && (facing === 4 || facing === 32 || facing === 128),
-      );
-    } else if (json.facing !== undefined) {
-      this.engine.setFacing(json.facing, json.mirrored);
-    }
+  /**
+   * The facing its clips are drawn in, resolved from the entity's own facings and the camera, or its owner's while it
+   * follows a symbol of it. Undefined, and with no subscription, until either is declared.
+   */
+  readonly drawnFacing = new LazySignal<number | undefined>(undefined);
+  private readonly ownerFacing = new LazySignal<ReadonlySignal<number | undefined> | undefined>(undefined);
+
+  /** Set by the owner whose symbol this effect follows: it is drawn in the owner's facing unless it is SetNoFaced. */
+  followOwnerFacing(facing: ReadonlySignal<number | undefined> | undefined): void {
+    this.ownerFacing.set(facing);
+  }
+
+  /** Transform:SetNoFaced: one facing, whatever its owner's. */
+  get isNoFaced(): boolean {
+    const own = this.facings?.peek();
+    return own !== undefined && 'facing' in own && own.facing === 0;
+  }
+
+  /** Resolves the facing apart from the sprite json: a turn reaches the sprite only when the view of it changes. */
+  private followFacing(watchWorldContent: ReturnType<typeof getBoundWatchWorldContent>): void {
+    const own = this.facings?.json;
+    const turns = createMemo(() => {
+      const json = own?.get();
+      return json !== undefined && 'faces' in json && this.status.get() === 'active';
+    });
+    this.cleanups.push(() => turns.dispose());
+    const camera = watchWorldContent?.(WorldContentKey.CameraRotation, stop => this.cleanups.push(stop), {
+      active: turns,
+    });
+    const facing = createMemo(() => {
+      const json = own?.get();
+      const owner = this.ownerFacing.get()?.get();
+      if (json === undefined || (owner !== undefined && !this.isNoFaced)) {
+        return owner;
+      }
+      return resolveFacing(json, 'faces' in json ? camera?.get() : undefined);
+    });
+    this.cleanups.push(() => facing.dispose());
+    this.cleanups.push(
+      createRenderEffect(() => {
+        const drawn = facing.get();
+        this.drawnFacing.set(drawn);
+        if (drawn !== undefined) {
+          this.engine.setFacing(drawn);
+        }
+      }),
+    );
   }
 
   /** Follow a declared pose input, with subscriptions owned by this display. */
@@ -793,18 +811,6 @@ export class PrefabDisplay {
         controller.playTransient(json.transient.name);
       }
     }
-    if (
-      json.facing !== applied.facing ||
-      json.mirrored !== applied.mirrored ||
-      json.facingRotation !== applied.facingRotation ||
-      json.facingMode !== applied.facingMode
-    ) {
-      applied.facing = json.facing;
-      applied.mirrored = json.mirrored;
-      applied.facingRotation = json.facingRotation;
-      applied.facingMode = json.facingMode;
-      this.applyFacing(json);
-    }
     if (json.colour !== applied.colour) {
       applied.colour = json.colour;
       if (json.colour) {
@@ -908,7 +914,6 @@ export class PrefabDisplay {
     if (source) {
       controller.setArtSource?.(source);
     }
-    this.applyFacing(json);
     const frame = this.frameIndex(json.frame);
     if (
       frame !== undefined &&

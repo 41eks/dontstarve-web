@@ -135,7 +135,7 @@ it('restores burnt art and clears hail, then round-trips a debug spawn and the s
       clip: { name: CONFIG.clips.burnt.name, loop: true },
       skinId: SKIN,
     });
-    expect(chest.sprite.sprite.value.facingRotation).toBeUndefined();
+    expect(chest.transform.facing.peek() ?? {}).not.toHaveProperty('rotation');
     expect(display.resolveFrame().length).toBeGreaterThan(0);
     expect(chest.listTags()).toEqual(expect.arrayContaining([...CONFIG.tags, 'burnt']));
     expect(chest.components.burnable).toBeUndefined();

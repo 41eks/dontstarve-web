@@ -6,11 +6,9 @@ import {
   createMemo,
   createRenderEffect,
   untrack,
-  watchSignal,
   WorldContentKey,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
-import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import type { EntityTask } from './prefabInstance';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -56,11 +54,6 @@ const RABBIT_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.ent
 /** inventoryitem:ChangeImageName's images: both are in images/inventoryimages.xml. */
 const INVENTORY_ATLAS = 'images/inventoryimages.xml';
 
-/** TheWorld as the rabbits reach it: the camera heading their facing follows. */
-export interface RabbitWorld {
-  readonly cameraHeading: ReadonlySignal<number>;
-}
-
 type RabbitSounds = typeof CONFIG.sounds | typeof CONFIG.winterSounds;
 
 type RabbitComponents = ItemEntity['components'] & {
@@ -101,7 +94,6 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   DropDeathLoot!: (inst: RabbitInstance) => void;
   animstate!: AnimPlayback;
-  rabbitWorld?: RabbitWorld;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
   sounds: RabbitSounds = CONFIG.sounds;
   /** inst.incineratesound: getincineratesound, which an incinerator plays for the rabbit. */
@@ -314,9 +306,9 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  inst.rabbitWorld = world.rabbitWorld;
   inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
+  inst.SetFourFaced();
   // Lua 335, 340
   inst.AddDynamicShadow().SetSize(1, 0.75);
   MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
@@ -470,8 +462,6 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         configureRabbitEntity(inst);
         const rabbit = inst,
           sprite = inst.sprite;
-        // Camera heading only shapes the drawn rabbit and follows tile activity.
-        const awake = createMemo(() => inst.status.get() === 'active');
         if (world.physics) {
           inst.physics.SetActive(inWorld(rabbit));
           inst.bindPhysics(world.physics, () => inst.getPosition());
@@ -481,22 +471,13 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
             inst.physics.SetActive(true);
           });
         }
-        const heading = world.rabbitWorld
-          ? watchSignal(world.rabbitWorld.cameraHeading, stop => inst.onRemove(stop), awake)
-          : undefined;
-        // Released after the bridges that read it.
-        inst.onRemove(() => awake.dispose());
-        let facing: number | undefined, erosion: number | undefined;
+        let erosion: number | undefined;
         inst.StartUpdatingComponent({
           OnUpdate: dt => {
             if (inst.status.value !== 'active') {
               return;
             }
             UpdateRabbit(rabbit, dt);
-            const nextFacing = fourFacingFromRotation(rabbit.facing, heading?.value ?? 0);
-            if (nextFacing !== facing) {
-              sprite.setFacing((facing = nextFacing));
-            }
             if (rabbit.erosionAmount !== erosion) {
               sprite.setErosion((erosion = rabbit.erosionAmount));
             }

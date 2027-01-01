@@ -1,3 +1,4 @@
+import { FACING } from '../../animation/src/facing';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { bindTestCamera, createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import * as THREE from 'three';
@@ -553,7 +554,7 @@ it('subscribes to declared direction and pose signals, preserving the clip throu
   );
   const progress = createSignal<number | undefined>(0.25);
   try {
-    instance.sprite.setFacingRotation(0, 4);
+    instance.transform.facing.declare({ faces: 4, rotation: 0 });
     instance.sprite.setFrameSource({ name: 'jump', progress });
     await tick();
     const json = instance.sprite.sprite.value;
@@ -567,11 +568,11 @@ it('subscribes to declared direction and pose signals, preserving the clip throu
     expect(controller.setFacing).toHaveBeenLastCalledWith(4);
     expect(instance.sprite.sprite.value).toBe(json);
     controller.start.mockClear();
-    instance.sprite.setFacingRotation(90, 6);
+    instance.transform.facing.declare({ faces: 6, rotation: 90 });
     await tick();
     expect(controller.setFacing).toHaveBeenLastCalledWith(64);
     // Eight faces on an inst that travels: the side its four-faced self shows above.
-    instance.sprite.setFacingRotation(0, 8);
+    instance.transform.facing.declare({ faces: 8, rotation: 0 });
     await tick();
     expect(controller.setFacing).toHaveBeenLastCalledWith(4);
     expect(controller.start).not.toHaveBeenCalled();
@@ -587,6 +588,70 @@ it('subscribes to declared direction and pose signals, preserving the clip throu
   } finally {
     instance.remove();
     display.dispose();
+    camera.unbind();
+  }
+});
+
+it('resolves the facing of the transform against the camera, and only while the entity is awake', () => {
+  const camera = bindTestCamera();
+  const facing = (angle: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+  const { instance, display } = createEmptyEntity('turning', undefined, { billboard: true });
+  const json = instance.sprite.sprite.value;
+  try {
+    // An entity that sets no facings draws its clips' own.
+    camera.turn(facing(0));
+    expect(display.drawnFacing.value).toBeUndefined();
+    instance.SetFourFaced();
+    expect(display.drawnFacing.value).toBe(FACING.RIGHT);
+    instance.setRotation(180);
+    expect(display.drawnFacing.value).toBe(FACING.LEFT);
+    camera.turn(facing(Math.PI));
+    expect(display.drawnFacing.value).toBe(FACING.RIGHT);
+    // Turns and the camera do not touch the sprite json.
+    expect(instance.sprite.sprite.value).toBe(json);
+    instance.setActive(false);
+    camera.turn(facing(0));
+    expect(display.drawnFacing.value).toBe(FACING.RIGHT);
+    instance.setActive(true);
+    expect(display.drawnFacing.value).toBe(FACING.LEFT);
+    instance.SetNoFaced();
+    expect(display.drawnFacing.value).toBe(0);
+  } finally {
+    display.dispose();
+    instance.remove();
+    camera.unbind();
+  }
+});
+
+it('draws an effect that follows a symbol in the facing of its owner, except a SetNoFaced one or ownFacing', async () => {
+  const camera = bindTestCamera();
+  const owner = createEmptyEntity('owner', undefined, { billboard: true });
+  const follow = (name: string, ownFacing = false) => {
+    const fx = createEmptyEntity(name, owner.instance.status, { billboard: true });
+    fx.instance.AddFollower().FollowSymbol(owner.instance, 'swap_body', 0, 0, 0, false, ownFacing);
+    return fx;
+  };
+  const worn = follow('worn'),
+    still = follow('still'),
+    own = follow('own', true);
+  still.instance.SetNoFaced();
+  own.instance.SetFourFaced();
+  try {
+    await tick();
+    owner.instance.SetFourFaced();
+    camera.turn(new THREE.Quaternion());
+    const drawn = () => [worn, still, own].map(({ display }) => display.drawnFacing.value);
+    expect(drawn()).toEqual([FACING.RIGHT, 0, FACING.RIGHT]);
+    owner.instance.setRotation(180);
+    expect(drawn()).toEqual([FACING.LEFT, 0, FACING.RIGHT]);
+    worn.instance.Follower!.StopFollowing();
+    await tick();
+    expect(worn.display.drawnFacing.value).toBeUndefined();
+  } finally {
+    for (const { instance, display } of [worn, still, own, owner]) {
+      display.dispose();
+      instance.remove();
+    }
     camera.unbind();
   }
 });

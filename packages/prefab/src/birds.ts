@@ -1,8 +1,7 @@
 import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
-import { createMemo, GetTime, watchSignal, WorldContentKey, type ReadonlySignal } from '@dontstarve-web/signals';
-import { twoFacingFromRotation } from '@dontstarve-web/animation/facing';
+import { GetTime, WorldContentKey } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { Occupier, type OccupiableInst } from '../../componets/src/occupiable';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
@@ -98,11 +97,6 @@ export const CANARY_ID = CONFIG.prefab;
 /** SGbird's animover and GetCurrentAnimationLength: the clip lengths the generator read from the crow bank. */
 const BIRD_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.entries(CONFIG.clipSeconds));
 
-/** TheWorld as the birds reach it: the ground under a hop and the camera heading their two-faced art follows. */
-export interface BirdWorld {
-  readonly cameraHeading: ReadonlySignal<number>;
-}
-
 type BirdComponents = ItemEntity['components'] & {
   locomotor: LocoMotor;
   lootdropper: LootDropper;
@@ -135,7 +129,6 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   DropDeathLoot!: (inst: BirdInstance) => void;
   TryDropLeavings!: (inst: BirdInstance) => void;
   animstate!: AnimPlayback;
-  birdWorld?: BirdWorld;
   /** inst.sounds: BIRD_SOUNDS. */
   sounds = CONFIG.sounds;
   /** inst.trappedbuild, which a trap's settrapsymbols reads. */
@@ -242,9 +235,9 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  inst.birdWorld = world.birdWorld;
   inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
+  inst.SetTwoFaced();
   // Lua 254, 285
   inst.AddDynamicShadow().SetSize(1, 0.75);
   // Lua 286
@@ -372,24 +365,13 @@ export function birdPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         configureBirdEntity(inst);
         const bird = inst,
           sprite = inst.sprite;
-        // Camera heading only shapes the drawn bird and follows tile activity.
-        const awake = createMemo(() => inst.status.get() === 'active');
-        const heading = world.birdWorld
-          ? watchSignal(world.birdWorld.cameraHeading, stop => inst.onRemove(stop), awake)
-          : undefined;
-        // Released after the bridges that read it.
-        inst.onRemove(() => awake.dispose());
-        let facing: number | undefined, erosion: number | undefined;
+        let erosion: number | undefined;
         inst.StartUpdatingComponent({
           OnUpdate: dt => {
             if (inst.status.value !== 'active') {
               return;
             }
             UpdateBird(bird, dt);
-            const nextFacing = twoFacingFromRotation(bird.facing, heading?.value ?? 0);
-            if (nextFacing !== facing) {
-              sprite.setFacing((facing = nextFacing));
-            }
             if (bird.erosionAmount !== erosion) {
               sprite.setErosion((erosion = bird.erosionAmount));
             }

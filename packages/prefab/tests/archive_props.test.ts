@@ -209,9 +209,9 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
     const [portal] = s.find('archive_portal'),
       [shadow] = s.find('archive_portal_shadow');
     s.cameraFacing.set(FACING.UPRIGHT);
-    expect([portal.sprite.sprite.value.facing, shadow.sprite.sprite.value.facing]).toEqual([
-      FACING.UPLEFT,
-      FACING.UPLEFT,
+    expect([portal, shadow].map(inst => inst.transform.facing.peek())).toEqual([
+      { facing: FACING.UPLEFT },
+      { facing: FACING.UPLEFT },
     ]);
     expect(shadow.listTags()).toEqual(expect.arrayContaining(['DECOR', 'NOCLICK']));
 

@@ -4,16 +4,7 @@ import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { addComponent } from './components';
 import { Vector3 } from 'three';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
-import {
-  createEffect,
-  createMemo,
-  untrack,
-  watchSignal,
-  WorldContentKey,
-  type ReadonlySignal,
-  GetTime,
-} from '@dontstarve-web/signals';
-import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
+import { createEffect, createMemo, untrack, WorldContentKey, GetTime } from '@dontstarve-web/signals';
 import { ComponentTimer } from '../../componets/src/timer';
 import { FormationFollower } from '../../componets/src/formationfollower';
 import { FormationLeader } from '../../componets/src/formationleader';
@@ -90,7 +81,6 @@ function hasLightFlier(player: LightFlierPlayer): boolean {
   return !!player.components.inventory?.FindItem(item => item.prefab === LIGHTFLIER_ID);
 }
 export interface LightFlierServices {
-  cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
   maxMovementStep?: number;
   /** FindEntity(inst, MAX_WANDER_DIST, nil, { "lightflier_home" }): the live lightflier_flower entities. */
@@ -350,6 +340,7 @@ export function MakeLightFlier(inst: LightFlier): void {
     return;
   }
   inst.AddSoundEmitter();
+  inst.SetFourFaced();
   // Lua 415, 421
   inst.AddDynamicShadow().SetSize(1, 0.5);
   MakeGhostPhysics(inst, 1, 0.5);
@@ -754,28 +745,17 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
           sprite = inst.sprite;
         const habitat = world.lightflierWorld;
         habitat?.bind(fly);
-        // The camera heading only shapes the drawn flier, so its bridge follows it only while it is awake.
-        const awake = createMemo(() => inst.status.get() === 'active');
         BindLightFlierPhysics(fly, world.physics);
         inst.ListenForEvent('ondropped', () => dropStackIndividually(inst));
         sprite.setLightOverride(1);
-        const heading = habitat?.services.cameraHeading
-          ? watchSignal(habitat.services.cameraHeading, stop => inst.onRemove(stop), awake)
-          : undefined;
-        // Released after the bridges that read it.
-        inst.onRemove(() => awake.dispose());
-        // Facing and erosion change the sprite json only when their value does.
-        let facing: number | undefined, erosion: number | undefined;
+        // Erosion changes the sprite json only when its value does.
+        let erosion: number | undefined;
         inst.StartUpdatingComponent({
           OnUpdate: dt => {
             if (inst.status.value !== 'active') {
               return;
             }
             UpdateLightFlier(fly, dt);
-            const nextFacing = fourFacingFromRotation(fly.facing, heading?.value ?? 0);
-            if (nextFacing !== facing) {
-              sprite.setFacing((facing = nextFacing));
-            }
             const nextErosion = fly.erosionValue;
             if (nextErosion !== erosion) {
               sprite.setErosion((erosion = nextErosion));

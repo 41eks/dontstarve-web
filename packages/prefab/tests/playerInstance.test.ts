@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
 import { createPlayerPrefab, type PlayerPrefab } from '../../../tests/fixtures/playerVisual';
 import { prefabInstance } from '../src/prefabInstance';
+import { FACING } from '../../animation/src/facing';
 import { smallHash } from '../../animation/src/animationAssets';
 import { declaredAnimState } from '../../../tests/fixtures/animStateFixture';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
@@ -206,7 +207,7 @@ it('declares player art and retains its entity, equipment, body and shared asset
     advancePlayer(animation, 1 / 30);
   }
   facePlayer(animation, 'side', true);
-  expect(instance.sprite.sprite.value).toMatchObject({ facing: 5, mirrored: true });
+  expect(instance.transform.facing.peek()).toEqual({ facing: FACING.LEFT });
   instance.setActive(false);
   await settle();
   expect(model.parent).toBeNull();

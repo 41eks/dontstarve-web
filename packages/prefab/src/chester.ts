@@ -1,5 +1,4 @@
 import { Vector3 } from 'three';
-import { FACING } from '@dontstarve-web/animation/facing';
 import { SpriteState, type PrefabDisplay, type SpriteResources, type VfxJson } from '@dontstarve-web/display';
 import {
   createMemo,
@@ -423,7 +422,7 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
   const animations = Object.values(CONFIG.shadowBreath.clips);
   inst.AnimState.PlayAnimation(animations[Math.floor(host.random() * animations.length)].name);
   if (host.random() < 0.5) {
-    inst.sprite.setFacing(FACING.DOWN, true);
+    inst.AnimState.SetScale(-1, 1);
   }
   return inst;
 }
@@ -729,7 +728,7 @@ function SpawnSwirl(host: ChesterInstance): ChesterSwirl {
     { name: CONFIG.clips.swirl_pre.name, instance: child, billboard: true },
     SWIRL,
     inst => {
-      sprite.setFacingRotation(host.rotation, CONFIG.facings);
+      inst.transform.facing.declare({ faces: CONFIG.facings, rotation: host.rotation });
       inst.AnimState.PlayAnimation(CONFIG.clips.swirl_pre.name);
       inst.AnimState.PushAnimation(CONFIG.clips.swirl_loop.name, true);
     },

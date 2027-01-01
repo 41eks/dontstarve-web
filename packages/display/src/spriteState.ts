@@ -211,16 +211,10 @@ export interface SpriteDeclaration {
   readonly frame?: number | { readonly at: number };
   /** A fresh object is one more request for a brief feedback clip. */
   readonly transient?: { readonly name: string };
-  readonly facing?: number;
-  /** Transform:SetEightFaced with this logical rotation; the display selects the view from its camera input. */
-  readonly facingRotation?: number;
-  readonly facingMode?: FacingMode;
   /** AnimState playback speed; animation owns elapsed time. */
   readonly playbackRate?: number;
   /** An externally driven pose, such as physical jump progress; only the named clip is held. */
   readonly frameSource?: { readonly name: string; readonly progress: ReadonlySignal<number | undefined> };
-  /** Left-hand facings drawn as their mirrored right-hand art. */
-  readonly mirrored?: boolean;
   readonly colour?: readonly number[];
   readonly opacity?: number;
   readonly colourTween?: ColourTween;
@@ -254,9 +248,6 @@ export interface SpriteDeclaration {
   readonly shadow?: DynamicShadowJson;
   readonly appearance: ReadonlyMap<string, AppearanceJson>;
 }
-
-/** Transform:SetTwoFaced, SetFourFaced, SetSixFaced and SetEightFaced. */
-export type FacingMode = 2 | 4 | 6 | 8;
 
 /** What the display draws: the entity's declaration in the entity's lifecycle, derived from both. */
 export interface SpriteJson extends SpriteDeclaration {
@@ -312,9 +303,6 @@ export interface ArchiveSpriteCommands {
   setFrame(frame: number): void;
   /** AnimState:SetFrame at `fraction` of the clip's frames, for a frame chosen before the art has loaded. */
   setFrameAt(fraction: number): void;
-  setFacing(facing: number): void;
-  /** Transform:Set*Faced at this heading, in degrees: the display picks the view of it from its camera input. */
-  setFacingRotation(rotation: number, facingMode?: FacingMode): void;
   setColour(colour: readonly number[]): void;
   /** AnimState:SetMultColour(r, g, b, a): the colour and the opacity together. */
   setMultColour(colour: MultColour): void;
@@ -713,16 +701,6 @@ export class SpriteState
       return;
     }
     this.write({ tint: { ...tint, add: [add[0], add[1], add[2]] } });
-  }
-  setFacing(facing: number, mirrored?: boolean): void {
-    if (facing !== this.state.facing || mirrored !== this.state.mirrored || this.state.facingRotation !== undefined) {
-      this.write({ facing, mirrored, facingRotation: undefined });
-    }
-  }
-  setFacingRotation(rotation: number, facingMode: FacingMode = 8): void {
-    if (rotation !== this.state.facingRotation || facingMode !== this.state.facingMode) {
-      this.write({ facingRotation: rotation, facingMode, facing: undefined, mirrored: undefined });
-    }
   }
   setPlaybackRate(playbackRate: number): void {
     if (playbackRate !== this.state.playbackRate) {

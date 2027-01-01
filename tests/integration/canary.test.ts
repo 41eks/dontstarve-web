@@ -12,8 +12,6 @@ import { BirdInstance } from '../../packages/prefab/src/birds';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { SpriteState } from '../../packages/display/src/spriteState';
-import { FACING } from '../../packages/animation/src/facing';
-import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -42,7 +40,6 @@ async function setup() {
   vi.stubGlobal('fetch', fetch);
   const inventory = createPickupInventory();
   const worldContent = bindTestWorld(area.query);
-  const cameraHeading = createSignal(0);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -62,13 +59,11 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    { cameraHeading },
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   return {
     area,
-    cameraHeading,
     fetch,
     inventory,
     registry,
@@ -139,14 +134,10 @@ it('loads a saved canary gliding in, lands it idle two-faced, and keeps its stat
     expect(sprite().clip).toMatchObject({ name: CONFIG.clips.land.name, loop: false });
     expect(sprite().queue).toEqual([expect.objectContaining({ name: CONFIG.clips.idle.name, loop: true })]);
     expect(sprite().source).toMatchObject({ bank: CONFIG.bank, buildArchive: CONFIG.build });
-    // Transform:SetTwoFaced: the side it moves to on screen. From heading 0, rotation 90 moves right and 270 left.
-    expect(sprite().facing).toBe(FACING.RIGHT);
+    // Transform:SetTwoFaced: the side it moves to on screen, which the display picks.
+    expect(canary.transform.facing.peek()).toEqual({ faces: 2, rotation: canary.rotation });
     canary.setRotation(270);
-    context.tick();
-    expect(sprite().facing).toBe(FACING.LEFT);
-    canary.setRotation(90);
-    context.tick();
-    expect(sprite().facing).toBe(FACING.RIGHT);
+    expect(canary.transform.facing.peek()).toEqual({ faces: 2, rotation: 270 });
     expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

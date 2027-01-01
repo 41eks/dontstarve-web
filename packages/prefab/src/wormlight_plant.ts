@@ -1,7 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
-import { twoFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { createMemo, createRenderEffect, watchSignal } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { Pickable } from './components/pickable';
 import type { Burnable } from '../../componets/src/burnable';
@@ -80,7 +78,7 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
   );
   inst.BindWorld(plantWorldServices(world));
   inst.AddSoundEmitter();
-  // Transform:SetTwoFaced(): the art has two facings, chosen by rotation and camera heading.
+  inst.SetTwoFaced();
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
@@ -128,24 +126,6 @@ export function wormlightPlantPrefabs(
         animationArchive: CONFIG.archive,
         buildArchives: [`${CONFIG.build}.zip`],
         bank: CONFIG.bank,
-      },
-      onSpawned: inst => {
-        // Transform:SetTwoFaced: the drawn side follows the rotation and the camera heading, and only matters while
-        // the entity is awake.
-        const awake = createMemo(() => inst.status.get() === 'active');
-        const heading = world.cameraHeading
-          ? watchSignal(world.cameraHeading, stop => inst.onRemove(stop), awake)
-          : undefined;
-        let facing: number | undefined;
-        inst.onRemove(
-          createRenderEffect(() => {
-            const next = twoFacingFromRotation(inst.rotation, heading?.get() ?? 0);
-            if (next !== facing) {
-              inst.sprite.setFacing((facing = next));
-            }
-          }),
-        );
-        inst.onRemove(() => awake.dispose());
       },
     },
   };
