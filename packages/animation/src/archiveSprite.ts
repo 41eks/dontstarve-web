@@ -120,6 +120,7 @@ interface SpriteAppearance {
 
 const boundingHash = smallHash('bounding');
 
+/** Nothing that a shared frame does not show. The bloom of the whole sprite is its visual's and its instance's. */
 function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
   return (
     state.overrides.size === 0 &&
@@ -129,7 +130,6 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
     state.symbolLightOverrides.size === 0 &&
     state.symbolMultColours.size === 0 &&
     state.blooms.size === 0 &&
-    !state.bloom &&
     state.attachments.length === 0
   );
 }
@@ -811,14 +811,14 @@ function constructArchiveSprite(
       }
     },
     setAnimState(state) {
+      setSpriteBloomed(visual, state.bloom === true);
+      instances?.setBloom(state.bloom === true);
       // Declarations that were all taken away leave the sprite to its shared frames again.
       const next = animStateDeclaresNothing(state) ? undefined : state;
       if (next === animState) {
         return;
       }
       animState = next;
-      // A bloomed sprite is dressed, so its visual has the mesh the bloom pass draws.
-      setSpriteBloomed(visual, next?.bloom === true);
       redraw();
     },
     loadBaseBuild() {

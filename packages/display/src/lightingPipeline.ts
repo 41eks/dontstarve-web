@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createRenderEffect } from '@dontstarve-web/signals';
-import { bloomedSprites } from '@dontstarve-web/animation/bloomedSprites';
+import { bloomDraws } from '@dontstarve-web/animation/bloomedSprites';
 import { prewarmScenePasses, renderSceneWithPasses } from '@dontstarve-web/animation/sceneRenderPass';
 import { prewarmScene, yieldLoadingFrame } from '@dontstarve-web/animation/prewarmScene';
 import type { ColourCube, ColourCubeLayers } from './colourCube';
@@ -324,7 +324,7 @@ export class LightingPipeline {
    * The engine's bloom buffer and BlurH / BlurV: what the bloomed sprites show in the frame, blurred. Whatever stands in
    * front of one is taken for a part of it, where the engine draws every other entity black (anim_bloom.ksh).
    */
-  private renderBloom(sprites: readonly THREE.Object3D[], camera: THREE.Camera): void {
+  private renderBloom(draws: readonly THREE.Object3D[], camera: THREE.Camera): void {
     const { renderer } = this;
     const width = Math.max(1, Math.round(this.drawingBufferSize.x * BLOOM_SCALE));
     const height = Math.max(1, Math.round(this.drawingBufferSize.y * BLOOM_SCALE));
@@ -341,8 +341,8 @@ export class LightingPipeline {
       renderer.setRenderTarget(this.bloomMask);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
-      for (const sprite of sprites) {
-        renderer.render(sprite, camera);
+      for (const draw of draws) {
+        renderer.render(draw, camera);
       }
       for (const [material, target] of [
         [this.blurHMaterial, this.bloomBlurH],
@@ -402,7 +402,7 @@ export class LightingPipeline {
       scene.background = originalBackground;
     }
     this.renderer.copyFramebufferToTexture(this.sceneTexture);
-    const bloomed = bloomedSprites(scene);
+    const bloomed = bloomDraws(scene);
     this.material.uniforms.bloomEnabled.value = bloomed.length > 0;
     if (bloomed.length > 0) {
       this.renderBloom(bloomed, camera);

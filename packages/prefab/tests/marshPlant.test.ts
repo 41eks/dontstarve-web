@@ -241,13 +241,12 @@ it('keeps the burning plant in the shared batches, its fire ordered after it on 
   // drawn, so the plant stays batched while it burns.
   const display = prefabDisplay(plant.transform.model)!;
   expect(fire.sprite.sprite.value).toMatchObject({ clip: { name: 'level3', loop: true } });
-  // The bloom pass draws the fire by itself, from its own display under the plant's model.
+  // The fire is a shared-batch instance too, from its own display under the plant's model.
   const flame = fire.display as PrefabDisplay;
   await flame.artLoaded();
   plantDisplays.update(1 / 30);
   expect(flame.model.parent).toBe(plant.transform.model);
-  expect(flame.drawnInstanced).toBe(false);
-  expect(plantDisplays.renderEntities.find(({ object }) => object === flame.model)).toMatchObject({ sortLayer: 2 });
+  expect(flame.drawnInstanced).toBe(true);
   expect(display.drawnInstanced).toBe(true);
   expect(scene.children).toContain(plant.transform.model);
 });
