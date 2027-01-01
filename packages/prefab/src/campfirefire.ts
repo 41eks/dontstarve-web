@@ -40,7 +40,9 @@ function fn(position: ReadonlyVector3): FireInstance {
   // SetLevel plays the ignite sound in here.
   inst.setPosition(position.x, position.y, position.z);
   inst.AddSoundEmitter();
-  // Not ported (Lua 50): inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh"), which has no renderer here.
+  // Lua 50
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 52: SetFinalOffset(3)
   inst.sprite.setDepthOffset(true);
   inst.addTag('FX');

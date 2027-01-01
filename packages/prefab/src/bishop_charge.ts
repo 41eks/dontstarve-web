@@ -40,8 +40,7 @@ export class BishopCharge2FxInstance extends PrefabInstance {
 const BASE_MESH_ORDER = -0.5 + (CONFIG.base.sortOrder - 3) * 0.01;
 
 /**
- * ShowBase's fx, Lua 117-144, up to its parent. SetBank / SetBuild are the definition's assets. Not ported (Lua 132): the bloom effect,
- * which no whole sprite draws here.
+ * ShowBase's fx, Lua 117-144, up to its parent. SetBank / SetBuild are the definition's assets.
  */
 function MakeBase(): PrefabInstance {
   const fx = new PrefabInstance(BISHOP_CHARGE2_FX_BASE_ID, new SpriteState({ name: CONFIG.base.clip }));
@@ -49,6 +48,9 @@ function MakeBase(): PrefabInstance {
   fx.addTag('FX');
   fx.addTag('NOCLICK');
   fx.sprite.playOnce(CONFIG.base.clip, () => fx.PushEvent('animover'));
+  // Lua 133
+  fx.sprite.setAnimState(fx.AnimState.json);
+  fx.AnimState.SetBloomEffectHandle();
   fx.sprite.setLightOverride(CONFIG.lightOverride);
   fx.sprite.setGround(0);
   fx.sprite.setMeshOrder(BASE_MESH_ORDER);
@@ -148,7 +150,7 @@ const ShowBase = luaFunction('ShowBase', (inst: BishopCharge2FxInstance): Prefab
   return fx;
 });
 
-/** Lua 227-292. SetBank / SetBuild are the definition's assets. Not ported (Lua 239): the bloom effect. */
+/** Lua 227-292. SetBank / SetBuild are the definition's assets. */
 const fx2fn = luaFunction('fx2fn', (position: ReadonlyVector3): BishopCharge2FxInstance => {
   const inst = new BishopCharge2FxInstance(
     BISHOP_CHARGE2_FX_ID,
@@ -158,6 +160,9 @@ const fx2fn = luaFunction('fx2fn', (position: ReadonlyVector3): BishopCharge2FxI
   inst.AddSoundEmitter();
 
   inst.AnimState.PlayAnimation(CONFIG.clips.crackle_hit.name);
+  // Lua 239
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   inst.sprite.setLightOverride(CONFIG.lightOverride);
   inst.AnimState.SetScale(CONFIG.scale, CONFIG.scale);
 

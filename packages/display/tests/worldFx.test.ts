@@ -189,9 +189,11 @@ it('draws the source tint, alpha and final offset in the batches, and is release
     const lightning = await spawned(fx, 'lightning', new THREE.Vector3(4, 0, 0));
     const portal = await spawned(fx, 'wortox_portal_jumpout_fx', new THREE.Vector3(8, 0, 0));
     fx.update(0, new THREE.Quaternion());
-    for (const { model } of [sanity, smoke, lightning, portal]) {
+    for (const { model } of [sanity, smoke, portal]) {
       expect(prefabDisplay(model)!.drawnInstanced).toBe(true);
     }
+    // The bloom pass draws a bloomed sprite by itself.
+    expect(prefabDisplay(lightning.model)!.drawnInstanced).toBe(false);
     const batches = await renderBatches(scene);
     // die_fx's brown SetMultColour is its build's material colour, which the batch of that build draws with.
     expect(batches.some(mesh => Math.abs(mesh.material.color.r - 90 / 255) < 1e-6)).toBe(true);

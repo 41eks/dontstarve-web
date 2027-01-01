@@ -1,5 +1,5 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
@@ -71,9 +71,11 @@ export class ShadowtentacleInstance extends PrefabInstance {
 const shouldKeepTarget: Lua.shouldKeepTarget = () => true;
 
 /** shadowtentacle.lua fn, in its order. The definition holds the bank, build and cylinder. */
-function fn(): ShadowtentacleInstance {
+function fn(sprites: SpriteResources): ShadowtentacleInstance {
   const clip = CONFIG.clips[CONFIG.initialClip].name;
   const inst = new ShadowtentacleInstance(SHADOWTENTACLE_ID, new SpriteState({ name: clip, billboard: true }));
+  // The frozen states' swap_frozen is drawn from the AnimState.
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   // Only its frozen states play on it.
   inst.AddSoundEmitter();
   inst.setScale(CONFIG.scale);
@@ -137,7 +139,7 @@ export function shadowtentaclePrefabs(): Record<
 > {
   return {
     [SHADOWTENTACLE_ID]: {
-      fn: () => fn(),
+      fn: (_position, sprites) => fn(sprites),
       assets: SHADOWTENTACLE_ART,
       // SetMultColour's half alpha.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },

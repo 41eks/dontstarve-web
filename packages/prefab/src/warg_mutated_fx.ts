@@ -293,7 +293,7 @@ function KeepTargetFn(): boolean {
   return false;
 }
 
-// Lua 301-354. SetBank / SetBuild are the definition's assets. Not ported (Lua 312): SetBloomEffectHandle.
+// Lua 301-354. SetBank / SetBuild are the definition's assets.
 function fn(): WargMutatedBreathFxInstance {
   const inst = new WargMutatedBreathFxInstance(
     WARG_MUTATED_BREATH_FX_ID,
@@ -301,6 +301,8 @@ function fn(): WargMutatedBreathFxInstance {
   );
   bindPlayback(inst);
   inst.AnimState.PlayAnimation('flame1_pre');
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   inst.sprite.setLightOverride(0.1);
 
   inst.addTag('FX');
