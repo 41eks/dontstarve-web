@@ -12247,6 +12247,7 @@
         "horror": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1057"
@@ -12254,6 +12255,7 @@
         "nightmare": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1056"

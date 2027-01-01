@@ -55,8 +55,9 @@ const status = { field: ['inspectable', 'getstatus', 'self'] };
 const save = { save: true };
 
 /**
- * prefabs/winona_battery_low.lua: the generator, whose chemical fuel powers what stands in its circuit. Its folded item,
- * the skills and the shadow fuels are not in the scope of this profile.
+ * prefabs/winona_battery_low.lua: the generator, whose chemical fuel powers what stands in its circuit and charges
+ * whoever draws from it. It folds into winona_battery_low_item, which has its own profile. The skills, and adding the
+ * shadow fuels they allow, are not in the scope of this profile.
  */
 const profile = {
   file: 'prefabs/winona_battery_low.lua',
@@ -108,12 +109,33 @@ const profile = {
     master('master-loaded', [{ call: ['OnLoad', {}] }, { call: ['OnLoadPostPass'] }, save], {
       animationFrames,
     }),
+    // What a save left of shadow fuel is spent before the rest (Lua 563-577).
+    master(
+      'master-shadow',
+      [
+        { call: ['CheckElementalBattery'], capture: true },
+        { call: ['OnLoad', { nightmare: 30 }] },
+        { call: ['CheckElementalBattery'], capture: true },
+        { call: ['OnLoad', { nightmare: 20, horror: 10 }] },
+        { call: ['CheckElementalBattery'], capture: true },
+        { call: ['ConsumeBatteryAmount', { fuel: 320, shard: 2 }, 2] },
+        save,
+        { call: ['ConsumeBatteryAmount', { fuel: 320, shard: 2 }] },
+        { call: ['CheckElementalBattery'], capture: true },
+        save,
+        { call: ['OnUsedIndirectly', 'doer'] },
+      ],
+      { animationFrames },
+    ),
     master('master-loaded-burnt', [{ call: ['OnLoad', { burnt: true }] }, save]),
   ],
   typeImports: [
     [instance, '../winona_battery_low'],
+    ['FuelLevelsInst', '../winona_battery_low'],
     ['PrefabInstance', '../prefabInstance'],
     ['EntityPersistData', '../saveRecord'],
+    ['WinonaBatteryLowItem', '../winona_battery_low'],
+    ['BatteryCanBeUsedResult', '../../../componets/src/battery'],
     ['FuelItem', '../../../componets/src/fuel'],
     ['WorkableOnFinishFn', '../../../componets/src/workable'],
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
@@ -225,7 +247,7 @@ function signatures(snapshot) {
       OnEntityWake: plain,
       RefreshFuelTypeEffects: plain,
       ClearAllFuelLevels: plain,
-      AdjustLevelsByPriority: contract([instance, levels, levels, levels]),
+      AdjustLevelsByPriority: contract(['FuelLevelsInst', levels, levels, levels]),
       OnHitAnimOver: plain,
       PlayHitAnim: plain,
       OnWorkedBurnt: plain,
@@ -233,13 +255,27 @@ function signatures(snapshot) {
       GetStatus: contract([instance], "'BURNT' | 'BURNING' | 'OFF' | 'LOWPOWER' | undefined"),
       SetFuelEmpty: contract([instance, 'boolean']),
       OnFuelEmpty: plain,
-      CanAddFuelItem: contract([instance, 'FuelItem | undefined', player], 'boolean'),
-      OnAddFuelAdjustLevels: contract([instance, 'FuelItem', 'number', player]),
+      CanAddFuelItem: contract(['FuelLevelsInst', 'FuelItem | undefined', player], 'boolean'),
+      OnAddFuelAdjustLevels: contract(['FuelLevelsInst', 'FuelItem', 'number', player]),
       OnAddFuelItem: contract([instance, 'FuelItem', 'number', player]),
       OnAddFuel: plain,
       OnUpdateFueled: plain,
       OnFuelSectionChange: contract(['number', 'number | undefined', instance]),
-      CalcFuelMultiplier: contract([instance, 'FuelItem'], 'number'),
+      CalcFuelMultiplier: contract(['FuelLevelsInst', 'FuelItem'], 'number'),
+      CalcActualFuel: contract(
+        [instance, player],
+        'readonly [actual_fuel: number, efficiency_mult: number] | undefined',
+      ),
+      CanBeUsedAsBattery: contract([instance, player, 'number | undefined'], 'BatteryCanBeUsedResult'),
+      UseAsBattery: contract([instance, player, 'number | undefined']),
+      ResolvePartialChargeMult: contract([instance, player, 'number'], 'number'),
+      CopyAllProperties: contract(['FuelLevelsInst', 'FuelLevelsInst']),
+      CheckElementalBattery: contract([instance], "'horror' | 'nightmare' | undefined"),
+      ChangeToItem: plain,
+      OnDismantle: plain,
+      ConsumeBatteryAmount: contract([instance, '{ readonly fuel: number }', 'number | undefined', player]),
+      OnUsedIndirectly: contract([instance, player]),
+      OnDeployed: contract([instance, 'WinonaBatteryLowItem', player]),
       OnInit: plain,
       OnLoadPostPass: plain,
       OnBuilt3: plain,

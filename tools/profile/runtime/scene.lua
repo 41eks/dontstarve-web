@@ -705,7 +705,11 @@ return function(scene, read_source, clips)
             local original = assert(class[method], name .. ":" .. method)
             class[method] = function(self, ...)
                 record(self.inst, "call", name .. ":" .. method, { args = arguments(...) })
-                return original(self, ...)
+                if not scene.returns then return original(self, ...) end
+                -- scene.returns: what the recorded call answers, after all it did.
+                local returned = table.pack(original(self, ...))
+                record(self.inst, "return", name .. ":" .. method, { args = arguments(table.unpack(returned, 1, returned.n)) })
+                return table.unpack(returned, 1, returned.n)
             end
         end
     end

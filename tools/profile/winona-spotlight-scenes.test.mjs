@@ -7,6 +7,7 @@ import { profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
 import { hasSceneSource } from './scene-definition.mjs';
 import battery from './winona-battery-low-config.mjs';
+import foldedBattery from './winona-battery-low-item-config.mjs';
 import spotlight from './winona-spotlight-config.mjs';
 import folded from './winona-spotlight-item-config.mjs';
 
@@ -110,7 +111,43 @@ test('two batteries share the load of a spotlight they both reach, until one run
   assert.deepEqual([...new Set(rates('battery-load', 'idle'))], [0.1]);
 });
 
-for (const { prefab, profile } of [spotlight, folded, battery]) {
+test('a folded battery keeps its fuel, takes more, and is unfolded with it by a handyperson alone', () => {
+  const fuel = entity => last('battery-folded', entity)['components.fueled.currentfuel'];
+  assert.deepEqual(played('battery-folded', 'winona_battery_low_item#1'), ['collapse']);
+  const saved = entity => calls('battery-folded', entity, 'GetPersistData').map(({ value }) => value);
+  assert.deepEqual(saved('winona_battery_low_item#1'), [{ fueled: { fuel: 135 } }]);
+  assert.equal(calls('battery-folded', 'winona', 'deployitem').length, 3);
+  assert.deepEqual(calls('battery-folded', 'player', 'deployitem'), []);
+  assert.deepEqual(played('battery-folded', 'again'), ['idle_charge']);
+  assert.deepEqual(played('battery-folded', 'empty'), ['idle_empty']);
+  assert.equal(fuel('empty'), 0);
+  assert.equal(last('battery-folded', 'again')['components.circuitnode.numnodes'], 1);
+  // The nightmare fuel a save left in it goes first.
+  const { _chemical_level: chemical, _nightmare_level: nightmare } = last('battery-folded', 'shadow');
+  assert.deepEqual([chemical, nightmare < 40], [60, true]);
+});
+
+test('a battery charges what lacks power with what it has left, and refuses once it looks too low', () => {
+  const answers = name =>
+    scene('battery-charges')
+      .operations.filter(op => op.kind === 'return' && op.name === name)
+      .map(({ args }) => args);
+  assert.deepEqual(answers('batteryuser:ChargeFrom'), [
+    [false, 'CHARGE_FULL'],
+    [true],
+    [true],
+    [true],
+    [true],
+    [false, 'CHARGE_FULL'],
+    [false, 'NOT_ENOUGH_CHARGE'],
+    [true],
+    [false, 'NOT_ENOUGH_CHARGE'],
+  ]);
+  assert.equal(last('battery-charges', 'battery')['components.fueled.currentfuel'], 0);
+  assert.equal(last('battery-charges', 'other')['components.fueled.currentfuel'], 27);
+});
+
+for (const { prefab, profile } of [spotlight, folded, battery, foldedBattery]) {
   test(
     `the checked-in scenes of ${prefab} are what the Lua source records`,
     { skip: !hasSceneSource(sourceRoot) },

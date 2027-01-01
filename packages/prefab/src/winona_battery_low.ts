@@ -1,5 +1,6 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { CircuitNode } from '../../componets/src/circuitnode';
 import { DeployHelper } from '../../componets/src/deployhelper';
@@ -58,6 +59,17 @@ export interface WinonaBatteryLowSave {
   efficiency?: number;
   engineerid?: string;
 }
+
+/** The fuel by type that the generator and its folded item both keep (Lua 492-496, 1087-1089). */
+export interface FuelLevelsInst {
+  _chemical_level: number;
+  _nightmare_level: number;
+  _horror_level: number;
+  readonly components: { readonly fueled?: Fueled };
+}
+
+/** The folded generator: an item that keeps its fuel by type. */
+export type WinonaBatteryLowItem = ItemEntity & FuelLevelsInst;
 
 /** prefabs/winona_battery_low.lua `inst`. */
 export class WinonaBatteryLowInstance extends PrefabInstance {

@@ -1466,7 +1466,7 @@ share. A scene declares:
 - `fields`: by prefab, paths of what the state after each step keeps of the entity, as `_target` or
   `_lightinst.Light.IsEnabled`; a name that is a method is called. `frames`: `AnimState:SetFrame` skips into the clip.
   `offsets`: a child stands where its own position puts it beside its parent, instead of on it.
-- `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
+- `calls`: the component methods to record by component (`returns`: with what they return), `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
@@ -1517,6 +1517,8 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `spotlight-load` | what a save restores: shining for the power it had, turned but dark, burnt and destroyed |
 | `winona_battery_low` | `battery-built` | a generator just built is wired and burns fuel only once it has unfolded; one without fuel stays off |
 | | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
+| | `battery-folded` | folded up, a generator keeps its fuel and takes more; only a handyperson unfolds it, with what it had, empty or with the nightmare fuel a save left in it |
+| | `battery-charges` | a morning star draws what it lacks or what is left, a plain `batteryuser` (WX-78) a whole charge as long as the bars look like one |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -2127,12 +2129,14 @@ pnpm extract:lua --scene winona_spotlight --scaffold 'prefabs/winona_spotlight.l
 What neither a scenario nor a scene runs is the client's copy of a networked spotlight: `_DoEnableHeat_Client`,
 `OnUpdateLightClient`, `OnLightDistDirty` and `OnHeadEntityReplicated`.
 
-`winona_battery_low`, the generator that powers it, has its own profile: a client and MasterSim constructor, two scenes of its
-own and the standard ones, in the same file. The scenes cover its power, load, sounds, damage and fire. Its item, its skills,
-nightmare and horror fuel and its use as a battery for other items are not recorded; `--unexecuted` lists them.
+`winona_battery_low`, the generator that powers it, and `winona_battery_low_item`, the folded one, have their own profiles,
+with their scenes in the same file. They cover its power, load, sounds, damage and fire, folding and unfolding it, and what
+`components/battery.lua` asks of it. Its skills, and adding the shadow fuels they allow, are not recorded; `--unexecuted`
+lists them.
 
 ```sh
 pnpm extract:lua --prefab winona_battery_low
+pnpm extract:lua --prefab winona_battery_low_item
 pnpm extract:lua --scaffold prefabs/winona_battery_low.lua --state-drafts
 pnpm extract:lua --scene winona_battery_low --scaffold 'prefabs/winona_battery_low.lua#UpdateCircuitPower' --state-drafts
 ```

@@ -294,6 +294,13 @@ const fuelled = {
   winona_battery_low: [...fields.winona_battery_low, 'components.fueled.currentfuel'],
 };
 
+const levels = ['_chemical_level', '_nightmare_level', '_horror_level'];
+const folded = {
+  ...fuelled,
+  winona_battery_low: [...fuelled.winona_battery_low, ...levels, '_engineerid'],
+  winona_battery_low_item: ['components.fueled.currentfuel', ...levels],
+};
+
 /**
  * The generator by itself: put up, it powers its circuit once it has unfolded (winona_battery_low.lua DoBuiltOrDeployed),
  * unless it is empty; and it burns fuel at the load of what it powers, shared with the others that power it.
@@ -342,6 +349,80 @@ export const winonaBatteryLowScenes = [
       { save: 'idle' },
     ],
   }),
+  // Folded up it keeps its fuel, which nitre adds to; only a handyperson unfolds it, with what it had. `mixed` is an item
+  // a save left with nightmare fuel in it. The generator of `one` is gone while it is folded.
+  scene('battery-folded', {
+    ...dusk,
+    fields: folded,
+    entities: [
+      battery('battery', 10),
+      battery('drained', 50),
+      { id: 'mixed', prefab: 'winona_battery_low_item', position: [70, 0, 0] },
+      { id: 'fuel', prefab: 'nitre', position: [30, 0, 0] },
+      spotlight('one', 15),
+      player('player', 10, 12),
+      winona('winona', 10, 14),
+    ],
+    steps: [
+      { advance: 30 },
+      { nextPhase: true },
+      { advance: 60 },
+      { component: ['battery', 'fueled', 'SetPercent', 0.25] },
+      { component: ['drained', 'fueled', 'SetPercent', 0] },
+      { component: ['battery', 'portablestructure', 'Dismantle', 'winona'] },
+      { component: ['drained', 'portablestructure', 'Dismantle', 'winona'] },
+      { advance: 30 },
+      { component: ['winona_battery_low_item#1', 'fueled', 'TakeFuelItem', 'fuel', 'player'] },
+      { save: 'winona_battery_low_item#1' },
+      { load: ['mixed', { fueled: { fuel: 100 }, nightmare: 40 }] },
+      { save: 'mixed' },
+      { deploy: ['winona_battery_low_item#1', 'player', 10, 0] },
+      { deploy: ['winona_battery_low_item#1', 'winona', 10, 0, 'again'] },
+      { deploy: ['winona_battery_low_item#2', 'winona', 50, 0, 'empty'] },
+      { deploy: ['mixed', 'winona', 70, 0, 'shadow'] },
+      { advance: 15 },
+      { advance: 2 },
+      { advance: 5 },
+      { advance: 38 },
+      { advance: 60 },
+      { save: 'again' },
+      { save: 'shadow' },
+    ],
+  }),
+  // components/batteryuser.lua ChargeFrom: a morning star takes what it lacks, or what is left; a WX-78 (`wx`, a plain
+  // batteryuser) takes a whole charge, as long as the bars look like one.
+  scene('battery-charges', {
+    ...dusk,
+    fields: { ...fuelled, nightstick: ['components.fueled.currentfuel'] },
+    returns: true,
+    prefabFiles: ['prefabs/nightstick.lua', 'prefabs/sparks.lua'],
+    animations: { nightstick: ['nightstick.zip'], hits_sparks: ['lavaarena_hit_sparks_fx.zip'] },
+    calls: { battery: ['CanBeUsed', 'ResolvePartialChargeMult', 'OnUsed'], batteryuser: ['ChargeFrom'] },
+    entities: [
+      battery('battery', 0),
+      battery('other', 40),
+      { id: 'star', prefab: 'nightstick', position: [2, 0, 0] },
+      player('wx', 0, 3, { components: ['batteryuser'] }),
+    ],
+    steps: [
+      { advance: 30 },
+      { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['star', 'fueled', 'SetPercent', 0.5] },
+      { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { advance: 1 },
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['star', 'fueled', 'SetPercent', 0.01] },
+      { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
+      { component: ['other', 'fueled', 'SetPercent', 0.2] },
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'other'] },
+      { component: ['other', 'fueled', 'SetPercent', 0.15] },
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'other'] },
+      { advance: 30 },
+    ],
+  }),
   ...standardScenes('winona_battery_low', {
     chains: ['blast', 'fire', 'sinking'],
     ...spotlightSources,
@@ -349,3 +430,12 @@ export const winonaBatteryLowScenes = [
     offsets: true,
   }),
 ];
+
+/** Folded up, it burns and sinks like any item. */
+export const winonaBatteryLowItemScenes = standardScenes('winona_battery_low_item', {
+  chains: ['fire', 'sinking'],
+  prefabFiles: [...spotlightSources.prefabFiles, 'prefabs/ash.lua'],
+  animations: { ...spotlightSources.animations, ashes: ['ash.zip'] },
+  frames: true,
+  offsets: true,
+});

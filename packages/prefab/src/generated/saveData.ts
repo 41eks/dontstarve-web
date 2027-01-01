@@ -3856,9 +3856,9 @@ export interface WinonaBatteryLowSaveData {
 
 /** winona_battery_low_item. */
 export interface WinonaBatteryLowItemSaveData {
-  /** static. prefabs/winona_battery_low.lua:1057. */
+  /** runtime, static. prefabs/winona_battery_low.lua:1057. */
   horror?: number;
-  /** static. prefabs/winona_battery_low.lua:1056. */
+  /** runtime, static. prefabs/winona_battery_low.lua:1056. */
   nightmare?: number;
 }
 
