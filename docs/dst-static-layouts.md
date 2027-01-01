@@ -125,7 +125,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `campfire` → `building`、`fueled.fuel`（0～270，满燃料时 Lua 不写）、`queued_charcoal`（只接受 `true`）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `nightlight` → `building`、`fueled.fuel`（0～540，满燃料时 Lua 不写）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴各有 1 个。
 - `firesuppressor` → `building`、`fueled.fuel`（0～2400，满燃料时 Lua 不写）、`machine.ison`（布尔）；燃料写在开关之前，因为 `machine.lua` 读档时会调用关机回调，它要判断有没有燃料。其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表有 3 个（都已关机），洞穴没有。
-- `winona_spotlight` → `building`、`winonaSpotlight`；`winona_battery_low` → `building`、`fueled.fuel`（0～180，满燃料时 Lua 不写）、`winonaBatteryLow`。两者的 Lua 字段逐个转换，字段清单见 `dst-region-entities.py`，其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
+- `winona_spotlight` → `building`、`winonaSpotlight`；`winona_battery_low` → `building`、`fueled.fuel`（0～180，满燃料时 Lua 不写）、`winonaBatteryLow`；物品 `winona_battery_low_item` → `fueled.fuel`、`winonaBatteryLow`（`nightmare`、`horror`，由 `dst-region-item.py` 转换）。前两者的 Lua 字段逐个转换，字段清单见 `dst-region-entities.py`，其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `oceantree_pillar` → `oceantreePillar`：保留 `droppedvines`（源码只写 `true`）；没有该字段时导入为空状态，其他字段或值报错。
 - `bullkelp_plant` → `pickable`（`caninteractwith`、`picked`、`time` → `regrowSeconds`，上限 1440 秒）。源父株没有自定义的存档回调；随机起始帧和色调在读档时重新取样。水下叶片由父株构造，源设置 `persists = false`，只保存父株。
 - `oceanvine` → `pickable`（`picked`、`time` → `regrowSeconds`、`paused`、`protected_cycles`）。`oceanvine.lua` 的 fn 设 `max_cycles = nil`、`cycles_left = 1`，所以 pickable.lua 的 OnSave 总写 `cycles_left`；藤蔓不会被移栽，周期不会减少，转换器只接受 `cycles_left` 为 1 并交给 fn，同时丢弃默认的 `caninteractwith: true`；`max_cycles` 和其他字段报错。

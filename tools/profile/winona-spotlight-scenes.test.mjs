@@ -137,14 +137,14 @@ test('a battery charges what lacks power with what it has left, and refuses once
     [true],
     [true],
     [true],
+    [false, 'NOT_ENOUGH_CHARGE'],
     [true],
     [false, 'CHARGE_FULL'],
     [false, 'NOT_ENOUGH_CHARGE'],
     [true],
-    [false, 'NOT_ENOUGH_CHARGE'],
   ]);
   assert.equal(last('battery-charges', 'battery')['components.fueled.currentfuel'], 0);
-  assert.equal(last('battery-charges', 'other')['components.fueled.currentfuel'], 27);
+  assert.equal(last('battery-charges', 'other')['components.fueled.currentfuel'], 0);
 });
 
 for (const { prefab, profile } of [spotlight, folded, battery, foldedBattery]) {

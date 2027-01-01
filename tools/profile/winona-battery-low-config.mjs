@@ -118,7 +118,7 @@ const profile = {
         { call: ['CheckElementalBattery'], capture: true },
         { call: ['OnLoad', { nightmare: 20, horror: 10 }] },
         { call: ['CheckElementalBattery'], capture: true },
-        { call: ['ConsumeBatteryAmount', { fuel: 320, shard: 2 }, 2] },
+        { call: ['ConsumeBatteryAmount', { fuel: 320, shard: 2 }, 1] },
         save,
         { call: ['ConsumeBatteryAmount', { fuel: 320, shard: 2 }] },
         { call: ['CheckElementalBattery'], capture: true },

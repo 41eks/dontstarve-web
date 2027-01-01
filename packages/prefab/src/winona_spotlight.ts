@@ -48,7 +48,7 @@ import {
 } from './standardcomponents';
 import { TheWorld } from './TheWorld';
 import type { ReadonlyVector3 } from './transform';
-import { BatteryHelperInstance, OnUpdatePlacerHelper } from './winona_battery_low';
+import { BatteryHelperInstance, OnUpdatePlacerHelper, type WinonaBatteryLowInstance } from './winona_battery_low';
 import { WINONA_BATTERY_SPARKS_ID } from './winona_battery_sparks';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -885,17 +885,18 @@ const OnRemoveEntity: Lua.OnRemoveEntity = inst => {
 //--------------------------------------------------------------------------
 
 /** Lua 720-732: `local function OnBuilt2`. */
-const OnBuilt2: Lua.OnBuilt2 = inst => {
+const OnBuilt2: Lua.OnBuilt2 = (inst, doer) => {
   if (inst.components.workable.CanBeWorked()) {
     inst.removeTag('NOCLICK');
     if (!inst.hasTag('burnt')) {
       inst.components.circuitnode.ConnectTo('engineeringbattery');
-      // Not ported (Lua 725-729): node:OnUsedIndirectly(doer), which spends the skills' elemental fuel of the generators.
-      //   if doer and doer:IsValid() then
-      //     inst.components.circuitnode:ForEachNode(function(inst, node)
-      //       node:OnUsedIndirectly(doer)
-      //     end)
-      //   end
+      // Lua 725-729
+      if (doer?.isValid()) {
+        inst.components.circuitnode.ForEachNode((_, node) => {
+          const battery = node as WinonaBatteryLowInstance;
+          battery.OnUsedIndirectly(battery, doer);
+        });
+      }
     }
   }
 };

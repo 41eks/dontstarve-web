@@ -412,13 +412,15 @@ export const winonaBatteryLowScenes = [
       { advance: 1 },
       { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
       { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
+      // What is left is just below it.
+      { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
       { component: ['star', 'fueled', 'SetPercent', 0.01] },
       { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
       { component: ['star', 'batteryuser', 'ChargeFrom', 'battery'] },
       { component: ['wx', 'batteryuser', 'ChargeFrom', 'battery'] },
+      // A period later its chemical fuel is what is left: a bar less than the cost is enough.
       { component: ['other', 'fueled', 'SetPercent', 0.2] },
-      { component: ['wx', 'batteryuser', 'ChargeFrom', 'other'] },
-      { component: ['other', 'fueled', 'SetPercent', 0.15] },
+      { advance: 30 },
       { component: ['wx', 'batteryuser', 'ChargeFrom', 'other'] },
       { advance: 30 },
     ],

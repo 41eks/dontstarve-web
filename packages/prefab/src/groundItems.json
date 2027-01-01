@@ -5711,6 +5711,33 @@
         "size": "med"
       }
     },
+    "winona_battery_low_item": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/winona_battery_low.lua",
+      "name": "薇诺娜的发电机",
+      "icon": "winona_battery_low_item.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "winona_battery_low.zip",
+      "buildArchives": [
+        "winona_battery_low.zip"
+      ],
+      "bank": "winona_battery_low",
+      "animation": "idle_ground",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "winonabattery_low_item_fancy": "dynamic/winonabattery_low_fancy.zip",
+        "winonabattery_low_item_spike": "dynamic/winonabattery_low_spike.zip"
+      },
+      "floater": {
+        "size": "large",
+        "verticalOffset": 0.4,
+        "scale": [
+          0.6,
+          0.95,
+          1.0
+        ]
+      }
+    },
     "winona_spotlight_item": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/winona_spotlight.lua",
       "name": "薇诺娜的聚光灯",
@@ -15061,6 +15088,18 @@
       "itemId": "winona_spotlight_item",
       "name": "锯齿聚光灯",
       "icon": "winona_spotlight_item_spike.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winonabattery_low_item_fancy": {
+      "itemId": "winona_battery_low_item",
+      "name": "文雅发电机",
+      "icon": "winonabattery_low_item_fancy.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winonabattery_low_item_spike": {
+      "itemId": "winona_battery_low_item",
+      "name": "锯齿发电机",
+      "icon": "winonabattery_low_item_spike.tex",
       "atlas": "images/inventoryimages4.xml"
     }
   },

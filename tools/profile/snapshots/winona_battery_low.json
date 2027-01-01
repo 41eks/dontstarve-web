@@ -2177,18 +2177,18 @@
     {
       "kind": "branch",
       "clause": "if",
-      "within": "OnFuelSectionChange",
-      "startLine": 556,
-      "endLine": 557,
-      "text": "if skin_build ~= nil then"
+      "within": "OnUpdateFueled",
+      "startLine": 539,
+      "endLine": 540,
+      "text": "if hadhorror ~= (inst._horror_level > 0) then"
     },
     {
       "kind": "branch",
       "clause": "if",
-      "within": "ConsumeBatteryAmount",
-      "startLine": 568,
-      "endLine": 573,
-      "text": "if shadow_levels > 0 and amt > shadow_levels then"
+      "within": "OnFuelSectionChange",
+      "startLine": 556,
+      "endLine": 557,
+      "text": "if skin_build ~= nil then"
     },
     {
       "kind": "function",
@@ -22741,7 +22741,7 @@
                 "fuel": 320,
                 "shard": 2
               },
-              2
+              1
             ]
           },
           {
@@ -25561,7 +25561,210 @@
         },
         {
           "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_horror_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 570
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_nightmare_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             150
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_chemical_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 572
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fueldepleted"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/fueled.lua",
+            "line": 78
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "m1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 547
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 547
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 547
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 547
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 550
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 550
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "meter_bar",
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSymbolLightOverride",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 552
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "meter_bar"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSymbolBloom",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "plug"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearOverrideSymbol",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "onfueldsectionchanged",
+            {
+              "newsection": 4,
+              "oldsection": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "components/fueled.lua",
+            "line": 316
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "percentusedchange",
+            {
+              "percent": 0.5
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "components/fueled.lua",
+            "line": 322
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            90
           ],
           "entity": 1,
           "kind": "write",
@@ -25707,89 +25910,6 @@
         },
         {
           "args": [
-            "m5",
-            1,
-            1,
-            1,
-            1
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "SetSymbolMultColour",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 294
-          },
-          "target": "AnimState"
-        },
-        {
-          "args": [
-            "m6",
-            1,
-            1,
-            1,
-            1
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "SetSymbolMultColour",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 294
-          },
-          "target": "AnimState"
-        },
-        {
-          "args": [
-            {
-              "endColumn": 3,
-              "endLine": 153,
-              "file": "prefabs/winona_battery_low.lua",
-              "kind": "callback",
-              "name": "NotifyCircuitChanged",
-              "parameters": [
-                "inst",
-                "node"
-              ],
-              "startColumn": 0,
-              "startLine": 151
-            }
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "ForEachNode",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 157
-          },
-          "target": "components.circuitnode"
-        },
-        {
-          "args": [
-            {
-              "endColumn": 15,
-              "endLine": 137,
-              "file": "prefabs/winona_battery_low.lua",
-              "kind": "callback",
-              "parameters": [
-                "inst",
-                "node"
-              ],
-              "startColumn": 52,
-              "startLine": 119
-            }
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "ForEachNode",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 119
-          },
-          "target": "components.circuitnode"
-        },
-        {
-          "args": [
             "burnt"
           ],
           "entity": 1,
@@ -25820,10 +25940,10 @@
           ],
           "entity": 1,
           "kind": "call",
-          "name": "RemoveTag",
+          "name": "AddTag",
           "source": {
             "file": "components/fueled.lua",
-            "line": 78
+            "line": 76
           },
           "target": "inst"
         },
@@ -25833,10 +25953,10 @@
           ],
           "entity": 1,
           "kind": "call",
-          "name": "Show",
+          "name": "Hide",
           "source": {
             "file": "prefabs/winona_battery_low.lua",
-            "line": 547
+            "line": 550
           },
           "target": "AnimState"
         },
@@ -25846,10 +25966,10 @@
           ],
           "entity": 1,
           "kind": "call",
-          "name": "Show",
+          "name": "Hide",
           "source": {
             "file": "prefabs/winona_battery_low.lua",
-            "line": 547
+            "line": 550
           },
           "target": "AnimState"
         },
@@ -25949,8 +26069,8 @@
           "args": [
             "onfueldsectionchanged",
             {
-              "newsection": 2,
-              "oldsection": 6
+              "newsection": 0,
+              "oldsection": 4
             }
           ],
           "entity": 1,
@@ -25964,9 +26084,284 @@
         },
         {
           "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_chemical_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 307
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_nightmare_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 308
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_horror_level",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 309
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "HORROR"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 283
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "CHEMICAL"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 284
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nm_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 286
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 153,
+              "file": "prefabs/winona_battery_low.lua",
+              "kind": "callback",
+              "name": "NotifyCircuitChanged",
+              "parameters": [
+                "inst",
+                "node"
+              ],
+              "startColumn": 0,
+              "startLine": 151
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ForEachNode",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 157
+          },
+          "target": "components.circuitnode"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 262
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "nm_loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 263
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "m1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m2"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m3"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m4"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m5"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "m6"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 443
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "meter_bar",
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSymbolLightOverride",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 445
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "meter_bar"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearSymbolBloom",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 446
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "plug",
+            "winona_battery_low",
+            "plug_off"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 447
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_empty"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 449
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/common/together/battery/down"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/winona_battery_low.lua",
+            "line": 452
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
             "percentusedchange",
             {
-              "percent": 0.16666666666666666
+              "percent": 0
             }
           ],
           "entity": 1,
@@ -25980,7 +26375,7 @@
         },
         {
           "args": [
-            30
+            0
           ],
           "entity": 1,
           "kind": "write",
@@ -26055,40 +26450,6 @@
             "line": 286
           },
           "target": "SoundEmitter"
-        },
-        {
-          "args": [
-            "m1",
-            1,
-            1,
-            1,
-            1
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "SetSymbolMultColour",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 294
-          },
-          "target": "AnimState"
-        },
-        {
-          "args": [
-            "m2",
-            1,
-            1,
-            1,
-            1
-          ],
-          "entity": 1,
-          "kind": "call",
-          "name": "SetSymbolMultColour",
-          "source": {
-            "file": "prefabs/winona_battery_low.lua",
-            "line": 294
-          },
-          "target": "AnimState"
         },
         {
           "args": [
@@ -38030,6 +38391,14 @@
         },
         {
           "component": [
+            "wx",
+            "batteryuser",
+            "ChargeFrom",
+            "battery"
+          ]
+        },
+        {
+          "component": [
             "star",
             "fueled",
             "SetPercent",
@@ -38069,20 +38438,7 @@
           ]
         },
         {
-          "component": [
-            "wx",
-            "batteryuser",
-            "ChargeFrom",
-            "other"
-          ]
-        },
-        {
-          "component": [
-            "other",
-            "fueled",
-            "SetPercent",
-            0.15
-          ]
+          "advance": 30
         },
         {
           "component": [
@@ -38582,9 +38938,57 @@
           "tick": 31
         },
         {
+          "args": [
+            {
+              "entity": "battery"
+            }
+          ],
+          "entity": "wx",
+          "kind": "call",
+          "name": "batteryuser:ChargeFrom",
+          "tick": 31
+        },
+        {
+          "args": [
+            {
+              "entity": "wx"
+            }
+          ],
+          "entity": "battery",
+          "kind": "call",
+          "name": "battery:CanBeUsed",
+          "tick": 31
+        },
+        {
+          "args": [
+            false,
+            "NOT_ENOUGH_CHARGE"
+          ],
+          "entity": "battery",
+          "kind": "return",
+          "name": "battery:CanBeUsed",
+          "tick": 31
+        },
+        {
+          "args": [
+            false,
+            "NOT_ENOUGH_CHARGE"
+          ],
+          "entity": "wx",
+          "kind": "return",
+          "name": "batteryuser:ChargeFrom",
+          "tick": 31
+        },
+        {
           "kind": "step",
           "name": "component",
           "step": 9,
+          "tick": 31
+        },
+        {
+          "kind": "step",
+          "name": "component",
+          "step": 10,
           "tick": 31
         },
         {
@@ -38763,7 +39167,7 @@
         {
           "kind": "step",
           "name": "component",
-          "step": 10,
+          "step": 11,
           "tick": 31
         },
         {
@@ -38832,7 +39236,7 @@
         {
           "kind": "step",
           "name": "component",
-          "step": 11,
+          "step": 12,
           "tick": 31
         },
         {
@@ -38880,7 +39284,7 @@
         {
           "kind": "step",
           "name": "component",
-          "step": 12,
+          "step": 13,
           "tick": 31
         },
         {
@@ -38904,9 +39308,54 @@
         },
         {
           "kind": "step",
-          "name": "component",
-          "step": 13,
+          "name": "advance",
+          "step": 14,
           "tick": 31
+        },
+        {
+          "entity": "battery",
+          "kind": "event",
+          "name": "animover",
+          "tick": 39
+        },
+        {
+          "args": [
+            "nm_loop"
+          ],
+          "entity": "other",
+          "kind": "call",
+          "name": "SoundEmitter:KillSound",
+          "tick": 60
+        },
+        {
+          "entity": "electrichitsparks#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 60
+        },
+        {
+          "entity": "electrichitsparks#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 60
+        },
+        {
+          "entity": "electrichitsparks#2",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 61
+        },
+        {
+          "entity": "electrichitsparks#2",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 61
+        },
+        {
+          "kind": "step",
+          "name": "component",
+          "step": 15,
+          "tick": 61
         },
         {
           "args": [
@@ -38917,7 +39366,7 @@
           "entity": "wx",
           "kind": "call",
           "name": "batteryuser:ChargeFrom",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38928,7 +39377,7 @@
           "entity": "other",
           "kind": "call",
           "name": "battery:CanBeUsed",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38937,7 +39386,7 @@
           "entity": "other",
           "kind": "return",
           "name": "battery:CanBeUsed",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38948,7 +39397,7 @@
           "entity": "other",
           "kind": "call",
           "name": "battery:OnUsed",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38957,7 +39406,7 @@
           "entity": "other",
           "kind": "call",
           "name": "AnimState:ClearOverrideSymbol",
-          "tick": 31
+          "tick": 61
         },
         {
           "data": {
@@ -38970,7 +39419,7 @@
           "entity": "other",
           "kind": "event",
           "name": "onfueldsectionchanged",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38979,7 +39428,7 @@
           "entity": "other",
           "kind": "call",
           "name": "SoundEmitter:KillSound",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38988,7 +39437,7 @@
           "entity": "other",
           "kind": "call",
           "name": "SoundEmitter:KillSound",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -38997,7 +39446,7 @@
           "entity": "other",
           "kind": "call",
           "name": "SoundEmitter:KillSound",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -39008,7 +39457,7 @@
           "entity": "other",
           "kind": "call",
           "name": "AnimState:OverrideSymbol",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -39017,7 +39466,7 @@
           "entity": "other",
           "kind": "call",
           "name": "AnimState:PlayAnimation",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -39026,7 +39475,7 @@
           "entity": "other",
           "kind": "call",
           "name": "SoundEmitter:PlaySound",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -39035,13 +39484,13 @@
           "entity": "other",
           "kind": "call",
           "name": "SoundEmitter:KillSound",
-          "tick": 31
+          "tick": 61
         },
         {
           "entity": "other",
           "kind": "return",
           "name": "battery:OnUsed",
-          "tick": 31
+          "tick": 61
         },
         {
           "args": [
@@ -39050,122 +39499,19 @@
           "entity": "wx",
           "kind": "return",
           "name": "batteryuser:ChargeFrom",
-          "tick": 31
-        },
-        {
-          "kind": "step",
-          "name": "component",
-          "step": 14,
-          "tick": 31
-        },
-        {
-          "args": [
-            "plug"
-          ],
-          "entity": "other",
-          "kind": "call",
-          "name": "AnimState:ClearOverrideSymbol",
-          "tick": 31
-        },
-        {
-          "data": {
-            "newsection": 1,
-            "oldsection": 0
-          },
-          "entity": "other",
-          "kind": "event",
-          "name": "onfueldsectionchanged",
-          "tick": 31
-        },
-        {
-          "kind": "step",
-          "name": "component",
-          "step": 15,
-          "tick": 31
-        },
-        {
-          "args": [
-            {
-              "entity": "other"
-            }
-          ],
-          "entity": "wx",
-          "kind": "call",
-          "name": "batteryuser:ChargeFrom",
-          "tick": 31
-        },
-        {
-          "args": [
-            {
-              "entity": "wx"
-            }
-          ],
-          "entity": "other",
-          "kind": "call",
-          "name": "battery:CanBeUsed",
-          "tick": 31
-        },
-        {
-          "args": [
-            false,
-            "NOT_ENOUGH_CHARGE"
-          ],
-          "entity": "other",
-          "kind": "return",
-          "name": "battery:CanBeUsed",
-          "tick": 31
-        },
-        {
-          "args": [
-            false,
-            "NOT_ENOUGH_CHARGE"
-          ],
-          "entity": "wx",
-          "kind": "return",
-          "name": "batteryuser:ChargeFrom",
-          "tick": 31
+          "tick": 61
         },
         {
           "kind": "step",
           "name": "advance",
           "step": 16,
-          "tick": 31
-        },
-        {
-          "entity": "battery",
-          "kind": "event",
-          "name": "animover",
-          "tick": 39
+          "tick": 61
         },
         {
           "entity": "other",
           "kind": "event",
           "name": "animover",
-          "tick": 39
-        },
-        {
-          "entity": "electrichitsparks#1",
-          "kind": "call",
-          "name": "Remove",
-          "tick": 60
-        },
-        {
-          "entity": "electrichitsparks#1",
-          "kind": "event",
-          "name": "onremove",
-          "tick": 60
-        },
-        {
-          "entity": "electrichitsparks#2",
-          "kind": "call",
-          "name": "Remove",
-          "tick": 61
-        },
-        {
-          "entity": "electrichitsparks#2",
-          "kind": "event",
-          "name": "onremove",
-          "tick": 61
+          "tick": 69
         }
       ],
       "states": [
@@ -39615,7 +39961,7 @@
             {
               "entity": "star",
               "fields": {
-                "components.fueled.currentfuel": 3.6000000000000227
+                "components.fueled.currentfuel": 360
               },
               "rotation": 0,
               "valid": true,
@@ -39647,9 +39993,9 @@
               "entity": "battery",
               "fields": {
                 "components.circuitnode.numnodes": 0,
-                "components.fueled.consuming": false,
-                "components.fueled.currentfuel": 0,
-                "components.fueled.rate": 0
+                "components.fueled.consuming": true,
+                "components.fueled.currentfuel": 29.962490624999987,
+                "components.fueled.rate": 0.1
               },
               "rotation": 0,
               "valid": true,
@@ -39674,7 +40020,7 @@
             {
               "entity": "star",
               "fields": {
-                "components.fueled.currentfuel": 183.37493251406664
+                "components.fueled.currentfuel": 3.6000000000000227
               },
               "rotation": 0,
               "valid": true,
@@ -39839,7 +40185,7 @@
               "fields": {
                 "components.circuitnode.numnodes": 0,
                 "components.fueled.consuming": true,
-                "components.fueled.currentfuel": 36,
+                "components.fueled.currentfuel": 179.9625,
                 "components.fueled.rate": 0.1
               },
               "rotation": 0,
@@ -39897,9 +40243,9 @@
               "entity": "other",
               "fields": {
                 "components.circuitnode.numnodes": 0,
-                "components.fueled.consuming": false,
-                "components.fueled.currentfuel": 0,
-                "components.fueled.rate": 0
+                "components.fueled.consuming": true,
+                "components.fueled.currentfuel": 36,
+                "components.fueled.rate": 0.1
               },
               "rotation": 0,
               "valid": true,
@@ -39956,9 +40302,9 @@
               "entity": "other",
               "fields": {
                 "components.circuitnode.numnodes": 0,
-                "components.fueled.consuming": false,
-                "components.fueled.currentfuel": 27,
-                "components.fueled.rate": 0
+                "components.fueled.consuming": true,
+                "components.fueled.currentfuel": 35.9625,
+                "components.fueled.rate": 0.1
               },
               "rotation": 0,
               "valid": true,
@@ -39988,7 +40334,7 @@
             }
           ],
           "step": 14,
-          "tick": 31,
+          "tick": 61,
           "world": {
             "isfullmoon": false,
             "moonphase": "new",
@@ -40016,7 +40362,7 @@
               "fields": {
                 "components.circuitnode.numnodes": 0,
                 "components.fueled.consuming": false,
-                "components.fueled.currentfuel": 27,
+                "components.fueled.currentfuel": 0,
                 "components.fueled.rate": 0
               },
               "rotation": 0,
@@ -40047,7 +40393,7 @@
             }
           ],
           "step": 15,
-          "tick": 31,
+          "tick": 61,
           "world": {
             "isfullmoon": false,
             "moonphase": "new",
@@ -40075,7 +40421,7 @@
               "fields": {
                 "components.circuitnode.numnodes": 0,
                 "components.fueled.consuming": false,
-                "components.fueled.currentfuel": 27,
+                "components.fueled.currentfuel": 0,
                 "components.fueled.rate": 0
               },
               "rotation": 0,
@@ -40106,7 +40452,7 @@
             }
           ],
           "step": 16,
-          "tick": 61,
+          "tick": 91,
           "world": {
             "isfullmoon": false,
             "moonphase": "new",

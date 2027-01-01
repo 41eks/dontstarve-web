@@ -451,6 +451,16 @@ class RegionImportTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert(bad)
 
+    def test_a_folded_generator_keeps_its_fuel_by_type(self):
+        item = runpy.run_path(str(SAVECONVERT / 'dst-region-item.py'))
+        convert = lambda data: item['item_components'](
+            'winona_battery_low_item', data, {'maxStack': 1, 'maxFuel': 180, 'savesShadowFuel': True}, 'item', 'id', {}, {})
+        self.assertEqual(convert({'fueled': {'fuel': 100}, 'nightmare': 30, 'horror': 10.5}),
+                         ({'fueled': {'fuel': 100}, 'winonaBatteryLow': {'nightmare': 30, 'horror': 10.5}}, []))
+        for nightmare in (-1, 181, True, '5'):
+            with self.subTest(nightmare=nightmare), self.assertRaisesRegex(ValueError, 'nightmare'):
+                convert({'nightmare': nightmare})
+
     def test_malbatross_sculpture_source_group_imports_as_marble_and_rejects_other_materials(self):
         convert = lambda data: PREFAB['convert_components']('chesspiece_malbatross', data)
         self.assertEqual(convert({'materialid': 1, 'submersible': {'force_no_repositioning': False}}),

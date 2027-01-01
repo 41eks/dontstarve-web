@@ -377,6 +377,10 @@ def main():
     # ocean_trawler.lua MakeDeployableKitItem: the trawler's own bank and build at its kit clip; ocean_trawler_kit.ts adds
     # its deployable.
     add('ocean_trawler_kit', 'ocean_trawler', 'ocean_trawler', 'kit', 'ocean_trawler')
+    # winona_battery_low.lua itemfn: the generator's own bank and build, folded; winona_battery_low_item.ts adds its
+    # deployable and fuel.
+    add('winona_battery_low_item', 'winona_battery_low', 'winona_battery_low', 'idle_ground', 'winona_battery_low')
+    items['winona_battery_low_item']['name'] = messages['STRINGS.NAMES.WINONA_BATTERY_LOW']
     # winona_spotlight.lua itemfn: the spotlight's own bank and build, folded; winona_spotlight_item.ts adds its deployable.
     add('winona_spotlight_item', 'winona_spotlight', 'winona_spotlight', 'idle_ground', 'winona_spotlight')
     items['winona_spotlight_item']['name'] = messages['STRINGS.NAMES.WINONA_SPOTLIGHT']

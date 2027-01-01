@@ -47,7 +47,9 @@ EVENTS_BY_PREFAB = {
     ),
     'winona_battery_low': (
         ('dontstarve', tuple(f'common/together/battery/{event}' for event in ('place', 'up', 'down', 'on_LP'))),
-        ('meta4', ('winona_battery/nightmarefuel_powered',)),
+        ('meta4', ('winona_battery/nightmarefuel_powered', 'winona_battery/battery_low_collapse',
+                   'winona_battery/battery_low_deploy',
+                   *(f'winona_battery/battery_level_{level}_f19' for level in range(1, 7)))),
     ),
     # deer_fx.lua: the loops of the circles, of the ice circle's steam and of the charges.
     'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (

@@ -4,10 +4,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
+import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Health } from '../../componets/src/health';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { ACTION_FNS } from '../../stategraphs/src/actionfns';
 import { collectSceneActions } from '../../stategraphs/src/componentactions';
+import { AllPlayers } from '../src/AllPlayers';
 import { addComponent } from '../src/components';
 import { fixedCamera } from '../src/followcamera';
 import { WINONA_BATTERY_LOW_CONFIG } from '../src/generated/winona_battery_low.schema';
@@ -17,7 +19,11 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
 import { TheSim } from '../src/TheSim';
 import { Update } from '../src/update';
-import { WINONA_BATTERY_LOW_ID, type WinonaBatteryLowInstance } from '../src/winona_battery_low';
+import {
+  WINONA_BATTERY_LOW_ID,
+  type WinonaBatteryLowInstance,
+  type WinonaBatteryLowItem,
+} from '../src/winona_battery_low';
 import {
   DoBuiltOrDeployed,
   WINONA_SPOTLIGHT_BATTERY_RING_ID,
@@ -27,6 +33,7 @@ import {
   type WinonaSpotlightInstance,
 } from '../src/winona_spotlight';
 import { WINONA_SPOTLIGHT_ITEM_ID } from '../src/winona_spotlight_item';
+import { WINONA_BATTERY_LOW_ITEM_ID } from '../src/winona_battery_low_item';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -34,8 +41,10 @@ import { PlaceableBuildingPlacement } from '../../../src/placeableBuilding';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
+import { loadSavedInventory } from '../../../src/save/inventoryState';
 import { serializeSave } from '../../../src/save/serialize';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
+import { inventoryItemWorld } from '../../../tests/fixtures/itemWorldFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -94,7 +103,7 @@ function setup() {
     displays.dispose();
     inventory.dispose();
   });
-  const save = async () => {
+  const saveAll = async () => {
     let json = '';
     const result = await executeDebugCommand('c_save()', inventory, undefined, () => {
       json = serializeSave(
@@ -109,8 +118,9 @@ function setup() {
       );
     });
     expect(result.ok).toBe(true);
-    return deserializeSave(json, SAVE_CATALOG).world.entities;
+    return deserializeSave(json, SAVE_CATALOG);
   };
+  const save = async () => (await saveAll()).world.entities;
   const only = <Inst extends PrefabInstance>(id: string) => [...prefabs.instances(id)][0] as Inst;
   return {
     awake,
@@ -120,6 +130,7 @@ function setup() {
     prefabs,
     fetch,
     save,
+    saveAll,
     only,
     spotlight: () => only<WinonaSpotlightInstance>(WINONA_SPOTLIGHT_ID),
     battery: () => only<WinonaBatteryLowInstance>(WINONA_BATTERY_LOW_ID),
@@ -236,6 +247,69 @@ it('c_spawn and c_save round-trip both machines, their skins and the item; c_giv
   expect(loaded.map(inst => inst._headinst.skinId)).toEqual([undefined, 'winona_spotlight_spike', undefined]);
   expect(loaded[0]._engineerid).toBe('winona');
   expect(second.battery().components.fueled!.currentfuel).toBe(90);
+});
+
+it('a folded generator is fuelled in the inventory, and c_save keeps its fuel by type', async () => {
+  const first = setup();
+  cleanups.push(() => items.dispose());
+  // nitre's fuel is its prefab's.
+  const items = inventoryItemWorld(first.inventory);
+  const ids = [WINONA_BATTERY_LOW_ITEM_ID, 'nitre'];
+  for (const id of ids) {
+    expect((await executeDebugCommand(`c_give("${id}")`, first.inventory)).ok).toBe(true);
+  }
+  const held = (inventory: typeof first.inventory, id: string) =>
+    inventory.FindItem(({ prefab }) => prefab === id) as WinonaBatteryLowItem;
+  const item = held(first.inventory, WINONA_BATTERY_LOW_ITEM_ID);
+  expect(item.listTags()).toEqual(expect.arrayContaining(['portableitem', 'deployable', 'CHEMICAL_fueled']));
+  item.components.fueled!.SetPercent(0.25);
+  const doer = testPlayer({ inventory: first.inventory });
+  const act = (fuel: ItemEntity) => ({ action: 'ADDFUEL', doer, target: item, invobject: fuel }) as never;
+  expect(ACTION_FNS.ADDFUEL.fn(act(held(first.inventory, 'nitre')))).toBe(true);
+  expect(item.components.fueled!.currentfuel).toBe(135);
+  expect(held(first.inventory, 'nitre')).toBeNull();
+  // Nightmare fuel takes a skill no character has.
+  await executeDebugCommand('c_give("nightmarefuel")', first.inventory);
+  expect(ACTION_FNS.ADDFUEL.fn(act(held(first.inventory, 'nightmarefuel')))).toBe(false);
+  expect(item.components.fueled!.currentfuel).toBe(135);
+
+  item.SetPersistData({ fueled: { fuel: 100 }, winonaBatteryLow: { nightmare: 40 } });
+  const levels = ({ _chemical_level, _nightmare_level, components }: WinonaBatteryLowItem) => [
+    components.fueled!.currentfuel,
+    _chemical_level,
+    _nightmare_level,
+  ];
+  expect(levels(item)).toEqual([100, 60, 40]);
+  const saved = await first.saveAll();
+  const second = setup();
+  loadSavedInventory(second.inventory, saved, SAVE_CATALOG.recipes);
+  expect(levels(held(second.inventory, WINONA_BATTERY_LOW_ITEM_ID))).toEqual([100, 60, 40]);
+});
+
+it('takes the skills of whoever wires up to it once its engineer is gone, and folds no more once burnt', () => {
+  const s = setup();
+  const cell = s.prefabs.spawn(WINONA_BATTERY_LOW_ID, new THREE.Vector3(5 * UNIT, 0, 0)) as WinonaBatteryLowInstance;
+  const winona = testPlayer({ prefab: 'winona' }) as unknown as PrefabInstance & { userid?: string };
+  addComponent(winona, 'health', Health, 150);
+  const build = (doer: PrefabInstance) => {
+    const lamp = s.prefabs.spawn(WINONA_SPOTLIGHT_ID, new THREE.Vector3()) as WinonaSpotlightInstance;
+    DoBuiltOrDeployed(lamp, doer, 22, 'meta4/winona_spotlight/deploy');
+    run(16 / 30);
+    lamp.remove();
+  };
+  cell._efficiency = 2;
+  cell._engineerid = winona.userid = 'winona';
+  const other = testPlayer() as unknown as PrefabInstance;
+  addComponent(other, 'health', Health, 150);
+  build(other);
+  expect(cell._efficiency).toBe(2);
+  AllPlayers.splice(AllPlayers.indexOf(winona as never), 1);
+  build(other);
+  expect([cell._efficiency, cell._engineerid]).toEqual([0, undefined]);
+
+  expect(cell.components.portablestructure).toBeDefined();
+  cell.components.burnable!.onburnt!(cell);
+  expect(cell.components.portablestructure).toBeUndefined();
 });
 
 it('unfolds before it is wired, head and all', () => {

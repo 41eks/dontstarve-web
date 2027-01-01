@@ -49,6 +49,49 @@ const sounds = {
   },
   'meta4/winona_spotlight/collapse': { bank: 'meta4', streams: [352], loop: false, volume: 0.6569011211395264 },
   'meta4/winona_spotlight/deploy': { bank: 'meta4', streams: [353], loop: false, volume: 0.7079457640647888 },
+  'meta4/winona_battery/battery_low_collapse': {
+    bank: 'meta4',
+    streams: [339],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_low_deploy': { bank: 'meta4', streams: [342], loop: false, volume: 0.5623413324356079 },
+  'meta4/winona_battery/battery_level_1_f19': {
+    bank: 'meta4',
+    streams: [343],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_2_f19': {
+    bank: 'meta4',
+    streams: [344],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_3_f19': {
+    bank: 'meta4',
+    streams: [345],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_4_f19': {
+    bank: 'meta4',
+    streams: [346],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_5_f19': {
+    bank: 'meta4',
+    streams: [347],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_6_f19': {
+    bank: 'meta4',
+    streams: [348],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
   // winona_battery_low.lua: dontstarve.fev common/together/battery. on_LP's four sounddefs (2820 to 2823)
   // each cover a range of `intensity` and crossfade where the ranges overlap, linearly here. Its FMOD Lowpass and Highpass
   // filters (EPRP 367 to 369) are not modelled.

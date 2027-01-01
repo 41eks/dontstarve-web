@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -15,7 +16,13 @@ import { SoundEmitter } from '../src/soundEmitter';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { Update } from '../src/update';
-import { winonaBatteryLowPrefabs, type WinonaBatteryLowInstance } from '../src/winona_battery_low';
+import { TheSim } from '../src/TheSim';
+import {
+  WINONA_BATTERY_LOW_ID,
+  winonaBatteryLowPrefabs,
+  type WinonaBatteryLowInstance,
+} from '../src/winona_battery_low';
+import { WINONA_BATTERY_LOW_ITEM_ID } from '../src/winona_battery_low_item';
 import { winonaBatterySparksRegistration } from '../src/winona_battery_sparks';
 import { WINONA_SPOTLIGHT_ID, winonaSpotlightPrefabs, type WinonaSpotlightInstance } from '../src/winona_spotlight';
 import { worldFxPrefabs } from '../src/world_fx';
@@ -88,11 +95,11 @@ const line = (name: string, args: readonly unknown[] = []) => {
 };
 
 /** What the recording says of `id` from the first step on. */
-const luaTrace = ({ operations }: RecordedScene, id: string): Line[] =>
+const luaTrace = ({ operations }: RecordedScene, ids: readonly string[]): Line[] =>
   operations
     .slice(operations.findIndex(({ kind }) => kind === 'step'))
     .flatMap(({ entity, kind, name, args, tick }): Line[] =>
-      entity !== id
+      !ids.includes(entity)
         ? []
         : kind === 'event' && EVENTS.includes(name)
           ? [[name, tick]]
@@ -213,16 +220,18 @@ async function replay(scene: RecordedScene) {
     [...insts.values()].find(({ components }) => components.powerload === (self as unknown)),
   );
   let heads = 0;
+  /** What a deployed generator was called until its step gave it its id, by that id. */
+  const aliases = new Map<string, string>();
   const add = (id: string, inst: PrefabInstance) => {
     insts.set(id, inst);
     if (inst.prefab === WINONA_SPOTLIGHT_ID) {
       insts.set(`winona_spotlight_head#${++heads}`, (inst as WinonaSpotlightInstance)._headinst);
     }
-    traces[id] ??= [];
+    const trace = (traces[id] ??= []);
     const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
     vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
       if (EVENTS.includes(event)) {
-        traces[id].push([event, tick]);
+        trace.push([event, tick]);
       }
       PushEvent(event, data);
     }) as never);
@@ -246,10 +255,24 @@ async function replay(scene: RecordedScene) {
     add(id, inst);
   }
 
+  // The recorder numbers what is spawned in a step; a deployed one takes its own name after the step.
+  const spawned = new Map<string, number>();
+  const spawn = TheSim.SpawnPrefab.bind(TheSim);
+  vi.spyOn(TheSim, 'SpawnPrefab').mockImplementation((...args) => {
+    const inst = spawn(...args);
+    if (inst && (inst.prefab === WINONA_BATTERY_LOW_ID || inst.prefab === WINONA_BATTERY_LOW_ITEM_ID)) {
+      const number = (spawned.get(inst.prefab) ?? 0) + 1;
+      spawned.set(inst.prefab, number);
+      add(`${inst.prefab}#${number}`, inst);
+    }
+    return inst;
+  });
+
   const component = (id: string, component: string) =>
     insts.get(id)!.components[component as 'fueled'] as unknown as Record<string, (...args: unknown[]) => unknown>;
   const settle = () => Promise.resolve();
   const saves: Record<string, unknown>[] = [];
+  const answered: [method: string, answer: unknown][] = [];
   let phase = 'dusk';
   const run: Record<string, (value: never) => unknown> = {
     async advance(ticks: number) {
@@ -267,7 +290,7 @@ async function replay(scene: RecordedScene) {
     season: (season: 'winter') => testWorld.season.set({ season, progress: 0.5 }),
     moveTo: ([id, x, y, z]: [string, number, number, number]) => insts.get(id)!.setPosition(x * UNIT, y, z * UNIT),
     component: ([id, name, method, ...args]: [string, string, string, ...unknown[]]) =>
-      component(id, name)[method](...args.map(arg => insts.get(arg as string) ?? arg)),
+      answered.push([method, component(id, name)[method](...args.map(arg => insts.get(arg as string) ?? arg))]),
     work: ([id, worker, amount]: [string, string, number]) =>
       component(id, 'workable').WorkedBy(insts.get(worker), amount),
     health: ([id, percent]: [string, number]) => insts.get(id)!.components.health!.SetPercent(percent, true),
@@ -282,7 +305,14 @@ async function replay(scene: RecordedScene) {
         deployable: { Deploy(...args: unknown[]): boolean };
       };
       expect(deployable.Deploy(at, insts.get(deployer), { canDeployAtPoint: () => true }, 0)).toBe(id !== undefined);
-      if (id) {
+      const unnamed = `${WINONA_BATTERY_LOW_ID}#${spawned.get(WINONA_BATTERY_LOW_ID)}`;
+      if (id && insts.has(unnamed)) {
+        insts.set(id, insts.get(unnamed)!);
+        insts.delete(unnamed);
+        traces[id] = traces[unnamed];
+        delete traces[unnamed];
+        aliases.set(id, unnamed);
+      } else if (id) {
         add(id, [...items.prefabs.instances(WINONA_SPOTLIGHT_ID)].find(inst => !before.has(inst))!);
       }
     },
@@ -294,8 +324,15 @@ async function replay(scene: RecordedScene) {
       const { building, fueled, winonaSpotlight, winonaBatteryLow } = insts.get(id)!.GetPersistData();
       saves.push({ ...building, ...winonaSpotlight, ...winonaBatteryLow, ...(fueled ? { fueled } : {}) });
     },
-    load: ([id, { burnt, ...data }]: [string, { burnt?: true }]) =>
-      insts.get(id)!.SetPersistData({ building: burnt ? { burnt } : {}, winonaSpotlight: data } as never),
+    load: ([id, { burnt, fueled, ...data }]: [string, { burnt?: true; fueled?: object }]) => {
+      const inst = insts.get(id)!;
+      const own = inst.prefab === WINONA_SPOTLIGHT_ID ? 'winonaSpotlight' : 'winonaBatteryLow';
+      inst.SetPersistData({
+        ...(inst.prefab === WINONA_BATTERY_LOW_ITEM_ID ? {} : { building: burnt ? { burnt } : {} }),
+        ...(fueled ? { fueled } : {}),
+        [own]: data,
+      } as never);
+    },
   };
 
   const seen: { step: number; tick: number; entity: string; valid: boolean; fields: Fields }[] = [];
@@ -314,7 +351,7 @@ async function replay(scene: RecordedScene) {
     await settle();
     look(states[index], index);
   }
-  return { traces: structuredClone(traces), seen, saves };
+  return { traces: structuredClone(traces), aliases, seen, saves, answered };
 }
 
 interface SaveOperation {
@@ -347,19 +384,20 @@ it.each([
   ['winona_spotlight', 'spotlight-load'],
   ['winona_battery_low', 'battery-built'],
   ['winona_battery_low', 'battery-load'],
+  ['winona_battery_low', 'battery-folded'],
 ])('%s: %s', async (profile, name) => {
   const scene = await recorded(profile, name);
-  const { traces, seen, saves } = await replay(scene);
+  const { traces, aliases, seen, saves } = await replay(scene);
   const { states, steps, operations } = scene as unknown as {
     steps: Record<string, unknown>[];
     states: SceneState[];
     operations: SaveOperation[];
   };
   for (const [id, trace] of Object.entries(traces)) {
-    // What is put up in a step is known by its name only after it: that it unfolds is in winonaSpotlight.test.ts.
-    const from = steps.some(({ deploy }) => deploy) ? 1 : 0;
+    // A spotlight put up in a step is known by its name only after it: that it unfolds is in winonaSpotlight.test.ts.
+    const from = profile === 'winona_spotlight' && steps.some(({ deploy }) => deploy) ? 1 : 0;
     const since = (lines: Line[]) => lines.filter(([, tick]) => tick >= from);
-    expectNear(since(trace), since(luaTrace(scene, id)), 1);
+    expectNear(since(trace), since(luaTrace(scene, [id, aliases.get(id) ?? id])), 1);
   }
   for (const { step, entity, valid, fields } of seen) {
     const row = states[step].entities.find(row => row.entity === entity)!;
@@ -378,4 +416,93 @@ it.each([
       expectClose(saved[key], value, key, key === 'power' ? 1000 * DT + 1 : undefined);
     }
   });
+});
+
+/**
+ * nightstick, WX-78 and components/batteryuser.lua are not ported: the calls they made in the recording are made here
+ * on the ported generator, which has to answer and pay as the original did.
+ */
+it('winona_battery_low: what battery-charges asks of the battery', async () => {
+  const scene = await recorded('winona_battery_low', 'battery-charges');
+  const { operations, states, steps } = scene as unknown as {
+    steps: Record<string, unknown>[];
+    states: SceneState[];
+    operations: { kind: string; name: string; entity?: string; args?: unknown[] }[];
+  };
+  // The steps that are not the unported users' own, with the battery calls of the others in their place.
+  const calls: Record<string, unknown>[][] = [];
+  const answers: unknown[] = [];
+  for (const { kind, name, entity, args = [] } of operations) {
+    if (kind === 'step') {
+      calls.push([]);
+    } else if (name.startsWith('battery:') && kind === 'call') {
+      calls.at(-1)!.push({ component: [entity, 'battery', name.slice('battery:'.length), 'wx', ...args.slice(1)] });
+    } else if (name.startsWith('battery:') && kind === 'return') {
+      answers.push(name === 'battery:OnUsed' ? undefined : name === 'battery:CanBeUsed' ? args : args[0]);
+    }
+  }
+  expect(calls).toHaveLength(steps.length);
+  const ofUser = (step: Record<string, unknown>) => (step.component as string[] | undefined)?.[0] === 'star';
+  const played = steps.map((step, i) => (calls[i].length ? calls[i] : ofUser(step) ? [] : [step]));
+  const isCharge = (step: Record<string, unknown>) => (step.component as string[] | undefined)?.[2] === 'ChargeFrom';
+  expect(steps.filter(isCharge)).toHaveLength(9);
+  const entities = scene.entities.filter(({ id }) => id !== 'star');
+  const { traces, seen, answered } = await replay({
+    ...scene,
+    entities,
+    steps: played.flat(),
+    states: played.flatMap((steps, i) => steps.map(() => states[i])),
+  } as never);
+  expect(answered.filter(([method]) => method !== 'SetPercent').map(([, answer]) => answer)).toEqual(
+    answers.map(answer =>
+      Array.isArray(answer) ? answer : typeof answer === 'number' ? expect.closeTo(answer, 4) : answer,
+    ),
+  );
+  for (const id of ['battery', 'other']) {
+    expectNear(traces[id], luaTrace(scene, [id]), 1);
+    const last = states.at(-1)!.entities.find(({ entity }) => entity === id)!.fields!;
+    const fields = seen.findLast(({ entity }) => entity === id)!.fields;
+    for (const [field, value] of Object.entries(last)) {
+      expectClose(fields[field], value, `${field} of ${id}`, TOLERANCES[field]);
+    }
+  }
+});
+
+it('winona_battery_low: what is paid for of the fuels, as in master-shadow', async () => {
+  const { recordings } = JSON.parse(
+    await readFile(new URL('../../../tools/profile/snapshots/winona_battery_low.json', import.meta.url), 'utf8'),
+  ) as {
+    recordings: { scenario: { name: string }; operations: { kind: string; name: string; args: unknown[] }[] }[];
+  };
+  const { operations } = recordings.find(({ scenario }) => scenario.name === 'master-shadow')!;
+  const world = bindTestWorld();
+  const inventory = createPickupInventory();
+  const items = inventoryItemWorld(inventory);
+  cleanups.push(
+    world.unbind,
+    () => inventory.dispose(),
+    () => items.dispose(),
+  );
+  items.prefabs.register(winonaBatteryLowPrefabs({ sprites: items.world.sprites } as unknown as WorldContext) as never);
+  const inst = SpawnPrefab(WINONA_BATTERY_LOW_ID, new THREE.Vector3()) as WinonaBatteryLowInstance;
+  const percents: number[] = [];
+  inst.ListenForEvent('percentusedchange', (_, data) => percents.push((data as { percent: number }).percent));
+  const elements: unknown[] = [];
+  const check = () => elements.push(inst.CheckElementalBattery(inst));
+  const load = (winonaBatteryLow: object) => inst.OnLoad!(inst, { building: {}, winonaBatteryLow });
+  check();
+  load({ nightmare: 30 });
+  check();
+  load({ nightmare: 20, horror: 10 });
+  check();
+  inst.ConsumeBatteryAmount(inst, { fuel: 320 }, 1, undefined);
+  inst.ConsumeBatteryAmount(inst, { fuel: 320 }, undefined, undefined);
+  check();
+  const paid = operations
+    .filter(({ name }) => name === 'PushEvent')
+    .filter(({ args }) => args[0] === 'percentusedchange');
+  expect(paid.length).toBeGreaterThan(2);
+  expect(percents).toEqual(paid.map(({ args }) => expect.closeTo((args[1] as { percent: number }).percent, 5)));
+  const answered = operations.filter(({ kind, name }) => kind === 'return' && name === 'CheckElementalBattery');
+  expect(elements).toEqual(answered.map(({ args: [value] }) => (typeof value === 'string' ? value : undefined)));
 });

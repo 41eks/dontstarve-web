@@ -11,6 +11,8 @@ import { gridplacerEntity, OnCanBuild, OnCannotBuild } from './gridplacer';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { createArchiveEntity, prefabInstance, type PrefabEntityManager, type PrefabInstance } from './prefabInstance';
 import { isWallId, wallPlacer } from './walls';
+import { batteryItemLinkedSkin, WINONA_BATTERY_LOW_PLACER } from './winona_battery_low';
+import { WINONA_BATTERY_LOW_ITEM_ID } from './winona_battery_low_item';
 import { spotlightItemLinkedSkin, WINONA_SPOTLIGHT_PLACER } from './winona_spotlight';
 import { WINONA_SPOTLIGHT_ITEM_ID } from './winona_spotlight_item';
 import { FENCE_ITEM_ID, fencePlacer, placerupdate } from './fence';
@@ -116,6 +118,17 @@ export class DeployPlacer {
         this.resources,
         this.placerWorld,
         spotlightItemLinkedSkin(item.skinId),
+      );
+      this.tagPlacer(entity.instance);
+      return entity;
+    }
+    if (item.prefab === WINONA_BATTERY_LOW_ITEM_ID) {
+      const entity = createSpecPlacer(
+        `${item.prefab}_placer`,
+        WINONA_BATTERY_LOW_PLACER,
+        this.resources,
+        this.placerWorld,
+        batteryItemLinkedSkin(item.skinId),
       );
       this.tagPlacer(entity.instance);
       return entity;

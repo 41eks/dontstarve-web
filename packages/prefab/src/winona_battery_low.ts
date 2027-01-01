@@ -2,11 +2,13 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { AnimPlayback } from '../../componets/src/animPlayback';
+import { Battery } from '../../componets/src/battery';
 import { CircuitNode } from '../../componets/src/circuitnode';
 import { DeployHelper } from '../../componets/src/deployhelper';
 import { Fueled } from '../../componets/src/fueled';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
+import { PortableStructure } from '../../componets/src/portablestructure';
 import { UpdateLooper } from '../../componets/src/updatelooper';
 import { Workable } from '../../componets/src/workable';
 import { FRAMES } from '../../stategraphs/src/stategraph';
@@ -17,6 +19,8 @@ import { addComponent, removeComponent } from './components';
 import definitions from './definitions.json' with { type: 'json' };
 import { WINONA_BATTERY_LOW_CONFIG as CONFIG } from './generated/winona_battery_low.schema';
 import type * as Lua from './generated/winona_battery_low.schema';
+import { WINONA_BATTERY_LOW_ITEM_CONFIG } from './generated/winona_battery_low_item.schema';
+import type * as LuaItem from './generated/winona_battery_low_item.schema';
 import { WINONA_SPOTLIGHT_CONFIG } from './generated/winona_spotlight.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEventPath } from './sound';
@@ -27,6 +31,7 @@ import {
   MakeHauntableWork,
   MakeMediumBurnable,
   MakeMediumPropagator,
+  PreventCharacterCollisionsWithPlacedObjects,
 } from './standardcomponents';
 import { TheWorld } from './TheWorld';
 import { GetPlatformAtPoint } from './walkablePlatformMap';
@@ -81,6 +86,9 @@ export class WinonaBatteryLowInstance extends PrefabInstance {
     lootdropper: LootDropper;
     workable: Workable<WinonaBatteryLowInstance>;
     circuitnode: CircuitNode<WinonaBatteryLowInstance>;
+    battery: Battery<WinonaBatteryLowInstance, PrefabInstance>;
+    /** Gone once burnt. */
+    portablestructure?: PortableStructure<WinonaBatteryLowInstance>;
   };
   declare SoundEmitter: SoundEmitter;
   _noidledrain = false;
@@ -93,6 +101,9 @@ export class WinonaBatteryLowInstance extends PrefabInstance {
   _circuittask?: EntityTask;
   _inittask?: EntityTask;
   helper?: BatteryHelperInstance;
+  declare CheckElementalBattery: Lua.CheckElementalBattery;
+  declare ConsumeBatteryAmount: Lua.ConsumeBatteryAmount;
+  declare OnUsedIndirectly: Lua.OnUsedIndirectly;
   /** RemoveEventCallback("animover", OnHitAnimOver) and OnBuilt3. */
   stopHitAnimOver?: () => void;
   stopBuilt3?: () => void;
@@ -105,6 +116,8 @@ export class BatteryHelperInstance extends PrefabInstance {
 
 //--------------------------------------------------------------------------
 
+/** standardcomponents.lua MakeObstaclePhysics's height when it is given none. */
+const OBSTACLE_HEIGHT = 2;
 const NUM_LEVELS = CONFIG.fueled.sections;
 /** tuning.lua 7261-7266: SKILLS.WINONA.BATTERY_EFFICIENCY_RATE_MULT. */
 const BATTERY_EFFICIENCY_RATE_MULT: readonly (number | undefined)[] = [
@@ -138,21 +151,23 @@ const IsEngineerOnline: Lua.IsEngineerOnline = inst =>
   inst._engineerid !== undefined &&
   AllPlayers.some(v => (v as { userid?: string }).userid === inst._engineerid && v.prefab === 'winona');
 
+/** Lua 71-75 and 184-188: the level of the generators' efficiency the skills give. */
+const CalcEfficiency = (skilltreeupdater: PrefabInstance['components']['skilltreeupdater']): number =>
+  skilltreeupdater?.IsActivated('winona_battery_efficiency_3')
+    ? 3
+    : skilltreeupdater?.IsActivated('winona_battery_efficiency_2')
+      ? 2
+      : skilltreeupdater?.IsActivated('winona_battery_efficiency_1')
+        ? 1
+        : 0;
+
 /** Lua 66-84: `local function ConfigureSkillTreeUpgrades`. */
 const ConfigureSkillTreeUpgrades: Lua.ConfigureSkillTreeUpgrades = (inst, builder) => {
   // Lua 67-69
   const skilltreeupdater = builder?.components.skilltreeupdater;
   const noidledrain = skilltreeupdater?.IsActivated('winona_battery_idledrain') ?? false;
   // Lua 71-75
-  const efficiency = skilltreeupdater
-    ? skilltreeupdater.IsActivated('winona_battery_efficiency_3')
-      ? 3
-      : skilltreeupdater.IsActivated('winona_battery_efficiency_2')
-        ? 2
-        : skilltreeupdater.IsActivated('winona_battery_efficiency_1')
-          ? 1
-          : 0
-    : 0;
+  const efficiency = CalcEfficiency(skilltreeupdater);
   // Lua 77-83
   const dirty = inst._noidledrain !== noidledrain || inst._efficiency !== efficiency;
   inst._noidledrain = noidledrain;
@@ -270,158 +285,76 @@ const OnDisconnectCircuit: Lua.OnDisconnectCircuit = inst => {
 
 //--------------------------------------------------------------------------
 
-// Not ported (Lua 177-241): the battery component's callbacks, which charge WX-78 and nothing ported.
-// /** Lua 177-198: `local function CalcActualFuel`. */
-// export function CalcActualFuel(
-//   inst: WinonaBatteryLowInstance,
-//   user: PrefabInstance | undefined,
-// ): CalcActualFuelTypeUnknown {
-//   void [inst, user];
-//   if (
-//     // Lua 178: inst.components.fueled
-//     inst.components.fueled !== undefined
-//   ) {
-//     // Lua 179: local efficiency_mult
-//     let efficiency_mult: number | undefined;
-//     void [efficiency_mult];
-//     if (
-//       // Lua 180: not (user and user:HasTag("handyperson")) and IsEngineerOnline(inst)
-//       !(user && user.hasTag('handyperson')) &&
-//       // JS draft: IsEngineerOnline(inst)
-//       TODO<boolean>(180)
-//     ) {
-//       // Lua 181: efficiency_mult = CalcEfficiencyMult(inst)
-//       // JS draft: efficiency_mult = CalcEfficiencyMult(inst);
-//       efficiency_mult = TODO<number>(181);
-//     } else {
-//       // Lua 183: local skilltreeupdater = user and user.components.skilltreeupdater or nil
-//       // JS draft: let skilltreeupdater = (user ? user.components.skilltreeupdater : undefined);
-//       let skilltreeupdater = TODO<unknown>(183);
-//       void [skilltreeupdater];
-//       // Lua 184-188: local efficiency = skilltreeupdater and
-//       //   (	(skilltreeupdater:IsActivated("winona_battery_efficiency_3") and 3) or
-//       //   (skilltreeupdater:IsActivated("winona_battery_efficiency_2") and 2) or
-//       //   (skilltreeupdater:IsActivated("winona_battery_efficiency_1") and 1)
-//       //   ) or 0
-//       // JS draft: let efficiency = ((skilltreeupdater ? (skilltreeupdater.IsActivated("winona_battery_efficiency_3") ? 3 : (skilltreeupdater.IsActivated("winona_battery_efficiency_2") ? 2 : (skilltreeupdater.IsActivated("winona_battery_efficiency_1") ? 1 : undefined))) : undefined) ?? 0);
-//       let efficiency = TODO<number>(184);
-//       void [efficiency];
-//       // Lua 189: efficiency_mult = CalcEfficiencyMult(inst, efficiency)
-//       // JS draft: efficiency_mult = CalcEfficiencyMult(inst, efficiency);
-//       efficiency_mult = TODO<number>(189);
-//     }
-//     // Lua 192-194: local actual_fuel =
-//     //   (inst._horror_level + inst._nightmare_level) / TUNING.WINONA_BATTERY_LOW_SHADOW_FUEL_RATE_MULT +
-//     //   inst._chemical_level / TUNING.WINONA_BATTERY_LOW_FUEL_RATE_MULT
-//     // JS draft: let actual_fuel = (((inst._horror_level + inst._nightmare_level) / TUNING.WINONA_BATTERY_LOW_SHADOW_FUEL_RATE_MULT) + (inst._chemical_level / TUNING.WINONA_BATTERY_LOW_FUEL_RATE_MULT));
-//     let actual_fuel = TODO<number>(193) / 0.1875 + TODO<number>(194) / 0.375;
-//     void [actual_fuel];
-//     // Lua 196: return actual_fuel, efficiency_mult
-//     return TODO<CalcActualFuelTypeUnknown>(196);
-//   }
-//   // Lua 198: fill the fallthrough return.
-//   return TODO<CalcActualFuelTypeUnknown>(198);
-// }
+/** tuning.lua WINONA_WXBATTERY_COST: total_day_time / 3, slightly over, and the gem generator's shard. */
+const WINONA_WXBATTERY_COST = { fuel: 480 / 3 + 0.00001, shard: 1 };
 
-// /** Lua 200-222: `local function CanBeUsedAsBattery`. */
-// export function CanBeUsedAsBattery(
-//   inst: WinonaBatteryLowInstance,
-//   user: PrefabInstance,
-//   mult: number | undefined,
-// ): CanBeUsedAsBatteryTypeUnknown {
-//   void [inst, user, mult];
-//   // Lua 201: local actual_fuel, efficiency_mult = CalcActualFuel(inst, user)
-//   let [actual_fuel, efficiency_mult] = TODO<[number | undefined, number | undefined]>(201);
-//   if (
-//     // Lua 202: actual_fuel
-//     actual_fuel !== undefined
-//   ) {
-//     // Lua 203: local fuel_cost = TUNING.WINONA_WXBATTERY_COST.fuel
-//     let fuel_cost = 160.00001;
-//     if (
-//       // Lua 204: mult
-//       mult !== undefined
-//     ) {
-//       if (
-//         // Lua 205: actual_fuel >= fuel_cost * mult * efficiency_mult
-//         actual_fuel >=
-//         fuel_cost * mult * efficiency_mult!
-//       ) {
-//         // Lua 206: return true
-//         return true;
-//       }
-//     } else {
-//       // Lua 209: local fuelperbar = TUNING.WINONA_BATTERY_LOW_MAX_FUEL_TIME / TUNING.WINONA_BATTERY_LOW_FUEL_RATE_MULT / NUM_LEVELS
-//       // JS draft: let fuelperbar = ((TUNING.WINONA_BATTERY_LOW_MAX_FUEL_TIME / TUNING.WINONA_BATTERY_LOW_FUEL_RATE_MULT) / NUM_LEVELS);
-//       let fuelperbar = 180 / 0.375 / TODO<number>(209);
-//       // Lua 210: local numbars = math.floor(fuel_cost * efficiency_mult / fuelperbar + 0.5)
-//       let numbars = Math.floor((fuel_cost * efficiency_mult!) / fuelperbar + 0.5);
-//       // Lua 215: fuel_cost = math.max(0, numbars - 1) * fuelperbar
-//       fuel_cost = Math.max(0, numbars - 1) * fuelperbar;
-//       if (
-//         // Lua 216: actual_fuel > 0 and actual_fuel >= fuel_cost * efficiency_mult
-//         actual_fuel > 0 &&
-//         actual_fuel >= fuel_cost * efficiency_mult!
-//       ) {
-//         // Lua 217: return true
-//         return true;
-//       }
-//     }
-//   }
-//   // Lua 221: return false, "NOT_ENOUGH_CHARGE"
-//   return TODO<CanBeUsedAsBatteryTypeUnknown>(221);
-// }
+/** Lua 177-198: `local function CalcActualFuel`. */
+const CalcActualFuel: Lua.CalcActualFuel = (inst, user) => {
+  if (inst.components.fueled !== undefined) {
+    // Lua 179-190
+    let efficiency_mult: number;
+    if (!user?.hasTag('handyperson') && IsEngineerOnline(inst)) {
+      efficiency_mult = CalcEfficiencyMult(inst, undefined);
+    } else {
+      efficiency_mult = CalcEfficiencyMult(inst, CalcEfficiency(user?.components.skilltreeupdater));
+    }
+    // Lua 192-196
+    const actual_fuel =
+      (inst._horror_level + inst._nightmare_level) / CONFIG.fueled.shadowRateMult +
+      inst._chemical_level / CONFIG.fueled.rateMult;
+    return [actual_fuel, efficiency_mult];
+  }
+  return undefined;
+};
 
-// /** Lua 224-236: `local function UseAsBattery`. */
-// export function UseAsBattery(
-//   inst: WinonaBatteryLowInstance,
-//   user: PrefabInstance | undefined,
-//   mult: number | undefined,
-// ): void {
-//   void [inst, user, mult];
-//   if (
-//     // Lua 225: not (user and user:HasTag("handyperson")) and IsEngineerOnline(inst)
-//     !(user && user.hasTag('handyperson')) &&
-//     // JS draft: IsEngineerOnline(inst)
-//     TODO<boolean>(225)
-//   ) {
-//   } else if (
-//     // Lua 227: ConfigureSkillTreeUpgrades(inst, user)
-//     // JS draft: ConfigureSkillTreeUpgrades(inst, user)
-//     TODO<boolean>(227)
-//   ) {
-//     // Lua 228: ApplyEfficiencyBonus(inst)
-//     // JS draft: ApplyEfficiencyBonus(inst);
-//     TODO<void>(228);
-//     // Lua 229: UpdateCircuitPower(inst)
-//     // JS draft: UpdateCircuitPower(inst);
-//     TODO<void>(229);
-//   }
-//   // Lua 231: local cost = TUNING.WINONA_WXBATTERY_COST
-//   // JS draft: let cost = TUNING.WINONA_WXBATTERY_COST;
-//   let cost = TODO<unknown>(231);
-//   if (
-//     // Lua 232: mult and mult ~= 1
-//     mult !== undefined &&
-//     mult !== 1
-//   ) {
-//     // Lua 233: cost = { fuel = cost.fuel * mult, shard = cost.shard * mult }
-//     cost = TODO<unknown>(233);
-//   }
-//   // Lua 235: inst:ConsumeBatteryAmount(cost, 1, user)
-//   inst.ConsumeBatteryAmount!(inst, cost, 1, user);
-// }
+/** Lua 200-222: `local function CanBeUsedAsBattery`. */
+const CanBeUsedAsBattery: Lua.CanBeUsedAsBattery = (inst, user, mult) => {
+  const actual = CalcActualFuel(inst, user);
+  if (actual !== undefined) {
+    const [actual_fuel, efficiency_mult] = actual;
+    // Lua 203
+    let fuel_cost = WINONA_WXBATTERY_COST.fuel;
+    if (mult !== undefined) {
+      // Lua 205-207
+      if (actual_fuel >= fuel_cost * mult * efficiency_mult) {
+        return [true];
+      }
+    } else {
+      // Lua 209-218: what looks like enough bars is enough.
+      const fuelperbar = CONFIG.fueled.maxFuel / CONFIG.fueled.rateMult / NUM_LEVELS;
+      const numbars = Math.floor((fuel_cost * efficiency_mult) / fuelperbar + 0.5);
+      fuel_cost = Math.max(0, numbars - 1) * fuelperbar;
+      if (actual_fuel > 0 && actual_fuel >= fuel_cost * efficiency_mult) {
+        return [true];
+      }
+    }
+  }
+  // Lua 221
+  return [false, 'NOT_ENOUGH_CHARGE'];
+};
 
-// /** Lua 238-241: `local function ResolvePartialChargeMult`. */
-// export function ResolvePartialChargeMult(inst: WinonaBatteryLowInstance, user: PrefabInstance, mult: number): number {
-//   void [inst, user, mult];
-//   // Lua 239: local actual_fuel, efficiency_mult = CalcActualFuel(inst, user)
-//   let [actual_fuel, efficiency_mult] = TODO<[number | undefined, number | undefined]>(239);
-//   void [actual_fuel, efficiency_mult];
-//   // Lua 240: return actual_fuel and math.min(mult, actual_fuel / (TUNING.WINONA_WXBATTERY_COST.fuel * efficiency_mult)) or mult
-//   // JS draft: return ((actual_fuel !== undefined) ? Math.min(mult, (actual_fuel / (TUNING.WINONA_WXBATTERY_COST.fuel * efficiency_mult))) : mult);
-//   return TODO<number>(240);
-// }
+/** Lua 224-236: `local function UseAsBattery`. */
+const UseAsBattery: Lua.UseAsBattery = (inst, user, mult) => {
+  // Lua 225-230
+  if (!user?.hasTag('handyperson') && IsEngineerOnline(inst)) {
+    //original winona still online, don't de-level
+  } else if (ConfigureSkillTreeUpgrades(inst, user)) {
+    ApplyEfficiencyBonus(inst);
+    UpdateCircuitPower(inst);
+  }
+  // Lua 231-235
+  let cost = WINONA_WXBATTERY_COST;
+  if (mult !== undefined && mult !== 1) {
+    cost = { fuel: cost.fuel * mult, shard: cost.shard * mult };
+  }
+  inst.ConsumeBatteryAmount(inst, cost, 1, user);
+};
+
+/** Lua 238-241: `local function ResolvePartialChargeMult`. */
+const ResolvePartialChargeMult: Lua.ResolvePartialChargeMult = (inst, user, mult) => {
+  const actual = CalcActualFuel(inst, user);
+  return actual === undefined ? mult : Math.min(mult, actual[0] / (WINONA_WXBATTERY_COST.fuel * actual[1]));
+};
 
 //--------------------------------------------------------------------------
 
@@ -509,7 +442,7 @@ const ClearAllFuelLevels: Lua.ClearAllFuelLevels = inst => {
 };
 
 /** Lua 314-326: `local function AdjustLevelsByPriority`. */
-const AdjustLevelsByPriority: Lua.AdjustLevelsByPriority = (inst, hi, mid, low) => {
+export const AdjustLevelsByPriority: Lua.AdjustLevelsByPriority = (inst, hi, mid, low) => {
   const max = inst.components.fueled!.currentfuel;
   if (inst[hi] >= max) {
     inst[hi] = max;
@@ -523,53 +456,40 @@ const AdjustLevelsByPriority: Lua.AdjustLevelsByPriority = (inst, hi, mid, low) 
   }
 };
 
-// Not ported (Lua 328-350): what folding into winona_battery_low_item and the elements of the catapult's shots need.
-// /** Lua 328-332: `local function CopyAllProperties`. */
-// export function CopyAllProperties(src: PrefabInstance, dest: PrefabInstance): void {
-//   void [src, dest];
-//   // Lua 329: dest._chemical_level = src._chemical_level
-//   // JS draft: dest._chemical_level = src._chemical_level;
-//   TODO<void>(329);
-//   // Lua 330: dest._nightmare_level = src._nightmare_level
-//   // JS draft: dest._nightmare_level = src._nightmare_level;
-//   TODO<void>(330);
-//   // Lua 331: dest._horror_level = src._horror_level
-//   // JS draft: dest._horror_level = src._horror_level;
-//   TODO<void>(331);
-// }
+/** Lua 328-332: `local function CopyAllProperties`. */
+const CopyAllProperties: Lua.CopyAllProperties = (src, dest) => {
+  dest._chemical_level = src._chemical_level;
+  dest._nightmare_level = src._nightmare_level;
+  dest._horror_level = src._horror_level;
+};
 
-// /** Lua 334-338: `local function CheckElementalBattery`. */
-// export function CheckElementalBattery(inst: WinonaBatteryLowInstance): string | undefined {
-//   void [inst];
-//   // Lua 335-337: return (inst._horror_level > 0 and "horror")
-//   //   or (inst._nightmare_level > 0 and "nightmare")
-//   //   or nil
-//   // JS draft: return ((inst._horror_level > 0) ? "horror" : ((inst._nightmare_level > 0) ? "nightmare" : undefined));
-//   return TODO<string | undefined>(335);
-// }
+/** Lua 334-338: `local function CheckElementalBattery`. */
+const CheckElementalBattery: Lua.CheckElementalBattery = inst =>
+  inst._horror_level > 0 ? 'horror' : inst._nightmare_level > 0 ? 'nightmare' : undefined;
 
-// /** Lua 342-350: `local function ChangeToItem`. */
-// export function ChangeToItem(inst: WinonaBatteryLowInstance): void {
-//   void [inst];
-//   // Lua 343: local item = SpawnPrefab("winona_battery_low_item", inst:GetSkinBuild(), inst.skin_id)
-//   // JS draft: let item = SpawnPrefab("winona_battery_low_item", inst.GetSkinBuild(), inst.skin_id);
-//   let item = TODO<PrefabInstance>(343);
-//   // Lua 344: item.Transform:SetPosition(inst.Transform:GetWorldPosition())
-//   item.copyPosition(inst.getPosition());
-//   // Lua 345: item.AnimState:PlayAnimation("collapse")
-//   item.AnimState.PlayAnimation('collapse');
-//   // Lua 346: item.AnimState:PushAnimation("idle_ground", false)
-//   item.AnimState.PushAnimation('idle_ground', false);
-//   // Lua 347: item.SoundEmitter:PlaySound("meta4/winona_battery/battery_low_collapse")
-//   // JS draft: item.SoundEmitter!.PlaySound("meta4/winona_battery/battery_low_collapse");
-//   item.SoundEmitter!.PlaySound(TODO<SoundEventPath>(347));
-//   // Lua 348: item.components.fueled:SetPercent(inst.components.fueled:GetPercent())
-//   // JS draft: item.components.fueled!.SetPercent(inst.components.fueled!.GetPercent());
-//   TODO<void>(348);
-//   // Lua 349: CopyAllProperties(inst, item)
-//   // JS draft: CopyAllProperties(inst, item);
-//   TODO<void>(349);
-// }
+/** The linked skins of the generator and its item, as SpawnPrefab's skin. */
+const LINKED_SKIN = 'winonabattery_low';
+const batteryItemSkin = (skin: string | undefined): string | undefined =>
+  skin?.replace(LINKED_SKIN, `${LINKED_SKIN}_item`);
+export const batteryItemLinkedSkin = (skin: string | undefined): string | undefined =>
+  skin?.replace(`${LINKED_SKIN}_item`, LINKED_SKIN);
+
+/** Lua 342-350: `local function ChangeToItem`. */
+const ChangeToItem: Lua.ChangeToItem = inst => {
+  // Lua 343-344
+  const item = SpawnPrefab(
+    WINONA_BATTERY_LOW_ITEM_CONFIG.prefab,
+    inst.getPosition(),
+    batteryItemSkin(inst.skinId),
+  ) as WinonaBatteryLowItem;
+  // Lua 345-347
+  item.AnimState.PlayAnimation(CLIPS.collapse.name);
+  item.AnimState.PushAnimation(CLIPS.idle_ground.name, false);
+  item.SoundEmitter!.PlaySound('meta4/winona_battery/battery_low_collapse');
+  // Lua 348-349
+  item.components.fueled!.SetPercent(inst.components.fueled!.GetPercent());
+  CopyAllProperties(inst, item);
+};
 
 //--------------------------------------------------------------------------
 
@@ -628,7 +548,8 @@ const OnBurnt: Lua.OnBurnt = inst => {
     ClearAllFuelLevels(inst);
     removeComponent(inst, 'fueled');
   }
-  // Not ported (Lua 402): it has no portablestructure.
+  // Lua 402
+  removeComponent(inst, 'portablestructure');
   // Lua 403-405
   inst.components.workable.SetOnWorkCallback(undefined);
   inst.components.workable.SetOnFinishCallback(OnWorkedBurnt);
@@ -644,15 +565,11 @@ const OnBurnt: Lua.OnBurnt = inst => {
   removeComponent(inst, 'burnable');
 };
 
-// /** Lua 413-416: `local function OnDismantle`. */
-// export function OnDismantle(inst: WinonaBatteryLowInstance): void {
-//   void [inst];
-//   // Lua 414: ChangeToItem(inst)
-//   // JS draft: ChangeToItem(inst);
-//   TODO<void>(414);
-//   // Lua 415: inst:Remove()
-//   inst.remove();
-// }
+/** Lua 413-416: `local function OnDismantle`. */
+const OnDismantle: Lua.OnDismantle = inst => {
+  ChangeToItem(inst);
+  inst.remove();
+};
 
 //--------------------------------------------------------------------------
 
@@ -704,7 +621,7 @@ const OnFuelEmpty: Lua.OnFuelEmpty = inst => {
 };
 
 /** Lua 462-467: `local function CanAddFuelItem`. No character has skills yet, so the shadows' fuels are refused. */
-const CanAddFuelItem: Lua.CanAddFuelItem = (_inst, item, doer) =>
+export const CanAddFuelItem: Lua.CanAddFuelItem = (_inst, item, doer) =>
   item?.components.fuel?.fueltype !== 'NIGHTMARE' ||
   (doer?.components.skilltreeupdater?.IsActivated(
     item.prefab === 'horrorfuel' ? 'winona_shadow_2' : 'winona_shadow_1',
@@ -712,7 +629,7 @@ const CanAddFuelItem: Lua.CanAddFuelItem = (_inst, item, doer) =>
     false);
 
 /** Lua 470-484: `local function OnAddFuelAdjustLevels`. */
-const OnAddFuelAdjustLevels: Lua.OnAddFuelAdjustLevels = (inst, item, fuelvalue) => {
+export const OnAddFuelAdjustLevels: Lua.OnAddFuelAdjustLevels = (inst, item, fuelvalue) => {
   //normally, horror > nightmare > chem,
   //except the item we JUST added jumps to highest priority
   if (item.components.fuel?.fueltype !== 'NIGHTMARE') {
@@ -822,99 +739,47 @@ const OnFuelSectionChange: Lua.OnFuelSectionChange = (_new, _old, inst) => {
   }
 };
 
-// /** Lua 563-577: `local function ConsumeBatteryAmount`. */
-// export function ConsumeBatteryAmount<CostTypeUnknown, DoerTypeUnknown>(
-//   inst: WinonaBatteryLowInstance,
-//   cost: CostTypeUnknown,
-//   share: number | undefined,
-//   doer: DoerTypeUnknown,
-// ): void {
-//   void [inst, cost, share, doer];
-//   // Lua 564: local efficiency_mult = CalcEfficiencyMult(inst)
-//   // JS draft: let efficiency_mult = CalcEfficiencyMult(inst);
-//   let efficiency_mult = TODO<number>(564);
-//   // Lua 565: local fuelrate_mult = CalcFuelRateRescale(inst)
-//   // JS draft: let fuelrate_mult = CalcFuelRateRescale(inst);
-//   let fuelrate_mult = TODO<number>(565);
-//   // Lua 566: local amt = cost.fuel / (share or 1) * fuelrate_mult * efficiency_mult
-//   // JS draft: let amt = (((cost.fuel / (share ?? 1)) * fuelrate_mult) * efficiency_mult);
-//   let amt = (TODO<number>(566) / (share ?? 1)) * fuelrate_mult * efficiency_mult;
-//   // Lua 567: local shadow_levels = inst._horror_level + inst._nightmare_level
-//   // JS draft: let shadow_levels = (inst._horror_level + inst._nightmare_level);
-//   let shadow_levels = TODO<number>(567);
-//   if (
-//     // Lua 568: shadow_levels > 0 and amt > shadow_levels
-//     shadow_levels > 0 &&
-//     amt > shadow_levels
-//   ) {
-//     // Lua 569: inst.components.fueled:DoDelta(-shadow_levels, doer)
-//     // JS draft: inst.components.fueled!.DoDelta(-shadow_levels, doer);
-//     inst.components.fueled.DoDelta(
-//       -shadow_levels,
-//       TODO<Parameters<WinonaBatteryLowInstance['components']['fueled']['DoDelta']>[1]>(569),
-//     );
-//     // Lua 570: inst._horror_level = 0
-//     inst._horror_level = 0;
-//     // Lua 571: inst._nightmare_level = 0
-//     inst._nightmare_level = 0;
-//     // Lua 572: inst._chemical_level = inst.components.fueled.currentfuel
-//     inst._chemical_level = inst.components.fueled.currentfuel;
-//     // Lua 573: amt = (amt - shadow_levels) / fuelrate_mult * CalcFuelRateRescale(inst)
-//     // JS draft: amt = (((amt - shadow_levels) / fuelrate_mult) * CalcFuelRateRescale(inst));
-//     amt = ((amt - shadow_levels) / fuelrate_mult) * TODO<number>(573);
-//   }
-//   // Lua 575: inst.components.fueled:DoDelta(-amt, doer)
-//   // JS draft: inst.components.fueled!.DoDelta(-amt, doer);
-//   inst.components.fueled.DoDelta(
-//     -amt,
-//     TODO<Parameters<WinonaBatteryLowInstance['components']['fueled']['DoDelta']>[1]>(575),
-//   );
-//   // Lua 576: OnUpdateFueled(inst)
-//   // JS draft: OnUpdateFueled(inst);
-//   TODO<void>(576);
-// }
+/** Lua 563-577: `local function ConsumeBatteryAmount`. */
+const ConsumeBatteryAmount: Lua.ConsumeBatteryAmount = (inst, cost, share, doer) => {
+  const fueled = inst.components.fueled!;
+  // Lua 564-567
+  const efficiency_mult = CalcEfficiencyMult(inst, undefined);
+  const fuelrate_mult = CalcFuelRateRescale(inst);
+  let amt = (cost.fuel / (share ?? 1)) * fuelrate_mult * efficiency_mult;
+  const shadow_levels = inst._horror_level + inst._nightmare_level;
+  if (shadow_levels > 0 && amt > shadow_levels) {
+    // Lua 569-573: what the shadows' fuel leaves is paid at the rate of the rest.
+    fueled.DoDelta(-shadow_levels, doer);
+    inst._horror_level = 0;
+    inst._nightmare_level = 0;
+    inst._chemical_level = fueled.currentfuel;
+    amt = ((amt - shadow_levels) / fuelrate_mult) * CalcFuelRateRescale(inst);
+  }
+  // Lua 575-576
+  fueled.DoDelta(-amt, doer);
+  OnUpdateFueled(inst);
+};
 
 /** Lua 579-581: `local function CalcFuelMultiplier`. */
-const CalcFuelMultiplier: Lua.CalcFuelMultiplier = (_inst, fuel_obj) =>
+export const CalcFuelMultiplier: Lua.CalcFuelMultiplier = (_inst, fuel_obj) =>
   fuel_obj.components.fuel?.fueltype === 'NIGHTMARE' ? 0.5 : 1;
 
-// /** Lua 583-597: `local function OnUsedIndirectly`. */
-// export function OnUsedIndirectly(inst: WinonaBatteryLowInstance, doer: PrefabInstance | undefined): void {
-//   void [inst, doer];
-//   if (
-//     // Lua 584: doer and doer.userid == inst._engineerid
-//     doer &&
-//     // JS draft: (doer.userid === inst._engineerid)
-//     TODO<unknown>(584) === TODO<unknown>(584)
-//   ) {
-//     if (
-//       // Lua 585: doer:HasTag("handyperson")
-//       doer.hasTag('handyperson')
-//     ) {
-//       // Lua 587: return
-//       return;
-//     }
-//   } else if (
-//     // Lua 589: IsEngineerOnline(inst)
-//     // JS draft: IsEngineerOnline(inst)
-//     TODO<boolean>(589)
-//   ) {
-//     // Lua 591: return
-//     return;
-//   }
-//   if (
-//     // Lua 593: ConfigureSkillTreeUpgrades(inst, doer)
-//     // JS draft: ConfigureSkillTreeUpgrades(inst, doer)
-//     TODO<boolean>(593)
-//   ) {
-//     // Lua 594: ApplyEfficiencyBonus(inst)
-//     // JS draft: ApplyEfficiencyBonus(inst);
-//     TODO<void>(594);
-//     // Lua 595: UpdateCircuitPower(inst)
-//     // JS draft: UpdateCircuitPower(inst);
-//     TODO<void>(595);
-//   }
-// }
+/** Lua 583-597: `local function OnUsedIndirectly`. */
+const OnUsedIndirectly: Lua.OnUsedIndirectly = (inst, doer) => {
+  if (doer && (doer as { userid?: string }).userid === inst._engineerid) {
+    if (doer.hasTag('handyperson')) {
+      //skills already tracked by the event listener
+      return;
+    }
+  } else if (IsEngineerOnline(inst)) {
+    //original winona still online, don't de-level
+    return;
+  }
+  if (ConfigureSkillTreeUpgrades(inst, doer)) {
+    ApplyEfficiencyBonus(inst);
+    UpdateCircuitPower(inst);
+  }
+};
 
 /** Lua 599-611: `local function OnSave`, after the building save shape. */
 const OnSave: Lua.OnSave = (inst, data) => {
@@ -1045,18 +910,18 @@ const OnBuilt2: Lua.OnBuilt2 = inst => {
 };
 
 /** Lua 699-712: `local function OnBuilt1`. */
-const OnBuilt1: Lua.OnBuilt1 = (inst, _section) => {
+const OnBuilt1: Lua.OnBuilt1 = (inst, section) => {
   if (inst.components.fueled?.IsEmpty() !== false || inst.IsAsleep()) {
     return;
   }
-  // Not ported (Lua 702-707): the "deploy" clip, which only an unfolded winona_battery_low_item plays.
-  //   elseif inst.AnimState:IsCurrentAnimation("deploy") then
-  //     if section > 0 then
-  //       --NOTE: these sounds match section and not (section + 1)
-  //       inst.SoundEmitter:PlaySound("meta4/winona_battery/battery_level_"..tostring(section).."_f19")
-  //     end
-  //     StartSoundLoop(inst)
-  if (inst.AnimState.IsCurrentAnimation(CLIPS.place.name)) {
+  if (inst.AnimState.IsCurrentAnimation(CLIPS.deploy.name)) {
+    // Lua 703-707
+    if (section > 0) {
+      //NOTE: these sounds match section and not (section + 1)
+      inst.SoundEmitter.PlaySound(`meta4/winona_battery/battery_level_${section}_f19` as SoundEventPath);
+    }
+    StartSoundLoop(inst);
+  } else if (inst.AnimState.IsCurrentAnimation(CLIPS.place.name)) {
     // Lua 709-710
     inst.SoundEmitter.PlaySound('dontstarve/common/together/battery/up');
     StartSoundLoop(inst);
@@ -1116,34 +981,20 @@ const OnBuilt: Lua.OnBuilt = (inst, data) => {
   DoBuiltOrDeployed(inst, data?.builder, CLIPS.place.name, 'dontstarve/common/together/battery/place', 60, 66);
 };
 
-// /** Lua 762-771: `local function OnDeployed`. */
-// export function OnDeployed(inst: PrefabInstance, item: PrefabInstance, deployer: PrefabInstance): void {
-//   void [inst, item, deployer];
-//   // Lua 763: inst.components.fueled:SetDepletedFn(nil)
-//   // JS draft: inst.components.fueled!.SetDepletedFn(undefined);
-//   TODO<void>(763);
-//   // Lua 764: inst.components.fueled:SetSectionCallback(nil)
-//   // JS draft: inst.components.fueled!.SetSectionCallback(undefined);
-//   TODO<void>(764);
-//   // Lua 765: inst.components.fueled:SetPercent(item.components.fueled:GetPercent())
-//   // JS draft: inst.components.fueled!.SetPercent(item.components.fueled!.GetPercent());
-//   TODO<void>(765);
-//   // Lua 766: inst.components.fueled:SetDepletedFn(OnFuelEmpty)
-//   // JS draft: inst.components.fueled!.SetDepletedFn(OnFuelEmpty);
-//   TODO<void>(766);
-//   // Lua 767: inst.components.fueled:SetSectionCallback(OnFuelSectionChange)
-//   // JS draft: inst.components.fueled!.SetSectionCallback(OnFuelSectionChange);
-//   TODO<void>(767);
-//   // Lua 768: CopyAllProperties(item, inst)
-//   // JS draft: CopyAllProperties(item, inst);
-//   TODO<void>(768);
-//   // Lua 769: RefreshFuelTypeEffects(inst)
-//   // JS draft: RefreshFuelTypeEffects(inst);
-//   TODO<void>(769);
-//   // Lua 770: DoBuiltOrDeployed(inst, deployer, "deploy", "meta4/winona_battery/battery_low_deploy", 16, 22)
-//   // JS draft: DoBuiltOrDeployed(inst, deployer, "deploy", "meta4/winona_battery/battery_low_deploy", 16, 22);
-//   TODO<void>(770);
-// }
+/** Lua 762-771: `local function OnDeployed`. */
+const OnDeployed: Lua.OnDeployed = (inst, item, deployer) => {
+  const fueled = inst.components.fueled!;
+  // Lua 763-767
+  fueled.SetDepletedFn(undefined);
+  fueled.SetSectionCallback(undefined);
+  fueled.SetPercent(item.components.fueled!.GetPercent());
+  fueled.SetDepletedFn(OnFuelEmpty);
+  fueled.SetSectionCallback(OnFuelSectionChange);
+  // Lua 768-770
+  CopyAllProperties(item, inst);
+  RefreshFuelTypeEffects(inst);
+  DoBuiltOrDeployed(inst, deployer, CLIPS.deploy.name, 'meta4/winona_battery/battery_low_deploy', 16, 22);
+};
 
 //--------------------------------------------------------------------------
 
@@ -1288,9 +1139,8 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): WinonaBatteryL
 
   // Not ported (Lua 896-898): scrapbook_anim, scrapbook_specialinfo and scrapbook_fueled_max, the scrapbook's.
 
-  // Not ported (Lua 906-907): it folds into winona_battery_low_item, which is not ported.
-  //   inst:AddComponent("portablestructure")
-  //   inst.components.portablestructure:SetOnDismantleFn(OnDismantle)
+  // Lua 906-907
+  addComponent(inst, 'portablestructure', PortableStructure<WinonaBatteryLowInstance>).SetOnDismantleFn(OnDismantle);
 
   // Lua 909-910
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
@@ -1332,11 +1182,11 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): WinonaBatteryL
   circuitnode.connectsacrossplatforms = CONFIG.circuitnode.connectsacrossplatforms;
   circuitnode.rangeincludesfootprint = CONFIG.circuitnode.rangeincludesfootprint;
 
-  // Not ported (Lua 944-947): the battery component, which charges WX-78.
-  //   inst:AddComponent("battery")
-  //   inst.components.battery:SetCanBeUsedFn(CanBeUsedAsBattery)
-  //   inst.components.battery:SetOnUsedFn(UseAsBattery)
-  //   inst.components.battery:SetResolvePartialChargeMultFn(ResolvePartialChargeMult)
+  // Lua 944-947
+  const battery = addComponent(inst, 'battery', Battery<WinonaBatteryLowInstance, PrefabInstance>);
+  battery.SetCanBeUsedFn(CanBeUsedAsBattery);
+  battery.SetOnUsedFn(UseAsBattery);
+  battery.SetResolvePartialChargeMultFn(ResolvePartialChargeMult);
 
   // Lua 949-958
   inst.ListenForEvent('onbuilt', (_, data) => OnBuilt(inst, data as { builder?: PrefabInstance } | undefined));
@@ -1366,7 +1216,10 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): WinonaBatteryL
   inst.OnLoadPostPass = () => OnLoadPostPass(inst);
   inst.OnEntitySleep = StopSoundLoop;
   inst.OnEntityWake = OnEntityWake;
-  // Not ported (Lua 971-973): inst.CheckElementalBattery, inst.ConsumeBatteryAmount and inst.OnUsedIndirectly.
+  // Lua 971-973
+  inst.CheckElementalBattery = CheckElementalBattery;
+  inst.ConsumeBatteryAmount = ConsumeBatteryAmount;
+  inst.OnUsedIndirectly = OnUsedIndirectly;
 
   // Lua 976-985
   inst._chemical_level = fueled.currentfuel;
@@ -1398,235 +1251,18 @@ export const WINONA_BATTERY_LOW_PLACER: BuildingPlacerSpec = {
   linked: [{ animation: CLIPS.idle_placer.name, art: GENERATOR_PLACER.art }],
 };
 
-// /** Lua 1023-1033: `local function OnDeploy`. */
-// export function OnDeploy<PtTypeUnknown>(
-//   inst: WinonaBatteryLowItemInstance,
-//   pt: PtTypeUnknown,
-//   deployer: PrefabInstance,
-// ): void {
-//   void [inst, pt, deployer];
-//   // Lua 1024: local obj = SpawnPrefab("winona_battery_low", inst:GetSkinBuild(), inst.skin_id)
-//   // JS draft: let obj = SpawnPrefab("winona_battery_low", inst.GetSkinBuild(), inst.skin_id);
-//   let obj = TODO<PrefabInstance | undefined>(1024);
-//   if (
-//     // Lua 1025: obj
-//     obj
-//   ) {
-//     // Lua 1026: obj.Physics:SetCollides(false)
-//     // JS draft: obj.Physics.SetCollides(false);
-//     TODO<void>(1026);
-//     // Lua 1027: obj.Physics:Teleport(pt.x, 0, pt.z)
-//     // JS draft: obj.Physics.Teleport(pt.x, 0, pt.z);
-//     TODO<void>(1027);
-//     // Lua 1028: obj.Physics:SetCollides(true)
-//     // JS draft: obj.Physics.SetCollides(true);
-//     TODO<void>(1028);
-//     // Lua 1029: OnDeployed(obj, inst, deployer)
-//     // JS draft: OnDeployed(obj, inst, deployer);
-//     TODO<void>(1029);
-//     // Lua 1030: PreventCharacterCollisionsWithPlacedObjects(obj)
-//     // JS draft: PreventCharacterCollisionsWithPlacedObjects(obj);
-//     TODO<void>(1030);
-//   }
-//   // Lua 1032: inst:Remove()
-//   inst.remove();
-// }
-
-// /** Lua 1035-1041: `local function CLIENT_PlayFuelSound`. */
-// export function CLIENT_PlayFuelSound(inst: WinonaBatteryLowItemInstance): void {
-//   void [inst];
-//   // Lua 1036: local parent = inst.entity:GetParent()
-//   let parent = inst.entityParent as PrefabInstance | undefined;
-//   void [parent];
-//   // Lua 1037: local container = parent ~= nil and (parent.replica.inventory or parent.replica.container) or nil
-//   // JS draft: let container = ((parent !== undefined) ? (parent.replica.inventory ?? parent.replica.container) : undefined);
-//   let container = TODO<unknown>(1037);
-//   if (
-//     // Lua 1038: container ~= nil and container:IsOpenedBy(ThePlayer)
-//     container !== undefined &&
-//     // JS draft: container.IsOpenedBy(ThePlayer)
-//     TODO<boolean>(1038)
-//   ) {
-//     // Lua 1039: TheFocalPoint.SoundEmitter:PlaySound("dontstarve/common/together/battery/up")
-//     // JS draft: TheFocalPoint.SoundEmitter!.PlaySound("dontstarve/common/together/battery/up");
-//     TODO<void>(1039);
-//   }
-// }
-
-// /** Lua 1043-1053: `local function SERVER_PlayFuelSound`. */
-// export function SERVER_PlayFuelSound(inst: WinonaBatteryLowItemInstance): void {
-//   void [inst];
-//   if (
-//     // Lua 1044: not inst.components.inventoryitem:IsHeld()
-//     !inst.components.inventoryitem.IsHeld()
-//   ) {
-//     // Lua 1045: inst.SoundEmitter:PlaySound("dontstarve/common/together/battery/up")
-//     // JS draft: inst.SoundEmitter!.PlaySound("dontstarve/common/together/battery/up");
-//     inst.SoundEmitter!.PlaySound(TODO<SoundEventPath>(1045));
-//   } else {
-//     // Lua 1047: inst.playfuelsound:push()
-//     // JS draft: inst.playfuelsound.push();
-//     TODO<void>(1047);
-//     if (
-//       // Lua 1049: not TheNet:IsDedicated()
-//       !(
-//         // JS draft: TheNet.IsDedicated()
-//         TODO<boolean>(1049)
-//       )
-//     ) {
-//       // Lua 1050: CLIENT_PlayFuelSound(inst)
-//       // JS draft: CLIENT_PlayFuelSound(inst);
-//       TODO<void>(1050);
-//     }
-//   }
-// }
-
-// /** Lua 1055-1058: `local function Item_OnSave`. */
-// export function Item_OnSave(
-//   inst: WinonaBatteryLowItemInstance,
-//   data: EntityPersistData & WinonaBatteryLowItemSaveData,
-// ): void {
-//   void [inst, data];
-//   // Lua 1056: data.nightmare = inst._nightmare_level > 0 and inst._nightmare_level or nil
-//   // JS draft: data.nightmare = ((inst._nightmare_level > 0) ? inst._nightmare_level : undefined);
-//   TODO<void>(1056);
-//   // Lua 1057: data.horror = inst._horror_level > 0 and inst._horror_level or nil
-//   // JS draft: data.horror = ((inst._horror_level > 0) ? inst._horror_level : undefined);
-//   TODO<void>(1057);
-// }
-
-// /** Lua 1060-1067: `local function Item_OnLoad`. */
-// export function Item_OnLoad<EntsTypeUnknown>(
-//   inst: WinonaBatteryLowItemInstance,
-//   data: EntityPersistData & WinonaBatteryLowItemSaveData,
-//   ents: EntsTypeUnknown,
-// ): void {
-//   void [inst, data, ents];
-//   if (
-//     // Lua 1061: data
-//     data
-//   ) {
-//     // Lua 1062: inst._nightmare_level = data.nightmare or 0
-//     // JS draft: inst._nightmare_level = (data.nightmare ?? 0);
-//     TODO<void>(1062);
-//     // Lua 1063: inst._horror_level = data.horror or 0
-//     // JS draft: inst._horror_level = (data.horror ?? 0);
-//     TODO<void>(1063);
-//     // Lua 1064: inst._chemical_level = inst.components.fueled.currentfuel
-//     inst._chemical_level = inst.components.fueled.currentfuel;
-//     // Lua 1065: AdjustLevelsByPriority(inst, "_horror_level", "_nightmare_level", "_chemical_level")
-//     // JS draft: AdjustLevelsByPriority(inst, "_horror_level", "_nightmare_level", "_chemical_level");
-//     TODO<void>(1065);
-//   }
-// }
-
-// /** Lua 1069-1130: `local function itemfn`. `world` is TheWorld, a global in the Lua. */
-// export function itemfn(world: PrefabWorld): WinonaBatteryLowItemInstance {
-//   // Lua 1070: local inst = CreateEntity()
-//   let inst = TODO<WinonaBatteryLowItemInstance>(1070);
-//   inst.BindWorld(world);
-//   // Lua 1072: inst.entity:AddTransform()
-//   inst.AddTransform();
-//   // Lua 1073: inst.entity:AddAnimState()
-//   // API map: entity:AddAnimState is inst.AddAnimState(), which does nothing as inst.AnimState is made on first use; an fn with archive art declares it with inst.sprite.setAnimState(inst.AnimState.json, sprites.archives), sprites being the fn's SpriteResources.
-//   inst.AddAnimState();
-//   // Lua 1074: inst.entity:AddSoundEmitter()
-//   inst.AddSoundEmitter();
-//   // Lua 1075: inst.entity:AddNetwork()
-//   // JS draft: inst.entity.AddNetwork();
-//   TODO<void>(1075);
-//   // Lua 1077: MakeInventoryPhysics(inst)
-//   MakeInventoryPhysics(inst);
-//   // Lua 1079: inst.AnimState:SetBank("winona_battery_low")
-//   inst.AnimState.SetBank('winona_battery_low');
-//   // Lua 1080: inst.AnimState:SetBuild("winona_battery_low")
-//   inst.AnimState.SetBuild('winona_battery_low');
-//   // Lua 1081: inst.AnimState:PlayAnimation("idle_ground")
-//   inst.AnimState.PlayAnimation('idle_ground');
-//   // Lua 1082: inst.scrapbook_anim = "idle_ground"
-//   inst.scrapbook_anim = 'idle_ground';
-//   // Lua 1084: inst:AddTag("portableitem")
-//   inst.addTag('portableitem');
-//   // Lua 1086: MakeInventoryFloatable(inst, "large", 0.4, { 0.6, 0.95, 1 })
-//   MakeInventoryFloatable(inst, 'large', 0.4, [0.6, 0.95, 1]);
-//   // Lua 1088: inst.playfuelsound = net_event(inst.GUID, "winona_battery_low_item.playfuelsound")
-//   // JS draft: inst.playfuelsound = net_event(inst.GUID, "winona_battery_low_item.playfuelsound");
-//   TODO<void>(1088);
-//   // Lua 1090: inst:SetPrefabNameOverride("winona_battery_low")
-//   // JS draft: inst.SetPrefabNameOverride("winona_battery_low");
-//   TODO<void>(1090);
-//   // Lua 1092: inst.entity:SetPristine()
-//   // JS draft: inst.entity.SetPristine();
-//   TODO<void>(1092);
-//   if (
-//     // Lua 1094: not TheWorld.ismastersim
-//     !(
-//       // JS draft: TheWorld.ismastersim
-//       TODO<boolean>(1094)
-//     )
-//   ) {
-//     // Lua 1095: return inst
-//     return inst;
-//   }
-//   // Lua 1098: inst:AddComponent("inspectable")
-//   addComponent(inst, 'inspectable', Inspectable);
-//   // Lua 1099: inst:AddComponent("inventoryitem")
-//   addComponent(inst, 'inventoryitem', InventoryItem);
-//   // Lua 1101: inst:AddComponent("deployable")
-//   // JS draft: inst.AddComponent("deployable");
-//   // API map: TS constructs Deployable(inst, ondeploy, options?).
-//   addComponent(inst, 'deployable', Deployable, TODO<ConstructorParameters<typeof Deployable>[1]>(1101));
-//   // Lua 1102: inst.components.deployable.restrictedtag = "handyperson"
-//   inst.components.deployable.restrictedtag = 'handyperson';
-//   // Lua 1103: inst.components.deployable.ondeploy = OnDeploy
-//   // JS draft: inst.components.deployable!.ondeploy = OnDeploy;
-//   TODO<void>(1103);
-//   // Lua 1104: inst.components.deployable:SetDeploySpacing(DEPLOYSPACING.PLACER_DEFAULT)
-//   // JS draft: inst.components.deployable!.SetDeploySpacing(DEPLOYSPACING.PLACER_DEFAULT);
-//   TODO<void>(1104);
-//   // Lua 1106: inst:AddComponent("fueled")
-//   inst.AddFueled();
-//   // Lua 1107: inst.components.fueled:SetCanTakeFuelItemFn(CanAddFuelItem)
-//   // JS draft: inst.components.fueled!.SetCanTakeFuelItemFn(CanAddFuelItem);
-//   inst.components.fueled.SetCanTakeFuelItemFn(
-//     TODO<Parameters<WinonaBatteryLowItemInstance['components']['fueled']['SetCanTakeFuelItemFn']>[0]>(1107),
-//   );
-//   // Lua 1108: inst.components.fueled:InitializeFuelLevel(TUNING.WINONA_BATTERY_LOW_MAX_FUEL_TIME)
-//   inst.components.fueled.InitializeFuelLevel(180);
-//   // Lua 1109: inst.components.fueled:SetMultiplierFn(CalcFuelMultiplier)
-//   inst.components.fueled.SetMultiplierFn(CalcFuelMultiplier);
-//   // Lua 1110: inst.components.fueled:SetTakeFuelItemFn(OnAddFuelAdjustLevels)
-//   inst.components.fueled.SetTakeFuelItemFn(OnAddFuelAdjustLevels);
-//   // Lua 1111: inst.components.fueled:SetTakeFuelFn(SERVER_PlayFuelSound)
-//   inst.components.fueled.SetTakeFuelFn(SERVER_PlayFuelSound);
-//   // Lua 1112: inst.components.fueled.fueltype = FUELTYPE.CHEMICAL
-//   inst.components.fueled.fueltype = 'CHEMICAL';
-//   // Lua 1113: inst.components.fueled.secondaryfueltype = FUELTYPE.NIGHTMARE
-//   inst.components.fueled.secondaryfueltype = 'NIGHTMARE';
-//   // Lua 1114: inst.components.fueled.accepting = true
-//   inst.components.fueled.accepting = true;
-//   // Lua 1116: inst:AddComponent("hauntable")
-//   addComponent(inst, 'hauntable', Hauntable);
-//   // Lua 1117: inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
-//   inst.components.hauntable.SetHauntValue(1);
-//   // Lua 1119: MakeMediumBurnable(inst)
-//   MakeMediumBurnable(inst);
-//   // Lua 1120: MakeMediumPropagator(inst)
-//   MakeMediumPropagator(inst);
-//   // Lua 1122: inst._chemical_level = inst.components.fueled.currentfuel
-//   inst._chemical_level = inst.components.fueled.currentfuel;
-//   // Lua 1123: inst._nightmare_level = 0
-//   inst._nightmare_level = 0;
-//   // Lua 1124: inst._horror_level = 0
-//   inst._horror_level = 0;
-//   // Lua 1126: inst.OnSave = Item_OnSave
-//   inst.OnSave = Item_OnSave;
-//   // Lua 1127: inst.OnLoad = Item_OnLoad
-//   // JS draft: inst.OnLoad = Item_OnLoad;
-//   TODO<void>(1127);
-//   // Lua 1129: return inst
-//   return inst;
-// }
+/** Lua 1023-1033: `local function OnDeploy`. */
+export const OnDeploy: LuaItem.OnDeploy = (inst, pt, deployer) => {
+  // Lua 1024-1028. Spawned at the point, its body needs no Physics:Teleport.
+  const obj = SpawnPrefab(WINONA_BATTERY_LOW_ID, pt, batteryItemLinkedSkin(inst.skinId));
+  if (obj instanceof WinonaBatteryLowInstance) {
+    // Lua 1029-1030
+    OnDeployed(obj, inst, deployer);
+    PreventCharacterCollisionsWithPlacedObjects(obj, OBSTACLE_HEIGHT);
+  }
+  // Lua 1032
+  inst.remove();
+};
 
 /** Lua 1133, and the range ring its deployhelper shows. */
 export function winonaBatteryLowPrefabs(world: PrefabWorldContext) {

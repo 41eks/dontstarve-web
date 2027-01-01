@@ -33,6 +33,11 @@ import { configureDeerAntlerEntity, isDeerAntler } from '../packages/prefab/src/
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
+import { WINONA_BATTERY_LOW_FUEL_MAX } from '../packages/prefab/src/winona_battery_low';
+import {
+  configureWinonaBatteryLowItemEntity,
+  WINONA_BATTERY_LOW_ITEM_ID,
+} from '../packages/prefab/src/winona_battery_low_item';
 import {
   configureWinonaSpotlightItemEntity,
   WINONA_SPOTLIGHT_ITEM_ID,
@@ -139,6 +144,9 @@ function withTradable(
     }
     if (itemId === OCEAN_TRAWLER_KIT_CONFIG.prefab) {
       configureOceanTrawlerKitEntity(entity);
+    }
+    if (itemId === WINONA_BATTERY_LOW_ITEM_ID) {
+      configureWinonaBatteryLowItemEntity(entity);
     }
     if (itemId === WINONA_SPOTLIGHT_ITEM_ID) {
       configureWinonaSpotlightItemEntity(entity);
@@ -324,6 +332,9 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
           ...(itemId === ONEMANBAND_ID ? { maxFuel: ONEMANBAND_FUEL, maxStack: 1 } : {}),
+          ...(itemId === WINONA_BATTERY_LOW_ITEM_ID
+            ? { maxFuel: WINONA_BATTERY_LOW_FUEL_MAX, savesShadowFuel: true as const }
+            : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
           ...(isPocketWatch(itemId) ? { savesCharge: true as const } : {}),
           ...(itemId === 'pocketwatch_recall' || itemId === 'pocketwatch_portal'

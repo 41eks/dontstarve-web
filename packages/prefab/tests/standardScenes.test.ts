@@ -588,6 +588,8 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['winona_battery_low', 'standard-blast', ['subject', 'far']],
   ['winona_battery_low', 'standard-fire', ['subject', 'far']],
   ['winona_battery_low', 'standard-sinking', ['subject']],
+  ['winona_battery_low_item', 'standard-fire', ['subject', 'far']],
+  ['winona_battery_low_item', 'standard-sinking', ['subject']],
 ];
 
 describe.each(SCENES)('%s in %s', (profile, name, ids) => {

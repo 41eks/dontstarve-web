@@ -297,11 +297,12 @@ W.A.R.B.I.S. 头戴装备、检查镜、兔子帽、蝙蝠帽 `bat_bosscorpsehat
 `c_spawn("firesuppressor")` 无额外参数，不能 `c_give`；可用 `c_give("nitre")` 取得燃料。存档多 `fueled.fuel`（满燃料时省略）和
 `machine.ison`。`snowball`、`firesuppressor_glow` 和范围圈 `firesuppressor_helper` 不入档。
 
-薇诺娜的聚光灯（`winona_spotlight.ts`、`winona_spotlight_item.ts`）和发电机（`winona_battery_low.ts`）的配置、clip 和皮肤来自各自的
+薇诺娜的聚光灯（`winona_spotlight.ts`、`winona_spotlight_item.ts`）和发电机（`winona_battery_low.ts`、`winona_battery_low_item.ts`）的配置、clip 和皮肤来自各自的
 `generated/*.schema.ts`。发电机给 5 单位内的聚光灯供电（`circuitnode`、`powerload`）；聚光灯在夜里找附近的玩家，灯头转向并照着他们，
-几盏灯会分配玩家。发电机燃料上限 180，只接受 `nitre`；空载和带负载时消耗不同，烧完即断电。
-`c_spawn("winona_spotlight")`、`c_spawn("winona_battery_low")` 无额外参数，不能 `c_give`；折叠的聚光灯用 `c_give("winona_spotlight_item")`
-或 `c_spawn` 取得，但只有带 `handyperson` 标签的角色能展开、带 `portableengineer` 标签的能拆除，目前没有可选角色带这两个标签。
+几盏灯会分配玩家。发电机燃料上限 180，只接受 `nitre`；空载和带负载时消耗不同，烧完即断电。折叠成物品后燃料保留，在地上或物品栏里都能加 `nitre`，展开后继续用。
+其他物品可以向它充电（`battery`），每次 160 秒电量，但会充电的 `batteryuser`、晨星和 WX-78 还没有移植；暗影燃料要有技能才能添加。
+`c_spawn("winona_spotlight")`、`c_spawn("winona_battery_low")` 无额外参数，不能 `c_give`；折叠的聚光灯和发电机用 `c_give("winona_spotlight_item")`、
+`c_give("winona_battery_low_item")` 或 `c_spawn` 取得，但只有带 `handyperson` 标签的角色能展开、带 `portableengineer` 标签的能拆除，目前没有可选角色带这两个标签。
 灯头、光源和范围圈不入档。
 
 营火（`campfire.ts`）的配置、clip 和皮肤来自 `generated/campfire.schema.ts`。燃料分 4 段（上限 270、初始 135），每段决定
