@@ -2,7 +2,7 @@ import { ConstrainToWorld } from './worldBounds';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
 import type { ItemEntity } from '../../inventory/src';
@@ -194,7 +194,7 @@ const discharge: Lua.discharge = luaFunction('discharge', (inst: LightningGoatIn
 
   inst.components.lootdropper.SetChanceLootTable('lightninggoat');
   inst.sg.goToState('discharge');
-  // Not ported (Lua 94): AnimState:ClearBloomEffectHandle(); bloom is not rendered.
+  inst.AnimState.ClearBloomEffectHandle();
   inst.charged = false;
   inst.light.set(null);
   inst.chargeleft = undefined;
@@ -225,7 +225,7 @@ const setcharged: Lua.setcharged = luaFunction('setcharged', (inst: LightningGoa
     if (!instant) {
       inst.sg.goToState('shocked');
     }
-    // Not ported (Lua 125): AnimState:SetBloomEffectHandle; bloom is not rendered.
+    inst.AnimState.SetBloomEffectHandle();
     inst.charged = true;
     inst.chargeleft = CONFIG.chargeleft;
     inst.light.set(LIGHT);
@@ -305,8 +305,10 @@ const OnLoad: Lua.OnLoad = (inst, data) => {
 const getstatus: Lua.getstatus = inst => (inst.charged ? 'CHARGED' : undefined);
 
 /** Lua 187-306. saltlicker is minimal: salt licks are not ported. */
-const fn: Lua.fn = () => {
+function fn(sprites: SpriteResources): LightningGoatInstance {
   const inst = new LightningGoatInstance();
+  // Its bloom and the frozen states' swap_frozen are drawn from the AnimState.
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   inst.world = CreateBrainWorld();
   // Lua 190-208. MakeCharacterPhysics is the definition's physics, SetBank, SetBuild and Hide("fx") its assets.
   inst.AddSoundEmitter();
@@ -395,7 +397,7 @@ const fn: Lua.fn = () => {
     inst.light.set(null);
   });
   return inst;
-};
+}
 
 /** The engine's physics step: the goat follows its body. Its locomotor and brain update themselves. */
 function OnUpdate(inst: LightningGoatInstance): void {
@@ -421,8 +423,8 @@ export function lightningGoatPrefabs(): Readonly<
 > {
   return {
     [LIGHTNINGGOAT_ID]: {
-      fn: position => {
-        const inst = fn();
+      fn: (position, sprites) => {
+        const inst = fn(sprites);
         const placed = new THREE.Vector3(position.x, 0, position.z);
         ConstrainToWorld(placed, LIGHTNING_GOAT_RADIUS);
         inst.copyPosition(placed);

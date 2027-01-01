@@ -199,6 +199,7 @@ describe('lightninggoat', () => {
         true,
       ]);
       expect(s.inst.components.inspectable.getstatus?.()).toBe('CHARGED');
+      expect(s.inst.AnimState.json.value.bloom).toBe(true);
       expect(s.record().components.lightninggoat).toEqual({ charged: true, chargeleft: 3 });
       s.endDay();
       s.endDay();
@@ -210,6 +211,7 @@ describe('lightninggoat', () => {
         undefined,
         'discharge',
       ]);
+      expect(s.inst.AnimState.json.value.bloom).toBeUndefined();
       expect(s.inst.hasTag('charged') || s.inst.components.electricattacks !== undefined).toBe(false);
       // discharge's frame 18 restores the plain build and hides the fx layer.
       expect(s.build()).toBe(CONFIG.chargedBuild);

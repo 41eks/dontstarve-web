@@ -200,7 +200,7 @@ CommonStates.AddCombatStates(
       Time(3 * FRAMES, hornIfCharged),
       Time(34 * FRAMES, inst => {
         inst.light.set(null);
-        // Not ported: AnimState:ClearBloomEffectHandle(); bloom is not rendered.
+        inst.AnimState.ClearBloomEffectHandle();
       }),
     ],
   },

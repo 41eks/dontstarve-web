@@ -108,7 +108,7 @@
 | `lootdropper:SetChanceLootTable(nil)`、读 `lootdropper.chanceloottable` | `SetChanceLootTable(undefined)`、只读 `chanceloottable` | `sculptures.ts` | 清除共享表后 `GenerateLoot` 不再按表掉落 |
 | `AddDefaultRippleSymbols(inst, true, false)` | `inst.sprite.setSymbolOverride` 读取 schema 中的符号、build archive 和源符号 | `bullkelp_plant.ts` | `forest.lua` 预载的 `swimming_ripple.zip` 声明在父株的 `assets.buildArchives` |
 | `SetLightOverride` | `sprite.setLightOverride(value)` | `deployPlacer.ts` | |
-| 整个实体的 `SetBloomEffectHandle("shaders/anim.ksh")`、`ClearBloomEffectHandle()` | `inst.AnimState.SetBloomEffectHandle()`、`ClearBloomEffectHandle()`，并在 `fn` 里 `inst.sprite.setAnimState(inst.AnimState.json)` | `ruins_statue_mage.ts` | `LightingPipeline` 的泛光通道（`postprocess_bloom.ksh`）绘制；挡在前面的实体会被当成它的一部分。泛光的实体离开合批单独绘制。多数已移植的 prefab 仍注明未移植，按需补上 |
+| 整个实体的 `SetBloomEffectHandle("shaders/anim.ksh")`、`ClearBloomEffectHandle()` | `inst.AnimState.SetBloomEffectHandle()`、`ClearBloomEffectHandle()`，并在 `fn` 里 `inst.sprite.setAnimState(inst.AnimState.json)` | `ruins_statue_mage.ts`、`lightninggoat.ts` | `LightingPipeline` 的泛光通道（`postprocess_bloom.ksh`）绘制；挡在前面的实体会被当成它的一部分。泛光的实体离开合批单独绘制。多数已移植的 prefab 仍注明未移植，按需补上 |
 | `SetSymbolBloom` | `AnimState.SetSymbolBloom(symbol)` | `alterguardian_hat_equipped.ts` | 局部光晕近似 |
 | `ClearSymbolBloom` | `AnimState.ClearSymbolBloom(symbol)` | `SGbishop.ts`（`attack_shoot`） | |
 | `AnimState:GetSymbolPosition(symbol, 0, 0, 0)` | `GetSymbolPosition(inst, symbol, target)`（`follower.ts`） | `bishop.ts`（`UpdateShotFx`） | 写入世界坐标；当前帧没有该符号或美术未绘制时返回 `false` |

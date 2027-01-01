@@ -160,6 +160,39 @@ it.each([undefined, 2])(
   },
 );
 
+it('draws the charge with bloom and the freeze with its ice, each while it lasts', async () => {
+  const context = await setup();
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  try {
+    const goat = context.prefabs.spawn(ID, position) as LightningGoatInstance;
+    goat.StopBrain('test');
+    const drawn = () => {
+      const shown = [...goat.sprite.sprite.value.appearance.values()].flatMap(op =>
+        op.kind === 'anim-state' ? [op.state.value] : [],
+      );
+      return {
+        bloom: shown.some(state => state.bloom),
+        ice: shown.flatMap(state =>
+          [...state.overrides.values()].flatMap(({ sources }) => sources.map(s => s.archive)),
+        ),
+      };
+    };
+    await settle();
+    expect(drawn()).toEqual({ bloom: false, ice: [] });
+    goat.setcharged(true);
+    expect(drawn()).toEqual({ bloom: true, ice: [] });
+    goat.components.freezable.Freeze(1);
+    scheduler.advance(0.1);
+    expect(goat.sg.stateName).toBe('frozen');
+    expect(drawn()).toEqual({ bloom: true, ice: ['frozen.zip'] });
+    goat.components.freezable.Unfreeze();
+    scheduler.advance(0.1);
+    expect(drawn()).toEqual({ bloom: true, ice: [] });
+  } finally {
+    context.dispose();
+  }
+});
+
 it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was', async () => {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const context = await setup();
@@ -293,6 +326,14 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     }
   } as never);
   const inst = context.prefabs.spawn(ID, position) as LightningGoatInstance;
+  const blooms: [string, number][] = [];
+  for (const method of ['SetBloomEffectHandle', 'ClearBloomEffectHandle'] as const) {
+    const own = inst.AnimState[method].bind(inst.AnimState);
+    vi.spyOn(inst.AnimState, method).mockImplementation(() => {
+      blooms.push([method, tick]);
+      own();
+    });
+  }
   emitter.own = inst.SoundEmitter;
   inst.animstate.pause();
   if (input.stategraphOnly) {
@@ -315,6 +356,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   });
   animations.length = 0;
   sounds.length = 0;
+  blooms.length = 0;
   const calls: LuaCall[] = [];
   /** The states entered and the functions called, in the order they came. */
   const order: string[] = [];
@@ -366,7 +408,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     }
   }
   stop();
-  return { inst, states, animations, sounds, attacks, calls, order, idOf, tick };
+  return { inst, states, animations, sounds, blooms, attacks, calls, order, idOf, tick };
 }
 
 /** What the prefab, its graph and commonstates.lua call, which the two sides call alike, in this order. */
@@ -414,6 +456,10 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         calls('SoundEmitter', 'PlaySound')
           .filter(o => !drawn(o.args[0]))
           .map(o => [o.args[0], o.tick]),
+      );
+      expectNear(
+        run.blooms,
+        calls('AnimState', 'SetBloomEffectHandle', 'ClearBloomEffectHandle').map(o => [o.name, o.tick]),
       );
       expectNear(
         run.attacks,
