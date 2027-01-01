@@ -1685,9 +1685,9 @@ export interface LightningRodSaveData {
 
 /** lightninggoat. */
 export interface LightninggoatSaveData {
-  /** static. prefabs/lightninggoat.lua:171. */
+  /** runtime, static. prefabs/lightninggoat.lua:171. */
   charged?: boolean;
-  /** static. prefabs/lightninggoat.lua:172. */
+  /** runtime, static. prefabs/lightninggoat.lua:172. */
   chargeleft?: number;
 }
 

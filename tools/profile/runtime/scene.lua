@@ -442,6 +442,8 @@ return function(scene, read_source, clips)
             return value
         end
     end
+    -- The engine's, in degrees, as replay.lua has it.
+    env.anglediff = function(a, b) return (a - b + 180) % 360 - 180 end
     env.bit = {
         band = fold(function(a, b) return a & b end), bor = fold(function(a, b) return a | b end), bxor = fold(function(a, b) return a ~ b end),
         bnot = function(a) return ~a end, lshift = function(a, n) return a << n end, rshift = function(a, n) return a >> n end,

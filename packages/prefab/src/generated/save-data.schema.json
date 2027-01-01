@@ -6018,6 +6018,7 @@
         "charged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:171"
@@ -6025,6 +6026,7 @@
         "chargeleft": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:172"

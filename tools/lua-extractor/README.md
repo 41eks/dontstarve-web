@@ -1519,6 +1519,12 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
 | | `battery-folded` | folded up, a generator keeps its fuel and takes more; only a handyperson unfolds it, with what it had, empty or with the nightmare fuel a save left in it |
 | | `battery-charges` | a morning star draws what it lacks or what is left, a plain `batteryuser` (WX-78) a whole charge as long as the bars look like one |
+| `lightninggoat` | `goat-struck` | the morning star charges a Volt Goat, which answers with electric blows (37.5); a plain blow only angers it (25) |
+| | `goat-retaliates` | charged, each melee blow comes back at once: 37.5, 62.5 if wet, nothing in a raincoat |
+| | `goat-herd` | of the goats within 20 only the charged one joins the fight |
+| | `goat-hunts` | charged it goes for a player within 8 rather than a wall, and leaves a wall for one who comes; uncharged it runs |
+| | `goat-discharges` | three new days take the charge; one struck twice watches the days twice and loses two a day; the save before and after |
+| | `goat-hunted` | `spawnedforhunt` calls `ms_sendlightningstrike` at the goat |
 | `nightstick` | `star-held` | a morning star taken in the hand burns its fuel and lights its wearer; out of the hand, dropped or in a pocket it does neither; taken up again, used, turning it on costs half a second of fuel |
 | | `star-strikes` | electric hits: 43.35 on the dry, 72.25 on the wet, 28.9 and the other sparks on one in a raincoat, and a pigman electrocuted |
 | | `star-runs-out` | used up in the hand it leaves it, is gone, and its wearer hears `itemranout` |
@@ -1788,6 +1794,22 @@ The client and MasterSim record the same ground declarations. The MasterSim scen
 
 The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `ground` to their `equipment` row: the archive and swap archive, bank, idle clip, loop, tags and floater, from `held-item.mjs`'s `heldItemGround`. `groundItems.ts` applies every row that has one over the catalog's ground art, so the next recorded item needs only its profile's catalog row. Its module passes its schema to `recordedFloatingArt` for `bindItemWorld`'s floating art.
 
+
+### `lightninggoat`
+
+The scenarios charge, save, load and discharge it, and replay `SGlightninggoat` and `lightninggoatbrain` for one goat.
+`--unexecuted` lists `RetargetFn`, `KeepTargetFn`, `IsChargedGoat`, `OnAttacked` and `onspawnedforhunt`, which run in its
+scenes (`lightninggoat-scenes.mjs`). `standard-combat`, `standard-freeze` and `standard-ignite` are recorded, and the last
+stands for `fire`; `blast` and `sinking` do not apply. Nothing enters `taunt` in the game: its replay does. Lua 290-294 of
+`SGlightninggoat.lua` never runs, as `AddSleepStates` reads `starttimeline`, not `startsleeptimeline`. The salt lick
+(`AnchorToSaltlick`) and the corpse states are not reached: no scene has a salt lick or a rift.
+
+```sh
+pnpm extract:lua --prefab lightninggoat --scaffold setcharged --state-drafts   # or any function of the schema
+pnpm extract:lua --scene lightninggoat --scaffold 'prefabs/lightninggoat.lua#OnAttacked' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'stategraphs/SGlightninggoat.lua#State:attack' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'brains/lightninggoatbrain.lua#LightningGoatBrain:OnStart' --state-drafts
+```
 
 ### `nightstick`, `nightstickfire`
 
