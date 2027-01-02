@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   burns,
+  EVENTS,
   luaTold,
   recorded,
   replay,
@@ -91,6 +92,9 @@ it.each([
   'shadow_leech',
   'shadowthrall_hands',
   'shadowthrall_horns',
+  'chester',
+  'hutch',
+  'lunarthrall_plant',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5;
@@ -183,6 +187,9 @@ it.each([
       'tentacle_pillar',
       'shadowtentacle',
       'shadow_leech',
+      'chester',
+      'hutch',
+      'lunarthrall_plant',
       'spider_healer',
       'spider_spitter',
       'carrat',
@@ -198,6 +205,31 @@ it.each([
   // The dragonfly and the bee queen fade 5 s into their death, after the end; the shadow creatures wait for their sounds.
   // The pillar's SwapToHole (Lua 174-224) has no port: the recorded one gives way to its hole, this one stays retracted.
   expect(valid).toBe(['dragonfly', 'beequeen', 'tentacle_pillar', 'crawlinghorror', 'terrorbeak'].includes(prefab));
+});
+
+/** What a plant sent out at the player next to it, struck dead or set on fire; the plant rests and sends another. */
+it.each(['vine-combat', 'vine-ignite'])('a vine of the lunar thrall plant goes through %s as recorded', async name => {
+  const scene = await recorded('lunarthrall_plant_vine_end', name);
+  const wanted = [...new Set([...EVENTS, 'onignite', 'onburnt', 'onextinguish', 'death'])];
+  // On which side of the plant it comes up is drawn, near the player in both. So is how much longer than 5 s the plant rests
+  // once the blow of step 4 has killed it, 0.43 s there.
+  const draw = (value: number) => vi.spyOn(Math, 'random').mockReturnValue(value);
+  const { told } = await replay(scene, {
+    events: wanted,
+    onStep: index => void draw(name === 'vine-combat' && index === 3 ? 0.43 : 0.1),
+  });
+  const end = scene.states.at(-1)!.tick;
+  for (const entity of ['lunarthrall_plant_vine_end#1', 'subject', 'attacker']) {
+    const lua = luaTold(scene, entity, wanted);
+    const ts = told[entity].filter(([tick]) => tick <= end);
+    // The recorded vine leaves each clip a tick after its last frame, and goes through two from one blow to the next.
+    const late = (at: number) =>
+      entity === 'attacker' && lua[at] !== undefined && Math.abs(lua[at][0] - ts[at][0]) <= 2 * (at + 1);
+    expect(
+      ts.map((event, at) => (late(at) ? [lua[at][0], ...event.slice(1)] : event)),
+      entity,
+    ).toEqual(lua);
+  }
 });
 
 /** firestaff-burns of tools/profile/nightmare-clockwork-profile.mjs. */

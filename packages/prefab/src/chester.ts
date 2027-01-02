@@ -20,6 +20,7 @@ import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
 import { ContainerProxy } from '../../componets/src/container_proxy';
+import { Drownable } from '../../componets/src/drownable';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
@@ -177,6 +178,7 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     burnable: Burnable;
     combat: Combat;
     container?: Storage;
+    drownable: Drownable;
     container_proxy: ContainerProxy<Storage>;
     follower: Follower<ChesterLeader>;
     freezable?: Freezable;
@@ -867,6 +869,8 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.SetAllowPlatformHopping(true);
+  // Lua 672
+  addComponent(inst, 'drownable', Drownable);
   addComponent(inst, 'follower', Follower<ChesterLeader>, (leader, distance) => inst.IsNear(leader, distance));
   inst.ListenForEvent('stopfollowing', OnStopFollowing);
   inst.ListenForEvent('startfollowing', OnStartFollowing);

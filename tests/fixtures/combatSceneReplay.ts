@@ -50,6 +50,13 @@ import { friendlyFruitFlyPrefabs } from '../../packages/prefab/src/friendlyfruit
 import { lordFruitFlyPrefabs } from '../../packages/prefab/src/lordfruitfly';
 import { beeQueenPrefabs } from '../../packages/prefab/src/beequeen';
 import { wormPrefabs } from '../../packages/prefab/src/worm';
+import { chesterPrefabs } from '../../packages/prefab/src/chester';
+import { hutchPrefabs } from '../../packages/prefab/src/hutch';
+import { lunarThrallPlantPrefabs } from '../../packages/prefab/src/lunarthrall_plant';
+import {
+  LUNARTHRALL_PLANT_VINE_END_ID,
+  lunarThrallVinePrefabs,
+} from '../../packages/prefab/src/lunarthrall_plant_vine';
 import { shadowCreaturePrefabs } from '../../packages/prefab/src/shadowcreature';
 import { nightmareCreaturePrefabs } from '../../packages/prefab/src/nightmarecreature';
 import { ruinsNightmareHornAttackPrefabs } from '../../packages/prefab/src/ruinsnightmare_horn_attack';
@@ -194,10 +201,15 @@ export interface ReplayOptions {
 }
 
 /** combat:SetRetargetFunction(period, ...) of those that find the attacker before its blow: 3 for the clockworks. */
-const RETARGET_PERIODS: Record<string, number> = { spider_water: 2, beefalo: 1, lightninggoat: 1 };
+const RETARGET_PERIODS: Record<string, number> = {
+  spider_water: 2,
+  beefalo: 1,
+  lightninggoat: 1,
+  lunarthrall_plant: 1,
+};
 const CLOCKWORK_RETARGET_PERIOD = 3;
 /** These look for the players by themselves, and tell their own kind of none. */
-const LONE_LOOKERS = ['dragonfly', 'beequeen', 'shadowthrall_hands', 'shadowthrall_horns'];
+const LONE_LOOKERS = ['dragonfly', 'beequeen', 'shadowthrall_hands', 'shadowthrall_horns', 'lunarthrall_plant'];
 /**
  * The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick;
  * of the lone lookers, whenever it was.
@@ -229,8 +241,9 @@ function recordedHeat(scene: RecordedScene, entity: string): number | undefined 
   return own && own / PROPAGATOR_DT / (byCircle ? 1 : PVP_DAMAGEMOD);
 }
 
-/** What Math.random gives once all are spawned, 0.5 unless named here: at 0.1 one of the moon spider's spikes comes up under its target. */
-const DRAWS: Record<string, number> = { spider_moon: 0.1 };
+/** What Math.random gives once all are spawned, 0.5 unless named here: at 0.1 one of the moon spider's spikes comes up under its target,
+ * and the vine of a lunar thrall plant next to it. */
+const DRAWS: Record<string, number> = { spider_moon: 0.1, lunarthrall_plant: 0.1 };
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
 export async function replay(
@@ -306,6 +319,11 @@ export async function replay(
   world.prefabs.register(lordFruitFlyPrefabs());
   world.prefabs.register(beeQueenPrefabs({ physics }));
   world.prefabs.register(wormPrefabs());
+  const companionWorld = { isInLight: () => true, inventory, mountFx: () => {} } as never;
+  world.prefabs.register(chesterPrefabs(companionWorld));
+  world.prefabs.register(hutchPrefabs(companionWorld));
+  world.prefabs.register(lunarThrallPlantPrefabs({ physics }));
+  world.prefabs.register(lunarThrallVinePrefabs({ physics }));
   world.prefabs.register(shadowCreaturePrefabs({}));
   world.prefabs.register(nightmareCreaturePrefabs());
   world.prefabs.register(ruinsNightmareHornAttackPrefabs());
@@ -346,6 +364,19 @@ export async function replay(
     const store = createInventoryStore([]);
     stores.push(store);
     return store;
+  };
+  /** Notes what `inst` is told from here on. */
+  const watch = (name: string, inst: Fighter) => {
+    insts.set(name, inst);
+    told[name] = [];
+    const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
+    // Told before its own listeners are, as the recording has it.
+    vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
+      if (events.includes(event)) {
+        told[name].push(summary(tick, event, data as Record<string, unknown>, id));
+      }
+      PushEvent(event, data);
+    }) as never);
   };
   for (const {
     id: name,
@@ -416,17 +447,19 @@ export async function replay(
         addComponent(inst as Keeper, 'commander', Commander);
       }
     }
-    insts.set(name, inst);
-    told[name] = [];
-    const PushEvent = inst.PushEvent.bind(inst) as (event: string, data?: unknown) => void;
-    // Told before its own listeners are, as the recording has it.
-    vi.spyOn(inst, 'PushEvent').mockImplementation(((event: string, data?: unknown) => {
-      if (events.includes(event)) {
-        told[name].push(summary(tick, event, data as Record<string, unknown>, id));
-      }
-      PushEvent(event, data);
-    }) as never);
+    watch(name, inst);
   }
+  // What a plant sends out is named as the recorder names it.
+  let sent = 0;
+  const spawn = world.prefabs.spawn.bind(world.prefabs);
+  vi.spyOn(world.prefabs, 'spawn').mockImplementation((prefab, ...rest) => {
+    const inst = spawn(prefab, ...rest);
+    if (prefab === LUNARTHRALL_PLANT_VINE_END_ID) {
+      sent += 1;
+      watch(`${prefab}#${sent}`, inst as Fighter);
+    }
+    return inst;
+  });
   /** The states each creature's graph enters, and what is spawned, by the tick it is first there. */
   const entered: Record<string, (readonly [tick: number, state: string])[]> = {};
   for (const [name, { sg }] of insts) {

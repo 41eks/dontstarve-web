@@ -1,12 +1,8 @@
 {
   "canary": ["combat", "fire", "freeze", "ignite", "sinking"],
-  "chester": ["combat", "fire", "ignite"],
   "frog": ["combat", "freeze"],
-  "hutch": ["combat", "fire", "ignite"],
   "lightcrab": ["combat", "fire", "freeze", "ignite", "sinking"],
   "lunar_grazer": ["combat"],
-  "lunarthrall_plant": ["combat", "fire", "freeze", "ignite"],
-  "lunarthrall_plant_vine_end": ["combat", "fire", "freeze", "ignite"],
   "wanda": ["combat", "fire", "freeze", "ignite"],
   "wilson": ["combat", "fire", "freeze", "ignite"],
   "woodie": ["combat", "fire", "freeze", "ignite"]
