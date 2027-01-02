@@ -383,7 +383,7 @@ return function(scene, read_source, clips)
             AddPhysics = add("Physics", physics),
             AddSoundEmitter = add("SoundEmitter", sound_emitter),
             AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"), AddGroundCreepEntity = plain("GroundCreepEntity"),
-            AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = add("Light", light),
+            AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network", { GetPlayerAge = function() return 0 end, IsServerAdmin = function() return false end, GetUserID = function() return "" end, GetClientName = function() return "" end, GetPlayerColour = function() return 1, 1, 1, 1 end }), AddLight = add("Light", light),
             AddLightWatcher = plain("LightWatcher", { IsInLight = function() return scene.light ~= 0 end, GetLightValue = function() return scene.light or 1 end }),
             AddFollower = plain("Follower"), AddPhysicsWaker = plain("PhysicsWaker"),
             Hide = function() visible = false end, Show = function() visible = true end,
@@ -490,7 +490,7 @@ return function(scene, read_source, clips)
         FindEntities_Registered = function(self, x, y, z, radius, tags)
             return find_entities(self, x, y, z, radius, tags.must, tags.cannot, tags.one_of)
         end,
-        GetLightAtPoint = function() return scene.light or 1 end, -- Daylight.
+        GetLightAtPoint = function() return scene.light or 1 end, HasPlayerSkeletons = function() return true end, -- Daylight.
     })
     env.Entity = { AddNetwork = function(self) self:AttachNetwork() end } -- entityscript.lua wraps it to add the action replica.
     env.TheNet = engine_object(function() end, "TheNet", {
@@ -498,13 +498,15 @@ return function(scene, read_source, clips)
         IsDedicated = function() return true end, IsOnlineMode = function() return false end, IsServerPaused = function() return false end,
         GetServerGameMode = function() return "survival" end, GetPVPEnabled = function() return scene.pvp == true end,
         GetServerModsEnabled = function() return false end, GetDefaultPVPSetting = function() return false end,
+        GetClientTableForUser = function() end, GetIsHosting = function() return false end, GetNetUpdates = function() return 0 end,
+        GetServerFriendsOnly = function() return false end, GetServerLANOnly = function() return false end, GetServerName = function() return "" end,
     })
     env.TileGroupManager = engine_object(function() end, "TileGroupManager", {
         IsLandTile = function() return not scene.ocean end, IsOceanTile = function() return scene.ocean == true end,
         IsInvalidTile = function() return false end, IsImpassableTile = function() return false end,
         IsShallowOceanTile = function() return false end, -- The ocean of a scene is OCEAN_ROUGH.
     })
-    env.TheInventory = engine_object(function() end, "TheInventory", { HasSupportForOfflineSkins = function() return false end })
+    env.TheInventory = engine_object(function() end, "TheInventory", { GetClientGiftCount = function() return 0 end, HasSupportForOfflineSkins = function() return false end })
     env.TheCamera = engine_object(function() end, "TheCamera", {
         -- What LaunchAt throws at nobody flies towards the camera.
         GetDownVec = function() return env.Vector3(math.cos(math.rad(45)), 0, math.sin(math.rad(45))) end,
@@ -512,6 +514,13 @@ return function(scene, read_source, clips)
         GetRightVec = function() return env.Vector3(math.cos(math.rad(135)), 0, math.sin(math.rad(135))) end,
     })
     env.TheInput = engine_object(function() end, "TheInput", {})
+    -- What prefabs/player_common.lua asks for a player of its own prefab, who is nobody's client: an unsharded server that has just begun.
+    env.ShardGameIndex = { GetGameMode = function() return "survival" end, GetSession = function() return "0" end, GetServerData = function() return {} end, IsValid = function() return true end }
+    env.GetNewDeathAnnouncementString = function() return "" end -- widgets/eventannouncer.lua: nobody reads it.
+    env.SerializeUserSession = function() end -- networking.lua: no session is saved.
+    env.SendRPCToClient, env.CLIENT_RPC = function() end, setmetatable({}, { __index = function(_, name) return name end }) -- No client hears it.
+    env.TheShard = engine_object(function() end, "TheShard", { GetShardId = function() return "0" end })
+    env.Profile = engine_object(function() end, "Profile", { GetBoatHopDelay = function() return 0 end, GetMovementPredictionEnabled = function() return false end, IsBoatCameraEnabled = function() return false end })
 
     -- Loading ------------------------------------------------------------------------------------------------------
 
@@ -585,11 +594,11 @@ return function(scene, read_source, clips)
     -- No rift is open, neither the lunar one that possesses corpses nor the shadow one.
     env.TheWorld.components.riftspawner = { IsLunarPortalActive = function() return false end, IsShadowPortalActive = function() return false end }
     local map = {
-        IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end, IsSurroundedByWater = function() return false end, IsPointInVirtualRoomSet = function() return false end,
+        IsPointInCharlieBossArena = function() return false end, IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end, IsSurroundedByWater = function() return false end, IsPointInVirtualRoomSet = function() return false end,
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
         IsAboveGroundAtPoint = function() return true end, IsValidTileAtPoint = function() return true end,
         IsPassableAtPointWithPlatformRadiusBias = function() return true end, IsWagPunkArenaBarrierUp = function() return false end,
-        IsPointInWagPunkArena = function() return false end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetTileAtPoint = function() return env.WORLD_TILES.GRASS end,
+        IsPointInWagPunkArena = function() return false end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, IsOceanIceAtPoint = function() return false end, GetTileAtPoint = function() return env.WORLD_TILES.GRASS end,
         GetTile = function() return env.WORLD_TILES.GRASS end,
         GetTileCenterPoint = function(_, x, y, z) return x, y, z end, GetTileCoordsAtPoint = function() return 0, 0 end,
         GetVirtualRoomSetHashes = function() return {} end, GetVirtualRoomSetNameAtPoint = function() end,
@@ -741,6 +750,8 @@ return function(scene, read_source, clips)
             record(inst, "call", "SpawnPrefab")
         end
         if inst ~= nil then note_traits(name, inst) end
+        -- The engine gives the classified of a player what reveals its map.
+        if name == "player_classified" then inst.MapExplorer = engine_object(function() end, "MapExplorer", {}) end
         return inst
     end
 
