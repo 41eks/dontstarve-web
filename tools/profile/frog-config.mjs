@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PrefabInstance';
 const tuning = [
@@ -79,6 +80,20 @@ const replay = (name, seed, { random = 0.5, declarations, state, setup, spawn = 
  */
 const profile = {
   file: 'prefabs/frog.lua',
+  scenes: standardScenes('frog', {
+    chains: ['combat', 'freeze'],
+    prefabFiles: ['prefabs/frog.lua', 'prefabs/froglegs.lua', 'prefabs/fx.lua'],
+    animations: { frog: ['frog.zip'], frog_legs: ['frog_legs.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/doaction',
+      'behaviours/chaseandattack',
+      'behaviours/standstill',
+      'behaviours/panic',
+      'behaviours/avoidelectricfence',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'ocean_util'],
   brainConstants: {
     'brains/frogbrain.lua': [
