@@ -340,3 +340,53 @@ it('keeps base symbols that a partial skin does not replace', async () => {
     assets.dispose();
   }
 });
+
+it('erodes a sprite the batches do not draw through its own materials, in place, and not its siblings', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'moonglass_bigwaterfall.zip',
+    buildArchives: ['moonglass_bigwaterfall.zip'],
+    bank: 'moonglass_bigwaterfall',
+    animation: 'moonglass_1',
+    loop: true,
+  };
+  const eroded = await createSharedArchiveSprite(assets, definition);
+  const sibling = await createSharedArchiveSprite(assets, definition);
+  const materials = (sprite: typeof eroded) =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material;
+  const compile = (material: THREE.MeshBasicMaterial) => {
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.basic;
+    const shader = { uniforms: {}, vertexShader, fragmentShader } as THREE.WebGLProgramParametersWithUniforms;
+    material.onBeforeCompile(shader, undefined as never);
+    return shader;
+  };
+  try {
+    const shared = materials(sibling)[0];
+    eroded.setErosion(0);
+    expect(materials(eroded)[0]).toBe(shared);
+    eroded.setErosion(0.25);
+    const [own] = materials(eroded);
+    expect(own).not.toBe(shared);
+    expect(own.customProgramCacheKey()).not.toBe(shared.customProgramCacheKey());
+    const shader = compile(own);
+    expect(shader.fragmentShader).toContain('if (erosionNoise < spriteErosionAmount) discard;');
+    expect(compile(shared).fragmentShader).not.toContain('erosionNoise');
+    // A further amount only moves the uniform; a tinted sprite's private materials keep it.
+    eroded.setErosion(0.5);
+    expect(materials(eroded)[0]).toBe(own);
+    expect(shader.uniforms.spriteErosionAmount.value).toBe(0.5);
+    eroded.setTint({ colour: [1, 0, 0], amount: 0.5 });
+    expect(eroded.drawing).toEqual({ by: 'own', because: 'materials' });
+    const tinted = compile(materials(eroded)[0]);
+    expect(tinted.fragmentShader).toContain('spriteTintAmount');
+    expect(tinted.uniforms.spriteErosionAmount.value).toBe(0.5);
+    eroded.setTint({ colour: [1, 1, 1], amount: 0 });
+    eroded.setErosion(0);
+    expect(compile(materials(eroded)[0]).fragmentShader).not.toContain('erosionNoise');
+    expect(materials(sibling)[0]).toBe(shared);
+  } finally {
+    eroded.dispose();
+    sibling.dispose();
+    assets.dispose();
+  }
+});

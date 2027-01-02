@@ -14,6 +14,7 @@ import {
   type OceanShadingSource,
   type SpriteOceanShading,
 } from './oceanShading';
+import { injectErosion } from './spriteErosion';
 
 export { smallHash } from './animationArchive';
 export { atlasPixels } from './animationArchive';
@@ -412,13 +413,15 @@ export class SpriteFrameRenderer {
   /** The source materials of the shown frame, before any per-renderer copies. */
   private shown: THREE.MeshBasicMaterial[] = this.materials;
   /**
-   * Private copies drawn with a depth offset, ocean shading or symbol vertex colours, keyed by their source; shared source
-   * materials stay unchanged.
+   * Private copies drawn with a depth offset, ocean shading, erosion or symbol vertex colours, keyed by their source;
+   * shared source materials stay unchanged.
    */
   private offsetCopies?: Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>;
   private readonly offsetMaterials: THREE.MeshBasicMaterial[] = [];
   private depthOffset = false;
   private oceanShading: SpriteOceanShading = NO_OCEAN_SHADING;
+  /** AnimState:SetErosionParams's amount, one uniform for every copy. */
+  private readonly erosion = { value: 0 };
   /** The shading the copies were compiled with: a uniform per copy, rewritten in place when only the values change. */
   private readonly oceanUniforms = new Map<
     THREE.MeshBasicMaterial,
@@ -475,11 +478,25 @@ export class SpriteFrameRenderer {
     }
   }
 
-  /** A change to the depth offset, ocean shading or vertex colour mode needs a fresh set of copies. */
+  /**
+   * AnimState:SetErosionParams's amount of this entity, through private copies of the shown materials. Frames drawn by an
+   * instance batch take it from their batch (`InstancedSprite.setErosion`).
+   */
+  setErosion(amount: number): void {
+    const before = this.erosion.value > 0;
+    this.erosion.value = amount;
+    if (before !== amount > 0) {
+      this.rebuildCopies();
+    }
+  }
+
+  /** A change to the depth offset, ocean shading, erosion or vertex colour mode needs a fresh set of copies. */
   private rebuildCopies(): void {
     this.disposeOffsetCopies();
     this.offsetCopies =
-      this.depthOffset || hasOceanShading(this.oceanShading) || this.vertexColours ? new Map() : undefined;
+      this.depthOffset || hasOceanShading(this.oceanShading) || this.erosion.value > 0 || this.vertexColours
+        ? new Map()
+        : undefined;
     this.draw(this.shown);
   }
 
@@ -525,6 +542,14 @@ export class SpriteFrameRenderer {
         injectOceanShading(shader, uniforms);
       };
       copy.customProgramCacheKey = () => `${source.customProgramCacheKey()}|dst-ocean-shading`;
+    }
+    if (this.erosion.value > 0) {
+      const { onBeforeCompile, customProgramCacheKey } = copy;
+      copy.onBeforeCompile = (shader, renderer) => {
+        onBeforeCompile.call(copy, shader, renderer);
+        injectErosion(shader, this.erosion);
+      };
+      copy.customProgramCacheKey = () => `${customProgramCacheKey.call(copy)}|dst-erosion`;
     }
     copy.vertexColors = source.vertexColors || this.vertexColours;
     copy.polygonOffset = this.depthOffset;
