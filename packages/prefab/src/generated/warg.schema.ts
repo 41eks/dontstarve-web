@@ -130,7 +130,7 @@ export type Mutated_CreateMouthFlame = () => unknown;
 export type Mutated_PushMusic = (inst: unknown) => void;
 
 /** SpawnHounds from prefabs/warg.lua:717. No recorded scenario runs it. */
-export type SpawnHounds = (inst: WargInstance, radius_override: number?) => HoundInstance[] | undefined;
+export type SpawnHounds = (inst: WargInstance, radius_override: number | undefined) => HoundInstance[] | undefined;
 
 /** OnCorpseRemoved from prefabs/warg.lua:746. No recorded scenario runs it. */
 export type OnCorpseRemoved = (corpse: PrefabInstance) => void;

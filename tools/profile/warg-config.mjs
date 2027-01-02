@@ -541,7 +541,7 @@ const signatures = snapshot =>
       OnLoad: { parameters: [instance, 'WargSaveData | undefined'], returnType: 'void' },
       GetStatus: { parameters: [instance], returnType: 'string | undefined' },
       OnDead: { parameters: [instance], returnType: 'void' },
-      SpawnHounds: { parameters: [instance, 'number?'], returnType: 'HoundInstance[] | undefined' },
+      SpawnHounds: { parameters: [instance, 'number | undefined'], returnType: 'HoundInstance[] | undefined' },
       OnCorpseRemoved: { parameters: ['PrefabInstance'], returnType: 'void' },
       RememberFollowerCorpse: { parameters: [instance, 'PrefabInstance'], returnType: 'void' },
       ForgetFollowerCorpse: { parameters: [instance, 'PrefabInstance'], returnType: 'void' },
