@@ -144,14 +144,20 @@ export function prefabTraits({ prefab, recordings = [], traits, declarations }) 
   };
 }
 
+/** Those of the prefab that something in the scene spawned, as a plant its vines. */
+const spawned = (scene, prefab) =>
+  [...new Set(scene.operations.map(({ entity }) => entity))]
+    .filter(id => id?.startsWith(`${prefab}#`))
+    .map(id => ({ id }));
+
 const reaches = (chain, traits, scenes = [], prefab) =>
   scenes.some(scene =>
-    scene.entities.some(
-      entity =>
-        entity.prefab !== undefined &&
-        (prefab === undefined || entity.prefab === prefab) &&
-        STANDARD_CHAINS[chain].reached(scene, entity.id, traits),
-    ),
+    [
+      ...scene.entities.filter(
+        entity => entity.prefab !== undefined && (prefab === undefined || entity.prefab === prefab),
+      ),
+      ...(prefab === undefined ? [] : spawned(scene, prefab)),
+    ].some(({ id }) => STANDARD_CHAINS[chain].reached(scene, id, traits)),
   );
 
 /**

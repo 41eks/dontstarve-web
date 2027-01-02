@@ -35,6 +35,7 @@ import { beeGuardPrefabs } from '../src/beeguard';
 import { rookPrefabs } from '../src/rook';
 import { slurtlePrefabs } from '../src/slurtle';
 import { wormPrefabs } from '../src/worm';
+import { chesterPrefabs } from '../src/chester';
 import { shadowThrallHandsPrefabs } from '../src/shadowthrall_hands';
 import { shadowThrallHornsPrefabs } from '../src/shadowthrall_horns';
 import { SpawnPrefab } from '../src/SpawnPrefab';
@@ -161,6 +162,7 @@ async function replay(scene: RecordedScene, draw: () => number, cycle: 'day' | '
   world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
   world.prefabs.register(slurtlePrefabs());
   world.prefabs.register(wormPrefabs());
+  world.prefabs.register(chesterPrefabs({ inventory, mountFx: () => {} } as never));
   world.prefabs.register(shadowThrallHandsPrefabs());
   world.prefabs.register(shadowThrallHornsPrefabs({}));
   world.prefabs.register(leifPrefabs());
@@ -482,7 +484,7 @@ function chasm() {
   TheWorld.AddComponent('playerspawner', { GetAnySpawnPoint: () => [dstUnitsToWorld(100), 0, 0] });
 }
 
-it.each(['spider', 'worm', 'shadowthrall_hands', 'shadowthrall_horns'])(
+it.each(['spider', 'worm', 'shadowthrall_hands', 'shadowthrall_horns', 'chester'])(
   'drops a %s that gets over the void on land again',
   async prefab => {
     chasm();

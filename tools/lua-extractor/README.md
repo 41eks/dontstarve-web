@@ -1631,7 +1631,9 @@ with 400, one that can drown has been washed ashore. `burnFor` (360) are the tic
 `playerAt` is where the player of `freeze` stands, for a tentacle that comes out of the ground at it. A scene's player has an `age` of 0 days.
 `attackerTags` are more tags of the player of `combat`: only one that is `crazy` can strike a shadow creature, and not while it appears, hence their `settle`.
 `attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
-runs from the closest of them, as the grass gekko's, or a creature that looks for its targets there, as the bee queen. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+runs from the closest of them, as the grass gekko's, or a creature that looks for its targets there, as the bee queen.
+What something in the scene spawns counts too, as `<prefab>#1`: a vine end without its lunar thrall plant withdraws at once, so
+`lunarthrall_plant_vine_end` has `vine-combat` and `vine-ignite`, where a plant sends one out. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
