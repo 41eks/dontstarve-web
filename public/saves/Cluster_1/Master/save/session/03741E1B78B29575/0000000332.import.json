@@ -485,6 +485,7 @@
     "oasislake",
     "beehive",
     "wasphive",
+    "houndmound",
     "ruinsrelic_table",
     "ruinsrelic_chair",
     "ruins_table",
@@ -1231,6 +1232,10 @@
     "wasphive": {
       "source": 25,
       "imported": 25
+    },
+    "houndmound": {
+      "source": 10,
+      "imported": 10
     },
     "ruinsrelic_table": {
       "source": 0,
@@ -6996,6 +7001,126 @@
         -203.13
       ],
       "sourceNode": "Killer bees!:5:Waspnests"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112762",
+      "prefab": "houndmound",
+      "sourceIndex": 1,
+      "sourceId": 112762,
+      "sourcePosition": [
+        419.45,
+        0,
+        91.14
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112763",
+      "prefab": "houndmound",
+      "sourceIndex": 2,
+      "sourceId": 112763,
+      "sourcePosition": [
+        364.66,
+        0,
+        135.86
+      ],
+      "sourceNode": "Badlands:5:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112764",
+      "prefab": "houndmound",
+      "sourceIndex": 3,
+      "sourceId": 112764,
+      "sourcePosition": [
+        344.52,
+        0,
+        100.52
+      ],
+      "sourceNode": "Badlands:5:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112765",
+      "prefab": "houndmound",
+      "sourceIndex": 4,
+      "sourceId": 112765,
+      "sourcePosition": [
+        352.62,
+        0,
+        128.96
+      ],
+      "sourceNode": "Badlands:5:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112766",
+      "prefab": "houndmound",
+      "sourceIndex": 5,
+      "sourceId": 112766,
+      "sourcePosition": [
+        368.45,
+        0,
+        96.99
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112767",
+      "prefab": "houndmound",
+      "sourceIndex": 6,
+      "sourceId": 112767,
+      "sourcePosition": [
+        411.98,
+        0,
+        135.47
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112768",
+      "prefab": "houndmound",
+      "sourceIndex": 7,
+      "sourceId": 112768,
+      "sourcePosition": [
+        400.35,
+        0,
+        111.36
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112769",
+      "prefab": "houndmound",
+      "sourceIndex": 8,
+      "sourceId": 112769,
+      "sourcePosition": [
+        388.4,
+        0,
+        103.06
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112770",
+      "prefab": "houndmound",
+      "sourceIndex": 9,
+      "sourceId": 112770,
+      "sourcePosition": [
+        372.23,
+        0,
+        104.97
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_houndmound_id_112771",
+      "prefab": "houndmound",
+      "sourceIndex": 10,
+      "sourceId": 112771,
+      "sourcePosition": [
+        391.05,
+        0,
+        96.32
+      ],
+      "sourceNode": "Badlands:4:HoundyBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_ruinsrelic_chair_index_000001",

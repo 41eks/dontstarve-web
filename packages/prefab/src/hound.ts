@@ -18,7 +18,7 @@ import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
-import type { HomeSeeker } from '../../componets/src/homeseeker';
+import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -236,6 +236,8 @@ export class HoundInstance extends PrefabInstance {
   spawn_lunar_mutated_tuning?: string;
   SaveCorpseData?: (corpse: PrefabInstance) => void;
   LoadCorpseData?: (corpse: PrefabInstance) => void;
+  /** fnmutated: childspawner.lua keeps this child in a den whose children are others. */
+  save_in_foreign_childspawner?: boolean;
   /** OnEnterWater: the run speed and hop distance OnExitWater restores. */
   landspeed?: number;
   hop_distance?: number;
@@ -243,6 +245,21 @@ export class HoundInstance extends PrefabInstance {
   chomp_power?: number;
   max_hound_spawns?: number;
   NumHoundsToSpawn?: (inst: HoundInstance) => number;
+
+  /** ChildSpawnerChild.id. */
+  get id(): string {
+    return String(this.entityId);
+  }
+
+  /** childspawner.lua DoTakeOwnership (Lua 457-469): a hound has no knownlocations, only the homeseeker's home. */
+  // conventions-allow instance-method: ChildSpawnerChild.setHome, which childspawner:TakeOwnership calls on the child
+  setHome(home?: PrefabInstance): void {
+    if (home === undefined) {
+      this.components.homeseeker?.SetHome(undefined);
+      return;
+    }
+    (this.components.homeseeker ?? addComponent(this, 'homeseeker', HomeSeeker<PrefabInstance>)).SetHome(home);
+  }
 
   // conventions-allow instance-method: GetTime(), read by the brains and the stategraph.
   getTime(): number {
@@ -1021,9 +1038,7 @@ const fnmutated: Fn = (position, sprites) => {
 
   inst.sounds = sounds_mutated;
   inst.sg.mem.nocorpse = true;
-  // Not ported (Lua 815): childspawner.lua TakeInChild (690-698) keeps it as another prefab than the den's; only the
-  // houndmound owns hounds, and it is not ported.
-  //     inst.save_in_foreign_childspawner = true
+  inst.save_in_foreign_childspawner = true;
   inst.LoadCorpseData = corpse => LoadCorpseData(inst, corpse);
 
   MakeMediumFreezableCharacter(inst, MUTATEDHOUND_CONFIG.freezable.shatterSymbol);

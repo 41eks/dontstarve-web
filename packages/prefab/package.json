@@ -119,6 +119,7 @@
     "./grass": "./src/grass.ts",
     "./lichen": "./src/lichen.ts",
     "./houndbone": "./src/houndbone.ts",
+    "./houndmound": "./src/houndmound.ts",
     "./beequeenhivegrown": "./src/beequeenhivegrown.ts",
     "./blueprint": "./src/blueprint.ts",
     "./renamedItems": "./src/renamedItems.ts",

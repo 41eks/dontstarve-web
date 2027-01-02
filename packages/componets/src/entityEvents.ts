@@ -16,6 +16,9 @@ interface TaggedInst {
  * own with `declare module` beside its pusher. An event that is not listed carries unknown data.
  */
 export interface EntityEventData {
+  /** childspawner.lua TakeInChild, at the den and at the child that goes in. */
+  childgoinghome: { readonly child: unknown };
+  goinghome: { readonly home: unknown };
   /** firesuppressor.lua OnFindFire: where the fire is, which SGfiresuppressor.lua shoots at. */
   putoutfire: { readonly firePos: import('three').Vector3 };
   /** Winona's machines: what a node of their circuit draws or gives changed. */

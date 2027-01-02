@@ -708035,6 +708035,461 @@
           }
         }
       ],
+      "houndmound": [
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108711",
+          "transform": {
+            "position": [
+              1300.35,
+              0.0,
+              -219.42
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 171
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 6.5863081810033,
+                  "initial_time": 197.5892454301,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.18232954018726,
+                  "initial_time": 32.819317233707,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108712",
+          "transform": {
+            "position": [
+              1135.98,
+              0.0,
+              -353.58
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 270,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 190
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.9986483808138,
+                  "initial_time": 179.95945142441,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.17563484469249,
+                  "initial_time": 31.614272044649,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108713",
+          "transform": {
+            "position": [
+              1075.56,
+              0.0,
+              -247.56
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 172
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.9528402341886,
+                  "initial_time": 178.58520702566,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.1535703098565,
+                  "initial_time": 27.642655774169,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108714",
+          "transform": {
+            "position": [
+              1099.86,
+              0.0,
+              -332.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 170
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 6.4486956020465,
+                  "initial_time": 193.46086806139,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.15800789039924,
+                  "initial_time": 28.441420271863,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108715",
+          "transform": {
+            "position": [
+              1147.35,
+              0.0,
+              -236.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 182
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 6.3615191087503,
+                  "initial_time": 190.84557326251,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.15468066219194,
+                  "initial_time": 27.84251919455,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108716",
+          "transform": {
+            "position": [
+              1277.94,
+              0.0,
+              -352.41
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 192
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.681566271624,
+                  "initial_time": 170.44698814872,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.15772669566975,
+                  "initial_time": 28.390805220555,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108717",
+          "transform": {
+            "position": [
+              1243.05,
+              0.0,
+              -280.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 2,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 174
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.9429895385501,
+                  "initial_time": 178.2896861565,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.16338202383215,
+                  "initial_time": 29.408764289787,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108718",
+          "transform": {
+            "position": [
+              1207.2,
+              0.0,
+              -255.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 184
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.7523746288271,
+                  "initial_time": 172.57123886481,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.15606354215168,
+                  "initial_time": 28.091437587303,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108719",
+          "transform": {
+            "position": [
+              1158.69,
+              0.0,
+              -260.91
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 195
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.4877321520093,
+                  "initial_time": 164.63196456028,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.1825221315102,
+                  "initial_time": 32.853983671836,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_houndmound_id_108720",
+          "transform": {
+            "position": [
+              1215.15,
+              0.0,
+              -234.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "current": 300,
+              "maximum": 300
+            },
+            "childspawner": {
+              "childreninside": 3,
+              "childrenoutside": [],
+              "emergencychildreninside": 0,
+              "spawning": true,
+              "regening": true,
+              "queued_spawn": true,
+              "timetonextspawn": 0,
+              "timetonextregen": 165,
+              "otherchildreninside": {
+                "mutatedhound": 1
+              }
+            },
+            "worldsettingstimer": {
+              "timers": {
+                "ChildSpawner_RegenPeriod": {
+                  "timeleft": 5.7220847916608,
+                  "initial_time": 171.66254374982,
+                  "paused": true
+                },
+                "ChildSpawner_SpawnPeriod": {
+                  "timeleft": 0.16691555550405,
+                  "initial_time": 30.04479999073,
+                  "paused": true
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        }
+      ],
       "ruinsrelic_chair": [
         {
           "id": "dst_03741E1B78B29575_ruinsrelic_chair_index_000001",

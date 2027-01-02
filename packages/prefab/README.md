@@ -892,6 +892,15 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：万圣节月亮药水让猎犬变异成 `mutatedhound`。
 
+`c_spawn("houndmound")` 在鼠标位置生成一个猎犬丘（`prefabs/houndmound.lua`），不接受额外参数，不支持 `c_give`。它用 `anim/hound_base.zip` 的 bank `houndbase`、build `hound_base`，单向，生命 300。
+
+- 巢内有 2 或 3 只猎犬。进入活跃区后立刻放出一只，之后约每 30 秒一只；放出后约每 180 秒补一只。冬季有 20% 概率放出 `icehound`，夏季 20% 概率放出 `firehound`。
+- 受击时，巢内剩下的猎犬全部出来攻击打它的人；世界超过 15 天后可能是火犬（夏、秋）或冰犬（冬、春），天数越多概率越大。作祟有 50% 概率让它们攻击 25 单位内的目标。
+- 摧毁时掉 3 个 `houndstooth`、2 个 `boneshard`，`redgem` 和 `bluegem` 各 1%。打死它的那一击不会再放出猎犬。
+- 非白天离开活跃区的猎犬会回巢。从尸体变异来的 `mutatedhound` 也归原来的巢，回巢后仍按变异猎犬保存和放出。
+
+`c_save()` 保留位置、生命、巢内外的猎犬和两个计时器。默认 `Cluster_1` 最新 Master 含 10 个，Caves 为 0。
+
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 
 `c_save()` 恢复 ID、位置、生命、`eater` 的进食间隔、跟随的领队和它带领的猎犬。默认 `Cluster_1` 最新 Master 快照含 1 只。`max_hound_spawns` 会写入存档，但原版只在 `reanimated` 时读取，所以读档后又能召唤 3 只。在洞穴里嚎叫召唤的是 `worm`。未接入：座狼尸体和随猎犬袭击出现。

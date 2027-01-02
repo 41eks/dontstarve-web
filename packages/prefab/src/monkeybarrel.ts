@@ -41,7 +41,6 @@ export interface MonkeyChild extends ChildSpawnerChild<MonkeyBarrelInstance> {
     homeseeker?: { GoHome(): void };
     inventory?: { DropEverything(ondeath: boolean, keepequip: boolean): void };
   };
-  PushEvent?(name: string, data?: unknown): void;
 }
 
 /** monkeybarrel.lua fn's inst fields. */
@@ -113,7 +112,7 @@ function pushsafetospawn(inst: MonkeyBarrelInstance): void {
 function ReturnChildren(inst: MonkeyBarrelInstance): void {
   for (const child of inst.components.childspawner?.childrenoutside ?? []) {
     child.components.homeseeker?.GoHome();
-    child.PushEvent?.('gohome');
+    child.PushEvent('gohome');
   }
   if (inst.task === undefined) {
     inst.task = inst.DoTaskInTime(

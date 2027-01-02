@@ -2512,6 +2512,15 @@ const sounds = {
   },
   // hound.lua sounds, played by SGhound.lua and combat:SetHurtSound → dontstarve.fev creatures/hound and
   // clayhound/howl, and SGhound.lua chewing → rifts3.fev, imported by import-stagehand-sounds.py --prefab hound.
+  // houndmound.lua OnEntityWake → dontstarve.fev sounddefs 2322 and 2323.
+  'dontstarve/creatures/hound/mound_LP': {
+    bank: 'hound',
+    streams: [62],
+    loop: true,
+    volume: 0.17782793939113617,
+    fadeOut: 0.2,
+    layers: [{ bank: 'hound', streams: [63] }],
+  },
   'dontstarve/creatures/hound/pant': {
     bank: 'hound',
     streams: [43, 44, 45, 46, 47, 48, 49],

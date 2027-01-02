@@ -7,9 +7,8 @@ import {
   type WorldContentSignal,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
-import type { Vector3 } from 'three';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
-import type { ChildSpawner, ChildSpawnerChild } from '../../componets/src/childspawner';
+import type { ChildSpawner, ChildSpawnerChild, ChildSpawnerHome } from '../../componets/src/childspawner';
 import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
 import { TheWorld } from './TheWorld';
@@ -84,7 +83,7 @@ export interface NightmareChild<Home> extends ChildSpawnerChild<Home> {
 type Spawner = 'StartSpawning' | 'StopSpawning' | 'StartRegen' | 'StopRegen' | 'childrenoutside';
 interface SpawnsNightmares {
   readonly components: {
-    readonly childspawner: Pick<ChildSpawner<{ getPosition(): Vector3 }, NightmareChild<unknown>>, Spawner>;
+    readonly childspawner: Pick<ChildSpawner<ChildSpawnerHome, NightmareChild<unknown>>, Spawner>;
   };
 }
 

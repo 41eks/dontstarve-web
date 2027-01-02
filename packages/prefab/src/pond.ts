@@ -74,7 +74,6 @@ export interface PondWorld {
 /** A mosquito child: the mosquito prefab is not ported, so only what ReturnChildren would use. */
 export interface PondChild extends ChildSpawnerChild<PondInstance> {
   readonly components: { homeseeker?: { GoHome(): void } };
-  PushEvent?(name: string): void;
 }
 
 interface PondComponents extends PrefabComponents {
@@ -341,7 +340,7 @@ function OnPreLoadMosquito(inst: PondInstance, data: EntityPersistData): void {
 function ReturnChildren(inst: PondInstance): void {
   for (const child of inst.components.childspawner?.childrenoutside ?? []) {
     child.components.homeseeker?.GoHome();
-    child.PushEvent?.('gohome');
+    child.PushEvent('gohome');
   }
 }
 

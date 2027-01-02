@@ -1,6 +1,7 @@
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { TheSim } from '../../prefab/src/TheSim';
+import { weighted_random_choice } from '../../prefab/src/util';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer } from './timer';
 
@@ -29,10 +30,20 @@ interface ReleaseOptions<Child> {
   resolve(child: unknown): Child | undefined;
 }
 
+/** The entity whose childspawner it is. */
+export interface ChildSpawnerHome {
+  getPosition(): Vector3;
+  PushEvent(event: string, data?: unknown): void;
+}
+
 export interface ChildSpawnerChild<Home> {
   readonly id: string;
+  readonly prefab: string;
+  /** Kept in a den of other children as the prefab it is, not as one of the den's (ChildSpawner:TakeInChild). */
+  save_in_foreign_childspawner?: boolean;
   setHome(home?: Home): void;
   ListenForEvent(name: string, fn: () => void): () => void;
+  PushEvent(event: string, data?: unknown): void;
   remove(): void;
 }
 export interface ChildSpawnerSave {
@@ -45,10 +56,16 @@ export interface ChildSpawnerSave {
   timetonextspawn?: number;
   timetonextregen?: number;
   emergencychildreninside?: number;
+  otherchildreninside?: Record<string, number>;
+  otheremergencychildreninside?: Record<string, number>;
 }
 
+/** childspawner.lua WeightedTotal (Lua 509-515). */
+const WeightedTotal = (choices: Readonly<Record<string, number>>): number =>
+  Object.values(choices).reduce((total, weight) => total + weight, 0);
+
 /** childspawner.lua's normal children branch. Ownership is separate from the inside population. */
-export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends ChildSpawnerChild<Home>> {
+export class ChildSpawner<Home extends ChildSpawnerHome, Child extends ChildSpawnerChild<Home>> {
   readonly childrenoutside = new Set<Child>();
   childreninside = 1;
   maxchildren = 1;
@@ -65,6 +82,9 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
   canemergencyspawn = true;
   maxemergencychildren = 0;
   emergencychildreninside = 0;
+  /** Of the children inside, those of another prefab than the den's, by prefab. */
+  otherchildreninside?: Record<string, number>;
+  otheremergencychildreninside?: Record<string, number>;
   /** In DST units. */
   emergencydetectionradius = 10;
   /** childspawner.lua maxemergencycommit: how many emergency children the players near may draw out. */
@@ -241,7 +261,7 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
     this.nextRegen = this.GetTimeToNextRegen();
   }
   /** childspawner.lua ChildSpawner:SetRareChild, scaffolded from components/childspawner.lua:143. */
-  SetRareChild(childname: ChildPrefab<Home>, chance: number): void {
+  SetRareChild(childname: ChildPrefab<Home> | undefined, chance: number): void {
     this.rarechild = childname;
     this.rarechildchance = chance;
   }
@@ -320,6 +340,9 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
     if (!emergency && !this.childrenoutside.has(child)) {
       return false;
     }
+    // Lua 669-673. Not ported (Lua 703-707): gohomevalidatefn.
+    this.home.PushEvent('childgoinghome', { child });
+    child.PushEvent('goinghome', { home: this.home });
     // Source calls ongohome before removing the child. Remove listeners first so
     // its onremove does not also execute the death/capture callback.
     this.ongohome?.(this.home, child);
@@ -333,6 +356,20 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
     this.regen.stop();
     this.TryStopUpdate();
     this.StartUpdate();
+    // Lua 690-698
+    if (
+      child.save_in_foreign_childspawner &&
+      this.childname !== child.prefab &&
+      this.emergencychildname !== child.prefab
+    ) {
+      if (emergency) {
+        this.otheremergencychildreninside ??= {};
+        this.otheremergencychildreninside[child.prefab] = (this.otheremergencychildreninside[child.prefab] ?? 0) + 1;
+      } else {
+        this.otherchildreninside ??= {};
+        this.otherchildreninside[child.prefab] = (this.otherchildreninside[child.prefab] ?? 0) + 1;
+      }
+    }
     return true;
   }
   private forget(child: Child): void {
@@ -409,6 +446,7 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
     const child = this.DoSpawnChild(target, prefab ?? this.emergencychildname, true);
     if (child) {
       this.emergencychildreninside--;
+      this.ProcessOtherChildren(child, true);
       this.ownChild(child, this.emergencyOutside);
       this.TryStopUpdate();
     }
@@ -445,7 +483,15 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
       // Lua 519
       return this.rarechild;
     }
-    // Not ported (Lua 522-526): otherchildreninside, which no ported spawner sets.
+    // Lua 522-526
+    if (
+      this.otherchildreninside !== undefined &&
+      this.random() <= WeightedTotal(this.otherchildreninside) / this.childreninside
+    ) {
+      const childchoice = weighted_random_choice(this.otherchildreninside);
+      this.otherchildreninside[childchoice]!--;
+      return childchoice;
+    }
     // Lua 528
     return overridedefaultprefab ?? this.childname;
   }
@@ -466,6 +512,22 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
       this.onspawned?.(this.home, child);
     }
     return child;
+  }
+  /** ChildSpawner:ProcessOtherChildren (Lua 594-611). */
+  private ProcessOtherChildren(child: Child, isemergency: boolean): void {
+    const otherchildren = isemergency ? this.otheremergencychildreninside : this.otherchildreninside;
+    const childreninside = isemergency ? this.emergencychildreninside : this.childreninside;
+
+    if (otherchildren) {
+      if (otherchildren[child.prefab] && otherchildren[child.prefab]! > 0) {
+        otherchildren[child.prefab]!--;
+      }
+
+      // More of them than children inside, after a rare child or another spawn: flush them out.
+      while (WeightedTotal(otherchildren) > childreninside) {
+        otherchildren[weighted_random_choice(otherchildren)]!--;
+      }
+    }
   }
   /** childspawner.lua normal spawning branch; the periodic update interval is sampled once per task. */
   ConfigureSpawning(spawn: () => Child | undefined, period: number, variance = period * 0.1): void {
@@ -557,6 +619,7 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
       : this.spawnChild?.();
     if (child) {
       this.childreninside--;
+      this.ProcessOtherChildren(child, false);
       this.TakeOwnership(child);
       this.TryStopUpdate();
     }
@@ -581,10 +644,20 @@ export class ChildSpawner<Home extends { getPosition(): Vector3 }, Child extends
       ...(this.spawnChild || this.useexternaltimer || this.maxemergencychildren > 0
         ? { emergencychildreninside: this.emergencychildreninside }
         : {}),
+      ...(this.otherchildreninside && { otherchildreninside: { ...this.otherchildreninside } }),
+      ...(this.otheremergencychildreninside && {
+        otheremergencychildreninside: { ...this.otheremergencychildreninside },
+      }),
     };
   }
   /** ChildSpawner:OnLoad, after the prefab's fn: saved flags are or'ed into what fn set; the children outside link in TakeSavedChildren. */
   OnLoad(data: ChildSpawnerSave): void {
+    if (data.otherchildreninside !== undefined) {
+      this.otherchildreninside = { ...data.otherchildreninside };
+    }
+    if (data.otheremergencychildreninside !== undefined) {
+      this.otheremergencychildreninside = { ...data.otheremergencychildreninside };
+    }
     if (data.childreninside !== undefined) {
       this.childreninside = 0;
       this.AddChildrenInside(data.childreninside);

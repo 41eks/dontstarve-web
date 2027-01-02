@@ -194,6 +194,8 @@ EVENTS_BY_PREFAB = {
             'common/together/water/splash/jump_small')),
         ('rifts3', ('chewing/hounds',)),
     ),
+    # houndmound.lua OnEntityWake.
+    'houndmound': (('dontstarve', ('creatures/hound/mound_LP',)),),
     # SGhound.lua 1088-1120: the corpse that turns into a mutatedhound.
     'houndcorpse': (
         ('turnoftides', ('creatures/together/mutated_hound/mutate', 'creatures/together/mutated_hound/punch')),

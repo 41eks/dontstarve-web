@@ -4255,6 +4255,9 @@
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
+  "houndmound": [
+   "dontstarve/creatures/hound/mound_LP"
+  ],
   "hutch": [
    "dontstarve/creatures/chester/raise",
    "dontstarve/creatures/together/hutch/bounce",

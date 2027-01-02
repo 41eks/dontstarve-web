@@ -571,6 +571,7 @@
     "oasislake",
     "beehive",
     "wasphive",
+    "houndmound",
     "ruinsrelic_table",
     "ruinsrelic_chair",
     "ruins_table",
@@ -1218,6 +1219,10 @@
       "imported": 0
     },
     "wasphive": {
+      "source": 0,
+      "imported": 0
+    },
+    "houndmound": {
       "source": 0,
       "imported": 0
     },

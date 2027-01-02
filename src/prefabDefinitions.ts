@@ -202,6 +202,8 @@ import {
   ARCHIVE_SWITCH_BASE_ID,
 } from '@dontstarve-web/prefab/archive_props';
 import { houndboneRegistration } from '@dontstarve-web/prefab/houndbone';
+import { HOUNDMOUND_ARCHIVES, HOUNDMOUND_HEALTH, houndmoundRegistration } from '@dontstarve-web/prefab/houndmound';
+import { HOUNDMOUND_CONFIG } from '../packages/prefab/src/generated/houndmound.schema';
 import { beeQueenHiveRegistration } from '@dontstarve-web/prefab/beequeenhivegrown';
 import { beeQueenRegistration } from '@dontstarve-web/prefab/beequeen';
 import { dragonflyRegistration } from '@dontstarve-web/prefab/dragonfly';
@@ -1174,7 +1176,9 @@ const childSpawnerState = (
     'childreninside',
     'childrenoutside',
     'emergencychildreninside',
-    ...(linked ? [...states, ...delays, 'emergencychildrenoutside'] : []),
+    ...(linked
+      ? [...states, ...delays, 'emergencychildrenoutside', 'otherchildreninside', 'otheremergencychildreninside']
+      : []),
   ]);
   const children = array(child.childrenoutside, `${p}.childrenoutside`, linked ? maxChildren : 0);
   const state: ChildSpawnerRecord = {
@@ -1203,6 +1207,16 @@ const childSpawnerState = (
   for (const key of delays) {
     if (child[key] !== undefined) {
       state[key] = integer(child[key], `${p}.${key}`, 0);
+    }
+  }
+  for (const key of ['otherchildreninside', 'otheremergencychildreninside'] as const) {
+    if (child[key] !== undefined) {
+      state[key] = Object.fromEntries(
+        Object.entries(child[key] as Record<string, unknown>).map(([prefab, count]) => [
+          prefab,
+          integer(count, `${p}.${key}.${prefab}`, 0),
+        ]),
+      );
     }
   }
   if (child.emergencychildrenoutside !== undefined) {
@@ -4009,6 +4023,11 @@ const WORLD_PREFAB_DEFINITIONS = {
     beehiveRegistration.families.beehives,
     hive(BEEHIVE_MAX_BEES, BEEHIVE_HEALTH, BEEHIVE_CONFIG.lunarHail.work),
     BEEHIVE_ARCHIVES,
+  ),
+  houndmounds: describePrefabs(
+    houndmoundRegistration.families.houndmounds,
+    hive(HOUNDMOUND_CONFIG.tuning.HOUNDMOUND_HOUNDS_MAX, HOUNDMOUND_HEALTH, LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_MEDIUM),
+    HOUNDMOUND_ARCHIVES,
   ),
   slurtleholes: describePrefabs(slurtleholeRegistration.families.slurtleholes, slurtlehole, SLURTLEHOLE_ARCHIVES),
   // shadow_forge.lua has no OnSave, and its workable sets no savestate: the record is identity and position only.

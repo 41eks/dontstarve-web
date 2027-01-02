@@ -709,15 +709,20 @@ def extra_resist(maximum):
     return rule
 
 
-def hive(max_children, max_health, *, hail_work=None):
+def hive(max_children, max_health, *, hail_work=None, max_emergency=8, others=False):
     """childspawner.lua OnSave: the bees outside are linked to their imported bee or killerbee (LoadPostPass takes
-    them back); the emergency killer bees outside are not kept, so they wander without a home."""
+    them back); the emergency killer bees outside are not kept, so they wander without a home.
+    `others`: the den keeps children of another prefab as they are (childspawner.lua TakeInChild)."""
     keep = ('emergencychildreninside',)
     if hail_work is not None:
         keep += ('spawning', 'regening', 'queued_spawn', 'timetonextspawn', 'timetonextregen')
+    fields = HIVE_CHILDREN
+    if others:
+        fields += ('otherchildreninside',)
+        keep += ('otherchildreninside',)
     config = {
         'health': health(max_health),
-        'childspawner': childspawner(max_children, max_emergency=8, fields=HIVE_CHILDREN, keep=keep,
+        'childspawner': childspawner(max_children, max_emergency=max_emergency, fields=fields, keep=keep,
                                      children='link_imported'),
     }
     if hail_work is None:
@@ -1272,6 +1277,8 @@ ENTITIES = {
     # tuning.lua: math.ceil(BEEHIVE_BEES * SPRING_COMBAT_MOD) bees in spring, health 200; WASPHIVE_WASPS, health 250.
     'beehive': hive(7, 200, hail_work=2),
     'wasphive': hive(5, 250, hail_work=3),
+    # houndmound.lua: TUNING.HOUNDMOUND_HOUNDS_MAX hounds, health 300, and the mutated hounds that went in.
+    'houndmound': hive(3, 300, hail_work=3, max_emergency=0, others=True),
     'ruinsrelic_table': relic(),
     'ruinsrelic_chair': relic(skins={'ruinsrelic_chair_tesla', 'ruinsrelic_chair_toilet'}),
     'ruins_table': ancient_relic(),

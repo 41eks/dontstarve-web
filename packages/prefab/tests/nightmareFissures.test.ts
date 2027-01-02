@@ -287,8 +287,10 @@ it('releases one child of the kind its draws pick, and gives a grotto child its 
       : ({
           id: `child-${spawned.length}`,
           components: { knownlocations: new KnownLocations() },
+          prefab,
           setHome() {},
           ListenForEvent: () => () => {},
+          PushEvent() {},
           remove() {},
         } as FissureChild);
   });

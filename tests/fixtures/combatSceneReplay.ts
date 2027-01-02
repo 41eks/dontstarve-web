@@ -69,6 +69,7 @@ import { dragonflyPrefabs } from '../../packages/prefab/src/dragonfly';
 import { lavaePrefabs } from '../../packages/prefab/src/lavae';
 import { leifPrefabs } from '../../packages/prefab/src/leif';
 import { slurtlePrefabs } from '../../packages/prefab/src/slurtle';
+import { houndmoundPrefabs } from '../../packages/prefab/src/houndmound';
 import { slurtleholePrefabs } from '../../packages/prefab/src/slurtlehole';
 import { grassGekkoPrefabs } from '../../packages/prefab/src/grassgekko';
 import { rockyPrefabs } from '../../packages/prefab/src/rocky';
@@ -340,6 +341,7 @@ export async function replay(
   world.prefabs.register(lavaePrefabs());
   world.prefabs.register(leifPrefabs());
   world.prefabs.register(slurtleholePrefabs({}));
+  world.prefabs.register(houndmoundPrefabs());
   world.prefabs.register(grassGekkoPrefabs({}));
   world.prefabs.register(fruitDragonPrefabs({}));
   world.prefabs.register(punchingBagPrefabs({} as never));

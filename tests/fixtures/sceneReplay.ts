@@ -21,6 +21,8 @@ export interface RecordedScene {
   name: string;
   steps: Record<string, unknown>[];
   operations: SceneOperation[];
+  /** After each step, what the scene's `fields` ask of each entity while it is valid. */
+  states?: { tick: number; entities: { entity: string; fields?: Record<string, unknown> }[] }[];
 }
 export async function recordedScene(profile: string, name: string): Promise<RecordedScene> {
   const file = new URL(`../../tools/profile/snapshots/${profile}.json`, import.meta.url);
