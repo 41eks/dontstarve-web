@@ -97,6 +97,8 @@ sprite.playOnce('change', () => sprite.start('idle_loop'));
 `swap_boulder2..8` 符号覆盖也按外观合批，实体明暗和拾取代理保持独立。
 月岩壳破碎后在 sprite json 上声明侵蚀量，display 经 `ArchiveSprite.setErosion()` 写入独立的实例侵蚀量，
 深度与颜色 pass 使用同一侵蚀属性；侵蚀量与完成移除都由游戏时间调度器逐 tick 推进，不依赖绘制帧。
+不合批的 sprite（如猎犬、牦牛）由 `SpriteFrameRenderer.setErosion()` 换用自己的材质副本，以 uniform 写入侵蚀量；两条路径的噪声
+代码同在 `spriteErosion.ts`。
 
 `InstancedArchiveSprites` 只绘制 display 层列出的成员：每个 `PrefabDisplay` 在其绘制的 sprite
 变化时把实例（`ArchiveSprite.instanced`）登记到对应批次的成员列表（`bindMembers()`），
