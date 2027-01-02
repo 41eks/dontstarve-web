@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BirdInstance';
 const master = (name, seed, options = {}) => ({
@@ -34,6 +35,25 @@ const replay = (name, seed, input, options = {}) =>
   });
 const profile = {
   file: 'prefabs/birds.lua',
+  scenes: standardScenes('canary', {
+    // With this draw none flies off before the ice reaches it.
+    seed: 11,
+    chains: ['combat', 'freeze', 'setOnFire', 'sinking'],
+    prefabFiles: [
+      'prefabs/seeds.lua',
+      'prefabs/birds.lua',
+      'prefabs/feathers.lua',
+      'prefabs/meats.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      seeds: ['seeds.zip'],
+      crow: ['crow.zip'],
+      feather_canary: ['feather_canary.zip'],
+      meat_small: ['meat_small.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util'],
   replayAnimationSeconds: () => clipSeconds(bankClips('anim/crow.zip', 'crow'), 'canary'),
   scenarios: [

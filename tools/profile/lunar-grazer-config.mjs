@@ -15,6 +15,7 @@ import {
 } from './config-helpers.mjs';
 import { byName, replayOps, sounds } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * The grazer and the children it spawns (the core that follows rock_cycle_follow, and a debris): PrefabInstance until
@@ -111,6 +112,27 @@ const replay = (name, seed, { declarations, setup, random = 0.5, health = TUNING
 
 const profile = {
   file: 'prefabs/lunar_grazer.lua',
+  scenes: standardScenes('lunar_grazer', {
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/lunar_goop_trail_fx.lua',
+      'prefabs/lunar_goop_cloud_fx.lua',
+      'prefabs/lunar_grazer.lua',
+      'prefabs/fx.lua',
+    ],
+    animations: {
+      lunar_goop_trail: ['lunar_goop_trail.zip'],
+      lunar_grazer: ['lunar_grazer.zip'],
+      planar_resist_fx: ['planar_resist_fx.zip'],
+    },
+    extraModules: [
+      'behaviours/leash',
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/panic',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'physics'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'lunar_grazer'),
   // STRAFE_INNER_DIST is TUNING.LUNAR_GRAZER_ATTACK_RANGE and STRAFE_OUTER_DIST two more (brain 5-6): config derives them.

@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /** The ported lightcrab is an item picked up alive, as the rabbit is; until it is ported, its inventory item class. */
 const instance = 'ItemEntity';
@@ -41,6 +42,26 @@ const common = (name, seed, steps, freezable = { IsFrozen: false, IsThawing: fal
   });
 const profile = {
   file: 'prefabs/lightcrab.lua',
+  scenes: standardScenes('lightcrab', {
+    chains: ['combat', 'freeze', 'ignite', 'sinking'],
+    sinkFor: 400,
+    prefabFiles: [
+      'prefabs/lightcrab.lua',
+      'prefabs/meats.lua',
+      'prefabs/lightbulb.lua',
+      'prefabs/slurtle_shellpieces.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: { slurtle_shellpieces: ['slurtle_shellpieces.zip'], bulb: ['bulb.zip'], lightcrab: ['lightcrab.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/panic',
+      'behaviours/avoidelectricfence',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util'],
   typeImports: [[instance, '@dontstarve-web/inventory']],
   brainConstants: ['AVOID_PLAYER_DIST', 'AVOID_PLAYER_STOP', 'SEE_BAIT_DIST'],

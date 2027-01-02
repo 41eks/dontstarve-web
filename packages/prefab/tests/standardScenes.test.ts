@@ -123,7 +123,7 @@ const EVENTS = [
 const CLIPS = ['PlayAnimation', 'PushAnimation'];
 
 /** What draws when it flops or flies about: its clips are not the recorded ones. */
-const DRAWN_CLIPS = ['carrat', 'pondfish', 'moonstorm_spark', 'trap_starfish'];
+const DRAWN_CLIPS = ['canary', 'carrat', 'pondfish', 'moonstorm_spark', 'trap_starfish'];
 const isClip = (line: string) => CLIPS.some(method => line.startsWith(`${method} `));
 
 /** The season of a scene, if not autumn. */
@@ -475,6 +475,7 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['voidcloth_umbrella', 'standard-sinking', ['subject']],
   ['willow_ember', 'standard-sinking', ['subject']],
   ['wormlight_lesser', 'standard-sinking', ['subject']],
+  ['canary', 'standard-sinking', ['subject']],
   ['bedroll_straw', 'standard-fire', ['subject', 'far']],
   ['bedroll_straw', 'standard-sinking', ['subject']],
   ['book_horticulture', 'standard-fire', ['subject', 'far']],

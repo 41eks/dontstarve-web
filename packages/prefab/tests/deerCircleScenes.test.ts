@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { burns, EVENTS, luaTold, recorded, replay, stubSceneAssets } from '../../../tests/fixtures/combatSceneReplay';
+import {
+  burns,
+  EVENTS,
+  luaStates,
+  luaTold,
+  recorded,
+  replay,
+  stubSceneAssets,
+} from '../../../tests/fixtures/combatSceneReplay';
 
 beforeEach(stubSceneAssets);
 afterEach(() => {
@@ -119,6 +127,7 @@ it.each([
   'dragonfly',
   'beequeen',
   'lunarthrall_plant',
+  'canary',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
   if (prefab === 'lavae') {
     // The houndfire the struck one drops melts the other, which kills it unless that is the tick it thaws: where it lands is drawn.
@@ -192,6 +201,18 @@ it.each([
 it('a burning moonpig dies for want of a moonbase once the fire is out, as the recorded one', async () => {
   const { scene } = await compare('moonpig', 'standard-set-on-fire', ['subject', 'far']);
   expect(luaTold(scene, 'subject', ['onburnt', 'death']).map(([, event]) => event)).toEqual(['onburnt', 'death']);
+});
+
+/** The canary flaps its wings until the fire is out. The recorded one leaves each clip a tick late: how often it does is left out. */
+it('a burning canary flaps until the fire is out, as the recorded one', async () => {
+  const { scene, entered } = await compare('canary', 'standard-set-on-fire', ['subject']);
+  const burning = (states: readonly (readonly [tick: number, state: string])[]) =>
+    states
+      .filter(([tick]) => tick >= 5 && tick <= 190)
+      .map(([, state]) => state)
+      .filter((state, i, all) => state !== all[i - 1]);
+  expect(burning(entered.subject)).toEqual(burning(luaStates(scene, 'subject')));
+  expect(burning(entered.subject)).toEqual(['distress_pre', 'distress', 'idle']);
 });
 
 /** fire-and-ice of tools/profile/deer-circle-scenes.mjs. */

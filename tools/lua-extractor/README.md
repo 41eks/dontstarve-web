@@ -1651,7 +1651,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
 unless the port lacks what the scene needs, as the `standard-sinking` of `cavein_boulder` and `potato_oversized` do: `submersible` leaves nothing under water yet. The three
-`driftwood` trees and `carpentry_station` have no port at all. `deerCircleScenes.test.ts`
+`driftwood` trees and `carpentry_station` have no port at all, nor have `frog`, `lightcrab` and `lunar_grazer`, whose
+scenes wait for it. `deerCircleScenes.test.ts`
 replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. A moon beast
 without a moonbase dies after 5 s, unless it burns; `moonpig` runs out of the circle of `ignite` before that lights it, and has
 `setOnFire` instead, which the same test replays. `combatScenes.test.ts`
