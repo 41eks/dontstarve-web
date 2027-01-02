@@ -571,6 +571,9 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   setErosion(amount: number): void {
     this.sprite?.setErosion(amount);
   }
+  setLightOverride(light: number): void {
+    this.sprite?.setLightOverride(light);
+  }
   /** AnimState:SetScale, kept across releases: a sprite drawn later is scaled the same. */
   setAnimScale(x: number, y: number): void {
     this.animScale = [x, y];

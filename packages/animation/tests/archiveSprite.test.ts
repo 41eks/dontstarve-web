@@ -419,3 +419,33 @@ it('keeps its colour and opacity on the art of another build, whose shared mater
     assets.dispose();
   }
 });
+
+it('lights one of two sprites of shared art without lighting the other', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'hound_basic.zip',
+    buildArchives: ['hound_ocean.zip'],
+    bank: 'hound',
+    animation: 'idle',
+    loop: true,
+  };
+  const [lit, dark] = [
+    await createSharedArchiveSprite(assets, definition),
+    await createSharedArchiveSprite(assets, definition),
+  ];
+  const material = (sprite: typeof lit) =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material[0];
+  try {
+    const shared = material(dark);
+    expect(material(lit)).toBe(shared);
+    lit.setLightOverride(1);
+    expect(material(lit)).not.toBe(shared);
+    expect(material(dark)).toBe(shared);
+    lit.setLightOverride(0);
+    expect(material(lit)).toBe(shared);
+  } finally {
+    lit.dispose();
+    dark.dispose();
+    assets.dispose();
+  }
+});

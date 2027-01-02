@@ -29,7 +29,7 @@ export async function benchmarkInstancePreparation() {
     return sprite;
   });
   // The display layer lists drawn sprites for the pass; here every sprite is drawn and unlit.
-  assets.instancedSprites.bindMembers(new Set(sprites.map(sprite => ({ sprite: sprite.instanced, lightOverride: 0 }))));
+  assets.instancedSprites.bindMembers(new Set(sprites.map(sprite => ({ sprite: sprite.instanced }))));
   const samples: number[] = [];
   try {
     assets.instancedSprites.flush(renderer);

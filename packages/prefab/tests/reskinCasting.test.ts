@@ -30,7 +30,6 @@ import { ItemWorldFixture, itemAt } from '../../../tests/fixtures/itemWorldFixtu
 import { equipmentSlotAddress } from '../../inventory/src';
 import type { WorldContext } from '../src/worldContext';
 import { DisposeSounds } from '../src/sound';
-import { displayLightOverride } from '../../display/src/displaySprites';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { bufferingStategraph } from '../../../tests/fixtures/bufferingStategraph';
@@ -120,7 +119,7 @@ it.each([undefined, 'reskin_tool_brush'])(
     expect(object.scale.toArray()).toEqual([1.4, 1.4, 1.4]);
     expect(lookupPrefabInstance(object)!.hasTag('FX')).toBe(true);
     expect(lookupPrefabInstance(object)!.persists).toBe(false);
-    expect(displayLightOverride(object)).toBe(skinId ? 0 : 1);
+    expect(lookupPrefabInstance(object)!.sprite.sprite.value.lightOverride).toBe(skinId ? 0 : 1);
     const mesh = object.children[0].children[0].children[0] as THREE.Mesh;
     expect(mesh.geometry.drawRange.count).toBeGreaterThan(0);
     expect((mesh.material as THREE.MeshBasicMaterial[]).every(material => material.forceSinglePass)).toBe(true);
@@ -162,7 +161,9 @@ it('shares FX geometry while keeping playback independent and discarding unused 
   const meshA = a.object.children[0].children[0].children[0] as THREE.Mesh;
   const meshB = b.object.children[0].children[0].children[0] as THREE.Mesh;
   expect(meshA.geometry).toBe(meshB.geometry);
-  expect(meshA.material).toEqual(meshB.material);
+  // Each puff is lit by its own light override, over the same atlas pages.
+  const maps = (mesh: THREE.Mesh) => (mesh.material as THREE.MeshBasicMaterial[]).map(({ map }) => map);
+  expect(maps(meshA)).toEqual(maps(meshB));
   const release = vi.fn();
   meshA.geometry.addEventListener('dispose', release);
   // Moving the target later does not move its independently positioned puff.

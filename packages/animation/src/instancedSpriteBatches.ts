@@ -31,7 +31,6 @@ export interface BatchedSprite {
     readonly style: SpriteStyle;
   };
   /** The display's AnimState light override. */
-  readonly member: { readonly lightOverride: number };
   /** A composed page's frame, or a part table's frame for a part table segment. */
   readonly frame: RgbaSpriteAtlasFrame | InstancedPartFrame;
 }
@@ -52,7 +51,6 @@ interface InstanceState {
   transformVersion: number;
   styleVersion: number;
   frame?: RgbaSpriteAtlasFrame | InstancedPartFrame;
-  light: number;
 }
 /**
  * A page batch's quad and its per-instance sprite attributes. A composed page's instances read their frame's UVs; a
@@ -117,7 +115,7 @@ function writeSlots(
   }
 }
 
-type StyleAttribute = 'instanceColor' | 'spriteTint' | 'spriteErosion' | 'spriteOcean';
+type StyleAttribute = 'instanceColor' | 'spriteTint' | 'spriteErosion' | 'spriteOcean' | 'spriteLightOverride';
 type BatchedField<T> =
   /** The instance attribute that carries the field, and its components there; fields may share one. */
   | { readonly attribute: StyleAttribute; write(value: T, out: Float32Array): void }
@@ -141,6 +139,12 @@ const BATCH_STYLE: { readonly [K in keyof SpriteStyleValues]: BatchedField<Sprit
     },
   },
   ocean: { attribute: 'spriteOcean', write: oceanShadingInstanceValues },
+  light: {
+    attribute: 'spriteLightOverride',
+    write: (light, out) => {
+      out[0] = light;
+    },
+  },
   tint: { drawable: ({ amount }) => amount === 0 },
 };
 
@@ -389,13 +393,12 @@ export class InstancedSpriteBatches {
     const partFrame = batch.geometry.getAttribute('partFrame');
     const rect = batch.geometry.getAttribute('spriteRect');
     const scale = batch.geometry.getAttribute('spriteScale');
-    const lightOverride = batch.geometry.getAttribute('spriteLightOverride');
     const oceanOrigin = batch.geometry.getAttribute('spriteOceanOrigin');
     const writer = batch.attributes,
       values = this.attributeValues;
     writer.begin();
     for (let index = 0; index < end - start; index++) {
-      const { entry, member, frame } = entries[start + index];
+      const { entry, frame } = entries[start + index];
       let previous = batch.transforms[index];
       const replaced = !previous || previous.id !== entry.id;
       if (!previous) {
@@ -403,7 +406,6 @@ export class InstancedSpriteBatches {
           id: -1,
           transformVersion: -1,
           styleVersion: -1,
-          light: NaN,
         };
       }
       const first = index * slots;
@@ -440,12 +442,6 @@ export class InstancedSpriteBatches {
           values[3] = v1;
           writer.write(uv!, index, values);
         }
-      }
-      // The light is the display's declaration, read directly from its member.
-      const light = member.lightOverride;
-      if (replaced || previous.light !== light) {
-        values[0] = previous.light = light;
-        writeSlots(writer, lightOverride, first, slots, values);
       }
       // The attributes only mark the values that are other ones for upload.
       if (replaced || previous.styleVersion !== entry.style.version) {

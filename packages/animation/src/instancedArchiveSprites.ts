@@ -49,10 +49,9 @@ export interface InstancedSprite {
   setFacesCamera(enabled: boolean): void;
   dispose(): void;
 }
-/** A drawn sprite as the display layer lists it: its instance and its entity's AnimState light override. */
+/** A drawn sprite as the display layer lists it: its instance, while it has one. */
 export interface InstancedSpriteMember {
   readonly sprite: InstancedSprite | undefined;
-  readonly lightOverride: number;
 }
 interface Entry extends InstancedSprite {
   /** Unique to this entry, whose `model` an effect drawn at its owner's root shares. */

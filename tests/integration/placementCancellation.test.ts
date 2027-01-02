@@ -15,7 +15,6 @@ import { buildingPlacer } from '../../packages/prefab/src/building';
 import { PrefabEntityManager, PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { PointerRaycaster } from '../../packages/stategraphs/src/pointerRaycaster';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
-import { displayLightOverride } from '../../packages/display/src/displaySprites';
 import { InventorySlot, inventorySlotAddress } from '../../packages/inventory/src';
 import { EventEmitter, createEquipmentExistenceState, createSignal } from '../../packages/signals/src';
 import type { PlayerActionEvents } from '../../packages/stategraphs/src/actionEvents';
@@ -308,7 +307,7 @@ it('right-click removes the preview and lets the paid build resume', async () =>
   const existing = world.scene.children[0];
   await begin();
   const preview = world.scene.children[1];
-  expect(displayLightOverride(preview)).toBe(1);
+  expect(lookupPrefabInstance(preview)!.sprite.sprite.value.lightOverride ?? 0).toBe(1);
   expect(placement.renderEntities.map(({ object }) => object)).toContain(preview);
   const paidState = store.exportState();
   expect(cursor.hidden).toBe(false);
@@ -331,7 +330,7 @@ it('right-click removes the preview and lets the paid build resume', async () =>
   expect(lookupPrefabInstance(world.scene.children[1])?.skinId).toBe('treasurechest_cake');
   click(0);
   expect(spawn).toHaveBeenCalledTimes(1);
-  expect(displayLightOverride(world.scene.children[1])).toBe(0);
+  expect(lookupPrefabInstance(world.scene.children[1])!.sprite.sprite.value.lightOverride ?? 0).toBe(0);
   expect(store.isBuffered('treasurechest')).toBe(false);
   expect(store.count('treasurechest')).toBe(0);
   expect(store.count('log')).toBe(0);

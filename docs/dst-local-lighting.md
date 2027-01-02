@@ -288,8 +288,8 @@ Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比�
 `AnimState:SetLightOverride(1)`。当前 `BuildCursor` 同样保留预览的世界坐标、
 地面吸附、面向相机和脚点深度排序；预览继续参与世界遮挡。
 预览子树中每个实体在 sprite json 上声明 `lightOverride: 1`（`sprite.setLightOverride(1)`）；
-`localLighting.ts` 绘制时从最近的 display 读取该声明，传给子网格材质的 `dstLightOverride` uniform，
-用 `max(dstLight, vec3(dstLightOverride))` 覆盖光照下限。
+display 经 `ArchiveSprite.setLightOverride()` 写入该 sprite 的 `SpriteStyle`，由它的私有材质（uniform `spriteLight`）
+或实例属性交给 `vSpriteLightOverride`，`localLighting.ts` 用 `max(dstLight, vec3(vSpriteLightOverride))` 覆盖光照下限。
 这只改变预览本身，不产生局部光源；季节颜色校正仍作用于世界预览。
 落地或取消时清除覆盖，后续动画帧恢复普通环境光和局部光照。
 预览使用独立的动画/皮肤 atlas 材质，不修改其他世界实体的共享材质。
@@ -302,8 +302,8 @@ Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比�
 将其烘焙为合并帧几何的逐顶点 `spriteLightOverride` 属性；跟随实体合入拥有者帧时保留自身的值。
 `localLighting.ts` 对所有接入的材质读取该属性，没有该属性的几何体经
 `defaultAttributeValues` 取 0，最终光照下限为
-`max(dstLight, max(dstLightOverride, vSpriteLightOverride))`。实例批次沿用同名实例属性。
-光照覆盖不再写在材质上：启迪之冠的 `alterguardian_hat_equipped` 只按源码为 `flame_swap`
+`max(dstLight, vSpriteLightOverride)`，其中 `vSpriteLightOverride` 已取符号覆盖与整个 sprite 的 `SetLightOverride` 中较大的值。
+启迪之冠的 `alterguardian_hat_equipped` 只按源码为 `flame_swap`
 声明 0.5，`fx_glow` 不设覆盖，由冠冕光源照亮。
 
 鼠标 label 的 DOM、样式与按钮字形由 `packages/ui/src/cursor-label.ts`

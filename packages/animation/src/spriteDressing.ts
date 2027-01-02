@@ -9,6 +9,7 @@ import {
   type ParsedBuild,
   type ResolvedSprite,
 } from './animationAssets';
+import { hasOceanShading, injectOceanShading } from './oceanShading';
 import { SpriteStyle, styleFragment, type SpriteStyleValues } from './spriteStyle';
 import { animStateVisible, drawOrder, resolveAnimStateSymbol, type ResolvedAnimState } from './animState';
 
@@ -118,6 +119,9 @@ interface StyleUniforms {
   readonly spriteTintColour: { readonly value: THREE.Color };
   readonly spriteTintAmount: THREE.IUniform<number>;
   readonly spriteErosion: THREE.IUniform<number>;
+  readonly spriteLight: THREE.IUniform<number>;
+  readonly dstFloatParams: { readonly value: THREE.Vector3 };
+  readonly dstOceanBlend: THREE.IUniform<number>;
 }
 
 /**
@@ -161,8 +165,19 @@ const MESH_STYLE: {
       spriteErosion.value = erosion;
     },
   },
-  // Its vertex shader differs, so the frame renderer adds it with the depth offset (`SpriteFrameRenderer.setOceanShading`).
-  ocean: { plain: () => true },
+  ocean: {
+    plain: ocean => !hasOceanShading(ocean),
+    uniform: ({ float, blend }, { dstFloatParams, dstOceanBlend }) => {
+      dstFloatParams.value.set(...float);
+      dstOceanBlend.value = blend;
+    },
+  },
+  light: {
+    plain: light => light === 0,
+    uniform: (light, { spriteLight }) => {
+      spriteLight.value = light;
+    },
+  },
 };
 const STYLE_FIELDS = Object.keys(MESH_STYLE) as (keyof SpriteStyleValues)[];
 const plainField = <K extends keyof SpriteStyleValues>(style: SpriteStyleValues, field: K): boolean =>
@@ -180,6 +195,9 @@ export class SpriteMaterialDresser {
     spriteTintColour: { value: new THREE.Color() },
     spriteTintAmount: { value: 0 },
     spriteErosion: { value: 0 },
+    spriteLight: { value: 0 },
+    dstFloatParams: { value: new THREE.Vector3() },
+    dstOceanBlend: { value: 0 },
   };
   private readonly copies = new Map<THREE.MeshBasicMaterial, StyledMaterial>();
   private readonly halos = new Map<THREE.MeshBasicMaterial, Map<BuildImage, StyledMaterial>>();
@@ -273,12 +291,24 @@ export class SpriteMaterialDresser {
       for (const [name, uniform] of Object.entries(this.uniforms)) {
         shader.uniforms[name] = uniform;
       }
+      // The world lighting reads each part's least light from this varying, as it does from a batch's instances.
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nattribute float spriteLightOverride;\nvarying float vSpriteLightOverride;\nuniform float spriteLight;',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvSpriteLightOverride = max(spriteLightOverride, spriteLight);',
+        );
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
-          '#include <common>\nuniform vec3 spriteAdd;\nuniform vec3 spriteTintColour;\nuniform float spriteTintAmount;\nuniform float spriteErosion;',
+          '#include <common>\nvarying float vSpriteLightOverride;\nuniform vec3 spriteAdd;\nuniform vec3 spriteTintColour;\nuniform float spriteTintAmount;\nuniform float spriteErosion;',
         )
         .replace('#include <color_fragment>', `#include <color_fragment>${STYLE_UNIFORM_FRAGMENT}`);
+      const { dstFloatParams, dstOceanBlend } = this.uniforms;
+      injectOceanShading(shader, { kind: 'uniforms', float: dstFloatParams, blend: dstOceanBlend });
     };
     material.customProgramCacheKey = () => `${key}:sprite-style`;
     this.writeMaterial(styled);

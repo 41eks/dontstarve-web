@@ -20,7 +20,6 @@ import { ArchiveSpriteAssets, preloadSharedArchiveSprite } from '../../animation
 import { ResidentSprite } from '../../animation/src/residentSprite';
 import { prepareSpritePick } from '../../animation/src/spriteRaycast';
 import type { ArchiveSprite } from '../../animation/src/archiveSprite';
-import { displayLightOverride } from '../src/displaySprites';
 import definitions from '../../prefab/src/definitions.json';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import type { WorldContext } from '../../prefab/src/worldContext';
@@ -282,6 +281,16 @@ it('draws the entity from its status and sprite json: sleeping completes a trans
     });
     return count;
   };
+  /** The least light the drawn mesh's program is given. */
+  const drawnLight = () => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' } as THREE.WebGLProgramParametersWithUniforms;
+    model.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        object.material[0].onBeforeCompile(shader, undefined);
+      }
+    });
+    return shader.uniforms.spriteLight?.value ?? 0;
+  };
   await tick();
   for (const key of [
     'components',
@@ -304,13 +313,13 @@ it('draws the entity from its status and sprite json: sleeping completes a trans
   // Writing the json is enough: the drawn sprite follows on its next frame.
   sprite.start('open');
   expect(sprite.currentAnimation).toBe('open');
-  // The json's light override is what the display layer reports, and clearing it leaves no minimum light behind.
+  // The json's light override is what its mesh is lit by, and clearing it leaves no minimum light behind.
   sprite.setLightOverride(1);
   await tick();
-  expect(displayLightOverride(model)).toBe(1);
+  expect(drawnLight()).toBe(1);
   sprite.setLightOverride(null);
   await tick();
-  expect(displayLightOverride(model)).toBe(0);
+  expect(drawnLight()).toBe(0);
 
   awake.set(false);
   await tick();

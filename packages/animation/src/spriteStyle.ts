@@ -21,6 +21,8 @@ export interface SpriteStyleValues {
   readonly erosion: number;
   /** AnimState:SetFloatParams and SetOceanBlendParams. */
   readonly ocean: SpriteOceanShading;
+  /** AnimState:SetLightOverride: the least world light on the sprite; a symbol's own override is its parts'. */
+  readonly light: number;
 }
 
 const sameRgb = (a: Rgb, b: Rgb): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -41,6 +43,7 @@ const FIELDS: {
   },
   erosion: { initial: 0, same: sameNumber },
   ocean: { initial: NO_OCEAN_SHADING, same: sameOceanShading },
+  light: { initial: 0, same: sameNumber },
 };
 
 /** One sprite's style: the only copy of these values, which both pipelines read. */
@@ -51,6 +54,7 @@ export class SpriteStyle implements SpriteStyleValues {
   tint = FIELDS.tint.initial;
   erosion = FIELDS.erosion.initial;
   ocean = FIELDS.ocean.initial;
+  light = FIELDS.light.initial;
   private changes = 0;
 
   constructor(colour: Rgb = FIELDS.colour.initial, opacity = FIELDS.opacity.initial) {

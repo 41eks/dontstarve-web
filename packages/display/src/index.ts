@@ -27,7 +27,6 @@ export {
   type SharedFxJson,
 } from './fxAttachments';
 export { type DisplayEngine, type ArchiveSpriteSource } from './displayEngine';
-export { DisplaySprite, displayLightOverride } from './displaySprites';
 export { displayLights, type DisplayLight } from './displaySprites';
 export { FacingState, type FacingJson, type FacingMode } from './facingState';
 export { LightState, type LightJson } from './lightState';

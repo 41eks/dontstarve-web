@@ -68,6 +68,8 @@ export interface DisplayEngine {
   setAnimScale?(x: number, y: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams. Archive sprites only. */
   setOceanShading?(shading: SpriteOceanShading): void;
+  /** AnimState:SetLightOverride. Archive sprites only. */
+  setLightOverride?(light: number): void;
   setDepthOffset?(enabled: boolean): void;
   /** Archive sprites: whether the shared batches drew the last frame. */
   readonly drawnInstanced?: boolean;
@@ -180,6 +182,9 @@ export class ArchiveEngine implements DisplayEngine {
   }
   setOceanShading(shading: SpriteOceanShading): void {
     this.resident.setOceanShading(shading);
+  }
+  setLightOverride(light: number): void {
+    this.resident.setLightOverride(light);
   }
   setDepthOffset(enabled: boolean): void {
     this.resident.setDepthOffset(enabled);
