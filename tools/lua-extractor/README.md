@@ -5820,7 +5820,7 @@ leaves it, and 4 to 5 s later a `mutatedhound` comes out. `STRINGS`, `ReplacePre
 `clipsNotInBank` and `dynamicClips` are those of `SGhound`. `--unexecuted` lists what the hound's row does not use: the rift
 mutation with its gestalt (`has_rift_mutation`), the other rows' physics, faces, scale, override build, tag, `OnSave` and `OnLoad`, and
 `MakeCreatureCorpse_Prop`. `GetStatus` of a burning corpse, `OnSpawnedLoot` and the sleep of a mutating one run in the scenes only.
-No scene runs `SaveCorpseData` with a `mutatedwarg` or a den: neither `mutatedwarg` nor `houndmound` is ported.
+No scene runs `SaveCorpseData` with a `mutatedwarg`, which is not ported, or with a den.
 
 ```sh
 export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
@@ -5834,6 +5834,43 @@ pnpm extract:lua --prefab houndcorpse --unexecuted
 pnpm extract:lua --prefab houndcorpse --declarations
 pnpm extract:lua --prefab houndcorpse --replay
 pnpm extract:lua --prefab houndcorpse --check
+```
+
+## Hound mound (`houndmound`)
+
+`prefabs/houndmound.lua` registers one den with `fn`: one facing, and no stategraph, brain, skin or parented child. Its hounds come
+from `components/childspawner.lua`, on the external timers of `worldsettingsutil.lua`. `strings`, `componentutil` and `simutil` are the
+original modules, as the roll for a special hound needs `TryLuckRoll` and `LuckFormulas`.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42), `master-seed-43` | Construction | `idle` of the bank `houndbase`, not looping; health 300; 2 or 3 hounds, regen 180 s, release 30 s. `ChildSpawner_SpawnPeriod` is added with 180 s and `ChildSpawner_RegenPeriod` with 30 s: the source swaps the two |
+| `master`, its steps | `OnEntityWake`, `OnEntitySleep`, each season | Spawning starts with the sound `loop`, and only the sound stops; the rare child is an `icehound` in winter and a `firehound` in summer at 0.2, and none else |
+| `guards-special` (44), `guards-winter` (45), `guards-spring` (46) | A hit on day 100, the roll won and lost | Every hound inside comes out, each as the special one of the season or as a `hound` |
+| `death` (47) | `death`, then a hit | `ReleaseAllChildren` first, then no collision, `death`, the loop killed and the loot; a dead den lets out no guard |
+| `haunt` (48), `haunt-no-target` (49), `haunt-empty` (50) | The roll lost and won / `CanTarget` false / `CanSpawn` false | Nothing, then a hit against the one found within 25 / nothing / nothing |
+| `disabled` (51) | `HOUNDMOUND_ENABLED` false | Both timers registered as disabled |
+| `preload` (52) | The old fields of a save / an existing timer table | They become the two timers / it is kept |
+
+| Scene | Records |
+| --- | --- |
+| `mound-releases` | the hounds leave one by one over 69 s, with the save before and after |
+| `mound-guards`, `mound-killed` | a blow brings out the rest against its source; the blow that kills it brings out none, and it drops its loot |
+| `hounds-go-home` | at night, out of sight, a hound goes in, and another leaves once the den wakes |
+| `mutated-goes-home` | a `mutatedhound` the den took over goes in as itself (`save_in_foreign_childspawner`), is saved in `otherchildreninside`, and comes out as itself |
+| `mound-asleep` | asleep it queues a spawn, and wakes to let two out |
+| `standard-combat`, `standard-sinking` | the standard chains |
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists `SpawnGuards`, which nothing in the source calls, and the target and
+`BlankOutAttacks` of a guard (lines 49-51), which run in `mound-guards`.
+
+```sh
+export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+pnpm extract:lua --scaffold prefabs/houndmound.lua --state-drafts
+pnpm extract:lua --prefab houndmound --scaffold SpawnGuardHound --state-drafts # or any function of the file by its name
+pnpm extract:lua --scaffold components/childspawner.lua --state-drafts
+pnpm extract:lua --prefab houndmound --unexecuted
+pnpm extract:lua --prefab houndmound --check
 ```
 
 ## Petrified moon beasts (`gargoyle_*`)

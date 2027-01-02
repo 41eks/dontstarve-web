@@ -647,7 +647,7 @@ create_entity = function()
                 proxy_values[self].emergencychildreninside = max
             end
             component_calls.IsFull = function(self) return self.childreninside >= self.maxchildren end
-            component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end; component_calls.SpawnChild = function(_, name) local child = create_entity(); record(entity, target, "call", "SpawnChild", name, child); return child end; component_calls.CanSpawn = function() return true end
+            component_calls.IsEmergencyFull = function(self) return self.emergencychildreninside >= self.maxemergencychildren end; component_calls.SpawnChild = function(_, name, prefab) local child = create_entity(); if prefab ~= nil then record(entity, target, "call", "SpawnChild", name, child, prefab) else record(entity, target, "call", "SpawnChild", name, child) end; return child end; component_calls.CanSpawn = function() return true end
             components[name] = proxy(entity, target, { inst = self, childreninside = 1, regening = true, maxchildren = 0, maxemergencychildren = 0, emergencychildreninside = 0, childrenoutside = {} }, component_calls)
         elseif name == "playerprox" then
             -- SetPlayerAliveMode(inst.components.playerprox.AliveModes.AliveOnly): the enum the constructor passes.
