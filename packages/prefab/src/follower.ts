@@ -12,7 +12,7 @@ import type { ReadonlyVector3 } from './transform';
 /** What the Follower reads of its own entity and of the one it follows. */
 export type FollowerEntity = Pick<
   PrefabInstance<ArchiveSpriteCommands, object>,
-  'prefab' | 'transform' | 'sprite' | 'status' | 'onRemove' | 'entityParent' | 'setPosition'
+  'components' | 'prefab' | 'transform' | 'sprite' | 'status' | 'onRemove' | 'entityParent' | 'setPosition'
 >;
 
 let nextId = 0;
@@ -111,6 +111,7 @@ export class Follower {
       ...(display ? { sprite: inst.sprite, display } : { sprite: inst.sprite as SpriteState }),
       active,
       sortLayer: json.value.behindFoot ? 0 : 2,
+      picked: 'inventoryitem' in inst.components,
       follow: {
         layered,
         symbol: declared,

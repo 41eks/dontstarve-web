@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { PrefabDisplay, sampleLightLevel, SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { SharedArchiveFrames } from '../../animation/src/archiveSprite';
+import { smallHash, type ResolvedSprite } from '../../animation/src/animationAssets';
+import { SPRITE_SCALE } from '../../animation/src/units';
+import { FxAttachments } from '../../display/src/fxAttachments';
 import { createEmptyEntity, PrefabInstance } from '../src/prefabInstance';
 
 /** A target whose drawn frame has `symbols`, and an unparented plain-clip effect recording how it is drawn. */
@@ -23,50 +26,45 @@ function setup() {
     }
     return found !== undefined;
   };
-  const shown: string[] = [];
-  let root: THREE.Object3D | undefined;
   const frames: SharedArchiveFrames = {
     clip: () => ({ frameRate: 10, frameCount: 4 }),
-    frame: () => [],
-    retainAtRoot: at => {
-      root = at;
-      return {
-        sprite: { pass: { bindMembers() {} } } as never,
-        show: (_, index) => shown.push(`${index}`),
-        hide: () => shown.push('hide'),
-        setScale: (x, y) => shown.push(`scale ${x} ${y}`),
-        dispose() {},
-      };
-    },
+    frame: (_, index) => [{ index } as unknown as ResolvedSprite],
   };
   const art = { frames: () => frames } as unknown as ArchiveSpriteSource;
   const flame = new PrefabInstance('flame', new SpriteState({ name: 'level1', billboard: true, plainClips: art }));
-  return { symbols, target, display, flame, shown, node: () => root! };
+  return { symbols, target, display, flame };
 }
 
-it('takes the symbol position each frame, hides while the symbol is missing, and plays on when what it follows changes', async () => {
-  const { symbols, target, display, flame, shown, node } = setup();
+it('takes the symbol position each frame, and plays on when what it follows changes', async () => {
+  const { symbols, target, display, flame } = setup();
+  const fx = new FxAttachments(new THREE.Group(), undefined, undefined, display.getSymbolPosition);
+  const drawn = () =>
+    fx.compositeFrames().map(({ sprites, child }) => [(sprites[0] as never as { index: number }).index, child]);
   flame.sprite.setAnimScale(0.5, 0.5);
   flame.AddFollower().FollowSymbol(target, 'fire_marker', 0, 1);
+  fx.apply(target.sprite.peekFx());
   await Promise.resolve();
-  display.update(0.1);
-  expect(node().position.toArray()).toEqual([1, 3, 0]);
+  fx.update(0.1);
   expect(flame.transform.position.toArray()).toEqual([11, 3, 0]);
-  expect(shown).toEqual(['scale 0.5 0.5', '0', '1']);
+  const at = (symbol: string, y = 0) => ({
+    behind: false,
+    position: [0, 0, 0],
+    scale: [SPRITE_SCALE / 2, -SPRITE_SCALE / 2],
+    symbol: { symbol: smallHash(symbol), x: 0, y, frames: undefined },
+  });
+  expect(drawn()).toEqual([[1, at('fire_marker', 1)]]);
   const declared = [...target.sprite.peekFx().values()];
   symbols.set('fire_marker', new THREE.Vector3(4, 5, 0));
   flame.Follower!.SetOffset(0, 0);
-  display.update(0.1);
-  expect(node().position.toArray()).toEqual([4, 5, 0]);
+  fx.update(0.1);
   expect(flame.getPosition().toArray()).toEqual([14, 5, 0]);
+  // Another symbol, which the drawn frame does not have: it stays where it was.
   flame.Follower!.FollowSymbol(target, 'hair');
-  display.update(0.1);
-  expect(shown.at(-1)).toBe('hide');
+  fx.update(0.1);
   expect(flame.getPosition().toArray()).toEqual([14, 5, 0]);
-  symbols.set('hair', new THREE.Vector3());
-  display.update(0);
-  expect(shown.at(-1)).toBe('3');
+  expect(drawn()).toEqual([[3, at('hair')]]);
   expect([...target.sprite.peekFx().values()]).toEqual(declared);
+  fx.dispose();
   display.dispose();
 });
 

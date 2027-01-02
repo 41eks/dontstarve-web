@@ -145,7 +145,7 @@ it('loads the imported chair with its Lua clip, tags, layers, rotation, back chi
     expect(back.entityParent).toBe(inst);
     expect(back.persists).toBe(false);
     expect([...back.listTags()]).toEqual(['FX']);
-    expect(back.transform.model.parent).toBe(inst.transform.model);
+    expect(back.transform.model.parent?.parent === inst.transform.model).toBe(true);
     const backWorld = back.transform.model.getWorldPosition(new THREE.Vector3());
     for (const axis of ['x', 'y', 'z'] as const) {
       expect(backWorld[axis]).toBeCloseTo(inst.position[axis], 9);
@@ -284,7 +284,7 @@ it(`keeps a c_spawn ${ID} through c_save and a reload, and refuses c_give`, asyn
     expect(restored.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(90, 9) });
     expect(restored.back!.transform.facing.peek()).toEqual(restored.transform.facing.peek());
     // The back stands where the chair stands: under its transform, with no position of its own.
-    expect(restored.back!.transform.model.parent).toBe(restored.transform.model);
+    expect(restored.back!.transform.model.parent?.parent === restored.transform.model).toBe(true);
     // ApplyPostPassRotation's DoTaskInTime(0) sets the same heading again.
     scheduler.advance(0);
     expect(restored.transform.rotation).toBeCloseTo(90, 9);

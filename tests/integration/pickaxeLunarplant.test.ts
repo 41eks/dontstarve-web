@@ -118,7 +118,10 @@ it('loads a saved broken pickaxe, keeps it broken through tile sleep and floatin
       CONFIG.archive,
       CONFIG.broken.floater.bankSwap.symbol,
     );
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(2));
+    await vi.waitFor(() => {
+      display.update(0);
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     floater.OnNoLongerLandedServer();
     expect(state().clip).toMatchObject({ name: CONFIG.clips.broken.name });
 

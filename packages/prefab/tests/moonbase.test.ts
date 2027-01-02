@@ -382,12 +382,8 @@ it('charges through three source stages, restores the remaining timers and morph
     expect(next.charge.peek()).toBe('charging_2');
     expect(findActionEntity(restored.model)!.hasTag('intense')).toBe(true);
     expect(next.staff.peek()?.GetSaveRecord()).toEqual(record.components.moonbase?.staff);
-    expect(
-      restored.placement.renderEntities
-        .filter(entry => lookupPrefabInstance(entry.object)?.prefab?.startsWith('positron'))
-        .map(entry => ('sortLayer' in entry ? entry.sortLayer : undefined))
-        .sort(),
-    ).toEqual([0, 2, 3]);
+    const beams = [...prefabInstance(restored.model)!.sprite.fx.value].filter(([key]) => key.startsWith('positron'));
+    expect(beams.map(([, fx]) => fx.sortLayer).sort()).toEqual([0, 2, 3]);
     scheduler.advance(18.7);
     expect(next.charge.peek()).toBe('charging_3');
     expect(raid.started).toBe(true);
@@ -407,16 +403,19 @@ it('charges through three source stages, restores the remaining timers and morph
     expect(findActionEntity(restored.model)!.hasTag('intense')).toBe(false);
     expect(canDoSceneAction('PICK', restored.model)).toBe(true);
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(restored.placement.renderEntities.some(entry => entry.object.name === 'staffcoldlightfx')).toBe(true);
+    // The moonbase draws the star in its own art.
+    const star = [...prefabInstance(restored.model)!.sprite.fx.value.values()].find(
+      fx => fx.display?.model.name === 'staffcoldlightfx',
+    )!;
+    expect(star.display!.model.parent?.name).toBe('merged-child');
     // stafflight.lua pulse_light: the cold star's light pulses on its .1 s task.
     scheduler.advance(0.1);
-    const star = restored.placement.renderEntities.find(entry => entry.object.name === 'staffcoldlightfx')!;
-    expect(lookupPrefabInstance(star.object)!.light.peek()).toMatchObject({ intensity: expect.any(Number) });
+    expect(lookupPrefabInstance(star.display!.model)!.light.peek()).toMatchObject({ intensity: expect.any(Number) });
     const inventory = createInventoryStore([]);
     expect(components(restored.model).pickable!.Pick(testPicker(inventory))).toBe(true);
     expect(inventory.getEntity(inventorySlotAddress(0))).toBe(opal);
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(restored.placement.renderEntities.some(entry => entry.object.name === 'staffcoldlightfx')).toBe(false);
+    expect([...prefabInstance(restored.model)!.sprite.fx.value.values()].includes(star)).toBe(false);
     opal.destroy();
   } finally {
     restored.placement.dispose();

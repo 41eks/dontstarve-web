@@ -108,15 +108,21 @@ it('loads the recorded glasscutter art and restores its floating children after 
     expect(state().frame).toBe(Math.abs(CONFIG.floater.bankSwap.floatIndex));
     const ripples = [...item.sprite.peekFx().values()];
     expect(ripples.map(fx => fx.sprite.sprite.value.clip.name)).toEqual(CONFIG.floating.effects.map(fx => fx.clip));
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(2));
+    await vi.waitFor(() => {
+      // The item draws them in its own art: their displays stand hidden under it.
+      expect(ripples.map(fx => fx.display?.model.parent?.name)).toEqual(['merged-child', 'merged-child']);
+    });
     await scene.area.visit(new THREE.Vector3(250, 0, 250));
     await vi.waitFor(() => expect(item.status.value).toBe('asleep'));
     expect(ripples.map(fx => fx.sprite.sprite.value.status)).toEqual(['asleep', 'asleep']);
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(0));
+    await vi.waitFor(() => expect(display.drawing).toBeUndefined());
     await scene.area.visit(position);
     await vi.waitFor(() => expect(item.status.value).toBe('active'));
     expect(ripples.map(fx => fx.sprite.sprite.value.status)).toEqual(['active', 'active']);
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(2));
+    await vi.waitFor(() => {
+      // The item draws them in its own art: their displays stand hidden under it.
+      expect(ripples.map(fx => fx.display?.model.parent?.name)).toEqual(['merged-child', 'merged-child']);
+    });
     expect(state().clip.name).toBe(CONFIG.floating.clips.left.name);
     expect(state().skinId).toBe(skinname);
     expect(item.components.finiteuses.remaining).toBe(41.5);

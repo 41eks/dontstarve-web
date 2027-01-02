@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 
 import { bankClips } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * What the profiles of MakePlayerCharacter prefabs share: the wilson bank, and the recorder set-up that
@@ -184,3 +185,37 @@ export const playerStubs = {
     'TheShard = { GetShardId = function() return "0" end }',
   ].join('\n'),
 };
+
+/**
+ * The standard scenes of `prefabs/<character>.lua`: a player of its own prefab, whom another strikes dead where they can
+ * strike each other, and whose ghost then rises. `archives` are more of the wilson bank, as the character's own idle.
+ */
+export const playerScenes = (character, { archives = [], prefabFiles = [], animations = {}, extraModules = [] } = {}) =>
+  standardScenes(character, {
+    chains: ['combat', 'freeze', 'ignite'],
+    pvp: true,
+    // They change every tick.
+    quiet: ['temperaturedelta', 'moisturedelta'],
+    prefabFiles: [
+      `prefabs/${character}.lua`,
+      'prefabs/player_classified.lua',
+      'prefabs/skeleton.lua',
+      'prefabs/fx.lua',
+      ...prefabFiles,
+    ],
+    animations: {
+      wilson: [
+        'player_basic.zip',
+        'player_actions.zip',
+        'player_idles.zip',
+        'player_idles_shiver.zip',
+        'player_frozen.zip',
+        ...archives,
+      ],
+      ghost: ['player_ghost_withhat.zip'],
+      skeleton: ['skeletons.zip'],
+      die_fx: ['die.zip'],
+      ...animations,
+    },
+    extraModules: ['components/lootdropper', 'popupmanager', ...extraModules],
+  });

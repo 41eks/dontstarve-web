@@ -91,6 +91,17 @@ function atlasAlpha(texture: THREE.Texture, uv: THREE.Vector2): number {
   return top * (1 - fy) + bottom * fy;
 }
 
+/** The quads of a frame's geometry that belong to its effects, which the pointer passes through. */
+const unpickableQuads = new WeakMap<THREE.BufferGeometry, ReadonlySet<number>>();
+
+export function setUnpickableQuads(geometry: THREE.BufferGeometry, quads: ReadonlySet<number> | undefined): void {
+  if (quads) {
+    unpickableQuads.set(geometry, quads);
+  } else {
+    unpickableQuads.delete(geometry);
+  }
+}
+
 /** Geometry supplies triangle UVs/material groups; transparent atlas pixels do not intercept input. */
 export function raycastSprite(
   this: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>,
@@ -100,10 +111,11 @@ export function raycastSprite(
   const start = hits.length;
   THREE.Mesh.prototype.raycast.call(this, raycaster, hits);
   let kept = start;
+  const unpickable = unpickableQuads.get(this.geometry);
   for (let index = start; index < hits.length; index++) {
     const hit = hits[index],
       material = this.material[hit.face?.materialIndex ?? 0];
-    if (!material?.visible) {
+    if (!material?.visible || unpickable?.has(Math.floor(hit.faceIndex! / 2))) {
       continue;
     }
     const texture = material.map,

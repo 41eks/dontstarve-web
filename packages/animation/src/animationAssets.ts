@@ -4,7 +4,8 @@ import type { AnimElement, BuildAtlas, BuildImage, ParsedAnim, ParsedBuild, Buil
 import { canReloadAtlasData, loadAnimationArchivePart, reloadAtlasData } from './animationArchiveLoader';
 import { isPremultipliedSrgbAtlas, markPremultipliedSrgbAtlas, PREMULTIPLIED_SRGB_TEXEL } from './atlasFormat';
 import type { BcType } from './parseKtex';
-import { raycastSprite, setAtlasAlphaMask, setInstancedSpriteProxy } from './spriteRaycast';
+import { setBloomedParts } from './bloomedSprites';
+import { raycastSprite, setAtlasAlphaMask, setInstancedSpriteProxy, setUnpickableQuads } from './spriteRaycast';
 import { setSpriteRenderGroupDrawn } from './renderOrder';
 
 export { smallHash } from './animationArchive';
@@ -29,6 +30,10 @@ export interface ResolvedSprite {
   lightOverride?: number;
   /** AnimState:SetSymbolMultColour of this part, before the entity-wide multiplier. */
   multColour?: readonly [number, number, number, number];
+  /** A part of an entity with AnimState:SetBloomEffectHandle, whoever draws it. */
+  bloom?: boolean;
+  /** A part of an effect that the pointer passes through to its owner's own art. */
+  unpickable?: boolean;
 }
 
 export async function loadAnim(file: string, assetBaseUrl: string): Promise<ParsedAnim> {
@@ -387,6 +392,9 @@ export const DEPTH_OFFSET_UNITS = -4;
 
 const WHITE_SYMBOL_COLOUR = [1, 1, 1, 1] as const;
 
+/** Stands in the bloom buffer for the parts of a frame that have no bloom. */
+const UNDRAWN_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
+
 export class SpriteFrameRenderer {
   private readonly visual: THREE.Group;
   private readonly geometry = new THREE.BufferGeometry();
@@ -410,6 +418,9 @@ export class SpriteFrameRenderer {
   private offsetCopies?: Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>;
   private readonly offsetMaterials: THREE.MeshBasicMaterial[] = [];
   private depthOffset = false;
+  /** The shown frame's parts that the bloom buffer draws without the rest, and the mesh that draws them. */
+  private readonly bloomMaterials = new Set<number>();
+  private bloomMesh?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>;
 
   constructor(visual: THREE.Group, pickable = true) {
     this.visual = visual;
@@ -463,6 +474,7 @@ export class SpriteFrameRenderer {
     const copies = this.offsetCopies;
     if (!copies) {
       this.mesh.material = materials;
+      this.syncBloom();
       return;
     }
     this.offsetMaterials.length = 0;
@@ -475,6 +487,29 @@ export class SpriteFrameRenderer {
       this.offsetMaterials.push(copy);
     }
     this.mesh.material = this.offsetMaterials;
+    this.syncBloom();
+  }
+
+  /** Lists the bloomed parts for the bloom buffer: the frame's geometry with every other material undrawn. */
+  private syncBloom(): void {
+    if (this.bloomMaterials.size === 0) {
+      if (this.bloomMesh) {
+        this.bloomMesh.material = [];
+        setBloomedParts(this.visual, undefined);
+      }
+      return;
+    }
+    if (!this.bloomMesh) {
+      this.bloomMesh = new THREE.Mesh(this.geometry, []);
+      // Outside the scene graph: it stands where the frame's own mesh does.
+      this.bloomMesh.matrixAutoUpdate = false;
+      this.bloomMesh.matrixWorldAutoUpdate = false;
+      this.bloomMesh.matrixWorld = this.mesh.matrixWorld;
+    }
+    this.bloomMesh.material = this.mesh.material.map((material, index) =>
+      this.bloomMaterials.has(index) ? material : UNDRAWN_MATERIAL,
+    );
+    setBloomedParts(this.visual, this.bloomMesh);
   }
 
   private copyOffset(source: THREE.MeshBasicMaterial, copy: THREE.MeshBasicMaterial): THREE.MeshBasicMaterial {
@@ -507,6 +542,7 @@ export class SpriteFrameRenderer {
   /** Draw a frame owned by a FrameGeometryCache instead of this renderer's own buffers, with the sprite's own materials if given. */
   showShared(frame: SharedFrame, materials = frame.materials): void {
     this.mesh.geometry = frame.geometry;
+    this.bloomMaterials.clear();
     this.setVertexColours(frame.geometry.getAttribute('color')?.itemSize === 4);
     this.draw(materials);
     this.frameVisible = frame.visible;
@@ -525,6 +561,7 @@ export class SpriteFrameRenderer {
 
   /** The own buffers are only separate from the mesh's geometry while a shared frame is displayed. */
   dispose(): void {
+    setBloomedParts(this.visual, undefined);
     setInstancedSpriteProxy(this.mesh, false);
     if (this.mesh.geometry !== this.geometry) {
       this.geometry.dispose();
@@ -534,6 +571,8 @@ export class SpriteFrameRenderer {
 
   show(sprites: ResolvedSprite[]) {
     this.mesh.geometry = this.geometry;
+    this.bloomMaterials.clear();
+    setUnpickableQuads(this.geometry, undefined);
     this.draw(this.materials);
     if (sprites.length === 0) {
       this.frameVisible = false;
@@ -568,9 +607,10 @@ export class SpriteFrameRenderer {
     let currentMaterialIndex = -1;
     let groupStart = 0;
     let groupCount = 0;
+    let unpickable: Set<number> | undefined;
 
     for (let spriteIndex = 0; spriteIndex < sprites.length; spriteIndex++) {
-      const { element, image, materials, lightOverride = 0, multColour } = sprites[spriteIndex];
+      const { element, image, materials, lightOverride = 0, multColour, bloom } = sprites[spriteIndex];
       const material = materials[image.sampler ?? 0];
       if (!material) {
         throw new Error(`Sprite part ${spriteIndex} references a missing atlas material`);
@@ -581,6 +621,12 @@ export class SpriteFrameRenderer {
         materialIndex = this.materials.length;
         this.materials.push(material);
         this.materialIndices.set(material, materialIndex);
+      }
+      if (bloom) {
+        this.bloomMaterials.add(materialIndex);
+      }
+      if (sprites[spriteIndex].unpickable) {
+        (unpickable ??= new Set()).add(spriteIndex);
       }
       if (materialIndex !== currentMaterialIndex) {
         if (groupCount > 0) {
@@ -638,9 +684,12 @@ export class SpriteFrameRenderer {
       this.colourAttribute.needsUpdate = true;
     }
     markSpatialGeometryBounds(this.geometry);
+    setUnpickableQuads(this.geometry, unpickable);
     // The own frame's materials were rebuilt in place above.
     if (this.offsetCopies) {
       this.draw(this.materials);
+    } else {
+      this.syncBloom();
     }
   }
 

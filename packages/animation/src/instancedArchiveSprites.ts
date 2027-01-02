@@ -11,7 +11,7 @@ import {
   type ScreenBounds,
   type SpriteSpatial,
 } from './instancedSpriteOrder';
-import { createSpritePlacement, placeAtRoot, placeSprite } from './instancedSpritePlacement';
+import { createSpritePlacement, placeSprite } from './instancedSpritePlacement';
 import { watchWorldMatrixChanges } from './matrixUpdates';
 import { SpriteStyle } from './spriteStyle';
 import type { InstancedPartFrame } from './instancedPartTable';
@@ -33,8 +33,6 @@ export interface InstancedSprite {
   hide(): void;
   /** The entity's colouring, which its own mesh reads too while no batch draws it. */
   readonly style: SpriteStyle;
-  /** AnimState:SetScale(x, y) of a sprite retained at a root, which has no node of its own to scale. */
-  setArtScale(x: number, y: number): void;
   /** AnimState:SetBloomEffectHandle: also drawn into the bloom buffer. */
   setBloom(enabled: boolean): void;
   /**
@@ -66,8 +64,6 @@ interface Entry extends InstancedSprite {
   /** Where the batch draws it, placed again when `transformVersion` moves past `placedVersion`. */
   placement: ReturnType<typeof createSpritePlacement>;
   placedVersion: number;
-  /** Drawn at `model`'s origin with no node of its own; `visual` only holds its scale. */
-  atRoot: boolean;
   appearance?: Appearance;
   /** The last drawable appearance, drawn while a newly shown one still waits for its pages or part table. */
   ready?: Appearance;
@@ -181,25 +177,13 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
     }
   }
 
-  /**
-   * A camera-faced billboard drawn at `root`'s origin, as an effect child drawn by its owner, that has no node of its
-   * own: placed by the root and `scale`, ordered by the root's foot, or by `foot`.
-   */
-  retainAtRoot(root: THREE.Object3D, scale: number, foot = root): InstancedSprite {
-    const visual = new THREE.Group();
-    visual.scale.set(scale, -scale, scale);
-    return this.retain(root, visual, new SpriteStyle(), foot, true);
-  }
-
   retain(
     model: THREE.Object3D,
     visual: THREE.Group,
     style: SpriteStyle = new SpriteStyle(),
     foot: THREE.Object3D = model,
-    atRoot = false,
   ): InstancedSprite {
     const stopPass = registerSceneRenderPass(model, this);
-    const baseScale = visual.scale.clone();
     const entry: Entry = {
       pass: this,
       id: visual.id,
@@ -213,7 +197,6 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       transformVersion: 0,
       placement: createSpritePlacement(),
       placedVersion: -1,
-      atRoot,
       frame: 0,
       disposed: false,
       show: (key, animation, resolve, frame) => {
@@ -235,10 +218,6 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
           entry.transformVersion++;
         }
       },
-      setArtScale: (x, y) => {
-        visual.scale.set(baseScale.x * x, baseScale.y * y, baseScale.z);
-        entry.transformVersion++;
-      },
       dispose: () => {
         if (entry.disposed) {
           return;
@@ -251,7 +230,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
         this.retained.delete(entry);
       },
     };
-    const stopMatrix = watchWorldMatrixChanges(atRoot ? model : visual, () => {
+    const stopMatrix = watchWorldMatrixChanges(visual, () => {
       entry.transformVersion++;
     });
     this.retained.add(entry);
@@ -365,11 +344,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       // playback and the cached atlas while the entity is outside the camera.
       const spatial = (entry.spatial ??= createSpriteSpatial(frame));
       if (entry.placedVersion !== entry.transformVersion) {
-        if (entry.atRoot) {
-          placeAtRoot(entry.placement, entry.model, entry.visual.scale);
-        } else {
-          placeSprite(entry.placement, entry.model, entry.visual, entry.facesCamera);
-        }
+        placeSprite(entry.placement, entry.model, entry.visual, entry.facesCamera);
         entry.placedVersion = entry.transformVersion;
       }
       if (!view.isVisible(spatial, frame, entry.placement)) {

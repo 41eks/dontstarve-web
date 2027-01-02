@@ -86,8 +86,8 @@ it('restores a sleeping plant with its identity and skin, and finishes burning w
     burnable.Ignite();
     await tick();
     const [fire] = instance.sprite.fx.value.values();
-    // The fire is a prefab with a display of its own, under the plant's model.
-    expect((fire.display as PrefabDisplay).model.parent).toBe(model);
+    // The fire is a part of the plant's art; its own display stands hidden under the plant's model, for its light.
+    expect((fire.display as PrefabDisplay).model.parent).toMatchObject({ visible: false, parent: model });
     // The fire is the plant's child: it sleeps with it and stays declared until the burnable kills it.
     awake.set(false);
     await tick();

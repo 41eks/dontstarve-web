@@ -30,13 +30,13 @@ import {
   resolveDressedFrame,
   resolveOverrideArt,
   sameComposites,
+  symbolPoint,
   SpriteMaterialDresser,
   type BuildOverride,
   type CompositeSpriteFrame,
   type FrameDressing,
   type SpriteTint,
   type SymbolOverride,
-  inSymbolFrames,
   type SymbolFrames,
 } from './spriteDressing';
 
@@ -120,6 +120,9 @@ interface SpriteAppearance {
 }
 
 const boundingHash = smallHash('bounding');
+const ORIGIN = [0, 0] as const;
+const childPoint = new THREE.Vector3();
+const childTurn = new THREE.Quaternion();
 const rgb = ([r, g, b]: readonly number[]) => [r, g, b] as const;
 
 /** Nothing that a shared frame does not show. The bloom of the whole sprite is its visual's and its instance's. */
@@ -377,6 +380,8 @@ export interface ArchiveSprite {
   setComposites(frames: readonly CompositeSpriteFrame[]): void;
   /** The parts of the frame being drawn, for an owner that merges this sprite as a follower. */
   getResolvedFrame(): readonly ResolvedSprite[];
+  /** World units per animation pixel of the drawn frame, signed by its mirror. */
+  readonly artScale: readonly [x: number, y: number];
   /** Turn towards the camera; unchanged transforms reuse their matrices. */
   faceCamera(rotation: THREE.Quaternion): void;
   /** Explicitly invalidate transforms. Required after moving a staticBillboard;
@@ -511,6 +516,7 @@ function constructArchiveSprite(
   let drawnInstancedListener: ((drawn: boolean) => void) | undefined;
   // Per-entity dressing. While any of it applies, frames are resolved for this sprite alone, outside shared frames and instances.
   let animState: ResolvedAnimState | undefined;
+  let bloomed = false;
   let composites: readonly CompositeSpriteFrame[] = [];
   let runtimeOverrides: ReadonlyMap<number, SymbolOverride> = new Map();
   let runtimeHiddenLayers: ReadonlySet<number> = new Set();
@@ -569,7 +575,25 @@ function constructArchiveSprite(
     get mirrored() {
       return flipped;
     },
+    get bloom() {
+      return bloomed;
+    },
     materials: dresser,
+    childMatrix: ({ position, scale: [scaleX, scaleY], symbol }, elements) => {
+      // The child stands in the root's frame; the sprite's height, turn, scale and mirror are not the child's.
+      const x = (flipped ? -scale : scale) * animScaleX,
+        y = -scale * animScaleY;
+      const from = symbol ? symbolPoint(elements, symbol) : ORIGIN;
+      if (x === 0 || y === 0 || !from) {
+        return undefined;
+      }
+      childPoint.set(...position);
+      if (!symbol) {
+        childPoint.sub(model.position);
+      }
+      childPoint.applyQuaternion(childTurn.copy(model.quaternion).invert());
+      return [scaleX / x, 0, 0, scaleY / y, from[0] + childPoint.x / x, from[1] + childPoint.y / y];
+    },
     visible: element =>
       appearanceVisible({ hidden, hiddenLayers }, element) && !runtimeHiddenLayers.has(element.layerHash),
     resolveArt: element => {
@@ -603,6 +627,7 @@ function constructArchiveSprite(
           )
         : resolveAppearanceFrame(ownAppearance(), index).map(sprite => ({
             ...sprite,
+            ...(bloomed ? { bloom: true } : {}),
             materials: dresser.dress(sprite.materials),
           }));
   const update = (dt: number, refresh = false) => {
@@ -797,11 +822,13 @@ function constructArchiveSprite(
       }
     },
     setAnimState(state) {
-      setSpriteBloomed(visual, state.bloom === true);
-      instances?.setBloom(state.bloom === true);
+      const bloomChanged = bloomed !== (state.bloom === true);
+      bloomed = state.bloom === true;
+      setSpriteBloomed(visual, bloomed);
+      instances?.setBloom(bloomed);
       // Declarations that were all taken away leave the sprite to its shared frames again.
       const next = animStateDeclaresNothing(state) ? undefined : state;
-      if (next === animState) {
+      if (next === animState && !bloomChanged) {
         return;
       }
       animState = next;
@@ -871,6 +898,12 @@ function constructArchiveSprite(
       }
       model.quaternion.copy(rotation);
       matrixGate?.markDirty();
+      // A child away from the root's origin moves across the billboard as it turns.
+      if (
+        composites.some(({ child }) => child && (child.position.some(value => value !== 0) || model.position.y !== 0))
+      ) {
+        redraw();
+      }
     },
     refreshTransform() {
       matrixGate?.markDirty();
@@ -909,6 +942,9 @@ function constructArchiveSprite(
       animScaleY = y;
       if (!disposed) {
         applyVisualScale();
+        if (composites.some(({ child }) => child)) {
+          redraw();
+        }
       }
     },
     setOceanShading(shading) {
@@ -1004,17 +1040,17 @@ function constructArchiveSprite(
       redraw();
     },
     getSymbolPosition(symbol, x, y, target, frames) {
-      const hash = smallHash(symbol);
-      const element = animation.frames[Math.max(0, previousFrame)]?.elements.findLast(
-        element => element.imageHash === hash && inSymbolFrames(element, frames),
-      );
-      if (!element) {
+      const { elements } = animation.frames[Math.max(0, previousFrame)] ?? { elements: [] };
+      const point = symbolPoint(elements, { symbol: smallHash(symbol), x, y, frames });
+      if (!point) {
         return false;
       }
-      const [a, b, c, d, tx, ty] = element.matrix;
       visual.updateMatrix();
-      target.set(a * x + c * y + tx, b * x + d * y + ty, 0).applyMatrix4(visual.matrix);
+      target.set(point[0], point[1], 0).applyMatrix4(visual.matrix);
       return true;
+    },
+    get artScale() {
+      return [visual.scale.x, visual.scale.y] as const;
     },
     setFacing(value: number) {
       if (disposed || facing === value) {
@@ -1104,26 +1140,7 @@ export interface SharedArchiveFrames {
   clip(name: string): { readonly frameRate: number; readonly frameCount: number } | undefined;
   /** The parts of frame `index` of `name`, in DST layer order: the same array for every caller. */
   frame(name: string, index: number): readonly ResolvedSprite[];
-  /**
-   * An instance of these frames in the shared batches, at `root`'s origin and with no node of its own: an effect
-   * child its owner draws. Every instance of a clip shares one composed appearance. `foot` orders it when that is not
-   * `root`, as a symbol follower is ordered with its owner.
-   */
-  retainAtRoot(root: THREE.Object3D, foot?: THREE.Object3D): SharedFrameInstance;
 }
-
-/** One shared-batch instance of an archive's shared frames. Its owner lists `sprite` for the pass while it shows. */
-export interface SharedFrameInstance {
-  readonly sprite: InstancedSprite;
-  /** Draws frame `index` of `name`. */
-  show(name: string, index: number): void;
-  hide(): void;
-  /** The effect's AnimState:SetScale(x, y). */
-  setScale(x: number, y: number): void;
-  dispose(): void;
-}
-
-let nextSharedFrames = 0;
 
 export async function preloadSharedArchiveFrames(
   assets: ArchiveSpriteAssets,
@@ -1147,8 +1164,6 @@ export async function preloadSharedArchiveFrames(
     hiddenLayers: new Set((definition.hiddenLayers ?? []).map(smallHash)),
     lights: symbolLights(definition),
   };
-  const id = nextSharedFrames++;
-  const scale = SPRITE_SCALE;
   const find = (name: string) => {
     if (!clips.has(name)) {
       const clip = parsed.animations.find(clip => clip.name === name && clip.bankHash === bankHash);
@@ -1160,30 +1175,6 @@ export async function preloadSharedArchiveFrames(
     clip(name) {
       const clip = find(name);
       return clip && { frameRate: clip.frameRate, frameCount: clip.frames.length };
-    },
-    retainAtRoot(root, foot) {
-      const sprite = assets.instancedSprites.retainAtRoot(root, scale, foot);
-      sprite.style.set('opacity', definition.multColour?.[3] ?? 1);
-      sprite.setDepthOffset(true);
-      sprite.setFacesCamera(true);
-      return {
-        sprite,
-        show(name, index) {
-          const animation = find(name);
-          if (!animation) {
-            throw new Error(`Missing sprite animation ${definition.bank}:${name}`);
-          }
-          sprite.show(
-            `shared-frames:${id}:${name}`,
-            animation,
-            () => frame => shared.frame(name, frame) as ResolvedSprite[],
-            index,
-          );
-        },
-        hide: () => sprite.hide(),
-        setScale: (x, y) => sprite.setArtScale(x, y),
-        dispose: () => sprite.dispose(),
-      };
     },
     frame(name, index) {
       const key = `${name}:${index}`;

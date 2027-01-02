@@ -56,6 +56,10 @@ export interface DisplayEngine {
   setTint?(tint: SpriteTint): void;
   setComposites?(frames: readonly CompositeSpriteFrame[]): void;
   getResolvedFrame?(): readonly ResolvedSprite[];
+  /** Archive sprites: world units per animation pixel of that frame, signed by its mirror. */
+  readonly artScale?: readonly [x: number, y: number];
+  /** Archive sprites: what `setVisualHeight` lifted the drawn sprite by. */
+  readonly visualHeight?: number;
   getSymbolPosition?(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean;
   /** AnimState:SetAnimation-like change of the current clip's name, keeping whether it loops. */
   setAnimation?(name: string): void;
@@ -253,6 +257,12 @@ export class ArchiveEngine implements DisplayEngine {
   }
   getResolvedFrame(): readonly ResolvedSprite[] {
     return this.resident.getResolvedFrame();
+  }
+  get artScale(): readonly [x: number, y: number] {
+    return this.resident.artScale;
+  }
+  get visualHeight(): number {
+    return this.resident.visualHeight;
   }
   hideLayer(layer: string): void {
     this.resident.setLayerHidden(layer, true);

@@ -29,6 +29,7 @@ prefab 如何声明 `AnimState` 与使用插槽见 [prefab 显示声明](../pref
 
 - `PrefabDisplayOptions.root` 必须来自所属实例的 `transform.model`；display 与 resident 不再创建替代实体根节点，也不复制其位置、旋转或缩放。display 释放后，该节点及 transform 仍属于实例；重建 display 复用它并清理旧 visual／placeholder。
 - billboard、显示偏移和 FX 的局部变换只修改 visual 子节点，并沿用矩阵标脏入口；相机旋转不得覆盖实体逻辑朝向。
+- 带 FX 的实体是一个美术整体：FX 和宿主都是立着的 billboard 时，`FxAttachments` 把 FX 当前帧的部件交给宿主，由宿主的一个 mesh 画，不另排序、不加深度偏移，可以逐层嵌套。是否并入由 `isMerged` 从声明判断，prefab 不声明。顺序为：`sortLayer` 0 的 FX、宿主自己的部件（layered 跟随者紧跟所跟随的符号）、其余 FX；不分层的跟随者只取符号位置。部件沿用 FX 自己的材质、缩放、翻转、光照下限和泛光，不受宿主样式影响；除 layered 跟随者外不参与拾取。FX 自己的 display 挂在宿主下的隐藏节点上，只承载灯光。仍单独画的有：平放或 `background` 的美术、宿主没有立着的美术、`vfx` 粒子，以及玩家可以直接点选的实体（`picked`，如桌上的物品）。
 - 显示高度（如抛物中的掉落物）由 `instance.sprite.setVisualHeight()` 声明，display 应用到 visual 并跨卸载保留；实体 transform 留在地面。调用方不通过 `model.children[...]` 直接写 visual。
 - 相机世界旋转到根节点局部旋转的换算由 `PrefabDisplay.alignVisual()` 负责：相机变化时换算；逐帧只比较根节点及其祖先的旋转，有变化才换算，不为此更新或分解矩阵。
 - 由共享批次绘制的 billboard（engine 的 `facesCameraInBatch` 为真）由批次在顶点着色器里朝向相机，display 不再订阅相机；只有带符号跟随者时仍跟随相机。拾取前由 `registerPickPreparation` 登记的回调按当前相机补一次 CPU 朝向，不为此恢复逐帧订阅。

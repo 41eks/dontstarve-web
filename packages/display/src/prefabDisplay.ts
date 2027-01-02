@@ -15,7 +15,6 @@ import {
 } from '@dontstarve-web/signals';
 import { ResidentSprite } from '@dontstarve-web/animation/residentSprite';
 import { registerPickPreparation } from '@dontstarve-web/animation/spriteRaycast';
-import type { InstancedSprite } from '@dontstarve-web/animation/instancedArchiveSprites';
 import { AnimationFollower } from './animationFollower';
 import { FxAttachments, type FxRenderEntry } from './fxAttachments';
 import { ArchiveEngine, NoArtEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
@@ -192,11 +191,6 @@ export class PrefabDisplay {
    */
   readonly renderLayer: ReadonlySignal<0 | 1 | 2 | undefined | null>;
   /** The render entries of the effects shown now, ordered with this display; constant until an effect is attached. */
-  /** The shared-batch instances its effects without a display of their own are drawn by now, as its owner draws them. */
-  get batchedEffects(): readonly InstancedSprite[] {
-    return this.fx?.batchedEffects ?? [];
-  }
-
   get fxRenderEntries(): ReadonlySignal<readonly FxRenderEntry[]> {
     return this.fx?.renderEntries ?? NO_FX_ENTRIES;
   }
@@ -350,20 +344,33 @@ export class PrefabDisplay {
           return;
         }
         const declaredFx = watchSignal(state.fx, stop => this.cleanups.push(stop));
+        // Its own standing art, which its effects' art can be a part of.
+        const standing = createMemo(() => {
+          const { billboard, ground, background, clip } = json.get();
+          const stands = billboard === true && ground === undefined && !background && !clip.none;
+          return stands && this.engine.setComposites !== undefined;
+        });
+        this.cleanups.push(() => standing.dispose());
         const fx = (this.fx = new FxAttachments(
           this.model,
           () => this.engine.setComposites?.(fx.compositeFrames()),
           this.drawnFacing,
           (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
+          () => standing.value,
         ));
         this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
-        this.cleanups.push(createEffect(() => fx.apply(declaredFx.get())));
+        this.cleanups.push(
+          createEffect(() => {
+            standing.get();
+            fx.apply(declaredFx.get());
+          }),
+        );
       }),
     );
     this.cleanups.push(
       createEffect(() => {
         art.get();
-        this.listed.setSprite(this.engine.instanced);
+        this.listInstance();
         this.applySprite(this.json.value);
         state.artChanged();
       }),
@@ -480,6 +487,16 @@ export class PrefabDisplay {
     return this.engine.getResolvedFrame?.() ?? [];
   }
 
+  /** World units per animation pixel of that frame, signed by its mirror. */
+  get artScale(): readonly [x: number, y: number] {
+    return this.engine.artScale ?? [0, 0];
+  }
+
+  /** How far the drawn sprite is lifted above the entity's root. */
+  get visualHeight(): number {
+    return this.engine.visualHeight ?? 0;
+  }
+
   /** Where a symbol of the drawn frame is in the entity root's frame; false when it has none. */
   getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean {
     return this.engine.getSymbolPosition?.(symbol, x, y, target, frames) ?? false;
@@ -566,9 +583,19 @@ export class PrefabDisplay {
     return this.attachedAsFx.value;
   }
 
-  /** Set by the owner that shows this display as its effect, for as long as it does. */
-  setAttachedAsFx(attached: boolean): void {
+  /** Whether the owner draws this display's frame in its own, in place of this display's sprite. */
+  private inOwnerArt = false;
+
+  /** Lists the shared-batch instance this display is drawn by, if its owner does not draw it. */
+  private listInstance(): void {
+    this.listed.setSprite(this.inOwnerArt ? undefined : this.engine.instanced);
+  }
+
+  /** Set by the owner that shows this display as its effect, for as long as it does; `inOwnerArt` if it draws its frame. */
+  setAttachedAsFx(attached: boolean, inOwnerArt = false): void {
     this.attachedAsFx.set(attached);
+    this.inOwnerArt = attached && inOwnerArt;
+    this.listInstance();
   }
 
   /** Camera facing belongs to the visual, preserving the entity's logical heading. */

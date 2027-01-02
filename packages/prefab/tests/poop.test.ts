@@ -173,19 +173,22 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     await vi.waitFor(() => expect(sources).toHaveLength(1));
     expect(sources[0].loop).toBe(false);
     expect(context.decodeAudioData).toHaveBeenCalled();
-    // inst:SpawnChild("flies"): the swarm only plays clips, so the manure draws it as an instance of the swarm's shared
-    // frames at its own origin, with no display, model or pickable art of its own.
+    // inst:SpawnChild("flies"): the swarm only plays clips, so the manure draws the swarm's shared frames as a part of its
+    // own art, with no display, model or pickable art of the swarm's own.
     const display = prefabDisplay(model)!;
     const flies = (itemAt(model).getComponent('flies') as unknown as { flies: PoopFlies }).flies.fliesInstance;
     expect(flies.listTags()).toEqual(['NOCLICK', 'DECOR']);
-    await vi.waitFor(() => expect(display.batchedEffects).toHaveLength(1));
+    await vi.waitFor(() => {
+      manager.update(0, new THREE.Quaternion());
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     expect(model.children.some(child => child.name === 'flies')).toBe(false);
     for (let frame = 0; frame < 20; frame++) {
       manager.update(0.1, new THREE.Quaternion());
     }
     // swarm_pre, then swarm_loop.
     expect(flies.sprite.sprite.value.clip).toMatchObject({ name: 'swarm_loop', loop: true });
-    expect(display.batchedEffects).toHaveLength(1);
+    expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
     expect(manager.renderEntities.map(entry => entry.object)).toEqual([model]);
     const [saved] = JSON.parse(JSON.stringify(manager.exportRecords()));
     expect(saved).toMatchObject({
@@ -206,7 +209,10 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     await vi.waitFor(() => expect(scene.children).toHaveLength(1));
     manager.update(0.1, new THREE.Quaternion());
     expect(sources).toHaveLength(2);
-    await vi.waitFor(() => expect(prefabDisplay(scene.children[0])!.batchedEffects).toHaveLength(1));
+    await vi.waitFor(() => {
+      manager.update(0, new THREE.Quaternion());
+      expect(prefabDisplay(scene.children[0])!.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     const [dropped] = JSON.parse(JSON.stringify(manager.exportRecords()));
     expect(dropped).toMatchObject({ id: saved.id, transform: { position: [2, 0, 4] }, components: saved.components });
     manager.dispose();

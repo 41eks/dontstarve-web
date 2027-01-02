@@ -72,7 +72,7 @@ export class FireInstance extends PrefabInstance {
     this.hostStatus.dispose();
   }
 
-  /** Draws it after `owner` at the owner's foot, or no longer. */
+  /** Draws it over `owner`, as a part of its art, or no longer. */
   // conventions-allow instance-method: what the engine does natively for a child entity
   private drawUnder(owner: PrefabInstance | undefined): void {
     if (owner === this.drawnBy) {
@@ -82,7 +82,12 @@ export class FireInstance extends PrefabInstance {
     this.drawnBy = owner;
     const display = prefabDisplay(this.transform.model);
     if (owner && display) {
-      owner.sprite.attachFx(this.drawKey, { sprite: this.sprite, display, active: SHOWN, sortLayer: 2 });
+      owner.sprite.attachFx(this.drawKey, {
+        sprite: this.sprite,
+        display,
+        active: SHOWN,
+        sortLayer: 2,
+      });
     }
   }
 }

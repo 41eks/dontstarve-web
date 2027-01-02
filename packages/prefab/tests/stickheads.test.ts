@@ -218,16 +218,22 @@ it('draws the flies swarm from shared frames at the head, not outside the tickin
   const awake = createSignal(true);
   const s = await setup(PIG_HEAD_ID, (() => createMemo(() => awake.get())) as TileStateQuery);
   try {
-    // The swarm only plays clips: the head draws it as a shared-batch instance at its origin, with no model of its own.
+    // The swarm only plays clips: the head draws it as a part of its own art, with no model of the swarm's.
     const display = prefabDisplay(s.model)!;
-    await vi.waitFor(() => expect(display.batchedEffects).toHaveLength(1));
+    await vi.waitFor(() => {
+      display.update(0);
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     expect(s.model.children.some(child => child.name === 'flies')).toBe(false);
     awake.set(false);
     await s.settle();
-    expect(display.batchedEffects).toEqual([]);
+    expect(s.model.parent).toBeNull();
     awake.set(true);
     await s.settle();
-    await vi.waitFor(() => expect(display.batchedEffects).toHaveLength(1));
+    await vi.waitFor(() => {
+      display.update(0);
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
   } finally {
     s.placement.dispose();
   }

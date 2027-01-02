@@ -191,21 +191,23 @@ it("spawns a burning item's fire on ignition, turns it with the world camera and
     expect(sprite.fx.value.size).toBe(0);
     const burnable = world.manager.entities.get('log')!.components.burnable!;
     burnable.Ignite();
-    // The fire is a prefab of its own under the log's model, a shared-batch instance turned to the camera in the shader.
+    // The fire is a prefab of its own, drawn as a part of the log's art; its display stands hidden under the log's model.
     const [fire] = burnable.fxchildren;
     const flame = prefabDisplay(fire.transform.model) as PrefabDisplay;
     await Promise.all([(prefabDisplay(log) as PrefabDisplay).artLoaded(), flame.artLoaded()]);
     expect(sprite.fx.value.size).toBe(1);
-    expect(flame.model.parent).toBe(log);
+    const stand = flame.model.parent!;
+    expect(stand.visible).toBe(false);
+    expect(stand.parent === log).toBe(true);
     const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3);
     camera.turn(rotation);
     prepareSpritePick(log);
-    const [node] = log.children.filter(child => child !== flame.model);
+    const [node] = log.children.filter(child => child !== stand);
     expect(node.getWorldQuaternion(new THREE.Quaternion()).angleTo(rotation)).toBeLessThan(1e-7);
     // Burnable:KillFX.
     burnable.Extinguish();
     expect(sprite.fx.value.size).toBe(0);
-    expect(flame.model.parent).not.toBe(log);
+    expect(flame.model.parent === stand).toBe(false);
   } finally {
     world.dispose();
     camera.unbind();
