@@ -165,7 +165,8 @@ it('loads the imported house with its Lua clip, tags, components and art, and a 
     expect(glow.persists).toBe(false);
     expect([...glow.listTags()]).toEqual([...CONFIG.glow.tags]);
     expect(glow.skinId).toBe(YULE);
-    expect(glow.transform.model.parent).toBe(skinned.transform.model);
+    // The house draws the glow in its own art; the glow's display stands hidden under it.
+    expect(glow.transform.model.parent?.parent === skinned.transform.model).toBe(true);
     expect(skinned.status.value).toBe('active');
     expect(glow.status.value).toBe('active');
     const glowJson = glow.sprite.sprite.value;

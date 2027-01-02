@@ -6,7 +6,12 @@ import { AnimState, mergeAnimStates, resolveAnimState } from '../src/animState';
 import type { AnimElement } from '../src/animationArchive';
 import { NO_OCEAN_SHADING } from '../src/oceanShading';
 import { SpriteStyle, type SpriteStyleValues } from '../src/spriteStyle';
-import { resolveDressedFrame, SpriteMaterialDresser, type CompositeSpriteFrame } from '../src/spriteDressing';
+import {
+  resolveDressedFrame,
+  SpriteMaterialDresser,
+  symbolPoint,
+  type CompositeSpriteFrame,
+} from '../src/spriteDressing';
 
 const element = (imageHash: number, z: number, imageIndex = 0): AnimElement => ({
   imageHash,
@@ -136,10 +141,11 @@ it("draws a child before or after all of its owner's art, clear of the owner's s
   const child = { behind: false, position: [0, 0, 0], scale: [1, 1] } as const;
   const parts = resolveDressedFrame([{ elements: [element(BODY, 0), element(SOCKET, 1)] }], {
     composites: [
-      { sprites: [part(FIRE)], child, bloom: true, lightOverride: 0.2 },
+      { sprites: [{ ...part(FIRE), bloom: true }], child, lightOverride: 0.2 },
       { sprites: [part(4)], child: { ...child, behind: true } },
     ],
     mirrored: true,
+    bloom: false,
     materials: new SpriteMaterialDresser(),
     childMatrix: () => matrix,
     visible: () => true,
@@ -177,4 +183,15 @@ it("picks and blooms a frame's parts apart", () => {
   renderer.show([quad(0, {})]);
   expect(bloomDraws(scene)).toEqual([]);
   renderer.dispose();
+});
+
+it("finds a followed point in a frame by the last element of the symbol's followed frames", () => {
+  const elements = [
+    element(SOCKET, 0, 1),
+    { ...element(SOCKET, 1, 2), matrix: [1, 0, 0, 1, 3, 4] as AnimElement['matrix'] },
+  ];
+  expect(symbolPoint(elements, { symbol: SOCKET, x: 1, y: 2 })).toEqual([4, 6]);
+  // In the symbol's space: turned and scaled with it.
+  expect(symbolPoint(elements, { symbol: SOCKET, x: 1, y: 2, frames: [1, 2] })).toEqual([6, 22]);
+  expect(symbolPoint(elements, { symbol: FIRE, x: 0, y: 0 })).toBeUndefined();
 });

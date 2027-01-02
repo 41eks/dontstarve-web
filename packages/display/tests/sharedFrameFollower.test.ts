@@ -18,9 +18,6 @@ function markedFrames(clips: Record<string, number>) {
       }
       return parts.get(key)!;
     },
-    retainAtRoot: () => {
-      throw new Error('A composited follower is merged, not batched');
-    },
   };
   const source = { frames: () => frames } as unknown as ArchiveSpriteSource;
   const drawn = (fx: FxAttachments) =>

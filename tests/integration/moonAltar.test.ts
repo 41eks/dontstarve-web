@@ -262,7 +262,10 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     expect(attack.mock.calls[0]?.slice(1)).toEqual([10, undefined, 'electric']);
     const display = prefabDisplay(inst.transform.model)!;
     await display.artLoaded();
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(1));
+    await vi.waitFor(() => {
+      display.update(0);
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     const child = [...inst.sprite.fx.value.values()][0]!;
     expect(child.sortLayer).toBe(2);
     expect(prefabInstance(child.display!.model)!.transform.facing.peek()).toEqual({
@@ -273,7 +276,10 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     expect(inst.status.value).toBe('asleep');
     expect(child.sprite.sprite.value.status).toBe('asleep');
     await context.area.visit(position);
-    await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(1));
+    await vi.waitFor(() => {
+      display.update(0);
+      expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     expect(child.sprite.sprite.value.status).toBe('active');
     expect(inst.sprite.sprite.value.clip.name).toBe('proximity_loop');
     expect(context.fetch.mock.calls.map(call => call[0])).toEqual(

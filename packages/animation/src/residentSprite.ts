@@ -37,6 +37,9 @@ export interface ResidentEntity {
   readonly model: THREE.Group;
 }
 
+/** Of a sprite that is not drawn. */
+const NO_SCALE = [0, 0] as const;
+
 /** Move a point from `visual`'s own frame into its parent's: the drawn sprite carries the camera facing and foot offset. */
 function toParentFrame(visual: THREE.Object3D, point: THREE.Vector3): void {
   point.multiply(visual.scale).applyQuaternion(visual.quaternion).add(visual.position);
@@ -552,6 +555,13 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   }
   getResolvedFrame(): readonly ResolvedSprite[] {
     return this.sprite?.getResolvedFrame() ?? [];
+  }
+  get artScale(): readonly [x: number, y: number] {
+    return this.sprite?.artScale ?? NO_SCALE;
+  }
+  /** How far the drawn sprite is lifted above the root. */
+  get visualHeight(): number {
+    return (this.sprite?.model ?? this.placeholder).position.y;
   }
   faceCamera(rotation: THREE.Quaternion): void {
     const first = !this.facing;

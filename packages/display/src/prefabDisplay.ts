@@ -15,7 +15,6 @@ import {
 } from '@dontstarve-web/signals';
 import { ResidentSprite } from '@dontstarve-web/animation/residentSprite';
 import { registerPickPreparation } from '@dontstarve-web/animation/spriteRaycast';
-import type { InstancedSprite } from '@dontstarve-web/animation/instancedArchiveSprites';
 import { AnimationFollower } from './animationFollower';
 import { FxAttachments, type FxRenderEntry } from './fxAttachments';
 import { ArchiveEngine, NoArtEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
@@ -192,11 +191,6 @@ export class PrefabDisplay {
    */
   readonly renderLayer: ReadonlySignal<0 | 1 | 2 | undefined | null>;
   /** The render entries of the effects shown now, ordered with this display; constant until an effect is attached. */
-  /** The shared-batch instances its effects without a display of their own are drawn by now, as its owner draws them. */
-  get batchedEffects(): readonly InstancedSprite[] {
-    return this.fx?.batchedEffects ?? [];
-  }
-
   get fxRenderEntries(): ReadonlySignal<readonly FxRenderEntry[]> {
     return this.fx?.renderEntries ?? NO_FX_ENTRIES;
   }
@@ -350,18 +344,27 @@ export class PrefabDisplay {
           return;
         }
         const declaredFx = watchSignal(state.fx, stop => this.cleanups.push(stop));
+        // Its own standing art, which its effects' art can be a part of.
+        const standing = createMemo(() => {
+          const { billboard, ground, background, clip } = json.get();
+          const stands = billboard === true && ground === undefined && !background && !clip.none;
+          return stands && this.engine.setComposites !== undefined;
+        });
+        this.cleanups.push(() => standing.dispose());
         const fx = (this.fx = new FxAttachments(
           this.model,
           () => this.engine.setComposites?.(fx.compositeFrames()),
           this.drawnFacing,
           (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
-          () => {
-            const { billboard, ground, clip } = this.json.value;
-            return billboard === true && ground === undefined && !clip.none && this.engine.setComposites !== undefined;
-          },
+          () => standing.value,
         ));
         this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
-        this.cleanups.push(createEffect(() => fx.apply(declaredFx.get())));
+        this.cleanups.push(
+          createEffect(() => {
+            standing.get();
+            fx.apply(declaredFx.get());
+          }),
+        );
       }),
     );
     this.cleanups.push(
@@ -482,6 +485,16 @@ export class PrefabDisplay {
   /** A composited child supplies frame parts to its parent's merged billboard. */
   resolveFrame(): readonly ResolvedSprite[] {
     return this.engine.getResolvedFrame?.() ?? [];
+  }
+
+  /** World units per animation pixel of that frame, signed by its mirror. */
+  get artScale(): readonly [x: number, y: number] {
+    return this.engine.artScale ?? [0, 0];
+  }
+
+  /** How far the drawn sprite is lifted above the entity's root. */
+  get visualHeight(): number {
+    return this.engine.visualHeight ?? 0;
   }
 
   /** Where a symbol of the drawn frame is in the entity root's frame; false when it has none. */

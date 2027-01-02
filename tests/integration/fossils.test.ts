@@ -140,7 +140,10 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     expect(ripples.map(ripple => ripple.sprite.sprite.value.clip)).toEqual(
       PIECE.effects.map(effect => expect.objectContaining({ name: effect.clip, loop: true })),
     );
-    await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(2));
+    await vi.waitFor(() => {
+      pieceDisplay.update(0);
+      expect(pieceDisplay.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     await vi.waitFor(() => expect(mound.sprite.loaded).toBe(true));
     expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
       expect.arrayContaining(
@@ -159,11 +162,14 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     await context.area.visit(new Vector3(250, 0, 250));
     await vi.waitFor(() => expect([piece.status.value, mound.status.value]).toEqual(['asleep', 'asleep']));
     expect(children.map(child => child.status.value)).toEqual(['asleep', 'asleep']);
-    await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(0));
+    await vi.waitFor(() => expect(pieceDisplay.drawing).toBeUndefined());
     await context.area.visit(position);
     await vi.waitFor(() => expect([piece.status.value, mound.status.value]).toEqual(['active', 'active']));
     expect(children.map(child => child.status.value)).toEqual(['active', 'active']);
-    await vi.waitFor(() => expect(pieceDisplay.fxRenderEntries.value).toHaveLength(2));
+    await vi.waitFor(() => {
+      pieceDisplay.update(0);
+      expect(pieceDisplay.drawing).toMatchObject({ by: 'own', because: 'composites' });
+    });
     expectPose();
   } finally {
     context.dispose();

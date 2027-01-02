@@ -43,16 +43,38 @@ interface ChildFrame {
   readonly sprites: readonly ResolvedSprite[];
   readonly child: ChildPlacement;
   readonly lightOverride?: number;
-  /** The child's AnimState:SetBloomEffectHandle. */
-  readonly bloom?: boolean;
   readonly symbol?: undefined;
 }
 
-/** Where a child entity stands on its owner's billboard: in the owner root's frame, at its own scale and facing. */
+/** Where a child entity stands on its owner's billboard, drawn in its own scale and facing. */
 export interface ChildPlacement {
   readonly behind: boolean;
+  /** From the owner root's origin, or from `symbol`, in the owner root's frame. */
   readonly position: readonly [x: number, y: number, z: number];
+  /** World units per animation pixel of its art: negative along y, and along x while it is mirrored. */
   readonly scale: readonly [x: number, y: number];
+  /** The symbol it stands at, in none of its transform; the child is not drawn while the frame has no such symbol. */
+  readonly symbol?: FollowedPoint;
+}
+
+interface FollowedPoint {
+  readonly symbol: number;
+  readonly x: number;
+  readonly y: number;
+  readonly frames?: SymbolFrames;
+}
+
+/** A followed symbol's point among the elements of a frame; undefined when the frame has no such symbol. */
+export function symbolPoint(
+  elements: readonly AnimElement[],
+  { symbol, x, y, frames }: FollowedPoint,
+): readonly [number, number] | undefined {
+  const element = elements.findLast(element => element.imageHash === symbol && inSymbolFrames(element, frames));
+  if (!element) {
+    return undefined;
+  }
+  const [a, b, c, d, tx, ty] = element.matrix;
+  return [a * x + c * y + tx, b * x + d * y + ty];
 }
 
 interface FollowerFrame {
@@ -74,7 +96,7 @@ interface FollowerFrame {
 /** A range of a symbol's frames: begin <= frame < end. */
 export type SymbolFrames = readonly [begin: number, end: number];
 
-export const inSymbolFrames = (element: AnimElement, frames: SymbolFrames | undefined): boolean =>
+export const inSymbolFrames = (element: Pick<AnimElement, 'imageIndex'>, frames: SymbolFrames | undefined): boolean =>
   !frames || (element.imageIndex >= frames[0] && element.imageIndex < frames[1]);
 
 /**
@@ -99,10 +121,10 @@ function sameComposite(a: CompositeSpriteFrame, b: CompositeSpriteFrame): boolea
     return (
       a.child !== undefined &&
       b.child !== undefined &&
-      a.bloom === b.bloom &&
       a.child.behind === b.child.behind &&
       a.child.position.every((value, axis) => value === b.child!.position[axis]) &&
-      a.child.scale.every((value, axis) => value === b.child!.scale[axis])
+      a.child.scale.every((value, axis) => value === b.child!.scale[axis]) &&
+      samePoint(a.child.symbol, b.child.symbol)
     );
   }
   return (
@@ -116,6 +138,13 @@ function sameComposite(a: CompositeSpriteFrame, b: CompositeSpriteFrame): boolea
     a.scale?.[1] === b.scale?.[1]
   );
 }
+
+const samePoint = (a: FollowedPoint | undefined, b: FollowedPoint | undefined): boolean =>
+  a?.symbol === b?.symbol &&
+  a?.x === b?.x &&
+  a?.y === b?.y &&
+  a?.frames?.[0] === b?.frames?.[0] &&
+  a?.frames?.[1] === b?.frames?.[1];
 
 /** OverrideSymbol first, then the override builds from the last added; undefined leaves the symbol to the sprite's builds. */
 export function resolveOverrideArt(
@@ -372,9 +401,11 @@ export interface FrameDressing {
   readonly composites: readonly CompositeSpriteFrame[];
   /** The drawn frame is mirrored by the sprite's facing. */
   readonly mirrored: boolean;
+  /** AnimState:SetBloomEffectHandle, of the sprite's own parts alone. */
+  readonly bloom?: boolean;
   readonly materials: SpriteMaterialDresser;
-  /** A child's placement as a matrix among the sprite's elements; undefined while the sprite is scaled to nothing. */
-  childMatrix?(child: ChildPlacement): Matrix2D | undefined;
+  /** A child's placement as a matrix among the sprite's elements; undefined while it is not drawn. */
+  childMatrix?(child: ChildPlacement, elements: readonly AnimElement[]): Matrix2D | undefined;
   /** The sprite's own hidden layers and symbols, besides the AnimState's. */
   visible(element: AnimElement): boolean;
   /** The sprite's own art for a symbol that no follower or AnimState declaration replaces. */
@@ -393,17 +424,15 @@ function placed(fx: FollowerFrame, matrix: Matrix2D): ResolvedSprite[] {
 }
 
 /** The parts of the children before or after their owner's art: seen, and bloomed if they are, but not picked. */
-function childParts(dressing: FrameDressing, behind: boolean): ResolvedSprite[] {
-  return dressing.composites.flatMap(({ child, sprites, lightOverride, ...fx }) => {
-    const matrix = child?.behind === behind ? dressing.childMatrix?.(child) : undefined;
-    const bloom = 'bloom' in fx && fx.bloom === true;
+function childParts(dressing: FrameDressing, elements: readonly AnimElement[], behind: boolean): ResolvedSprite[] {
+  return dressing.composites.flatMap(({ child, sprites, lightOverride }) => {
+    const matrix = child?.behind === behind ? dressing.childMatrix?.(child, elements) : undefined;
     return matrix
       ? sprites.map(sprite => ({
           ...sprite,
           element: { ...sprite.element, matrix: composeSpriteMatrix(matrix, sprite.element.matrix) },
           lightOverride: sprite.lightOverride ?? lightOverride,
           unpickable: true,
-          ...(bloom ? { bloom } : {}),
         }))
       : [];
   });
@@ -467,10 +496,12 @@ export function resolveDressedFrame(
     const halo = halos.get(sprite);
     return {
       ...sprite,
+      ...(dressing.bloom ? { bloom: true } : {}),
       materials: halo ? dressing.materials.bloom(sprite.materials, halo) : dressing.materials.dress(sprite.materials),
     };
   });
-  return [...childParts(dressing, true), ...own, ...childParts(dressing, false)];
+  const { elements } = frames[0];
+  return [...childParts(dressing, elements, true), ...own, ...childParts(dressing, elements, false)];
 }
 
 const BLOOM_PADDING = 12;

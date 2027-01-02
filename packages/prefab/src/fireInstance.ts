@@ -87,7 +87,6 @@ export class FireInstance extends PrefabInstance {
         display,
         active: SHOWN,
         sortLayer: 2,
-        inOwnerArt: true,
       });
     }
   }

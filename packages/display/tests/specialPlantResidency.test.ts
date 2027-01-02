@@ -115,6 +115,7 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
     const [fire] = rose.components.burnable!.fxchildren;
     await drawn(fire.transform.model);
     expect(fire.transform.model.parent).toMatchObject({ visible: false, parent: model });
+    prefabDisplay(model)!.update(0);
     expect(prefabDisplay(model)!.drawing).toMatchObject({ by: 'own', because: 'composites' });
     env.awake.set(false);
     await settle();

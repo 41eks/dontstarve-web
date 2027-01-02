@@ -261,7 +261,10 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     const [visual, ...others] = bloomedSprites(scene);
     expect(others).toEqual([]);
     expect(mesh(visual)).toBe(mesh(first.model));
-    expect(bloomDraws(scene)).toEqual([visual]);
+    // By its own parts, apart from any effect's it would draw.
+    const draws = bloomDraws(scene) as THREE.Mesh[];
+    expect(draws).toHaveLength(1);
+    expect(draws[0].geometry).toBe(mesh(first.model).geometry);
     first.model.visible = false;
     expect(bloomedSprites(scene)).toEqual([]);
     first.model.visible = true;

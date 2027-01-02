@@ -267,18 +267,19 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
     expect(tree.components.acidinfusible?.IsInfused()).toBe(true);
     expect(shown()).toEqual(['swap_acidglob2']);
     expect(smokes().map(smoke => smoke.shown)).toEqual([false, true, false]);
-    // The shown puff stands at its glob, drawn in the shared batches from the frames every smoke shares, with no display.
+    // The shown puff stands at its glob, drawn in the tree's art from the frames every smoke shares, with no display.
     const fx = [...tree.sprite.peekFx().values()] as SharedFxJson[];
     expect(fx.map(entry => entry.display)).toEqual([undefined, undefined, undefined]);
     await display.artLoaded();
     const frames = await fx[1].sprite.sprite.value.plainClips!.frames!();
     const puff = fx[1].sprite.sprite.value.clip.name;
+    // The puff had ended on its last, empty frame, which leaves the tree in its batch.
+    expect(display.drawnInstanced || display.drawing?.by === 'mesh').toBe(true);
+    (fx[1].sprite as SpriteState).playOnce(puff);
     display.update(1 / 30);
-    expect(display.batchedEffects).toHaveLength(1);
-    const [node] = tree.transform.model.children.filter(child => child.name === 'symbol-follower');
+    expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
     const glob = new THREE.Vector3();
     expect(display.getSymbolPosition('swap_acidglob2', 0, 0, glob)).toBe(true);
-    expect(node.position).toEqual(glob);
     expect(glob.y).toBeGreaterThan(0);
     expect(frames.frame(puff, 0)).toBe(frames.frame(puff, 0));
     // Plain clips are a promise the sprite keeps: anything else it might declare is refused where it is written.

@@ -3,7 +3,7 @@ import { isSpriteRenderGroupDrawn } from './renderOrder';
 
 /** The visuals of the sprites whose AnimState has a bloom effect (SetBloomEffectHandle), mounted or not. */
 const bloomed = new Set<THREE.Object3D>();
-/** What draws only the bloomed parts of a visual: those of the effects in the art of an owner without bloom. */
+/** What draws only the bloomed parts of a visual whose frame tells them apart, as one drawn with its effects' does. */
 const bloomedParts = new Map<THREE.Object3D, THREE.Object3D>();
 /** What each batching pass last drew with bloom: its instances in batches of their own, and the scene they are of. */
 const batches = new Map<THREE.Scene, THREE.Scene>();
@@ -53,9 +53,9 @@ function isShownIn(visual: THREE.Object3D, scene: THREE.Scene): boolean {
  * batches of the instanced ones, and each of the others.
  */
 export function bloomDraws(scene: THREE.Scene): THREE.Object3D[] {
-  const draws = bloomedSprites(scene).filter(isSpriteRenderGroupDrawn);
+  const draws = bloomedSprites(scene).filter(visual => isSpriteRenderGroupDrawn(visual) && !bloomedParts.has(visual));
   for (const [visual, parts] of bloomedParts) {
-    if (!bloomed.has(visual) && isSpriteRenderGroupDrawn(visual) && isShownIn(visual, scene)) {
+    if (isSpriteRenderGroupDrawn(visual) && isShownIn(visual, scene)) {
       draws.push(parts);
     }
   }

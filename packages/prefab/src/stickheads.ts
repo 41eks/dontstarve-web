@@ -142,7 +142,7 @@ function spawnFlies(inst: StickHeadInstance, sprites: SpriteResources): PrefabIn
   );
   flies.persists = false;
   inst.AddChild(flies);
-  inst.sprite.attachFx(child, { sprite: flies.sprite, active: SHOWN, sortLayer: 2, inOwnerArt: true });
+  inst.sprite.attachFx(child, { sprite: flies.sprite, active: SHOWN, sortLayer: 2 });
   const controller = new FliesController(flies, inst.position);
   flies.onRemove(() => controller.dispose());
   inst.onRemove(() => inst.sprite.detachFx(child));

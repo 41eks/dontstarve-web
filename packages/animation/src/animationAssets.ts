@@ -30,7 +30,7 @@ export interface ResolvedSprite {
   lightOverride?: number;
   /** AnimState:SetSymbolMultColour of this part, before the entity-wide multiplier. */
   multColour?: readonly [number, number, number, number];
-  /** A part of an effect with AnimState:SetBloomEffectHandle, drawn by an owner that has none. */
+  /** A part of an entity with AnimState:SetBloomEffectHandle, whoever draws it. */
   bloom?: boolean;
   /** A part of an effect that the pointer passes through to its owner's own art. */
   unpickable?: boolean;

@@ -189,7 +189,6 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     // swarm_pre, then swarm_loop.
     expect(flies.sprite.sprite.value.clip).toMatchObject({ name: 'swarm_loop', loop: true });
     expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
-    expect(display.batchedEffects).toEqual([]);
     expect(manager.renderEntities.map(entry => entry.object)).toEqual([model]);
     const [saved] = JSON.parse(JSON.stringify(manager.exportRecords()));
     expect(saved).toMatchObject({
