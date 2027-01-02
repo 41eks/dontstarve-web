@@ -24,6 +24,7 @@ const dressed = jsonOf(sprite => {
   sprite.setColour([0.5, 0.5, 0.5]);
   sprite.setOpacity(0.4);
   sprite.setTint({ colour: [1, 0, 0], amount: 0.5 });
+  sprite.setLightOverride(0.5);
   sprite.setPlaybackRate(2);
   sprite.setErosion(0.3);
   sprite.setAnimScale(-1, 1);
@@ -44,6 +45,7 @@ it('gives a newly drawn sprite everything its json declares, though nothing in i
     'setPlaybackRate',
     'setErosion',
     'setAnimScale',
+    'setLightOverride',
     'setGround',
     'setMeshOrder',
     'setDepthOffset',
@@ -69,6 +71,7 @@ it('sends only what changed, and the built value of what was cleared', () => {
     ['setPlaybackRate', 1],
     ['setErosion', 0],
     ['setAnimScale', 1, 1],
+    ['setLightOverride', 0],
     ['setDepthOffset', false],
     ['setVisualHeight', 0],
   ]);

@@ -19,7 +19,7 @@ import type { InstancedSprite } from '@dontstarve-web/animation/instancedArchive
 import { AnimationFollower } from './animationFollower';
 import { FxAttachments, type FxRenderEntry } from './fxAttachments';
 import { ArchiveEngine, NoArtEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
-import { DisplaySprite, listDisplayLight, type DisplayLight } from './displaySprites';
+import { ListedInstance, listDisplayLight, type DisplayLight } from './displaySprites';
 import type { LightJson, LightState } from './lightState';
 import { listDisplayShadow, type DynamicShadowJson } from './dynamicShadow';
 import {
@@ -113,7 +113,7 @@ function needsBaseBuild(declaration: SkinJson, id: string | undefined): boolean 
 export class PrefabDisplay {
   private readonly engine: DisplayEngine;
   /** This display in the display layer's sprite list: its drawn instance and its sprite json. */
-  private readonly listed: DisplaySprite;
+  private readonly listed = new ListedInstance();
   private readonly state: SpriteState;
   private readonly facings?: FacingState;
   private readonly json: ReturnType<typeof watchSignal<SpriteJson>>;
@@ -328,7 +328,6 @@ export class PrefabDisplay {
         }),
       );
     }
-    this.listed = new DisplaySprite(this.model, json);
     const art = watchSignal(this.engine.art, stop => this.cleanups.push(stop));
     this.cleanups.push(createRenderEffect(() => this.applyStatus(status.get())));
     state.displayStarted();
@@ -1330,7 +1329,7 @@ export class PrefabDisplay {
     this.fx?.dispose();
     this.state.bind(undefined);
     this.engine.dispose();
-    this.listed.dispose();
+    this.listed.setSprite(undefined);
     listDisplayShadow(this.model, undefined);
     this.model.removeFromParent();
     for (const dispose of this.disposalHandlers) {

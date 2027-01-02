@@ -333,6 +333,8 @@ export interface ArchiveSprite {
   setAnimScale(x: number, y: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams, on the sprite's own materials and its shared-batch instance. */
   setOceanShading(shading: import('./oceanShading').SpriteOceanShading): void;
+  /** AnimState:SetLightOverride: the least world light on the sprite. */
+  setLightOverride(light: number): void;
   /** A positive SetFinalOffset: drawn after the others on its foot, by its own and its shared-batch instance's key. */
   setDepthOffset(enabled: boolean): void;
   /** Whether the shared batches drew the last frame shown. */
@@ -915,10 +917,10 @@ function constructArchiveSprite(
       }
     },
     setOceanShading(shading) {
-      if (!disposed) {
-        setStyle('ocean', shading);
-        renderer.setOceanShading(shading);
-      }
+      setStyle('ocean', shading);
+    },
+    setLightOverride(light: number) {
+      setStyle('light', light);
     },
     setDepthOffset(enabled) {
       if (!disposed) {

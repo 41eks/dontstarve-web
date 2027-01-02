@@ -86,7 +86,7 @@ function setup(separateFoot = false) {
     frames: [{ elements: [] }, { elements: [] }],
   };
   // The display layer's list: each drawn sprite and its json's light override.
-  const members = new Set<{ sprite: ReturnType<InstancedArchiveSprites['retain']>; lightOverride: number }>();
+  const members = new Set<{ sprite: ReturnType<InstancedArchiveSprites['retain']> }>();
   instances.bindMembers(members);
   const entries = [-3, 0, 3].map(x => {
     const model = new THREE.Group(),
@@ -101,7 +101,7 @@ function setup(separateFoot = false) {
       parent.add(foot);
     }
     const handle = instances.retain(model, visual, undefined, foot);
-    const member = { sprite: handle, lightOverride: 0 };
+    const member = { sprite: handle };
     members.add(member);
     const show = (frame: number, key = 'idle') =>
       handle.show(key, { ...animation, name: key }, () => () => [part], frame);
@@ -197,7 +197,7 @@ it('draws only listed sprites, reads light from the members, and updates private
     const cull = vi.spyOn(THREE.Frustum.prototype, 'intersectsSphere');
     // Whether an entity is drawn follows its tile, not its parents; its light is its display's declaration.
     s.parent.visible = false;
-    s.entries[2].member.lightOverride = 0.6;
+    s.entries[2].handle.style.set('light', 0.6);
     s.render();
     expect(mesh.count).toBe(3);
     expect(mesh.geometry.getAttribute('spriteLightOverride').getX(2)).toBeCloseTo(0.6);
@@ -225,10 +225,10 @@ it('draws only listed sprites, reads light from the members, and updates private
     const origin = mesh.geometry.getAttribute('spriteOceanOrigin');
     const world = s.entries[0].visual.matrixWorld.elements;
     expect([origin.getX(0), origin.getY(0)]).toEqual([Math.fround(world[12]), Math.fround(world[14])]);
-    s.entries[0].member.lightOverride = 0.1;
+    s.entries[0].handle.style.set('light', 0.1);
     s.render();
     expect(mesh.geometry.getAttribute('spriteLightOverride').getX(0)).toBeCloseTo(0.1);
-    s.entries[0].member.lightOverride = 0;
+    s.entries[0].handle.style.set('light', 0);
     s.render();
     expect(mesh.geometry.getAttribute('spriteLightOverride').getX(0)).toBe(0);
     s.camera.position.x = 100;

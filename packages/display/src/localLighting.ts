@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TILE_SIZE } from '@dontstarve-web/animation/units';
-import { displayLightOverride, displayLights, type DisplayLight } from './displaySprites';
+import { displayLights, type DisplayLight } from './displaySprites';
 import { prewarmScene, yieldLoadingFrame } from '@dontstarve-web/animation/prewarmScene';
 import type { ScenePassLighting } from '@dontstarve-web/animation/sceneRenderPass';
 
@@ -50,8 +50,7 @@ const LIGHT_FRAGMENT_SHADER = /* glsl */ `
 type MaterialRenderHook = THREE.Material['onBeforeRender'];
 
 /**
- * Materials are patched and their light override resolved when they are about
- * to be drawn, so no per-frame scene walk is needed. Material.onBeforeRender runs
+ * Materials are patched when they are about to be drawn, so no per-frame scene walk is needed. Material.onBeforeRender runs
  * before the program lookup, so a patch applied there compiles in the same frame.
  */
 const renderingLighting = new Set<DstLocalLighting>();
@@ -74,7 +73,7 @@ function installMaterialHook(): void {
   ) {
     original.call(this, renderer, scene, camera, geometry, object, group);
     for (const lighting of renderingLighting) {
-      lighting.prepareDrawnMaterial(this, object, renderer);
+      lighting.prepareDrawnMaterial(this, renderer);
     }
   };
 }
@@ -181,7 +180,6 @@ export class DstLocalLighting {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.Camera();
   private readonly patchedMaterials = new WeakSet<THREE.Material>();
-  private readonly lightOverrides = new WeakMap<THREE.Material, { value: number }>();
   private readonly ownerPosition = new THREE.Vector3();
   private readonly lightPosition = new THREE.Vector3();
   private readonly ambient = { value: new THREE.Vector3() };
@@ -374,22 +372,13 @@ export class DstLocalLighting {
     });
   }
 
-  /** Called from Material.onBeforeRender for each draw: patch new materials and set this object's light override. */
-  prepareDrawnMaterial(material: THREE.Material, object: THREE.Object3D, renderer: THREE.WebGLRenderer): void {
+  /** Called from Material.onBeforeRender for each draw: patch new materials. */
+  prepareDrawnMaterial(material: THREE.Material, renderer: THREE.WebGLRenderer): void {
     // The hook is global to three; other renderers (loading and menu stages) are not ours to light.
     if (renderer !== this.renderer) {
       return;
     }
     this.patchMaterial(material);
-    const uniform = this.lightOverrides.get(material);
-    if (!uniform) {
-      return;
-    }
-    // The entity's AnimState light override is declared on its display; a symbol's own override is a vertex attribute.
-    const value = displayLightOverride(object);
-    // Sprite materials are per entity; three uploads this uniform when the material changes,
-    // so objects that share one material also share its override.
-    uniform.value = value;
   }
 
   private patchMaterial(material: THREE.Material): void {
@@ -410,14 +399,12 @@ export class DstLocalLighting {
 
     const previousCompile = material.onBeforeCompile;
     const previousKey = material.customProgramCacheKey();
-    const lightOverride = { value: 0 };
-    this.lightOverrides.set(material, lightOverride);
     // Geometry without per-part overrides (anything but merged sprite frames and instance batches) reads 0.
     const withDefaults = material as THREE.Material & { defaultAttributeValues?: Record<string, number[]> };
     withDefaults.defaultAttributeValues = { ...withDefaults.defaultAttributeValues, spriteLightOverride: [0] };
     material.onBeforeCompile = (shader, renderer) => {
       previousCompile.call(material, shader, renderer);
-      // Instance batches already pass their members' overrides through these names.
+      // Instance batches and sprites' own materials already pass their AnimState's override through these names.
       if (!shader.vertexShader.includes('attribute float spriteLightOverride')) {
         shader.vertexShader = shader.vertexShader
           .replace(
@@ -446,8 +433,7 @@ export class DstLocalLighting {
       shader.uniforms.dstAmbientColour = this.ambient;
       shader.uniforms.dstLightmap = this.lightmap;
       shader.uniforms.dstLightmapExtents = this.extents;
-      shader.uniforms.dstLightOverride = lightOverride;
-      // A copy compiled through its source's patched callback (depth-offset and ocean copies) already has the lighting
+      // A copy compiled through its source's patched callback (depth-offset copies) already has the lighting
       // code; it binds its own uniforms above and adds the code only once.
       if (!shader.vertexShader.includes('varying vec2 vDstWorldXZ')) {
         shader.vertexShader = shader.vertexShader
@@ -480,7 +466,6 @@ export class DstLocalLighting {
         uniform sampler2D dstLightmap;
         uniform vec4 dstLightmapExtents;
         uniform vec3 dstAmbientColour;
-        uniform float dstLightOverride;
         varying vec2 vDstWorldXZ;
       `,
           )
@@ -494,7 +479,7 @@ export class DstLocalLighting {
           dstLight = texture2D(dstLightmap, dstLightUv).rgb;
         }
         // The original ambient colours and LUTs operate in display space.
-        dstLight = max(dstLight, vec3(max(dstLightOverride, vSpriteLightOverride)));
+        dstLight = max(dstLight, vec3(vSpriteLightOverride));
         vec3 dstDisplay = sRGBTransferOETF(vec4(max(gl_FragColor.rgb, 0.0), 1.0)).rgb;
         gl_FragColor.rgb = sRGBTransferEOTF(vec4(dstDisplay * dstLight, 1.0)).rgb;
         #include <colorspace_fragment>
@@ -502,7 +487,7 @@ export class DstLocalLighting {
           );
       }
     };
-    material.customProgramCacheKey = () => `${previousKey}:dst-world-lightmap-v3`;
+    material.customProgramCacheKey = () => `${previousKey}:dst-world-lightmap-v4`;
     material.needsUpdate = true;
     this.patchedMaterials.add(material);
   }

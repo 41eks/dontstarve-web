@@ -25,6 +25,7 @@ export const SPRITE_LOOK: readonly SpriteLookEffect[] = [
     on: ['oceanShading'],
     apply: (engine, { oceanShading }) => engine.setOceanShading?.(oceanShading ?? NO_OCEAN_SHADING),
   },
+  { on: ['lightOverride'], apply: (engine, { lightOverride }) => engine.setLightOverride?.(lightOverride ?? 0) },
   // Ground art and its mesh order are declared for good: SpriteState has no call that clears them.
   { on: ['ground'], apply: (engine, { ground }) => ground && engine.setGround?.(ground.renderOrder, ground.flat) },
   {

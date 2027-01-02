@@ -135,7 +135,6 @@ it('draws a part table entity as one instance per slot and uploads only the fram
         spatial: { version: 0 },
         style: new SpriteStyle(),
       },
-      member: { lightOverride: 0 },
       frame: partTableFrame(table, 0),
     } as unknown as BatchedSprite & { frame: { frameIndex: number } };
   });

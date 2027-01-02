@@ -3,7 +3,8 @@ import { expect, it } from 'vitest';
 import { smallHash, type ResolvedSprite } from '../src/animationAssets';
 import { AnimState, mergeAnimStates, resolveAnimState } from '../src/animState';
 import type { AnimElement } from '../src/animationArchive';
-import { SpriteStyle } from '../src/spriteStyle';
+import { NO_OCEAN_SHADING } from '../src/oceanShading';
+import { SpriteStyle, type SpriteStyleValues } from '../src/spriteStyle';
 import { resolveDressedFrame, SpriteMaterialDresser, type CompositeSpriteFrame } from '../src/spriteDressing';
 
 const element = (imageHash: number, z: number, imageIndex = 0): AnimElement => ({
@@ -96,5 +97,35 @@ it("gives the owner's style to its own parts, of whichever build, and not to a l
     expect(material).toMatchObject({ opacity: 0.4, color: { r: 0.5, g: 1, b: 1 } });
   }
   expect([socket, fire, body].map(({ opacity }) => opacity)).toEqual([1, 1, 1]);
+  dresser.dispose();
+});
+
+it('gives its ocean shading and light override to private materials, and the shared ones back without them', () => {
+  const shared = new THREE.MeshBasicMaterial({ transparent: true });
+  const style = new SpriteStyle();
+  const dresser = new SpriteMaterialDresser(style);
+  const set = <K extends keyof SpriteStyleValues>(field: K, value: SpriteStyleValues[K]) => {
+    style.set(field, value);
+    return dresser.refresh();
+  };
+  expect(set('light', 0.4)).toBe(true);
+  const [own] = dresser.dress([shared]);
+  const shader = {
+    uniforms: {},
+    vertexShader: THREE.ShaderLib.basic.vertexShader,
+    fragmentShader: THREE.ShaderLib.basic.fragmentShader,
+  } as unknown as THREE.WebGLProgramParametersWithUniforms;
+  own.onBeforeCompile(shader, undefined as unknown as THREE.WebGLRenderer);
+  expect(shader.vertexShader).toContain('vSpriteLightOverride = max(spriteLightOverride, spriteLight);');
+  expect(shader.vertexShader).toContain('dstShaderTime * 3.0');
+  expect(shader.uniforms.spriteLight.value).toBe(0.4);
+  // New values reach the compiled program, of the same material.
+  expect(set('ocean', { float: [-0.05, 1, 1], blend: 0.6 })).toBe(false);
+  expect(dresser.dress([shared])[0]).toBe(own);
+  expect(shader.uniforms.dstFloatParams.value.toArray()).toEqual([-0.05, 1, 1]);
+  expect(shader.uniforms.dstOceanBlend.value).toBe(0.6);
+  expect(set('light', 0)).toBe(false);
+  expect(set('ocean', NO_OCEAN_SHADING)).toBe(true);
+  expect(dresser.dress([shared])[0]).toBe(shared);
   dresser.dispose();
 });
