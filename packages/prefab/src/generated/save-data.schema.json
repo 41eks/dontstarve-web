@@ -5549,6 +5549,77 @@
       ],
       "additionalProperties": false
     },
+    "houndcorpse": {
+      "title": "HoundcorpseSaveData",
+      "type": "object",
+      "properties": {
+        "bank_hash": {
+          "type": "string",
+          "examples": [
+            "hound"
+          ],
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "build_hash": {
+          "type": "string",
+          "examples": [
+            "hound_ocean"
+          ],
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "corpse_loot": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "examples": [
+              "monstermeat"
+            ]
+          },
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "is_reviving": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "meat": {
+          "type": "number",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "no_destroy_on_burn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "noburn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "nolunarmutate": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "required": [
+        "bank_hash",
+        "build_hash"
+      ],
+      "additionalProperties": false
+    },
     "hutch_fishbowl": {
       "title": "HutchFishbowlSaveData",
       "type": "object",

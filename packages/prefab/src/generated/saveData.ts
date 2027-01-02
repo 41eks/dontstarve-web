@@ -1543,6 +1543,26 @@ export interface HoundboneSaveData {
   bonetype: number;
 }
 
+/** houndcorpse. */
+export interface HoundcorpseSaveData {
+  /** runtime. */
+  bank_hash: string;
+  /** runtime. */
+  build_hash: string;
+  /** runtime. */
+  corpse_loot?: string[];
+  /** runtime. */
+  is_reviving?: boolean;
+  /** runtime. */
+  meat?: number;
+  /** runtime. */
+  no_destroy_on_burn?: boolean;
+  /** runtime. */
+  noburn?: boolean;
+  /** runtime. */
+  nolunarmutate?: boolean;
+}
+
 /** hutch_fishbowl. */
 export interface HutchFishbowlSaveData {
   /** runtime, static. prefabs/hutch_fishbowl.lua:162. */
@@ -4462,6 +4482,7 @@ export interface PrefabSaveData {
   hotspring: HotspringSaveData;
   hound: HoundSaveData;
   houndbone: HoundboneSaveData;
+  houndcorpse: HoundcorpseSaveData;
   hutch_fishbowl: HutchFishbowlSaveData;
   ice: IceSaveData;
   icehound: IcehoundSaveData;

@@ -1861,6 +1861,17 @@ HoundboneSaveData = with_config(STRICT)(TypedDict("HoundboneSaveData", {
     "bonetype": Number,
 }))
 
+HoundcorpseSaveData = with_config(STRICT)(TypedDict("HoundcorpseSaveData", {
+    "bank_hash": str,
+    "build_hash": str,
+    "corpse_loot": NotRequired[list[str]],
+    "is_reviving": NotRequired[StrictBool],
+    "meat": NotRequired[Number],
+    "no_destroy_on_burn": NotRequired[StrictBool],
+    "noburn": NotRequired[StrictBool],
+    "nolunarmutate": NotRequired[StrictBool],
+}))
+
 HutchFishbowlSaveData = with_config(STRICT)(TypedDict("HutchFishbowlSaveData", {
     "respawntimeremaining": NotRequired[Number],
 }))
@@ -3851,6 +3862,7 @@ PREFAB_SAVE_DATA = {
     "hotspring": HotspringSaveData,
     "hound": HoundSaveData,
     "houndbone": HoundboneSaveData,
+    "houndcorpse": HoundcorpseSaveData,
     "hutch_fishbowl": HutchFishbowlSaveData,
     "ice": IceSaveData,
     "icehound": IcehoundSaveData,

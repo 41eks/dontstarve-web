@@ -5799,7 +5799,7 @@ leaves it, and 4 to 5 s later a `mutatedhound` comes out. `STRINGS`, `ReplacePre
 | `client`, `master` (42) | Construction | `corpse` of the bank `hound`, four-faced, `SetFinalOffset(1)`, sphere of radius .5; burns 15 s; 18 meat in 3 levels of 6; `noelectrocute`; `ms_registercorpse` |
 | `meat` (43) | Meat down to 9, 3.6, two bites, 0 | Levels 2 and 3, then `DoErode`: loot, no `creaturecorpse`, not saved, `ErodeAway` after 1 s |
 | `loot-single` (44) / `loot-whole` (45) | One piece with 1 meat left / an untouched corpse | It rolls for it / all of it drops; a second call drops nothing |
-| `load` (46) / `load-reviving` (47) | `OnLoad` of the current and the deprecated fields / `is_reviving` | Build, bank, meat, loot, flags / the mutation starts again |
+| `load` (46) / `load-reviving` (47) | `OnLoad` of the current and the deprecated fields / `is_reviving` | Build, bank, meat, loot, flags / the mutation starts again, and a mutating corpse saves `is_reviving` |
 | `fade` (48) / `fade-kept` (49) / `fade-loaded` (50) | `StartFadeTimer` ends / with a mutation pending / loaded | It fades a tick later / it stays / the source is set again |
 | `made` (51) / `made-asleep` (52) | `SetNonGestaltCorpse`, `revive_timer` done / asleep | `corpse_prerift_mutate` with `mutatedhound` / `ReplacePrefab` |
 | `burnt` (53) / `extinguished` (54) / `burnt-kept` (55) | The burnable's callbacks / with `no_destroy_on_burn` | Charred, gone at once with its loot / after .5 to 1 s / nothing |

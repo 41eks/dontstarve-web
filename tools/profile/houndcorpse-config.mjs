@@ -246,7 +246,14 @@ const scenarios = [
     },
     { save: true },
   ]),
-  master('load-reviving', 47, [{ call: ['OnLoad', { is_reviving: true }] }]),
+  // The saves are of a whole corpse without loot: as made, and mutating, whose state tag the stand-in graph answers for.
+  master('load-reviving', 47, [
+    { save: true },
+    { call: ['OnLoad', { is_reviving: true }] },
+    lua(`inst.sg = { mem = {}, HasState = function() return true end,
+      HasStateTag = function(_, tag) return tag == "prerift_mutating" end }`),
+    { save: true },
+  ]),
   // A corpse that waits to fade is kept until its timer is over; then it fades if nothing else keeps it.
   master('fade', 48, [
     lua('inst:StartFadeTimer(5)'),

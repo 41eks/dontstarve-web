@@ -23674,12 +23674,21 @@
             "fixture": "local inst = ... inst.persists = true"
           },
           {
+            "save": true
+          },
+          {
             "call": [
               "OnLoad",
               {
                 "is_reviving": true
               }
             ]
+          },
+          {
+            "fixture": "local inst = ... inst.sg = { mem = {}, HasState = function() return true end,\n      HasStateTag = function(_, tag) return tag == \"prerift_mutating\" end }"
+          },
+          {
+            "save": true
           }
         ]
       },
@@ -25579,6 +25588,35 @@
         },
         {
           "args": [
+            "flying"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 981
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "bank_hash": "hound",
+              "build_hash": "hound_ocean"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/corpses.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
             {
               "kind": "nil"
             }
@@ -25650,6 +25688,49 @@
             "line": 276
           },
           "target": "sg"
+        },
+        {
+          "args": [
+            "flying"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 981
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "creaturecorpse"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 983
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "bank_hash": "hound",
+              "build_hash": "hound_ocean",
+              "is_reviving": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/corpses.lua",
+            "line": 86
+          },
+          "target": "inst"
         }
       ],
       "prefabDependencies": [
