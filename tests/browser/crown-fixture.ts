@@ -3,7 +3,7 @@ import { wortox } from '../../packages/prefab/src/wortox';
 import { testEnts } from '../fixtures/entsFixture';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer, registerPlayer } from '../fixtures/playerVisual';
-import { bloomedSprites, setSpriteBloomed } from '../../packages/animation/src/bloomedSprites';
+import { bloomedSprites, setBloomedParts, setSpriteBloomed } from '../../packages/animation/src/bloomedSprites';
 import { prefabDisplay } from '../../packages/display/src';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import * as THREE from 'three';
@@ -84,9 +84,12 @@ export async function checkCrown() {
   };
   const withBloom = renderLit();
   const steady = withBloom === renderLit();
-  bloomed.forEach(visual => setSpriteBloomed(visual, false));
+  // Nothing below draws through the pipeline, so the layers stay out of its bloom buffer.
+  bloomed.forEach(visual => {
+    setSpriteBloomed(visual, false);
+    setBloomedParts(visual, undefined);
+  });
   const bloomChangesPixels = bloomed.length === 2 && steady && withBloom !== renderLit();
-  bloomed.forEach(visual => setSpriteBloomed(visual, true));
   lighting.dispose();
   for (let i = 0; i < 14; i++) {
     advancePlayer(animation, 0.1);
