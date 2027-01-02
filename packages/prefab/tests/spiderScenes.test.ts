@@ -480,7 +480,8 @@ function chasm() {
 
 it.each(['spider', 'worm'])('drops a %s that gets over the void on land again', async prefab => {
   chasm();
-  const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 300 }];
+  // It is back after 4 s; the worm then wanders on.
+  const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 220 }];
   const scene = { name: '', entities: [{ id: 'subject', prefab }], steps, operations: [], states: [] };
   const { traces, ends } = await replay(scene, () => 0.5);
   const fall = states(traces.subject.slice(traces.subject.indexOf('state abyss_fall')));
