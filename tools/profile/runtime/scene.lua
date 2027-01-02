@@ -589,7 +589,7 @@ return function(scene, read_source, clips)
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
         IsAboveGroundAtPoint = function() return true end, IsValidTileAtPoint = function() return true end,
         IsPassableAtPointWithPlatformRadiusBias = function() return true end, IsWagPunkArenaBarrierUp = function() return false end,
-        IsPointInWagPunkArena = function() return false end, GetTileAtPoint = function() return env.WORLD_TILES.GRASS end,
+        IsPointInWagPunkArena = function() return false end, IsPointInWagPunkArenaAndBarrierIsUp = function() return false end, GetTileAtPoint = function() return env.WORLD_TILES.GRASS end,
         GetTile = function() return env.WORLD_TILES.GRASS end,
         GetTileCenterPoint = function(_, x, y, z) return x, y, z end, GetTileCoordsAtPoint = function() return 0, 0 end,
         GetVirtualRoomSetHashes = function() return {} end, GetVirtualRoomSetNameAtPoint = function() end,

@@ -245,6 +245,10 @@ function recordedHeat(scene: RecordedScene, entity: string): number | undefined 
  * and the vine of a lunar thrall plant next to it. */
 const DRAWS: Record<string, number> = { spider_moon: 0.1, lunarthrall_plant: 0.1 };
 
+/** The states the recorded entity's graph entered. */
+export const luaStates = ({ operations }: RecordedScene, entity: string): (readonly [tick: number, state: string])[] =>
+  operations.filter(op => op.entity === entity && op.kind === 'state').map(({ tick, name }) => [tick, name] as const);
+
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what each entity was told. */
 export async function replay(
   scene: RecordedScene,

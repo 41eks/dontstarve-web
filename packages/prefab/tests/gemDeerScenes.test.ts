@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   EVENTS,
+  luaStates,
   luaTold,
   recorded,
   replay,
@@ -24,8 +25,6 @@ const GEMS = [
   ['deer_blue', 'ice', 'bluegem', 'freeze'],
 ] as const;
 
-const luaStates = ({ operations }: RecordedScene, entity: string): Entered =>
-  operations.filter(op => op.entity === entity && op.kind === 'state').map(({ tick, name }) => [tick, name] as const);
 /** What is spawned but the bursts, whose number is drawn. */
 const luaSpawned = ({ operations }: RecordedScene) =>
   operations
