@@ -46,6 +46,14 @@ test('the traits come from the scenarios, or from the scenes of a profile withou
   assert.ok(house.components.includes('propagator'));
 });
 
+test('a sinking boat leaves what flies over it alone', () => {
+  const pot = read('icebox');
+  const scenes = pot.scenes.filter(({ name }) => name !== 'standard-sinking');
+  assert.deepEqual(missingStandardScenes({ ...pot, scenes }), ['sinking']);
+  assert.ok(prefabTraits(read('bee')).tags.includes('ignorewalkableplatformdrowning'));
+  assert.deepEqual(missingStandardScenes(read('bee')), []);
+});
+
 test('a scene counts by what it recorded: one whose fire did not burn the prefab down is still missing', () => {
   const house = read('pighouse');
   assert.deepEqual(missingStandardScenes(house), []);

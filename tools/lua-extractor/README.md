@@ -1615,7 +1615,7 @@ puts on its inst, not by judgement:
 | `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
 | `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |
 | `ignite` | `burnable` with `health`, without the tag `deergemresistance` | `standard-ignite`: the fire circle of Klaus's red deer lights it after a second, and it burns until the fire is out; a second one is out of reach |
-| `sinking` | `inventoryitem`, or the tag `structure` | `standard-sinking`: aboard a boat that leaks to its last health |
+| `sinking` | `inventoryitem`, or the tag `structure`, and not `flying`, `ignorewalkableplatforms` or `ignorewalkableplatformdrowning`, which a sinking boat leaves alone | `standard-sinking`: aboard a boat that leaks to its last health |
 
 `scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
 and `settle` the ticks its init tasks take; the hired chains need `gift`, the item that wins it over, and take `leaderTags`, for a
@@ -1658,7 +1658,7 @@ leaves what it does not eat, is hit while it eats, walks into a trap with and wi
 is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
 `spiderScenes.test.ts` replays them, the `standard-set-on-fire` of all eight, and the `standard-sinking` of all but
 `spider_water`, whose stategraph has no `sink`: it swims. It also replays that of the rabbit, the clockworks, the grass gekko, the fruit
-dragon, the monkey and the slurtles, which drown as the spiders do, and knocks those away that have the `knockback` states.
+dragon, the monkey, the slurtles and the leif, which drown as the spiders do, and knocks those away that have the `knockback` states.
 
 ## Lua no scenario ran
 
@@ -5208,8 +5208,7 @@ which `SGLeif` never passes, and two of `AddSinkAndWashAshoreStates`.
 
 Not run (`--unexecuted`): `sparse_fn` in the `leif` profile, as `leif_sparse`'s runs it; in `SGLeif.lua`, the `tree` state;
 in `attackwall.lua`, `__tostring` and a wall that is gone; in `chaseandattack.lua` and `wander.lua`, the options
-`leifbrain.lua` does not pass, and running; in `commonstates.lua`, `onstep`, the sinking and void falls (`drownable`
-answers no `GetFallingReason`) and the hooks `SGLeif` does not pass.
+`leifbrain.lua` does not pass, and running; in `commonstates.lua`, `onstep`, the void fall and the hooks `SGLeif` does not pass.
 
 ## Spider moon
 

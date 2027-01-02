@@ -13,6 +13,7 @@ import {
 import { assertChecks, reader } from './hound-profile.mjs';
 import { entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BeeGuardInstance';
 
@@ -95,6 +96,22 @@ const attacked = () => ({ event: 'attacked', data: { attacker: 'player', damage:
 
 const profile = {
   file: 'prefabs/beeguard.lua',
+  scenes: standardScenes('beeguard', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/beeguard.lua', 'prefabs/stinger.lua', 'prefabs/fx.lua'],
+    animations: { bee_guard: ['bee_guard.zip'], stinger: ['stinger.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/runaway',
+      'behaviours/wander',
+      'behaviours/doaction',
+      'behaviours/findflower',
+      'behaviours/panic',
+      'behaviours/leash',
+      'behaviours/avoidelectricfence',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'ocean_util'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'beeguard'),
   scenarios: [

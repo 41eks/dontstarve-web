@@ -28,6 +28,10 @@ import { knightPrefabs } from '../src/knight';
 import type { PrefabInstance } from '../src/prefabInstance';
 import { mandrakeActivePrefabs } from '../src/mandrake_active';
 import { monkeyPrefabs } from '../src/monkey';
+import { leifPrefabs } from '../src/leif';
+import { friendlyFruitFlyPrefabs } from '../src/friendlyfruitfly';
+import { lordFruitFlyPrefabs } from '../src/lordfruitfly';
+import { beeGuardPrefabs } from '../src/beeguard';
 import { rookPrefabs } from '../src/rook';
 import { slurtlePrefabs } from '../src/slurtle';
 import { SpawnPrefab } from '../src/SpawnPrefab';
@@ -115,10 +119,10 @@ afterEach(() => {
 });
 
 /** Runs the recorded scene's entities and steps on the ported prefabs, and returns what happened to each entity. */
-async function replay(scene: RecordedScene, draw: () => number) {
+async function replay(scene: RecordedScene, draw: () => number, cycle: 'day' | 'night' = 'night') {
   const { entities, steps, operations } = scene;
   const sources = bindTestWorld();
-  sources.cycle.set('night');
+  sources.cycle.set(cycle);
   vi.spyOn(Math, 'random').mockImplementation(draw);
   const inventory = createPickupInventory();
   const physics = new PhysicsWorld({ gravity: new CANNON.Vec3(0, -9.82, 0) });
@@ -153,6 +157,10 @@ async function replay(scene: RecordedScene, draw: () => number) {
   world.prefabs.register(mandrakeActivePrefabs());
   world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
   world.prefabs.register(slurtlePrefabs());
+  world.prefabs.register(leifPrefabs());
+  world.prefabs.register(friendlyFruitFlyPrefabs());
+  world.prefabs.register(lordFruitFlyPrefabs());
+  world.prefabs.register(beeGuardPrefabs({ physics }));
   world.prefabs.register(grassGekkoPrefabs({}));
   world.prefabs.register(fruitDragonPrefabs({}));
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
@@ -394,10 +402,12 @@ it.each([
   'monkey',
   'slurtle',
   'snurtle',
+  'leif',
 ])('sinks %s with its boat and washes it ashore, as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-sinking');
   sea();
-  const { traces, ends } = await replay(scene, () => 0.5);
+  // The recorded ones stay awake by day; a leif that sleeps at night would be woken in the water.
+  const { traces, ends } = await replay(scene, () => 0.5, prefab === 'leif' ? 'day' : 'night');
   /** From the sinking until it is up again; the fruit dragon may nap before. Whether the locomotor finds it over the water once more is drawn: it may stand. */
   const sinking = (lines: string[]) => {
     const from = lines.slice(lines.indexOf('state sink')).filter(line => line !== 'onsink');
@@ -425,6 +435,10 @@ it.each([
   ['monkey', 'idle'],
   ['slurtle', 'idle'],
   ['mandrake_active', 'idle'],
+  ['friendlyfruitfly', 'idle'],
+  ['lordfruitfly', 'idle'],
+  ['bee', 'idle'],
+  ['beeguard', 'idle'],
   ['grassgekko', 'scare'],
 ])('knocks a %s away', async (prefab, next) => {
   const entities: RecordedScene['entities'] = [

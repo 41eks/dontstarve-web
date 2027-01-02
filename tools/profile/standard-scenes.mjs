@@ -16,6 +16,8 @@ function followed({ operations }, entity, first, later) {
 
 /** The tag of those the circles of Klaus's deer leave alone: himself and the deer (deer_fx.lua). */
 const CIRCLE_PROOF = 'deergemresistance';
+/** IGNORE_WALKABLE_PLATFORM_TAGS_ON_REMOVE of walkableplatform.lua: what a sinking boat leaves alone. */
+const BOAT_PROOF = ['ignorewalkableplatforms', 'ignorewalkableplatformdrowning', 'flying'];
 
 /** Whom the entity followed in the scene, and since which operation: won over by a gift, or by what the leader wears. */
 function hired(scene, entity) {
@@ -108,7 +110,9 @@ export const STANDARD_CHAINS = {
     reached: (scene, entity) => followed(scene, entity, ['onignite'], ['onburnt', 'onextinguish', 'death']),
   },
   sinking: {
-    applies: ({ components, tags }) => components.includes('inventoryitem') || tags.includes('structure'),
+    applies: ({ components, tags }) =>
+      (components.includes('inventoryitem') || tags.includes('structure')) &&
+      !tags.some(tag => BOAT_PROOF.includes(tag)),
     reached: (scene, entity) => happened(scene, entity, 'onsink'),
   },
 };

@@ -4,13 +4,12 @@ import { LEIF_CONFIG as CONFIG } from '../../prefab/src/generated/leif.schema';
 import type { LeifInstance as Inst } from '../../prefab/src/leif';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
-import { CommonHandlers, CommonStates, onstep } from './commonstates';
+import { CommonHandlers, CommonStates, onstep, type FallMem } from './commonstates';
 import { FRAMES, State, StateGraphInstance, TimeEvent, EventHandler, type StateDefinition } from './stategraph';
 
 /**
  * stategraphs/SGLeif.lua. Not ported: the tree state (Lua 53-58), which nothing enters and whose clip the bank lacks;
- * spawn_from_wintertree and idle_nofaced (Lua 150-219), which only winter_tree.lua 587 enters; OnSink and OnFallInVoid
- * with AddSinkAndWashAshoreStates (Lua 9-10 and 297; no drownable).
+ * spawn_from_wintertree and idle_nofaced (Lua 150-219), which only winter_tree.lua 587 enters.
  */
 export type LeifStateName =
   | 'idle'
@@ -27,7 +26,9 @@ export type LeifStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'sink'
+  | 'washed_ashore';
 type Name = LeifStateName;
 
 /** The graph's statemem and mem fields, and the data its states are entered with. */
@@ -44,7 +45,7 @@ interface LeifSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem>;
   data: {
     idle: string | undefined;
     attack: CombatInst | undefined;
@@ -227,7 +228,7 @@ CommonStates.AddWalkStates(states, {
 CommonStates.AddIdle(states, 'idle', clips.idle_loop.name, () => Math.random());
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
-// Not ported: AddSinkAndWashAshoreStates (no drownable).
+CommonStates.AddSinkAndWashAshoreStates(states, { washashore: 'transform_ent_mad' });
 
 /** StateGraph("leif", states, events, "idle"). */
 export function LeifStateGraph(inst: Inst): LeifStateGraph {
@@ -237,7 +238,8 @@ export function LeifStateGraph(inst: Inst): LeifStateGraph {
     CommonHandlers.OnLocomote<Inst, Name, LeifSpec>(false, true),
     CommonHandlers.OnFreeze<Inst, Name, LeifSpec>(),
     CommonHandlers.OnElectrocute<Inst, Name, LeifSpec>(),
-    // Not ported: OnSink and OnFallInVoid.
+    CommonHandlers.OnSink<Inst, Name, LeifSpec>(),
+    CommonHandlers.OnFallInVoid<Inst, Name, LeifSpec>(),
     Event('attacked', (inst, data) => onattacked(inst, data as never)),
     // The source registers this handler twice; the table keyed by name keeps one.
     Event('death', inst => inst.sg.goToState('death')),

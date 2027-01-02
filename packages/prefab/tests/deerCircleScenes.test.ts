@@ -99,7 +99,20 @@ it.each([
   'slurtle',
   'snurtle',
   'mandrake_active',
+  'lavae',
+  'friendlyfruitfly',
+  'lordfruitfly',
+  'bee',
+  'beeguard',
+  'leif',
+  'leif_sparse',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
+  if (prefab === 'lavae') {
+    // The houndfire the struck one drops melts the other, which kills it unless that is the tick it thaws: where it lands is drawn.
+    await compare(prefab, 'standard-freeze', ['subject'], ['unfreeze', 'death']);
+    await compare(prefab, 'standard-freeze', ['struck', 'far']);
+    return;
+  }
   await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
 });
 
@@ -124,6 +137,12 @@ it.each([
   'snurtle',
   'mandrake_active',
   'slurtlehole',
+  'friendlyfruitfly',
+  'lordfruitfly',
+  'bee',
+  'beeguard',
+  'leif',
+  'leif_sparse',
 ])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
   // The fire takes about all of a carrat's or a rabbit's health: whether it dies of it turns on when the burns begin, as does
   // when the mandrake does.

@@ -67,11 +67,20 @@ it.each([
   'snurtle',
   'mandrake_active',
   'slurtlehole',
+  'lavae',
+  'friendlyfruitfly',
+  'lordfruitfly',
+  'bee',
+  'beeguard',
+  'leif',
+  'leif_sparse',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5.
   const lootRoll = ({ beefalo: 0.1, deer: 0.9 } as Record<string, number>)[prefab];
-  const { told, valid } = await replay(scene, { lootRoll });
+  // When they first look for a target is drawn: the lavae, without its mother, then goes home.
+  const seed = ({ lavae: 1, lordfruitfly: 7 } as Record<string, number>)[prefab];
+  const { told, valid } = await replay(scene, { lootRoll, seed });
   // Which random loot falls is only drawn as recorded for the beefalo.
   const comparable = (events: Told[]) =>
     firstTargets(events).map(event =>
@@ -117,6 +126,10 @@ it.each([
       'snurtle',
       'mandrake_active',
       'slurtlehole',
+      'lavae',
+      'friendlyfruitfly',
+      'leif',
+      'leif_sparse',
       'spider_healer',
       'spider_spitter',
       'carrat',

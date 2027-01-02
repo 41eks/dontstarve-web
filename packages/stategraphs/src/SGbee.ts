@@ -41,6 +41,8 @@ export type BeeStateName =
   | 'thaw'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
   | 'init'
   | 'corpse';
 type Name = BeeStateName;
@@ -63,7 +65,7 @@ const onattacked = luaFunction('SGbee.attacked', (inst: Inst, data: unknown) => 
   if (inst.components.health && !inst.components.health.IsDead()) {
     if (CommonHandlers.TryElectrocuteOnAttacked(inst, data as never)) {
       return;
-    } else if (!inst.sg.hasStateTag('electrocute')) {
+    } else if (!inst.sg.hasAnyStateTag('electrocute', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
       inst.sg.goToState('hit');
     }
   }
@@ -367,8 +369,9 @@ CommonStates.AddFrozenStates(
   },
 );
 
-// Lua 374
+// Lua 374-375
 CommonStates.AddElectrocuteStates(states);
+CommonStates.AddKnockbackStates(states);
 
 // Lua 376-377
 CommonStates.AddInitState(states, 'idle');
@@ -385,6 +388,7 @@ export function BeeStateGraph(inst: BeeInstance): BeeGraph {
     CommonHandlers.OnWakeEx<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }
