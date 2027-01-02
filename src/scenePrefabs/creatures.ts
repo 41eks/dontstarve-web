@@ -20,6 +20,7 @@ import { stagehandRegistration } from '@dontstarve-web/prefab/stagehand';
 import { grassGekkoRegistration } from '@dontstarve-web/prefab/grassgekko';
 import { mandrakeActiveRegistration } from '@dontstarve-web/prefab/mandrake_active';
 import { fruitDragonRegistration } from '@dontstarve-web/prefab/fruitdragon';
+import { corpseRegistration } from '@dontstarve-web/prefab/corpses';
 import { houndRegistration } from '@dontstarve-web/prefab/hound';
 import { herdRegistration } from '@dontstarve-web/prefab/herds';
 import { mermRegistration } from '@dontstarve-web/prefab/merm';
@@ -431,7 +432,7 @@ export function registerShadowLeeches(target: ScenePrefabTarget) {
 }
 
 /**
- * hound, firehound, icehound, moonhound, mutatedhound, houndfire and warglet on the shared manager: SpawnPrefab,
+ * hound, firehound, icehound, moonhound, mutatedhound, houndfire, houndcorpse and warglet on the shared manager: SpawnPrefab,
  * c_spawn, the moon base, a warglet's howl and the save share their fn.
  */
 export function registerHounds(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
@@ -448,6 +449,7 @@ export function registerHounds(target: ScenePrefabTarget, { worldState }: SceneP
     hounded.SetSpawnData(WORM_SPAWN);
   }
   registerPrefabFamily(target, houndRegistration);
+  registerPrefabFamily(target, corpseRegistration);
   registerPrefabFamily(target, wargletRegistration);
 }
 

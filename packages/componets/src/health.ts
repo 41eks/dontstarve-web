@@ -1,3 +1,4 @@
+import { CanEntityBecomeCorpse } from './componentutil';
 import type { LuaFn } from './luaFn';
 import { SourceModifierList } from './sourcemodifierlist';
 import {
@@ -48,11 +49,25 @@ export interface HealthInst {
   readonly components?: object;
   hasTag?(tag: string): boolean;
   PushEvent?(name: string, data: unknown): void;
-  readonly sg?: { hasStateTag(tag: string): boolean };
+  readonly sg?: { hasState?(name: string): boolean; hasStateTag(tag: string): boolean };
   readonly is_teleporting?: boolean;
   /** The entity's task, cancelled with it: what stands in for StartUpdatingComponent while taking fire damage. */
   DoTaskInTime?(time: number, fn: () => void): { Cancel(): void };
   readonly prefab?: string;
+}
+
+/** What a creature that leaves a corpse has; CanEntityBecomeCorpse has found its stategraph. */
+interface DyingInst {
+  readonly sg: { goToState(name: 'corpse'): void };
+  IsAsleep(): boolean;
+  ListenForEvent(event: 'entitysleep', fn: (inst: DyingInst) => void): void;
+  PushEventImmediate(event: 'forcecorpsereplace'): void;
+}
+
+/** Lua 561-564. Go instantly to corpse state. */
+function OnCorpsingEntitySleep(inst: DyingInst): void {
+  inst.sg.goToState('corpse');
+  inst.PushEventImmediate('forcecorpsereplace');
 }
 
 /** What DoFireDamage names as the cause: the doer's nameoverride or prefab. */
@@ -206,6 +221,8 @@ export class Health {
 
   /** health.causeofdeath: the afflicter of the hit that first took health to zero. Not saved, as in Lua. */
   causeofdeath?: HealthAfflicter;
+  /** health.is_corpsing: the death leaves a corpse prefab (CanEntityBecomeCorpse), so the entity does not fade. */
+  is_corpsing?: boolean;
   private deathFade?: () => void;
 
   /** Health:SetVal's default corpse fade, using the host's presentation for ErodeAway. */
@@ -258,6 +275,12 @@ export class Health {
     this.minhealth = amount;
   }
 
+  /** Lua 556-559. */
+  CanFadeOut(): boolean {
+    // Intentional lack of IsValid().
+    return !this.nofadeout && !this.is_corpsing;
+  }
+
   SetVal(value: number, cause?: string, afflicter?: HealthAfflicter): void {
     const old = this.currentState.value;
     // Lua 567-568
@@ -275,9 +298,18 @@ export class Health {
     // health.lua pushes "death" when health first reaches zero.
     if (old > 0 && this.currentState.value <= 0) {
       this.causeofdeath = afflicter;
-      this.inst.PushEvent?.('death', { cause, afflicter });
-      if (!this.nofadeout) {
+      const is_corpsing = CanEntityBecomeCorpse(this.inst) || undefined;
+      this.inst.PushEvent?.('death', { cause, afflicter, corpsing: is_corpsing });
+      this.is_corpsing = is_corpsing;
+      if (this.CanFadeOut()) {
         this.deathFade?.();
+      } else if (this.is_corpsing) {
+        const inst = this.inst as unknown as DyingInst;
+        if (inst.IsAsleep()) {
+          OnCorpsingEntitySleep(inst);
+        } else {
+          inst.ListenForEvent('entitysleep', OnCorpsingEntitySleep);
+        }
       }
     }
   }

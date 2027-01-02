@@ -194,6 +194,12 @@ EVENTS_BY_PREFAB = {
             'common/together/water/splash/jump_small')),
         ('rifts3', ('chewing/hounds',)),
     ),
+    # SGhound.lua 1088-1120: the corpse that turns into a mutatedhound.
+    'houndcorpse': (
+        ('turnoftides', ('creatures/together/mutated_hound/mutate', 'creatures/together/mutated_hound/punch')),
+        ('lunarhail_event', ('creatures/lunar_mutation/mutate_crack_thump',)),
+        ('dontstarve', ('movement/body_fall',)),
+    ),
     # spider.lua SoundPath(inst, event) for the spider, played by SGspider.lua: death (and incineratesound), walk,
     # scream, eat, attack, hit_response and the sleep timelines.
     'spider': (('dontstarve', tuple(f'creatures/spider/{event}' for event in (

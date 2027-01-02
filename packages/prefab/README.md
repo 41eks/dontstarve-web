@@ -872,7 +872,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_spawn("hound")`、`c_spawn("firehound")`、`c_spawn("icehound")`、`c_spawn("moonhound")`、`c_spawn("mutatedhound")` 在鼠标位置生成一只猎犬、火犬、冰犬、月犬或变异猎犬（`hound.lua` 的 `fndefault`、`fnfire`、`fncold`、`fnmoon`、`fnmutated`），`c_spawn("houndfire")` 生成火犬死后留下的一团火；都不接受额外参数。它们都是世界 prefab，不支持 `c_give`。美术用 `anim/hound_basic.zip` 的 bank `hound`，build 为 `hound_ocean`（火犬为 `hound_red_ocean`，冰犬为 `hound_ice_ocean`，变异猎犬为 `hound_mutated`），四向朝向；猎犬和月犬生命 150、伤害 20，火犬和冰犬生命 100、伤害 30，攻击间隔都是 2 秒；变异猎犬生命 100、伤害 25、攻击间隔 2.5 秒。它们按 SGhound 先播 `taunt` 再循环 `idle`。除月犬外都能下水：跑到岸边会跳入水中，换用 bank `hound_water`，游速 3.5，上岸后恢复原速。
 
-- `hound`：20 单位内索敌，追击、撞墙、吃 30 单位内的肉，没有目标时朝玩家游荡；有领队时跟随。死亡掉 1 个 `monstermeat`，12.5% 掉 `houndstooth`。
+- `hound`：20 单位内索敌，追击、撞墙、吃 30 单位内的肉，没有目标时朝玩家游荡；有领队时跟随。死亡掉 1 个 `monstermeat`，12.5% 掉 `houndstooth`。在月岛地形上死亡时有 50% 概率不掉落，而是留下尸体 `houndcorpse`。
 - `firehound`：行为与 `hound` 相同，自身不会着火，冰冻抗性 4。死亡时爆炸并抛出 3 个 `houndfire`，掉 1 个 `monstermeat`、1 个 `houndstooth`，20% 掉 `redgem`。
 - `houndfire`：落地即燃的大火，可引燃周围物体，6–12 秒后熄灭并移除。
 - `icehound`：行为与 `hound` 相同，可以着火，但不能被冰冻。死亡时爆炸，给 4 单位内其他可冰冻的实体加 2 点寒冷（冰冻抗性为 2 的猎犬会立刻冻住），掉 1 个 `monstermeat`、2 个 `houndstooth`，20% 掉 `bluegem`。
@@ -882,7 +882,15 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 袭击由 `moonbase` 的 `moonbeastspawner` 驱动：满月时给修好的月台插上唤星者法杖（`yellowstaff`），充能开始后每 3 秒检查一次 30 单位内的猎犬和疯猪，把普通猎犬变成月犬、疯猪变成 `moonpig`，并唤醒／解冻被控制的个体，再在边缘补 1–2 只月犬或 `moonpig`，最多 6 只。充能结束后它们收到 `moonpetrify`，原地变成石像 `gargoyle_*`；下次充能开始时，30 单位内的石像会复活。月台休眠时按概率在后台敲击。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：`houndcorpse`（尸体、啃食，以及尸体或万圣节月亮药水让猎犬变异成 `mutatedhound`）。
+`c_spawn("houndcorpse")` 在鼠标位置生成一具猎犬尸体（`prefabs/corpses.lua` 的 `MakeCreatureCorpse`），不接受额外参数，不支持 `c_give`。它用猎犬死去时的 build，默认 `hound_ocean`。
+
+- 由猎犬留下的尸体 4–5 秒后开始抽动，约 3.5 秒后站起一只 `mutatedhound`，猎犬原本的掉落物落在原地；离开活跃区时直接换成 `mutatedhound`。用 `c_spawn` 单独生成的尸体没有这个计时，会一直留着。
+- 没有目标的猎犬和座狼幼崽会啃食它，每口 1 点，共 18 点，啃完后消失。剩余 12 点及以下时掉落物变少、变得不新鲜。
+- 可以点燃，15 秒后烧尽消失；着火会取消变异，中途扑灭也会消失。两种情况都会掉出猎犬的掉落物。
+
+`c_save()` 保留尸体的位置、剩余量（`meat`）、掉落物、变异或消失的计时、是否正在变异，以及原来所属的巢穴。默认 `Cluster_1` 的 Master 与 Caves 均为 0。未移植：月亮裂隙的虚影附身变异，以及其他生物的尸体。
+
+`c_save()` 导出后重载可恢复 ID、位置、生命、`eater` 的进食间隔、`ispet` 和 `entitytracker`（`leader`、`moonbase`）。`houndfire` 只保存 ID 和位置，读档后重新燃烧。默认 `Cluster_1` 最新 Master 快照含 4 只 `hound`，`firehound`、`houndfire`、`icehound`、`moonhound`、`mutatedhound` 为 0，Caves 均为 0。未接入：万圣节月亮药水让猎犬变异成 `mutatedhound`。
 
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 

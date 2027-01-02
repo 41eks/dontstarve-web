@@ -88,6 +88,11 @@ export class InstanceAnimState extends AnimState {
     return (this.buildArchive ?? '').replace(/^dynamic\//, '').replace(/\.zip$/, '');
   }
 
+  /** AnimState:GetBankHash(): the bank's own name, as SetBank takes it, in place of the engine's hash of it. */
+  GetBankHash(): string {
+    return this.bank ?? '';
+  }
+
   /** AnimState:SetSkin(skin, default_build): the build anim/dynamic/<skin>.zip, or the default without a skin. */
   SetSkin(skin: string, default_build = ''): void {
     this.SetBuild(`dynamic/${skin || default_build}.zip`);

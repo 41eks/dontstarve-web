@@ -14,6 +14,7 @@ import '../../../tests/fixtures/resetAnimationAssets';
 import { expectNear } from '../../../tests/fixtures/luaReplay';
 import { mockItemSpawner } from '../../../tests/fixtures/mockSpawnPrefab';
 import { generateRecordedLoot } from '../../../tests/fixtures/recordedLoot';
+import { recordedScene, sceneLines, traceScene, type Watched } from '../../../tests/fixtures/sceneReplay';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { createTestArea } from '../../../tests/fixtures/tileMapFixture';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -23,7 +24,6 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { MoonBeastSpawner } from '../../componets/src/moonbeastspawner';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { Workable } from '../../componets/src/workable';
-import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { GARGOYLE_CONFIGS, GARGOYLE_IDS, GargoyleInstance, gargoylePrefabs, type GargoyleId } from '../src/gargoyles';
 import { MOONHOUND_ID, type HoundInstance, houndPrefabs } from '../src/hound';
@@ -32,7 +32,6 @@ import { type PigmanInstance, pigmanPrefabs } from '../src/pigman';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
-import { TheSim } from '../src/TheSim';
 import { worldFxPrefabs } from '../src/world_fx';
 
 const position = new Vector3(3, 0, -6);
@@ -149,146 +148,16 @@ it('loads each statue by its work, asks for its art, and is the same after its t
   }
 });
 
-interface SceneOperation {
-  tick: number;
-  entity?: string;
-  kind: string;
-  name: string;
-  args?: unknown[];
-  data?: unknown;
-}
-interface RecordedScene {
-  name: string;
-  steps: Record<string, unknown>[];
-  operations: SceneOperation[];
-}
-async function recorded(profile: string, name: string): Promise<RecordedScene> {
-  const file = new URL(`../../../tools/profile/snapshots/${profile}.json`, import.meta.url);
-  const { scenes } = JSON.parse(await readFile(file, 'utf8')) as { scenes: RecordedScene[] };
-  const scene = scenes.find(candidate => candidate.name === name);
-  if (!scene) {
-    throw new Error(`No scene ${profile}/${name}`);
-  }
-  return scene;
-}
-
-/** What both sides tell of an entity: its spawn, clips, sounds, states and the components' calls that the scenes record. */
-const CALLS = [
-  'SpawnPrefab',
-  'AnimState:PlayAnimation',
-  'SoundEmitter:PlaySound',
-  'workable:SetWorkable',
-  'lootdropper:SetChanceLootTable',
-  'lootdropper:DropLoot',
-  'entitytracker:TrackEntity',
-  'health:Kill',
+/** What both sides tell of an entity beside its spawn and its states. */
+const WATCHED: readonly Watched[] = [
+  ['AnimState:PlayAnimation', InstanceAnimState, 'PlayAnimation', inst => inst.AnimState],
+  ['SoundEmitter:PlaySound', SoundEmitter, 'PlaySound', inst => inst.SoundEmitter],
+  ['workable:SetWorkable', Workable, 'SetWorkable', inst => inst.components.workable],
+  ['lootdropper:SetChanceLootTable', LootDropper, 'SetChanceLootTable', inst => inst.components.lootdropper],
+  ['lootdropper:DropLoot', LootDropper, 'DropLoot', inst => inst.components.lootdropper],
+  ['entitytracker:TrackEntity', EntityTracker, 'TrackEntity', inst => inst.components.entitytracker],
+  ['health:Kill', Health, 'Kill', inst => inst.components.health],
 ];
-type Line = [line: string, tick: number];
-const line = (entity: string, name: string, args: unknown[] = []) =>
-  [
-    entity,
-    name,
-    ...args
-      .filter(arg => typeof arg === 'string' || typeof arg === 'boolean' || arg instanceof PrefabInstance)
-      .map(arg => (arg instanceof PrefabInstance ? arg.entityId : arg)),
-  ].join(' ');
-const luaTrace = ({ operations }: RecordedScene, keeps: (entity: string, tick: number) => boolean): Line[] =>
-  operations
-    .filter(
-      ({ entity, kind, name, tick }) => entity && keeps(entity, tick) && (kind === 'state' || CALLS.includes(name)),
-    )
-    .map(({ entity, kind, name, args, tick }) => [
-      kind === 'state'
-        ? line(entity!, 'state', [name])
-        : line(
-            entity!,
-            name,
-            args?.map(arg => (arg as { entity?: string } | null)?.entity ?? arg),
-          ),
-      tick,
-    ]);
-
-/** The same of the port, from now on. What a constructor does is in neither: its entity has no name yet. */
-function trace(context: Context, named: [string, PrefabInstance][]) {
-  const lines: Line[] = [];
-  const names = new Map(named.map(([name, inst]) => [inst, name]));
-  const counts = new Map<string, number>();
-  /** Which way each entity was turned when it entered its first state. */
-  const turned = new Map<PrefabInstance, number>();
-  const clock = { tick: 0 };
-  const tell = (inst: PrefabInstance | undefined, name: string, args: unknown[] = []) => {
-    const entity = inst && names.get(inst);
-    if (entity) {
-      if (name === 'state' && !turned.has(inst)) {
-        turned.set(inst, inst.rotation);
-      }
-      lines.push([
-        line(
-          entity,
-          name,
-          args.map(arg => (arg instanceof PrefabInstance ? names.get(arg) : arg)),
-        ),
-        clock.tick,
-      ]);
-    }
-  };
-  const owner = (owns: (inst: PrefabInstance) => boolean) => [...names.keys()].find(owns);
-  const watch = (
-    type: { prototype: object },
-    method: string,
-    name: string,
-    owns: (inst: PrefabInstance) => unknown,
-  ) => {
-    const original = Reflect.get(type.prototype, method) as (...args: unknown[]) => unknown;
-    vi.spyOn(type.prototype as Record<string, () => unknown>, method).mockImplementation(function (
-      this: unknown,
-      ...args: unknown[]
-    ) {
-      tell(
-        owner(inst => owns(inst) === this),
-        name,
-        args,
-      );
-      return original.apply(this, args);
-    } as never);
-  };
-  watch(InstanceAnimState, 'PlayAnimation', 'AnimState:PlayAnimation', inst => inst.AnimState);
-  watch(SoundEmitter, 'PlaySound', 'SoundEmitter:PlaySound', inst => inst.SoundEmitter);
-  watch(Workable, 'SetWorkable', 'workable:SetWorkable', inst => inst.components.workable);
-  watch(LootDropper, 'SetChanceLootTable', 'lootdropper:SetChanceLootTable', inst => inst.components.lootdropper);
-  watch(LootDropper, 'DropLoot', 'lootdropper:DropLoot', inst => inst.components.lootdropper);
-  watch(EntityTracker, 'TrackEntity', 'entitytracker:TrackEntity', inst => inst.components.entitytracker);
-  watch(Health, 'Kill', 'health:Kill', inst => inst.components.health);
-  watch(StateGraphInstance, 'goToState', 'state', inst => (inst as HoundInstance).sg);
-  // mockItemSpawner has put its mock there.
-  const spawner = vi.mocked(TheSim.SpawnPrefab);
-  const spawn = spawner.getMockImplementation()!;
-  spawner.mockImplementation(((prefab: string, at: Vector3, skin?: string) => {
-    const inst = spawn(prefab, at, skin) as PrefabInstance | undefined;
-    if (inst) {
-      const count = (counts.get(prefab) ?? 0) + 1;
-      counts.set(prefab, count);
-      names.set(inst, `${prefab}#${count}`);
-      tell(inst, 'SpawnPrefab');
-    }
-    return inst;
-  }) as never);
-  return {
-    lines,
-    turned,
-    advance(ticks: number) {
-      for (let i = 0; i < ticks; i++) {
-        clock.tick += 1;
-        scheduler.advance(1 / 30);
-      }
-    },
-    spawned: (name: string) => [...names].find(([, id]) => id === name)?.[0],
-    context,
-  };
-}
-/** A state's own data is no part of the line. */
-const stateless = (lines: readonly Line[]): Line[] =>
-  lines.map(([text, tick]) => [text.replace(/( state \S+) .*$/, '$1'), tick]);
 
 const standIn = (context: Context, id: string, at: Vector3) => {
   const inst = new PrefabInstance('moonbase', new SpriteState({ name: '', none: true }));
@@ -304,12 +173,12 @@ it.each(
     (['petrify-reanimate', 'petrify-asleep', 'mined-reanimate'] as const).map(name => [prefab, name] as const),
   ),
 )('replays the recorded %s %s', async (prefab, name) => {
-  const scene = await recorded(prefab, name);
+  const scene = await recordedScene(prefab, name);
   const context = await setup();
   try {
     const subject = context.prefabs.spawn(prefab, position) as GargoyleInstance;
     const base = standIn(context, 'base', new Vector3(6, 0, -6));
-    const { lines, turned, advance, spawned } = trace(context, [
+    const { lines, turned, advance, spawned } = traceScene(WATCHED, [
       ['subject', subject],
       ['base', base],
     ]);
@@ -365,8 +234,8 @@ it.each(
       (entity: string, tick: number): boolean =>
         entity === 'subject' || entity.startsWith('gargoyle_') || (entity === creature && tick <= last);
     expectNear(
-      stateless(lines).filter(([text, tick]) => keeps(over + 1)(text.split(' ')[0], tick)),
-      luaTrace(scene, keeps(over)),
+      lines.filter(([text, tick]) => keeps(over + 1)(text.split(' ')[0], tick)),
+      sceneLines(scene, WATCHED, keeps(over)),
       1,
     );
     const luaSaves = scene.operations.filter(op => op.kind === 'save');
@@ -407,7 +276,7 @@ it.each([
   ['gargoyle_werepigatk', 'moonpig', false],
   ['gargoyle_werepigatk', 'moonpig', true],
 ] as const)('%s: a %s (asleep: %s) leaves the recorded statue as the charge ends', async (profile, prefab, asleep) => {
-  const scene = await recorded(profile, asleep ? 'creature-petrifies-asleep' : 'creature-petrifies');
+  const scene = await recordedScene(profile, asleep ? 'creature-petrifies-asleep' : 'creature-petrifies');
   const statue = scene.operations.find(op => op.name === 'SpawnPrefab' && /^gargoyle_/.test(op.entity!))!;
   const id = statue.entity!.split('#')[0] as GargoyleId;
   const context = await setup();
@@ -419,7 +288,7 @@ it.each([
     if ('named' in creature.components) {
       creature.components.named.SetName('Porkchop');
     }
-    const { lines, advance, spawned } = trace(context, [['subject', creature]]);
+    const { lines, advance, spawned } = traceScene(WATCHED, [['subject', creature]]);
     const list = GARGOYLE_IDS.filter(other => GARGOYLE_CONFIGS[other].reanimate.prefab === prefab);
     vi.spyOn(Math, 'random').mockReturnValue((list.indexOf(id) + 0.5) / list.length);
     if (asleep) {
@@ -435,7 +304,7 @@ it.each([
     const keeps = (entity: string) => entity.startsWith('gargoyle_');
     expectNear(
       lines.filter(([text]) => keeps(text)),
-      luaTrace(scene, keeps).map(([text, tick]) => [text, tick - statue.tick]),
+      sceneLines(scene, WATCHED, keeps).map(([text, tick]) => [text, tick - statue.tick]),
       1,
     );
   } finally {

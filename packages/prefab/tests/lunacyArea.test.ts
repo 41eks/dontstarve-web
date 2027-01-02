@@ -55,6 +55,18 @@ it('maps each topology node centre back to its node through the imported nodeidt
   expect(topology.nodes.filter(node => node.tags?.includes('lunacyarea')).length).toBeGreaterThan(0);
 });
 
+it('weighs the lunar island 1 and the mainland 0, as the chance of a corpse mutating there', () => {
+  TheWorld.BindTopology(topology);
+  const at = (lunacy: boolean) => {
+    const { x, z } = topology.nodes.find(
+      node =>
+        !!node.tags?.includes('lunacyarea') === lunacy && FindVisualNodeAtPoint(map, topology, node).node === node,
+    )!;
+    return map.GetLunacyAreaModifier(x, 0, z);
+  };
+  expect([at(true), at(false)]).toEqual([1, 0]);
+});
+
 it('turns the player lunacy on the lunar island and back to insanity on the mainland, via areaaware', async () => {
   const lunar = topology.nodes.find(node => node.tags?.includes('lunacyarea'))!;
   const mainland = topology.nodes.find(

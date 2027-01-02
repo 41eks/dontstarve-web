@@ -2690,6 +2690,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -3560,6 +3564,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -4137,6 +4145,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -4210,6 +4222,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -4232,6 +4248,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -4302,6 +4322,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -4869,6 +4893,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4884,6 +4909,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4899,6 +4925,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4914,6 +4941,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4929,6 +4957,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -4944,6 +4973,7 @@
    "dontstarve/characters/wurt/merm/buff",
    "dontstarve/characters/wurt/merm/transform_pre",
    "dontstarve/common/together/armor/cactus",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/tentacle/tentacle_splat",
    "dontstarve_DLC001/creatures/bearger/swhoosh"
   ],
@@ -5216,6 +5246,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -5421,6 +5455,7 @@
    "dontstarve/wilson/use_axe_mushroom"
   ],
   "mutated_penguin": [
+   "turnoftides/creatures/together/mutated_hound/punch",
    "dontstarve/creatures/slurtle/bite",
    "dontstarve/creatures/pengull/splash"
   ],
@@ -5457,6 +5492,10 @@
    "turnoftides/creatures/together/mutated_hound/death",
    "turnoftides/creatures/together/mutated_hound/growl",
    "turnoftides/creatures/together/mutated_hound/hurt",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],
@@ -5814,6 +5853,7 @@
    "dontstarve/maxwell/shadowmax_despawn"
   ],
   "penguin": [
+   "turnoftides/creatures/together/mutated_hound/punch",
    "dontstarve/creatures/slurtle/bite",
    "dontstarve/creatures/pengull/splash"
   ],
@@ -7185,6 +7225,8 @@
    "dontstarve/common/together/electricity/electrocute_immune"
   ],
   "spider": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/die",
    "dontstarve/creatures/spider/walk_spider",
    "dontstarve/creatures/spider/scream",
@@ -7208,6 +7250,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_dropper": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/eat",
    "dontstarve/creatures/cavespider/fallAsleep",
@@ -7227,6 +7271,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_healer": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/eat",
    "dontstarve/creatures/cavespider/fallAsleep",
@@ -7251,6 +7297,8 @@
    "webber1/creatures/spider_cannonfodder/heal_fartcloud"
   ],
   "spider_hider": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/die",
    "dontstarve/creatures/cavespider/walk_spider",
@@ -7270,6 +7318,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_moon": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/eat",
    "dontstarve/creatures/cavespider/fallAsleep",
@@ -7288,6 +7338,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_spitter": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/die",
    "dontstarve/creatures/cavespider/walk_spider",
@@ -7308,6 +7360,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_warrior": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/eat",
    "dontstarve/creatures/cavespider/fallAsleep",
@@ -7327,6 +7381,8 @@
    "dontstarve/creatures/spiderwarrior/wakeUp"
   ],
   "spider_water": [
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
    "dontstarve/creatures/spider/die",
    "dontstarve/creatures/spider/descend",
    "dontstarve/creatures/cavespider/eat",
@@ -7416,6 +7472,9 @@
    "dontstarve/creatures/spiderwarrior/fallAsleep",
    "dontstarve/creatures/spiderwarrior/sleeping",
    "dontstarve/creatures/spiderwarrior/wakeUp"
+  ],
+  "spiderqueen": [
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump"
   ],
   "splash_green_large": [
    "turnoftides/common/together/water/splash/large"
@@ -8043,6 +8102,10 @@
    "dontstarve/creatures/hound/growl",
    "dontstarve/creatures/hound/hurt",
    "dontstarve/creatures/together/clayhound/howl",
+   "turnoftides/creatures/together/mutated_hound/mutate",
+   "turnoftides/creatures/together/mutated_hound/punch",
+   "lunarhail_event/creatures/lunar_mutation/mutate_crack_thump",
+   "dontstarve/movement/body_fall",
    "rifts3/chewing/hounds",
    "dontstarve/common/destroy_pot"
   ],

@@ -45,6 +45,7 @@ import {
 import { TheSim } from './TheSim';
 import { TheWorld } from './TheWorld';
 import { SpawnPrefab } from './SpawnPrefab';
+import { ErodeAway } from './simutil';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -562,6 +563,57 @@ export function MakeMediumBurnableCharacter(
   const propagator = MakeSmallPropagator(inst);
   propagator.acceptsheat = false;
   return [burnable, propagator];
+}
+
+/** The charred colour DefaultBurntCorpseFn and DefaultExtinguishCorpseFn give AnimState:SetMultColour. */
+const CHARRED = [0.2, 0.2, 0.2, 1] as const;
+
+/** standardcomponents.lua 132-140. */
+export function DefaultBurntCorpseFn(inst: PrefabInstance): void {
+  const burnable = (inst.components as { burnable: Burnable }).burnable;
+  if (!burnable.nocharring) {
+    inst.AnimState.SetMultColour(...CHARRED);
+  }
+  burnable.fastextinguish = true;
+  inst.addTag('NOCLICK');
+  inst.persists = false;
+  ErodeAway(inst);
+}
+
+/** standardcomponents.lua 142-156. */
+export function DefaultExtinguishCorpseFn(inst: PrefabInstance): void {
+  const { burnable } = inst.components as { burnable?: Burnable };
+  //NOTE: nil check burnable in case we reach here via removing burnable component
+  if (inst.persists && burnable !== undefined) {
+    if (!burnable.nocharring) {
+      inst.AnimState.SetMultColour(...CHARRED);
+    }
+    inst.addTag('NOCLICK');
+    inst.persists = false;
+    if (burnable.fastextinguish) {
+      ErodeAway(inst);
+    } else {
+      inst.DoTaskInTime(0.5 + Math.random() * 0.5, ErodeAway);
+    }
+  }
+}
+
+/** standardcomponents.lua 303-314. */
+export function MakeMediumBurnableCorpse(
+  inst: PrefabInstance,
+  time?: number,
+  sym?: string,
+  offset?: BurnOffset,
+  scale?: number,
+): readonly [Burnable, Propagator] {
+  const burnable = addComponent(inst, 'burnable', Burnable);
+  burnable.SetFXLevel(2);
+  burnable.SetBurnTime(time ?? 8);
+  addCharacterBurnFX(burnable, sym, offset, scale);
+  burnable.SetOnExtinguishFn(() => DefaultExtinguishCorpseFn(inst));
+  burnable.SetOnBurntFn(() => DefaultBurntCorpseFn(inst));
+
+  return [burnable, MakeSmallPropagator(inst)];
 }
 
 /** standardcomponents.lua MakeLargeBurnableCharacter (Lua 271-282). */

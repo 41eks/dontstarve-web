@@ -137,7 +137,7 @@ export type OnClayUpdateOffset = (inst: unknown, offset: unknown) => void;
 export type fnclay = () => HoundInstance;
 
 /** LoadCorpseData from prefabs/hound.lua:797. No recorded scenario runs it. */
-export type LoadCorpseData = (inst: unknown, corpse: unknown) => void;
+export type LoadCorpseData = (inst: HoundInstance, corpse: PrefabInstance) => void;
 
 /** fnmutated from prefabs/hound.lua:812. */
 export type fnmutated = () => HoundInstance;

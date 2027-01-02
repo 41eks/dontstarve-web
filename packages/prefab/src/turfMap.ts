@@ -28,6 +28,8 @@ import {
   TILLSOIL_IGNORE_TAGS,
 } from './mapEntities';
 import { TheSim } from './TheSim';
+import { TheWorld } from './TheWorld';
+import { FindVisualNodeAtPoint } from './topology';
 import type { ReadonlyVector3 } from './transform';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { FirstPlatformCovers, GetPlatformAtPoint } from './walkablePlatformMap';
@@ -250,6 +252,26 @@ export class TurfMap implements GroundTerrain {
   /** Inclusive-exclusive signed cell range [min, max) covering the generated world on both axes. */
   cellRange(): { min: number; max: number } {
     return { min: Math.floor(-this.size / 2 / TILE_SIZE), max: Math.ceil(this.size / 2 / TILE_SIZE) };
+  }
+
+  /**
+   * Map:GetLunacyAreaModifier(x, y, z), map.lua 1088-1099: 1 in a lunacy area, and half as much again for each further
+   * reason. Not ported of CHECK_LUNACY_FNS: an awake Alter, a rift's full moon and a moonstorm (Lua 1058-1068), and the
+   * LUNAR_MARSH tile, which has no definition.
+   */
+  GetLunacyAreaModifier(x: number, y: number, z: number): number {
+    const EXTRA_MODIFIER = 0.5;
+    let modifier = 0;
+    for (const lunacy of [
+      this.GetTileAtPoint(x, y, z) === WORLD_TILES.RIFT_MOON,
+      FindVisualNodeAtPoint(this, TheWorld.topology, { x, z }).node?.tags?.includes('lunacyarea'),
+    ]) {
+      if (lunacy) {
+        // Each extra lunacy modifier adds a 50% additive increase
+        modifier = Math.max(1, modifier + EXTRA_MODIFIER);
+      }
+    }
+    return modifier;
   }
 
   /** Map:GetTileCoordsAtPoint(x, y, z): the signed grid cell holding a ground position. */

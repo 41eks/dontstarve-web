@@ -1,6 +1,7 @@
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { CombatInst } from '../../componets/src/combat';
 import { HOUND_CONFIG as CONFIG } from '../../prefab/src/generated/hound.schema';
+import { HOUNDCORPSE_CONFIG } from '../../prefab/src/generated/houndcorpse.schema';
 import { MOONHOUND_CONFIG } from '../../prefab/src/generated/moonhound.schema';
 import type { HoundInstance as Inst } from '../../prefab/src/hound';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -21,13 +22,12 @@ import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { TheWorld } from '../../prefab/src/TheWorld';
 
 /**
- * stategraphs/SGhound.lua, for the hound, firehound, icehound, moonhound, mutatedhound and warglet. Not ported, as none of
+ * stategraphs/SGhound.lua, for the hound, firehound, icehound, moonhound, mutatedhound, warglet and houndcorpse. Not ported, as none of
  * them reaches it or what it needs is missing:
  * - the clay hound's becomestatue event (Lua 116-120), statue, reanimatestatue and transformstatue states (Lua
  *   830-955) and their helpers, and its branches in taunt, death and the run timeline;
  * - mutated_spawn (Lua 959-979), which no source enters, and surprise_spawn (Lua 983-1005), which only
- *   giftsurprise.lua does; their clips are in the houndcorpse's hound_basic_transformation.zip;
- * - OnCorpseChomped (Lua 123), the houndcorpse prefab's states and AddLunarPreRiftMutationStates (Lua 1088 onwards).
+ *   giftsurprise.lua does; their clips are in the houndcorpse's hound_basic_transformation.zip.
  */
 export type HoundStateName =
   | 'idle'
@@ -61,6 +61,10 @@ export type HoundStateName =
   | 'electrocute'
   | 'electrocute_pst'
   | 'corpse'
+  | 'corpse_idle'
+  | 'corpse_hit'
+  | 'corpse_prerift_mutate'
+  | 'corpse_prerift_mutate_pst'
   | 'hop_pre'
   | 'hop_pst'
   | 'hop_antic'
@@ -101,7 +105,8 @@ interface HoundSpec {
     tryexit: boolean;
     embarked: boolean;
     deathtimeelapsed: number;
-    // sg.mem: read by the lunar mutation of a corpse, which is not ported.
+    mutantprefab: string;
+    // sg.mem: read by the lunar mutation of a corpse.
     nolunarmutate: boolean;
     // sg.mem: a warglet that was busy when its brain asked for a howl.
     dohowl: boolean;
@@ -123,6 +128,7 @@ interface HoundSpec {
     howl: { readonly count?: number; readonly howl?: boolean };
     hop_pst: boolean | undefined;
     death: boolean | undefined;
+    corpse_prerift_mutate: string;
     workmoonbase: PrefabInstance;
     reanimate: ReanimateData;
   };
@@ -280,7 +286,7 @@ const onheardwhistle = luaFunction('SGhound.heardwhistle', (inst: Inst, data: { 
   }
 });
 
-// Lua 97-105. The brain's SelectCarcass sends it for a "creaturecorpse"; no corpse prefab is ported.
+// Lua 97-105. The brain's SelectCarcass sends it for a "creaturecorpse".
 const onchomp = luaFunction('SGhound.chomp', (inst: Inst, data: { readonly target?: PrefabInstance } | undefined) => {
   if (data !== undefined && data.target !== undefined && !inst.components.health.IsDead()) {
     if (inst.sg.hasStateTag('chewing')) {
@@ -853,14 +859,50 @@ const HideEyeFX = luaFunction('HideEyeFX', (inst: Inst): void => {
 CommonStates.AddFrozenStates(states, HideEyeFX, ShowEyeFX);
 CommonStates.AddElectrocuteStates(states);
 // Lua 1076-1086
-CommonStates.AddCorpseStates(states, {
-  corpse: inst => {
-    const { amphibiouscreature } = inst.components;
-    return amphibiouscreature !== undefined && amphibiouscreature.in_water
-      ? [oceanClips.death_idle.name, true]
-      : undefined;
+CommonStates.AddCorpseStates(
+  states,
+  {
+    corpse: inst => {
+      const { amphibiouscreature } = inst.components;
+      return amphibiouscreature !== undefined && amphibiouscreature.in_water
+        ? [oceanClips.death_idle.name, true]
+        : undefined;
+    },
   },
-});
+  undefined,
+  // StateGraph("hound").."corpse"
+  HOUNDCORPSE_CONFIG.prefab,
+);
+// Lua 1088-1120
+const SoundFrameEvent = (frame: number, path: SoundEventPath) =>
+  FrameEvent(frame, inst => inst.SoundEmitter.PlaySound(path));
+CommonStates.AddLunarPreRiftMutationStates(
+  states,
+  {
+    mutate_timeline: [
+      SoundFrameEvent(11, 'lunarhail_event/creatures/lunar_mutation/mutate_crack_thump'),
+      SoundFrameEvent(21, 'turnoftides/creatures/together/mutated_hound/punch'),
+      SoundFrameEvent(31, 'dontstarve/movement/body_fall'),
+      SoundFrameEvent(40, 'turnoftides/creatures/together/mutated_hound/punch'),
+      SoundFrameEvent(47, 'turnoftides/creatures/together/mutated_hound/punch'),
+      SoundFrameEvent(54, 'turnoftides/creatures/together/mutated_hound/punch'),
+      SoundFrameEvent(59, 'lunarhail_event/creatures/lunar_mutation/mutate_crack_thump'),
+      SoundFrameEvent(73, 'lunarhail_event/creatures/lunar_mutation/mutate_crack_thump'),
+    ],
+    mutatepst_timeline: [FrameEvent(18, sound('howl'))],
+  },
+  {
+    mutate: HOUNDCORPSE_CONFIG.clips.mutated_hound_reviving.name,
+    mutate_pst: HOUNDCORPSE_CONFIG.clips.mutated_hound_spawn.name,
+  },
+  {
+    mutate_onenter: inst => {
+      inst.SoundEmitter.PlaySound('turnoftides/creatures/together/mutated_hound/mutate');
+      inst.SoundEmitter.PlaySound('turnoftides/creatures/together/mutated_hound/punch');
+    },
+  },
+  { mutated_spawn_timing: 104 * FRAMES, post_mutate_state: 'taunt' },
+);
 CommonStates.AddInitState(states, 'taunt');
 
 /** StateGraph("hound", states, events, "init", actionhandlers): init enters taunt at once. */
@@ -886,6 +928,9 @@ export function HoundStateGraph(inst: Inst): HoundStateGraph {
   sg.listenForEvent('workmoonbase', (inst, data) =>
     onworkmoonbase(inst, data as { moonbase?: PrefabInstance } | undefined),
   );
+  // Lua 123
+  const corpsechomped = CommonHandlers.OnCorpseChomped<Inst, Name, HoundSpec>();
+  sg.listenForEvent('chomped', corpsechomped.fn as (inst: Inst, data: unknown) => void);
   sg.goToState('init');
   return sg;
 }

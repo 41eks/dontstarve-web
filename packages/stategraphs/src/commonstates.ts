@@ -4,8 +4,10 @@ import {
   CanEntityBeElectrocuted,
   ELECTROCUTE_DEFAULT_DELAY,
   EntityHasCorpse,
+  GetCreatureImpactSound,
   InventoryIsInsulated,
   IsEntityElectricImmune,
+  TryEntityToCorpse,
   type ElectrocuteInst,
 } from '../../componets/src/componentutil';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -17,6 +19,8 @@ import type { Drownable } from '../../componets/src/drownable';
 import { DiffAngle } from '../../prefab/src/simutil';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
+import { removeComponent } from '../../prefab/src/components';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import {
   EventHandler,
@@ -32,9 +36,8 @@ import {
 /**
  * stategraphs/commonstates.lua: the CommonHandlers and CommonStates a stategraph builds from, kept under their Lua
  * names with `inst` first. Each graph that uses one adds the states and handlers it builds; nothing here is copied
- * into a graph. Ported as far as a ported graph uses them (SGgrassgekko, SGspider). Not ported: of
- * AddCorpseStates all but the dying creature's corpse state (no corpsepersistmanager or
- * creature corpse prefabs, so TryEntityToCorpse makes none); the electrocute_fx prefab (spawn_electrocute_fx returns
+ * into a graph. Ported as far as a ported graph uses them (SGgrassgekko, SGspider). Of the creature
+ * corpses only the hound's is ported (prefabs/corpses.lua), so the other graphs' mobs fade. Not ported: the electrocute_fx prefab (spawn_electrocute_fx returns
  * no fx); pinnable (no prefab ports it).
  */
 
@@ -53,6 +56,7 @@ export interface CommonStatesSG {
   hasAnyStateTag(...tags: readonly string[]): boolean;
   goToState(name: string, data?: unknown): void;
   setTimeout(duration: number): void;
+  removeStateTag(tag: string): void;
 }
 
 /** The skip_cooldown_fn a creature may give hit_recovery_delay. */
@@ -87,7 +91,7 @@ export interface CommonStatesInst extends ElectrocuteInst {
   readonly physics: Parameters<typeof RemovePhysicsColliders>[0]['physics'];
   /** EntityScript:DropDeathLoot. */
   DropDeathLoot(): void;
-  /** EntityScript:GetDeathLootLevel: deathloothandler is not ported, so 0. */
+  /** EntityScript:GetDeathLootLevel: 0 for the creatures whose corpse is not ported, which have no deathloothandler. */
   GetDeathLootLevel(): number;
   PushEvent(event: string, data?: unknown): void;
   /** GetTime(). */
@@ -563,7 +567,7 @@ export const onexitthaw = luaFunction('onexitthaw', (inst: CommonStatesInst): vo
   inst.AnimState.ClearOverrideSymbol('swap_frozen');
 });
 
-/** oncorpsedeathanimover: is_corpsing needs CanEntityBecomeCorpse, which is not ported, so it is never set. */
+/** oncorpsedeathanimover. */
 export const oncorpsedeathanimover = luaFunction('oncorpsedeathanimover', (inst: CommonStatesInst): void => {
   const is_corpsing = inst.components.health?.is_corpsing;
   if (inst.AnimState.AnimDone() && is_corpsing) {
@@ -638,6 +642,13 @@ export const onattack = luaFunction('onattack', (inst: CommonStatesInst): void =
   }
 });
 
+// Lua 2901-2905
+export const oncorpsechomped = luaFunction('oncorpsechomped', (inst: CommonStatesInst, data: EventData<'chomped'>) => {
+  if (inst.sg.hasStateTag('corpse') && !inst.sg.hasStateTag('hit')) {
+    inst.sg.goToState('corpse_hit', data);
+  }
+});
+
 export const CommonHandlers = {
   OnLocomote,
   OnAttack: <
@@ -702,6 +713,11 @@ export const CommonHandlers = {
     Name extends string,
     Spec extends StateGraphSpec = DefaultStateGraphSpec,
   >() => handler<Inst, Name, Spec, 'death'>('death', ondeath),
+  OnCorpseChomped: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'chomped'>('chomped', oncorpsechomped),
 };
 
 /** CommonHandlers.OnNoSleepAnimOver(nextstate), Lua 1664-1676. */
@@ -1978,27 +1994,33 @@ export interface CorpseInst extends CommonStatesInst {
 }
 
 /**
- * CommonStates.AddCorpseStates(states, anims, fns, overridecorpseprefab), Lua 2498-2563: the mob's `corpse` state.
- * Not ported: `anims` and `fns` (no ported graph passes them), and the states of the corpse prefab (Lua 2565-2700,
- * corpse_idle onwards); no creature corpse prefab is ported.
+ * CommonStates.AddCorpseStates(states, anims, fns, overridecorpseprefab), Lua 2521-2636: the mob's `corpse` state, and
+ * its corpse prefab's corpse_idle and corpse_hit. A graph here has no name, so `overridecorpseprefab` is given for
+ * `inst.sg.sg.name.."corpse"` too, where that prefab is ported.
  */
 function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
-  anims?: { corpse?: (inst: Inst) => readonly [anim: string, loop: boolean] | undefined },
+  anims?: {
+    corpse?: (inst: Inst) => readonly [anim: string, loop: boolean] | undefined;
+    corpse_hit?: string;
+  },
   fns?: { corpseonenter?: (inst: Inst) => void },
   overridecorpseprefab?: string,
 ): void {
-  void overridecorpseprefab;
   // Lua 2501-2507. Not ported (Lua 2504-2506): fns.corpseonerode.
   const DoCorpseErode = (inst: Inst): void => {
     inst.erosion.start();
   };
   // Lua 2509-2527
   const TryReplaceWithCorpsePrefab = (inst: Inst): void => {
-    // Not ported (Lua 2510-2511): TryEntityToCorpse(inst, corpseprefab). CanEntityBecomeCorpse needs the
-    // corpsepersistmanager or a lunar rift mutation, neither ported, so no corpse is made.
-    //     local corpseprefab = overridecorpseprefab or inst.sg.sg.name.."corpse"
-    //     local corpse = TryEntityToCorpse(inst, corpseprefab) or nil
+    const corpse =
+      overridecorpseprefab === undefined
+        ? undefined
+        : TryEntityToCorpse(inst as unknown as PrefabInstance, overridecorpseprefab);
+    if (corpse !== undefined) {
+      // Not ported (Lua 2548-2549): fns.corpseoncreate, which no ported graph passes.
+      return;
+    }
     inst.addTag('NOCLICK');
     inst.persists = false;
     RemovePhysicsColliders(inst);
@@ -2015,7 +2037,7 @@ function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec exte
   states.push(
     State<Inst, Name, Spec>({
       name: 'corpse' as Name,
-      tags: ['dead', 'busy', 'noattack'],
+      tags: ['dead', 'busy', 'noattack', 'noknockback'],
       onenter: inst => {
         // Lua 2534-2536
         fns?.corpseonenter?.(inst);
@@ -2037,6 +2059,122 @@ function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec exte
       ],
       timeline: [TimeEvent<Inst, Name, Spec>(1 * FRAMES, TryReplaceWithCorpsePrefab)], // a 1 frame delay in case we are loading
       ontimeout: DoCorpseErode,
+    }),
+    // For corpse prefab
+    // Lua 2585-2601
+    State<Inst, Name, Spec>({
+      name: 'corpse_idle' as Name,
+      tags: ['corpse', 'noknockback'],
+      // Not ported (Lua 2592-2594): start_anim, which no ported corpse is entered with.
+      onenter: inst => {
+        const [anim, loop] = anims?.corpse?.(inst) ?? [undefined, undefined];
+        inst.AnimState.PlayAnimation(anim ?? 'corpse', loop);
+      },
+    }),
+    // Lua 2603-2636
+    State<Inst, Name, Spec>({
+      name: 'corpse_hit' as Name,
+      tags: ['corpse', 'hit', 'noknockback'],
+      // Not ported (Lua 2610-2612): data.weapon_sound_modifier, which no source of `chomped` sends.
+      onenter: inst => {
+        inst.AnimState.PlayAnimation(anims?.corpse_hit ?? 'corpse_hit');
+        inst.SoundEmitter?.PlaySound(GetCreatureImpactSound(inst, 'dull') as SoundEventPath);
+      },
+      timeline: [
+        // Allow being hit again.
+        TimeEvent<Inst, Name, Spec>(6 * FRAMES, inst => (inst.sg as CommonStatesSG).removeStateTag('hit')),
+      ],
+      events: [
+        handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState('corpse_idle');
+          }
+        }),
+      ],
+    }),
+  );
+}
+
+/** What the mutant AddLunarPreRiftMutationStates spawns may have. */
+type MutantInst = PrefabInstance & {
+  sg?: { goToState(name: 'corpse_prerift_mutate_pst'): void };
+  OnMutatePost?(): void;
+  LoadCorpseData?(corpse: PrefabInstance): void;
+};
+
+/** What the corpse's side of the mutation reaches on its inst. */
+interface MutatingCorpse extends PrefabInstance {
+  DropCorpseLoot(): void;
+}
+
+/**
+ * CommonStates.AddLunarPreRiftMutationStates(states, timelines, anims, fns, data), Lua 2657-2745. Not ported, as no
+ * ported graph passes them: fns.mutate_createmutant, mutatepst_onenter and mutatepst_onanimover.
+ */
+function AddLunarPreRiftMutationStates<Inst extends CorpseInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines: { mutate_timeline?: Timeline<Inst, Name, Spec>; mutatepst_timeline?: Timeline<Inst, Name, Spec> },
+  anims: { mutate?: string; mutate_pst?: string },
+  fns: { mutate_onenter?: (inst: Inst) => void },
+  data: { mutated_spawn_timing: number; post_mutate_state?: Name },
+): void {
+  states.push(
+    // These states are played on the corpse
+    State<Inst, Name, Spec>({
+      name: 'corpse_prerift_mutate' as Name,
+      tags: ['prerift_mutating'],
+      onenter: (inst: Inst, mutantprefab?: unknown) => {
+        fns.mutate_onenter?.(inst);
+        inst.AnimState.PlayAnimation(anims.mutate ?? 'reviving');
+        (inst.sg as CommonStatesSG).setTimeout(data.mutated_spawn_timing);
+        (inst.sg.statemem as { mutantprefab?: string }).mutantprefab = mutantprefab as string;
+      },
+      ontimeout: inst => {
+        const corpse = inst as unknown as MutatingCorpse;
+        const { mutantprefab } = inst.sg.statemem as { mutantprefab: string };
+        const mutant = SpawnPrefab(mutantprefab, corpse.getPosition()) as unknown as MutantInst;
+        mutant.setRotation(corpse.rotation);
+
+        if (mutant.sg !== undefined) {
+          mutant.sg.goToState('corpse_prerift_mutate_pst');
+        } else {
+          mutant.OnMutatePost?.(); // For special cases like the moon spider den
+        }
+
+        mutant.LoadCorpseData?.(corpse);
+
+        corpse.addTag('NOCLICK');
+        corpse.addTag('NOBLOCK');
+        corpse.removeTag('creaturecorpse');
+        removeComponent(corpse, 'inspectable');
+        removeComponent(corpse, 'burnable');
+        removeComponent(corpse, 'propagator');
+        corpse.DropCorpseLoot();
+        corpse.DynamicShadow!.Enable(false);
+
+        (inst.sg as CommonStatesSG).removeStateTag('prerift_mutating');
+        corpse.OnEntitySleep = () => corpse.remove();
+        corpse.persists = false;
+      },
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', inst => (inst as unknown as MutatingCorpse).remove())],
+      timeline: timelines.mutate_timeline,
+    }),
+    // These states are played on the actual mutation mob
+    State<Inst, Name, Spec>({
+      name: 'corpse_prerift_mutate_pst' as Name,
+      tags: ['prerift_mutating', 'busy'],
+      onenter: inst => {
+        inst.components.locomotor!.Stop();
+        inst.AnimState.PlayAnimation(anims.mutate_pst ?? 'mutated_spawn');
+      },
+      timeline: timelines.mutatepst_timeline,
+      events: [
+        handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState(data.post_mutate_state ?? 'idle');
+          }
+        }),
+      ],
     }),
   );
 }
@@ -2588,4 +2726,5 @@ export const CommonStates = {
   AddVoidFallStates,
   AddInitState,
   AddCorpseStates,
+  AddLunarPreRiftMutationStates,
 };

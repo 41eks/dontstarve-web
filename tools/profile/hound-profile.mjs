@@ -283,6 +283,7 @@ export function houndSignatures(snapshot, { instance = 'HoundInstance', imports 
     OnSave: { parameters: [instance, 'HoundSaveData'], returnType: 'void' },
     OnLoad: { parameters: [instance, 'HoundSaveData | undefined'], returnType: 'void' },
     SaveCorpseData: { parameters: [instance, entity], returnType: 'void' },
+    LoadCorpseData: { parameters: [instance, entity], returnType: 'void' },
     DoFireExplosion: { parameters: [instance, '{ readonly cause?: string } | undefined'], returnType: 'void' },
     DoIceExplosion: { parameters: [instance, '{ readonly cause?: string } | undefined'], returnType: 'void' },
     OnMoonPetrify: inst,

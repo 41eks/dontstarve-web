@@ -33,6 +33,8 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { WorldContentKey } from '../../signals/src/worldContent';
 import { addComponent, removeComponent } from './components';
 import type { GargoyleInstance } from './gargoyles';
+import { HOUNDCORPSE_CONFIG } from './generated/houndcorpse.schema';
+import { DeathLootHandler, DropDeathLoot, GetDeathLootLevel } from '../../componets/src/deathloothandler';
 import { FIREHOUND_CONFIG } from './generated/firehound.schema';
 import { HOUND_CONFIG } from './generated/hound.schema';
 import { ICEHOUND_CONFIG } from './generated/icehound.schema';
@@ -64,9 +66,8 @@ import { SpawnPrefab } from './SpawnPrefab';
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
  * (mutatedhound) over fncommon, and fnfiredrop (houndfire). Not ported:
- * - clayhound, hedgehound and houndcorpse with their functions and fncommon's "clay" branches (Lua 344-384, 485-489,
- *   565-571, 756-788, 856 onwards);
- * - SaveCorpseData (Lua 447-457), which only TryEntityToCorpse of a corpse prefab calls.
+ * - clayhound and hedgehound with their functions and fncommon's "clay" branches (Lua 344-384, 485-489, 565-571,
+ *   756-788, 856 onwards).
  */
 export const HOUND_ID = HOUND_CONFIG.prefab;
 export const MOONHOUND_ID = MOONHOUND_CONFIG.prefab;
@@ -139,10 +140,22 @@ const bankTimings = (
   lengths: new Map(Object.entries(clipSeconds)),
   frameRates: new Map(Object.values(clips).map(clip => [clip.name, clip.frames / clipSeconds[clip.name]] as const)),
 });
-const LAND_TIMINGS = bankTimings(CONFIG.clips, CONFIG.clipSeconds);
+const { corpse, mutated_hound_spawn } = HOUNDCORPSE_CONFIG.clips;
+const LAND_TIMINGS = bankTimings(
+  { ...CONFIG.clips, corpse, mutated_hound_spawn },
+  { ...CONFIG.clipSeconds, ...HOUNDCORPSE_CONFIG.clipSeconds },
+);
 /** The bank amphibiouscreature.lua OnEnterOcean sets, whose anim.bin times its clips apart from the land bank's. */
 const WATER_BANK = `${CONFIG.bank}_water`;
 const WATER_TIMINGS = bankTimings(CONFIG.oceanClips, CONFIG.oceanClipSeconds);
+
+/** The archive of the clip a mutatedhound comes out of a houndcorpse with, which the engine has from the corpse's assets. */
+const [TRANSFORMATION_ARCHIVE] = HOUNDCORPSE_CONFIG.archives;
+/** An `animationArchives`' third archive holds only the build. */
+const bankArchives = (config: { readonly animationArchives: readonly string[]; readonly buildArchive: string }) => [
+  ...config.animationArchives.slice(0, 2),
+  ...(config.buildArchive === MUTATEDHOUND_CONFIG.buildArchive ? [TRANSFORMATION_ARCHIVE] : []),
+];
 
 /**
  * The ANIM archives with banks hound and hound_water, which amphibiouscreature.lua swaps to, the build, frozen.zip for
@@ -154,7 +167,7 @@ export const houndArt = (config: {
   readonly bank: string;
 }) => ({
   animationArchive: config.animationArchives[0],
-  extraAnimationArchives: [config.animationArchives[1]],
+  extraAnimationArchives: bankArchives(config).slice(1),
   buildArchives: [
     config.buildArchive,
     'frozen.zip',
@@ -195,6 +208,8 @@ export class HoundInstance extends PrefabInstance {
     propagator?: Propagator;
     /** Added by the childspawner of the den it comes from. */
     homeseeker?: HomeSeeker<PrefabInstance>;
+    /** Added by DropDeathLoot. */
+    deathloothandler?: DeathLootHandler;
   };
   declare sg: HoundGraph;
   declare brain: HoundBrain | MoonBeastBrain | WargBrain | undefined;
@@ -217,6 +232,10 @@ export class HoundInstance extends PrefabInstance {
   hedgeitem?: string;
   forcemutate?: boolean;
   wargleader?: PrefabInstance;
+  /** The TUNING name that lets the corpse mutate. */
+  spawn_lunar_mutated_tuning?: string;
+  SaveCorpseData?: (corpse: PrefabInstance) => void;
+  LoadCorpseData?: (corpse: PrefabInstance) => void;
   /** OnEnterWater: the run speed and hop distance OnExitWater restores. */
   landspeed?: number;
   hop_distance?: number;
@@ -240,14 +259,23 @@ export class HoundInstance extends PrefabInstance {
     return TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z);
   }
 
-  // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
+  // conventions-allow instance-method: EntityScript:DropDeathLoot
   DropDeathLoot(): void {
-    this.components.lootdropper.DropLoot(this.getPosition());
+    DropDeathLoot(this);
   }
 
-  // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
+  // conventions-allow instance-method: EntityScript:GetDeathLootLevel
   GetDeathLootLevel(): number {
-    return 0;
+    return GetDeathLootLevel(this);
+  }
+
+  /** entityscript.lua 1955-1961: deathloothandler's record has add_component_if_missing, and a hound's fn adds none. */
+  // conventions-allow instance-method: EntityScript:SetPersistData, whose add_component_if_missing pass the base class has not.
+  override SetPersistData(data: EntityPersistData): void {
+    if (data.deathloothandler !== undefined && this.components.deathloothandler === undefined) {
+      addComponent(this, 'deathloothandler', DeathLootHandler);
+    }
+    super.SetPersistData(data);
   }
 }
 
@@ -544,6 +572,18 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
   }
 });
 
+/** The entitytracker of a houndcorpse. */
+const corpseTracker = (corpse: PrefabInstance) =>
+  (corpse.components as { entitytracker: EntityTracker<PrefabInstance> }).entitytracker;
+
+// Lua 447-457. Not ported (Lua 448-451): the warg, as wargleader is never set without prefabs/warg.lua.
+const SaveCorpseData: Lua.SaveCorpseData = luaFunction('SaveCorpseData', (inst: HoundInstance, corpse): void => {
+  const home = inst.components.homeseeker && inst.components.homeseeker.GetHome();
+  if (home !== undefined) {
+    corpseTracker(corpse).TrackEntity('hound_home', home);
+  }
+});
+
 /** What a hound's and a warglet's fn bind of the world. */
 export function BindHoundWorld(inst: HoundInstance): void {
   inst.BindWorld({});
@@ -561,8 +601,7 @@ export function SetHoundArt(
   inst.animstate = new AnimPlayback(LAND_TIMINGS.lengths, name => inst.PushEvent(name), LAND_TIMINGS.frameRates);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.BindPlayback(inst.animstate, bank => (bank === WATER_BANK ? WATER_TIMINGS : LAND_TIMINGS));
-  // The third archive holds only the build.
-  inst.AnimState.DeclareAnimationAssets(config.animationArchives.slice(0, 2), archives);
+  inst.AnimState.DeclareAnimationAssets(bankArchives(config), archives);
   inst.AnimState.SetBank(config.bank);
   inst.AnimState.SetBuild(config.buildArchive);
   inst.sprite.setAnimState(inst.AnimState.json, archives);
@@ -785,6 +824,7 @@ function fncommon(
   // Lua 606-607
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
+  inst.SaveCorpseData = corpse => SaveCorpseData(inst, corpse);
 
   // Lua 609-612
   inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data as Parameters<Lua.OnAttacked>[1]));
@@ -814,8 +854,8 @@ const fndefault: Fn = (position, sprites) => {
   MakeMediumFreezableCharacter(inst, HOUND_CONFIG.freezable.shatterSymbol);
   MakeMediumBurnableCharacter(inst, HOUND_CONFIG.burnable.fxSymbol);
 
-  // Not ported (Lua 623-626): halloweenmoonmutable into "mutatedhound" and spawn_lunar_mutated_tuning; neither that
-  // component nor the houndcorpse that mutates is ported.
+  // Not ported (Lua 623-624): halloweenmoonmutable into "mutatedhound"; that component is not ported.
+  inst.spawn_lunar_mutated_tuning = HOUNDCORPSE_CONFIG.mutatedTuning;
   return inst;
 };
 
@@ -957,6 +997,17 @@ const fnmoon: Fn = (position, sprites) => {
   return inst;
 };
 
+// Lua 791-804. Not ported (Lua 792-797): the warg, as in SaveCorpseData.
+const LoadCorpseData: Lua.LoadCorpseData = luaFunction('LoadCorpseData', (inst: HoundInstance, corpse): void => {
+  const home = corpseTracker(corpse).GetEntity('hound_home');
+  if (home !== undefined) {
+    (
+      home.components as unknown as { childspawner: { TakeOwnership(child: PrefabInstance): void } }
+    ).childspawner.TakeOwnership(inst);
+    corpseTracker(corpse).ForgetEntity('hound_home');
+  }
+});
+
 // Lua 806-830
 const fnmutated: Fn = (position, sprites) => {
   const inst = fncommon(position, sprites, {
@@ -973,8 +1024,7 @@ const fnmutated: Fn = (position, sprites) => {
   // Not ported (Lua 815): childspawner.lua TakeInChild (690-698) keeps it as another prefab than the den's; only the
   // houndmound owns hounds, and it is not ported.
   //     inst.save_in_foreign_childspawner = true
-  // Not ported (Lua 791-804, 817): only the mutation of a houndcorpse calls it (commonstates.lua 2664, 2791).
-  //     inst.LoadCorpseData = LoadCorpseData
+  inst.LoadCorpseData = corpse => LoadCorpseData(inst, corpse);
 
   MakeMediumFreezableCharacter(inst, MUTATEDHOUND_CONFIG.freezable.shatterSymbol);
   MakeMediumBurnableCharacter(inst, MUTATEDHOUND_CONFIG.burnable.fxSymbol);

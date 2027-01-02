@@ -2,8 +2,13 @@ import type * as THREE from 'three';
 import type { LootLaunch } from './inventoryphysics';
 import type { Moisture } from './moisture';
 import { WORLD_SCALE } from '../../prefab/src/tile';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import type { ReadonlyVector3 } from '../../prefab/src/transform';
 import { Launch2 } from '../../prefab/src/physics';
-import { addComponent } from '../../prefab/src/components';
+import { addComponent, removeComponent } from '../../prefab/src/components';
+import { HOUNDCORPSE_CONFIG } from '../../prefab/src/generated/houndcorpse.schema';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { GetDeathLoot } from './deathloothandler';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { RoseInspectable } from './pandoraschestSignatures';
 import { TheSim } from '../../prefab/src/TheSim';
@@ -251,6 +256,183 @@ export function IsEpicCreature(inst: { hasTag(tag: string): boolean }): boolean 
 /** componentutil.lua IsLargeCreature. */
 export function IsLargeCreature(inst: { hasTag(tag: string): boolean }): boolean {
   return ['largecreature', 'largecreaturecorpse', 'large'].some(tag => inst.hasTag(tag));
+}
+
+type CombatFxSize = 'tiny' | 'small' | 'med' | 'large';
+
+/** What GetCombatFxSize reads: the overrides a prefab's fn sets, its size tags and its body. */
+export interface CombatFxInst {
+  readonly override_combat_fx_radius?: number;
+  readonly override_combat_fx_size?: CombatFxSize;
+  readonly override_combat_fx_height?: string;
+  hasTag(tag: string): boolean;
+  getPhysicsRadius(fallback: number): number;
+  readonly components: object;
+  readonly sg?: object;
+}
+
+/** componentutil.lua 959-990. The radius is in world units. */
+export function GetCombatFxSize(ent: CombatFxInst): [r: number, sz: CombatFxSize, ht: string | undefined] {
+  let r = ent.override_combat_fx_radius;
+  let sz = ent.override_combat_fx_size;
+  let ht = ent.override_combat_fx_height;
+
+  const r1 = r ?? ent.getPhysicsRadius(0);
+  if (IsSmallCreature(ent)) {
+    r = r ?? Math.min(dstUnitsToWorld(0.5), r1);
+    sz = sz ?? 'tiny';
+  } else if (r1 >= dstUnitsToWorld(1.5) || IsEpicCreature(ent)) {
+    r = r ?? Math.max(dstUnitsToWorld(1.5), r1);
+    sz = sz ?? 'large';
+  } else if (r1 >= dstUnitsToWorld(0.9) || IsLargeCreature(ent)) {
+    r = r ?? Math.max(dstUnitsToWorld(1), r1);
+    sz = sz ?? 'med';
+  } else {
+    r = r ?? Math.max(dstUnitsToWorld(0.5), r1);
+    sz = sz ?? 'small';
+  }
+
+  if (ht === undefined) {
+    const { amphibiouscreature } = ent.components as { amphibiouscreature?: { readonly in_water: boolean } };
+    const sg = ent.sg as { hasState(name: string): boolean } | undefined;
+    if (amphibiouscreature?.in_water) {
+      ht = 'low';
+    } else if (ent.hasTag('flying')) {
+      ht = 'high';
+    } else if (!sg?.hasState('electrocute') || ent.hasTag('creaturecorpse')) {
+      ht = 'low'; // ground plants with no electrocute state
+    }
+  } else if (ht.length === 0) {
+    ht = undefined;
+  }
+
+  return [r, sz, ht];
+}
+
+/** What the corpse and mutation checks read of a creature, which its prefab's fn or its leader sets. */
+interface CorpsingInst {
+  readonly forcecorpse?: boolean;
+  readonly forcemutate?: boolean;
+  readonly spawn_lunar_mutated_tuning?: string;
+  readonly lunar_mutation_chance?: number | ((inst: object) => number);
+  _cached_prerift_mutation_result?: boolean;
+  readonly SaveCorpseData?: (corpse: PrefabInstance) => void;
+  readonly components: {
+    readonly amphibiouscreature?: { readonly in_water: boolean };
+    readonly burnable?: { IsBurning(): boolean };
+  };
+  readonly sg?: { hasState(name: string): boolean; readonly mem: { nocorpse?: boolean; nolunarmutate?: boolean } };
+  getPosition?(): ReadonlyVector3;
+}
+
+/** TUNING's world settings for the mutations, by the names spawn_lunar_mutated_tuning holds. */
+const MUTATION_TUNING: Readonly<Record<string, unknown>> = HOUNDCORPSE_CONFIG.tuning;
+
+/** componentutil.lua 1486-1490. */
+export function CanEntityBeNonGestaltMutated(inst: object): boolean {
+  const { sg, spawn_lunar_mutated_tuning } = inst as CorpsingInst;
+  return (
+    sg !== undefined &&
+    sg.hasState('corpse_prerift_mutate') &&
+    !sg.mem.nolunarmutate &&
+    (spawn_lunar_mutated_tuning === undefined || !!MUTATION_TUNING[spawn_lunar_mutated_tuning])
+  );
+}
+
+/** componentutil.lua 1492-1496. */
+export function GetLunarPreRiftMutationChance(inst: object): number {
+  const creature = inst as CorpsingInst;
+  const { lunar_mutation_chance } = creature;
+  const { x, y, z } = creature.getPosition!();
+  return (
+    ((typeof lunar_mutation_chance === 'function' ? lunar_mutation_chance(inst) : lunar_mutation_chance) ??
+      HOUNDCORPSE_CONFIG.tuning.PRERIFT_MUTATION_SPAWN_CHANCE) * TheWorld.Map.GetLunacyAreaModifier(x, y, z)
+  );
+}
+
+/** componentutil.lua 1508-1529. TryLuckRoll of the killer is the plain chance: the project has no luck stat. */
+export function CanLunarPreRiftMutateFromCorpse(inst: object): boolean {
+  const creature = inst as CorpsingInst;
+  const { amphibiouscreature, burnable } = creature.components;
+  // Lua 1511 checks spawn_lunar_mutated_tuning again, which CanEntityBeNonGestaltMutated has.
+  if (!CanEntityBeNonGestaltMutated(inst)) {
+    return false;
+  } else if (amphibiouscreature !== undefined && amphibiouscreature.in_water) {
+    return false;
+  } else if (creature.forcemutate) {
+    return true;
+  } else if (burnable !== undefined && burnable.IsBurning()) {
+    return false;
+  } else if (creature._cached_prerift_mutation_result !== undefined) {
+    // We might run this function multiple times.
+    return creature._cached_prerift_mutation_result;
+  }
+
+  creature._cached_prerift_mutation_result = Math.random() <= GetLunarPreRiftMutationChance(inst);
+  return creature._cached_prerift_mutation_result;
+}
+
+/**
+ * componentutil.lua 1546-1561. Not ported: corpsepersistmanager:ShouldRetainCreatureAsCorpse (Lua 1554-1555), which the
+ * lunar rift's warg and buzzards alone give a reason, and CanLunarRiftMutateFromCorpse (Lua 1558-1559), as no ported
+ * graph has the corpse_lunarrift_mutate state.
+ */
+export function CanEntityBecomeCorpse(inst: object): boolean {
+  const creature = inst as CorpsingInst;
+  if (!creature.sg || !creature.sg.hasState('corpse') || creature.sg.mem.nocorpse) {
+    return false;
+  } else if (creature.forcecorpse) {
+    return true;
+  } else if (creature.components.burnable?.IsBurning()) {
+    return false;
+  }
+  return CanLunarPreRiftMutateFromCorpse(inst);
+}
+
+/** What TryEntityToCorpse sets on the corpse prefab it makes. */
+type MadeCorpse = PrefabInstance & {
+  corpse_loot?: string[];
+  noburn?: boolean;
+  readonly sg: { readonly mem: { nolunarmutate?: boolean } };
+  SetNonGestaltCorpse(): void;
+};
+
+/** componentutil.lua 1563-1603. */
+export function TryEntityToCorpse(inst: PrefabInstance, corpseprefab: string): PrefabInstance | undefined {
+  const can_corpse = CanEntityBecomeCorpse(inst);
+
+  if (can_corpse) {
+    const creature = inst as PrefabInstance & CorpsingInst;
+    const { x: sx, y: sy, z: sz } = inst.scale;
+
+    const corpse = SpawnPrefab(corpseprefab, inst.getPosition()) as unknown as MadeCorpse;
+    corpse.setRotation(inst.rotation);
+    corpse.setScale(sx, sy, sz); // Corpses will copy scale from the original mob. Mutated will NOT.
+    // Lua 1575, AnimState:MakeFacingDirty(): the display picks the facing each frame.
+    corpse.AnimState.SetBuild(`${inst.AnimState.GetBuild()}.zip`);
+    corpse.AnimState.SetBank(inst.AnimState.GetBankHash());
+
+    corpse.corpse_loot = GetDeathLoot(inst);
+
+    // Not ported (Lua 1583-1585): corpse:SetCorpseData(corpsedata); no ported creature's SaveCorpseData returns any.
+    creature.SaveCorpseData?.(corpse);
+
+    corpse.sg.mem.nolunarmutate = creature.sg!.mem.nolunarmutate; // This is saved.
+    if (!inst.components.burnable && corpse.components.burnable) {
+      removeComponent(corpse, 'burnable');
+      corpse.noburn = true;
+    }
+
+    // Not ported (Lua 1593-1594): CanLunarRiftMutateFromCorpse and SetGestaltCorpse, as above.
+    if (CanLunarPreRiftMutateFromCorpse(inst)) {
+      corpse.SetNonGestaltCorpse();
+    }
+
+    inst.remove();
+
+    return corpse;
+  }
+  return undefined;
 }
 
 const BASE_HIT_SOUND = 'dontstarve/impacts/impact_';

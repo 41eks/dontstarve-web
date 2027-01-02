@@ -25,3 +25,10 @@ export function SpawnPrefab(
 ): PrefabInstance | undefined {
   return TheSim.SpawnPrefab(name, position, skin);
 }
+
+/** The Lua's global ReplacePrefab(original_inst, name), mainfunctions.lua 439-448; no ported caller passes a skin. */
+export function ReplacePrefab(original_inst: PrefabInstance, name: string): PrefabInstance | undefined {
+  const replacement_inst = SpawnPrefab(name, original_inst.getPosition());
+  original_inst.remove();
+  return replacement_inst;
+}

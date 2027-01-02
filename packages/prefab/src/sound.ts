@@ -2642,6 +2642,43 @@ const sounds = {
     volume: 0.3981071710586548,
     playMode: 'randomNoRepeat',
   },
+  // SGhound.lua corpse_prerift_mutate
+  'turnoftides/creatures/together/mutated_hound/mutate': {
+    bank: 'turnoftides',
+    streams: [777, 781, 778, 779, 780],
+    loop: false,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+  },
+  'turnoftides/creatures/together/mutated_hound/punch': {
+    bank: 'turnoftides',
+    streams: [787, 798, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797],
+    loop: false,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+    layers: [
+      {
+        bank: 'turnoftides',
+        streams: [747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758],
+        playMode: 'randomNoRepeat',
+      },
+    ],
+  },
+  'lunarhail_event/creatures/lunar_mutation/mutate_crack_thump': {
+    bank: 'lunarhail_event',
+    streams: [37, 38, 39],
+    loop: false,
+    volume: 0.4466835856437683,
+    playMode: 'randomNoRepeat',
+    layers: [{ bank: 'lunarhail_event', streams: [25, 23, 28], playMode: 'randomNoRepeat' }],
+  },
+  'dontstarve/movement/body_fall': {
+    bank: 'together',
+    streams: [421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
   'rifts3/chewing/hounds': {
     bank: 'rifts3',
     streams: [59, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 44],

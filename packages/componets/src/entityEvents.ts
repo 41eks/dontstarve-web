@@ -167,7 +167,14 @@ export interface EntityEventData {
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
   /** health.lua SetVal: the cause's name and the afflicter that dealt the last damage. */
-  death: { readonly cause?: string; readonly afflicter?: { hasTag?(tag: string): boolean } } | undefined;
+  death:
+    | {
+        readonly cause?: string;
+        readonly afflicter?: { hasTag?(tag: string): boolean };
+        /** CanEntityBecomeCorpse: it leaves a corpse. */
+        readonly corpsing?: boolean;
+      }
+    | undefined;
   /** areaaware.lua UpdatePosition: the new node's data, nil off every node. */
   changearea: import('./areaaware').AreaData | undefined;
   /** health.lua DoDelta. */

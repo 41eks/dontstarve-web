@@ -129,8 +129,10 @@ export function ShakeAllCameras(
   }
 }
 
-/** simutil.lua ErodeAway(inst): it erodes for a second and is removed. */
+/** simutil.lua ErodeAway(inst): it erodes for a second, without its shadow, and is removed. */
 export function ErodeAway(inst: PrefabInstance): void {
+  inst._eroding_away = true;
+  inst.DynamicShadow?.Enable(false);
   const erosion = new Erosion(
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),

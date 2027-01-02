@@ -111,7 +111,7 @@ const ShouldStandStill = luaFunction(
     inst.IsNear(GetHome(inst), SIT_BOY_DIST),
 );
 
-/** A "creaturecorpse", which no ported prefab is yet: SelectCarcass finds none until one exists. */
+/** A "creaturecorpse" of prefabs/corpses.lua. */
 interface Carcass extends PrefabInstance {
   IsMutating(): boolean;
 }

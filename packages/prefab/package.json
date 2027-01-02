@@ -33,6 +33,7 @@
     "./shadowthrall_horns": "./src/shadowthrall_horns.ts",
     "./shadowthrall_hands": "./src/shadowthrall_hands.ts",
     "./shadow_leech": "./src/shadow_leech.ts",
+    "./corpses": "./src/corpses.ts",
     "./hound": "./src/hound.ts",
     "./warglet": "./src/warglet.ts",
     "./merm": "./src/merm.ts",

@@ -6,7 +6,10 @@ describe('basic health component', () => {
   it('uses the same invincibility, healing and absorption rules for every host, preserving direct assignments', () => {
     const events = vi.fn(),
       stateTags = new Set<string>();
-    const health = new Health({ PushEvent: events, sg: { hasStateTag: tag => stateTags.has(tag) } }, 150);
+    const health = new Health(
+      { PushEvent: events, sg: { hasState: () => false, hasStateTag: tag => stateTags.has(tag) } },
+      150,
+    );
     health.SetInvincible(true);
     expect(events).toHaveBeenLastCalledWith('invincibletoggle', { invincible: true });
     expect(health.DoDelta(-20)).toBe(0);

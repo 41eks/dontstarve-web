@@ -147,6 +147,18 @@ export interface EntityPersistData {
   /** hound.lua OnSave: a den's or warg's pet, and the item a hedgehound carries. */
   ispet?: true;
   hedgeitem?: string;
+  /** corpses.lua OnSave; the names of the build and the bank stand for their hashes, as in `build` and `bank` before. */
+  is_reviving?: true;
+  bank?: string;
+  build_hash?: string;
+  bank_hash?: string;
+  meat?: number;
+  corpse_loot?: string[];
+  nolunarmutate?: true;
+  no_destroy_on_burn?: true;
+  noburn?: true;
+  /** deathloothandler.lua: what a creature that leaves a corpse would have dropped, until the corpse takes it. */
+  deathloothandler?: import('../../componets/src/deathloothandler').DeathLootHandlerSaveData;
   /** warglet.lua OnSave: the hounds it can still summon; its OnPreLoad reads them only with `reanimated`. */
   max_hound_spawns?: number;
   reanimated?: true;

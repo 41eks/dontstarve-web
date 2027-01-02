@@ -46,7 +46,7 @@ const HALF = dstUnitsToWorld(0.5);
 const ONE = dstUnitsToWorld(1);
 
 export class WargBrain extends Brain<Inst> {
-  /** A "creaturecorpse", which no ported prefab is yet: SelectCarcass finds none until one exists. */
+  /** A "creaturecorpse" of prefabs/corpses.lua. */
   carcass?: PrefabInstance;
 
   /** Lua 42-45. */

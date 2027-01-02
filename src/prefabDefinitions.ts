@@ -1,5 +1,6 @@
 import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { LUNARTHRALL_PLANT_CONFIG } from '../packages/prefab/src/generated/lunarthrall_plant.schema';
+import { HOUNDCORPSE_CONFIG } from '../packages/prefab/src/generated/houndcorpse.schema';
 import { MERM_CONFIG } from '../packages/prefab/src/generated/merm.schema';
 import { ROCKY_CONFIG } from '../packages/prefab/src/generated/rocky.schema';
 import { BEEQUEENHIVEGROWN_CONFIG } from '../packages/prefab/src/generated/beequeenhivegrown.schema';
@@ -60,6 +61,7 @@ import {
 import { grassGekkoRegistration, GRASSGEKKO_ART } from '@dontstarve-web/prefab/grassgekko';
 import { mandrakeActiveRegistration, MANDRAKE_ACTIVE_ART } from '@dontstarve-web/prefab/mandrake_active';
 import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab/fruitdragon';
+import { corpseRegistration } from '@dontstarve-web/prefab/corpses';
 import { houndRegistration, HOUND_ART } from '@dontstarve-web/prefab/hound';
 import { LEIF_ART, leifRegistration } from '@dontstarve-web/prefab/leif';
 import { wargletRegistration, WARGLET_ART } from '@dontstarve-web/prefab/warglet';
@@ -3541,10 +3543,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   hounds: describePrefabs(
     houndRegistration.families.hounds,
     (value, path, context) => {
-      const { ispet, hedgeitem, entitytracker, ...rest } = object(value, path, [
+      const { ispet, hedgeitem, entitytracker, deathloothandler, ...rest } = object(value, path, [
         'health',
         'eater',
         'entitytracker',
+        'deathloothandler',
         'ispet',
         'hedgeitem',
       ]);
@@ -3561,11 +3564,89 @@ const WORLD_PREFAB_DEFINITIONS = {
       if (entitytracker !== undefined) {
         components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['leader', 'moonbase']);
       }
+      if (deathloothandler !== undefined) {
+        // A hound that dies to leave a corpse, until the corpse takes its loot.
+        const p = `${path}.deathloothandler`;
+        const handler = object(deathloothandler, p, ['level', 'loot', 'add_component_if_missing']);
+        components.deathloothandler = {
+          level: integer(handler.level, `${p}.level`, 0),
+          loot: array(handler.loot, `${p}.loot`).map((item, index) => string(item, `${p}.loot.${index}`)),
+          add_component_if_missing: true,
+        };
+      }
       return components;
     },
     mapPrefabs(houndRegistration.families.hounds.prefabIds, id => [
       { animation: HOUND_ART[id].animationArchive, build: HOUND_ART[id].buildArchives[0] },
     ]),
+  ),
+  // corpses.lua OnSave, the two timers, the den it goes back to and the scale it took.
+  corpses: describePrefabs(
+    corpseRegistration.families.corpses,
+    (value, path, context) => {
+      const flags = ['is_reviving', 'nolunarmutate', 'no_destroy_on_burn', 'noburn'] as const;
+      const { build_hash, bank_hash, meat, corpse_loot, entitytracker, savedscale, ...rest } = object(value, path, [
+        ...flags,
+        'build_hash',
+        'bank_hash',
+        'meat',
+        'corpse_loot',
+        'timer',
+        'entitytracker',
+        'savedscale',
+      ]);
+      const components = componentParser({
+        keys: ['timer'],
+        timers: {
+          // StartFadeTimer's time is its caller's.
+          erode_timer: Infinity,
+          revive_timer:
+            HOUNDCORPSE_CONFIG.tuning.PRERIFT_MUTATION_SPAWN_DELAY_BASE +
+            HOUNDCORPSE_CONFIG.tuning.PRERIFT_MUTATION_SPAWN_DELAY_VARIANCE,
+        },
+      })(rest.timer === undefined ? {} : { timer: rest.timer }, path, context);
+      for (const flag of flags) {
+        if (rest[flag] !== undefined) {
+          if (rest[flag] !== true) {
+            fail(`${path}.${flag}`, 'expected true');
+          }
+          components[flag] = true;
+        }
+      }
+      for (const [key, saved, art] of [
+        ['build_hash', build_hash, HOUNDCORPSE_CONFIG.build],
+        ['bank_hash', bank_hash, HOUNDCORPSE_CONFIG.bank],
+      ] as const) {
+        if (saved !== undefined) {
+          if (saved !== art) {
+            fail(`${path}.${key}`, `expected ${art}`);
+          }
+          components[key] = art;
+        }
+      }
+      if (meat !== undefined) {
+        const { meatLevels, tuning } = HOUNDCORPSE_CONFIG;
+        components.meat = number(meat, `${path}.meat`, 0, meatLevels * tuning.CREATURE_CARCASS_MEAT_PER_LEVEL.small);
+      }
+      if (corpse_loot !== undefined) {
+        components.corpse_loot = array(corpse_loot, `${path}.corpse_loot`).map((item, index) =>
+          string(item, `${path}.corpse_loot.${index}`),
+        );
+      }
+      if (entitytracker !== undefined) {
+        components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['hound_home']);
+      }
+      if (savedscale !== undefined) {
+        const p = `${path}.savedscale`;
+        components.savedscale = Object.fromEntries(
+          Object.entries(object(savedscale, p, ['x', 'y', 'z']))
+            .filter(([, size]) => size !== undefined)
+            .map(([axis, size]) => [axis, number(size, `${p}.${axis}`, 0)]),
+        );
+      }
+      return components;
+    },
+    [{ animation: HOUNDCORPSE_CONFIG.archives[0], build: HOUNDCORPSE_CONFIG.buildArchive }],
   ),
   // warglet.lua OnSave (max_hound_spawns), health, when it last ate, its leader and the followers it leads.
   warglets: describePrefabs(

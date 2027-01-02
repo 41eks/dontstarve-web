@@ -415,7 +415,11 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 ### hound、firehound、icehound、moonhound、mutatedhound、houndfire
 
-`prefabs/hound.lua` 的 `OnSave` 写 `ispet`（只在为真时）和 `hedgeitem`。导入器另接受 `health`（上限 `HOUND_HEALTH`／`MOONHOUND_HEALTH` 150、`FIREHOUND_HEALTH`／`ICEHOUND_HEALTH`／`MUTATEDHOUND_HEALTH` 100，缺省为满血）、`eater.time_since_eat` 和 `entitytracker`（只限 `leader`、`moonbase`，GUID 在整个世界读入后解析）。未知字段报错。Cluster_1 最新 Master 的 `hound` 源与导入均为 4，`firehound`、`icehound`、`moonhound`、`mutatedhound`、`houndfire` 均为 0；Caves 六者均为 0。较早的 Master 快照 `0000000329` 另含 1 只 `icehound`（生命 14），`0000000331` 另含 3 只 `mutatedhound`，源与导入一致。`houndfire` 没有存档字段（`burnable.lua` 不写 `OnSave`），只接受位置，出现任何字段都报错。
+`prefabs/hound.lua` 的 `OnSave` 写 `ispet`（只在为真时）和 `hedgeitem`。导入器另接受 `health`（上限 `HOUND_HEALTH`／`MOONHOUND_HEALTH` 150、`FIREHOUND_HEALTH`／`ICEHOUND_HEALTH`／`MUTATEDHOUND_HEALTH` 100，缺省为满血）、`eater.time_since_eat` 和 `entitytracker`（只限 `leader`、`moonbase`，GUID 在整个世界读入后解析）。未知字段报错。项目自己的存档另可带 `deathloothandler`（`level`、`loot`、`add_component_if_missing`），是猎犬死去到尸体生成之间的掉落物；导入器不接受它。Cluster_1 最新 Master 的 `hound` 源与导入均为 4，`firehound`、`icehound`、`moonhound`、`mutatedhound`、`houndfire` 均为 0；Caves 六者均为 0。较早的 Master 快照 `0000000329` 另含 1 只 `icehound`（生命 14），`0000000331` 另含 3 只 `mutatedhound`，源与导入一致。`houndfire` 没有存档字段（`burnable.lua` 不写 `OnSave`），只接受位置，出现任何字段都报错。
+
+### houndcorpse
+
+`prefabs/corpses.lua` 的 `OnSave` 写 `build_hash`、`bank_hash`、`meat`（不足 18 时）、`corpse_loot`，以及只在为真时写的 `is_reviving`、`nolunarmutate`、`no_destroy_on_burn`、`noburn`。原版的两个 hash 是引擎的数值；项目存档在同名字段里写名字，导入器把 bank 的 4270214308 转为 `hound`，build 只接受 `hound_ocean`。组件存档为 `timer`（`erode_timer`、`revive_timer`，后者最长 5 秒）、`entitytracker`（只限 `hound_home`）和 `savedscale`。月亮裂隙的字段（`is_gestalt_mutating`、虚影和座狼的追踪）和其他未知字段报错。Cluster_1 的 Master 与 Caves 源和导入均为 0。
 
 ### warglet
 

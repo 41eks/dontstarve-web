@@ -665,6 +665,13 @@ def saved_scale(value, context):
     context.write('savedscale', dict(scale))
 
 
+def string_list(name):
+    def check(value, context):
+        if not isinstance(value, list) or any(type(item) is not str for item in value):
+            context.fail(name, value)
+    return check
+
+
 def rock_ice(timer, duration, own):
     """rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua: the stage, the timer that changes it, `own`
     and the hail of MakeSnowCovered (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE)."""
@@ -1978,6 +1985,17 @@ ENTITIES = {
                       defaults={'health': {'health': maxhealth}})
        for prefab, maxhealth in (('hound', 150), ('firehound', 100), ('icehound', 100), ('moonhound', 150),
                                  ('mutatedhound', 100))},
+    # corpses.lua OnSave for the hound's corpse: what is left of TUNING.CREATURE_CARCASS_MEAT_PER_LEVEL.small * 3 meat, its
+    # loot, art and flags. The bank is saved as the engine's hash of its name. revive_timer:
+    # TUNING.PRERIFT_MUTATION_SPAWN_DELAY_BASE and _VARIANCE; erode_timer: whatever StartFadeTimer was given. A tracked
+    # gestalt or warg, and is_gestalt_mutating, are the lunar rift's, which is not ported.
+    'houndcorpse': entity({
+        'build_hash': choice(('hound_ocean',), 'build_hash'),
+        'bank_hash': choice((4270214308,), 'bank_hash', {4270214308: 'hound'}),
+        'meat': number(0, 18, 'meat'), 'corpse_loot': keep('corpse_loot', string_list('corpse loot')),
+        **{key: flag(key) for key in ('is_reviving', 'nolunarmutate', 'no_destroy_on_burn', 'noburn')},
+        'timer': timers({'erode_timer': ordered(math.inf), 'revive_timer': ordered(5)}, into='timer', write_empty=False),
+        'entitytracker': entity_tracker(('hound_home',), keep=True), 'savedscale': saved_scale}),
     # warglet.lua OnSave (max_hound_spawns, at most TUNING.WARGLET_MAX_HOUND_AMOUNT), health (TUNING.WARGLET_HEALTH),
     # eater, the leader entitytracker holds and the hounds leader.lua leads.
     'warglet': entity({'health': health(600, shape='max', positive=True),

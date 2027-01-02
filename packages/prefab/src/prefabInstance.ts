@@ -565,6 +565,8 @@ export class PrefabInstance<
   set skinId(skinId: string | undefined) {
     this.sprite.setSkinId(skinId);
   }
+  /** simutil.lua ErodeAway: it is on its way out. */
+  _eroding_away?: boolean;
   /** inst.persists: false keeps the entity out of the save. */
   private persistsState: boolean | Signal<boolean> = true;
   get persistence(): ReadonlySignal<boolean> {

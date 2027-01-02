@@ -103,7 +103,7 @@ function testArea(map: TurfMap, x: number, z: number, onLand: boolean, r: number
  */
 export function FindVisualNodeAtPoint(
   map: TurfMap,
-  topology: WorldTopology,
+  topology: Pick<WorldTopology, 'nodes' | 'GetNodeIdAtPoint'>,
   point: Vector2,
 ): { node: TopologyNode | undefined; index: number } {
   const onLand = map.IsVisualGroundAtPoint(point.x, 0, point.z);
@@ -112,5 +112,5 @@ export function FindVisualNodeAtPoint(
     testArea(map, point.x, point.z, onLand, 1.25) ??
     testArea(map, point.x, point.z, onLand, 1.5);
   const index = onLand && best ? topology.GetNodeIdAtPoint(best) : 0;
-  return { node: topology.node(index), index };
+  return { node: topology.nodes[index - 1] ?? undefined, index };
 }

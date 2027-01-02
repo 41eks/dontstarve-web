@@ -424,16 +424,16 @@ function config(snapshot) {
   };
 }
 
-// The port's own class and save record once it has them.
-const instance = 'PrefabInstance';
-const saved = 'EntityPersistData';
+const instance = 'HoundCorpseInstance';
+const saved = 'CorpseSaveData';
 const call = (...parameters) => ({ parameters: [instance, ...parameters], returnType: 'void' });
 const answers = (returnType, ...parameters) => ({ parameters: [instance, ...parameters], returnType });
 function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
     typeImports: [
-      [instance, '../prefabInstance'],
-      [saved, '../saveRecord'],
+      [instance, '../corpses'],
+      [saved, '../corpses'],
+      ['PrefabInstance', '../prefabInstance'],
     ],
     staticContracts: prefabContract(instance),
     registrations: [],

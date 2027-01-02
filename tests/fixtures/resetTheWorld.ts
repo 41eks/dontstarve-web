@@ -15,6 +15,7 @@ const NO_TILE_INFO = 0;
 // before a test can mock them. A method missing here is missing on purpose: a test that needs it binds its own map.
 const LAND = {
   size: 8192,
+  GetLunacyAreaModifier: () => 0,
   GetTile: () => NO_TILE_INFO,
   GetTileAtPoint: () => NO_TILE_INFO,
   GetTileCoordsAtPoint: (x, _y, z) => [Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE)],
