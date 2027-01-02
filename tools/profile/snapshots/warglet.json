@@ -43845,6 +43845,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -99189,6 +99192,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -99237,6 +99243,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -99285,6 +99294,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -103202,6 +103214,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -103250,6 +103265,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
@@ -106899,6 +106917,9 @@
             "returns": [
               {
                 "components": {
+                  "combat": {
+                    "kind": "table"
+                  },
                   "follower": {
                     "kind": "table"
                   }
