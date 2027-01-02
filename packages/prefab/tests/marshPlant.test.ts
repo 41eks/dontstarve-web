@@ -229,7 +229,7 @@ it('haunting fails with the source cooldown, and c_spawn plants save and reload 
   expect(hauntable.IsHaunted()).toBe(false);
 });
 
-it('keeps the burning plant in the shared batches, its fire ordered after it on its foot', async () => {
+it('draws the fire of a burning plant as a part of its art, and the plant batched again without it', async () => {
   const { plants, plantDisplays, scene } = setup();
   const plant = plants.spawn(MARSH_PLANT_ID, new THREE.Vector3());
   await prefabDisplay(plant.transform.model)!.artLoaded();
@@ -237,16 +237,20 @@ it('keeps the burning plant in the shared batches, its fire ordered after it on 
   const [fire] = plant.sprite.fx.value.values();
   await prefabDisplay(plant.transform.model)!.artLoaded();
   plantDisplays.update(1 / 30);
-  // fire.lua SetFinalOffset(FINALOFFSET_MAX): sort layer 2 on the plant's foot, after the plant whichever way each is
-  // drawn, so the plant stays batched while it burns.
+  // fire.lua SetFinalOffset(FINALOFFSET_MAX): the fire's parts come after all of the plant's.
   const display = prefabDisplay(plant.transform.model)!;
   expect(fire.sprite.sprite.value).toMatchObject({ clip: { name: 'level3', loop: true } });
-  // The fire is a shared-batch instance too, from its own display under the plant's model.
+  // Its own display stands hidden under the plant's model, for its light.
   const flame = fire.display as PrefabDisplay;
   await flame.artLoaded();
   plantDisplays.update(1 / 30);
-  expect(flame.model.parent).toBe(plant.transform.model);
-  expect(flame.drawnInstanced).toBe(true);
-  expect(display.drawnInstanced).toBe(true);
-  expect(scene.children).toContain(plant.transform.model);
+  expect(flame.model.parent?.visible).toBe(false);
+  expect(flame.model.parent?.parent === plant.transform.model).toBe(true);
+  expect(display.drawing).toMatchObject({ by: 'own', because: 'composites' });
+  expect(scene.children.includes(plant.transform.model)).toBe(true);
+  plant.components.burnable!.Extinguish();
+  await vi.waitFor(() => {
+    plantDisplays.update(1 / 30);
+    expect(display.drawnInstanced).toBe(true);
+  });
 });

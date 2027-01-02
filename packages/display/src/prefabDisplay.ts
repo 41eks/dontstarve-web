@@ -355,6 +355,10 @@ export class PrefabDisplay {
           () => this.engine.setComposites?.(fx.compositeFrames()),
           this.drawnFacing,
           (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
+          () => {
+            const { billboard, ground, clip } = this.json.value;
+            return billboard === true && ground === undefined && !clip.none && this.engine.setComposites !== undefined;
+          },
         ));
         this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
         this.cleanups.push(createEffect(() => fx.apply(declaredFx.get())));
@@ -363,7 +367,7 @@ export class PrefabDisplay {
     this.cleanups.push(
       createEffect(() => {
         art.get();
-        this.listed.setSprite(this.engine.instanced);
+        this.listInstance();
         this.applySprite(this.json.value);
         state.artChanged();
       }),
@@ -566,9 +570,19 @@ export class PrefabDisplay {
     return this.attachedAsFx.value;
   }
 
-  /** Set by the owner that shows this display as its effect, for as long as it does. */
-  setAttachedAsFx(attached: boolean): void {
+  /** Whether the owner draws this display's frame in its own, in place of this display's sprite. */
+  private inOwnerArt = false;
+
+  /** Lists the shared-batch instance this display is drawn by, if its owner does not draw it. */
+  private listInstance(): void {
+    this.listed.setSprite(this.inOwnerArt ? undefined : this.engine.instanced);
+  }
+
+  /** Set by the owner that shows this display as its effect, for as long as it does; `inOwnerArt` if it draws its frame. */
+  setAttachedAsFx(attached: boolean, inOwnerArt = false): void {
     this.attachedAsFx.set(attached);
+    this.inOwnerArt = attached && inOwnerArt;
+    this.listInstance();
   }
 
   /** Camera facing belongs to the visual, preserving the entity's logical heading. */

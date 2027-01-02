@@ -46,7 +46,7 @@ export class PoopFlies {
     );
     this.fliesInstance = flies;
     flies.persists = false;
-    inst.sprite.attachFx('flies', { sprite: flies.sprite, active: this.active, sortLayer: 2 });
+    inst.sprite.attachFx('flies', { sprite: flies.sprite, active: this.active, sortLayer: 2, inOwnerArt: true });
     inst.onRemove(() => {
       this.Remove();
       inst.sprite.detachFx('flies');

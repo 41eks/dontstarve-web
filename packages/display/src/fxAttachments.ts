@@ -29,6 +29,11 @@ interface FxOptions {
   readonly active: ReadonlySignal<boolean>;
   /** Ordered at the owner's foot point: after the owner (2) or behind it (0). */
   readonly sortLayer: number;
+  /**
+   * A child billboard standing with its owner, such as a fire: its frame is a part of its owner's art, before or after
+   * all of it, rather than a sprite sorted against it. An owner that is not itself a billboard with art does not take it.
+   */
+  readonly inOwnerArt?: boolean;
   /** Background children keep their declared render order rather than joining billboard sorting. */
   readonly background?: boolean;
   /**
@@ -53,9 +58,6 @@ export interface FollowedSymbol {
   readonly ownFacing: boolean;
   readonly frames?: SymbolFrames;
 }
-
-/** Whether the owner's billboard draws the effect's frame in its own. */
-const isMerged = (fx: FxOptions): boolean => fx.follow?.layered === true;
 
 const UNFACED: ReadonlySignal<number | undefined> = { get: () => undefined, value: undefined };
 
@@ -94,8 +96,8 @@ const followedVfx = (fx: FxJson): VfxJson | undefined =>
  * merged and batched at its owner's origin or followed symbol when it is a billboard drawn after its owner; anything else
  * is drawn by its own display.
  */
-function sharedFrames(fx: FxJson): ArchiveSpriteSource | undefined {
-  const art = isMerged(fx) || (!fx.background && fx.sortLayer > 1) ? fx.sprite.sprite.value.plainClips : undefined;
+function sharedFrames(fx: FxJson, merged: boolean): ArchiveSpriteSource | undefined {
+  const art = merged || (!fx.background && fx.sortLayer > 1) ? fx.sprite.sprite.value.plainClips : undefined;
   if (art && fx.display) {
     throw new Error('A plain-clip follower is merged from shared frames and takes no display of its own');
   }
@@ -103,6 +105,22 @@ function sharedFrames(fx: FxJson): ArchiveSpriteSource | undefined {
     throw new Error('An effect that is not a plain-clip or VFX follower is drawn by its own display');
   }
   return art;
+}
+
+/** A child's frame where its root stands under its owner, with what its AnimState declares of the whole entity. */
+function childFrame(fx: FxJson, json: SpriteJson, sprites: readonly ResolvedSprite[]): CompositeSpriteFrame {
+  const root = fx.display?.model;
+  const [scaleX, scaleY] = json.animScale ?? [1, 1];
+  return {
+    sprites,
+    child: {
+      behind: fx.sortLayer < 1,
+      position: root ? [root.position.x, root.position.y, root.position.z] : [0, 0, 0],
+      scale: root ? [scaleX * root.scale.x, scaleY * root.scale.y] : [scaleX, scaleY],
+    },
+    lightOverride: json.lightOverride,
+    bloom: [...json.appearance.values()].some(op => op.kind === 'anim-state' && op.state.value.bloom === true),
+  };
 }
 
 const isShared = (fx: FxJson): fx is SharedFxJson => fx.display === undefined;
@@ -117,6 +135,8 @@ export interface FxRenderEntry {
 
 interface Attached {
   readonly fx: FxJson;
+  /** Whether the owner's billboard draws the effect's frame in its own. */
+  readonly merged: boolean;
   /** The playback of a shared-frame follower. */
   readonly follower?: SharedFrameFollower;
   /** The particles of a VFX follower. */
@@ -127,7 +147,10 @@ interface Attached {
   readonly depthOffset?: boolean;
   enabled: boolean;
   stop(): void;
-  /** Where a follower that is not layered is drawn: a node under the owner, at the symbol while it is found. */
+  /**
+   * Where a follower that is not layered is drawn: a node under the owner, at the symbol while it is found. For a merged
+   * effect with a display, the hidden node its light stands at.
+   */
   readonly node?: THREE.Object3D;
   /** A billboard effect ordered at the owner's foot: its entry, listed while the effect is shown under the owner. */
   readonly sorted?: { readonly entry: FxRenderEntry; readonly shown: ReadonlySignal<boolean> };
@@ -368,6 +391,7 @@ export class FxAttachments {
   private readonly sorted = createSignal<readonly Attached[]>([]);
   private readonly changed: () => void;
   private readonly symbolPosition: SymbolPosition;
+  private readonly takesChildren: () => boolean;
   private readonly point = new THREE.Vector3();
   /**
    * How many followers sample a symbol's position, which the owner's drawn turn to the camera decides. No signal
@@ -390,11 +414,14 @@ export class FxAttachments {
     changed: () => void = () => {},
     ownerFacing: ReadonlySignal<number | undefined> = UNFACED,
     symbolPosition: SymbolPosition = () => false,
+    /** Whether the owner draws a billboard of its own, which its children's art can be a part of. */
+    takesChildren: () => boolean = () => false,
   ) {
     this.owner = owner;
     this.ownerFacing = ownerFacing;
     this.changed = changed;
     this.symbolPosition = symbolPosition;
+    this.takesChildren = takesChildren;
   }
 
   apply(declared: ReadonlyMap<string, FxJson> | undefined): void {
@@ -403,13 +430,12 @@ export class FxAttachments {
       if (declared?.get(key) === entry.fx) {
         continue;
       }
-      compositesChanged ||= isMerged(entry.fx);
+      compositesChanged ||= entry.merged;
       this.detach(key, entry);
     }
     for (const [key, fx] of declared ?? []) {
       if (!this.attached.has(key)) {
-        compositesChanged ||= isMerged(fx);
-        this.attach(key, fx);
+        compositesChanged = this.attach(key, fx).merged || compositesChanged;
       }
     }
     if (compositesChanged) {
@@ -417,7 +443,7 @@ export class FxAttachments {
     }
   }
 
-  private attach(key: string, fx: FxJson): void {
+  private attach(key: string, fx: FxJson): Attached {
     const stops: (() => void)[] = [];
     // The watched signals own the effect and memo that read them: stopping the bridges stops those too.
     const active = watchSignal(fx.active, stop => stops.push(stop));
@@ -427,15 +453,18 @@ export class FxAttachments {
     const depthOffset = fx.sprite.sprite.value.depthOffset === true;
     let sorted: Attached['sorted'];
     // The json chooses: a shared follower has its art, and every other effect its display.
-    const art = sharedFrames(fx);
-    const merged = isMerged(fx);
+    const merged = fx.follow ? fx.follow.layered : fx.inOwnerArt === true && !fx.background && this.takesChildren();
+    const art = sharedFrames(fx, merged);
     const vfx = followedVfx(fx);
     // Layered art is composited, but a displayed follower still needs a scene transform for its own light.
-    const node = fx.follow && (vfx || (!merged && art) || fx.display) ? new THREE.Object3D() : undefined;
+    const node =
+      (fx.follow && (vfx || (!merged && art) || fx.display)) || (merged && fx.display)
+        ? new THREE.Object3D()
+        : undefined;
     if (node) {
       // Hidden until the owner's next frame finds the symbol.
       node.visible = false;
-      node.name = 'symbol-follower';
+      node.name = fx.follow ? 'symbol-follower' : 'merged-child';
     }
     if (vfx && node) {
       particles = new FollowerFxSlot(node, vfx, this.owner.name || 'a sprite');
@@ -471,7 +500,7 @@ export class FxAttachments {
         });
       }
       // A billboard effect is drawn under the owner, so its own display takes no foot order of its own.
-      fx.display.setAttachedAsFx(true);
+      fx.display.setAttachedAsFx(true, merged);
       // The root is the effect instance's transform: it stays where the instance put it under its owner (entity:SetParent
       // and a local Transform:SetPosition, as the boat's plank), at the owner's origin unless set.
       // Drawn after its owner on the owner's foot: a batched instance of it takes that sort layer too.
@@ -482,6 +511,7 @@ export class FxAttachments {
     }
     const entry: Attached = {
       fx,
+      merged,
       follower,
       particles,
       home,
@@ -518,7 +548,7 @@ export class FxAttachments {
         this.changed();
       }
       const object = node ?? (!merged ? fx.display?.model : undefined);
-      if (node && toggled && !fx.follow?.onPosition) {
+      if (fx.follow && node && toggled && !fx.follow.onPosition) {
         this.placedFollowers.set(this.placedFollowers.value + (enabled ? 1 : -1));
       }
       if (enabled && object) {
@@ -527,19 +557,19 @@ export class FxAttachments {
         object?.removeFromParent();
       }
     });
+    return entry;
   }
 
   private detach(key: string, entry: Attached): void {
     if (entry.sorted) {
       this.sorted.set(this.sorted.value.filter(other => other !== entry));
     }
-    const { fx, node, home } = entry;
-    const merged = isMerged(fx);
+    const { fx, merged, node, home } = entry;
     if (isDisplayed(fx)) {
       fx.display.setAttachedAsFx(false);
     }
     entry.stop();
-    if (fx.follow?.onPosition || (node && entry.enabled)) {
+    if (fx.follow && (fx.follow.onPosition || (node && entry.enabled))) {
       this.placedFollowers.set(this.placedFollowers.value - 1);
     }
     node?.removeFromParent();
@@ -561,7 +591,7 @@ export class FxAttachments {
   }
 
   get hasComposites(): boolean {
-    return [...this.attached.values()].some(({ fx }) => isMerged(fx));
+    return [...this.attached.values()].some(({ merged }) => merged);
   }
 
   /** The shared-batch instances the effects without a display of their own are drawn by now. */
@@ -577,15 +607,20 @@ export class FxAttachments {
   }
 
   compositeFrames(): readonly CompositeSpriteFrame[] {
-    return [...this.attached.values()].flatMap(({ fx, follower, enabled }) => {
-      if (!enabled || !isMerged(fx) || (follower ? follower.isRemoved : !fx.display || fx.display.isRemoved)) {
+    return [...this.attached.values()].flatMap(({ fx, merged, follower, enabled }): CompositeSpriteFrame[] => {
+      if (!enabled || !merged || (follower ? follower.isRemoved : !fx.display || fx.display.isRemoved)) {
         return [];
       }
-      const { symbol, x, y, frames } = fx.follow!.symbol.value;
-      const { animScale, lightOverride } = fx.sprite.sprite.value;
+      const json = fx.sprite.sprite.value;
+      const { animScale, lightOverride } = json;
+      const sprites = follower ? follower.sprites : (fx as DisplayedFxJson).display.resolveFrame();
+      if (!fx.follow) {
+        return json.visible === false ? [] : [childFrame(fx, json, sprites)];
+      }
+      const { symbol, x, y, frames } = fx.follow.symbol.value;
       return [
         {
-          sprites: follower ? follower.sprites : (fx as DisplayedFxJson).display.resolveFrame(),
+          sprites,
           symbol: smallHash(symbol),
           symbolFrames: frames,
           offset: [x, y] as const,
@@ -598,7 +633,7 @@ export class FxAttachments {
   }
 
   update(dt: number): void {
-    for (const { fx, follower, particles, node, enabled } of this.attached.values()) {
+    for (const { fx, merged, follower, particles, node, enabled } of this.attached.values()) {
       const follow = fx.follow;
       if (follow && (follow.onPosition || (enabled && node))) {
         // After the owner's own animation update, as the engine places a Follower.
@@ -612,7 +647,7 @@ export class FxAttachments {
         }
         if (node) {
           // The layered art is already in the composite. Its hidden scene node carries its own light.
-          node.visible = found && !isMerged(fx);
+          node.visible = found && !merged;
           if (found) {
             node.position.copy(this.point);
             if (isDisplayed(fx)) {
@@ -633,7 +668,6 @@ export class FxAttachments {
         follower?.update(dt);
         continue;
       }
-      const merged = isMerged(fx);
       if (merged) {
         fx.sprite.update(dt);
       } else {

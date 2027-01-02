@@ -33,12 +33,32 @@ export interface BuildOverride {
 }
 
 /**
- * A layered follower's frame merged into its owner's (Follower:FollowSymbol's `layered`): drawn right after the symbol's own
- * art, in the symbol's full transform.
+ * An effect's frame drawn as a part of its owner's art. A layered follower's (Follower:FollowSymbol's `layered`) is drawn
+ * right after the `symbol`'s own art, in the symbol's full transform; a child's is drawn at `child`, before or after all
+ * of the owner's art.
  */
-export interface CompositeSpriteFrame {
+export type CompositeSpriteFrame = FollowerFrame | ChildFrame;
+
+interface ChildFrame {
+  readonly sprites: readonly ResolvedSprite[];
+  readonly child: ChildPlacement;
+  readonly lightOverride?: number;
+  /** The child's AnimState:SetBloomEffectHandle. */
+  readonly bloom?: boolean;
+  readonly symbol?: undefined;
+}
+
+/** Where a child entity stands on its owner's billboard: in the owner root's frame, at its own scale and facing. */
+export interface ChildPlacement {
+  readonly behind: boolean;
+  readonly position: readonly [x: number, y: number, z: number];
+  readonly scale: readonly [x: number, y: number];
+}
+
+interface FollowerFrame {
   readonly sprites: readonly ResolvedSprite[];
   readonly symbol: number;
+  readonly child?: undefined;
   /** FollowSymbol's frameBegin and frameEnd: it is drawn only on the symbol's frames from the first up to, not including, the second. */
   readonly symbolFrames?: SymbolFrames;
   /** The follower keeps its own orientation (FollowSymbol's `ownFacing`, or SetNoFaced): the owner's facing does not mirror it. */
@@ -68,21 +88,32 @@ export interface SpriteTint {
 }
 
 export function sameComposites(a: readonly CompositeSpriteFrame[], b: readonly CompositeSpriteFrame[]): boolean {
+  return a.length === b.length && a.every((frame, i) => sameComposite(frame, b[i]));
+}
+
+function sameComposite(a: CompositeSpriteFrame, b: CompositeSpriteFrame): boolean {
+  if (a.sprites !== b.sprites || a.lightOverride !== b.lightOverride) {
+    return false;
+  }
+  if (a.child || b.child) {
+    return (
+      a.child !== undefined &&
+      b.child !== undefined &&
+      a.bloom === b.bloom &&
+      a.child.behind === b.child.behind &&
+      a.child.position.every((value, axis) => value === b.child!.position[axis]) &&
+      a.child.scale.every((value, axis) => value === b.child!.scale[axis])
+    );
+  }
   return (
-    a.length === b.length &&
-    a.every(
-      (frame, i) =>
-        frame.sprites === b[i].sprites &&
-        frame.symbol === b[i].symbol &&
-        frame.symbolFrames?.[0] === b[i].symbolFrames?.[0] &&
-        frame.symbolFrames?.[1] === b[i].symbolFrames?.[1] &&
-        frame.ownFacing === b[i].ownFacing &&
-        frame.offset?.[0] === b[i].offset?.[0] &&
-        frame.offset?.[1] === b[i].offset?.[1] &&
-        frame.scale?.[0] === b[i].scale?.[0] &&
-        frame.scale?.[1] === b[i].scale?.[1] &&
-        frame.lightOverride === b[i].lightOverride,
-    )
+    a.symbol === b.symbol &&
+    a.symbolFrames?.[0] === b.symbolFrames?.[0] &&
+    a.symbolFrames?.[1] === b.symbolFrames?.[1] &&
+    a.ownFacing === b.ownFacing &&
+    a.offset?.[0] === b.offset?.[0] &&
+    a.offset?.[1] === b.offset?.[1] &&
+    a.scale?.[0] === b.scale?.[0] &&
+    a.scale?.[1] === b.scale?.[1]
   );
 }
 
@@ -342,6 +373,8 @@ export interface FrameDressing {
   /** The drawn frame is mirrored by the sprite's facing. */
   readonly mirrored: boolean;
   readonly materials: SpriteMaterialDresser;
+  /** A child's placement as a matrix among the sprite's elements; undefined while the sprite is scaled to nothing. */
+  childMatrix?(child: ChildPlacement): Matrix2D | undefined;
   /** The sprite's own hidden layers and symbols, besides the AnimState's. */
   visible(element: AnimElement): boolean;
   /** The sprite's own art for a symbol that no follower or AnimState declaration replaces. */
@@ -351,12 +384,29 @@ export interface FrameDressing {
 const MIRROR: Matrix2D = [-1, 0, 0, 1, 0, 0];
 
 /** A follower's parts under `matrix`, at its own scale and in its own light. */
-function placed(fx: CompositeSpriteFrame, matrix: Matrix2D): ResolvedSprite[] {
+function placed(fx: FollowerFrame, matrix: Matrix2D): ResolvedSprite[] {
   return fx.sprites.map(sprite => ({
     ...sprite,
     element: { ...sprite.element, matrix: composeSpriteMatrix(scaled(matrix, fx.scale), sprite.element.matrix) },
     lightOverride: sprite.lightOverride ?? fx.lightOverride,
   }));
+}
+
+/** The parts of the children before or after their owner's art: seen, and bloomed if they are, but not picked. */
+function childParts(dressing: FrameDressing, behind: boolean): ResolvedSprite[] {
+  return dressing.composites.flatMap(({ child, sprites, lightOverride, ...fx }) => {
+    const matrix = child?.behind === behind ? dressing.childMatrix?.(child) : undefined;
+    const bloom = 'bloom' in fx && fx.bloom === true;
+    return matrix
+      ? sprites.map(sprite => ({
+          ...sprite,
+          element: { ...sprite.element, matrix: composeSpriteMatrix(matrix, sprite.element.matrix) },
+          lightOverride: sprite.lightOverride ?? lightOverride,
+          unpickable: true,
+          ...(bloom ? { bloom } : {}),
+        }))
+      : [];
+  });
 }
 
 /** One drawn frame of `frames` (the clip's and any skin layers'), in DST layer order, with the sprite's dressing applied. */
@@ -365,12 +415,15 @@ export function resolveDressedFrame(
   dressing: FrameDressing,
 ): ResolvedSprite[] {
   const { animState, composites } = dressing;
-  const followers = new Map<number, CompositeSpriteFrame[]>();
+  const followers = new Map<number, FollowerFrame[]>();
   // Each halo part, with the unpadded image its blur is bounded to.
   const halos = new Map<ResolvedSprite, BuildImage>();
   // The followers' parts: other entities, which come in materials of their own style and take none of this sprite's.
   const foreign = new Set<ResolvedSprite>();
   for (const fx of composites) {
+    if (fx.child) {
+      continue;
+    }
     const entries = followers.get(fx.symbol) ?? [];
     entries.push(fx);
     followers.set(fx.symbol, entries);
@@ -407,7 +460,7 @@ export function resolveDressedFrame(
         return followed.length > 0 ? [...bloomed, ...followed] : bloomed;
       }),
   );
-  return sprites.map(sprite => {
+  const own = sprites.map(sprite => {
     if (foreign.has(sprite)) {
       return sprite;
     }
@@ -417,6 +470,7 @@ export function resolveDressedFrame(
       materials: halo ? dressing.materials.bloom(sprite.materials, halo) : dressing.materials.dress(sprite.materials),
     };
   });
+  return [...childParts(dressing, true), ...own, ...childParts(dressing, false)];
 }
 
 const BLOOM_PADDING = 12;

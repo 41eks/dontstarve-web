@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { smallHash, type ResolvedSprite } from '../src/animationAssets';
+import { smallHash, SpriteFrameRenderer, type ResolvedSprite } from '../src/animationAssets';
+import { bloomDraws } from '../src/bloomedSprites';
 import { AnimState, mergeAnimStates, resolveAnimState } from '../src/animState';
 import type { AnimElement } from '../src/animationArchive';
 import { NO_OCEAN_SHADING } from '../src/oceanShading';
@@ -128,4 +129,52 @@ it('gives its ocean shading and light override to private materials, and the sha
   expect(set('ocean', NO_OCEAN_SHADING)).toBe(true);
   expect(dresser.dress([shared])[0]).toBe(shared);
   dresser.dispose();
+});
+
+it("draws a child before or after all of its owner's art, clear of the owner's style and the pointer", () => {
+  const matrix: [number, number, number, number, number, number] = [2, 0, 0, 2, 7, 0];
+  const child = { behind: false, position: [0, 0, 0], scale: [1, 1] } as const;
+  const parts = resolveDressedFrame([{ elements: [element(BODY, 0), element(SOCKET, 1)] }], {
+    composites: [
+      { sprites: [part(FIRE)], child, bloom: true, lightOverride: 0.2 },
+      { sprites: [part(4)], child: { ...child, behind: true } },
+    ],
+    mirrored: true,
+    materials: new SpriteMaterialDresser(),
+    childMatrix: () => matrix,
+    visible: () => true,
+    resolveArt: element => ({ element, materials: [] }) as unknown as ResolvedSprite,
+  });
+  expect(order(parts)).toEqual([4, SOCKET, BODY, FIRE]);
+  expect(parts[3]).toMatchObject({ unpickable: true, bloom: true, lightOverride: 0.2, element: { matrix } });
+  expect(parts[1].unpickable).toBeUndefined();
+});
+
+it("picks and blooms a frame's parts apart", () => {
+  const image = { x: 0, y: 0, width: 2, height: 2, bbx: 0, bby: 0, canvasWidth: 2, canvasHeight: 2 };
+  const quad = (x: number, more: Partial<ResolvedSprite>) =>
+    ({
+      element: { ...element(BODY, 0), matrix: [1, 0, 0, 1, x, 0] },
+      image,
+      materials: [new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })],
+      ...more,
+    }) as unknown as ResolvedSprite;
+  const scene = new THREE.Scene();
+  const visual = new THREE.Group();
+  scene.add(visual);
+  const renderer = new SpriteFrameRenderer(visual);
+  renderer.show([quad(0, {}), quad(10, { unpickable: true, bloom: true })]);
+  scene.updateMatrixWorld();
+  const hits = (x: number) =>
+    new THREE.Raycaster(new THREE.Vector3(x, 0.1, 5), new THREE.Vector3(0, 0, -1)).intersectObject(scene).length;
+  expect([hits(0.2), hits(10.2)]).toEqual([1, 0]);
+  // The bloom buffer draws the one part of this frame, where the frame stands, and nothing while it is hidden.
+  const [bloom] = bloomDraws(scene) as THREE.Mesh<THREE.BufferGeometry, THREE.Material[]>[];
+  expect(bloom.material.map(({ visible }) => visible)).toEqual([false, true]);
+  visual.visible = false;
+  expect(bloomDraws(scene)).toEqual([]);
+  visual.visible = true;
+  renderer.show([quad(0, {})]);
+  expect(bloomDraws(scene)).toEqual([]);
+  renderer.dispose();
 });

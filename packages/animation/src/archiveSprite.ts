@@ -120,6 +120,8 @@ interface SpriteAppearance {
 }
 
 const boundingHash = smallHash('bounding');
+const childPoint = new THREE.Vector3();
+const childTurn = new THREE.Quaternion();
 const rgb = ([r, g, b]: readonly number[]) => [r, g, b] as const;
 
 /** Nothing that a shared frame does not show. The bloom of the whole sprite is its visual's and its instance's. */
@@ -570,6 +572,16 @@ function constructArchiveSprite(
       return flipped;
     },
     materials: dresser,
+    childMatrix: ({ position, scale: [scaleX, scaleY] }) => {
+      // The child stands in the root's frame; the sprite's turn, scale and mirror are not the child's.
+      const x = (flipped ? -scale : scale) * animScaleX,
+        y = -scale * animScaleY;
+      if (x === 0 || y === 0) {
+        return undefined;
+      }
+      childPoint.set(...position).applyQuaternion(childTurn.copy(model.quaternion).invert());
+      return [(SPRITE_SCALE * scaleX) / x, 0, 0, (-SPRITE_SCALE * scaleY) / y, childPoint.x / x, childPoint.y / y];
+    },
     visible: element =>
       appearanceVisible({ hidden, hiddenLayers }, element) && !runtimeHiddenLayers.has(element.layerHash),
     resolveArt: element => {
@@ -871,6 +883,10 @@ function constructArchiveSprite(
       }
       model.quaternion.copy(rotation);
       matrixGate?.markDirty();
+      // A child away from the root's origin moves across the billboard as it turns.
+      if (composites.some(({ child }) => child?.position.some(value => value !== 0))) {
+        redraw();
+      }
     },
     refreshTransform() {
       matrixGate?.markDirty();
@@ -909,6 +925,9 @@ function constructArchiveSprite(
       animScaleY = y;
       if (!disposed) {
         applyVisualScale();
+        if (composites.some(({ child }) => child)) {
+          redraw();
+        }
       }
     },
     setOceanShading(shading) {
