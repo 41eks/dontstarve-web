@@ -32,7 +32,13 @@ type Name =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop';
 type Clip = keyof typeof CONFIG.clips;
 export type MonkeyGraph = StateGraphInstance<Inst, Name>;
 type State = StateDefinition<Inst, Name>;
@@ -176,6 +182,10 @@ CommonStates.AddCombatStates(
 );
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+// Lua 249-251
+CommonStates.AddKnockbackStates(states);
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
 CommonStates.AddInitState(states, 'idle');
 export function MonkeyStateGraph(inst: Inst): MonkeyGraph {
   const sg = new StateGraphInstance<Inst, Name>(inst, states, [
@@ -187,9 +197,12 @@ export function MonkeyStateGraph(inst: Inst): MonkeyGraph {
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(false, true),
     CommonHandlers.OnFreeze<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnElectrocute<Inst, Name, DefaultStateGraphSpec>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
     CommonHandlers.OnAttacked<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnDeath<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnSleep<Inst, Name, DefaultStateGraphSpec>(),
+    CommonHandlers.OnSink<Inst, Name>(),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

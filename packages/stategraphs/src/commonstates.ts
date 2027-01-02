@@ -704,14 +704,20 @@ export const CommonHandlers = {
   >() => handler<Inst, Name, Spec, 'death'>('death', ondeath),
 };
 
-/** CommonHandlers.OnNoSleepAnimOver(nextstate), Lua 1660-1672: a function `nextstate` is not ported, no graph has one. */
+/** CommonHandlers.OnNoSleepAnimOver(nextstate), Lua 1664-1676. */
 function OnNoSleepAnimOver<Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
-  nextstate: Name,
+  nextstate: Name | ((inst: Inst) => void),
 ) {
   return handler<Inst, Name, Spec, 'animover'>('animover', inst => {
     const host: SleepExHost = inst;
     if (host.AnimState.AnimDone()) {
-      host.sg.goToState(host.sg.mem.sleeping ? 'sleep' : nextstate);
+      if (host.sg.mem.sleeping) {
+        host.sg.goToState('sleep');
+      } else if (typeof nextstate === 'string') {
+        host.sg.goToState(nextstate);
+      } else {
+        nextstate(inst);
+      }
     }
   });
 }
@@ -1613,7 +1619,7 @@ function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spe
     knockback_onanimover?: string | ((inst: Inst) => void);
     knockbacklanded_onenter?: (inst: Inst, data: KnockbackData | undefined) => void;
     knockbacklanded_onexit?: (inst: Inst) => void;
-    knockbacklanded_onanimover?: Name;
+    knockbacklanded_onanimover?: Name | ((inst: Inst) => void);
   },
   // Lua 3235
   speedmult = 1,

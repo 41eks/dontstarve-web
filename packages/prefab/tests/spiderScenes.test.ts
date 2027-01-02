@@ -26,7 +26,10 @@ import { grassGekkoPrefabs } from '../src/grassgekko';
 import { InstanceAnimState } from '../src/instanceAnimState';
 import { knightPrefabs } from '../src/knight';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { mandrakeActivePrefabs } from '../src/mandrake_active';
+import { monkeyPrefabs } from '../src/monkey';
 import { rookPrefabs } from '../src/rook';
+import { slurtlePrefabs } from '../src/slurtle';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { WORLD_TILES } from '../src/turfMap';
@@ -147,6 +150,9 @@ async function replay(scene: RecordedScene, draw: () => number) {
   world.prefabs.register(rookPrefabs({ physics }));
   world.prefabs.register(bishopPrefabs());
   world.prefabs.register(glommerPrefabs());
+  world.prefabs.register(mandrakeActivePrefabs());
+  world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
+  world.prefabs.register(slurtlePrefabs());
   world.prefabs.register(grassGekkoPrefabs({}));
   world.prefabs.register(fruitDragonPrefabs({}));
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
@@ -256,6 +262,13 @@ async function replay(scene: RecordedScene, draw: () => number) {
     },
     knock: ([id, knocker]: [string, string]) =>
       void get(id).PushEvent('knockback', { knocker: get(knocker), radius: dstUnitsToWorld(3.5), strengthmult: 1 }),
+    knockDown: ([id, knocker]: [string, string]) =>
+      void get(id).PushEvent('knockback', {
+        knocker: get(knocker),
+        radius: dstUnitsToWorld(3.5),
+        strengthmult: 1,
+        forcelanded: true,
+      }),
     // The leak's, above.
     health: () => {},
     leak: () => {},
@@ -378,6 +391,9 @@ it.each([
   'rabbit',
   'grassgekko',
   'fruitdragon',
+  'monkey',
+  'slurtle',
+  'snurtle',
 ])('sinks %s with its boat and washes it ashore, as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-sinking');
   sea();
@@ -406,6 +422,9 @@ it.each([
   ['rabbit', 'idle'],
   ['glommer', 'idle'],
   ['fruitdragon', 'idle'],
+  ['monkey', 'idle'],
+  ['slurtle', 'idle'],
+  ['mandrake_active', 'idle'],
   ['grassgekko', 'scare'],
 ])('knocks a %s away', async (prefab, next) => {
   const entities: RecordedScene['entities'] = [
@@ -418,6 +437,19 @@ it.each([
   expect(after.slice(0, 2)).toEqual(['state knockback', `state ${next}`]);
   expect(traces.subject).toContain('PlayAnimation knockback');
   expect(ends[0].x).toBeGreaterThan(3);
+});
+
+/** SGslurtle.lua 418-424: thrown down where it stood, its `hit_out` ends in a callback, as no other graph's does. */
+it('lets a slurtle that was thrown down get up', async () => {
+  const entities: RecordedScene['entities'] = [
+    { id: 'subject', prefab: 'slurtle', position: [2, 0, 0] },
+    { id: 'knocker', prefab: 'knight', position: [0, 0, 0] },
+  ];
+  const steps = [{ advance: 5 }, { knockDown: ['subject', 'knocker'] }, { advance: 60 }];
+  const { traces } = await replay({ name: '', entities, steps, operations: [], states: [] }, () => 0.5);
+  const after = states(traces.subject.slice(traces.subject.indexOf('knockback')));
+  expect(after.slice(0, 2)).toEqual(['state knockbacklanded', 'state idle']);
+  expect(traces.subject).toContain('PlayAnimation hit_out');
 });
 
 /** The void west of the spider, and the land that is found from there. */

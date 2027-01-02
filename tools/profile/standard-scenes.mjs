@@ -463,9 +463,9 @@ const BUILDERS = {
     }),
   /**
    * The fire circle of Klaus's red deer, which lights what has stood in it for a second; no star lights what is alive.
-   * `subject` is put into it, and burns until its fire is out. `far` stands outside.
+   * `subject` is put into it, and burns until its fire is out, for `burnFor` ticks at most. `far` stands outside.
    */
-  ignite: ({ prefab, contents: _contents, settle, prefabFiles = [], animations, calls, ...options }) =>
+  ignite: ({ prefab, contents: _contents, settle, burnFor = 360, prefabFiles = [], animations, calls, ...options }) =>
     base('standard-ignite', {
       ...options,
       noEvent: true,
@@ -480,7 +480,7 @@ const BUILDERS = {
         { advance: 40 },
         { call: ['circle', 'KillFX'] },
         // MakeLargeBurnableCharacter burns for 10 s.
-        { advance: 360 },
+        { advance: burnFor },
       ],
       prefabFiles: [
         ...prefabFiles,

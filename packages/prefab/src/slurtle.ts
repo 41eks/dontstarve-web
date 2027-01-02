@@ -18,6 +18,7 @@ import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
 import { KnownLocations } from '../../componets/src/knownlocations';
+import { Drownable } from '../../componets/src/drownable';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -92,6 +93,7 @@ export class SlurtleInstance extends PrefabInstance {
     combat: Combat;
     eater: Eater;
     explosive: Explosive;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
     health: Health;
@@ -300,6 +302,7 @@ function commonfn(
 
   // Lua 145-147. The components the graph reaches are added before it runs: startGraph starts it.
   addComponent(inst, 'locomotor', LocoMotor);
+  addComponent(inst, 'drownable', Drownable);
 
   // Lua 149-151
   const eater = addComponent(inst, 'eater', Eater);

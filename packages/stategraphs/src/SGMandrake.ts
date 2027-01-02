@@ -1,6 +1,13 @@
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { SoundEventPath } from '../../prefab/src/sound';
-import { CommonHandlers, CommonStates, onstep, type CommonStatesInst } from './commonstates';
+import {
+  CommonHandlers,
+  CommonStates,
+  onstep,
+  type CommonStatesInst,
+  type KnockbackHost,
+  type KnockbackMem,
+} from './commonstates';
 import {
   type StateGraphOwner,
   EventHandler,
@@ -11,7 +18,8 @@ import {
   type TimelineEvent,
 } from './stategraph';
 
-/** stategraphs/SGMandrake.lua with commonstates.lua's AddWalkStates, AddFrozenStates and AddElectrocuteStates. */
+/** stategraphs/SGMandrake.lua with commonstates.lua's AddWalkStates, AddFrozenStates, AddElectrocuteStates and
+ * AddKnockbackStates. */
 export type MandrakeStateName =
   | 'idle'
   | 'death'
@@ -26,21 +34,27 @@ export type MandrakeStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded';
 
 /** The mandrake as its stategraph reads and drives it. */
-export interface MandrakeStateInst extends StateGraphOwner, CommonStatesInst {
+export interface MandrakeStateInst
+  extends StateGraphOwner,
+    CommonStatesInst,
+    Omit<KnockbackHost, 'sg' | 'components' | 'AnimState' | 'SoundEmitter' | 'physics'> {
   readonly sg: MandrakeStateGraph & CommonStatesInst['sg'];
-  readonly components: CommonStatesInst['components'] & {
-    health: { IsDead(): boolean };
-    burnable: { IsBurning(): boolean; Extinguish(): void };
-    locomotor: {
-      StopMoving(): void;
-      WalkForward(): void;
-      WantsToMoveForward(): boolean;
-      WantsToRun(): boolean;
+  readonly components: CommonStatesInst['components'] &
+    KnockbackHost['components'] & {
+      health: { IsDead(): boolean };
+      burnable: { IsBurning(): boolean; Extinguish(): void };
+      locomotor: {
+        StopMoving(): void;
+        WalkForward(): void;
+        WantsToMoveForward(): boolean;
+        WantsToRun(): boolean;
+      };
     };
-  };
   readonly AnimState: CommonStatesInst['AnimState'] & {
     GetCurrentAnimationLength(): number;
     PushAnimation(name: string, loop?: boolean): void;
@@ -62,7 +76,7 @@ interface MandrakeSpec {
     /** sg.mem, kept across states: the fields commonstates.lua reads. */
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
-  };
+  } & Required<KnockbackMem>;
   data: {};
   action: import('./bufferedaction').BufferedAction;
 }
@@ -86,7 +100,7 @@ const onattacked = luaFunction('function@9', (inst: MandrakeStateInst, data: unk
     ) {
       play(inst, 'dontstarve/creatures/mandrake/hit');
       return;
-    } else if (!inst.sg.hasStateTag('electrocute')) {
+    } else if (!inst.sg.hasAnyStateTag('electrocute', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
       inst.sg.goToState('hit');
       play(inst, 'dontstarve/creatures/mandrake/hit');
     }
@@ -180,24 +194,24 @@ const states: State[] = [
   },
   {
     name: 'item',
-    tags: ['busy', 'noelectrocute'],
+    tags: ['busy', 'noelectrocute', 'noknockback'],
     onenter: item_onenter,
   },
   {
     name: 'ground',
-    tags: ['busy', 'noelectrocute'],
+    tags: ['busy', 'noelectrocute', 'noknockback'],
     onenter: ground_onenter,
   },
   {
     name: 'picked',
-    tags: ['busy', 'noelectrocute'],
+    tags: ['busy', 'noelectrocute', 'noknockback'],
     onenter: picked_onenter,
     timeline: [Time(10 * FRAMES, picked_pop)],
     events: [Event('animover', picked_onanimover)],
   },
   {
     name: 'plant',
-    tags: ['busy', 'noelectrocute'],
+    tags: ['busy', 'noelectrocute', 'noknockback'],
     onenter: plant_onenter,
     events: [Event('animover', plant_onanimover)],
   },
@@ -214,6 +228,7 @@ CommonStates.AddWalkStates(states, {
 });
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+CommonStates.AddKnockbackStates(states);
 
 /** StateGraph("mandrake", states, events, "idle"), entering idle as it is made. */
 export function MandrakeStateGraph(inst: MandrakeStateInst): MandrakeStateGraph {
@@ -224,6 +239,7 @@ export function MandrakeStateGraph(inst: MandrakeStateInst): MandrakeStateGraph 
     CommonHandlers.OnLocomote<MandrakeStateInst, MandrakeStateName, MandrakeSpec>(false, true),
     CommonHandlers.OnFreeze<MandrakeStateInst, MandrakeStateName, MandrakeSpec>(),
     CommonHandlers.OnElectrocute<MandrakeStateInst, MandrakeStateName, MandrakeSpec>(),
+    CommonHandlers.OnKnockback<MandrakeStateInst, MandrakeStateName, MandrakeSpec>(),
     Event('attacked', onattacked),
     Event('death', ondeath),
   ]) {

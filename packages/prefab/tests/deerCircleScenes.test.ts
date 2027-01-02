@@ -95,6 +95,10 @@ it.each([
   'grassgekko',
   'rabbit',
   'fruitdragon',
+  'monkey',
+  'slurtle',
+  'snurtle',
+  'mandrake_active',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
   await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
 });
@@ -115,9 +119,15 @@ it.each([
   'deer',
   'grassgekko',
   'rabbit',
+  'monkey',
+  'slurtle',
+  'snurtle',
+  'mandrake_active',
+  'slurtlehole',
 ])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
-  // The fire takes about all of a carrat's or a rabbit's health: whether it dies of it turns on when the burns begin.
-  const isFrail = ['carrat', 'rabbit'].includes(prefab);
+  // The fire takes about all of a carrat's or a rabbit's health: whether it dies of it turns on when the burns begin, as does
+  // when the mandrake does.
+  const isFrail = ['carrat', 'rabbit', 'mandrake_active'].includes(prefab);
   const { burnt, scene, valid } = await compare(
     prefab,
     'standard-ignite',
@@ -132,7 +142,8 @@ it.each([
   const ofTail = prefab === 'grassgekko' ? ['2.000000'] : [];
   expect(amounts(burnt).filter(amount => !ofTail.includes(amount))).toEqual(amounts(lua));
   if (!isFrail) {
-    expect(valid).toBe(prefab !== 'moonhound');
+    // The slurtles and their mound blow up, and the moonhound dies for want of a moonbase.
+    expect(valid).toBe(scene.states.at(-1)!.entities.find(({ entity }) => entity === 'subject')!.valid);
     expect(Math.abs(burnt.length - lua.length)).toBeLessThanOrEqual(2);
   }
 });

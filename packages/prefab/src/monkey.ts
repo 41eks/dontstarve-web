@@ -21,6 +21,8 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
+import { Drownable } from '../../componets/src/drownable';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -88,6 +90,7 @@ export class MonkeyInstance extends PrefabInstance {
     sleeper: Sleeper;
     burnable: Burnable;
     propagator: Propagator;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
   };
@@ -431,7 +434,21 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   combat.SetRetargetFunction(CONFIG.retarget, () => retargetfn(inst));
   combat.SetKeepTargetFunction(shouldKeepTarget);
   combat.SetDefaultDamage(CONFIG.damage);
-  addComponent(inst, 'health', Health).SetMaxHealth(CONFIG.health);
+  const health = addComponent(inst, 'health', Health);
+  health.SetMaxHealth(CONFIG.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
   const spawner = addComponent(
     inst,
     'periodicspawner',
@@ -457,6 +474,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
   acid.SetFXLevel(1);
   acid.SetMultipliers(CONFIG.acid);
+  // Lua 490
+  addComponent(inst, 'drownable', Drownable);
   inst.SetBrain(entity => new MonkeyBrain(entity));
   inst.SetStateGraph(entity => MonkeyStateGraph(entity));
   inst.DoPeriodicTask(10, FindTargetOfInterest);

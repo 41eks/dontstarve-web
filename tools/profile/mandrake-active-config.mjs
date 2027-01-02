@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'MandrakeActiveInstance';
 /** Each clip's seconds in the mirrored mandrake bank. */
@@ -62,6 +63,15 @@ const replay = (name, seed, { declarations, setup, queries, ...options }) =>
  */
 const profile = {
   file: 'prefabs/mandrake_active.lua',
+  scenes: standardScenes('mandrake_active', {
+    // It follows the closest of AllPlayers.
+    attackerUserid: 'KU_attacker',
+    attackerComponents: ['leader'],
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/mandrake_active.lua', 'prefabs/mandrake_inactive.lua', 'prefabs/mandrake_planted.lua'],
+    animations: { mandrake: ['mandrake.zip'] },
+    extraModules: ['components/lootdropper', 'behaviours/follow', 'behaviours/faceentity', 'behaviours/wander'],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'physics'],
   prefabFiles: ['prefabs/mandrake_inactive.lua', 'prefabs/mandrake_planted.lua'],
   stubs: {

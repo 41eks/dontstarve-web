@@ -38,6 +38,10 @@ import { punchingBagPrefabs } from '../../packages/prefab/src/punchingbag';
 import type { EntityPersistData } from '../../packages/prefab/src/saveRecord';
 import { fruitDragonPrefabs } from '../../packages/prefab/src/fruitdragon';
 import { glommerPrefabs } from '../../packages/prefab/src/glommer';
+import { mandrakeActivePrefabs } from '../../packages/prefab/src/mandrake_active';
+import { monkeyPrefabs } from '../../packages/prefab/src/monkey';
+import { slurtlePrefabs } from '../../packages/prefab/src/slurtle';
+import { slurtleholePrefabs } from '../../packages/prefab/src/slurtlehole';
 import { grassGekkoPrefabs } from '../../packages/prefab/src/grassgekko';
 import { rockyPrefabs } from '../../packages/prefab/src/rocky';
 import { rookPrefabs } from '../../packages/prefab/src/rook';
@@ -75,7 +79,7 @@ export interface RecordedScene {
   states: {
     tick: number;
     step: number;
-    entities: { entity: string; health: number; x?: number; y?: number; z?: number }[];
+    entities: { entity: string; valid?: boolean; health: number; x?: number; y?: number; z?: number }[];
   }[];
 }
 export type Fighter = PrefabInstance & { components: { combat: Combat; health: Health } };
@@ -263,6 +267,10 @@ export async function replay(
   world.prefabs.register(rockyPrefabs());
   world.prefabs.register(worldFxPrefabs());
   world.prefabs.register(glommerPrefabs());
+  world.prefabs.register(mandrakeActivePrefabs());
+  world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
+  world.prefabs.register(slurtlePrefabs());
+  world.prefabs.register(slurtleholePrefabs({}));
   world.prefabs.register(grassGekkoPrefabs({}));
   world.prefabs.register(fruitDragonPrefabs({}));
   world.prefabs.register(punchingBagPrefabs({} as never));
