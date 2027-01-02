@@ -8,6 +8,7 @@ import {
   master,
   onFootQueries,
   playerClips,
+  playerScenes,
   playerStubs,
 } from './player-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
@@ -385,6 +386,7 @@ const perForm = (name, seed, steps, options) =>
 
 const profile = {
   file: 'prefabs/woodie.lua',
+  scenes: playerScenes('woodie', { archives: ['player_idles_woodie.zip'] }),
   requires: ['class', 'util', 'vecutil', 'vec3util', 'worldtiledefs', 'netvars', 'popupmanager'],
   stubs: {
     ...playerStubs,

@@ -8,6 +8,7 @@ import {
   master,
   onFootQueries,
   playerClips,
+  playerScenes,
   playerStubs,
 } from './player-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
@@ -127,6 +128,7 @@ const bellReplay = (name, seed, steps, used = {}, action = 'USEITEMON') =>
 
 const profile = {
   file: 'prefabs/wilson.lua',
+  scenes: playerScenes('wilson', { archives: ['player_idles_wilson.zip'] }),
   requires: ['class', 'util', 'worldtiledefs', 'netvars', 'popupmanager'],
   // Modules player_common.lua requires at its top level but the MasterSim construction never reads: the HUD screen
   // (built only for the local client) and the skill tree definitions.

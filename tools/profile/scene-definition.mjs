@@ -46,7 +46,7 @@ const modules = [
  * whatever the hour; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on; `noEvent`, for a world without a special event, whose loot everything killed
  * would roll for; `fields`, paths into an entity to keep after each step, by its prefab (`_lightinst.Light.GetRadius`);
  * `frames`, for clips that start at the frame AnimState:SetFrame gives, which other scenes ignore;
- * `returns`, for what the calls of `calls` return;
+ * `returns`, for what the calls of `calls` return; `pvp`, for players who can strike each other;
  * `offsets`, for children that stand beside their parent, where other scenes put them on it.
  */
 export const defineScene = (
@@ -76,6 +76,7 @@ export const defineScene = (
     frames,
     offsets,
     returns,
+    pvp,
   },
 ) => ({
   name,
@@ -102,6 +103,7 @@ export const defineScene = (
   frames,
   offsets,
   returns,
+  pvp,
   entities,
   steps,
 });

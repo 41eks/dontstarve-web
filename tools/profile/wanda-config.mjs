@@ -8,6 +8,7 @@ import {
   master,
   onFootQueries,
   playerClips,
+  playerScenes,
   playerStubs,
 } from './player-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
@@ -234,6 +235,11 @@ const itemSteps = [
 
 const profile = {
   file: 'prefabs/wanda.lua',
+  scenes: playerScenes('wanda', {
+    archives: ['player_idles_wanda.zip', 'wanda_basics.zip'],
+    prefabFiles: ['prefabs/pocketwatch.lua'],
+    animations: { pocketwatch_warp_marker: ['pocketwatch_warp_marker.zip'] },
+  }),
   requires: ['class', 'util', 'vecutil', 'vec3util', 'worldtiledefs', 'netvars', 'popupmanager'],
   stubs: {
     ...playerStubs,

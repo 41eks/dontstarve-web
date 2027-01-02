@@ -1645,9 +1645,8 @@ own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb c
 
 - `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
   or of one that shares all its callbacks.
-- `standard-scenes-exempt.json` lists what the profiles older than a chain lack: `freeze` and `ignite` were added on
-  2026-12-31, with every profile that lacked them then. Do not add to it. When a task ports or
-  changes one of them, record its scenes; the check fails until the entry is taken out.
+- `standard-scenes-exempt.json` lists what the profiles older than a chain lack. It has been empty since 2027-01-01: only a
+  chain added later may put the profiles that lack it there, each until its scenes are recorded.
 
 `packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
 unless the port lacks what the scene needs, as the `standard-sinking` of `cavein_boulder` and `potato_oversized` do: `submersible` leaves nothing under water yet. The three
@@ -1657,6 +1656,10 @@ replays `standard-freeze` and `standard-ignite`, with each creature held where t
 without a moonbase dies after 5 s, unless it burns; `moonpig` runs out of the circle of `ignite` before that lights it, and has
 `setOnFire` instead, which the same test replays. `combatScenes.test.ts`
 next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
+
+`playerScenes` of `tools/profile/player-profile.mjs` builds those of `wilson`, `wanda` and `woodie`, players of their own prefab in a
+scene with `pvp`, where the other player can strike them: they die, leave a skeleton (Wanda none) and rise as ghosts.
+`tests/integration/playerScenes.test.ts` replays `standard-combat`; the other two wait for a player's `burnable` and `freezable`.
 
 `tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and
 leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
