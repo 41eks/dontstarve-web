@@ -640,7 +640,7 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ## 潜伏梦魇
 
-`c_spawn("ruinsnightmare")` 在鼠标位置生成一只潜伏梦魇（`prefabs/nightmarecreature.lua` 的第三种生物），不接受额外参数；它是世界 prefab，`c_give` 会被拒绝。美术用 `anim/shadow_insanity3_basic.zip` 的 bank `shadowcreature3`、build `shadow_insanity3_basic`，点采样、半透明、隐藏 `red` 符号；平时四向，行走时八向。它从 `appear` 出现，追打玩家；被打后有概率进入 `horn_attack`：先消失，两只角（`ruinsnightmare_horn_attack`）从目标两侧相向冲来，相撞后它在相撞处重新出现。角只由它生成，没有调试命令。噩梦阶段进入黎明后，它在一段随机延迟后死亡且不掉落。
+`c_spawn("ruinsnightmare")` 在鼠标位置生成一只潜伏梦魇（`prefabs/nightmarecreature.lua` 的第三种生物），不接受额外参数；它是世界 prefab，`c_give` 会被拒绝。美术用 `anim/shadow_insanity3_basic.zip` 的 bank `shadowcreature3`、build `shadow_insanity3_basic`，点采样、半透明、隐藏 `red` 符号；平时四向，行走时八向。它从 `appear` 出现，追打玩家；被打后有概率进入 `horn_attack`：先消失，两只角（`ruinsnightmare_horn_attack`）从目标两侧相向冲来，相撞后它在相撞处重新出现。角只由它生成，没有调试命令。噩梦阶段进入黎明后，它在一段随机延迟后死亡且不掉落。被打死后最迟 2 秒开始淡出并消失，同文件的 `crawlingnightmare` 和 `nightmarebeak` 也一样。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命和 `knownlocations.home`，动画回到 `idle_loop`。暗影裂隙形态（`planarentity`、`planardamage`、红色符号、更快的速度和另一张掉落表）已移植，但 `riftspawner` 未移植，游戏中不会触发。
 
@@ -851,15 +851,15 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ### 调试墨荒之手（Jitters）
 
-`c_spawn("shadowthrall_hands")` 在鼠标位置生成一只墨荒之手（`shadowthrall_hands.lua` 的 `fn`；玩家带 `player_shadow_aligned` 标签时显示为 Jitters），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/shadow_thrall_hands.zip` 的 bank／build `shadow_thrall_hands`，四向朝向，循环 `idle`，`fx_red`、`fx_red_particle`、`hand_red` 自发光；另挂 3 个跟随符号的子实体（`anim/shadow_thrall_wings.zip` 的 `fx_flame` 跟随 `fx_flame_swap`，两个 `fx_fabric` 跟随 `fx_fabric_swap1`、`fx_fabric_swap2`）。生命 1000，每 3 秒寻找 12 个 DST 单位内的玩家；攻击为 `run_start`→`run`（奔跑时穿过障碍，每圈命中一次，最多 4 圈；有队友时命中后停下）→`run_stop`，伤害 35 加位面伤害 20，间隔 4 秒，与队友轮流攻击；同队的角吞下目标时在旁等待。死亡在第 53 帧掉落物品。
+`c_spawn("shadowthrall_hands")` 在鼠标位置生成一只墨荒之手（`shadowthrall_hands.lua` 的 `fn`；玩家带 `player_shadow_aligned` 标签时显示为 Jitters），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/shadow_thrall_hands.zip` 的 bank／build `shadow_thrall_hands`，四向朝向，循环 `idle`，`fx_red`、`fx_red_particle`、`hand_red` 自发光；另挂 3 个跟随符号的子实体（`anim/shadow_thrall_wings.zip` 的 `fx_flame` 跟随 `fx_flame_swap`，两个 `fx_fabric` 跟随 `fx_fabric_swap1`、`fx_fabric_swap2`）。生命 1000，每 3 秒寻找 12 个 DST 单位内的玩家；攻击为 `run_start`→`run`（奔跑时穿过障碍，每圈命中一次，最多 4 圈；有队友时命中后停下）→`run_stop`，伤害 35 加位面伤害 20，间隔 4 秒，与队友轮流攻击；同队的角吞下目标时在旁等待。死亡在第 53 帧掉落物品。走到虚空上会坠落，4 秒后回到附近陆地。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.spawnpoint` 和 `entitytracker` 的队友（`horns`、`wings`），读档后按队伍重设上次攻击时间，回到循环 `idle`。默认 `Cluster_1` 最新 Master 与 Caves 快照都不含它。未接入的内容与下文的墨荒之角相同。
 
 ### 调试墨荒之角（Rasp）
 
-`c_spawn("shadowthrall_horns")` 在鼠标位置生成一只墨荒之角（`shadowthrall_horns.lua` 的 `fn`，英文名 Ink Blight；玩家带 `player_shadow_aligned` 标签时显示为 Rasp），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/shadow_thrall_horns.zip` 的 bank／build `shadow_thrall_horns`，四向朝向（`slap` 期间八向），循环 `idle`，`fx_red`、`fx_red_particle`、`tip01`、`red_parts` 自发光；另挂 5 个跟随符号的子实体（`anim/shadow_thrall_wings.zip` 的 `fx_flame` 跟随 `fx_flame_swap` 并自发光，`fx_fabric` 跟随 `fx_fabric_swapRF`／`RB`／`LF`／`LB`），各从随机帧开始循环，不存档，随本体休眠和唤醒。生命 1200（死亡不淡出），伤害 20 加位面伤害 20，攻击间隔 4 秒，攻击距离 6；12 单位内的玩家成为目标，40 单位外放弃。4 单位内用 `slap` 向 45° 方向连扇 5 次（长 5.75、宽 2.5 的条形范围），更远则 `jump` 扑向目标：落地在 2.8 单位内砍倒树、凿碎石头、拆掉 NPC 可拆物（不挖树桩），击退并伤害目标；2.4 单位内的玩家或带 `devourable` 标签的目标，若其状态图有 `devoured` 状态就会被吞下，在 `spit` 中咀嚼 5 次后吐出。`spawndelay`（隐藏）→ `spawn`（`appear`）也会在落地时砍砸周围。死亡掉落 3～4 块 `voidcloth`、1～2 个 `horrorfuel` 和 2～3 个 `nightmarefuel`。
+`c_spawn("shadowthrall_horns")` 在鼠标位置生成一只墨荒之角（`shadowthrall_horns.lua` 的 `fn`，英文名 Ink Blight；玩家带 `player_shadow_aligned` 标签时显示为 Rasp），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/shadow_thrall_horns.zip` 的 bank／build `shadow_thrall_horns`，四向朝向（`slap` 期间八向），循环 `idle`，`fx_red`、`fx_red_particle`、`tip01`、`red_parts` 自发光；另挂 5 个跟随符号的子实体（`anim/shadow_thrall_wings.zip` 的 `fx_flame` 跟随 `fx_flame_swap` 并自发光，`fx_fabric` 跟随 `fx_fabric_swapRF`／`RB`／`LF`／`LB`），各从随机帧开始循环，不存档，随本体休眠和唤醒。生命 1200（死亡不淡出），伤害 20 加位面伤害 20，攻击间隔 4 秒，攻击距离 6；12 单位内的玩家成为目标，40 单位外放弃。4 单位内用 `slap` 向 45° 方向连扇 5 次（长 5.75、宽 2.5 的条形范围），更远则 `jump` 扑向目标：落地在 2.8 单位内砍倒树、凿碎石头、拆掉 NPC 可拆物（不挖树桩），击退并伤害目标；2.4 单位内的玩家或带 `devourable` 标签的目标，若其状态图有 `devoured` 状态就会被吞下，在 `spit` 中咀嚼 5 次后吐出。`spawndelay`（隐藏）→ `spawn`（`appear`）也会在落地时砍砸周围。死亡掉落 3～4 块 `voidcloth`、1～2 个 `horrorfuel` 和 2～3 个 `nightmarefuel`。走到虚空上会坠落，4 秒后回到附近陆地。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.spawnpoint` 和 `entitytracker` 的队友（`hands`、`wings`），读档后按队伍重设上次攻击时间，回到循环 `idle`。默认 `Cluster_1` 最新 Master 与 Caves 快照都不含它。未接入：同队的 `shadowthrall_wings` 和生成它们的 `shadowthrallmanager`、玩家被吞下的状态（SGwilson `devoured`）、`drownable` 与坠入虚空状态、`colouradder`／`colouraddersync`、冬季盛宴挂饰掉落、图鉴字段。
+`c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.spawnpoint` 和 `entitytracker` 的队友（`hands`、`wings`），读档后按队伍重设上次攻击时间，回到循环 `idle`。默认 `Cluster_1` 最新 Master 与 Caves 快照都不含它。未接入：同队的 `shadowthrall_wings` 和生成它们的 `shadowthrallmanager`、玩家被吞下的状态（SGwilson `devoured`）、`colouradder`／`colouraddersync`、冬季盛宴挂饰掉落、图鉴字段。
 
 ### 调试暗影水蛭
 

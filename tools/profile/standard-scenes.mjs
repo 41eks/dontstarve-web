@@ -318,10 +318,11 @@ const BUILDERS = {
   /**
    * A player with a spear's damage strikes it, and 3 s later kills it. `near` stands where it can come to its aid, `far`
    * beyond any call for help. The blow that kills is given wherever the fight has taken `subject`. `attackerComponents` are
-   * more components of the player, for what a death does to those around it. `attackerUserid` makes it one of AllPlayers,
+   * more components of the player, for what a death does to those around it, `attackerTags` more tags: only one that is
+   * `crazy` can strike a shadow creature. `attackerUserid` makes it one of AllPlayers,
    * for a brain that runs from the closest of them.
    */
-  combat: ({ prefab, contents, settle, calls, attackerComponents, attackerUserid, ...options }) =>
+  combat: ({ prefab, contents, settle, calls, attackerComponents, attackerTags = [], attackerUserid, ...options }) =>
     base('standard-combat', {
       ...options,
       noEvent: true,
@@ -333,7 +334,7 @@ const BUILDERS = {
         {
           id: 'attacker',
           player: true,
-          tags: ['character'],
+          tags: ['character', ...attackerTags],
           health: 1000,
           damage: SPEAR_DAMAGE,
           radius: 0.5,

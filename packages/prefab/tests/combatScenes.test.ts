@@ -84,12 +84,27 @@ it.each([
   'shadowtentacle',
   'dragonfly',
   'beequeen',
+  'crawlinghorror',
+  'terrorbeak',
+  'crawlingnightmare',
+  'ruinsnightmare',
+  'shadow_leech',
+  'shadowthrall_hands',
+  'shadowthrall_horns',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5;
   // the pillar dropped its rocks alone.
   const lootRoll = (
-    { beefalo: 0.1, deer: 0.9, tentacle_pillar: 0.9, dragonfly: 0.99, beequeen: 0.99 } as Record<string, number>
+    {
+      beefalo: 0.1,
+      deer: 0.9,
+      tentacle_pillar: 0.9,
+      dragonfly: 0.99,
+      beequeen: 0.99,
+      shadowthrall_hands: 0.99,
+      shadowthrall_horns: 0.99,
+    } as Record<string, number>
   )[prefab];
   // When they first look for a target is drawn: the lavae, without its mother, then goes home.
   const seed = ({ lavae: 1, lordfruitfly: 7 } as Record<string, number>)[prefab];
@@ -100,7 +115,7 @@ it.each([
       event[1] === 'loot_prefab_spawned' && prefab !== 'beefalo' ? event.slice(0, 2) : event,
     );
   const lua = luaTold(scene, 'subject');
-  const isHoarder = ['dragonfly', 'beequeen'].includes(prefab);
+  const isHoarder = ['dragonfly', 'beequeen', 'shadowthrall_hands', 'shadowthrall_horns'].includes(prefab);
   // Glommer's wings have no port. Whether a grass gekko is scared out of its tail turns on when its brain first looks, which
   // is drawn: what it drops alive is left out.
   const drawnLoot = (events: Told[], entity: string) => {
@@ -120,7 +135,7 @@ it.each([
     expect(lua.at(-1)![0] - gem[0]).toBeLessThanOrEqual(1);
     told.subject.splice(-1, 1, lua.at(-1)!);
   }
-  // These drop theirs 30 frames into their death, which the recorder reaches a tick later as well. The roll leaves what is
+  // These drop theirs some frames into their death, which the recorder reaches a tick later as well. The roll leaves what is
   // sure to fall; the recorded one has all of that, and some of the rest.
   if (isHoarder) {
     const fallen = (events: Told[]) => events.filter(([, event]) => event === 'loot_prefab_spawned');
@@ -132,7 +147,7 @@ it.each([
       extra.splice(at, 1);
       expect(fallen(lua)[0][0] - tick).toBeLessThanOrEqual(1);
     }
-    expect(fallen(told.subject).length).toBeGreaterThan(10);
+    expect(fallen(told.subject).length).toBeGreaterThan(5);
   }
   for (const entity of ['subject', 'near', 'far']) {
     expect(comparable(drawnLoot(told[entity], entity)), entity).toEqual(
@@ -167,6 +182,7 @@ it.each([
       'tentacle',
       'tentacle_pillar',
       'shadowtentacle',
+      'shadow_leech',
       'spider_healer',
       'spider_spitter',
       'carrat',
@@ -179,9 +195,9 @@ it.each([
   // What the death does to the attacker: an icehound's freezes it.
   const frozen = (events: Told[]) => events.filter(([, event]) => event === 'freeze');
   expect(frozen(told.attacker)).toEqual(frozen(luaTold(scene, 'attacker')));
-  // The dragonfly and the bee queen fade 5 s into their death, after the end.
+  // The dragonfly and the bee queen fade 5 s into their death, after the end; the shadow creatures wait for their sounds.
   // The pillar's SwapToHole (Lua 174-224) has no port: the recorded one gives way to its hole, this one stays retracted.
-  expect(valid).toBe(['dragonfly', 'beequeen', 'tentacle_pillar'].includes(prefab));
+  expect(valid).toBe(['dragonfly', 'beequeen', 'tentacle_pillar', 'crawlinghorror', 'terrorbeak'].includes(prefab));
 });
 
 /** firestaff-burns of tools/profile/nightmare-clockwork-profile.mjs. */

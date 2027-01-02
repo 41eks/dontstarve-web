@@ -10,6 +10,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'ShadowCreatureInstance';
 /** The types the signatures of prefabs/shadowcreature.lua's local functions name. */
@@ -44,6 +45,22 @@ export const tuning = [
  */
 const profile = {
   file: 'prefabs/shadowcreature.lua',
+  scenes: standardScenes('crawlinghorror', {
+    // It cannot be struck while it appears.
+    settle: 40,
+    attackerTags: ['crazy'],
+    chains: ['combat'],
+    prefabFiles: ['prefabs/queen_torch.lua', 'prefabs/shadowcreature.lua', 'prefabs/nightmarefuel.lua'],
+    animations: { shadowcreature1: ['shadow_insanity1_basic.zip'], nightmarefuel: ['nightmarefuel.zip'] },
+    extraModules: [
+      'behaviours/doaction',
+      'behaviours/runaway',
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/follow',
+    ],
+  }),
   requires: ['class', 'util'],
   scenarios: [
     { name: 'crawlinghorror-client', prefab: 'crawlinghorror', master: false, seed: 42 },

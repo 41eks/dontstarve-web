@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { byName, entered, plays, replayOps } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // The signatures take the hands' own instance, which keeps its components and stategraph typed.
 const instance = 'ShadowThrallHandsInstance';
@@ -98,6 +99,33 @@ const mate = (id, position, teammate) => ({ id, position, tags: ['_combat'], tea
 
 const profile = {
   file: 'prefabs/shadowthrall_hands.lua',
+  scenes: standardScenes('shadowthrall_hands', {
+    // Without one it is not in AllPlayers, where they look for their targets.
+    attackerUserid: 'KU_attacker',
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/fx.lua',
+      'prefabs/shadowthrall_hands.lua',
+      'prefabs/voidcloth.lua',
+      'prefabs/horrorfuel.lua',
+      'prefabs/nightmarefuel.lua',
+    ],
+    animations: {
+      planar_resist_fx: ['planar_resist_fx.zip'],
+      shadow_thrall_hands: ['shadow_thrall_hands.zip'],
+      shadow_thrall_wings: ['shadow_thrall_wings.zip'],
+      voidcloth: ['voidcloth.zip'],
+      horrorfuel: ['horrorfuel.zip'],
+      nightmarefuel: ['nightmarefuel.zip'],
+    },
+    extraModules: [
+      'behaviours/leash',
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/faceentity',
+      'behaviours/wander',
+    ],
+  }),
   // DisplayNameFn reads ThePlayer, here a player with the shadow allegiance (player_shadow_aligned), and answers the
   // STRINGS.NAMES key it names (strings.lua: SHADOWTHRALL_HANDS_ALLEGIANCE = "Jitters").
   stubs: {

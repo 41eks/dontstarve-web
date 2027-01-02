@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { byName, replayOps, sounds } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /** ../shadow_leech's instance class. */
 const instance = 'ShadowLeechInstance';
@@ -71,6 +72,19 @@ const replay = (name, seed, { declarations, setup, random = 0.5, ...options }) =
  */
 const profile = {
   file: 'prefabs/shadow_leech.lua',
+  scenes: standardScenes('shadow_leech', {
+    attackerTags: ['crazy'],
+    chains: ['combat'],
+    prefabFiles: ['prefabs/nightmarefuel.lua', 'prefabs/queen_torch.lua', 'prefabs/shadow_leech.lua'],
+    animations: { nightmarefuel: ['nightmarefuel.zip'], shadow_leech: ['shadow_leech.zip'] },
+    extraModules: [
+      'behaviours/runaway',
+      'components/lootdropper',
+      'behaviours/leash',
+      'behaviours/faceentity',
+      'behaviours/wander',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'shadow_leech'),
   brainConstants: ['JUMP_DIST'],

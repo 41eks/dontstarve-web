@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { byName, entered, plays, replayOps } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // The signatures take the horns' own instance, which keeps its components and stategraph typed.
 const instance = 'ShadowThrallHornsInstance';
@@ -94,6 +95,33 @@ const attacked = () => ({ event: 'attacked', data: { attacker: 'player', damage:
 
 const profile = {
   file: 'prefabs/shadowthrall_horns.lua',
+  scenes: standardScenes('shadowthrall_horns', {
+    // Without one it is not in AllPlayers, where they look for their targets.
+    attackerUserid: 'KU_attacker',
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/fx.lua',
+      'prefabs/shadowthrall_horns.lua',
+      'prefabs/voidcloth.lua',
+      'prefabs/horrorfuel.lua',
+      'prefabs/nightmarefuel.lua',
+    ],
+    animations: {
+      planar_resist_fx: ['planar_resist_fx.zip'],
+      shadow_thrall_horns: ['shadow_thrall_horns.zip'],
+      shadow_thrall_wings: ['shadow_thrall_wings.zip'],
+      voidcloth: ['voidcloth.zip'],
+      horrorfuel: ['horrorfuel.zip'],
+      nightmarefuel: ['nightmarefuel.zip'],
+    },
+    extraModules: [
+      'behaviours/leash',
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/faceentity',
+      'behaviours/wander',
+    ],
+  }),
   // DisplayNameFn reads ThePlayer, here a player with the shadow allegiance (player_shadow_aligned), and answers the
   // STRINGS.NAMES key it names (strings.lua: SHADOWTHRALL_HORNS_ALLEGIANCE = "Rasp").
   stubs: {

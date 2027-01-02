@@ -585,7 +585,7 @@ return function(scene, read_source, clips)
     -- No rift is open, neither the lunar one that possesses corpses nor the shadow one.
     env.TheWorld.components.riftspawner = { IsLunarPortalActive = function() return false end, IsShadowPortalActive = function() return false end }
     local map = {
-        IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end, IsSurroundedByWater = function() return false end,
+        IsPassableAtPoint = function() return true end, IsOceanAtPoint = function() return false end, IsSurroundedByWater = function() return false end, IsPointInVirtualRoomSet = function() return false end,
         IsVisualGroundAtPoint = function() return true end, GetPlatformAtPoint = function() end,
         IsAboveGroundAtPoint = function() return true end, IsValidTileAtPoint = function() return true end,
         IsPassableAtPointWithPlatformRadiusBias = function() return true end, IsWagPunkArenaBarrierUp = function() return false end,

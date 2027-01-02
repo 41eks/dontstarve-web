@@ -15,13 +15,12 @@ import {
   ToggleOnCharacterCollisions,
   type PassThroughMem,
 } from '../../prefab/src/standardcomponents';
-import { CommonHandlers, CommonStates } from './commonstates';
+import { CommonHandlers, CommonStates, type FallMem } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 import { TheSim } from '../../prefab/src/TheSim';
 
 /**
- * stategraphs/SGshadowthrall_hands.lua. Not ported: CommonHandlers.OnFallInVoid with CommonStates.AddVoidFallStates
- * (Lua 50, 553; drownable is not ported).
+ * stategraphs/SGshadowthrall_hands.lua.
  */
 export type ShadowThrallHandsStateName =
   | 'idle'
@@ -34,7 +33,9 @@ export type ShadowThrallHandsStateName =
   | 'run_stop'
   | 'walk_start'
   | 'walk'
-  | 'walk_stop';
+  | 'walk_stop'
+  | 'abyss_fall'
+  | 'abyss_drop';
 type Name = ShadowThrallHandsStateName;
 
 /** The doattack event's data, as ChooseAttack reads it. */
@@ -47,32 +48,33 @@ interface RunData {
 
 /** The graph's statemem and mem fields, and the data its states are entered with. */
 interface Spec {
-  mem: PassThroughMem & {
-    // sg.statemem
-    spawning: boolean;
-    doattack: DoAttackData;
-    stop: boolean;
-    walk: boolean;
-    running: boolean;
-    loops: number;
-    targets: Set<PrefabInstance>;
-    targethit: boolean;
-    /** Only a horns devours: the teammates read each other's graphs alike. */
-    devoured: CombatInst;
-    // sg.statemem of commonstates.lua
-    thawing: boolean;
-    data: unknown;
-    fx: unknown;
-    not_interrupted: boolean;
-    // sg.mem
-    lastattack: number;
-    lastfootstep: number;
-    nextwalkvocal: number;
-    // sg.mem of commonstates.lua
-    burn_on_electrocute: boolean;
-    noelectrocute: boolean;
-    nocorpse: boolean;
-  };
+  mem: PassThroughMem &
+    Required<FallMem> & {
+      // sg.statemem
+      spawning: boolean;
+      doattack: DoAttackData;
+      stop: boolean;
+      walk: boolean;
+      running: boolean;
+      loops: number;
+      targets: Set<PrefabInstance>;
+      targethit: boolean;
+      /** Only a horns devours: the teammates read each other's graphs alike. */
+      devoured: CombatInst;
+      // sg.statemem of commonstates.lua
+      thawing: boolean;
+      data: unknown;
+      fx: unknown;
+      not_interrupted: boolean;
+      // sg.mem
+      lastattack: number;
+      lastfootstep: number;
+      nextwalkvocal: number;
+      // sg.mem of commonstates.lua
+      burn_on_electrocute: boolean;
+      noelectrocute: boolean;
+      nocorpse: boolean;
+    };
   data: {
     spawndelay: number | undefined;
     /** The first loop's stop and walk, or the count of the loops before a repeated one. */
@@ -616,15 +618,20 @@ CommonStates.AddWalkStates<Inst, Name, Spec>(states, {
     }),
   ],
 });
-// Not ported (Lua 553): CommonStates.AddVoidFallStates(states, {voiddrop = "hit",}); drownable is not ported.
+// Lua 660
+CommonStates.AddVoidFallStates<Inst, Name, Spec>(states, { voiddrop: clips.hit.name });
 
 /** StateGraph("shadowthrall_hands", states, events, "idle"), Lua 555. */
 export function ShadowThrallHandsStateGraph(inst: Inst): ShadowThrallHandsStateGraph {
   const sg = new StateGraphInstance<Inst, Name, Spec>(inst, states, []);
-  // Lua 23-53. Not ported (Lua 50): CommonHandlers.OnFallInVoid.
+  // Lua 23-53
   sg.listenForEvent('doattack', ondoattack);
   sg.listenForEvent('locomote', onlocomote);
-  for (const event of [CommonHandlers.OnAttacked<Inst, Name, Spec>(), CommonHandlers.OnDeath<Inst, Name, Spec>()]) {
+  for (const event of [
+    CommonHandlers.OnFallInVoid<Inst, Name, Spec>(),
+    CommonHandlers.OnAttacked<Inst, Name, Spec>(),
+    CommonHandlers.OnDeath<Inst, Name, Spec>(),
+  ]) {
     sg.listenForEvent(event.name, event.fn);
   }
   sg.goToState('idle');

@@ -13,6 +13,7 @@ import { assertChecks, attacked } from './hound-profile.mjs';
 import { firstFacingSeconds } from './shadowcreature-config.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'NightmareCreatureInstance';
 const ARCHIVE = 'anim/shadow_insanity3_basic.zip';
@@ -107,6 +108,30 @@ const dominant = ['shadowdominance', 'inherentshadowdominance'];
  */
 const profile = {
   file: 'prefabs/nightmarecreature.lua',
+  scenes: standardScenes('ruinsnightmare', {
+    // It cannot be struck while it appears.
+    settle: 40,
+    attackerTags: ['crazy'],
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/ruinsnightmare_horn_attack.lua',
+      'prefabs/queen_torch.lua',
+      'prefabs/nightmarecreature.lua',
+      'prefabs/nightmarefuel.lua',
+    ],
+    animations: {
+      shadowcreature3: ['shadow_insanity3_basic.zip'],
+      nightmarefuel: ['nightmarefuel.zip'],
+    },
+    extraModules: [
+      'behaviours/doaction',
+      'behaviours/runaway',
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/follow',
+    ],
+  }),
   prefabFiles: ['prefabs/ruinsnightmare_horn_attack.lua'],
   // nightmarecreaturebrain.lua's BrainCommon uses DoAction without requiring it: other brains have loaded it.
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/doaction'],

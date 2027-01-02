@@ -35,6 +35,8 @@ import { beeGuardPrefabs } from '../src/beeguard';
 import { rookPrefabs } from '../src/rook';
 import { slurtlePrefabs } from '../src/slurtle';
 import { wormPrefabs } from '../src/worm';
+import { shadowThrallHandsPrefabs } from '../src/shadowthrall_hands';
+import { shadowThrallHornsPrefabs } from '../src/shadowthrall_horns';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { WORLD_TILES } from '../src/turfMap';
@@ -159,6 +161,8 @@ async function replay(scene: RecordedScene, draw: () => number, cycle: 'day' | '
   world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
   world.prefabs.register(slurtlePrefabs());
   world.prefabs.register(wormPrefabs());
+  world.prefabs.register(shadowThrallHandsPrefabs());
+  world.prefabs.register(shadowThrallHornsPrefabs({}));
   world.prefabs.register(leifPrefabs());
   world.prefabs.register(friendlyFruitFlyPrefabs());
   world.prefabs.register(lordFruitFlyPrefabs());
@@ -478,19 +482,22 @@ function chasm() {
   TheWorld.AddComponent('playerspawner', { GetAnySpawnPoint: () => [dstUnitsToWorld(100), 0, 0] });
 }
 
-it.each(['spider', 'worm'])('drops a %s that gets over the void on land again', async prefab => {
-  chasm();
-  // It is back after 4 s; the worm then wanders on.
-  const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 220 }];
-  const scene = { name: '', entities: [{ id: 'subject', prefab }], steps, operations: [], states: [] };
-  const { traces, ends } = await replay(scene, () => 0.5);
-  const fall = states(traces.subject.slice(traces.subject.indexOf('state abyss_fall')));
-  expect(fall.slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
-  expect(ends[0].valid).toBe(true);
-  // The worm, no item, has no wetness at all.
-  expect(ends[0].wet).toBe(prefab === 'spider' ? false : undefined);
-  expect(Math.abs(ends[0].x - 100)).toBeLessThan(10);
-});
+it.each(['spider', 'worm', 'shadowthrall_hands', 'shadowthrall_horns'])(
+  'drops a %s that gets over the void on land again',
+  async prefab => {
+    chasm();
+    // It is back after 4 s; the worm then wanders on.
+    const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 220 }];
+    const scene = { name: '', entities: [{ id: 'subject', prefab }], steps, operations: [], states: [] };
+    const { traces, ends } = await replay(scene, () => 0.5);
+    const fall = states(traces.subject.slice(traces.subject.indexOf('state abyss_fall')));
+    expect(fall.slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
+    expect(ends[0].valid).toBe(true);
+    // The others, no items, have no wetness at all.
+    expect(ends[0].wet).toBe(prefab === 'spider' ? false : undefined);
+    expect(Math.abs(ends[0].x - 100)).toBeLessThan(10);
+  },
+);
 
 // inventoryitem.lua 513-549: a thrown spider is an item in flight. Leaving the knockback lands it, over the void, where it
 // sinks as any other item does, before drownable could bring it back.

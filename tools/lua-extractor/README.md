@@ -1629,6 +1629,7 @@ A creature takes no heat, and walks away from the star of `fire`: `chains: ['set
 player sets it on fire, one of its kind stands in the fire's reach and another out of it. `sinkFor` (240) are the ticks of `sinking` after the leak:
 with 400, one that can drown has been washed ashore. `burnFor` (360) are the ticks of `ignite` after the circle.
 `playerAt` is where the player of `freeze` stands, for a tentacle that comes out of the ground at it. A scene's player has an `age` of 0 days.
+`attackerTags` are more tags of the player of `combat`: only one that is `crazy` can strike a shadow creature, and not while it appears, hence their `settle`.
 `attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
 runs from the closest of them, as the grass gekko's, or a creature that looks for its targets there, as the bee queen. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 

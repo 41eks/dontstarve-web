@@ -50,6 +50,12 @@ import { friendlyFruitFlyPrefabs } from '../../packages/prefab/src/friendlyfruit
 import { lordFruitFlyPrefabs } from '../../packages/prefab/src/lordfruitfly';
 import { beeQueenPrefabs } from '../../packages/prefab/src/beequeen';
 import { wormPrefabs } from '../../packages/prefab/src/worm';
+import { shadowCreaturePrefabs } from '../../packages/prefab/src/shadowcreature';
+import { nightmareCreaturePrefabs } from '../../packages/prefab/src/nightmarecreature';
+import { ruinsNightmareHornAttackPrefabs } from '../../packages/prefab/src/ruinsnightmare_horn_attack';
+import { shadowLeechPrefabs } from '../../packages/prefab/src/shadow_leech';
+import { shadowThrallHandsPrefabs } from '../../packages/prefab/src/shadowthrall_hands';
+import { shadowThrallHornsPrefabs } from '../../packages/prefab/src/shadowthrall_horns';
 import { tentaclePillarPrefabs } from '../../packages/prefab/src/tentacle_pillar';
 import { shadowtentaclePrefabs } from '../../packages/prefab/src/shadowtentacle';
 import { dragonflyPrefabs } from '../../packages/prefab/src/dragonfly';
@@ -191,7 +197,7 @@ export interface ReplayOptions {
 const RETARGET_PERIODS: Record<string, number> = { spider_water: 2, beefalo: 1, lightninggoat: 1 };
 const CLOCKWORK_RETARGET_PERIOD = 3;
 /** These look for the players by themselves, and tell their own kind of none. */
-const LONE_LOOKERS = ['dragonfly', 'beequeen'];
+const LONE_LOOKERS = ['dragonfly', 'beequeen', 'shadowthrall_hands', 'shadowthrall_horns'];
 /**
  * The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick;
  * of the lone lookers, whenever it was.
@@ -300,6 +306,12 @@ export async function replay(
   world.prefabs.register(lordFruitFlyPrefabs());
   world.prefabs.register(beeQueenPrefabs({ physics }));
   world.prefabs.register(wormPrefabs());
+  world.prefabs.register(shadowCreaturePrefabs({}));
+  world.prefabs.register(nightmareCreaturePrefabs());
+  world.prefabs.register(ruinsNightmareHornAttackPrefabs());
+  world.prefabs.register(shadowLeechPrefabs());
+  world.prefabs.register(shadowThrallHandsPrefabs());
+  world.prefabs.register(shadowThrallHornsPrefabs({}));
   world.prefabs.register(tentaclePillarPrefabs());
   world.prefabs.register(shadowtentaclePrefabs());
   world.prefabs.register(dragonflyPrefabs({ physics, isSurroundedByWater: () => false }));
