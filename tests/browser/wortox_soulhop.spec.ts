@@ -20,6 +20,8 @@ test('map right clicks teleport across ocean for free, release autopause once an
   source.world.map.generator.options.size = 768;
   // The synthetic 64x64 ocean map has no worldgen topology; the imported nodes lie outside the shrunk world.
   source.world.map.topology = { nodes: [] };
+  // Nor do its farming_manager's grids fit the shrunk map.
+  delete source.world.systems.farming_manager;
   source.world.map.defaultTileId = 1;
   source.world.map.tiles = [];
   for (let row = -32; row < 32; row++) {
@@ -61,8 +63,8 @@ test('map right clicks teleport across ocean for free, release autopause once an
           probe.consumptions++;
           return consume.apply(this, args);
         };
-        const snap = followCamera.snap;
-        followCamera.snap = function () {
+        const snap = followCamera.Snap;
+        followCamera.Snap = function () {
           snap.call(this);
           probe.snaps.push([player.position.x, player.position.z]);
         };

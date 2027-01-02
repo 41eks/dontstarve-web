@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { gotoSave, minimalSave } from './inline-save';
+import { pointAtGround } from './point-at-ground';
 import { readSaveDownload } from './save-download';
 
 const mainUrl = '/src/main.ts';
@@ -69,6 +70,7 @@ test('inline pandoraschest renders, c_spawn saves, and reload preserves identity
     .poll(chests)
     .toEqual([expect.objectContaining({ id: 'inline-chest', clip: 'closed', loop: false, loaded: true })]);
   expect((await chests())[0].meshes).toBeGreaterThan(0);
+  await pointAtGround(page);
   await submit('c_spawn("pandoraschest")');
   await expect.poll(async () => (await chests()).length).toBe(2);
   const download = page.waitForEvent('download');

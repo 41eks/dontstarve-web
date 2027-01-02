@@ -1,3 +1,4 @@
+import { bloomDraws } from '../../packages/animation/src/bloomedSprites';
 import { prefabDisplay } from '../../packages/display/src';
 import { fixturePickup } from './pickup-fixture';
 import * as THREE from 'three';
@@ -48,6 +49,12 @@ export async function checkLightbulbLighting() {
   // 2 units from each bulb (x 0 and 5): lit by it but clear of its sprite, whose translucent first frame differs slightly from
   // later ones under display-colour blending; the checks are about the light.
   const baseline = await sample(2);
+  // A bulb's first frames compose its atlas; it and its bloom, which reaches the sampled ground, are drawn once that is done.
+  const composeArt = async () => {
+    do {
+      await sample(2);
+    } while (bloomDraws(scene).length === 0);
+  };
   // A bulb lying in the world lights it; held (RemoveFromScene) it does not.
   const bulbInventory = createPickupInventory();
   const bulbs = new ItemWorldFixture(scene, camera, renderer, bulbInventory, '/dst/data/anim', new THREE.Group());
@@ -60,6 +67,7 @@ export async function checkLightbulbLighting() {
   await (prefabDisplay(bulbModel) as PrefabDisplay).artLoaded();
   bulbModel.quaternion.copy(camera.quaternion);
   const parameters = getDeclaredLight(bulbModel);
+  await composeArt();
   const glowing = { near: await sample(2), far: await sample(6) };
   bulb.RemoveFromScene();
   const disabled = await sample(2);
@@ -83,6 +91,7 @@ export async function checkLightbulbLighting() {
   await new Promise(resolve => setTimeout(resolve, 0));
   droppedModel.quaternion.copy(camera.quaternion);
   manager.update(0, camera.quaternion);
+  await composeArt();
   const dropped = await sample(7);
   const click = () => {
     const model = manager.reskinTargets[0].transform.model;

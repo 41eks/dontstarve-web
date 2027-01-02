@@ -1,16 +1,20 @@
 import * as CANNON from 'cannon-es';
 import { wortox } from '../../packages/prefab/src/wortox';
+import { testEnts } from '../fixtures/entsFixture';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer, registerPlayer } from '../fixtures/playerVisual';
+import { bloomedSprites, setBloomedParts, setSpriteBloomed } from '../../packages/animation/src/bloomedSprites';
 import { prefabDisplay } from '../../packages/display/src';
 import { prefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import * as THREE from 'three';
 import { playerInst, type PlayerInstance } from '../../packages/prefab/src/player_common';
 import type { PrefabDisplay } from '../../packages/display/src';
 
-import { DstLocalLighting } from '@dontstarve-web/display';
+import { DstLightingRenderer, DstLocalLighting } from '@dontstarve-web/display';
 
 export async function checkCrown() {
+  // The player's temperature looks for heaters in the world's Ents as it is made.
+  testEnts();
   const player = wortox('/dst/data/anim', new CANNON.World()).model;
   registerPlayer(player);
   const sanity = playerInst(player).stats.sanity;
@@ -71,18 +75,22 @@ export async function checkCrown() {
     });
     return materials;
   };
-  const bloomMaterials = layers()
-    .flatMap(layerMaterials)
-    .filter(material => material.name.endsWith(':bloom'));
-  const withBloom = renderer.domElement.toDataURL();
-  bloomMaterials.forEach(material => {
-    material.opacity = 0;
+  // alterguardian_hat_equipped.lua SetBloomEffectHandle: the lighting pipeline blurs what the bloomed layers show.
+  const bloomed = bloomedSprites(scene);
+  const lighting = await DstLightingRenderer.create(renderer, '/dst/data/images/colour_cubes');
+  const renderLit = () => {
+    lighting.render(scene, camera);
+    return renderer.domElement.toDataURL();
+  };
+  const withBloom = renderLit();
+  const steady = withBloom === renderLit();
+  // Nothing below draws through the pipeline, so the layers stay out of its bloom buffer.
+  bloomed.forEach(visual => {
+    setSpriteBloomed(visual, false);
+    setBloomedParts(visual, undefined);
   });
-  renderer.render(scene, camera);
-  const bloomChangesPixels = withBloom !== renderer.domElement.toDataURL();
-  bloomMaterials.forEach(material => {
-    material.opacity = 0.6;
-  });
+  const bloomChangesPixels = bloomed.length === 2 && steady && withBloom !== renderLit();
+  lighting.dispose();
   for (let i = 0; i < 14; i++) {
     advancePlayer(animation, 0.1);
   }

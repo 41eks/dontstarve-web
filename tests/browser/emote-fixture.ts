@@ -2,6 +2,7 @@ import { TurfMap } from '../../packages/prefab/src/turfMap';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import { wortox } from '../../packages/prefab/src/wortox';
 import { cancelEmote, playBuild, playEmote, playPickup, startMovement } from '../../packages/prefab/src/player_common';
+import { testEnts } from '../fixtures/entsFixture';
 import { createPlayerEquipper } from '../fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer, registerPlayer } from '../fixtures/playerVisual';
 import * as THREE from 'three';
@@ -19,6 +20,8 @@ import { bindActionCancellation, type PlayerActionEvents } from '../../packages/
 
 export async function createEmoteFixture() {
   const { emoteWheel } = mountGameUi({ assetBaseUrl: '/dst/data/ui/' });
+  // The player's temperature looks for heaters in the world's Ents as it is made.
+  testEnts();
   const { model, body, instance, display } = wortox('/dst/data/anim', new CANNON.World());
   registerPlayer(model);
   await display.artLoaded();

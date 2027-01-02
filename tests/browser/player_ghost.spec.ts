@@ -76,7 +76,7 @@ test('death leaves a skeleton, becomes a ghost, and a saved ghost resumes withou
   await expect.poll(async () => (await player()).ghost, { timeout: 30_000 }).toBe(true);
   expect(await player()).toMatchObject({ ghostMode: true, health: 50, tagged: true });
   await expect.poll(async () => (await skeletons()).length).toBe(1);
-  expect((await skeletons())[0]).toMatchObject({ char: 'wortox', cause: 'unknown' });
+  expect((await skeletons())[0]).toMatchObject({ char: 'wilson', cause: 'unknown' });
   await expect.poll(async () => (await player()).state, { timeout: 15_000 }).toBe('idle');
 
   const saved = await saveGame();

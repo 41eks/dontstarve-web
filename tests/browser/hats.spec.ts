@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 const modules = {
   hats: '/packages/prefab/src/hats.ts',
   inventory: '/tests/fixtures/testInventory.ts',
+  ents: '/tests/fixtures/entsFixture.ts',
+  world: '/tests/fixtures/worldContentFixture.ts',
   ui: '/packages/ui/src/index.ts',
   atlas: '/packages/animation/src/imageAtlas.ts',
 };
@@ -11,6 +13,9 @@ test('all hats have inventory icons; craft respects single hats and nonconsumed 
   test.setTimeout(120_000);
   await page.goto('/tests/browser/fixture.html');
   const result = await page.evaluate(async modules => {
+    // The burnable hats' propagators follow the season, and search the world's Ents as they are removed.
+    (await import(modules.world)).bindTestWorld();
+    (await import(modules.ents)).testEnts();
     const { HAT_IDS, HAT_DEFINITIONS, HAT_ITEM_SPECS, HAT_RECIPES } = await import(modules.hats);
     const { createInventoryStore } = await import(modules.inventory);
     const { inventorySlotAddress, equipmentSlotAddress, INVENTORY_RECIPES } = await import(modules.ui);
@@ -62,7 +67,7 @@ test('all hats have inventory icons; craft respects single hats and nonconsumed 
     };
   }, modules);
   expect(result).toEqual({
-    hatCount: 82,
+    hatCount: 86,
     sourceRecipes: 51,
     missingIcons: [],
     crafted: [true, true],

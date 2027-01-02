@@ -9,13 +9,9 @@ test('renders container slot insts through shared slots and releases replaced pa
       const { Container } = await import(urls.container);
       const { newItemEntity, StorageSlot } = await import(urls.inventory);
       const item = (record: any): any => newItemEntity(record, undefined, item);
+      const { createEmptyEntity } = await import(urls.entity);
       const panel = document.querySelector('dst-chest-panel')!;
-      const create = () =>
-        new Container(
-          {},
-          () => new StorageSlot(),
-          (record: any) => item({ itemId: record.prefab, count: 1 }),
-        );
+      const create = () => new Container(createEmptyEntity('treasurechest').instance, () => new StorageSlot());
       const toItem = (item: any) => ({
         id: item.prefab,
         name: item.prefab,
@@ -33,6 +29,7 @@ test('renders container slot insts through shared slots and releases replaced pa
     },
     {
       container: '/packages/componets/src/container.ts',
+      entity: '/packages/prefab/src/prefabInstance.ts',
       inventory: '/packages/inventory/src/index.ts',
     },
   );
