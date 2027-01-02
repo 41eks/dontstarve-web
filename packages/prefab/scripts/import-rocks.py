@@ -99,6 +99,10 @@ ASSETS = {
     # sculptures.lua makesculpture("knight", ...): "anim/sculpture_"..name..".zip" holds the knight bank and build. The
     # rook and bishop sculptures are not ported.
     'sculptures': ['sculpture_knight.zip'],
+    # gargoyles.lua makegargoyle: "anim/sculpture_"..data.name..".zip" holds the bank and its _moonrock_build the build of the
+    # statues of each creature; makefx: the sculpture_fx bank, drawn with the petrified_tree_fx build.
+    'gargoyles': ['sculpture_hound.zip', 'sculpture_hound_moonrock_build.zip', 'sculpture_werepig.zip',
+                  'sculpture_werepig_moonrock_build.zip', 'sculpture_fx.zip', 'petrified_tree_fx.zip'],
     # grassgekko.lua: one archive holds the grassgecko bank and build; grassgecko_disease.zip is a PKGREF kept for mods.
     'bunnyman': ['manrabbit_basic.zip', 'manrabbit_actions.zip', 'manrabbit_attacks.zip', 'manrabbit_build.zip', 'manrabbit_boat_jump.zip', 'manrabbit_parasite_death.zip', 'manrabbit_beard_build.zip', 'manrabbit_beard_basic.zip', 'manrabbit_beard_actions.zip'],
     'pigman': ['ds_pig_basic.zip', 'ds_pig_actions.zip', 'ds_pig_attacks.zip', 'ds_pig_elite.zip', 'ds_pig_boat_jump.zip', 'pig_build.zip', 'pigspotted_build.zip', 'pigman_yotb.zip', 'werepig_build.zip', 'werepig_basic.zip', 'werepig_actions.zip', 'pig_token.zip', 'ds_pig_parasite_death.zip', 'merm_actions.zip'],
@@ -262,7 +266,7 @@ def main():
     parser.add_argument('--source', type=Path, default=Path('/data/copy/AssetArchive-Dev/data/DST/data'))
     parser.add_argument('--check', action='store_true')
     parser.add_argument("--prefab", choices=['livingtree', 'chessjunk', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
-                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
+                                                'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'gargoyles', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
                                                 'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'merm', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'rock_ice', 'ice_puddle', 'ice_splash', 'shadow_leech', 'carpentry_station', 'lunar_forge', 'dead_sea_bones', 'driftwood_trees', 'hambat', 'beequeen', 'beeguard', 'honey_trail'])
@@ -279,6 +283,10 @@ def main():
             # sculptures.lua: makesculpture(name, ...) declares "anim/sculpture_"..name..".zip".
             templated = templated or (prefab == 'sculptures' and '"anim/sculpture_"..name..".zip"' in lua
                                       and f'makesculpture("{relative.stem.removeprefix("sculpture_")}",' in lua)
+            # gargoyles.lua makegargoyle builds both paths of a statue from data.name.
+            if prefab == 'gargoyles' and not templated and relative.stem not in ('sculpture_fx', 'petrified_tree_fx'):
+                name, build, _ = relative.stem.removeprefix('sculpture_').partition('_moonrock_build')
+                templated = f'"anim/sculpture_"..data.name.."{build}.zip"' in lua and f'name = "{name}",' in lua
             # nightmarecreature.lua MakeShadowCreature declares "anim/"..data.build..".zip"; its data rows name the build.
             templated = templated or (prefab == 'ruinsnightmare' and '"anim/"..data.build..".zip"' in lua
                                       and f'build = "{relative.stem}"' in lua)

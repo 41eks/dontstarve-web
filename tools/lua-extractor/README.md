@@ -5785,7 +5785,56 @@ Both graphs share these scenarios. Numbers are seeds for either prefab, and tick
 passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl`), which `prefabs/gargoyles.lua` passes.
 
 Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
-`WerepigKeepTargetFn` (combat's own update), and `prefabs/gargoyles.lua`, which has no profile.
+`WerepigKeepTargetFn` (combat's own update). `prefabs/gargoyles.lua` has profiles of its own.
+
+## Petrified moon beasts (`gargoyle_*`)
+
+`prefabs/gargoyles.lua` registers five statues and an effect for each: `gargoyle_houndatk`, `gargoyle_hounddeath`,
+`gargoyle_werepigatk`, `gargoyle_werepigdeath` and `gargoyle_werepighowl`, and the same names with `_fx`. All come from
+`makegargoyle(data)` and `makefx(data)`, so `tools/profile/gargoyle-profile.mjs` holds the profile and each config passes a row of
+`data`. There is no stategraph, brain, child entity or skin: `--declarations` and `--replay` do not apply, and the steps of the
+MasterSim scenarios and the scenes are the replays.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42) | Construction | Four-faced, `SetFinalOffset(1)`, obstacle of radius .9; `MINE`, work 4, low 2; `gargoyles_loot`; haunt cooldown 3; a werepig has `named` |
+| `mine` (43) | Work left 3, 2, 1, 0 | `<anim>`, `<anim>2` twice, `transform_<anim>2` with the loot; `NOCLICK`, not saved, erodes after 1 s |
+| `load-whole` (44) / `load-low` (45) | `onworkload` at 3 / 2 | `<anim>` / `<anim>2` |
+| `petrify` (46) | `Petrify` twice, then its tasks | The creature's own pose for 13 to 29 frames, the effect and `<anim>_pre`, then it can be worked; the second call does nothing |
+| `petrify-asleep` (47) / `-falls-asleep` (48) | `Petrify` asleep / with the task pending | A statue at once; the task is dropped |
+| `petrify-mined` (49) / `reanimate-mined` (53) | Work 0 while it petrifies / struggles | The task is cancelled and it crumbles |
+| `reanimate` (52) / `-short` (57) | `Reanimate` twice, then its tasks; `math.random(2)` gives 2 / 1 | Three / two `<anim>_pre` with the shake, `transform_<anim>` five frames before the last is over, the creature in `reanimate`; no `TrackEntity` for a moonbase that is gone |
+| `reanimate-petrifying` (54) | `Reanimate` while it petrifies | The task is cancelled and it starts to struggle |
+| `reanimate-broken` (55) | `Reanimate` at work 2 | `broken<name>_loot` and it crumbles |
+| `fx-client`, `fx-master`, `fx-dedicated` (42) | The effect | A local `sculpture_fx` clip from the next tick until `animover`; the proxy is removed after 1 s; no local entity on a dedicated server |
+
+| Scene | Records |
+| --- | --- |
+| `petrify-reanimate` | the statue takes the pose, settles, is saved with its name and rotation, and breaks out for a charging moonbase: a real moonhound or moonpig in `reanimate`, which a `death` pose kills at once |
+| `petrify-asleep` | petrified again out of reach of every player, it is a statue at once |
+| `mined-reanimate` | mined twice, saved with 2 work left, and too broken to live again |
+| `standard-blast` | a pumpkin bomb does all 4 work |
+| `creature-petrifies`, `-asleep` | of `gargoyle_houndatk` and `gargoyle_werepigatk`: `moonpetrify` at a real moonhound or moonpig, which is removed for a statue drawn from its list |
+
+Across the five snapshots every function and branch runs. `houndatk`, `hounddeath`, `werepigatk` and `werepighowl` each leave only the
+branches of `data.named` and `dead` that belong to the others. `clipsNotInBank` is `{}` and `dynamicClips` is `[]`: `clipDomains` binds
+`data.anim` and `data.name` to the row, and the pose clips are checked against the banks of the creatures.
+
+An asleep creature leaves a statue that is itself awake, as the scene spawns it: the engine puts it to sleep later, so it still plays
+the pose first.
+
+```sh
+export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+python3 packages/prefab/scripts/import-rocks.py --prefab gargoyles --check
+pnpm extract:lua --scaffold prefabs/gargoyles.lua --state-drafts
+# crumble, onwork, onworkload, OnSettled, OnPetrified, Petrify, OnReanimate, Struggle, Reanimate, fn or PlayFX.
+pnpm extract:lua --prefab gargoyle_werepigdeath --scaffold OnReanimate --state-drafts
+pnpm extract:lua --prefab gargoyle_werepigdeath --scaffold fn_L251C5 --state-drafts
+for id in houndatk hounddeath werepigatk werepigdeath werepighowl; do
+  pnpm extract:lua --prefab "gargoyle_$id" --unexecuted
+  pnpm extract:lua --prefab "gargoyle_$id" --check
+done
+```
 
 ## Beefalo
 
