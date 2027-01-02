@@ -66,13 +66,13 @@ type BatchAttributes = {
   /** The placement's scale in xyz, and 1 in w for a billboard turned to the pass's camera rotation. */
   spriteScale: THREE.InstancedBufferAttribute;
   /** AnimState:SetAddColour's rgb in xyz, the opacity in w: one attribute keeps the composed page's program within 15. */
+  spriteAdd: THREE.InstancedBufferAttribute;
+  /** The colour the art is blended towards in xyz, by how much in w. */
   spriteTint: THREE.InstancedBufferAttribute;
   spriteLightOverride: THREE.InstancedBufferAttribute;
   spriteErosion: THREE.InstancedBufferAttribute;
   /** FLOAT_PARAMS in xyz, the ocean blend in w. */
   spriteOcean: THREE.InstancedBufferAttribute;
-  /** The entity's world xz, which the float bob's phase follows (MatrixW's translation, the placement's). */
-  spriteOceanOrigin: THREE.InstancedBufferAttribute;
 };
 type BatchMesh = THREE.InstancedMesh<THREE.BufferGeometry<BatchAttributes>, THREE.MeshBasicMaterial>;
 interface PageBatch {
@@ -115,19 +115,25 @@ function writeSlots(
   }
 }
 
-type StyleAttribute = 'instanceColor' | 'spriteTint' | 'spriteErosion' | 'spriteOcean' | 'spriteLightOverride';
-type BatchedField<T> =
-  /** The instance attribute that carries the field, and its components there; fields may share one. */
-  | { readonly attribute: StyleAttribute; write(value: T, out: Float32Array): void }
-  /** No attribute carries it: a sprite with such a value draws its own mesh instead. */
-  | { drawable(value: T): boolean };
+type StyleAttribute =
+  | 'instanceColor'
+  | 'spriteAdd'
+  | 'spriteTint'
+  | 'spriteErosion'
+  | 'spriteOcean'
+  | 'spriteLightOverride';
+/** The instance attribute that carries a field, and its components there; fields may share one. */
+interface BatchedField<T> {
+  readonly attribute: StyleAttribute;
+  write(value: T, out: Float32Array): void;
+}
 
 /** How a batch draws each field of a sprite's style; `SpriteMaterialDresser` has the same table for a mesh. */
 const BATCH_STYLE: { readonly [K in keyof SpriteStyleValues]: BatchedField<SpriteStyleValues[K]> } = {
   colour: { attribute: 'instanceColor', write: (colour, out) => out.set(colour) },
-  add: { attribute: 'spriteTint', write: (add, out) => out.set(add) },
+  add: { attribute: 'spriteAdd', write: (add, out) => out.set(add) },
   opacity: {
-    attribute: 'spriteTint',
+    attribute: 'spriteAdd',
     write: (opacity, out) => {
       out[3] = opacity;
     },
@@ -145,33 +151,24 @@ const BATCH_STYLE: { readonly [K in keyof SpriteStyleValues]: BatchedField<Sprit
       out[0] = light;
     },
   },
-  tint: { drawable: ({ amount }) => amount === 0 },
+  tint: {
+    attribute: 'spriteTint',
+    write: ({ colour, amount }, out) => {
+      out.set(colour);
+      out[3] = amount;
+    },
+  },
 };
 
 type StyleWrite = (style: SpriteStyleValues, out: Float32Array) => void;
 const STYLE_ATTRIBUTES = new Map<StyleAttribute, StyleWrite[]>();
-const STYLE_LIMITS: ((style: SpriteStyleValues) => boolean)[] = [];
 function addBatchedField<K extends keyof SpriteStyleValues>(field: K): void {
   const row: BatchedField<SpriteStyleValues[K]> = BATCH_STYLE[field];
-  if ('drawable' in row) {
-    STYLE_LIMITS.push(style => row.drawable(style[field]));
-    return;
-  }
   const writes = STYLE_ATTRIBUTES.get(row.attribute) ?? [];
   writes.push((style, out) => row.write(style[field], out));
   STYLE_ATTRIBUTES.set(row.attribute, writes);
 }
 (Object.keys(BATCH_STYLE) as (keyof SpriteStyleValues)[]).forEach(field => addBatchedField(field));
-
-/** Whether an instance can carry the whole of `style`. */
-export function batchDrawsStyle(style: SpriteStyleValues): boolean {
-  for (const drawable of STYLE_LIMITS) {
-    if (!drawable(style)) {
-      return false;
-    }
-  }
-  return true;
-}
 
 function disposeBatch(batch: PageBatch): void {
   batch.group.removeFromParent();
@@ -348,11 +345,11 @@ export class InstancedSpriteBatches {
       geometry.setAttribute('spriteRect', instancedAttribute(capacity, 4));
     }
     geometry.setAttribute('spriteScale', instancedAttribute(capacity, 4));
+    geometry.setAttribute('spriteAdd', instancedAttribute(capacity, 4));
     geometry.setAttribute('spriteTint', instancedAttribute(capacity, 4));
     geometry.setAttribute('spriteLightOverride', instancedAttribute(capacity, 1));
     geometry.setAttribute('spriteErosion', instancedAttribute(capacity, 1));
     geometry.setAttribute('spriteOcean', instancedAttribute(capacity, 4));
-    geometry.setAttribute('spriteOceanOrigin', instancedAttribute(capacity, 2));
     const material = parts
       ? new InstancedPartMaterial(page, source, this.cameraRotation)
       : createInstancedSpriteMaterial(page, source, this.cameraRotation);
@@ -393,7 +390,6 @@ export class InstancedSpriteBatches {
     const partFrame = batch.geometry.getAttribute('partFrame');
     const rect = batch.geometry.getAttribute('spriteRect');
     const scale = batch.geometry.getAttribute('spriteScale');
-    const oceanOrigin = batch.geometry.getAttribute('spriteOceanOrigin');
     const writer = batch.attributes,
       values = this.attributeValues;
     writer.begin();
@@ -424,10 +420,6 @@ export class InstancedSpriteBatches {
           values[3] = frame.height;
           writer.write(rect, index, values);
         }
-        const origin = placement.matrix.elements;
-        values[0] = origin[12];
-        values[1] = origin[14];
-        writeSlots(writer, oceanOrigin, first, slots, values);
         previous.transformVersion = entry.spatial!.version;
       }
       if (replaced || previous.frame !== frame) {

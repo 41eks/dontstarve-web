@@ -102,7 +102,7 @@ sprite.playOnce('change', () => sprite.start('idle_loop'));
 自己的 mesh 由 `SpriteMaterialDresser` 的 `MESH_STYLE` 写进私有材质，共享批次由 `InstancedSpriteBatches` 的 `BATCH_STYLE`
 写进实例属性，片元代码共用 `styleFragment()`。海面着色共用 `injectOceanShading()`。
 光照下限两边都经 `vSpriteLightOverride` 交给世界光照，与部件自己的符号光照覆盖取较大值。
-批次没有 tint 属性，带 tint 的 sprite 由 `batchDrawsStyle()` 判给自己的 mesh。
+样式的每个字段两条路径都能画，不会因此离开批次；合成页的着色器用满 15 个顶点属性，再加字段时要并进已有的 vec4。
 
 `InstancedArchiveSprites` 只绘制 display 层列出的成员：每个 `PrefabDisplay` 在其绘制的 sprite
 变化时把实例（`ArchiveSprite.instanced`）登记到对应批次的成员列表（`bindMembers()`），

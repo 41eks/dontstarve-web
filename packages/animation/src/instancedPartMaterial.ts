@@ -81,7 +81,9 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       uniform int partSlots;
       attribute float partFrame;
       ${SPRITE_PLACEMENT_DECLARATIONS}
+      attribute vec4 spriteAdd;
       attribute vec4 spriteTint;
+      varying vec4 vSpriteTint;
       varying float vSpriteOpacity;
       attribute float spriteLightOverride;
       varying float vSpriteLightOverride;
@@ -101,8 +103,9 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       vec4 partUv = texelFetch(partTable, partCell + ivec2(2, 0), 0);
       vMapUv = mix(partUv.xy, partUv.zw, position.xy);
       vPartTexture = int(partOrigin.z + 0.5);
-      vSpriteAddColour = spriteTint.xyz;
-      vSpriteOpacity = spriteTint.w;
+      vSpriteAddColour = spriteAdd.xyz;
+      vSpriteOpacity = spriteAdd.w;
+      vSpriteTint = spriteTint;
       vSpriteLightOverride = max(spriteLightOverride, partOrigin.w);
       vSpriteErosion = spriteErosion;
     `,
@@ -127,6 +130,7 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       uniform sampler2D partMap2;
       uniform sampler2D partMap3;
       uniform vec4 partPremultiplied;
+      varying vec4 vSpriteTint;
       varying float vSpriteOpacity;
       varying float vSpriteLightOverride;
       varying float vSpriteErosion;
@@ -159,13 +163,17 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
         `
       #include <color_fragment>
       diffuseColor.a *= vSpriteOpacity;
-      ${styleFragment({ add: 'vSpriteAddColour', erosion: 'vSpriteErosion' })}
+      ${styleFragment({
+        add: 'vSpriteAddColour',
+        erosion: 'vSpriteErosion',
+        tint: { colour: 'vSpriteTint.xyz', amount: 'vSpriteTint.w' },
+      })}
     `,
       );
     injectOceanShading(shader, { kind: 'attributes' });
   }
 
   override customProgramCacheKey(): string {
-    return 'dst-instanced-archive-sprite-parts-v3';
+    return 'dst-instanced-archive-sprite-parts-v4';
   }
 }

@@ -10,22 +10,19 @@ export interface SpriteDrawingInputs {
   readonly symbolOverrides: boolean;
   readonly hiddenLayers: boolean;
   readonly buildOverrides: boolean;
-  /** A batch instance can carry the sprite's style (`batchDrawsStyle`). */
-  readonly styleInBatch: boolean;
 }
 
 /**
- * `batch`: an instance in the shared batches. `mesh`: its own mesh of the appearance every such sprite has, kept out of the
- * batches by its `style` if they would otherwise draw the clip. `own`: frames resolved for it alone.
+ * `batch`: an instance in the shared batches. `mesh`: its own mesh of the appearance every such sprite has, for a clip the
+ * batches do not hold. `own`: frames resolved for it alone. A sprite's style decides none of it: both pipelines draw it all.
  */
 export type SpriteDrawing =
   | { readonly by: 'batch' }
-  | { readonly by: 'mesh'; readonly because?: 'style' }
-  | { readonly by: 'own'; readonly because: Exclude<keyof SpriteDrawingInputs, 'clipInBatch' | 'styleInBatch'> };
+  | { readonly by: 'mesh' }
+  | { readonly by: 'own'; readonly because: Exclude<keyof SpriteDrawingInputs, 'clipInBatch'> };
 
 const BATCH: SpriteDrawing = { by: 'batch' };
 const MESH: SpriteDrawing = { by: 'mesh' };
-const STYLED_MESH: SpriteDrawing = { by: 'mesh', because: 'style' };
 const DRESSING = (
   ['skinLayers', 'animState', 'composites', 'symbolOverrides', 'hiddenLayers', 'buildOverrides'] as const
 ).map(because => ({ because, drawing: { by: 'own', because } as SpriteDrawing }));
@@ -37,8 +34,5 @@ export function spriteDrawing(inputs: SpriteDrawingInputs): SpriteDrawing {
       return drawing;
     }
   }
-  if (!inputs.clipInBatch) {
-    return MESH;
-  }
-  return inputs.styleInBatch ? BATCH : STYLED_MESH;
+  return inputs.clipInBatch ? BATCH : MESH;
 }

@@ -9,17 +9,11 @@ const plain: SpriteDrawingInputs = {
   symbolOverrides: false,
   hiddenLayers: false,
   buildOverrides: false,
-  styleInBatch: true,
 };
 
 it('draws a plain clip in the batches, or in its own mesh when they do not hold it', () => {
   expect(spriteDrawing(plain)).toEqual({ by: 'batch' });
   expect(spriteDrawing({ ...plain, clipInBatch: false })).toEqual({ by: 'mesh' });
-});
-
-it('draws a style the batches cannot carry by its own mesh, and says so', () => {
-  expect(spriteDrawing({ ...plain, styleInBatch: false })).toEqual({ by: 'mesh', because: 'style' });
-  expect(spriteDrawing({ ...plain, styleInBatch: false, clipInBatch: false })).toEqual({ by: 'mesh' });
 });
 
 it.each(['skinLayers', 'animState', 'composites', 'symbolOverrides', 'hiddenLayers', 'buildOverrides'] as const)(
