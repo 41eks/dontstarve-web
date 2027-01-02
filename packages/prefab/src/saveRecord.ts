@@ -159,6 +159,10 @@ export interface EntityPersistData {
   noburn?: true;
   /** deathloothandler.lua: what a creature that leaves a corpse would have dropped, until the corpse takes it. */
   deathloothandler?: import('../../componets/src/deathloothandler').DeathLootHandlerSaveData;
+  /** prophider.lua: a warg out of the scene that ambushes its hunter. */
+  prophider?: import('../../componets/src/prophider').PropHiderSave;
+  /** warg.lua OnLoad: an old save's warg whose loot has dropped. */
+  looted?: true;
   /** warglet.lua OnSave: the hounds it can still summon; its OnPreLoad reads them only with `reanimated`. */
   max_hound_spawns?: number;
   reanimated?: true;

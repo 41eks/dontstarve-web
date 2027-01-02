@@ -64,6 +64,7 @@ import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab
 import { corpseRegistration } from '@dontstarve-web/prefab/corpses';
 import { houndRegistration, HOUND_ART } from '@dontstarve-web/prefab/hound';
 import { LEIF_ART, leifRegistration } from '@dontstarve-web/prefab/leif';
+import { wargRegistration, WARG_ART } from '@dontstarve-web/prefab/warg';
 import { wargletRegistration, WARGLET_ART } from '@dontstarve-web/prefab/warglet';
 import { bishopRegistration, BISHOP_ART, BISHOP_NIGHTMARE_ART } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration, FRIENDLYFRUITFLY_ART } from '@dontstarve-web/prefab/friendlyfruitfly';
@@ -3661,6 +3662,33 @@ const WORLD_PREFAB_DEFINITIONS = {
       return components;
     },
     [{ animation: HOUNDCORPSE_CONFIG.archives[0], build: HOUNDCORPSE_CONFIG.buildArchive }],
+  ),
+  // warg.lua OnLoad's looted, health, the followers it leads and prophider's ambush.
+  wargs: describePrefabs(
+    wargRegistration.families.wargs,
+    (value, path, context) => {
+      const { leader, looted, prophider, ...rest } = object(value, path, ['health', 'leader', 'looted', 'prophider']);
+      const components = componentParser({ keys: ['health'], componentHealth: true })(rest, path, context);
+      if (leader !== undefined) {
+        components.leader = leaderFollowers(leader, `${path}.leader`);
+      }
+      if (flag(looted, `${path}.looted`)) {
+        components.looted = true;
+      }
+      if (prophider !== undefined) {
+        const p = `${path}.prophider`;
+        const { hiding, counter } = object(prophider, p, ['hiding', 'counter']);
+        if (!flag(hiding, `${p}.hiding`)) {
+          fail(`${p}.hiding`, 'expected true');
+        }
+        components.prophider = { hiding: true };
+        if (counter !== undefined) {
+          components.prophider.counter = integer(counter, `${p}.counter`, 1);
+        }
+      }
+      return components;
+    },
+    [{ animation: WARG_ART.animationArchive, build: WARG_ART.buildArchives[0] }],
   ),
   // warglet.lua OnSave (max_hound_spawns), health, when it last ate, its leader and the followers it leads.
   warglets: describePrefabs(

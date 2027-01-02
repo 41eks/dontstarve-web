@@ -722,6 +722,7 @@
     "moonhound",
     "mutatedhound",
     "houndcorpse",
+    "warg",
     "warglet",
     "leif",
     "leif_sparse",
@@ -2178,6 +2179,10 @@
       "imported": 0
     },
     "houndcorpse": {
+      "source": 0,
+      "imported": 0
+    },
+    "warg": {
       "source": 0,
       "imported": 0
     },

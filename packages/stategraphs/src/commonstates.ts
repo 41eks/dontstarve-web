@@ -2004,12 +2004,13 @@ function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec exte
     corpse?: (inst: Inst) => readonly [anim: string, loop: boolean] | undefined;
     corpse_hit?: string;
   },
-  fns?: { corpseonenter?: (inst: Inst) => void },
+  fns?: { corpseonenter?: (inst: Inst) => void; corpseonerode?: (inst: Inst) => void },
   overridecorpseprefab?: string,
 ): void {
-  // Lua 2501-2507. Not ported (Lua 2504-2506): fns.corpseonerode.
+  // Lua 2524-2530
   const DoCorpseErode = (inst: Inst): void => {
     inst.erosion.start();
+    fns?.corpseonerode?.(inst);
   };
   // Lua 2509-2527
   const TryReplaceWithCorpsePrefab = (inst: Inst): void => {

@@ -18,15 +18,19 @@ import type { BrainEntity } from '../../behaviours/src/types';
 import { Wander } from '../../behaviours/src/wander';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
-import { WARGLET_CONFIG as CONFIG } from '../../prefab/src/generated/warglet.schema';
+import { WARG_CONFIG as CONFIG } from '../../prefab/src/generated/warg.schema';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
-import type { WargletInstance as Inst } from '../../prefab/src/warglet';
+import type { WargInstance } from '../../prefab/src/warg';
+import type { WargletInstance } from '../../prefab/src/warglet';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { FindEntity } from '../../behaviours/src/simutil';
 
+/** The warglet uses SGhound. */
+type Inst = WargInstance | WargletInstance;
+
 /**
- * brains/wargbrain.lua, for the warglet, which uses SGhound. Not ported, as no ported warg has the "clay" tag:
+ * brains/wargbrain.lua, for the warg and the warglet. Not ported, as no ported warg has the "clay" tag:
  * TryReanimate (Lua 24-35) with the "Statue" node (Lua 67-68), and the "IsClay" node (Lua 115-122).
  */
 
@@ -34,7 +38,7 @@ import { FindEntity } from '../../behaviours/src/simutil';
 const CanSpawnChild = luaFunction(
   'CanSpawnChild',
   (inst: Inst): boolean =>
-    inst.GetTimeAlive() > 5 && inst.NumHoundsToSpawn!(inst) > 0 && inst.components.combat.HasTarget(),
+    inst.GetTimeAlive() > 5 && inst.NumHoundsToSpawn!(inst as never) > 0 && inst.components.combat.HasTarget(),
 );
 
 // Lua 39-41

@@ -493,6 +493,11 @@ export class LocoMotor {
     this.StopUpdatingInternal();
   }
 
+  // Lua 1286-1288
+  SetShouldRun(should_run: boolean): void {
+    this.wantstorun = should_run;
+  }
+
   WalkInDirection(direction: number, shouldRun = false): void {
     this.SetBufferedAction(undefined);
     this.dest = undefined;

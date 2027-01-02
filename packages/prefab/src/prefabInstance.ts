@@ -424,9 +424,19 @@ interface PersistentComponent {
 }
 
 /** A component's OnEntitySleep / OnEntityWake, which the engine calls on each component of a sleeping or waking entity. */
+/** Whether components/prophider.lua has taken the entity out of the scene. */
+const hiddenByProp = (entity: PrefabInstance): boolean =>
+  (entity.components as { prophider?: { hiding?: boolean } }).prophider?.hiding === true;
+
 interface SleepingComponent {
   OnEntitySleep?(): void;
   OnEntityWake?(): void;
+  /**
+   * The engine sleeps and wakes an entity in limbo with its tile as any other. Here one in limbo is asleep throughout,
+   * so a component that works on in limbo is told of its tile by these.
+   */
+  OnLimboSleep?(): void;
+  OnLimboWake?(): void;
 }
 
 /** A newents entry: an entity this load restored and its record's data. */
@@ -1687,8 +1697,12 @@ export class PrefabInstance<
 
   /** The entity's tile enters or leaves the ticking area, which sleeps or wakes it; a removed entity stays removed. */
   setActive(active: boolean): void {
+    const changed = active !== this.tileAwake;
     this.tileAwake = active;
     this.syncAwake();
+    if (changed && this.inlimbo) {
+      this.forEachComponent(component => (active ? component.OnLimboWake?.() : component.OnLimboSleep?.()));
+    }
   }
 
   /** EntityScript:RemoveFromScene: INLIMBO, hidden with its art and minimap icon, then `enterlimbo`. */
@@ -2636,11 +2650,11 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
 
   /**
    * The save loop's `persists` and GetParent checks, and GetSaveRecord. A held inst is its holder's child
-   * (OnPutInInventory's AddChild and RemoveFromScene), so its holder saves it.
+   * (OnPutInInventory's AddChild and RemoveFromScene), so its holder saves it; one that prophider.lua hides has none.
    */
   exportRecords(): { prefabId: Id; record: EntitySaveRecord }[] {
     return [...this.entities]
-      .filter(entity => entity.persists && !entity.entityParent && !entity.inlimbo)
+      .filter(entity => entity.persists && !entity.entityParent && (!entity.inlimbo || hiddenByProp(entity)))
       .map(entity => ({
         prefabId: this.registeredId(entity.prefab),
         record: {

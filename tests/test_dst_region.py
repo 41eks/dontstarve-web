@@ -335,6 +335,17 @@ class RegionImportTest(unittest.TestCase):
             with self.subTest(prefab=prefab, data=data), self.assertRaises(ValueError):
                 PREFAB['convert_components'](prefab, data)
 
+    def test_warg_keeps_its_ambush_and_reads_the_one_of_old_saves(self):
+        convert = lambda data: PREFAB['convert_components']('warg', data)
+        full = {'health': {'health': 1800, 'maxhealth': 1800}}
+        self.assertEqual(convert({'health': {'health': 900}, 'prophider': {'hiding': True, 'counter': 4}}),
+                         {'health': {'health': 900, 'maxhealth': 1800}, 'prophider': {'hiding': True, 'counter': 4}})
+        self.assertEqual(convert({'prophider': {'hidetime': 3.5}, 'looted': True}),
+                         {**full, 'prophider': {'hiding': True}, 'looted': True})
+        for data in ({'prophider': {}}, {'prophider': {'hiding': True, 'counter': 0}}, {'reanimated': True}):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                convert(data)
+
     def test_plant_import_preserves_wither_check_and_protection(self):
         convert = lambda data: PREFAB['convert_components']('grass', data)
         self.assertEqual(convert({'pickable': {'caninteractwith': True},

@@ -2022,6 +2022,57 @@ const sounds = {
     volume: 0.3162277638912201,
     pitchOctaves: 0.0833333358168602,
   },
+  // warg.lua sounds → dontstarve_DLC001.fev, and SGwarg.lua chewing → rifts3.fev, imported by import-stagehand-sounds.py --prefab warg.
+  'dontstarve_DLC001/creatures/vargr/idle': {
+    bank: 'vargr',
+    streams: [55, 56, 57, 58, 59, 60],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.17782793939113617,
+  },
+  'dontstarve_DLC001/creatures/vargr/howl': {
+    bank: 'vargr',
+    streams: [51, 52, 53, 54],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve_DLC001/creatures/vargr/hit': {
+    bank: 'vargr',
+    streams: [46, 47, 48, 49, 50],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4466835856437683,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve_DLC001/creatures/vargr/attack': {
+    bank: 'vargr',
+    streams: [38, 39, 40, 41, 42, 43, 44],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4466835856437683,
+  },
+  'dontstarve_DLC001/creatures/vargr/death': {
+    bank: 'vargr',
+    streams: [45],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.3548133969306946,
+  },
+  'dontstarve_DLC001/creatures/vargr/sleep': {
+    bank: 'vargr',
+    streams: [61, 62, 63, 64, 65, 66, 67, 68],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.1412537544965744,
+  },
+  'rifts3/chewing/warg': {
+    bank: 'rifts3_AMB',
+    streams: [42, 41, 38, 39, 40, 35, 36, 37],
+    playMode: 'randomNoRepeat',
+    loop: false,
+  },
   // dragonfly.lua and SGdragonfly.lua -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab dragonfly.
   'dontstarve_DLC001/creatures/dragonfly/angry': {
     bank: 'dragonfly',

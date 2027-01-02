@@ -901,6 +901,15 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_save()` 保留位置、生命、巢内外的猎犬和两个计时器。默认 `Cluster_1` 最新 Master 含 10 个，Caves 为 0。
 
+`c_spawn("warg")` 在鼠标位置生成一只座狼（`prefabs/warg.lua`），不接受额外参数，不支持 `c_give`。它用 `anim/warg_actions.zip` 的 bank `warg`、build `warg_build`，六向，生命 1800、伤害 50、攻击间隔 3 秒、攻击距离 4。
+
+- 它攻击 10 单位内的目标，出生满 5 秒且有目标时嚎叫，召唤猎犬跟随自己；附近玩家越老，召唤越多。已有的猎犬和刚死、还没消失的猎犬都计入数量。
+- 受击时附近的猎犬和座狼会来帮忙。没有目标时它会啃食尸体，每口 2 点。
+- 死亡掉 4 个 `monstermeat`、1 个 `houndstooth`，另有两次 50% 多掉 `monstermeat`，66% 和 33% 各多掉 1 个 `houndstooth`。
+- 收到 `spawnedforhunt` 时按狩猎结果埋伏、入睡或召来猎犬。埋伏时它不在场景中，约每 6 秒找一次 15 单位内的玩家，最多 10 次。
+
+`c_save()` 恢复 ID、位置、生命、带领的猎犬和埋伏状态。默认 `Cluster_1` 的 Master 与 Caves 均为 0。未接入：发出 `spawnedforhunt` 的狩猎（`components/hunter.lua`）、考拉象尸体和埋伏用的假尸体、座狼尸体和月亮裂隙的变异。
+
 `c_spawn("warglet")` 在鼠标位置生成一只座狼幼崽（`prefabs/warglet.lua`），不接受额外参数，不支持 `c_give`。它用 bank `hound`、build `hound_warglet`，体型是猎犬的 1.5 倍，生命 600、伤害 40、攻击间隔 2 秒，跑动与游泳的实际速度和猎犬相同。它出生满 5 秒且有目标时嚎叫，召唤猎犬来跟随自己，之后每 15 秒可再嚎叫一次，一生最多召唤 3 只；猎犬在 30 单位外出现，附近玩家越老，召唤越多，也越可能来火犬（夏、秋）或冰犬（冬、春）。它死亡后猎犬不再跟随。死亡掉 3 个 `monstermeat`、1 个 `houndstooth`，另有 50% 多掉 1 个 `monstermeat`、33% 多掉 1 个 `houndstooth`。
 
 `c_save()` 恢复 ID、位置、生命、`eater` 的进食间隔、跟随的领队和它带领的猎犬。默认 `Cluster_1` 最新 Master 快照含 1 只。`max_hound_spawns` 会写入存档，但原版只在 `reanimated` 时读取，所以读档后又能召唤 3 只。在洞穴里嚎叫召唤的是 `worm`。未接入：座狼尸体和随猎犬袭击出现。

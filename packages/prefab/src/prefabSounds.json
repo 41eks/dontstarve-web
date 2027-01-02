@@ -2698,6 +2698,13 @@
    "dontstarve/common/destroy_pot"
   ],
   "claywarg": [
+   "dontstarve_DLC001/creatures/vargr/idle",
+   "dontstarve_DLC001/creatures/vargr/howl",
+   "dontstarve_DLC001/creatures/vargr/hit",
+   "dontstarve_DLC001/creatures/vargr/attack",
+   "dontstarve_DLC001/creatures/vargr/death",
+   "dontstarve_DLC001/creatures/vargr/sleep",
+   "rifts3/chewing/warg",
    "dontstarve/common/destroy_pot",
    "rifts3/mutated_varg/blast_lp",
    "rifts3/mutated_varg/blast_pst"
@@ -4002,6 +4009,13 @@
    "dontstarve/common/together/packaged"
   ],
   "gingerbreadwarg": [
+   "dontstarve_DLC001/creatures/vargr/idle",
+   "dontstarve_DLC001/creatures/vargr/howl",
+   "dontstarve_DLC001/creatures/vargr/hit",
+   "dontstarve_DLC001/creatures/vargr/attack",
+   "dontstarve_DLC001/creatures/vargr/death",
+   "dontstarve_DLC001/creatures/vargr/sleep",
+   "rifts3/chewing/warg",
    "dontstarve/common/destroy_pot",
    "rifts3/mutated_varg/blast_lp",
    "rifts3/mutated_varg/blast_pst"
@@ -5503,6 +5517,13 @@
    "dontstarve/common/destroy_pot"
   ],
   "mutatedwarg": [
+   "dontstarve_DLC001/creatures/vargr/idle",
+   "dontstarve_DLC001/creatures/vargr/howl",
+   "dontstarve_DLC001/creatures/vargr/hit",
+   "dontstarve_DLC001/creatures/vargr/attack",
+   "dontstarve_DLC001/creatures/vargr/death",
+   "dontstarve_DLC001/creatures/vargr/sleep",
+   "rifts3/chewing/warg",
    "dontstarve/common/destroy_pot",
    "rifts3/mutated_varg/blast_lp",
    "rifts3/mutated_varg/blast_pst"
@@ -8091,6 +8112,13 @@
    "dontstarve/common/wardrobe_craft"
   ],
   "warg": [
+   "dontstarve_DLC001/creatures/vargr/idle",
+   "dontstarve_DLC001/creatures/vargr/howl",
+   "dontstarve_DLC001/creatures/vargr/hit",
+   "dontstarve_DLC001/creatures/vargr/attack",
+   "dontstarve_DLC001/creatures/vargr/death",
+   "dontstarve_DLC001/creatures/vargr/sleep",
+   "rifts3/chewing/warg",
    "dontstarve/common/destroy_pot",
    "rifts3/mutated_varg/blast_lp",
    "rifts3/mutated_varg/blast_pst"

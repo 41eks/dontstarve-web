@@ -79,6 +79,7 @@ it.each([
   'beehive',
   'wasphive',
   'spiderden',
+  'warg',
   'warglet',
   'tentacle',
   'worm',
@@ -100,12 +101,13 @@ it.each([
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5;
-  // the pillar dropped its rocks alone.
+  // the pillar dropped its rocks alone, and the warg six of its loot.
   const lootRoll = (
     {
       beefalo: 0.1,
       deer: 0.9,
       tentacle_pillar: 0.9,
+      warg: 0.6,
       dragonfly: 0.99,
       beequeen: 0.99,
       shadowthrall_hands: 0.99,

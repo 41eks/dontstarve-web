@@ -425,6 +425,10 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 `prefabs/houndmound.lua` 没有自己的 `OnSave`，组件存档为 `health`（上限 300）、`childspawner`（最多 3 只，没有应急子实体）、`worldsettingstimer`（`ChildSpawner_SpawnPeriod`、`ChildSpawner_RegenPeriod`）和 `lunarhailbuildup`。`childspawner.otherchildreninside` 记录巢内按原样保存的其他 prefab（变异猎犬）的数量。巢外的猎犬在整个世界读入后解析为导入的实体，未导入的忽略。未知字段报错。Cluster_1 最新 Master 的源与导入均为 10，Caves 均为 0。
 
+### warg
+
+`prefabs/warg.lua` 的普通座狼没有自己的存档字段。导入器接受 `health`（上限 `WARG_HEALTH` 1800，缺省为满血）、`leader.followers`（跟随者 GUID，在整个世界读入后解析）、`prophider`（埋伏时的 `hiding` 与 1–10 的 `counter`；旧存档的 `hidetime` 转为 `hiding`）和旧存档的 `looted`。未知字段报错。Cluster_1 的 Master 与 Caves 源和导入均为 0。
+
 ### warglet
 
 `prefabs/warglet.lua` 的 `OnSave` 写 `max_hound_spawns`（剩余可召唤的猎犬数）；`OnPreLoad` 只在存档带 `reanimated` 时读取它，而座狼幼崽自己从不写该字段。导入器另接受 `health`（上限 `WARGLET_HEALTH` 600，缺省为满血）、`eater.time_since_eat`、`entitytracker`（只限 `leader`）和 `leader.followers`（跟随者 GUID，在整个世界读入后解析）。未知字段报错。Cluster_1 最新 Master 的源与导入均为 1（生命和 `max_hound_spawns`），Caves 均为 0。

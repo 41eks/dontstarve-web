@@ -387,7 +387,7 @@ export class Burnable implements DerivedTags {
   }
 
   /** Lua 116-118. */
-  SetBurnTime(time: number): void {
+  SetBurnTime(time: number | undefined): void {
     // Lua 117: self.burntime = time
     this.burntime = time;
   }

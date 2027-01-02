@@ -35,6 +35,7 @@
     "./shadow_leech": "./src/shadow_leech.ts",
     "./corpses": "./src/corpses.ts",
     "./hound": "./src/hound.ts",
+    "./warg": "./src/warg.ts",
     "./warglet": "./src/warglet.ts",
     "./merm": "./src/merm.ts",
     "./rocky": "./src/rocky.ts",

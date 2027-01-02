@@ -232,8 +232,8 @@ const OnLoad: Lua.OnLoad = (inst, data) => {
   }
 };
 
-// Lua 147-155. Not ported (Lua 148-150): the hound's onloadpostpass, warg:RememberFollowerCorpse(inst); prefabs/warg.lua
-// is not ported, and a warglet has no such method.
+// Lua 147-155. Not ported (Lua 148-150): the hound's onloadpostpass, warg:RememberFollowerCorpse(inst); only a
+// mutatedwarg, which is not ported, is kept as the corpse's "warg".
 const OnLoadPostPass: Lua.OnLoadPostPass = inst => {
   if (inst.components.timer.TimerExists(CORPSE_TIMERS.ERODE)) {
     inst.SetPersistSource(PERSIST_FADE_TIMER_SOURCE, true);

@@ -472,6 +472,7 @@
 | `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟，未绑定时抛错 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
 | `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
 | `Leader:IsFollower(guy)`、`IsTargetedByFollowers(target)` | `Leader`（`componets/src/leader.ts`）的同名方法，`followers`／`itemfollowers` 为 `Set` | `IsTargetedByFollowers` 照 Lua 读 `follower.combat`（实体没有该字段），故不会返回 true |
+| `inst:AddComponent("prophider")` | `addComponent(inst, "prophider", PropHider)`（`componets/src/prophider.ts`），方法与 Lua 同名 | `warg.ts` | 藏起来的实体在 TS 中一直是 `asleep`，地块休眠和唤醒经组件的 `OnLimboSleep`／`OnLimboWake` 通知；`exportRecords` 会保存这种实体。`GetDebugString` 未移植 |
 | `leader:AddFollower`／`RemoveFollower`／`CountFollowers`、`follower:SetLeader` | `Leader`、`Follower`（`componets/src/leader.ts`、`follower.ts`）的同名方法；`leader` 存档为跟随者 ID，`LoadPostPass` 恢复 | `warglet.ts`、`chester_eyebone.ts`、`rocky.ts`；送礼雇佣见 `pigman.ts`、`bunnyman.ts`、`merm.ts`、`spider.ts` 的 `OnGetItemFromPlayer`；玩家也有 `leader` 组件。领队没有该组件时由 `follower` 自己推送 `startfollowing`／`stopfollowing`。跟随传送、`petleash` 未移植 |
 | `follower:AddLoyaltyTime(time)`、`CancelLoyaltyTask()` | `Follower` 的同名方法，上限为 `maxfollowtime`，未设时为 0，会在下一 tick 解除跟随 | `rocky.ts`、`pigman.ts`；忠诚时间和玩家领队不存档 |
 | `AddComponent("scaler")`、`scaler:SetScale`、`scaler.OnApplyScale` | `Scaler`（`componets/src/scaler.ts`） | `rocky.ts`；体型由组件存档 |

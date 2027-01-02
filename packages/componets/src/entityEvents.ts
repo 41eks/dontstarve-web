@@ -90,6 +90,8 @@ export interface EntityEventData {
   /** houndbrain.lua, at the hound: bite this corpse; SGhound.lua answers with `chomped` at the corpse. */
   chomp: { readonly target?: PrefabInstance };
   chomped: { readonly eater: PrefabInstance; readonly amount: number };
+  /** prophider.lua ShowFromProp, at the prop: what it hid. */
+  propreveal: PrefabInstance;
   /** moonbeastbrain.lua WorkMoonBase. */
   workmoonbase: { readonly moonbase?: PrefabInstance };
   /** moonbeastspawner.lua MorphMoonBeast, at the new moon beast. */

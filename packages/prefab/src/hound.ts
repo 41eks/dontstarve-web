@@ -58,6 +58,7 @@ import {
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
+import type { WargInstance } from './warg';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
 import { FindEntity } from '../../behaviours/src/simutil';
@@ -568,15 +569,25 @@ const RestoreLeader: Lua.RestoreLeader = luaFunction('RestoreLeader', (inst: Hou
 });
 
 // Lua 412-430
-const OnStopFollowing: Lua.OnStopFollowing = luaFunction('OnStopFollowing', (inst: HoundInstance): void => {
+const OnStopFollowing: Lua.OnStopFollowing = luaFunction('OnStopFollowing', (inst: HoundInstance, data): void => {
   inst.leader_offset = undefined;
-  const leader = inst.components.entitytracker.GetEntity('leader');
+  let leader = inst.components.entitytracker.GetEntity('leader');
   if (!inst.components.health.IsDead()) {
     if (leader !== undefined && !isDead(leader)) {
       inst.leadertask = inst.DoTaskInTime(0.2, () => RestoreLeader(inst));
     }
+  } else {
+    //temp bridge until replaced by an actual hound_corpse.
+    //otherwise, there's a tiny window during the death anim for too many
+    //hounds to be summoned.
+    if (leader === undefined && data?.leader?.isValid()) {
+      leader = data.leader;
+    }
+    // Lua fails here without any leader.
+    if (inst.isValid()) {
+      (leader as Partial<WargInstance> | undefined)?.RememberFollowerCorpse?.(inst);
+    }
   }
-  // Not ported (Lua 419-429): leader:RememberFollowerCorpse(inst), which only prefabs/warg.lua's wargs have.
 });
 
 // Lua 432-445. Not ported (Lua 435-438): the mutatedwarg leader, and with it Follower:KeepLeaderOnAttacked; no follower
@@ -593,7 +604,7 @@ const OnChangedLeader: Lua.OnChangedLeader = luaFunction('OnChangedLeader', (ins
 const corpseTracker = (corpse: PrefabInstance) =>
   (corpse.components as { entitytracker: EntityTracker<PrefabInstance> }).entitytracker;
 
-// Lua 447-457. Not ported (Lua 448-451): the warg, as wargleader is never set without prefabs/warg.lua.
+// Lua 447-457. Not ported (Lua 448-451): the warg, as wargleader is never set without the mutatedwarg.
 const SaveCorpseData: Lua.SaveCorpseData = luaFunction('SaveCorpseData', (inst: HoundInstance, corpse): void => {
   const home = inst.components.homeseeker && inst.components.homeseeker.GetHome();
   if (home !== undefined) {
@@ -658,7 +669,9 @@ export function WatchDay(inst: HoundInstance, onstopday: () => void): void {
 }
 
 /** health.lua SetVal's erosion of a dead hound that leaves no corpse, and the clip clock that sleeps with the entity. */
-export function BindDeathFadeAndClock(inst: HoundInstance): void {
+export function BindDeathFadeAndClock(
+  inst: PrefabInstance & { erosion: ErodeAway; animstate: AnimPlayback; readonly components: { health: Health } },
+): void {
   inst.erosion = new ErodeAway(
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),

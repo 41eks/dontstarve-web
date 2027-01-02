@@ -44,6 +44,7 @@ import { monkeyPrefabs } from '../../packages/prefab/src/monkey';
 import { beehivePrefabs } from '../../packages/prefab/src/beehive';
 import { wasphivePrefabs } from '../../packages/prefab/src/wasphive';
 import { spiderdenPrefabs } from '../../packages/prefab/src/spiderden';
+import { wargPrefabs } from '../../packages/prefab/src/warg';
 import { wargletPrefabs } from '../../packages/prefab/src/warglet';
 import { tentaclePrefabs } from '../../packages/prefab/src/tentacle';
 import { friendlyFruitFlyPrefabs } from '../../packages/prefab/src/friendlyfruitfly';
@@ -318,6 +319,7 @@ export async function replay(
   world.prefabs.register(beehivePrefabs());
   world.prefabs.register(wasphivePrefabs());
   world.prefabs.register(spiderdenPrefabs({}));
+  world.prefabs.register(wargPrefabs());
   world.prefabs.register(wargletPrefabs());
   world.prefabs.register(tentaclePrefabs());
   world.prefabs.register(friendlyFruitFlyPrefabs());

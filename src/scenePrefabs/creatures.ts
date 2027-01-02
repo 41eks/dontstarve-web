@@ -29,6 +29,7 @@ import { rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { slurtleholeRegistration } from '@dontstarve-web/prefab/slurtlehole';
 import { slurtleRegistration } from '@dontstarve-web/prefab/slurtle';
 import { wormRegistration } from '@dontstarve-web/prefab/worm';
+import { wargRegistration } from '@dontstarve-web/prefab/warg';
 import { wargletRegistration } from '@dontstarve-web/prefab/warglet';
 import { IsPointNearHole } from '@dontstarve-web/prefab/mapEntities';
 import { Hounded, WORM_SPAWN } from '../../packages/componets/src/hounded';
@@ -433,8 +434,8 @@ export function registerShadowLeeches(target: ScenePrefabTarget) {
 }
 
 /**
- * hound, firehound, icehound, moonhound, mutatedhound, houndfire, houndcorpse, houndmound and warglet on the shared manager: SpawnPrefab,
- * c_spawn, the moon base, a warglet's howl and the save share their fn.
+ * hound, firehound, icehound, moonhound, mutatedhound, houndfire, houndcorpse, houndmound, warg and warglet on the shared manager: SpawnPrefab,
+ * c_spawn, the moon base, a howl and the save share their fn.
  */
 export function registerHounds(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   const hounded = TheWorld.AddComponent(
@@ -452,6 +453,7 @@ export function registerHounds(target: ScenePrefabTarget, { worldState }: SceneP
   registerPrefabFamily(target, houndRegistration);
   registerPrefabFamily(target, corpseRegistration);
   registerPrefabFamily(target, houndmoundRegistration);
+  registerPrefabFamily(target, wargRegistration);
   registerPrefabFamily(target, wargletRegistration);
 }
 

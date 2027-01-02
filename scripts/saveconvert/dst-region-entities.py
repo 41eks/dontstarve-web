@@ -541,6 +541,19 @@ def cooldown_state(value, context):
     context.write('cooldown', dict(state))
 
 
+def prop_hider(value, context):
+    """prophider.lua OnSave: hiding, and how often it still looks for its hunter; older saves had its hidetime."""
+    state = table(value, context, 'prophider', ('hiding', 'counter', 'hidetime'))
+    if state.get('hiding') is not True and 'hidetime' not in state:
+        context.fail('prophider', state)
+    result = {'hiding': True}
+    if 'counter' in state:
+        if not isinstance(state['counter'], int) or not in_range(state['counter'], 1, 10):
+            context.fail('prophider', state)
+        result['counter'] = state['counter']
+    context.write('prophider', result)
+
+
 def acid_level(value, context):
     """acidlevel.lua OnSave: the current level out of 100."""
     state = table(value, context, 'acidlevel', ('current',), ('current',))
@@ -2003,6 +2016,11 @@ ENTITIES = {
         **{key: flag(key) for key in ('is_reviving', 'nolunarmutate', 'no_destroy_on_burn', 'noburn')},
         'timer': timers({'erode_timer': ordered(math.inf), 'revive_timer': ordered(5)}, into='timer', write_empty=False),
         'entitytracker': entity_tracker(('hound_home',), keep=True), 'savedscale': saved_scale}),
+    # warg.lua OnLoad's looted of old saves, health (TUNING.WARG_HEALTH), the hounds leader.lua leads, and prophider.lua's
+    # ambush, whose counter starts at 10.
+    'warg': entity({'health': health(1800, shape='max'), 'leader': leader_followers, 'looted': flag('looted'),
+                    'prophider': prop_hider},
+                   defaults={'health': {'health': 1800}}),
     # warglet.lua OnSave (max_hound_spawns, at most TUNING.WARGLET_MAX_HOUND_AMOUNT), health (TUNING.WARGLET_HEALTH),
     # eater, the leader entitytracker holds and the hounds leader.lua leads.
     'warglet': entity({'health': health(600, shape='max', positive=True),
