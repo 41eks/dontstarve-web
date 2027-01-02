@@ -1427,7 +1427,7 @@ share. A scene declares:
   `store: [item, container]` (`container:GiveItem`),
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
-  `call: [id, method, entity]` (a method the prefab puts on its inst), `enlist: [commander, soldier]`
+  `call: [id, method, entity or number]` (a method the prefab puts on its inst), `enlist: [commander, soldier]`
   (`commander:AddSoldier`), `push: [id, event]` (an event without data), `remove: id` (`Remove`), `stackSize: [item, size]` and
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
@@ -1462,6 +1462,7 @@ share. A scene declares:
   `nextNightmare: true`, `setNightmare: phase`, `lockNightmare: phase` (false lets go), `forceNightmare: [id, seconds]` (the
   shadow trap's `ms_forcenightmarestate`), `sleep: id` and `wake: id` (out of the reach of every player and back),
   `work: [id, worker, work]` and `inspect: [id, viewer]`, whose status is recorded.
+- `lunacy`: what `Map:GetLunacyAreaModifier` answers, 0 (no lunar ground, whose corpses mutate) if not given.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
 - `fields`: by prefab, paths of what the state after each step keeps of the entity, as `_target` or
   `_lightinst.Light.IsEnabled`; a name that is a method is called. `frames`: `AnimState:SetFrame` skips into the clip.
@@ -5786,6 +5787,54 @@ passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl
 
 Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
 `WerepigKeepTargetFn` (combat's own update). `prefabs/gargoyles.lua` has profiles of its own.
+
+## Hound corpse (`houndcorpse`)
+
+`prefabs/corpses.lua` makes a corpse for every row of `corpses_defs.lua`; `houndcorpse` is the row of the hound
+(`corpses_defs.lua` 327). It shares `SGhound` with the living hound and has no brain or skin. A hound that dies on lunar ground
+leaves it, and 4 to 5 s later a `mutatedhound` comes out. `STRINGS`, `ReplacePrefab` and `EntityScript.is_instance` are stubs.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42) | Construction | `corpse` of the bank `hound`, four-faced, `SetFinalOffset(1)`, sphere of radius .5; burns 15 s; 18 meat in 3 levels of 6; `noelectrocute`; `ms_registercorpse` |
+| `meat` (43) | Meat down to 9, 3.6, two bites, 0 | Levels 2 and 3, then `DoErode`: loot, no `creaturecorpse`, not saved, `ErodeAway` after 1 s |
+| `loot-single` (44) / `loot-whole` (45) | One piece with 1 meat left / an untouched corpse | It rolls for it / all of it drops; a second call drops nothing |
+| `load` (46) / `load-reviving` (47) | `OnLoad` of the current and the deprecated fields / `is_reviving` | Build, bank, meat, loot, flags / the mutation starts again |
+| `fade` (48) / `fade-kept` (49) / `fade-loaded` (50) | `StartFadeTimer` ends / with a mutation pending / loaded | It fades a tick later / it stays / the source is set again |
+| `made` (51) / `made-asleep` (52) | `SetNonGestaltCorpse`, `revive_timer` done / asleep | `corpse_prerift_mutate` with `mutatedhound` / `ReplacePrefab` |
+| `burnt` (53) / `extinguished` (54) / `burnt-kept` (55) | The burnable's callbacks / with `no_destroy_on_burn` | Charred, gone at once with its loot / after .5 to 1 s / nothing |
+| `sleeps` (56), `status` (57) | `OnEntitySleep`, `OnEntityWake`; `getstatus` | Nothing to do; no status |
+| `replay-chomped` (60) | `chomped` in `corpse_idle`, 3 ticks into `corpse_hit`, and past its frame 6 | `corpse_hit`, ignored, `corpse_hit` again, back to `corpse_idle` |
+| `replay-mutate` (61) | `StartLunarMutation` | `corpse_prerift_mutate`, its eight sounds, `mutatedhound` at the timeout of 104 frames, `Remove` at `animover` |
+
+| Scene | Records |
+| --- | --- |
+| `hound-mutates` | a hound killed on lunar ground: its loot kept, the corpse 29 ticks later, its save, and the hound that rises with the loot beside it |
+| `hound-fades`, `hound-fades-elsewhere` | the roll lost, and no lunar ground: loot at once, gone after 3 s |
+| `hound-mutates-asleep`, `corpse-sleeps-mutating` | out of sight the corpse is there at once, and is replaced without its loot |
+| `corpse-burns`, `corpse-extinguished` | fire stops the mutation: gone once burnt down, or soon after it is put out |
+| `corpse-ruined` | 3 meat left: one of each loot, the meat at 49% |
+| `corpse-fades` | kept for 2 s, then it fades |
+| `corpse-eaten` | a hound bites it every two seconds or so, until nothing is left |
+
+`clipsNotInBank` and `dynamicClips` are those of `SGhound`. `--unexecuted` lists what the hound's row does not use: the rift
+mutation with its gestalt (`has_rift_mutation`), the other rows' physics, faces, scale, override build, tag, `OnSave` and `OnLoad`, and
+`MakeCreatureCorpse_Prop`. `GetStatus` of a burning corpse, `OnSpawnedLoot` and the sleep of a mutating one run in the scenes only.
+No scene runs `SaveCorpseData` with a `mutatedwarg` or a den: neither `mutatedwarg` nor `houndmound` is ported.
+
+```sh
+export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+python3 packages/prefab/scripts/import-rocks.py --prefab corpses_defs --check
+pnpm extract:lua --prefab houndcorpse --scaffold MakeCreatureCorpse --state-drafts # or any function of the file by its name
+pnpm extract:lua --prefab houndcorpse --scaffold 'stategraphs/commonstates.lua#CommonStates.AddCorpseStates' --state-drafts
+pnpm extract:lua --prefab houndcorpse --scaffold 'stategraphs/commonstates.lua#CommonStates.AddLunarPreRiftMutationStates' --state-drafts
+pnpm extract:lua --scaffold 'componentutil.lua#TryEntityToCorpse' --state-drafts
+pnpm extract:lua --scaffold components/deathloothandler.lua --state-drafts
+pnpm extract:lua --prefab houndcorpse --unexecuted
+pnpm extract:lua --prefab houndcorpse --declarations
+pnpm extract:lua --prefab houndcorpse --replay
+pnpm extract:lua --prefab houndcorpse --check
+```
 
 ## Petrified moon beasts (`gargoyle_*`)
 

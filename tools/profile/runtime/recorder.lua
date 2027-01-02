@@ -728,7 +728,7 @@ create_entity = function()
                 methods.GetCurrentAnimationFrame = function() return scenario.currentFrame or 0 end
                 methods.GetCurrentAnimationLength = function() return scenario.animationLengths and assert(scenario.animationLengths[current], current) or scenario.animationLength end -- animationLengths: seconds by clip.
                 methods.GetCurrentAnimationTime = function() return scenario.currentAnimationTime or 0 end
-                methods.GetBuild = function() return scenario.currentBuild end
+                methods.GetBuild = function() return scenario.currentBuild end methods.GetBankHash = function() return scenario.currentBank end
             elseif name == "Light" then local enabled = true methods.Enable = function(_, value) record(entity, name, "call", "Enable", value) enabled = value end methods.IsEnabled = function() return enabled end elseif name == "SoundEmitter" then local named = {} methods.PlaySound = function(_, ...) local arguments = table.pack(...) record(entity, name, "call", "PlaySound", table.unpack(arguments, 1, arguments.n)) if arguments[2] ~= nil then named[arguments[2]] = arguments[1] end end methods.PlaySoundWithParams = function(_, ...) record(entity, name, "call", "PlaySoundWithParams", ...) end methods.KillSound = function(_, sound_name) record(entity, name, "call", "KillSound", sound_name) named[sound_name] = nil end methods.PlayingSound = function(_, sound_name) return named[sound_name] ~= nil end methods.SetParameter = function(_, sound_name, parameter, value) record(entity, name, "call", "SetParameter", sound_name, parameter, value) end methods.KillAllSounds = function() record(entity, name, "call", "KillAllSounds") named = {} end elseif name == "Physics" then
                 -- Obstacle profiles set mass to zero before their callbacks query it.
                 local mass
@@ -751,7 +751,7 @@ create_entity = function()
     end
     if scenario.stategraph then
         local sg_methods = recorded_methods(entity, "sg", { "GoToState" })
-        sg_methods.HasStateTag = function() return false end sg_methods.HasAnyStateTag = sg_methods.HasStateTag
+        sg_methods.HasStateTag = function() return false end sg_methods.HasAnyStateTag = sg_methods.HasStateTag sg_methods.HasState = sg_methods.HasStateTag
         fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)

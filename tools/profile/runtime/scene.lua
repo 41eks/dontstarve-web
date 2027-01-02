@@ -218,7 +218,7 @@ return function(scene, read_source, clips)
         local function play(clip, loop) state.clip, state.loop, state.start, state.over = clip, loop == true, tick, false end
         local function elapsed() return (tick - state.start) * env.FRAMES end
         local object = engine_object(owner, "AnimState", {
-            SetBank = function(_, bank) state.bank = bank end,
+            SetBank = function(_, bank) state.bank = bank end, GetBankHash = function() return state.bank end, -- The name for its hash.
             SetBankAndPlayAnimation = function(_, bank, clip, loop) state.bank = bank; state.queue = {}; play(clip, loop) end,
             PlayAnimation = function(_, clip, loop) state.queue = {}; play(clip, loop) end,
             PushAnimation = function(_, clip, loop)
@@ -606,7 +606,7 @@ return function(scene, read_source, clips)
         IsGroundTargetBlocked = function() return false end, CanCastAtPoint = function() return true end,
         IsLandTileAtPoint = function() return true end, IsPointNearHole = function() return false end, IsInvalidTileAtPoint = function() return false end,
         IsInMapBounds = function() return true end, GetNearestPlatformInDirection = function() end,
-        GetLunacyAreaModifier = function() return 0 end, -- No lunar ground, whose corpses mutate.
+        GetLunacyAreaModifier = function() return scene.lunacy or 0 end, -- Lunar ground, whose corpses mutate, only if asked for.
         IsXZWithThicknessInWagPunkArenaAndBarrierIsUp = function() return false end,
     }
     -- What stands in the way is asked of the original component, which extends the engine's Map.
@@ -996,10 +996,10 @@ return function(scene, read_source, clips)
     function handlers.throw(args)
         entities[args[1]].components.complexprojectile:Launch(env.Vector3(args[3], 0, args[4]), entities[args[2]])
     end
-    -- Calls a method the prefab puts on the inst: { id, method, entity or nil }.
+    -- Calls a method the prefab puts on the inst: { id, method, entity, number or nil }.
     function handlers.call(args)
         local inst = entities[args[1]]
-        inst[args[2]](inst, args[3] and entities[args[3]] or nil)
+        inst[args[2]](inst, type(args[3]) == "number" and args[3] or args[3] and entities[args[3]] or nil)
     end
     -- Calls a method of a component, as an action or a debug command does: { id, component, method, ... }. A string that
     -- names an entity stands for it.
